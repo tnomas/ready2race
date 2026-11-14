@@ -1,6 +1,6 @@
 import {lazy, ReactNode, Suspense, useEffect, useMemo, useState} from 'react'
 import {Box, Button, Card, Stack, Tab, Tabs, Typography} from '@mui/material'
-import PlayCircleOutlined from '@mui/icons-material/PlayCircleOutlined'
+import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {eventIndexRoute, eventRoute} from '@routes'
@@ -20,7 +20,8 @@ import {
 } from '@utils/navigation/lastEvent.ts'
 import {ErrorState, LoadingState, PageHeader} from '@components/ui'
 import CompetitionsAndEventDays from '@components/event/CompetitionsAndEventDays.tsx'
-import EventNoticeCard from '@components/eventNotice/EventNoticeCard.tsx'
+import EventNoticeDialog from '@components/eventNotice/EventNoticeDialog.tsx'
+import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
 import AreaButton from '@components/event/apps/AreaButton.tsx'
 import {
     areaLink,
@@ -50,9 +51,6 @@ const InvoicesTab = lazy(() => loadChunk(() => import('./tabs/InvoicesTab.tsx'))
 const ResultsTab = lazy(() => loadChunk(() => import('./tabs/ResultsTab.tsx')))
 const TimingStationPanel = lazy(() =>
     loadChunk(() => import('@components/event/timing/TimingStationPanel.tsx')),
-)
-const ManageRunningMatchesDialog = lazy(() =>
-    loadChunk(() => import('@components/event/match/ManageRunningMatchesDialog.tsx')),
 )
 
 /**
@@ -172,7 +170,21 @@ const EventAreaPage = ({
     const user = useUser()
     const navigate = useNavigate()
     const eventId = event.id
-    const [manageRunningOpen, setManageRunningOpen] = useState(false)
+    // „Hinweis schalten" (Handlung im Renntag); `?notice=true` öffnet ihn direkt — der Sprung aus
+    // den Apps Anzeigen und Sprecher.
+    const {notice: noticeRequested} = eventIndexRoute.useSearch()
+    const [noticeOpen, setNoticeOpen] = useState(false)
+    const closeNotice = () => {
+        setNoticeOpen(false)
+        if (noticeRequested) {
+            void navigate({
+                to: '/event/$eventId',
+                params: {eventId},
+                search: {tab: 'schedule'},
+                replace: true,
+            })
+        }
+    }
 
     const place = locateInEvent({segment: null, tab}, user)
     const area: EventArea | null = place?.area ?? null
@@ -186,16 +198,16 @@ const EventAreaPage = ({
 
     const actions: ReactNode = (() => {
         switch (tab) {
-            // „Laufende Läufe verwalten" (A2 ersetzt den Dialog durch das Band „Jetzt"): nur mit
-            // UPDATE EVENT — der Server verlangt es zum Umlegen, früher stand der Knopf schon mit
-            // dem Leserecht da und endete im 403.
+            // Der Hinweis für alle ist eine Handlung am Renntag, keine Einstellung (Design 7.3);
+            // der Server verlangt UPDATE EVENT, die Lesesicht sieht nur den geschalteten Hinweis.
             case 'schedule':
-                return canManage && !event.challengeEvent ? (
+                return canManage ? (
                     <Button
                         variant={'outlined'}
-                        startIcon={<PlayCircleOutlined />}
-                        onClick={() => setManageRunningOpen(true)}>
-                        {t('event.competition.execution.match.manageRunning')}
+                        startIcon={<CampaignOutlined />}
+                        onClick={() => setNoticeOpen(true)}
+                        sx={{minHeight: 44}}>
+                        {t('event.notice.action')}
                     </Button>
                 ) : undefined
             case 'stations':
@@ -240,16 +252,9 @@ const EventAreaPage = ({
             case 'schedule':
                 return (
                     <Stack spacing={3}>
-                        {/* Hinweis für alle (Wetterwarnung u. ä.): erscheint auf allen öffentlichen
-                            Anzeigen und im Schiedsrichter-Dashboard; bis 14.11.2026 auf der
-                            Übersicht, seitdem im Renntag des Regattabüros (Design 5.4). */}
-                        {canManage && (
-                            <EventNoticeCard
-                                eventId={eventId}
-                                notice={event.notice}
-                                onChanged={reloadEvent}
-                            />
-                        )}
+                        {/* Der geschaltete Hinweis für alle steht über dem Band, wie auf den
+                            Anzeigen; geschaltet wird er über „Hinweis schalten" im Kopf. */}
+                        {event.notice && <EventNoticeBanner notice={event.notice} />}
                         <EventSchedule event={event} />
                     </Stack>
                 )
@@ -299,14 +304,14 @@ const EventAreaPage = ({
             <Box component={'section'} aria-label={title}>
                 <Suspense fallback={<LoadingState />}>{panel}</Suspense>
             </Box>
-            {manageRunningOpen && (
-                <Suspense fallback={null}>
-                    <ManageRunningMatchesDialog
-                        open={manageRunningOpen}
-                        onClose={() => setManageRunningOpen(false)}
-                        eventId={eventId}
-                    />
-                </Suspense>
+            {tab === 'schedule' && canManage && (
+                <EventNoticeDialog
+                    open={noticeOpen || noticeRequested === true}
+                    onClose={closeNotice}
+                    eventId={eventId}
+                    notice={event.notice}
+                    onChanged={reloadEvent}
+                />
             )}
         </Box>
     )

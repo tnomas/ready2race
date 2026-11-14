@@ -1239,14 +1239,8 @@
           "place": "Platz",
           "time": "Zeit",
           "placeAndTime": "Platz/Zeit/Strafe",
-          "match": "Partie",
-          "manageRunning": "Laufende Läufe verwalten",
           "running": "Läuft",
           "roundAndMatch": "Runde {{round}}, Partie {{match}}",
-          "activated": "Am Start",
-          "availableMatches": "Verfügbare Partien",
-          "noRunningMatches": "Keine Partien laufen gerade",
-          "noAvailableMatches": "Keine Partien zum Starten verfügbar",
           "control": {
             "markStarted": "Start erfassen",
             "finish": "Lauf beenden",
@@ -1820,7 +1814,7 @@
       "betrieb": "Betrieb"
     },
     "notice": {
-      "title": "Globaler Hinweis",
+      "title": "Hinweis für alle",
       "description": "Ein Banner auf allen öffentlichen Anzeigen (Ergebnisseite, Mein Event, Boards) und im Schiedsrichter-Dashboard — z. B. für eine Wetterwarnung. Änderungen erscheinen auf den Geräten mit dem nächsten Abruf (wenige Sekunden bis eine Viertelminute).",
       "text": "Hinweistext",
       "severity": {
@@ -1832,7 +1826,9 @@
       "remove": "Hinweis entfernen",
       "saved": "Hinweis gespeichert",
       "removed": "Hinweis entfernt",
-      "saveError": "Der Hinweis konnte nicht gespeichert werden"
+      "saveError": "Der Hinweis konnte nicht gespeichert werden",
+      "action": "Hinweis schalten",
+      "active": "Hinweis für alle ist geschaltet"
     },
     "timing": {
       "title": "Zeitnahme",
@@ -3065,6 +3061,34 @@
       "inviteError": "Anbieter konnte nicht eingeladen werden",
       "uninviteSuccess": "{{name}} ausgeladen",
       "uninviteError": "{{name}} konnte nicht ausgeladen werden"
+    },
+    "raceDay": {
+      "band": {
+        "title": "Jetzt",
+        "current": "In Vorbereitung · Läuft · Klärung",
+        "next": "Als Nächstes",
+        "waiting": "Nächster Start wartet, bis seine Runde gesetzt ist",
+        "nothingCurrent": "Kein Lauf in Vorbereitung oder unterwegs.",
+        "allDone": "Keine offenen Starts mehr im Zeitplan.",
+        "toDashboard": "Dashboard",
+        "toExecution": "Durchführung",
+        "automatic": {
+          "referee": "Automatik an: Beendet das Schiedsrichter-Dashboard einen Lauf, ruft sie die nächste Startgruppe auf.",
+          "office": "Automatik an: Beendet das Regattabüro einen Lauf im Zeitplan, ruft sie die nächste Startgruppe auf.",
+          "off": "Automatik aus: Nach einem beendeten Lauf wird der nächste von Hand aufgerufen.",
+          "setting": "Einstellung"
+        },
+        "manual": {
+          "firstOfDay": "Erster Start des Tages – von Hand aufrufen",
+          "chainOff": "Automatik aus – nächsten Start von Hand aufrufen",
+          "idle": "Nichts aufgerufen – die Automatik ruft erst beim nächsten Beenden"
+        },
+        "unplanned": {
+          "title_one": "Ein nicht verplanter Lauf",
+          "title_other": "{{count}} nicht verplante Läufe",
+          "hint": "Läufe ohne Slot im Zeitplan ruft die Automatik nie auf."
+        }
+      }
     }
   },
   "task": {

@@ -13,6 +13,12 @@ describe('validateEventIndexSearch', () => {
         })
     })
 
+    it('öffnet „Hinweis schalten" nur mit notice=true', () => {
+        expect(validateEventIndexSearch({tab: 'schedule', notice: true}).notice).toBe(true)
+        expect(validateEventIndexSearch({tab: 'schedule', notice: 'true'}).notice).toBe(true)
+        expect(validateEventIndexSearch({tab: 'schedule', notice: 'ja'}).notice).toBeUndefined()
+    })
+
     it('verwirft unbekannte Bereiche und kaputte Tage', () => {
         const result = validateEventIndexSearch({tab: 'xyz', day: 'morgen'})
         expect(result.tab).toBeUndefined()
@@ -34,6 +40,7 @@ describe('validateEventIndexSearch', () => {
     it('lässt fremde Schlüssel nicht durch', () => {
         expect(Object.keys(validateEventIndexSearch({tab: 'general', foo: 'bar'})).sort()).toEqual([
             'day',
+            'notice',
             'tab',
         ])
     })

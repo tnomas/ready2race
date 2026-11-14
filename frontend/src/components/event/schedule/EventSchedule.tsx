@@ -95,6 +95,7 @@ import ScheduleShiftDialog from './ScheduleShiftDialog.tsx'
 import ScheduleAdvanceDialog from './ScheduleAdvanceDialog.tsx'
 import ScheduleImportDialog from './ScheduleImportDialog.tsx'
 import ScheduleTimelineIndicator from './ScheduleTimelineIndicator.tsx'
+import RaceDayBand from './RaceDayBand.tsx'
 
 /** Clock for the timeline's now-marker: the Zeitplan tab has no server-time feed of its own, so a
  * locally ticking clock (refreshed every 30s, plenty for a position marker) stands in for it. */
@@ -554,6 +555,18 @@ const EventSchedule = ({event}: Props) => {
     // linke Spalte des Splits.
     const scheduleContent = (
         <Stack spacing={4}>
+            {/* Band „Jetzt" (Design 5.5): was gerade ist, was die Automatik tut, wo ein Handgriff
+                nötig ist. Ersetzt seit dem 14.11.2026 den Dialog „Laufende Läufe verwalten". */}
+            {data && (
+                <RaceDayBand
+                    eventId={eventId}
+                    challengeEvent={event.challengeEvent}
+                    schedule={data}
+                    version={lastRequested}
+                    matchCall={matchCall}
+                    now={now}
+                />
+            )}
             {/* flexWrap: in der schmalen Zeitplan-Spalte des Veranstaltungs-Modus passen Titel
                 und Aktionen nicht nebeneinander — sie brechen dann um, statt rechts aus der
                 Spalte zu laufen. In voller Breite ändert das nichts. */}
@@ -613,7 +626,11 @@ const EventSchedule = ({event}: Props) => {
                             gerade dann, warum sich der Modus hier nicht einschalten lässt. */}
                         <Box component={'span'}>
                             <IconButton
-                                aria-label={eventMode ? t('event.schedule.eventMode.disable') : t('event.schedule.eventMode.enable')}
+                                aria-label={
+                                    eventMode
+                                        ? t('event.schedule.eventMode.disable')
+                                        : t('event.schedule.eventMode.enable')
+                                }
                                 disabled={!wideEnoughForEventMode}
                                 color={eventMode ? 'primary' : 'default'}
                                 onClick={() => setEventModeStored(!eventModeStored)}>
@@ -726,8 +743,7 @@ const EventSchedule = ({event}: Props) => {
                                             onClick={
                                                 eventMode && slot.competitionId
                                                     ? event => {
-                                                          const target =
-                                                              event.target as HTMLElement
+                                                          const target = event.target as HTMLElement
                                                           if (target.closest('button, a')) {
                                                               return
                                                           }

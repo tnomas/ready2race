@@ -1239,14 +1239,8 @@
           "place": "Place",
           "time": "Time",
           "placeAndTime": "Place/Time/Penalty",
-          "match": "Match",
-          "manageRunning": "Manage Running Races",
           "running": "Running",
           "roundAndMatch": "Round {{round}}, Match {{match}}",
-          "activated": "At the start",
-          "availableMatches": "Available Matches",
-          "noRunningMatches": "No matches are currently running",
-          "noAvailableMatches": "No matches available to start",
           "control": {
             "markStarted": "Record start",
             "finish": "Finish race",
@@ -1820,7 +1814,7 @@
       "betrieb": "Operations"
     },
     "notice": {
-      "title": "Global notice",
+      "title": "Notice for everyone",
       "description": "A banner on all public displays (results page, My event, boards) and on the referee dashboard — e.g. for a weather warning. Changes appear on the devices with their next poll (a few seconds up to a quarter of a minute).",
       "text": "Notice text",
       "severity": {
@@ -1832,7 +1826,9 @@
       "remove": "Remove notice",
       "saved": "Notice saved",
       "removed": "Notice removed",
-      "saveError": "The notice could not be saved"
+      "saveError": "The notice could not be saved",
+      "action": "Set notice",
+      "active": "A notice for everyone is on"
     },
     "timing": {
       "title": "Timing",
@@ -3065,6 +3061,34 @@
       "inviteError": "Provider could not be invited",
       "uninviteSuccess": "{{name}} uninvited",
       "uninviteError": "{{name}} could not be uninvited"
+    },
+    "raceDay": {
+      "band": {
+        "title": "Now",
+        "current": "Preparing · Running · Under review",
+        "next": "Up next",
+        "waiting": "The next start is waiting for its round to be set",
+        "nothingCurrent": "No race is preparing or under way.",
+        "allDone": "No open starts left in the schedule.",
+        "toDashboard": "Dashboard",
+        "toExecution": "Execution",
+        "automatic": {
+          "referee": "Automatic on: when the referee dashboard finishes a race, it calls the next start group.",
+          "office": "Automatic on: when the race office finishes a race in the schedule, it calls the next start group.",
+          "off": "Automatic off: after a race is finished, the next one is called by hand.",
+          "setting": "Setting"
+        },
+        "manual": {
+          "firstOfDay": "First start of the day – call it by hand",
+          "chainOff": "Automatic off – call the next start by hand",
+          "idle": "Nothing called – the automatic only calls on the next finish"
+        },
+        "unplanned": {
+          "title_one": "One unscheduled race",
+          "title_other": "{{count}} unscheduled races",
+          "hint": "Races without a schedule slot are never called automatically."
+        }
+      }
     }
   },
   "task": {

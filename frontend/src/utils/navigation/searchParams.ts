@@ -6,17 +6,20 @@ import {parseScheduleDay, ScheduleDay} from './scheduleDay.ts'
  * - `tab`: der Reiter eines App-Bereichs (unbekannte Werte fallen weg, auch die alten `general`
  *   und `betrieb` — ohne Reiter zeigt die Seite die Startseite; ob die Person den Reiter sehen
  *   darf, prüft erst `resolveEventTab`, weil die Route die Rechte nicht kennt),
- * - `day`: der gewählte Zeitplan-Tag (`all` oder `YYYY-MM-DD`, siehe scheduleDay.ts).
+ * - `day`: der gewählte Zeitplan-Tag (`all` oder `YYYY-MM-DD`, siehe scheduleDay.ts),
+ * - `notice`: öffnet im Renntag „Hinweis schalten" (Sprung aus Anzeigen und Sprecher).
  */
 export type EventIndexSearch = {
     tab?: EventTabKey
     day?: ScheduleDay
+    notice?: true
 }
 
 /** Für `eventIndexRoute.validateSearch`. */
 export const validateEventIndexSearch = (search: Record<string, unknown>): EventIndexSearch => ({
     tab: isEventTabKey(search.tab) ? search.tab : undefined,
     day: parseScheduleDay(search.day),
+    notice: search.notice === true || search.notice === 'true' ? true : undefined,
 })
 
 /** Reiter der Systemseite (`/administration?tab=…`), in Anzeigereihenfolge. */
