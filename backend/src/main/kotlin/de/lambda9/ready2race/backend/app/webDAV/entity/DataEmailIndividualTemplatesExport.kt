@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.webDAV.entity
 
 import com.fasterxml.jackson.databind.JsonNode
 import de.lambda9.ready2race.backend.app.App
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.email.control.EmailIndividualTemplateRepo
 import de.lambda9.ready2race.backend.app.webDAV.boundary.WebDAVExportService
 import de.lambda9.ready2race.backend.app.webDAV.boundary.WebDAVService.getWebDavDataJsonFileName
@@ -32,7 +33,10 @@ data class DataEmailIndividualTemplatesExport(
         fun importData(data: DataEmailIndividualTemplatesExport): App<WebDAVError.WebDAVImportNextError, Unit> =
             KIO.comprehension {
 
-                !EmailIndividualTemplateRepo.insertJsonData(data.emailIndividualTemplates.toString()).orDie()
+                // Zeilen gehören dem Zielausrichter, nicht dem der Quelle (ADR-0113).
+                val organizer = !OrganizerContext.ofRequest()
+
+                !EmailIndividualTemplateRepo.insertJsonData(ImportOrganizer.assign(data.emailIndividualTemplates, organizer)).orDie()
 
                 unit
             }

@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.webDAV.entity
 
 import com.fasterxml.jackson.databind.JsonNode
 import de.lambda9.ready2race.backend.app.App
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.bankAccount.control.PayeeBankAccountRepo
 import de.lambda9.ready2race.backend.app.contactInformation.control.ContactInformationUsageRepo
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
@@ -68,11 +69,14 @@ data class DataEventExport(
 
         fun importData(data: DataEventExport): App<WebDAVError.WebDAVImportNextError, Unit> = KIO.comprehension {
 
-            !EventRepo.insertJsonData(data.event.toString()).orDie()
+            // Zeilen gehören dem Zielausrichter, nicht dem der Quelle (ADR-0113).
+            val organizer = !OrganizerContext.ofRequest()
 
-            !ContactInformationUsageRepo.insertJsonData(data.contactInformationUsage.toString()).orDie()
+            !EventRepo.insertJsonData(ImportOrganizer.assign(data.event, organizer)).orDie()
 
-            !PayeeBankAccountRepo.insertJsonData(data.payeeBankAccount.toString()).orDie()
+            !ContactInformationUsageRepo.insertJsonData(ImportOrganizer.assign(data.contactInformationUsage, organizer, ImportOrganizer.standardWithoutEvent)).orDie()
+
+            !PayeeBankAccountRepo.insertJsonData(ImportOrganizer.assign(data.payeeBankAccount, organizer, ImportOrganizer.standardWithoutEvent)).orDie()
 
             !EventDayRepo.insertJsonData(data.eventDays.toString()).orDie()
 

@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.webDAV.entity
 
 import com.fasterxml.jackson.databind.JsonNode
 import de.lambda9.ready2race.backend.app.App
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.competitionProperties.control.CompetitionPropertiesHasFeeRepo
 import de.lambda9.ready2race.backend.app.competitionProperties.control.CompetitionPropertiesHasNamedParticipantRepo
 import de.lambda9.ready2race.backend.app.competitionProperties.control.CompetitionPropertiesRepo
@@ -51,8 +52,11 @@ data class DataCompetitionTemplatesExport(
         fun importData(data: DataCompetitionTemplatesExport): App<WebDAVError.WebDAVImportNextError, Unit> =
             KIO.comprehension {
 
+                // Zeilen gehören dem Zielausrichter, nicht dem der Quelle (ADR-0113).
+                val organizer = !OrganizerContext.ofRequest()
+
                 // COMPETITION TEMPLATES
-                !CompetitionTemplateRepo.insertJsonData(data.competitionTemplates.toString()).orDie()
+                !CompetitionTemplateRepo.insertJsonData(ImportOrganizer.assign(data.competitionTemplates, organizer)).orDie()
 
                 // COMPETITION PROPERTIES
                 !CompetitionPropertiesRepo.insertJsonData(data.competitionProperties.toString()).orDie()

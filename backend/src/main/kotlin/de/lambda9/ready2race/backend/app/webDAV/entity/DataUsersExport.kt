@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.webDAV.entity
 
 import com.fasterxml.jackson.databind.JsonNode
 import de.lambda9.ready2race.backend.app.App
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserHasRoleRepo
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserRepo
 import de.lambda9.ready2race.backend.app.auth.control.PrivilegeRepo
@@ -58,6 +59,9 @@ data class DataUsersExport(
 
         fun importData(data: DataUsersExport): App<WebDAVError.WebDAVImportNextError, Unit> = KIO.comprehension {
 
+            // Zeilen gehören dem Zielausrichter, nicht dem der Quelle (ADR-0113).
+            val organizer = !OrganizerContext.ofRequest()
+
             // APP USER & CLUB (circular references - handled with two-phase import)
 
             val clubRecords = !ClubRepo.parseJsonToRecord(data.clubs.toString()).orDie()
@@ -108,7 +112,7 @@ data class DataUsersExport(
 
 
             // ROLES
-            !RoleRepo.insertJsonData(data.roles.toString()).orDie()
+            !RoleRepo.insertJsonData(ImportOrganizer.assign(data.roles, organizer, ImportOrganizer.customRole)).orDie()
 
 
             // PRIVILEGES (not created - only for read purposes) - since privilege ids are generated randomly we need to associate the ones from the import with the ones from the database

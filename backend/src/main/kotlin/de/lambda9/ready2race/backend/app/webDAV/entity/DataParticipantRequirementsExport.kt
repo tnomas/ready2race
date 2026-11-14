@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.webDAV.entity
 
 import com.fasterxml.jackson.databind.JsonNode
 import de.lambda9.ready2race.backend.app.App
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.participantRequirement.control.ParticipantRequirementRepo
 import de.lambda9.ready2race.backend.app.webDAV.boundary.WebDAVExportService
 import de.lambda9.ready2race.backend.app.webDAV.boundary.WebDAVService.getWebDavDataJsonFileName
@@ -32,7 +33,10 @@ data class DataParticipantRequirementsExport(
         fun importData(data: DataParticipantRequirementsExport): App<WebDAVError.WebDAVImportNextError, Unit> =
             KIO.comprehension {
 
-                !ParticipantRequirementRepo.insertJsonData(data.participantRequirements.toString()).orDie()
+                // Zeilen gehören dem Zielausrichter, nicht dem der Quelle (ADR-0113).
+                val organizer = !OrganizerContext.ofRequest()
+
+                !ParticipantRequirementRepo.insertJsonData(ImportOrganizer.assign(data.participantRequirements, organizer)).orDie()
 
                 unit
             }
