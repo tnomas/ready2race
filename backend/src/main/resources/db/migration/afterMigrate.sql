@@ -118,7 +118,9 @@ select au.id,
        au.material_provider,
        mp.name                                                            as material_provider_name
 from app_user au
-         left join app_user_has_role auhr on au.id = auhr.app_user
+         -- Seit B2 kann ein Konto dieselbe Rolle in mehreren Kontexten tragen; die Rollenliste
+         -- nennt jede Rolle einmal, die Zuweisungen mit Kontext liefert AppUserHasRoleRepo.
+         left join (select distinct a.app_user, a.role from app_user_has_role a) auhr on au.id = auhr.app_user
          left join every_role_with_privileges rwp on auhr.role = rwp.id
          left join material_provider mp on mp.id = au.material_provider
 group by au.id, mp.name;
@@ -158,13 +160,28 @@ from app_user_with_roles au
 ;
 
 -- Rechte kommen nur noch über role_has_privilege; die Jobs werden beim Start synchronisiert.
+-- `privileges` ist die Vereinigung über alle Zuweisungen (flache Liste der Nutzer-Auskunft);
+-- `grants` nennt je Privileg und Zuweisung den Kontext (ADR-0115). Die Anfrageprüfung verengt den
+-- Nutzer damit auf das, was im Kontext der Anfrage gilt - ohne weitere Abfrage je Anfrage.
 create view app_user_with_privileges as
 select au.*,
-       coalesce(array_agg(distinct p) filter ( where p.id is not null ), '{}') as privileges
+       coalesce(array_agg(distinct p) filter ( where p.id is not null ), '{}') as privileges,
+       coalesce(jsonb_agg(jsonb_build_object(
+               'privilege', p.id,
+               'action', p.action,
+               'resource', p.resource,
+               'scope', p.scope,
+               'assignment', auhr.id,
+               'role', auhr.role,
+               'organizer', auhr.organizer,
+               'event', auhr.event,
+               'eventOrganizer', e.organizer
+                          )) filter ( where p.id is not null ), '[]'::jsonb) as grants
 from app_user au
          left join app_user_has_role auhr on au.id = auhr.app_user
          left join role_has_privilege rhp on auhr.role = rhp.role
          left join privilege p on rhp.privilege = p.id
+         left join event e on e.id = auhr.event
 group by au.id;
 
 create view named_participant_for_competition_properties as
@@ -466,7 +483,13 @@ select aui.id,
        aui.created_at,
        e                                                                  as email_entity,
        coalesce(array_agg(rwp) filter ( where rwp.id is not null ), '{}') as roles,
-       cb                                                                 as created_by
+       cb                                                                 as created_by,
+       aui.app_user,
+       coalesce(jsonb_agg(jsonb_build_object(
+               'role', auihr.role,
+               'organizer', auihr.organizer,
+               'event', auihr.event
+                          )) filter ( where auihr.role is not null ), '[]'::jsonb) as assignments
 from app_user_invitation aui
          left join app_user_invitation_to_email auite on aui.id = auite.app_user_invitation
          left join email e on auite.email = e.id

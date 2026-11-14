@@ -18,6 +18,12 @@ import javax.sql.DataSource
 
 data class Env(
     val config: Config,
+    /**
+     * Was die Prüfung einer Anfrage über ihren Kontext festgestellt hat (ADR-0115). Je Anfrage eine
+     * eigene Kopie der Umgebung (`ApplicationCall.kioEnv`); Hintergrundjobs setzen ihn ausdrücklich
+     * ([RequestScope.forOrganizer]), sonst ist er leer.
+     */
+    val request: RequestScope? = null,
 ) {
 
     companion object {

@@ -201,6 +201,8 @@ private suspend fun DefaultWebSocketServerSession.boardViewSocket(env: JEnv) {
 
     val sessionAuthorized = authenticateAnyWithToken(
         token,
+        // Nur die Veranstaltung: ob das Board zu ihr gehört, prüft der Handshake unten selbst (1003).
+        listOf("eventId" to eventId.toString()),
         Privilege.ReadBoardGlobal,
         Privilege.ReadEventGlobal,
     ).unsafeRunSync(env).fold(
@@ -305,6 +307,8 @@ private suspend fun DefaultWebSocketServerSession.streamSceneSocket(env: JEnv) {
 
     val sessionAuthorized = authenticateAnyWithToken(
         token,
+        // Nur die Veranstaltung: ob die Szene zu ihr gehört, prüft der Handshake unten selbst (1003).
+        listOf("eventId" to eventId.toString()),
         Privilege.ReadStreamGlobal,
         Privilege.ReadEventGlobal,
     ).unsafeRunSync(env).fold(
@@ -390,6 +394,7 @@ private suspend fun DefaultWebSocketServerSession.timingSocket(env: JEnv) {
 
     val sessionAuthorized = authenticateAnyWithToken(
         token,
+        listOf("eventId" to eventId.toString()),
         Privilege.UpdateAppTimingGlobal,
         Privilege.UpdateEventGlobal,
         Privilege.ReadEventGlobal,

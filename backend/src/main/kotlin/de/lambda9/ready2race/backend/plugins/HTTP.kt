@@ -33,6 +33,8 @@ fun Application.configureHTTP(mode: Config.Mode) {
             anyHost()
             allowHeader(HttpHeaders.ContentType)
             allowHeader("X-Api-Session")
+            // Ausrichter einer Anfrage ohne Veranstaltung (ADR-0115).
+            allowHeader(de.lambda9.ready2race.backend.app.auth.boundary.ORGANIZER_HEADER)
             // Geteilte Zeitnahme-Geräte schicken ihr Geräte-Token als eigenen Header - der löst
             // einen Preflight aus, der ohne diese Freigabe im DEV-Setup (Frontend auf eigenem
             // Port) in 403 liefe. In PROD liefert der Server das Frontend selbst, kein CORS.

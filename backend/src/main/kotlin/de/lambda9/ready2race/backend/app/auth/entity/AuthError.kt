@@ -8,7 +8,14 @@ enum class AuthError : ServiceError {
 
     CredentialsIncorrect,
     TokenInvalid,
-    PrivilegeMissing;
+    PrivilegeMissing,
+
+    /**
+     * Die Objekte einer Anfrage gehören nicht zusammen (z. B. ein Wettkampf einer anderen
+     * Veranstaltung unter `/event/{eventId}`) oder die Kopfzeile `X-Organizer` widerspricht ihnen.
+     * Antwortet wie ein fehlendes Objekt.
+     */
+    ContextMismatch;
 
     override fun respond(): ApiError = when (this) {
         CredentialsIncorrect -> ApiError(status = HttpStatusCode.Unauthorized, message = "Incorrect credentials")
@@ -16,6 +23,10 @@ enum class AuthError : ServiceError {
         PrivilegeMissing -> ApiError(
             status = HttpStatusCode.Forbidden,
             message = "Missing privilege",
+        )
+        ContextMismatch -> ApiError(
+            status = HttpStatusCode.NotFound,
+            message = "Object not found in this context",
         )
     }
 }

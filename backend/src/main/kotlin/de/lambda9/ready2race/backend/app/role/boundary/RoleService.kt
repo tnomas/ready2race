@@ -36,7 +36,7 @@ object RoleService {
     /** Welche Scopes eine Rolle der jeweiligen Ebene tragen darf. */
     private fun scopesFor(level: RoleLevel): Set<Privilege.Scope> = when (level) {
         RoleLevel.SELF, RoleLevel.CLUB -> setOf(Privilege.Scope.OWN)
-        RoleLevel.EVENT, RoleLevel.ORGANIZER -> setOf(Privilege.Scope.OWN, Privilege.Scope.GLOBAL) // GLOBAL nur bis Schritt 3
+        RoleLevel.EVENT, RoleLevel.ORGANIZER -> setOf(Privilege.Scope.OWN, Privilege.Scope.GLOBAL) // GLOBAL = voll im Kontext der Zuweisung
         RoleLevel.GLOBAL -> Privilege.Scope.entries.toSet()
     }
 

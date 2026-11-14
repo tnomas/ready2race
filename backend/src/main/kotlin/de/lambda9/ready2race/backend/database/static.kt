@@ -11,12 +11,12 @@ val USER_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000001")!!
 val CLUB_REPRESENTATIVE_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000002")!!
 val SUPERADMIN_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000003")!!
 
-// Jobs der Ebene Veranstalter (bis zum Mandanten-Umbau GLOBAL)
+// Jobs der Ebene Ausrichter (Zuweisung beim Ausrichter, ADR-0115)
 val COMPETITION_MANAGEMENT_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000010")!!
 val REGISTRATION_OFFICE_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000011")!!
 val FINANCE_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000012")!!
 
-// Jobs der Ebene Veranstaltung (Scope EVENT kommt in Schritt 3, bis dahin GLOBAL)
+// Jobs der Ebene Veranstaltung (Zuweisung an einer Veranstaltung oder beim Ausrichter, ADR-0115)
 val JUDGE_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000020")!!
 val TIMEKEEPER_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000021")!!
 val ANNOUNCER_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000022")!!

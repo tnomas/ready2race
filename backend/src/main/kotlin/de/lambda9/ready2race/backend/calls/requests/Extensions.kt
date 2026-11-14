@@ -1,7 +1,11 @@
 package de.lambda9.ready2race.backend.calls.requests
 
 import de.lambda9.ready2race.backend.app.App
+import de.lambda9.ready2race.backend.app.auth.boundary.Access
 import de.lambda9.ready2race.backend.app.auth.boundary.AuthService
+import de.lambda9.ready2race.backend.app.auth.boundary.RequestContextResolver
+import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
+import de.lambda9.ready2race.backend.plugins.kioEnv
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.captcha.boundary.CaptchaService
@@ -69,13 +73,44 @@ fun AppUserWithPrivilegesRecord.covers(record: PrivilegeRecord): Boolean =
             && Privilege.Scope.valueOf(it.scope).level >= Privilege.Scope.valueOf(record.scope).level
     }
 
+/**
+ * Der Nutzer der Sitzung, geprüft im Kontext dieser Anfrage (ADR-0115, Design 6.5): Der Kontext
+ * (Veranstaltung → Ausrichter, sonst Ausrichter, sonst Plattform) wird einmal aufgelöst, der Nutzer
+ * auf die dort geltenden Privilegien verengt. Alle `authenticate…` laufen hier durch; die Route nennt
+ * weiter nur das Recht.
+ */
+private fun ApplicationCall.userInContext(): App<AuthError, Pair<AppUserWithPrivilegesRecord, RequestContext>> =
+    KIO.comprehension {
+        val user = !AuthService.useSessionToken(sessions.get<UserSession>()?.token)
+        val context = !RequestContextResolver.resolve(this@userInContext, user)
+        KIO.ok(Access.narrow(user, context) to context)
+    }
+
+/**
+ * Ein Recht ist im Kontext geprüft: Ab jetzt liefert `OrganizerContext.ofRequest()` dessen
+ * Ausrichter.
+ */
+private fun ApplicationCall.contextVerified(context: RequestContext) {
+    kioEnv.env.request?.let {
+        it.context = context
+        it.organizer = context.organizerId
+    }
+}
+
+private fun ApplicationCall.checked(
+    condition: (AppUserWithPrivilegesRecord) -> Boolean,
+): App<AuthError, AppUserWithPrivilegesRecord> = userInContext().andThen { (user, context) ->
+    if (condition(user)) {
+        contextVerified(context)
+        KIO.ok(user)
+    } else {
+        KIO.fail(AuthError.PrivilegeMissing)
+    }
+}
+
 fun ApplicationCall.authenticate(
     privilege: Privilege,
-): App<AuthError, AppUserWithPrivilegesRecord> =
-    AuthService.useSessionToken(sessions.get<UserSession>()?.token).failIf(
-        condition = { user -> !user.hasPrivilege(privilege) },
-        transform = { AuthError.PrivilegeMissing },
-    )
+): App<AuthError, AppUserWithPrivilegesRecord> = checked { it.hasPrivilege(privilege) }
 
 fun ApplicationCall.optionalAuthenticate(
     privilege: Privilege
@@ -84,44 +119,50 @@ fun ApplicationCall.optionalAuthenticate(
 
 fun ApplicationCall.authenticateAny(
     vararg privileges: Privilege,
-): App<AuthError, AppUserWithPrivilegesRecord> =
-    authenticateAnyWithToken(sessions.get<UserSession>()?.token, *privileges)
+): App<AuthError, AppUserWithPrivilegesRecord> = checked { user -> privileges.any { user.hasPrivilege(it) } }
 
 /** Wie [ApplicationCall.authenticate], verlangt aber **alle** genannten Rechte zugleich. */
 fun ApplicationCall.authenticateAll(
     vararg privileges: Privilege,
-): App<AuthError, AppUserWithPrivilegesRecord> =
-    AuthService.useSessionToken(sessions.get<UserSession>()?.token).failIf(
-        condition = { user -> privileges.any { !user.hasPrivilege(it) } },
-        transform = { AuthError.PrivilegeMissing },
-    )
+): App<AuthError, AppUserWithPrivilegesRecord> = checked { user -> privileges.all { user.hasPrivilege(it) } }
 
 /**
- * Same as [ApplicationCall.authenticateAny], but for callers that hold the raw session token
- * instead of a call session - e.g. websocket handshakes, where browsers cannot set the
- * `X-Api-Session` header and the token arrives via the `Sec-WebSocket-Protocol` header.
+ * Für Websocket-Handshakes, bei denen der Browser `X-Api-Session` nicht setzen kann und der Token im
+ * `Sec-WebSocket-Protocol` kommt. [contextParams] sind die Objekte des Kanals (z. B.
+ * `eventId`, `boardId`); geprüft wird wie bei jeder Anfrage in deren Kontext.
  */
 fun authenticateAnyWithToken(
     token: String?,
+    contextParams: List<Pair<String, String>>,
     vararg privileges: Privilege,
-): App<AuthError, AppUserWithPrivilegesRecord> =
-    AuthService.useSessionToken(token).failIf(
-        condition = { user -> privileges.none { user.hasPrivilege(it) } },
-        transform = { AuthError.PrivilegeMissing },
-    )
+): App<AuthError, AppUserWithPrivilegesRecord> = KIO.comprehension {
+    val user = !AuthService.useSessionToken(token)
+    val context = !RequestContextResolver.resolve(contextParams, "", null, user)
+    val narrowed = Access.narrow(user, context)
+    if (privileges.any { narrowed.hasPrivilege(it) }) KIO.ok(narrowed) else KIO.fail(AuthError.PrivilegeMissing)
+}
 
+/**
+ * Nutzer und höchster Scope des Rechts im Kontext der Anfrage. `GLOBAL` heißt hier "voll im
+ * geprüften Kontext" (an der Veranstaltung, beim Ausrichter oder plattformweit); `OWN` prüft die
+ * Route gegen Verein bzw. Anbieter.
+ */
 fun ApplicationCall.authenticate(
     action: Privilege.Action,
     resource: Privilege.Resource,
 ): App<AuthError, Pair<AppUserWithPrivilegesRecord, Privilege.Scope>> =
-    AuthService.useSessionToken(sessions.get<UserSession>()?.token).map { user ->
-        user.privileges!!
+    userInContext().andThen { (user, context) ->
+        val scope = user.privileges!!
             .filter { it!!.action == action.name && it.resource == resource.name }
             .map { Privilege.Scope.valueOf(it!!.scope) }
             .maxByOrNull { it.level }
-            ?.let { user to it }
+        if (scope == null) {
+            KIO.fail(AuthError.PrivilegeMissing)
+        } else {
+            contextVerified(context)
+            KIO.ok(user to scope)
+        }
     }
-        .onNullFail { AuthError.PrivilegeMissing }
 
 fun ApplicationCall.optionalAuthenticate(
     action: Privilege.Action,
@@ -129,11 +170,9 @@ fun ApplicationCall.optionalAuthenticate(
 ): App<Nothing, Pair<AppUserWithPrivilegesRecord, Privilege.Scope>?> =
     authenticate(action, resource).recoverDefault { null }
 
-fun ApplicationCall.authenticate(): App<AuthError, AppUserWithPrivilegesRecord> = KIO.comprehension {
-
-    val userSession = sessions.get<UserSession>()
-    AuthService.useSessionToken(userSession?.token)
-}
+/** Nur angemeldet, ohne Recht: der Nutzer, verengt auf den Kontext der Anfrage. */
+fun ApplicationCall.authenticate(): App<AuthError, AppUserWithPrivilegesRecord> =
+    userInContext().map { it.first }
 
 fun ApplicationCall.optionalAuthenticate(): App<Nothing, AppUserWithPrivilegesRecord?> =
     authenticate().recoverDefault { null }

@@ -74,7 +74,7 @@ sealed class Job(
      * Schritt 3 - die Nutzerseite verlangt zusätzlich UPDATE USER.
      */
     data object CompetitionManagement : Job(
-        "COMPETITION_MANAGEMENT", COMPETITION_MANAGEMENT_ROLE, RoleLevel.GLOBAL, "Competition management",
+        "COMPETITION_MANAGEMENT", COMPETITION_MANAGEMENT_ROLE, RoleLevel.ORGANIZER, "Competition management",
         listOf(
             CreateEventGlobal, ReadEventGlobal, UpdateEventGlobal, DeleteEventGlobal,
             ReadRegistrationGlobal, UpdateRegistrationGlobal,
@@ -94,7 +94,7 @@ sealed class Job(
     )
 
     data object RegistrationOffice : Job(
-        "REGISTRATION_OFFICE", REGISTRATION_OFFICE_ROLE, RoleLevel.GLOBAL, "Registration office",
+        "REGISTRATION_OFFICE", REGISTRATION_OFFICE_ROLE, RoleLevel.ORGANIZER, "Registration office",
         listOf(
             ReadEventGlobal,
             ReadRegistrationGlobal, UpdateRegistrationGlobal,
@@ -104,7 +104,7 @@ sealed class Job(
     )
 
     data object Finance : Job(
-        "FINANCE", FINANCE_ROLE, RoleLevel.GLOBAL, "Finance",
+        "FINANCE", FINANCE_ROLE, RoleLevel.ORGANIZER, "Finance",
         listOf(
             ReadEventGlobal,
             CreateInvoiceGlobal, ReadInvoiceGlobal, UpdateInvoiceGlobal,
