@@ -1828,7 +1828,8 @@
       "removed": "Notice removed",
       "saveError": "The notice could not be saved",
       "action": "Set notice",
-      "active": "A notice for everyone is on"
+      "active": "A notice for everyone is on",
+      "jump": "Set notice for everyone"
     },
     "timing": {
       "title": "Timing",

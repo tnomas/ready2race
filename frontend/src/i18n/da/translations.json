@@ -1828,7 +1828,8 @@
       "removed": "Meddelelse fjernet",
       "saveError": "Meddelelsen kunne ikke gemmes",
       "action": "Sæt meddelelse",
-      "active": "En meddelelse til alle er slået til"
+      "active": "En meddelelse til alle er slået til",
+      "jump": "Sæt meddelelse til alle"
     },
     "timing": {
       "title": "Tidtagning",

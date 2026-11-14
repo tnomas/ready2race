@@ -2,6 +2,7 @@ import {Box} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {PageHeader} from '@components/ui'
 import BoardsPanel from '@components/event/board/BoardsPanel'
+import NoticeJumpLink from '@components/eventNotice/NoticeJumpLink.tsx'
 import {eventInfoRoute} from '@routes'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {readBoardGlobal, readEventGlobal} from '@authorization/privileges.ts'
@@ -25,7 +26,10 @@ const EventInfoPage = () => {
     // insgesamt — ein ungeprüfter Aufruf von getBoards liefe sonst in den 403 des Servers.
     return (
         <Box>
-            <PageHeader title={t('apps.areas.boards')} />
+            <PageHeader
+                title={t('apps.areas.boards')}
+                actions={<NoticeJumpLink eventId={eventId} />}
+            />
             {(user.checkPrivilege(readBoardGlobal) || user.checkPrivilege(readEventGlobal)) && (
                 <BoardsPanel eventId={eventId} />
             )}

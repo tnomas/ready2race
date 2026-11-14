@@ -41,6 +41,7 @@ import {stretchedPollMs} from '@utils/eventChange/eventChangePush.ts'
 import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket.ts'
 import {useParams} from '@tanstack/react-router'
 import {IconButtonLink} from '@components/ui/links.tsx'
+import NoticeJumpLink from '@components/eventNotice/NoticeJumpLink.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {visibleEventApps, workplaceBackLink} from '../event/eventApps.ts'
 import {format} from 'date-fns'
@@ -386,6 +387,11 @@ const SpeakerBoardPage = () => {
                             )}
                         </Typography>
                     </Box>
+                    <NoticeJumpLink
+                        eventId={eventId}
+                        variant={'icon'}
+                        color={colors.textSecondary}
+                    />
                     {nextMatch && (
                         <ButtonBase
                             onClick={() => selectMatchManually(nextMatch)}
