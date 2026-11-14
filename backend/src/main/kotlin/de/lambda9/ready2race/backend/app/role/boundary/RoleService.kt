@@ -221,7 +221,11 @@ object RoleService {
         targetUserId: UUID,
     ): App<ServiceError, Unit> = checkRules(requester, listOf(role), targetUserId)
 
-    private fun checkRules(
+    /**
+     * Die drei Vergaberegeln ohne die Kontextregeln - für die erneute Prüfung einer Einladung bei
+     * der Annahme: [requester] ist der Einladende, schon auf den Kontext der Zuweisung verengt.
+     */
+    fun checkRules(
         requester: AppUserWithPrivilegesRecord,
         roles: List<UUID>,
         targetUserId: UUID?,

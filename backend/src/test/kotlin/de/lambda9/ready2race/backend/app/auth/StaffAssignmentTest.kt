@@ -1,6 +1,9 @@
 package de.lambda9.ready2race.backend.app.auth
 
 import de.lambda9.ready2race.backend.database.ADMIN_ROLE
+import de.lambda9.ready2race.backend.database.CLUB_REPRESENTATIVE_ROLE
+import de.lambda9.ready2race.backend.database.MATERIAL_PROVIDER_ROLE
+import de.lambda9.ready2race.backend.database.SUPERADMIN_ROLE
 import de.lambda9.ready2race.backend.database.COMPETITION_MANAGEMENT_ROLE
 import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.database.JUDGE_ROLE
@@ -14,6 +17,7 @@ import io.ktor.http.*
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -128,5 +132,109 @@ class StaffAssignmentTest {
         assertEquals(eventA1, event)
         // Die Adresse gehört weiter dem Konto.
         assertEquals(1L, !Jooq.query { fetchOne("select count(*) from email_address where email = 'vorhanden@example.org'")!!.get(0) as Long })
+    }
+
+    /**
+     * Rechteausweitung über das Team (Review B2): Ein Konto mit STAFF nur an A1 vergibt nichts an
+     * A2, beim Ausrichter oder plattformweit, keine Plattform- oder systemverwalteten Rollen, nichts
+     * an sich selbst, entzieht keine Zuweisung beim Ausrichter und legt keine eigene Rolle an.
+     */
+    @Test
+    fun `Team an einer Veranstaltung weitet keine Rechte aus`() = testApplicationComprehension {
+        client.get("/api/health")
+        !Jooq.query {
+            listOf(eventA1, eventA2).forEach {
+                execute("insert into event (id, name, organizer, published, created_at, updated_at) values (?, 'Regatta', ?, false, now(), now())", it, FIRST_ORGANIZER)
+            }
+        }
+        val (leadId, lead) = !account("leitung-a1@example.org", COMPETITION_MANAGEMENT_ROLE, event = eventA1)
+        val (otherId, _) = !account("anderes@example.org", null)
+        val (orgLeadId, _) = !account("leitung-org@example.org", COMPETITION_MANAGEMENT_ROLE, organizer = FIRST_ORGANIZER)
+        val orgAssignment = !Jooq.query {
+            fetchOne("select id from app_user_has_role where app_user = ? and role = ?", orgLeadId, COMPETITION_MANAGEMENT_ROLE)!!.get(0) as UUID
+        }
+
+        suspend fun post(path: String, body: String) = client.post("/api$path") {
+            header("X-Api-Session", lead)
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+        fun refused(status: HttpStatusCode) = !status.isSuccess()
+
+        // Im eigenen Bereich geht es (Gegenprobe).
+        val ok = post("/event/$eventA1/staff", """{"userId":"$otherId","roleId":"$JUDGE_ROLE"}""")
+        assertEquals(HttpStatusCode.Created, ok.status, ok.bodyAsText())
+
+        // Andere Veranstaltung, Ausrichter: kein STAFF dort.
+        assertEquals(HttpStatusCode.Forbidden, post("/event/$eventA2/staff", """{"userId":"$otherId","roleId":"$JUDGE_ROLE"}""").status)
+        assertEquals(HttpStatusCode.Forbidden, post("/organizer/$FIRST_ORGANIZER/staff", """{"userId":"$otherId","roleId":"$JUDGE_ROLE"}""").status)
+        assertEquals(HttpStatusCode.Forbidden, post("/event/$eventA2/staff/invitation", """{"email":"neu-a2@example.org","firstname":"N","lastname":"N","language":"DE","roles":["$JUDGE_ROLE"],"callbackUrl":"http://localhost/accept/"}""").status)
+
+        // Plattform-, Superadmin- und systemverwaltete Rollen: nicht an einer Veranstaltung.
+        listOf(ADMIN_ROLE, SUPERADMIN_ROLE, CLUB_REPRESENTATIVE_ROLE, MATERIAL_PROVIDER_ROLE, USER_ROLE).forEach { role ->
+            val r = post("/event/$eventA1/staff", """{"userId":"$otherId","roleId":"$role"}""")
+            assertTrue(refused(r.status), "Rolle $role an A1: ${r.status}")
+        }
+        // Nicht an sich selbst (auch keine weitere Rolle).
+        assertTrue(refused(post("/event/$eventA1/staff", """{"userId":"$leadId","roleId":"$TIMEKEEPER_ROLE"}""").status))
+
+        // Eine Zuweisung beim Ausrichter entzieht man nicht über das Team der Veranstaltung.
+        val removeOrg = client.delete("/api/event/$eventA1/staff/$orgAssignment") { header("X-Api-Session", lead) }
+        assertEquals(HttpStatusCode.NotFound, removeOrg.status, removeOrg.bodyAsText())
+        assertEquals(1L, !Jooq.query { fetchOne("select count(*) from app_user_has_role where id = ?", orgAssignment)!!.get(0) as Long })
+
+        // Keine eigene Rolle, kein fremdes Konto, keine Einladung der Plattform.
+        assertEquals(HttpStatusCode.Forbidden, post("/role", """{"name":"Mehr","description":null,"privileges":[],"job":"JUDGE"}""").status)
+        val putUser = client.put("/api/user/$otherId") {
+            header("X-Api-Session", lead)
+            contentType(ContentType.Application.Json)
+            setBody("""{"firstname":"X","lastname":"Y","roles":["$JUDGE_ROLE"]}""")
+        }
+        assertEquals(HttpStatusCode.Forbidden, putUser.status, putUser.bodyAsText())
+        assertEquals(HttpStatusCode.Forbidden, post("/user/invitation", """{"email":"neu-p@example.org","firstname":"N","lastname":"N","language":"DE","roles":["$JUDGE_ROLE"],"callbackUrl":"http://localhost/accept/"}""").status)
+    }
+
+    /**
+     * Eine offene Einladung trägt nur, solange der Einladende das Recht im Kontext der Einladung
+     * noch hält (Review B2); ein anderes Konto bestätigt sie nie.
+     */
+    @Test
+    fun `Einladung gilt nur mit dem Recht des Einladenden`() = testApplicationComprehension {
+        client.get("/api/health")
+        !Jooq.query {
+            execute("insert into event (id, name, organizer, published, created_at, updated_at) values (?, 'Regatta', ?, false, now(), now())", eventA1, FIRST_ORGANIZER)
+        }
+        val (leadId, lead) = !account("leitung3@example.org", COMPETITION_MANAGEMENT_ROLE, event = eventA1)
+        val (existingId, existing) = !account("eingeladen@example.org", null)
+        val (_, stranger) = !account("fremder@example.org", null)
+
+        suspend fun invite(email: String) = client.post("/api/event/$eventA1/staff/invitation") {
+            header("X-Api-Session", lead)
+            contentType(ContentType.Application.Json)
+            setBody("""{"email":"$email","firstname":"V","lastname":"H","language":"DE","roles":["$JUDGE_ROLE"],"callbackUrl":"http://localhost/accept/"}""")
+        }
+        assertEquals(HttpStatusCode.NoContent, invite("eingeladen@example.org").status)
+        assertEquals(HttpStatusCode.NoContent, invite("ganz-neu@example.org").status)
+        val tokenExisting = !Jooq.query { fetchOne("select token from app_user_invitation where app_user = ?", existingId)!!.get(0) as String }
+        val tokenNew = !Jooq.query { fetchOne("select token from app_user_invitation where email = 'ganz-neu@example.org'")!!.get(0) as String }
+
+        suspend fun confirm(session: String, token: String) = client.post("/api/user/invitation/confirm") {
+            header("X-Api-Session", session)
+            contentType(ContentType.Application.Json)
+            setBody("""{"token":"$token"}""")
+        }
+        // Ein fremdes Konto bestätigt nicht - und verbraucht die Einladung dabei nicht.
+        assertEquals(HttpStatusCode.NotFound, confirm(stranger, tokenExisting).status)
+
+        // Der Einladende verliert sein Recht an A1.
+        !Jooq.query { execute("delete from app_user_has_role where app_user = ? and role = ?", leadId, COMPETITION_MANAGEMENT_ROLE) }
+
+        assertEquals(HttpStatusCode.NotFound, confirm(existing, tokenExisting).status)
+        val accept = client.post("/api/user/invitation/accept") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"token":"$tokenNew","password":"einLangesPasswort1!"}""")
+        }
+        assertEquals(HttpStatusCode.NotFound, accept.status, accept.bodyAsText())
+        assertFalse(!Jooq.query { fetchOne("select exists(select 1 from app_user_has_role where role = ? and event = ?)", JUDGE_ROLE, eventA1)!!.get(0) as Boolean })
     }
 }

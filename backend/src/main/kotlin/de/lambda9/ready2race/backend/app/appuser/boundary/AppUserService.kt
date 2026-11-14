@@ -1,6 +1,8 @@
 package de.lambda9.ready2race.backend.app.appuser.boundary
 
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+import de.lambda9.ready2race.backend.app.auth.boundary.Access
+import de.lambda9.ready2race.backend.app.auth.boundary.RequestContextResolver
 
 import de.lambda9.ready2race.backend.afterNow
 import de.lambda9.ready2race.backend.app.App
@@ -440,10 +442,10 @@ object AppUserService {
         val record = !invitation.toAppUser(request.password)
         val id = !createUser(record, listOf(USER_ROLE))
 
-        // Die Rollen wurden beim Einladen geprüft und werden hier unverändert zugewiesen.
-        // Ist das einladende Konto inzwischen weg, gilt die Einladung nicht mehr - lieber eine
-        // neue verschicken, als eine Vergabe ohne Absender auszuführen.
-        !KIO.failOn(invitation.createdBy?.id == null) { AppUserError.InvitationNotFound }
+        // Ist das einladende Konto inzwischen weg oder hat es sein Recht im Kontext der Einladung
+        // verloren, gilt die Einladung nicht mehr - lieber eine neue verschicken, als eine Vergabe
+        // ohne berechtigten Absender auszuführen.
+        !recheckInviter(invitation, id)
 
         !assignInvitedRoles(id, invitation)
 
@@ -463,9 +465,35 @@ object AppUserService {
         val invitation = !AppUserInvitationRepo.consumeWithRoles(request.token).orDie()
             .onNullFail { AppUserError.InvitationNotFound }
         !KIO.failOn(invitation.appUser != user.id) { AppUserError.InvitationNotFound }
-        !KIO.failOn(invitation.createdBy?.id == null) { AppUserError.InvitationNotFound }
+        !recheckInviter(invitation, user.id)
         !assignInvitedRoles(user.id!!, invitation)
         noData
+    }
+
+    /**
+     * Die Vergaberegeln noch einmal mit dem heutigen Stand des Einladenden, je Rolle im Kontext der
+     * Zuweisung (ADR-0115): Wer sein Team-Recht an der Veranstaltung verloren hat, vergibt über
+     * eine offene Einladung nichts mehr. Fehlschlag sieht aus wie eine unbekannte Einladung.
+     */
+    private fun recheckInviter(
+        invitation: AppUserInvitationWithRolesRecord,
+        targetUserId: UUID?,
+    ): App<AppUserError, Unit> = KIO.comprehension {
+        val inviterId = invitation.createdBy?.id
+            ?: return@comprehension KIO.fail(AppUserError.InvitationNotFound)
+        val inviter = !AppUserRepo.getWithPrivileges(inviterId).orDie()
+            .onNullFail { AppUserError.InvitationNotFound }
+        InvitationAssignment.parse(invitation.assignments?.data()).forEach { assignment ->
+            val context = when {
+                assignment.event != null -> !RequestContextResolver.loadEvent(assignment.event).orDie()
+                    ?: RequestContext.Platform
+                assignment.organizer != null -> RequestContext.Organizer(assignment.organizer)
+                else -> RequestContext.Platform
+            }
+            !RoleService.checkRules(Access.narrow(inviter, context), listOf(assignment.role), targetUserId)
+                .mapError { AppUserError.InvitationNotFound }
+        }
+        KIO.unit
     }
 
     private fun assignInvitedRoles(

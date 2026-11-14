@@ -10,6 +10,7 @@ import de.lambda9.ready2race.backend.app.appuser.entity.AcceptInvitationRequest
 import de.lambda9.ready2race.backend.app.appuser.entity.AppUserError
 import de.lambda9.ready2race.backend.app.email.entity.EmailLanguage
 import de.lambda9.ready2race.backend.app.role.entity.Job
+import de.lambda9.ready2race.backend.database.ADMIN_ROLE
 import de.lambda9.ready2race.backend.database.SYSTEM_USER
 import de.lambda9.ready2race.backend.database.USER_ROLE
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserInvitationHasRoleRecord
@@ -54,6 +55,9 @@ class InvitationAcceptTest {
                 updatedBy = SYSTEM_USER,
             )
         )
+        // Seit dem Review B2 prüft die Annahme die Vergaberegeln noch einmal mit dem heutigen Stand
+        // des Einladenden: Er braucht ein Team-Recht, das die eingeladene Rolle deckt.
+        !Jooq.query { execute("insert into app_user_has_role (app_user, role) values (?, ?)", id, ADMIN_ROLE) }
         return id
     }
 
