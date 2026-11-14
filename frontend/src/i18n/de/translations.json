@@ -5390,7 +5390,8 @@
       "otherEvents": "Veranstaltungen",
       "lastOpened": "zuletzt geöffnet",
       "newWindow": "öffnet in neuem Fenster",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "readOnly": "nur lesen"
     },
     "start": {
       "appsLabel": "Deine Apps",

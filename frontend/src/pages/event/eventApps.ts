@@ -32,6 +32,7 @@ import {
     readLiveDashboardGlobal,
     readMaterialOwn,
     readRegistrationGlobal,
+    updateRegistrationGlobal,
     readStreamGlobal,
     readUserGlobal,
     updateAppTimingGlobal,
@@ -159,7 +160,18 @@ export type EventArea = {
     views?: readonly EventTabKey[]
     /** Weitere Adressen, die zum Bereich gehören (Unterseiten). */
     also?: readonly AreaMatch[]
+    /** Wer den Bereich bedient (Schreibknöpfe); Grundlage von Einstieg und Weiterleitung. */
     visible: (access: EventAppAccess) => boolean
+    /**
+     * Wer den Bereich zusätzlich **lesend** sieht (ADR-0114): ohne Schreibknöpfe, ohne Zahnrad. Die
+     * Seiten prüfen ihre Schreibknöpfe weiter selbst (UPDATE EVENT).
+     */
+    read?: (access: EventAppAccess) => boolean
+    /**
+     * Wer den Bereich schreibend hält, wenn das nicht schon `visible` ist: Die Meldungen sieht die
+     * Kasse mit READ REGISTRATION, sie bearbeitet sie aber nicht — ihr Einstieg ist „Kasse" (O2).
+     */
+    writes?: (access: EventAppAccess) => boolean
 }
 
 export type EventAppId =
@@ -212,12 +224,18 @@ const manage = can(updateEventGlobal)
 const clubRep: Rule = a =>
     a.loggedIn && Boolean(a.clubId) && a.getPrivilegeScope('READ', 'REGISTRATION') === 'OWN'
 
+/**
+ * Lesesicht des Regattabüros (ADR-0114): wer die Veranstaltung GLOBAL lesen darf, sieht Planung,
+ * Renntag und Ergebnisse lesend. Die Vereinsvertretung (READ EVENT OWN) hat ihre eigene App.
+ */
+const readsEvent = can(readEventGlobal)
+
 const area = (
     id: EventAreaId,
     icon: SvgIconComponent,
     target: AreaTarget,
     visible: Rule,
-    extra: Pick<EventArea, 'views' | 'also'> = {},
+    extra: Pick<EventArea, 'views' | 'also' | 'read' | 'writes'> = {},
 ): EventArea => ({id, labelKey: `apps.areas.${id}`, icon, target, visible, ...extra})
 
 const tab = (key: EventTabKey): AreaTarget => ({kind: 'tab', tab: key})
@@ -249,6 +267,7 @@ export const EVENT_APPS: readonly EventApp[] = [
         [
             area('planning', EmojiEventsOutlined, tab('competitions'), manage, {
                 also: [{segment: 'competition'}, {segment: 'eventDay'}],
+                read: readsEvent,
             }),
             area(
                 'registrations',
@@ -258,14 +277,16 @@ export const EVENT_APPS: readonly EventApp[] = [
                 {
                     views: ['registrations', 'participants'],
                     also: [{segment: 'registration'}, {segment: 'register'}],
+                    writes: any(can(updateRegistrationGlobal), manage),
                 },
             ),
-            area('raceDay', CalendarMonthOutlined, tab('schedule'), manage),
+            area('raceDay', CalendarMonthOutlined, tab('schedule'), manage, {read: readsEvent}),
             area(
                 'results',
                 WorkspacePremiumOutlined,
                 tab('results'),
                 any(manage, can(updateResultGlobal)),
+                {read: readsEvent},
             ),
             area(
                 'cash',
@@ -274,7 +295,8 @@ export const EVENT_APPS: readonly EventApp[] = [
                 any(can(readInvoiceGlobal), can(createInvoiceGlobal)),
             ),
         ],
-        // „Einstellungen" der Veranstaltung (A3 zerlegt sie): dasselbe Leserecht wie bisher.
+        // „Einstellungen" der Veranstaltung (A3 zerlegt sie): dasselbe Leserecht wie bisher, aber
+        // nur für wen das Regattabüro nicht bloß Lesesicht ist (`appSettingsVisible`).
         {kind: 'target', target: tab('settings'), visible: can(readEventGlobal)},
     ),
     app(
@@ -431,13 +453,30 @@ export type VisibleEventApp = EventApp & {visibleAreas: EventArea[]}
 /** Die Apps, die eine Person in der Veranstaltung sieht, mit ihren sichtbaren Bereichen. */
 export function visibleEventApps(access: EventAppAccess): VisibleEventApp[] {
     return EVENT_APPS.filter(isAppActive)
-        .map(a => ({...a, visibleAreas: a.areas.filter(ar => ar.visible(access))}))
+        .map(a => ({
+            ...a,
+            visibleAreas: a.areas.filter(ar => ar.visible(access) || (ar.read?.(access) ?? false)),
+        }))
         .filter(a => a.visibleAreas.length > 0)
 }
 
-/** Ob das Zahnrad der App für die Person erscheint. */
+/** Sieht die Person den Bereich nur lesend (ohne Schreibknöpfe)? */
+export const areaReadOnly = (ar: EventArea, access: EventAppAccess): boolean =>
+    !ar.visible(access) && (ar.read?.(access) ?? false)
+
+/** Hält die Person den Bereich schreibend? Grundlage von Einstieg (O2) und Weiterleitung. */
+export const areaWritable = (ar: EventArea, access: EventAppAccess): boolean =>
+    ar.visible(access) && (ar.writes?.(access) ?? true)
+
+/** Ist die App für die Person reine Lesesicht? Dann kein Zahnrad, keine Weiterleitung. */
+export const appReadOnly = (app: VisibleEventApp, access: EventAppAccess): boolean =>
+    app.visibleAreas.every(ar => areaReadOnly(ar, access))
+
+/** Ob das Zahnrad der App für die Person erscheint: nie in einer reinen Lesesicht. */
 export const appSettingsVisible = (app: EventApp, access: EventAppAccess): boolean =>
-    app.settings !== undefined && app.settings.visible(access)
+    app.settings !== undefined &&
+    app.settings.visible(access) &&
+    app.areas.some(ar => ar.visible(access))
 
 const areaMatches = (ar: EventArea): AreaMatch[] => {
     const own: AreaMatch[] = []
@@ -506,19 +545,25 @@ export const resolveEventTab = (requested: unknown, access: EventAppAccess): Eve
         : null
 
 /**
- * Das Einstiegsziel einer App: ihr erster Bereich im Rahmen (Reiter oder Unterseite), sonst ihr
- * erster Arbeitsplatz, sonst ihre fremde Oberfläche (App-Umschalter; die Startseite leitet nie in
- * eine fremde Oberfläche weiter, siehe `startPageRedirect`).
+ * Das Einstiegsziel einer App: der erste Bereich, den die Person schreibend hält (O2: die Kasse
+ * landet in „Kasse", nicht in „Meldungen"), sonst — in einer reinen Lesesicht — ihre häufigste
+ * Handlung (`appPrimaryArea`). Unter den schreibend gehaltenen gewinnt ein Bereich im Rahmen
+ * (Reiter oder Unterseite) vor einem Arbeitsplatz vor einer fremden Oberfläche (App-Umschalter; die
+ * Startseite leitet nie in eine fremde Oberfläche weiter, siehe `startPageRedirect`).
  */
-export function appEntryArea(app: VisibleEventApp): EventArea {
+export function appEntryArea(app: VisibleEventApp, access: EventAppAccess): EventArea {
     const rank = (t: AreaTarget) =>
         t.kind === 'tab' || t.kind === 'page' ? 0 : t.kind === 'workplace' ? 1 : 2
-    return [...app.visibleAreas].sort((x, y) => rank(x.target) - rank(y.target))[0]
+    const writable = app.visibleAreas.filter(ar => areaWritable(ar, access))
+    if (writable.length === 0) return appPrimaryArea(app, access)
+    return [...writable].sort((x, y) => rank(x.target) - rank(y.target))[0]
 }
 
 /**
- * Wohin die Startseite führt: wer genau eine App hat, landet in ihr (`area`), sonst bleibt die
- * Startseite (`null`).
+ * Wohin die Startseite führt: wer genau eine App bedient, landet in ihr (`area`), sonst bleibt die
+ * Startseite (`null`). Eine reine Lesesicht zählt nicht mit (ADR-0114): Der Schiedsrichter landet
+ * weiter im Dashboard, obwohl er das Regattabüro lesend sieht. Wer nur Lesesichten hat und davon
+ * genau eine (nur READ EVENT), landet in ihr.
  *
  * Nicht in eine fremde Oberfläche: Die Helfer-App ist eine eigene PWA mit eigener Sitzung. Eine
  * Weiterleitung dorthin endete für eine reine Helfer-Rolle an deren Anmeldemaske, und jedes `/`
@@ -526,8 +571,10 @@ export function appEntryArea(app: VisibleEventApp): EventArea {
  */
 export function startPageRedirect(access: EventAppAccess): EventArea | null {
     const apps = visibleEventApps(access)
-    if (apps.length !== 1) return null
-    const entry = appEntryArea(apps[0])
+    const served = apps.filter(a => !appReadOnly(a, access))
+    const candidates = served.length > 0 ? served : apps
+    if (candidates.length !== 1) return null
+    const entry = appEntryArea(candidates[0], access)
     return entry.target.kind === 'external' ? null : entry
 }
 
@@ -554,12 +601,12 @@ const PRIMARY_ORDER: Record<EventAppId, readonly EventAreaId[]> = {
     ],
 }
 
-export function appPrimaryArea(app: VisibleEventApp): EventArea {
-    for (const id of PRIMARY_ORDER[app.id]) {
-        const found = app.visibleAreas.find(ar => ar.id === id)
-        if (found) return found
-    }
-    return app.visibleAreas[0]
+export function appPrimaryArea(app: VisibleEventApp, access: EventAppAccess): EventArea {
+    const ordered = PRIMARY_ORDER[app.id]
+        .map(id => app.visibleAreas.find(ar => ar.id === id))
+        .filter((ar): ar is EventArea => ar !== undefined)
+    // Erst was die Person bedient (die Kasse: „Kasse", nicht der lesend sichtbare Renntag).
+    return ordered.find(ar => areaWritable(ar, access)) ?? ordered[0] ?? app.visibleAreas[0]
 }
 
 /** Die sichtbaren Unteransichten eines Bereichs (mehr als eine ⇒ Reiter im Bereich). */

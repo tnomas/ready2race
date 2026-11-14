@@ -5390,7 +5390,8 @@
       "otherEvents": "Arrangementer",
       "lastOpened": "senest åbnet",
       "newWindow": "åbner i et nyt vindue",
-      "settings": "Indstillinger"
+      "settings": "Indstillinger",
+      "readOnly": "kun læse"
     },
     "start": {
       "appsLabel": "Dine apps",

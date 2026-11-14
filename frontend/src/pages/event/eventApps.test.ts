@@ -6,6 +6,9 @@ import daTranslations from '@i18n/da/translations.json'
 import {
     appEntryArea,
     appPrimaryArea,
+    appReadOnly,
+    appSettingsVisible,
+    areaReadOnly,
     areaCarryFrom,
     areaLink,
     EVENT_APPS,
@@ -116,6 +119,7 @@ const clubRep = accessOf(
     ],
     {clubId: 'c1'},
 )
+const readOnly = accessOf([p('READ', 'EVENT')])
 const anonymous: EventAppAccess = {
     loggedIn: false,
     checkPrivilege: () => false,
@@ -127,6 +131,11 @@ const areaIds = (access: EventAppAccess, appId: string) =>
     visibleEventApps(access)
         .find(a => a.id === appId)
         ?.visibleAreas.map(a => a.id)
+const readOnlyIds = (access: EventAppAccess, appId: string) =>
+    visibleEventApps(access)
+        .find(a => a.id === appId)
+        ?.visibleAreas.filter(a => areaReadOnly(a, access))
+        .map(a => a.id)
 
 describe('App-Verzeichnis: Aufbau', () => {
     test('keine App hat mehr als fünf Bereiche', () => {
@@ -180,33 +189,75 @@ describe('App-Verzeichnis: wer sieht welche App', () => {
         ])
     })
 
-    test('Meldestelle sieht nur das Regattabüro mit „Meldungen" und landet direkt dort', () => {
+    test('Meldestelle hält „Meldungen" und liest Planung, Renntag, Ergebnisse', () => {
         expect(appIds(registrationOffice)).toEqual(['raceOffice'])
-        expect(areaIds(registrationOffice, 'raceOffice')).toEqual(['registrations'])
+        expect(areaIds(registrationOffice, 'raceOffice')).toEqual([
+            'planning',
+            'registrations',
+            'raceDay',
+            'results',
+        ])
+        expect(readOnlyIds(registrationOffice, 'raceOffice')).toEqual([
+            'planning',
+            'raceDay',
+            'results',
+        ])
         expect(startPageRedirect(registrationOffice)?.id).toBe('registrations')
     })
 
-    test('Kasse sieht Meldungen und Kasse, sonst nichts', () => {
+    test('Kasse landet in „Kasse", nicht in „Meldungen" (O2)', () => {
         expect(appIds(finance)).toEqual(['raceOffice'])
-        expect(areaIds(finance, 'raceOffice')).toEqual(['registrations', 'cash'])
+        expect(areaIds(finance, 'raceOffice')).toEqual([
+            'planning',
+            'registrations',
+            'raceDay',
+            'results',
+            'cash',
+        ])
+        const office = visibleEventApps(finance)[0]
+        expect(appEntryArea(office, finance).id).toBe('cash')
+        expect(startPageRedirect(finance)?.id).toBe('cash')
     })
 
-    test('Schiedsrichter: nur die App Schiedsrichter, ohne Regattabüro, Anzeigen oder Helfer', () => {
-        expect(appIds(judge)).toEqual(['referee'])
+    test('Schiedsrichter: landet im Dashboard, das Regattabüro steht lesend daneben', () => {
+        expect(appIds(judge)).toEqual(['raceOffice', 'referee'])
+        expect(appReadOnly(visibleEventApps(judge)[0], judge)).toBe(true)
+        expect(appReadOnly(visibleEventApps(judge)[1], judge)).toBe(false)
         expect(startPageRedirect(judge)?.id).toBe('dashboard')
+        expect(resolveEventTab('schedule', judge)).toBe('schedule')
+        expect(resolveEventTab('registrations', judge)).toBeNull()
     })
 
     test('Job Zeitnahme sieht seine App (früher fehlte die Kachel ohne UPDATE EVENT)', () => {
-        expect(appIds(timekeeper)).toEqual(['timing'])
+        expect(appIds(timekeeper)).toEqual(['raceOffice', 'timing'])
         expect(areaIds(timekeeper, 'timing')).toEqual(['stations', 'mobileCapture'])
         expect(startPageRedirect(timekeeper)?.id).toBe('stations')
     })
 
-    test('Sprecher sieht Anzeigen und Sprecher, Regie nur Livestream', () => {
-        expect(appIds(announcer)).toEqual(['boards', 'speaker'])
+    test('Sprecher sieht Anzeigen und Sprecher, Regie nur Livestream (plus Regattabüro lesend)', () => {
+        expect(appIds(announcer)).toEqual(['raceOffice', 'boards', 'speaker'])
         expect(startPageRedirect(announcer)).toBeNull()
-        expect(appIds(streamDirector)).toEqual(['livestream'])
+        expect(appIds(streamDirector)).toEqual(['raceOffice', 'livestream'])
         expect(startPageRedirect(streamDirector)?.id).toBe('scenes')
+    })
+
+    test('nur READ EVENT: lesendes Regattabüro, Einstieg im Renntag, ohne Zahnrad', () => {
+        expect(appIds(readOnly)).toEqual(['raceOffice'])
+        expect(readOnlyIds(readOnly, 'raceOffice')).toEqual(['planning', 'raceDay', 'results'])
+        expect(startPageRedirect(readOnly)?.id).toBe('raceDay')
+        expect(appSettingsVisible(visibleEventApps(readOnly)[0], readOnly)).toBe(false)
+    })
+
+    test('das Zahnrad verlangt einen schreibend gehaltenen Bereich', () => {
+        expect(appSettingsVisible(visibleEventApps(judge)[0], judge)).toBe(false)
+        expect(
+            appSettingsVisible(visibleEventApps(registrationOffice)[0], registrationOffice),
+        ).toBe(true)
+        expect(appSettingsVisible(visibleEventApps(admin)[0], admin)).toBe(true)
+    })
+
+    test('Wettkampfleitung hält Planung, Renntag und Ergebnisse schreibend', () => {
+        expect(readOnlyIds(competitionManagement, 'raceOffice')).toEqual([])
     })
 
     test('Helfer ohne Verwaltungsrecht bleibt auf der Startseite (Helfer-App hat eigene Sitzung)', () => {
@@ -347,7 +398,7 @@ describe('App-Verzeichnis: Ortung aus der Adresse', () => {
     test('alte und nicht erlaubte Reiter fallen auf die Startseite', () => {
         expect(resolveEventTab('betrieb', admin)).toBeNull()
         expect(resolveEventTab('general', admin)).toBeNull()
-        expect(resolveEventTab('schedule', judge)).toBeNull()
+        expect(resolveEventTab('invoices', judge)).toBeNull()
         expect(resolveEventTab('schedule', admin)).toBe('schedule')
         expect(resolveEventTab(undefined, admin)).toBeNull()
     })
@@ -357,18 +408,18 @@ describe('App-Verzeichnis: Ziele', () => {
     test('häufigste Handlung: Renntag, Leitstand, Regie; sonst der erste sichtbare Bereich', () => {
         const byId = (access: EventAppAccess, id: string) =>
             visibleEventApps(access).find(a => a.id === id)!
-        expect(appPrimaryArea(byId(admin, 'raceOffice')).id).toBe('raceDay')
-        expect(appPrimaryArea(byId(finance, 'raceOffice')).id).toBe('registrations')
-        expect(appPrimaryArea(byId(admin, 'timing')).id).toBe('leitstand')
-        expect(appPrimaryArea(byId(timekeeper, 'timing')).id).toBe('stations')
-        expect(appPrimaryArea(byId(admin, 'livestream')).id).toBe('director')
+        expect(appPrimaryArea(byId(admin, 'raceOffice'), admin).id).toBe('raceDay')
+        expect(appPrimaryArea(byId(finance, 'raceOffice'), finance).id).toBe('cash')
+        expect(appPrimaryArea(byId(admin, 'timing'), admin).id).toBe('leitstand')
+        expect(appPrimaryArea(byId(timekeeper, 'timing'), timekeeper).id).toBe('stations')
+        expect(appPrimaryArea(byId(admin, 'livestream'), admin).id).toBe('director')
     })
 
     test('Einstieg einer App bevorzugt einen Bereich im Rahmen', () => {
         const timing = visibleEventApps(admin).find(a => a.id === 'timing')!
-        expect(appEntryArea(timing).id).toBe('stations')
+        expect(appEntryArea(timing, admin).id).toBe('stations')
         const livestream = visibleEventApps(admin).find(a => a.id === 'livestream')!
-        expect(appEntryArea(livestream).id).toBe('scenes')
+        expect(appEntryArea(livestream, admin).id).toBe('scenes')
     })
 
     test('Links der Bereiche', () => {

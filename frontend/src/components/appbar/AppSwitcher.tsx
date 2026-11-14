@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useId, useState} from 'react'
 import {Box, Button, Divider, ListItemIcon, ListItemText, Menu, MenuItem} from '@mui/material'
 import AppsOutlined from '@mui/icons-material/AppsOutlined'
 import ArrowDropDown from '@mui/icons-material/ArrowDropDown'
@@ -9,6 +9,7 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {rememberForHelperApp} from '@components/event/apps/areaLinks.ts'
 import {
     appEntryArea,
+    appReadOnly,
     areaLink,
     startPageLink,
     visibleEventApps,
@@ -30,6 +31,7 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
     const user = useUser()
     const navigate = useNavigate()
     const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+    const menuId = useId()
     const apps = visibleEventApps(user)
     if (apps.length < 2) return null
 
@@ -44,6 +46,7 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
                 onClick={e => setAnchor(e.currentTarget)}
                 aria-haspopup={'menu'}
                 aria-expanded={anchor !== null}
+                aria-controls={anchor !== null ? menuId : undefined}
                 aria-label={`${t('apps.frame.appSwitcher')}: ${label}`}
                 startIcon={<Icon />}
                 endIcon={<ArrowDropDown />}
@@ -62,6 +65,7 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
                 )}
             </Button>
             <Menu
+                id={menuId}
                 anchorEl={anchor}
                 open={anchor !== null}
                 onClose={() => setAnchor(null)}
@@ -81,7 +85,7 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
                 <Divider />
                 {apps.map(app => {
                     const AppIcon = app.icon
-                    const entry = appEntryArea(app)
+                    const entry = appEntryArea(app, user)
                     return (
                         <MenuItem
                             key={app.id}
@@ -97,7 +101,12 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
                             <ListItemIcon>
                                 <AppIcon fontSize={'small'} />
                             </ListItemIcon>
-                            <ListItemText primary={t(app.nameKey)} />
+                            <ListItemText
+                                primary={t(app.nameKey)}
+                                secondary={
+                                    appReadOnly(app, user) ? t('apps.frame.readOnly') : undefined
+                                }
+                            />
                         </MenuItem>
                     )
                 })}

@@ -38,7 +38,7 @@ import EventDialog from '@components/event/EventDialog.tsx'
 import AreaButton from '@components/event/apps/AreaButton.tsx'
 import {requestFilterCounts} from '@components/material/materialWorkplace.ts'
 import {primaryTextColor, statusTextColor} from '../../theme/themeColors.ts'
-import {appPrimaryArea, VisibleEventApp} from './eventApps.ts'
+import {appPrimaryArea, appReadOnly, VisibleEventApp} from './eventApps.ts'
 import {livestreamStatus, raceOfficeStatus} from './eventAppStatus.ts'
 import {canEditEvent, eventDateRange} from './eventPageLogic.ts'
 
@@ -216,7 +216,9 @@ const AppRow = ({
 }) => {
     const {t} = useTranslation()
     const Icon = app.icon
-    const primary = appPrimaryArea(app)
+    const user = useUser()
+    const primary = appPrimaryArea(app, user)
+    const readOnly = appReadOnly(app, user)
     return (
         <Box
             sx={{
@@ -243,9 +245,18 @@ const AppRow = ({
                     <Icon />
                 </Box>
                 <Box sx={{minWidth: 0}}>
-                    <Typography variant={'subtitle1'} component={'h2'} sx={{fontWeight: 600}}>
-                        {t(app.nameKey)}
-                    </Typography>
+                    <Stack direction={'row'} spacing={1} alignItems={'center'}>
+                        <Typography variant={'subtitle1'} component={'h2'} sx={{fontWeight: 600}}>
+                            {t(app.nameKey)}
+                        </Typography>
+                        {readOnly && (
+                            <Chip
+                                size={'small'}
+                                variant={'outlined'}
+                                label={t('apps.frame.readOnly')}
+                            />
+                        )}
+                    </Stack>
                     <Typography variant={'body2'} color={'text.secondary'}>
                         <AppStatus
                             app={app}
