@@ -145,8 +145,11 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   **Übergang bis B4** der eine Ausrichter des Kontos bzw. der Installation. Objekte, die nicht zusammengehören, ergeben
   404. Die Route bekommt den Nutzer **auf den Kontext verengt** (`Access.narrow`): `privileges` enthält nur, was dort
   gilt, `GLOBAL` heißt „voll im geprüften Kontext“. Eine neue Route mit neuem Pfadparameter trägt ihn in
-  `ContextParams` ein (sonst rot im `RouteSeparationTest`); Objekt-Kennungen im Rumpf prüft `requireInContext` bzw.
-  `authenticateIn`. OWN-Vergleiche (Verein, Anbieter, Konto) laufen über `app/auth/boundary/OwnAccess.kt`.
+  `ContextParams` ein (sonst rot im `RouteSeparationTest`). **Objekt-Kennungen im Rumpf** (Wettkampf, Tag, Katalog,
+  Station …) prüft die Route selbst mit `requireInContext` (Pfad trägt den Kontext) bzw. `authenticateIn` (Kontext
+  nur im Rumpf, z. B. `eventId`); der Abnahmetest sendet nur `{}` und sieht solche Lücken nicht – je Route mit
+  Rumpf-Kennung einen Fall im Rumpf-Block des Tests ergänzen. OWN-Vergleiche (Verein, Anbieter, Konto) laufen über
+  `app/auth/boundary/OwnAccess.kt`.
 - **Antworten:** `ApiResponse.NoData | Dto<T> | ETagged<T> | ListDto<T> | Page<T,S> | File | Created`.
   `ETagged` für sekündlich gepollte Endpunkte (304 via `If-None-Match`). Listen **immer** paginieren.
 - **Fehler:** je Domäne `sealed interface XyzError : ServiceError` mit `respond(): ApiError`;
@@ -185,7 +188,10 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
     `getActuallyParticipatingParticipants`, Zeitnahmeprofil in `TimingProfileResolveLogic`, Sequenzrechnung
     in `TimingSequenceService.activeTiming`, wirksames Leihmaterial je Lauf-Team in der Sicht
     `effective_material_for_match_team` (Ausnahme je Lauf vor Grundzuteilung, kleinste Stücknummer, höchstens ein
-    Stück; ADR-0111). Neue Oberflächen rufen diese Stellen, sie bauen keine Kopie.
+    Stück; ADR-0111). Aufrufen und Aufruf zurücknehmen eines Laufs nur über `useMatchCall`
+    (`frontend/src/components/event/match/`). Neue Oberflächen rufen diese Stellen, sie bauen keine Kopie.
+  - Die Lauf-Kennung ist die Kennung des Setup-Laufs (`competition_match.competition_setup_match` ist
+    Primärschlüssel); Läufe nie über Namen zuordnen.
   - Ein neuer Enum-Wert fällt still in jeden `else`-Zweig; vor dem Einführen alle `when`/`switch` auflisten.
   - Schreibt eine Mutation Daten, die öffentliche Anzeigen speisen, bumpt sie `EventChangeMarker`
     (jede Sequenz-Mutation, Ergebnisse, Aktivierung, Slot-Änderungen, jede Material-Mutation, die eine
@@ -232,7 +238,10 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Die zuletzt geöffnete Veranstaltung merkt `utils/navigation/lastEvent.ts`, geschrieben erst nach erfolgreichem Laden
   (EventSwitcher). Links auf App-Bereiche über `areaLink` mit `areaCarryFrom(search)`, damit `?provider=` mitreist.
   Reiter sind `?tab=` mit `validateSearch` und reiner Logik in `*Logic.ts`; ungültige Werte fallen auf die
-  Startseite zurück (ADR-0103, ADR-0112).
+  Startseite zurück (ADR-0103, ADR-0112). Bereiche im App-Verzeichnis: `visible` bedient, `read` lesend sichtbar,
+  `writes` schreibend gehalten; Einstieg ist der erste schreibend gehaltene Bereich (ADR-0114).
+- **Renntag** ist der Zeitplan mit dem Band „Jetzt“ (`components/event/schedule/raceDayBandLogic.ts`); den Hinweis
+  für alle schaltet man dort („Hinweis schalten“, `?tab=schedule&notice=true`).
 - **Anfragen:** Absende-Handler laufen über `runRequest` (`utils/request.ts`), Netzfehler erkennt
   `isNetworkError` bzw. `isRequestNetworkError`, Downloads gehen über `utils/download.ts`
   (`runDownload`); die Sitzungsentscheidungen stehen in `contexts/user/sessionPolicy.ts` (ADR-0105).
@@ -385,6 +394,9 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Wettkampf (`competition`) | ein Rennen der Ausschreibung (z. B. „12 JM4x"); `identifier` = **Kennung** (Rennnummer), `short_name` = **Kurzname/Kürzel** |
 | Setup (`competitionSetup`) | Rundenstruktur eines Wettkampfs (Vorlauf, Hoffnungslauf, Finale), auch als Vorlage |
 | Lauf (`competition_match`) | ein Start innerhalb einer Runde; Zustände u. a. „in Vorbereitung" (`activated_at`), „läuft", „Klärung", beendet |
+| Aufrufen | setzt `activated_at`, der Lauf ist „In Vorbereitung“; „Aufruf zurücknehmen“ ist das Gegenstück. Die Wörter „aktivieren“, „Am Start“ und „Laufende Läufe“ gibt es nicht mehr |
+| Start erfassen | den Ist-Start eines Laufs festhalten |
+| Band „Jetzt“ | Kopf des Renntags: In Vorbereitung · Läuft · Klärung, Als Nächstes, Handgriffe (ADR-0114) |
 | Welle/Kette | Startgruppe im Zeitplan; Name `HH:MM \| Kennung Kurzname \| Rundenkürzel` |
 | Meldung (`eventRegistration`, `competitionRegistration`) | Verein meldet Athleten/Teams; Ersatzleute über `substitution` |
 | Vereinskette | die Vereine der Athleten eines Boots in Bootsreihenfolge (`ClubComposition`); ersetzt den früheren Begriff Renngemeinschaft; Kurzformen aus `club_short_name` (je Namensschlüssel) und `club_name_rule` |

@@ -82,3 +82,40 @@ Veranstaltung)` nulls not distinct). **Vorher einen Dump ziehen** (`pg_dump`, mi
 Rechte gehen verloren, aber Zuweisungen an einer Veranstaltung gelten dann überall). Doppelte (Konto, Rolle)-Zeilen aus
 mehreren Kontexten stören sie nicht. Einladungen an bestehende Konten (`app_user` gesetzt) kann die alte Version nicht
 annehmen; vor einem Rollback löschen: `delete from app_user_invitation where app_user is not null;`.
+
+### Nachtrag Review B2 (15.11.2026)
+
+**Wer bekommt mit einem zweiten Ausrichter mehr (Gegenrichtung zur Migration)?** Die Migration hält jede Rolle mit
+einem Plattform-Privileg plattformweit – auch dann, wenn sie daneben Veranstaltungsrechte trägt. Solange es einen
+Ausrichter gibt, ist das gleichwertig. **Sobald ein zweiter Ausrichter existiert (B4), arbeiten diese Konten in jeder
+seiner Veranstaltungen** (Betreiber nach Design 6.3). Betroffen sind die Rolle „Admin“, Kopien von Admin und jede
+eigene Rolle, die auch nur *lesend* ein Plattform-Recht trägt (z. B. READ MATERIAL, READ ADMINISTRATION, READ WEB_DAV)
+oder schreibend auf USER/CLUB. Das weicht von Design 6.2 („bestehende Zuweisungen gelten beim ersten Ausrichter“) ab
+und ist vor dem Anlegen des zweiten Ausrichters zu entscheiden: entweder diese Konten bewusst als Betreiber führen oder
+ihre Rolle teilen (Plattform-Teil ohne Kontext, Veranstaltungsrechte beim ersten Ausrichter). Messen:
+
+```sql
+select u.email, r.name
+from app_user_has_role a join app_user u on u.id = a.app_user join role r on r.id = a.role
+where a.organizer is null and a.event is null
+  and a.role not in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002',
+                     '00000000-0000-0000-0000-000000000040')
+  and exists(select 1 from role_has_privilege rhp join privilege p on p.id = rhp.privilege
+             where rhp.role = a.role and p.resource not in ('SYSTEM','ADMINISTRATION','WEB_DAV','MATERIAL','USER','CLUB'));
+```
+
+In `r2r_apps_b2` liefert sie nur das Superadmin-Konto; in Produktion sind die Admin-Konten zu erwarten.
+
+**Geändertes Verhalten durch die Korrekturen:**
+- `PUT /app/appuser` und `PUT /app/participant` (Band zuordnen) prüfen in der Veranstaltung aus dem Rumpf (`eventId`):
+  Helfer mit Rolle nur an der Veranstaltung kommen jetzt durch (vorher 403), Konten anderer Ausrichter nicht mehr
+  (vorher schrieben sie). Leerer Rumpf → 400 vor der Anmeldeprüfung.
+- Objekt-Kennungen im Rumpf, die nicht zum Kontext gehören, ergeben 404 „Object not found in this context“: Tage am
+  Wettkampf, Katalog-Objekte an Wettkampf und Wettkampf-Vorlage (Kategorie, Bezugsgröße, Ablauf-Vorlage,
+  Teilnehmertyp, Gebühr), Wertungskategorien an der Veranstaltung, Startlisten-/Importformat der Zeitnahme,
+  Arbeitsart einer Schicht, Dokumenttyp eines Dokuments, Bedingung/Wettkampf/Teilnehmertyp bei Bestätigungen,
+  Wertungskategorie und Gebühren einer Meldung.
+- Offene Einladungen gelten nur noch, solange der Einladende das Team-Recht im Kontext der Einladung hält; sonst
+  antworten Annahme und Bestätigung 404 wie bei einer unbekannten Einladung (neu einladen).
+- Offene Websocket-Verbindungen (Boards, Szenen, Zeitnahme) werden nur beim Aufbau geprüft; ein Entzug wirkt erst
+  beim nächsten Verbindungsaufbau (wie vorher). Anfragen wirken sofort (Zuweisungen kommen je Anfrage aus der Sicht).

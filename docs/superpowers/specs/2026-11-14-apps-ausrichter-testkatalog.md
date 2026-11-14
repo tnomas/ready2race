@@ -84,3 +84,41 @@ Konten aus dem Testkonten-Skript des Scratchpads, UUID-Präfix `a1e0`).
 | A2-22 | Zwei Sitzungen: Aufrufen in Durchführung bzw. Dashboard, Band im Regattabüro offen | Band zieht über den Push-Kanal nach, ohne Neuladen | bestanden (Review 15.11.2026) |
 | A2-23 | Challenge-Veranstaltung, Renntag | kein Band | nicht gelaufen (keine Challenge-Veranstaltung in den Testdaten; nur Vitest) |
 
+
+## Block B2 – Geltungsbereiche (Team, Einladung, Trennung)
+
+Vorbereitung (Wegwerf-Datenbank, nie Produktion): zweiter Ausrichter „Review-Ausrichter B“ mit unveröffentlichter
+Veranstaltung B1, Konto „Leitung nur A1“ (Wettkampfleitung nur an DM Coastal Rowing 2026 = A1), Konto „Leitung B“
+(Wettkampfleitung beim Ausrichter B), Konto „Eingeladen“ ohne Rolle; Wertungskategorie und Arbeitsart des ersten
+Ausrichters. Skript `…/scratchpad/umbau/r-b2review-seed.sql` (Präfix `b2fe`), Angriffe `r-curl.sh`, `r-curl-inv.sh`.
+Kopf `X-Api-Session: {"token":"…"}`; A2 = Zeitstrahl Testregatta. Erwartung „404“ heißt Meldung „Object not found in
+this context“, sofern nicht anders genannt.
+
+| Fall | Schritte | Erwartung | Ergebnis 15.11.2026 (8141) |
+|---|---|---|---|
+| B2-01 | Leitung B: `PUT /app/appuser` mit `eventId` = A1 | 403/404, kein Band | 403 |
+| B2-02 | Leitung nur A1: `PUT /app/appuser` mit `eventId` = A1 (bestehendes Konto) | 204, Band zugeordnet | 204 |
+| B2-03 | Leitung nur A1: `PUT /app/appuser` mit `eventId` = A2 | 403 | 403 |
+| B2-04 | Leitung nur A1: `PUT /event/A1/competition/{Wettkampf A1}/days` mit einem Tag von A2 | 404, Tage unverändert | 404 |
+| B2-05 | Leitung B: `POST /event/B1/ratingCategories` mit Wertungskategorie des ersten Ausrichters | 404 | 404 |
+| B2-06 | Leitung B: `POST /event/B1/workshift` mit Arbeitsart des ersten Ausrichters | 404 | 404 |
+| B2-07 | Leitung nur A1: `POST /event/A2/staff` (Schiedsrichter) | 403 | 403 |
+| B2-08 | Leitung nur A1: `POST /event/A1/staff` mit Rolle Admin | 409 „Role cannot be assigned in this context“ | 409 |
+| B2-09 | Leitung nur A1: `POST /organizer/{erster Ausrichter}/staff` | 403 | 403 |
+| B2-10 | Leitung nur A1: `DELETE /event/A1/staff/{Zuweisung beim Ausrichter}` | 404, Zuweisung bleibt | 404 „Role assignment not found“ |
+| B2-11 | Leitung nur A1: Rolle an sich selbst an A1 | 403 | 403 „Nobody changes their own role…“ |
+| B2-12 | Leitung nur A1: `POST /role` | 403 | 403 |
+| B2-13 | Leitung B: `GET /event/A1/liveDashboard` | 403 | 403 |
+| B2-14 | Leitung B mit `X-Organizer: B`: `GET /event/A1/competition/{Wettkampf A1}` | 404 (Kopfzeile widerspricht Objekt) | 404 |
+| B2-15 | Leitung B mit `X-Organizer: {erster Ausrichter}`: `GET /fee` | 403 | 403 |
+| B2-16 | Leitung B ohne Kopfzeile: `GET /fee`, `GET /event` | **B4:** nur Einträge von B | offen: 200 mit Gebühren und Veranstaltungen des ersten Ausrichters (kein Filter bis B4) |
+| B2-17 | Leitung nur A1 lädt „Eingeladen“ an A1 als Schiedsrichter ein | 204, Mail mit Link | 204 (Mail nicht angesehen) |
+| B2-18 | Leitung B bestätigt mit dem Token aus B2-17 | 404, Einladung bleibt bestehen | 404, Einladung noch da |
+| B2-19 | Ohne Anmeldung `POST /user/invitation/accept` mit dem Token | 409 „…confirm it while logged in“, kein zweites Konto | 409, Einladung bleibt, ein Konto |
+| B2-20 | Zuweisung der Leitung nur A1 entziehen, dann „Eingeladen“ bestätigt | 404, keine Rolle | 404, keine Rolle |
+| B2-21 | Recht wieder geben, neu einladen, „Eingeladen“ bestätigt; danach Dashboard A1 und A2 | 204, Zuweisung an A1; Dashboard A1 200, A2 403 | 204, A1 200, A2 403 |
+| B2-22 | Oberfläche: Team einer Veranstaltung, Annahme-Seite mit 409 → „anmelden und bestätigen“ | wie B2-07 bis B2-21 | nicht gelaufen (Oberfläche folgt in C2) |
+| B2-23 | Websocket eines Boards offen lassen, Zuweisung entziehen | Verbindung bleibt bis zum nächsten Aufbau (bekannt) | nicht gelaufen |
+
+Aufgeräumt: Band `b2r-qr-2`, Einladungen und die Schiedsrichter-Zuweisung des Kontos „Eingeladen“. Bestehen bleiben
+die `b2fe`-Konten, Ausrichter B mit B1, Wertungskategorie und Arbeitsart (Seed löscht sie beim nächsten Lauf).
