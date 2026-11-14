@@ -2317,7 +2317,6 @@
         "frameReference": "bezogen auf den ersten Lauf des Wettkampfs an diesem Tag ({{time}})"
       },
       "checkSeverity": {
-        "manage": "Prüfungen verwalten",
         "title": "Schweregrad der Prüfungen",
         "description": "Legt je Wettkampf fest, wie schwer eine nicht erfüllte Prüfung wiegt.",
         "setAll": "alle setzen",
@@ -5033,9 +5032,7 @@
     "dashboard": {
       "tabs": {
         "requests": "Anfragen",
-        "assignment": "Zuteilung",
-        "damages": "Schäden",
-        "settings": "Einstellungen"
+        "assignment": "Zuteilung"
       },
       "chooseProvider": "Bitte zuerst einen Anbieter auswählen.",
       "subtitle": "Anfragen, Zuteilung und Schäden dieser Veranstaltung",
@@ -5392,9 +5389,7 @@
       "appSettings": "Einstellungen: {{app}}",
       "otherEvents": "Veranstaltungen",
       "lastOpened": "zuletzt geöffnet",
-      "areasLabel": "Bereiche: {{app}}",
       "newWindow": "öffnet in neuem Fenster",
-      "back": "Zurück: {{target}}",
       "settings": "Einstellungen"
     },
     "start": {

@@ -2317,7 +2317,6 @@
         "frameReference": "i forhold til det første løb i denne konkurrence på denne dag ({{time}})"
       },
       "checkSeverity": {
-        "manage": "Administrer kontroller",
         "title": "Kontrollernes alvorsgrad",
         "description": "Angiver pr. konkurrence, hvor tungt en ikke-opfyldt kontrol vejer.",
         "setAll": "sæt alle",
@@ -5033,9 +5032,7 @@
     "dashboard": {
       "tabs": {
         "requests": "Forespørgsler",
-        "assignment": "Tildeling",
-        "damages": "Skader",
-        "settings": "Indstillinger"
+        "assignment": "Tildeling"
       },
       "chooseProvider": "Vælg først en udlejer.",
       "subtitle": "Forespørgsler, tildeling og skader for dette arrangement",
@@ -5392,9 +5389,7 @@
       "appSettings": "Indstillinger: {{app}}",
       "otherEvents": "Arrangementer",
       "lastOpened": "senest åbnet",
-      "areasLabel": "Områder: {{app}}",
       "newWindow": "åbner i et nyt vindue",
-      "back": "Tilbage: {{target}}",
       "settings": "Indstillinger"
     },
     "start": {

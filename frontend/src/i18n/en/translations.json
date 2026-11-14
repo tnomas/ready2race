@@ -2317,7 +2317,6 @@
         "frameReference": "relative to the first match of this competition on this day ({{time}})"
       },
       "checkSeverity": {
-        "manage": "Manage checks",
         "title": "Severity of checks",
         "description": "Sets per competition how much an unmet check weighs.",
         "setAll": "set all",
@@ -5033,9 +5032,7 @@
     "dashboard": {
       "tabs": {
         "requests": "Requests",
-        "assignment": "Assignment",
-        "damages": "Damages",
-        "settings": "Settings"
+        "assignment": "Assignment"
       },
       "chooseProvider": "Please choose a provider first.",
       "subtitle": "Requests, assignment and damages for this event",
@@ -5392,9 +5389,7 @@
       "appSettings": "Settings: {{app}}",
       "otherEvents": "Events",
       "lastOpened": "last opened",
-      "areasLabel": "Areas: {{app}}",
       "newWindow": "opens in a new window",
-      "back": "Back: {{target}}",
       "settings": "Settings"
     },
     "start": {
