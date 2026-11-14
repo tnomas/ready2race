@@ -53,6 +53,7 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 - [ADR-0081](0081-kurzbezeichner-kennung-kuerzel-sportneutral.md) Kurzbezeichner überall: Kennung plus Kürzel; Startnummer ist die Bahn; sportneutrale Begriffe und deutsche Umlaute
 - [ADR-0086](0086-veranstaltungsmodus-zeitplan-split-und-hinweisbanner.md) Veranstaltungs-Modus im Zeitplan (Split-Layout) statt zweitem Zeitplan-Zugang; Wettkampfseite mit Rücklink; veranstaltungsweiter Hinweisbanner
 - [ADR-0103](0103-veranstaltungsbereiche-seitenleiste-breadcrumbs-tiefe-links.md) Veranstaltungsbereiche in der Seitenleiste nach Lebenszyklus, Seitenkopf mit Breadcrumbs, Reiter per Suchparameter
+- [ADR-0112](0112-veranstaltung-als-kontext-apps-als-arbeitsplaetze.md) Die Veranstaltung ist der Ort, Apps sind die Arbeitsplätze: App-Verzeichnis als eine Wahrheit der Navigation, gemerkte Veranstaltung, Startseite statt Übersicht und Betrieb (ersetzt Teile von ADR-0103)
 - [ADR-0104](0104-zwei-oberflaechen-drei-theme-geltungsbereiche.md) Zwei Oberflächen, drei Theme-Geltungsbereiche; je Lauf eine Primäraktion, Seltenes in ein flaches Menü
 - [ADR-0105](0105-frontend-anfragen-netzfehler-runrequest-download-sitzung-lazy.md) Frontend-Anfragen: Netzfehler als eigener Fall, `runRequest`, ein Download-Helfer, Sitzungsrichtlinie, alle Seiten lazy
 
@@ -275,7 +276,7 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 | [0100](0100-fork-arbeitsweise-worktrees-merge-richtung-build-db.md) | 2026-08-03 | Fork-Arbeitsweise: Sammelzweig, Upstream-Merge-Requests, dann fork/main; Merge-Richtung, ein Worktree je Session, eigene Build-Datenbank, Archiv-Tags statt Zweige | angenommen |
 | [0101](0101-sprach-und-commit-regeln-keine-herkunftsangaben.md) | 2026-08-06 | Sprach- und Commit-Regeln: Deutsch mit Umlauten im Fork, Englisch für Upstream-Merge-Requests, keine KI-Attribution, keine Herkunftsangaben | angenommen |
 | [0102](0102-ki-faehiges-repository.md) | 2026-09-07 | KI-fähiges Repository: AGENTS.md und CLAUDE.md versioniert, ADR-Ordner als Entscheidungsgedächtnis | angenommen (ersetzt ADR-0053) |
-| [0103](0103-veranstaltungsbereiche-seitenleiste-breadcrumbs-tiefe-links.md) | 2026-11-13 | Veranstaltungsbereiche in der Seitenleiste nach Lebenszyklus, Seitenkopf mit Breadcrumbs, Reiter per Suchparameter | angenommen |
+| [0103](0103-veranstaltungsbereiche-seitenleiste-breadcrumbs-tiefe-links.md) | 2026-11-13 | Veranstaltungsbereiche in der Seitenleiste nach Lebenszyklus, Seitenkopf mit Breadcrumbs, Reiter per Suchparameter | teilweise ersetzt durch ADR-0112 |
 | [0104](0104-zwei-oberflaechen-drei-theme-geltungsbereiche.md) | 2026-11-13 | Zwei Oberflächen, drei Theme-Geltungsbereiche; je Lauf eine Primäraktion, Seltenes in ein flaches Menü | angenommen |
 | [0105](0105-frontend-anfragen-netzfehler-runrequest-download-sitzung-lazy.md) | 2026-11-13 | Frontend-Anfragen: Netzfehler als eigener Fall, `runRequest`, ein Download-Helfer, Sitzungsrichtlinie, alle Seiten lazy | angenommen |
 | [0106](0106-rueckruf-adressen-in-mails-gegen-frontend-origins-pruefen.md) | 2026-11-13 | Rückruf-Adressen in Mails werden gegen `FRONTEND_ORIGINS` bzw. den Host der Anfrage geprüft | angenommen |
@@ -284,3 +285,5 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 | [0109](0109-materialvermietung-eigene-domaene-anfragen-ohne-fremdschluessel.md) | 2026-11-14 | Materialvermietung als eigene Domäne: Anfragen ohne Fremdschlüssel, Freigabe durch die Meldung, Verursacher als Momentaufnahme, Ausfall nur über die Ausnahme je Lauf | angenommen |
 | [0110](0110-rolle-materialanbieter-systemverwaltet-an-anbieter-zuordnung.md) | 2026-11-14 | Die Rolle „Materialanbieter“ ist systemverwaltet (Kennung `…0040`), folgt der Anbieter-Zuordnung am Konto und ist nicht kopierbar | angenommen |
 | [0111](0111-meldungsnummer-und-startnummer-eine-ableitung-des-wirksamen-materials.md) | 2026-11-14 | Meldungsnummer und Startnummer im Lauf sind zwei Zahlen; das wirksame Material je Lauf-Team hat genau eine Ableitung; Änderungsmarker | angenommen |
+| [0112](0112-veranstaltung-als-kontext-apps-als-arbeitsplaetze.md) | 2026-11-14 | Die Veranstaltung ist der Ort, Apps sind die Arbeitsplätze; ein App-Verzeichnis als Wahrheit der Navigation | angenommen |
+| [0113](0113-ausrichter-als-mandant-in-einer-datenbank.md) | 2026-11-14 | Der Ausrichter ist ein Mandant in einer gemeinsamen Datenbank; Veranstaltung, Kataloge, Vorlagen und Rechnungen tragen ihn | angenommen |

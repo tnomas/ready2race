@@ -16,10 +16,14 @@ Zeitnahmedienst durch, veröffentlicht Ergebnisse, erzeugt Rechnungen, Urkunden 
 und steuert Helfer über eine QR-basierte App.
 
 - Lizenz GPL-3.0-only, Urheber lambda9 GmbH. Öffentliche Seite: ready2race.info.
-- **Fork-Situation:** `origin` = github.com/lambda9-gmbh/ready2race (Upstream, Zweig `main`),
-  `fork` = github.com/tnomas/ready2race (dieser Fork). Eigene Arbeit landet in `fork/main`;
-  an Upstream gehen nur gezielte Merge-Requests gegen `main`. Archiv-Zweige (`archiv/…`, Tags) enthalten
-  bewusst verworfene Arbeit und werden **nie** gemergt.
+- **Eigenständiges Projekt:** Entstanden als Fork von github.com/lambda9-gmbh/ready2race, seit dem
+  14.11.2026 vom Upstream entkoppelt; es gibt keinen Rückweg und keine Merge-Requests dorthin. Der Remote
+  `origin` (Upstream) bleibt zum Nachlesen bestehen, wird aber **nie** beschrieben. Eigene Arbeit landet in
+  `fork/main` (github.com/tnomas/ready2race). Archiv-Zweige (`archiv/…`, Tags) enthalten bewusst verworfene
+  Arbeit und werden **nie** gemergt.
+- **Ausrichter als Mandant (ADR-0113):** Alle Ausrichter leben in einer Datenbank. Veranstaltungen, Kataloge,
+  Vorlagen, Standards, eigene Rollen und Rechnungen tragen die Spalte `organizer`; Konten, Vereine, Personen und
+  Materialanbieter gehören der Plattform. Der Bestand ist der erste Ausrichter (`FIRST_ORGANIZER`).
 
 ## 2. Repo-Karte
 
@@ -143,6 +147,11 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Privileg braucht **keine Migration** (`initializeDatabase` sät beim Start), aber den Enum-Wert in
   `documentation.yaml` und die Konstante in `frontend/src/authorization/privileges.ts`. Neue Privilegien
   bekommt zunächst nur die Admin-Rolle.
+- **Ausrichter einer Anfrage:** genau eine Stelle, `OrganizerContext.ofRequest()` (`app/organizer/boundary/`).
+  Wer einen Katalogeintrag, eine Vorlage, einen Standard (Bankkonto/Kontakt ohne Veranstaltung, Vorlagen-Zuordnung,
+  Mailvorlage), eine eigene Rolle oder eine Veranstaltung anlegt, setzt `organizer` von dort; was an einer
+  Veranstaltung hängt (Rechnung, Rechnungszähler), nimmt den Ausrichter der Veranstaltung. Die Pflichtspalten haben bis
+  Stufe B4 einen Übergangs-Default auf `FIRST_ORGANIZER`; Lesen filtert noch nicht (ADR-0113).
 - **Hintergrundjobs:** DB-Tabellen als Warteschlangen, Scheduler in `Application.kt`
   (E-Mail, Rechnungen, Urkunden, WebDAV, Startsequenzen, RaceClocker-Poll, Aufräumen).
 - **Websockets:** `/api/ws/event/{eventId}/{timing|info|board/{id}|stream/{id}}`; Änderungen werden
@@ -315,9 +324,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   nie `git commit -- backend` oder `-a`: ein Verzeichnispfad nimmt fremde Änderungen mit.
 - **Commits:** deutsche Betreffzeile ohne Präfix im Stil „Bereich: was sich ändert", ausführlicher Body
   mit Begründung und verworfenen Ansätzen. Keine Nennung von KI-Werkzeugen, keine Co-Authored-By-Zeilen.
-  Vor einem Merge-Request an das Upstream-Team lambda9 werden die Nachrichten des Zweigs ins Englische
-  umgeschrieben (englisch-imperativ, Betreff ≤ 50 Zeichen, Rumpf auf 72 umgebrochen, kein
-  Conventional-Commit-Präfix); Sicherungszweig davor, alte Hashes in Notizen sind danach ungültig.
+  Merge-Requests an den Upstream und englische Commit-Nachrichten gibt es nicht mehr (Projekt entkoppelt,
+  Abschnitt 1).
 - **Pushen nur auf ausdrücklichen Zuruf**, und nie nach `origin`. Vor jedem Push
   `git for-each-ref --format='%(refname:short) -> %(upstream:short)'` prüfen. Vor Aufräumaktionen
   `git push fork --all --tags`; alte Zweige als `archiv/<datum>-<thema>`-Tag sichern, dann löschen.
@@ -343,6 +351,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 
 | Begriff | Bedeutung im Code |
 |---|---|
+| Ausrichter (`organizer`) | Mandant: richtet Veranstaltungen aus und besitzt Kataloge, Vorlagen, Standards, eigene Rollen, Mailvorlagen, Rechnungen und den Rechnungszähler; Konten, Vereine, Personen und Materialanbieter gehören keinem Ausrichter. Der Bestand ist der erste Ausrichter (`FIRST_ORGANIZER`, ADR-0113) |
 | Veranstaltung (`event`) | Regatta/Wettkampftage mit Wettkämpfen, Meldungen, Dokumenten, Boards |
 | Wettkampf (`competition`) | ein Rennen der Ausschreibung (z. B. „12 JM4x"); `identifier` = **Kennung** (Rennnummer), `short_name` = **Kurzname/Kürzel** |
 | Setup (`competitionSetup`) | Rundenstruktur eines Wettkampfs (Vorlauf, Hoffnungslauf, Finale), auch als Vorlage |
