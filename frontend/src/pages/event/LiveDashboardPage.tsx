@@ -873,8 +873,9 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
                             setCompact={setCompact}
                         />
                     )
+                    // Im Fragment: Das Grid prüft seine Kinder und kennt Portale nicht.
                     if (appSettings.deviceTarget)
-                        return createPortal(deviceSettings, appSettings.deviceTarget)
+                        return <>{createPortal(deviceSettings, appSettings.deviceTarget)}</>
                     if (appSettings.available) return null
                     return (
                         <Drawer
