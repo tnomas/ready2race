@@ -54,6 +54,7 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 - [ADR-0086](0086-veranstaltungsmodus-zeitplan-split-und-hinweisbanner.md) Veranstaltungs-Modus im Zeitplan (Split-Layout) statt zweitem Zeitplan-Zugang; Wettkampfseite mit Rücklink; veranstaltungsweiter Hinweisbanner
 - [ADR-0103](0103-veranstaltungsbereiche-seitenleiste-breadcrumbs-tiefe-links.md) Veranstaltungsbereiche in der Seitenleiste nach Lebenszyklus, Seitenkopf mit Breadcrumbs, Reiter per Suchparameter
 - [ADR-0112](0112-veranstaltung-als-kontext-apps-als-arbeitsplaetze.md) Die Veranstaltung ist der Ort, Apps sind die Arbeitsplätze: App-Verzeichnis als eine Wahrheit der Navigation, gemerkte Veranstaltung, Startseite statt Übersicht und Betrieb (ersetzt Teile von ADR-0103)
+- [ADR-0114](0114-renntag-aufrufen-als-eine-handlung-lesesichten.md) Renntag: Aufrufen als eine Handlung in drei Sichten, Band „Jetzt" über dem Zeitplan, Lesesichten im Regattabüro (ergänzt ADR-0112)
 - [ADR-0104](0104-zwei-oberflaechen-drei-theme-geltungsbereiche.md) Zwei Oberflächen, drei Theme-Geltungsbereiche; je Lauf eine Primäraktion, Seltenes in ein flaches Menü
 - [ADR-0105](0105-frontend-anfragen-netzfehler-runrequest-download-sitzung-lazy.md) Frontend-Anfragen: Netzfehler als eigener Fall, `runRequest`, ein Download-Helfer, Sitzungsrichtlinie, alle Seiten lazy
 
@@ -287,3 +288,4 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 | [0111](0111-meldungsnummer-und-startnummer-eine-ableitung-des-wirksamen-materials.md) | 2026-11-14 | Meldungsnummer und Startnummer im Lauf sind zwei Zahlen; das wirksame Material je Lauf-Team hat genau eine Ableitung; Änderungsmarker | angenommen |
 | [0112](0112-veranstaltung-als-kontext-apps-als-arbeitsplaetze.md) | 2026-11-14 | Die Veranstaltung ist der Ort, Apps sind die Arbeitsplätze; ein App-Verzeichnis als Wahrheit der Navigation | angenommen |
 | [0113](0113-ausrichter-als-mandant-in-einer-datenbank.md) | 2026-11-14 | Der Ausrichter ist ein Mandant in einer gemeinsamen Datenbank; Veranstaltung, Kataloge, Vorlagen und Rechnungen tragen ihn | angenommen |
+| [0114](0114-renntag-aufrufen-als-eine-handlung-lesesichten.md) | 2026-11-14 | Renntag: Aufrufen als eine Handlung, Band „Jetzt" über dem Zeitplan, Lesesichten im Regattabüro | angenommen |
