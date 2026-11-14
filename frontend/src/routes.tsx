@@ -395,7 +395,17 @@ export const eventIndexRoute = createRoute({
     validateSearch: validateEventIndexSearch,
     // Die Veranstaltungsseite ist der Arbeitsort angemeldeter Personen; wer nicht angemeldet ist,
     // bekommt die öffentliche Seite der Veranstaltung (Zeitplan, Live, Ergebnisse).
-    beforeLoad: ({context, params}) => {
+    beforeLoad: ({context, params, location}) => {
+        // Alte Bereiche „Übersicht" und „Betrieb": sauber auf die Startseite (ADR-0112).
+        const rawTab = (location.search as Record<string, unknown>).tab
+        if (rawTab === 'general' || rawTab === 'betrieb') {
+            throw redirect({
+                to: '/event/$eventId',
+                params: {eventId: params.eventId},
+                search: {},
+                replace: true,
+            })
+        }
         if (!context.loggedIn) {
             throw redirect({
                 to: '/results/event/$eventId',

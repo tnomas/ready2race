@@ -34,7 +34,7 @@ import {
     shouldSearchQuickJumpEvents,
 } from '@utils/navigation/quickJump.ts'
 import {EVENT_APPS, visibleEventApps} from '../../pages/event/eventApps.ts'
-import {rememberForHelperApp} from '@components/event/apps/AreaButton.tsx'
+import {rememberForHelperApp} from '@components/event/apps/areaLinks.ts'
 import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
 
 const INPUT_ID = 'ready2race-quick-jump'
@@ -62,7 +62,8 @@ const isModalOpen = (): boolean =>
 const QuickJump = () => {
     const {t, i18n} = useTranslation()
     const theme = useTheme()
-    const compact = useMediaQuery(theme.breakpoints.down('sm'))
+    // Unter md als Lupe: Die Kopfleiste braucht den Platz für Veranstaltung und App (ADR-0112).
+    const compact = useMediaQuery(theme.breakpoints.down('md'))
     const user = useUser()
     const navigate = useNavigate()
     const router = useRouter()

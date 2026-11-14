@@ -85,7 +85,7 @@ const EventSwitcher = ({eventId, compact}: Props) => {
                 sx={{
                     cursor: 'pointer',
                     minWidth: 0,
-                    maxWidth: compact ? '42vw' : 360,
+                    maxWidth: compact ? '46vw' : 360,
                     justifyContent: 'flex-start',
                     textTransform: 'none',
                     fontWeight: 700,

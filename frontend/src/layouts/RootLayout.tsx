@@ -153,10 +153,10 @@ const RootLayoutFrame = () => {
                                 sx={{
                                     height: {xs: 24, sm: 32, md: 40},
                                     width: 'auto',
-                                    // Am Telefon braucht die Veranstaltung den Platz.
+                                    // Unter md braucht die Veranstaltung den Platz.
                                     display: {
                                         xs: user.loggedIn ? 'none' : 'block',
-                                        sm: 'block',
+                                        md: 'block',
                                     },
                                 }}
                             />
@@ -185,7 +185,7 @@ const RootLayoutFrame = () => {
                                     <Divider
                                         orientation={'vertical'}
                                         flexItem
-                                        sx={{display: {xs: 'none', sm: 'block'}, mr: 1}}
+                                        sx={{display: {xs: 'none', md: 'block'}, mr: 1}}
                                     />
                                     <EventSwitcher eventId={eventId} compact={isPhone} />
                                     {eventId !== null && (

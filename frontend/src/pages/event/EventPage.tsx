@@ -16,7 +16,8 @@ import {browserStore, forgetLastEvent, readLastEvent} from '@utils/navigation/la
 import {ErrorState, LoadingState, PageHeader} from '@components/ui'
 import CompetitionsAndEventDays from '@components/event/CompetitionsAndEventDays.tsx'
 import EventNoticeCard from '@components/eventNotice/EventNoticeCard.tsx'
-import AreaButton, {rememberForHelperApp} from '@components/event/apps/AreaButton.tsx'
+import AreaButton from '@components/event/apps/AreaButton.tsx'
+import {rememberForHelperApp} from '@components/event/apps/areaLinks.ts'
 import {
     areaLink,
     areaViews,

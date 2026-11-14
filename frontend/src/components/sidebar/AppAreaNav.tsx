@@ -1,7 +1,7 @@
 import {ListSubheader, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {EventPlace} from '../../pages/event/eventApps.ts'
-import {areaLinkProps} from '@components/event/apps/AreaButton.tsx'
+import {areaLinkProps} from '@components/event/apps/areaLinks.ts'
 import SidebarItem from './SidebarItem.tsx'
 import {useSidebar} from './SidebarContext.ts'
 

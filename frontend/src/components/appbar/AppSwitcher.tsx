@@ -6,7 +6,7 @@ import HomeOutlined from '@mui/icons-material/HomeOutlined'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {rememberForHelperApp} from '@components/event/apps/AreaButton.tsx'
+import {rememberForHelperApp} from '@components/event/apps/areaLinks.ts'
 import {
     appEntryArea,
     areaLink,

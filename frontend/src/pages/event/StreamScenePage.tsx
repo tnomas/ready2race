@@ -26,10 +26,9 @@ const DEFAULT_CHROMA_COLOR = '#00FF00'
 const StreamScenePage = () => {
     const {eventId, sceneId} = streamSceneRoute.useParams()
 
-    const initial = useFetch(
-        signal => getStreamSceneView({signal, path: {eventId, sceneId}}),
-        {deps: [eventId, sceneId]},
-    )
+    const initial = useFetch(signal => getStreamSceneView({signal, path: {eventId, sceneId}}), {
+        deps: [eventId, sceneId],
+    })
 
     const [pushed, setPushed] = useState<StreamSceneViewDto | null>(null)
     const [lastReceivedAt, setLastReceivedAt] = useState<number | null>(null)
@@ -115,7 +114,9 @@ const StreamScenePage = () => {
     if (view === null) return null
 
     const pageBackground =
-        view.background === 'TRANSPARENT' ? 'transparent' : (view.chromaColor ?? DEFAULT_CHROMA_COLOR)
+        view.background === 'TRANSPARENT'
+            ? 'transparent'
+            : (view.chromaColor ?? DEFAULT_CHROMA_COLOR)
 
     return (
         <Box sx={{position: 'fixed', inset: 0, overflow: 'hidden', bgcolor: pageBackground}}>
