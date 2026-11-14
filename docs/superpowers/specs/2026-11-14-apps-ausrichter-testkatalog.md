@@ -122,3 +122,35 @@ this context“, sofern nicht anders genannt.
 
 Aufgeräumt: Band `b2r-qr-2`, Einladungen und die Schiedsrichter-Zuweisung des Kontos „Eingeladen“. Bestehen bleiben
 die `b2fe`-Konten, Ausrichter B mit B1, Wertungskategorie und Arbeitsart (Seed löscht sie beim nächsten Lauf).
+
+## Block A3a – Einstellungen am richtigen Ort (Zahnrad der App, „Veranstaltung einrichten“)
+
+| Fall | Schritte | Erwartung | Ergebnis 15.11.2026 |
+|---|---|---|---|
+| A3a-01 | Admin, Renntag, ⚙ „Einstellungen: Regattabüro“ | Seitenfläche rechts mit Reitern „Für die Veranstaltung“ / „Dieses Gerät“, Sprungmarken Planung · Meldungen · Renntag · Ergebnisse · Kasse, springt zu „Renntag“ | belegt (800 px) |
+| A3a-02 | Renntag: „Folgerunden automatisch erzeugen“ an; neu laden; aus | Haken an der Zeile, API `autoCreateFollowingRounds: true`, `chainProgressionMode`, `published`, `registrationAvailableTo` unverändert; danach zurück auf aus | belegt (curl gegen 8139) |
+| A3a-03 | Kasse: Rechnungspräfix „DMT“ + Enter, dann leeren + Enter | gespeichert, Nachbarwerte (Folgerunden an) stehen; danach leer | belegt |
+| A3a-04 | „Veranstaltung einrichten“ (Startseite, Knopf): Ort ändern, neu laden, zurück | Stammdaten und Veröffentlichung, Challenge-Modus nur angezeigt; Ort gespeichert und nach Neuladen da; zurückgestellt | belegt |
+| A3a-05 | Schiedsrichter ⚙ (Dashboard): „Rechnung offen“ alle auf Warnung, „Prüfungen speichern“, neu laden; zurück auf Kritisch | Zusammenfassung „alle: Warnung“ nach Neuladen; zurückgestellt | belegt |
+| A3a-06 | Schiedsrichter ⚙ › „Dieses Gerät“ | Fokus, Anzeige, Lesbarkeit, Aktualisierung (die Schalter des früheren Popovers) | belegt |
+| A3a-07 | Anzeigen ⚙: „Pausen auf Anzeigen zeigen“ an und wieder aus | API folgt, Nachbarwerte unverändert | belegt |
+| A3a-08 | Zeitnahme ⚙ über Posten | bisherige Zeitnahme-Konfiguration unverändert in breiter Fläche, Hinweis mit Link „Zu den Posten“ | belegt (angesehen, nichts geändert) |
+| A3a-09 | `?tab=settings#execution`, `#documents`, `material?tab=settings` | Renntag mit offener Fläche „Regattabüro“ · Einrichten-Seite · Startseite mit Fläche „Materialvermietung“ | belegt |
+| A3a-10 | Band „Jetzt“: Link „Einstellung“ | öffnet Fläche Regattabüro › Renntag | im Code (`?settings=raceOffice.raceDay`), Klick nicht gelaufen |
+| A3a-11 | Wettkampf › Durchführung: Zeile „Folgerunden automatisch: … Vorgabe der Veranstaltung · abweichen“ | Menü „für diesen Wettkampf an/aus“, „Vorgabe folgen“; „Vorgabe“ öffnet die Fläche | nicht gelaufen |
+| A3a-12 | Wettkampfleitung | ⚙ im Regattabüro mit allen fünf Abschnitten bedienbar, Schiedsrichter bedienbar, keine Materialvermietung | belegt |
+| A3a-13 | Meldestelle | nur Abschnitt „Meldungen“, „Nur lesen“, keine Bedienelemente | belegt |
+| A3a-14 | Kasse | Abschnitte „Meldungen“ und „Kasse“, beide „Nur lesen“ | belegt |
+| A3a-15 | Schiedsrichter | ⚙ im Dashboard: Prüfungen „Nur lesen“ ohne Speichern-Knopf, „Dieses Gerät“ bedienbar; im Regattabüro (Lesesicht) kein ⚙ | belegt |
+| A3a-16 | Sprecher | ⚙ in Anzeigen: „Pausen auf Anzeigen“ lesend („aus“) | belegt |
+| A3a-17 | Nur READ EVENT | kein ⚙, `?settings=raceOffice` öffnet nichts | belegt |
+| A3a-18 | 375 px / 768 px | Fläche von unten (92 % Höhe) bzw. rechts; kein waagerechtes Scrollen (Kasse 375, Einrichten 768) | belegt |
+| A3a-19 | Konsole frisch geladen (Dashboard, Regattabüro-Fläche, Einrichten, Zeitnahme) | nur 404 `/static/theme.json` | belegt nach Korrektur `36662d01` (PropTypes-Warnung am Portal) |
+| A3a-20 | Materialanbieter ⚙: „Vergabe geschlossen“, Angebote; Admin mit `?provider=` | Abschnitt „Angebote und Vergabe“ mit Schalter und Tabelle; Admin ohne Anbieter: Hinweis | nur Admin ohne Anbieter angesehen |
+| A3a-21 | Bankverbindung/Kontakt je Veranstaltung wählen und auf Vorgabe zurück | Zeile zeigt „Vorgabe des Ausrichters: …“; Rechnung nutzt die Wahl | nicht gelaufen (keine Bankverbindungen in den Testdaten geprüft) |
+| A3a-22 | Veranstaltung anlegen (Liste „Veranstaltungen“) | knapper Dialog: Name, Beschreibung, Ort, Challenge; Zeilen der Liste ohne „Bearbeiten“ | nicht gelaufen |
+| A3a-23 | Helfer-App: Dashboard (PWA) | eigenes Zahnrad im Kopf öffnet „Dieses Gerät“ | nicht gelaufen |
+
+Veränderte Testdaten: alle zurückgestellt (Folgerunden aus, Präfix leer, Ort „Flensburg“, Pausen aus); der
+Prüfungsschweregrad „Rechnung offen“ wurde einmal auf Warnung und zurück auf Kritisch gespeichert (die Werte liegen
+damit ausdrücklich gespeichert vor statt als Vorgabe; gleichwertig).
