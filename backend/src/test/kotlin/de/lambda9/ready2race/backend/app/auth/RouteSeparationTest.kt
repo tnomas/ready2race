@@ -182,6 +182,10 @@ class RouteSeparationTest {
             assertTrue(refused(r.status, r.bodyAsText()), "$method $path mit Rumpf aus A: ${r.status}")
         }
 
+        // Öffentliche Route, fremdes Objekt unter eigener Veranstaltung: auch anonym 404.
+        val anonymous = client.get("/api/event/$eventB1/competition/${objectsOfA["competitionId"]}")
+        assertTrue(refused(anonymous.status, anonymous.bodyAsText()), "anonym, fremder Wettkampf: ${anonymous.status}")
+
         // Websockets: derselbe Prüfweg mit der Veranstaltung des Kanals.
         listOf(foreign to eventA1, eventOnly to eventA2).forEach { (token, event) ->
             val rejected = !authenticateAnyWithToken(

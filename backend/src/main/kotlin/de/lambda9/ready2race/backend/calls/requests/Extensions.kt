@@ -31,6 +31,7 @@ import de.lambda9.tailwind.core.extensions.kio.andThenNotNull
 import de.lambda9.tailwind.core.extensions.kio.failIf
 import de.lambda9.tailwind.core.extensions.kio.onNullFail
 import de.lambda9.tailwind.core.extensions.kio.recoverDefault
+import de.lambda9.tailwind.core.extensions.kio.recover
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.server.application.*
 import io.ktor.server.request.*
@@ -113,10 +114,21 @@ fun ApplicationCall.authenticate(
     privilege: Privilege,
 ): App<AuthError, AppUserWithPrivilegesRecord> = checked { it.hasPrivilege(privilege) }
 
+/**
+ * Wie [authenticate], aber ohne Recht bzw. ohne Sitzung `null` (öffentliche Sicht). Die
+ * Kontextprüfung der Objekte gilt trotzdem: Gehören sie nicht zusammen, antwortet die Anfrage 404 -
+ * auch anonym, damit eine öffentliche Route nichts unter fremdem Pfad ausliefert.
+ */
 fun ApplicationCall.optionalAuthenticate(
     privilege: Privilege
-): App<Nothing, AppUserWithPrivilegesRecord?> =
-    authenticate(privilege).recoverDefault { null }
+): App<AuthError, AppUserWithPrivilegesRecord?> = optionally { authenticate(privilege) }
+
+private fun <A> ApplicationCall.optionally(auth: () -> App<AuthError, A>): App<AuthError, A?> = KIO.comprehension {
+    !RequestContextResolver.checkConsistent(RequestContextResolver.contextParameters(this@optionally), request.path())
+    auth().map<A?> { it }.recover { error ->
+        if (error == AuthError.ContextMismatch) KIO.fail(error) else KIO.ok(null)
+    }
+}
 
 fun ApplicationCall.authenticateAny(
     vararg privileges: Privilege,
@@ -168,15 +180,15 @@ fun ApplicationCall.authenticate(
 fun ApplicationCall.optionalAuthenticate(
     action: Privilege.Action,
     resource: Privilege.Resource,
-): App<Nothing, Pair<AppUserWithPrivilegesRecord, Privilege.Scope>?> =
-    authenticate(action, resource).recoverDefault { null }
+): App<AuthError, Pair<AppUserWithPrivilegesRecord, Privilege.Scope>?> =
+    optionally { authenticate(action, resource) }
 
 /** Nur angemeldet, ohne Recht: der Nutzer, verengt auf den Kontext der Anfrage. */
 fun ApplicationCall.authenticate(): App<AuthError, AppUserWithPrivilegesRecord> =
     userInContext().map { it.first }
 
-fun ApplicationCall.optionalAuthenticate(): App<Nothing, AppUserWithPrivilegesRecord?> =
-    authenticate().recoverDefault { null }
+fun ApplicationCall.optionalAuthenticate(): App<AuthError, AppUserWithPrivilegesRecord?> =
+    optionally { authenticate() }
 
 fun <T: Any> Parser<T>.param(key: String, input: String, kClass: KClass<T>): IO<RequestError, T> =
     invoke(input) { task ->

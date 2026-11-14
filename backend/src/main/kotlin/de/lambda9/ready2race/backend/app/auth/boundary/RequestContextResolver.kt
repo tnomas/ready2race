@@ -57,6 +57,10 @@ object RequestContextResolver {
             .filter { ContextParams.isKnown(it.key) }
             .flatMap { (k, v) -> v.map { k to it } }
 
+    /** Gehören die Objekte dieser Parameter zusammen? Unabhängig von einer Sitzung. */
+    fun checkConsistent(params: List<Pair<String, String>>, path: String): App<AuthError, Unit> =
+        fromObjects(params, path, null).map { }
+
     /** Wem gehören die Objekte dieser Parameter? */
     fun ownersOf(params: List<Pair<String, String>>, path: String): App<Nothing, List<ContextParams.Owner>> =
         KIO.comprehension {
