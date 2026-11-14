@@ -23,7 +23,6 @@ import {
     resetMatch,
     setMatchClarification,
     skipScheduleRound,
-    updateMatchActivation,
     updateMatchByeMustRace,
 } from '@api/sdk.gen.ts'
 import {
@@ -42,6 +41,7 @@ import {roundSkipErrorText} from '@components/event/schedule/scheduleError.ts'
 import {ExecutionTimingSystem} from './matchResultOptions.ts'
 import {roundCounterChips} from '@components/event/match/matchStatusChip.ts'
 import StatusChip from '@components/event/match/StatusChip.tsx'
+import {useMatchCall} from '@components/event/match/useMatchCall.ts'
 import {useNow} from '@components/event/match/useNow.ts'
 import ClarificationDialog from '@components/event/liveDashboard/ClarificationDialog.tsx'
 import {liveDashboardErrorKey} from '@components/event/liveDashboard/liveDashboardError.ts'
@@ -399,32 +399,28 @@ const CompetitionExecutionRound = ({
     }
 
     /**
-     * Ruft den Lauf an den Start oder nimmt das zurück. Setzt `activated_at`; der Ist-Start kommt
-     * aus der Zeitnahme, aus „Läuft" hier oder aus dem Schiedsrichter-Dashboard.
+     * Ruft den Lauf auf oder nimmt den Aufruf zurück (`useMatchCall`, ADR-0114). Setzt
+     * `activated_at`; der Ist-Start kommt aus der Zeitnahme, aus „Start erfassen" hier oder aus
+     * dem Schiedsrichter-Dashboard.
      */
+    const matchCall = useMatchCall(eventId, 'office', () => props.reloadRoundDto())
     const handleToggleActivation = async (match: CompetitionMatchDto) => {
-        const hasPlacesSet = match.teams.some(
-            team => team.place !== null && team.place !== undefined,
-        )
-        if (hasPlacesSet) {
+        const target = {
+            matchId: match.id,
+            competitionId,
+            label: [round.name, match.name].filter(Boolean).join(' · '),
+        }
+        if (match.activatedAt != null) {
+            matchCall.uncall(target)
+            return
+        }
+        // Mit eingetragenen Plätzen ist der Lauf gefahren; Aufrufen ergäbe einen Lauf, der
+        // „In Vorbereitung" steht, obwohl er Ergebnisse hat.
+        if (match.teams.some(team => team.place !== null && team.place !== undefined)) {
             feedback.error(t('event.competition.execution.running.error.hasPlaces'))
             return
         }
-
-        const {error} = await send(() =>
-            updateMatchActivation({
-                path: {eventId, competitionId, competitionMatchId: match.id},
-                body: {activated: match.activatedAt == null},
-            }),
-        )
-        if (isRequestNetworkError(error)) {
-            networkFeedback()
-        } else if (error) {
-            feedback.error(t(runningErrorKey(error)))
-        } else {
-            feedback.success(t('event.competition.execution.running.success'))
-            props.reloadRoundDto()
-        }
+        await matchCall.call(target)
     }
 
     /** Verteilt die Wahl auf einer Lauf-Karte (Knopf oder Menüeintrag) an den passenden Handler. */

@@ -761,15 +761,15 @@
     "submissionNeedsVerification": "Eingereichte Ergebnisse müssen verifiziert werden",
     "allowParticipantSelfRegistration": "Selbstständiges Anmelden von Teilnehmenden erlauben",
     "chainProgressionMode": {
-      "label": "Lauf beenden & nächsten aktivieren",
-      "SCHIEDSRICHTER": "Schiedsrichter beenden im Dashboard — nächster Lauf startet automatisch",
-      "REGATTABUERO": "Nur die Organisatoren beenden, über den Zeitplan — nächster Lauf startet automatisch",
-      "DEAKTIVIERT": "Schiedsrichter beenden im Dashboard — nächster Lauf wird von Hand aktiviert",
-      "hint": "Die Organisatoren können Läufe über den Zeitplan in jedem Fall beenden, unabhängig von dieser Einstellung."
+      "label": "Lauf beenden & nächsten aufrufen",
+      "SCHIEDSRICHTER": "Schiedsrichter beenden im Dashboard — der nächste Lauf wird automatisch aufgerufen",
+      "REGATTABUERO": "Nur das Regattabüro beendet, über den Zeitplan — der nächste Lauf wird automatisch aufgerufen",
+      "DEAKTIVIERT": "Schiedsrichter beenden im Dashboard — der nächste Lauf wird von Hand aufgerufen",
+      "hint": "Das Regattabüro kann Läufe über den Zeitplan in jedem Fall beenden, unabhängig von dieser Einstellung."
     },
     "autoCreateFollowingRounds": {
       "label": "Folgerunden automatisch erzeugen",
-      "hint": "Sobald alle Läufe einer Runde beendet und gewertet sind, werden die Paarungen der nächsten Runde von selbst gesetzt. Aktiviert wird dadurch nichts - das bleibt beim Zeitplan.",
+      "hint": "Sobald alle Läufe einer Runde beendet und gewertet sind, werden die Paarungen der nächsten Runde von selbst gesetzt. Aufgerufen wird dadurch nichts - das bleibt beim Zeitplan.",
       "INHERIT": "Veranstaltung folgen",
       "ENABLED": "Ein",
       "DISABLED": "Aus",
@@ -1248,11 +1248,9 @@
           "noRunningMatches": "Keine Partien laufen gerade",
           "noAvailableMatches": "Keine Partien zum Starten verfügbar",
           "control": {
-            "activate": "Lauf aktivieren",
-            "deactivate": "Lauf deaktivieren",
-            "markStarted": "Läuft",
+            "markStarted": "Start erfassen",
             "finish": "Lauf beenden",
-            "finishConfirm": "Diesen Lauf jetzt beenden? Wenn die Veranstaltung automatisch weiterschaltet, werden dabei die nächsten Läufe aktiviert.",
+            "finishConfirm": "Diesen Lauf jetzt beenden? Wenn die Veranstaltung automatisch weiterschaltet, werden dabei die nächsten Läufe aufgerufen.",
             "finishSuccess": "Lauf beendet",
             "reopen": "Beenden zurücknehmen"
           },
@@ -2163,6 +2161,19 @@
         "noOpponent": "Freilos{{seed}} – keine Gegner:in in dieser Runde",
         "mustRace": "wird gefahren – Zeit außer Konkurrenz",
         "mustRaceExplanation": "Wird aus Fairness gefahren: gleiche Belastung wie die Konkurrenz. Die Zeit zählt nicht für das Weiterkommen."
+      },
+      "call": {
+        "call": "Aufrufen",
+        "uncall": "Aufruf zurücknehmen",
+        "callNamed": "{{label}} aufrufen",
+        "uncallNamed": "Aufruf von {{label}} zurücknehmen",
+        "uncallConfirm": "Aufruf von „{{label}}“ zurücknehmen? Der Lauf steht danach wieder als anstehend da; ein schon erfasster Ist-Start wird gelöscht und ein automatischer Abruf pausiert.",
+        "called": "„{{label}}“ aufgerufen – In Vorbereitung",
+        "uncalled": "Aufruf von „{{label}}“ zurückgenommen",
+        "error": {
+          "alreadyFinished": "Der Lauf ist bereits beendet und lässt sich nicht aufrufen.",
+          "failed": "Der Aufruf konnte nicht geändert werden."
+        }
       }
     },
     "liveDashboard": {
@@ -2235,12 +2246,10 @@
         "finish": "Lauf beenden",
         "finishing": "Wird beendet …",
         "undo": "Rückgängig",
-        "finished": "Lauf beendet — nächste Läufe aktiviert",
-        "markStarted": "Läuft",
+        "finished": "Lauf beendet",
+        "markStarted": "Start erfassen",
         "markStartedAutoHint": "RaceClocker meldet den Start automatisch, sobald er ihn sieht.",
-        "deactivate": "Lauf deaktivieren",
-        "activate": "Lauf aktivieren",
-        "incompleteWarning": "Es fehlen noch Ergebnisse — beenden aktiviert trotzdem die nächsten Läufe.",
+        "incompleteWarning": "Es fehlen noch Ergebnisse — Beenden ruft trotzdem die nächsten Läufe auf.",
         "openResults": {
           "title": "Offene Ergebnisse",
           "question_one": "Ein Boot hat noch kein Ergebnis. Was soll damit geschehen?",
@@ -2450,14 +2459,11 @@
         }
       },
       "unskipConfirm": "Entfall für „{{label}}“ um {{time}} aufheben? Der Slot wird wieder normal berücksichtigt.",
-      "activate": "Lauf aktivieren",
-      "activateConfirm": "Lauf „{{label}}“ um {{time}} jetzt aktivieren?",
-      "activateAnyway": "Trotzdem aktivieren",
       "finish": "Lauf beenden",
       "acknowledgeBye": "Freilos quittieren",
-      "finishConfirm": "Lauf „{{label}}“ um {{time}} jetzt beenden? Wenn die Veranstaltung automatisch weiterschaltet, werden dabei die nächsten Läufe aktiviert.",
+      "finishConfirm": "Lauf „{{label}}“ um {{time}} jetzt beenden? Wenn die Veranstaltung automatisch weiterschaltet, werden dabei die nächsten Läufe aufgerufen.",
       "finishAnyway": "Trotzdem beenden",
-      "refereeModeWarning": "Der Schiedsrichter-Modus ist aktiv: Läufe werden normalerweise von einem Schiedsrichter über das Schiedsrichter-Dashboard aktiviert und beendet. Ein Eingriff von hier übergeht diesen Weg.",
+      "refereeModeWarning": "Der Schiedsrichter-Modus ist aktiv: Läufe werden normalerweise im Schiedsrichter-Dashboard beendet. Ein Eingriff von hier übergeht diesen Weg.",
       "managedHint": "Wird über den Zeitplan gepflegt",
       "unplanned": "Nicht verplante Läufe",
       "noUnplanned": "Alle Läufe sind eingeplant.",
@@ -2572,18 +2578,16 @@
         }
       },
       "error": {
-        "matchAlreadyStarted": "Der Lauf ist bereits unterwegs — er wurde aktiviert oder hat schon einen Ist-Start. Bitte den Lauf zuerst im Schiedsrichter-Dashboard deaktivieren, danach ist die Aktion wieder möglich.",
-        "matchAlreadyFinished": "Der Lauf ist bereits beendet und lässt sich nicht noch einmal aktivieren.",
+        "matchAlreadyStarted": "Der Lauf ist bereits aufgerufen oder hat schon einen Ist-Start. Bitte zuerst den Aufruf zurücknehmen, danach ist die Aktion wieder möglich.",
+        "matchAlreadyFinished": "Der Lauf ist bereits beendet und lässt sich nicht noch einmal aufrufen.",
         "slotNotSkippable": "Der Slot ist verfallen — den zugehörigen Lauf gibt es im Wettkampf-Setup nicht mehr. Es gibt nichts, was entfallen könnte; der Slot lässt sich stattdessen löschen.",
-        "slotNotLinked": "Für diesen Slot gibt es noch keinen Lauf. Bitte die Runde zuerst unter Wettkampf → Durchführung setzen, danach lässt sich der Lauf aktivieren und beenden.",
+        "slotNotLinked": "Für diesen Slot gibt es noch keinen Lauf. Bitte die Runde zuerst unter Wettkampf → Durchführung setzen, danach lässt sich der Lauf aufrufen und beenden.",
         "setupMatchAlreadyPlanned": "Dieser Lauf ist bereits in einem anderen Slot eingeplant. Bitte den Zeitplan neu laden und einen noch nicht verplanten Lauf wählen.",
         "unexpected": "Die Aktion konnte nicht ausgeführt werden. Bitte den Zeitplan neu laden und es erneut versuchen."
       },
-      "markStarted": "Läuft — Ist-Start festhalten",
-      "deactivate": "Lauf deaktivieren",
-      "deactivateConfirm": "Lauf „{{label}}“ um {{time}} deaktivieren? Der Ist-Start wird dabei gelöscht und der automatische Abruf pausiert.",
+      "markStarted": "Start erfassen (Ist-Start)",
       "reopen": "Beenden zurücknehmen",
-      "reopenConfirm": "Beenden von „{{label}}“ um {{time}} zurücknehmen? Aktivierung, Ist-Start und Ergebnisse bleiben stehen; eine bereits erzeugte Folgerunde muss ggf. zuerst gelöscht werden.",
+      "reopenConfirm": "Beenden von „{{label}}“ um {{time}} zurücknehmen? Aufruf, Ist-Start und Ergebnisse bleiben stehen; eine bereits erzeugte Folgerunde muss ggf. zuerst gelöscht werden.",
       "allDays": "Alle Eventtage",
       "unskipShiftHint": "Entfall aufgehoben. Falls der Tag vorgezogen wurde, kann er hier wieder nach hinten verschoben werden."
     },
@@ -2715,7 +2719,7 @@
           "label": "Inhalt",
           "upcoming": "Nächste Läufe",
           "results": "Letzte Ergebnisse",
-          "running": "Laufende Läufe",
+          "running": "In Vorbereitung und Läuft",
           "schedule": "Tagesprogramm"
         },
         "scheduleMode": {
@@ -4333,13 +4337,13 @@
       "finishing": "Alle Starts erfolgt",
       "done": "Startsequenz abgeschlossen",
       "aborted": "Startsequenz abgebrochen",
-      "next": "Am Start",
+      "next": "Startaufstellung",
       "following": "Danach",
       "notStart": "Dieser Posten ist kein Start-Posten — der Startbildschirm zeigt hier nichts an.",
       "paused": "Startsequenz angehalten",
       "pausedHint": "Es geht weiter, sobald die Sequenz fortgesetzt wird.",
       "upcoming": "Nächster Lauf",
-      "upcomingFirst": "Zuerst am Start",
+      "upcomingFirst": "Als Nächstes",
       "falseStart": "Fehlstart",
       "falseStartHint": "Rennen zurückgerufen — bitte an den Start zurückkehren und auf Anweisung warten."
     },
@@ -4841,8 +4845,8 @@
     "liveCount": "{{count}} live",
     "openBoard": "Sprecher-Board öffnen",
     "error": {
-      "feed_one": "Eine der drei Listen (Programm, laufende Läufe, Ergebnisse) konnte nicht geladen werden – die Anzeige ist unvollständig. Das Board versucht es weiter.",
-      "feed_other": "{{count}} der drei Listen (Programm, laufende Läufe, Ergebnisse) konnten nicht geladen werden – die Anzeige ist unvollständig. Das Board versucht es weiter."
+      "feed_one": "Eine der drei Listen (Programm, aktuelle Läufe, Ergebnisse) konnte nicht geladen werden – die Anzeige ist unvollständig. Das Board versucht es weiter.",
+      "feed_other": "{{count}} der drei Listen (Programm, aktuelle Läufe, Ergebnisse) konnten nicht geladen werden – die Anzeige ist unvollständig. Das Board versucht es weiter."
     },
     "tabs": {
       "timeline": "Zeitstrahl",

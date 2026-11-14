@@ -761,15 +761,15 @@
     "submissionNeedsVerification": "Submitted results must be verified",
     "allowParticipantSelfRegistration": "Allow participants to register themselves",
     "chainProgressionMode": {
-      "label": "Finishing races & activating the next one",
-      "SCHIEDSRICHTER": "Referees finish in the dashboard — the next race starts automatically",
-      "REGATTABUERO": "Only the organisers finish, via the schedule — the next race starts automatically",
-      "DEAKTIVIERT": "Referees finish in the dashboard — the next race is activated by hand",
-      "hint": "The organisers can always finish races via the schedule, regardless of this setting."
+      "label": "Finishing races & calling the next one",
+      "SCHIEDSRICHTER": "Referees finish in the dashboard — the next race is called automatically",
+      "REGATTABUERO": "Only the race office finishes, via the schedule — the next race is called automatically",
+      "DEAKTIVIERT": "Referees finish in the dashboard — the next race is called by hand",
+      "hint": "The race office can always finish races via the schedule, regardless of this setting."
     },
     "autoCreateFollowingRounds": {
       "label": "Create following rounds automatically",
-      "hint": "As soon as every race of a round is finished and scored, the pairings of the next round are set on their own. This does not activate anything - that still follows the schedule.",
+      "hint": "As soon as every race of a round is finished and scored, the pairings of the next round are set on their own. This does not call anything - that still follows the schedule.",
       "INHERIT": "Follow the event",
       "ENABLED": "On",
       "DISABLED": "Off",
@@ -1248,11 +1248,9 @@
           "noRunningMatches": "No matches are currently running",
           "noAvailableMatches": "No matches available to start",
           "control": {
-            "activate": "Activate race",
-            "deactivate": "Deactivate race",
-            "markStarted": "Running",
+            "markStarted": "Record start",
             "finish": "Finish race",
-            "finishConfirm": "Finish this race now? If the event advances automatically, this activates the next races.",
+            "finishConfirm": "Finish this race now? If the event advances automatically, this calls the next races.",
             "finishSuccess": "Race finished",
             "reopen": "Undo finish"
           },
@@ -2163,6 +2161,19 @@
         "noOpponent": "Bye{{seed}} — no opponent in this round",
         "mustRace": "raced — time out of competition",
         "mustRaceExplanation": "Raced for fairness: the same effort as the competition. The time does not count towards advancing."
+      },
+      "call": {
+        "call": "Call to start",
+        "uncall": "Withdraw call",
+        "callNamed": "Call {{label}} to start",
+        "uncallNamed": "Withdraw call of {{label}}",
+        "uncallConfirm": "Withdraw the call of \"{{label}}\"? The race is then upcoming again; an actual start already recorded is deleted and automatic polling is paused.",
+        "called": "\"{{label}}\" called – Preparing",
+        "uncalled": "Call of \"{{label}}\" withdrawn",
+        "error": {
+          "alreadyFinished": "The race is already finished and cannot be called.",
+          "failed": "The call could not be changed."
+        }
       }
     },
     "liveDashboard": {
@@ -2235,12 +2246,10 @@
         "finish": "Finish race",
         "finishing": "Finishing …",
         "undo": "Undo",
-        "finished": "Race finished — next races activated",
-        "markStarted": "Running",
+        "finished": "Race finished",
+        "markStarted": "Record start",
         "markStartedAutoHint": "RaceClocker reports the start by itself as soon as it sees it.",
-        "deactivate": "Deactivate race",
-        "activate": "Activate race",
-        "incompleteWarning": "Results are still missing — finishing activates the next races anyway.",
+        "incompleteWarning": "Results are still missing — finishing calls the next races anyway.",
         "openResults": {
           "title": "Open results",
           "question_one": "One boat has no result yet. What should happen to it?",
@@ -2450,14 +2459,11 @@
         }
       },
       "unskipConfirm": "Undo cancellation for \"{{label}}\" at {{time}}? The slot will be considered normally again.",
-      "activate": "Activate race",
-      "activateConfirm": "Activate race \"{{label}}\" at {{time}} now?",
-      "activateAnyway": "Activate anyway",
       "finish": "Finish race",
       "acknowledgeBye": "Acknowledge bye",
-      "finishConfirm": "Finish race \"{{label}}\" at {{time}} now? If the event advances automatically, this activates the next races.",
+      "finishConfirm": "Finish race \"{{label}}\" at {{time}} now? If the event advances automatically, this calls the next races.",
       "finishAnyway": "Finish anyway",
-      "refereeModeWarning": "Referee mode is active: races are normally activated and finished by a referee via the referee dashboard. Acting from here bypasses that path.",
+      "refereeModeWarning": "Referee mode is active: races are normally finished in the referee dashboard. Acting from here bypasses that route.",
       "managedHint": "Managed via the schedule",
       "unplanned": "Unplanned races",
       "noUnplanned": "All races are scheduled.",
@@ -2572,18 +2578,16 @@
         }
       },
       "error": {
-        "matchAlreadyStarted": "The run is already underway — it has been activated or already has an actual start time. Deactivate it in the referee dashboard first, then the action will work again.",
-        "matchAlreadyFinished": "The run has already finished and cannot be activated again.",
+        "matchAlreadyStarted": "The race has already been called or already has an actual start. Withdraw the call first, then the action will work again.",
+        "matchAlreadyFinished": "The race is already finished and cannot be called again.",
         "slotNotSkippable": "This slot is obsolete — its run no longer exists in the competition setup. There is nothing left to cancel; you can delete the slot instead.",
-        "slotNotLinked": "There is no run for this slot yet. Create the round under Competition → Execution first, then the run can be activated and finished.",
+        "slotNotLinked": "There is no race for this slot yet. Create the round under Competition → Execution first, then the race can be called and finished.",
         "setupMatchAlreadyPlanned": "This run is already planned in another slot. Please reload the schedule and pick a run that has not been planned yet.",
         "unexpected": "The action could not be carried out. Please reload the schedule and try again."
       },
-      "markStarted": "Running — record real start",
-      "deactivate": "Deactivate race",
-      "deactivateConfirm": "Deactivate race \"{{label}}\" at {{time}}? This clears the real start and pauses the automatic pull.",
+      "markStarted": "Record start (actual start)",
       "reopen": "Undo finish",
-      "reopenConfirm": "Undo finishing \"{{label}}\" at {{time}}? Activation, real start and results stay; a follow-up round that was already created may need to be deleted first.",
+      "reopenConfirm": "Undo finishing \"{{label}}\" at {{time}}? Call, actual start and results stay; a follow-up round that was already created may need to be deleted first.",
       "allDays": "All event days",
       "unskipShiftHint": "Cancellation lifted. If the day was advanced, it can be shifted back here."
     },
@@ -2715,7 +2719,7 @@
           "label": "Content",
           "upcoming": "Upcoming matches",
           "results": "Latest results",
-          "running": "Running matches",
+          "running": "Preparing and running",
           "schedule": "Day program"
         },
         "scheduleMode": {
@@ -4333,13 +4337,13 @@
       "finishing": "All starts fired",
       "done": "Start sequence finished",
       "aborted": "Start sequence aborted",
-      "next": "On the start",
+      "next": "Start line-up",
       "following": "Up next",
       "notStart": "This station is not a start station — the start display shows nothing here.",
       "paused": "Start sequence paused",
       "pausedHint": "It continues as soon as the sequence is resumed.",
       "upcoming": "Next race",
-      "upcomingFirst": "First to start",
+      "upcomingFirst": "Up next",
       "falseStart": "False start",
       "falseStartHint": "Race recalled — please return to the start and await instructions."
     },
@@ -4841,8 +4845,8 @@
     "liveCount": "{{count}} live",
     "openBoard": "Open speaker board",
     "error": {
-      "feed_one": "One of the three lists (program, running races, results) could not be loaded – the board is incomplete. It keeps retrying.",
-      "feed_other": "{{count}} of the three lists (program, running races, results) could not be loaded – the board is incomplete. It keeps retrying."
+      "feed_one": "One of the three lists (program, current races, results) could not be loaded – the board is incomplete. It keeps retrying.",
+      "feed_other": "{{count}} of the three lists (program, current races, results) could not be loaded – the board is incomplete. It keeps retrying."
     },
     "tabs": {
       "timeline": "Timeline",

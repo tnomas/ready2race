@@ -26,7 +26,6 @@ import {
     getEventTimingConfig,
     getLiveDashboard,
     resumeRaceClockerAutoPull,
-    setLiveDashboardMatchActivated,
     setMatchClarification,
     skipScheduleSlot,
     startLiveDashboardMatch,
@@ -100,6 +99,7 @@ import {describeStale} from '@components/event/liveDashboard/staleState.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {useEventName} from './useEventName.ts'
+import {useMatchCall} from '@components/event/match/useMatchCall.ts'
 import {ErrorState, LoadingState} from '@components/ui'
 import {stretchedPollMs} from '@utils/eventChange/eventChangePush.ts'
 import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket.ts'
@@ -518,17 +518,28 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
         dashboardData.reload()
     }
 
+    // Aufrufen und Zurücknehmen: dieselbe Handlung wie im Renntag des Regattabüros und in der
+    // Durchführung (useMatchCall, ADR-0114), hier über den Weg des Dashboards (UPDATE
+    // LIVE_DASHBOARD).
+    const matchCall = useMatchCall(eventId, 'referee', () => dashboardData.reload(), busySetter)
     const handleSetActivated = async (matchId: string, activated: boolean) => {
-        const {error} = await runRequest(busySetter(matchId), () =>
-            setLiveDashboardMatchActivated({
-                path: {eventId, matchId},
-                query: {activated},
-            }),
-        )
-        if (error) {
-            reportControlError(error)
+        const match = allMatches.find(m => m.matchId === matchId)
+        const target = {
+            matchId,
+            competitionId: match?.competitionId,
+            label: match
+                ? [
+                      match.competitionIdentifier,
+                      match.competitionShortName ?? match.competitionName,
+                      match.roundName,
+                      match.matchName,
+                  ]
+                      .filter(Boolean)
+                      .join(' · ')
+                : '',
         }
-        dashboardData.reload()
+        if (activated) await matchCall.call(target)
+        else matchCall.uncall(target)
     }
 
     /**

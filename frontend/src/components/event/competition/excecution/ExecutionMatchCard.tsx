@@ -35,6 +35,7 @@ import {
 import ExecutionMoreMenu from './ExecutionMoreMenu.tsx'
 import ExecutionMaterialNote from './ExecutionMaterialNote.tsx'
 import {executionMatchDomId} from './executionMatchDomId.ts'
+import {matchCallKeys} from '@components/event/match/matchCall.ts'
 
 export type MatchCardAction = MatchCardButton | MatchMoreAction
 
@@ -55,8 +56,8 @@ type Props = {
 const buttonLabelKeys = {
     resolveClarification: 'event.liveDashboard.clarification.resolve',
     enterResults: 'event.competition.execution.results.enter',
-    activate: 'event.competition.execution.match.control.activate',
-    deactivate: 'event.competition.execution.match.control.deactivate',
+    activate: matchCallKeys.call,
+    deactivate: matchCallKeys.uncall,
     markStarted: 'event.competition.execution.match.control.markStarted',
     finish: 'event.competition.execution.match.control.finish',
     editMatch: 'event.competition.execution.matchData.edit',

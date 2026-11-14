@@ -761,15 +761,15 @@
     "submissionNeedsVerification": "Indsendte resultater skal verificeres",
     "allowParticipantSelfRegistration": "Tillad deltageres selvregistrering",
     "chainProgressionMode": {
-      "label": "Afslut løb & aktivér det næste",
-      "SCHIEDSRICHTER": "Dommere afslutter i dashboardet — næste løb starter automatisk",
-      "REGATTABUERO": "Kun arrangørerne afslutter, via tidsplanen — næste løb starter automatisk",
-      "DEAKTIVIERT": "Dommere afslutter i dashboardet — næste løb aktiveres manuelt",
-      "hint": "Arrangørerne kan altid afslutte løb via tidsplanen, uanset denne indstilling."
+      "label": "Afslut løb & kald det næste frem",
+      "SCHIEDSRICHTER": "Dommere afslutter i dashboardet — næste løb kaldes automatisk frem",
+      "REGATTABUERO": "Kun stævnekontoret afslutter, via tidsplanen — næste løb kaldes automatisk frem",
+      "DEAKTIVIERT": "Dommere afslutter i dashboardet — næste løb kaldes manuelt frem",
+      "hint": "Stævnekontoret kan altid afslutte løb via tidsplanen, uanset denne indstilling."
     },
     "autoCreateFollowingRounds": {
       "label": "Opret automatisk følgende runder",
-      "hint": "Så snart alle løb i en runde er afsluttet og bedømt, sættes parringerne til den næste runde af sig selv. Det aktiverer ikke noget - det afhænger stadig af tidsplanen.",
+      "hint": "Så snart alle løb i en runde er afsluttet og bedømt, sættes parringerne til den næste runde af sig selv. Det kalder ikke noget frem - det afhænger stadig af tidsplanen.",
       "INHERIT": "Følg arrangementet",
       "ENABLED": "Til",
       "DISABLED": "Fra",
@@ -1248,11 +1248,9 @@
           "noRunningMatches": "Ingen kampe kører i øjeblikket",
           "noAvailableMatches": "Ingen kampe klar til start",
           "control": {
-            "activate": "Aktiver løb",
-            "deactivate": "Deaktiver løb",
-            "markStarted": "I gang",
+            "markStarted": "Registrér start",
             "finish": "Afslut løb",
-            "finishConfirm": "Afslut dette løb nu? Hvis stævnet skifter automatisk videre, aktiveres de næste løb.",
+            "finishConfirm": "Afslut dette løb nu? Hvis stævnet skifter automatisk videre, kaldes de næste løb frem.",
             "finishSuccess": "Løbet er afsluttet",
             "reopen": "Fortryd afslutning"
           },
@@ -2163,6 +2161,19 @@
         "noOpponent": "Oversidder{{seed}} – ingen modstander i denne runde",
         "mustRace": "gennemføres – tid uden for konkurrence",
         "mustRaceExplanation": "Gennemføres af hensyn til fairness: samme belastning som konkurrenterne. Tiden tæller ikke med i avancementet."
+      },
+      "call": {
+        "call": "Kald frem",
+        "uncall": "Træk kaldet tilbage",
+        "callNamed": "Kald {{label}} frem",
+        "uncallNamed": "Træk kaldet af {{label}} tilbage",
+        "uncallConfirm": "Træk kaldet af „{{label}}“ tilbage? Løbet står derefter igen som kommende; en allerede registreret reel start slettes, og en automatisk hentning sættes på pause.",
+        "called": "„{{label}}“ kaldt frem – Forbereder",
+        "uncalled": "Kaldet af „{{label}}“ trukket tilbage",
+        "error": {
+          "alreadyFinished": "Løbet er allerede afsluttet og kan ikke kaldes frem.",
+          "failed": "Kaldet kunne ikke ændres."
+        }
       }
     },
     "liveDashboard": {
@@ -2235,12 +2246,10 @@
         "finish": "Afslut løb",
         "finishing": "Afsluttes …",
         "undo": "Fortryd",
-        "finished": "Løbet er afsluttet — næste løb aktiveret",
-        "markStarted": "I gang",
+        "finished": "Løbet er afsluttet",
+        "markStarted": "Registrér start",
         "markStartedAutoHint": "RaceClocker melder selv starten, så snart den ser den.",
-        "deactivate": "Deaktiver løb",
-        "activate": "Aktiver løb",
-        "incompleteWarning": "Der mangler stadig resultater — afslutning aktiverer alligevel de næste løb.",
+        "incompleteWarning": "Der mangler stadig resultater — afslutning kalder alligevel de næste løb frem.",
         "openResults": {
           "title": "Manglende resultater",
           "question_one": "Én båd mangler stadig et resultat. Hvad skal der ske med den?",
@@ -2450,14 +2459,11 @@
         }
       },
       "unskipConfirm": "Aflysning af „{{label}}“ kl. {{time}} fortrydes? Slotten indgår igen normalt.",
-      "activate": "Aktiver løb",
-      "activateConfirm": "Aktiver løb „{{label}}“ kl. {{time}} nu?",
-      "activateAnyway": "Aktiver alligevel",
       "finish": "Afslut løb",
       "acknowledgeBye": "Kvittér oversidder",
-      "finishConfirm": "Afslut løb „{{label}}“ kl. {{time}} nu? Hvis stævnet skifter automatisk videre, aktiveres de næste løb.",
+      "finishConfirm": "Afslut løb „{{label}}“ kl. {{time}} nu? Hvis stævnet skifter automatisk videre, kaldes de næste løb frem.",
       "finishAnyway": "Afslut alligevel",
-      "refereeModeWarning": "Dommertilstand er aktiv: løb aktiveres og afsluttes normalt af en dommer via dommer-dashboardet. Et indgreb herfra omgår denne vej.",
+      "refereeModeWarning": "Dommertilstand er aktiv: løb afsluttes normalt i dommer-dashboardet. Et indgreb herfra omgår denne vej.",
       "managedHint": "Vedligeholdes via tidsplanen",
       "unplanned": "Ikke planlagte løb",
       "noUnplanned": "Alle løb er planlagt.",
@@ -2572,18 +2578,16 @@
         }
       },
       "error": {
-        "matchAlreadyStarted": "Løbet er allerede i gang — det er aktiveret eller har allerede et faktisk starttidspunkt. Deaktivér det først i dommer-dashboardet, derefter kan handlingen udføres igen.",
-        "matchAlreadyFinished": "Løbet er allerede afsluttet og kan ikke aktiveres igen.",
+        "matchAlreadyStarted": "Løbet er allerede kaldt frem eller har allerede en reel start. Træk først kaldet tilbage, derefter kan handlingen udføres igen.",
+        "matchAlreadyFinished": "Løbet er allerede afsluttet og kan ikke kaldes frem igen.",
         "slotNotSkippable": "Slotten er forældet — det tilhørende løb findes ikke længere i konkurrenceopsætningen. Der er intet at aflyse; slotten kan i stedet slettes.",
-        "slotNotLinked": "Der findes endnu ikke et løb til denne slot. Opret først runden under Konkurrence → Afvikling, derefter kan løbet aktiveres og afsluttes.",
+        "slotNotLinked": "Der findes endnu ikke et løb til denne slot. Opret først runden under Konkurrence → Afvikling, derefter kan løbet kaldes frem og afsluttes.",
         "setupMatchAlreadyPlanned": "Dette løb er allerede planlagt i en anden slot. Genindlæs tidsplanen, og vælg et løb, der endnu ikke er planlagt.",
         "unexpected": "Handlingen kunne ikke udføres. Genindlæs tidsplanen, og prøv igen."
       },
-      "markStarted": "I gang — registrér reel start",
-      "deactivate": "Deaktiver løb",
-      "deactivateConfirm": "Deaktiver løb „{{label}}“ kl. {{time}}? Den reelle start slettes, og den automatiske hentning sættes på pause.",
+      "markStarted": "Registrér start (reel start)",
       "reopen": "Fortryd afslutning",
-      "reopenConfirm": "Fortryd afslutningen af „{{label}}“ kl. {{time}}? Aktivering, reel start og resultater bevares; en allerede oprettet efterfølgende runde skal muligvis slettes først.",
+      "reopenConfirm": "Fortryd afslutningen af „{{label}}“ kl. {{time}}? Kald, reel start og resultater bevares; en allerede oprettet efterfølgende runde skal muligvis slettes først.",
       "allDays": "Alle stævnedage",
       "unskipShiftHint": "Aflysningen er ophævet. Hvis dagen blev rykket frem, kan den flyttes tilbage her."
     },
@@ -2715,7 +2719,7 @@
           "label": "Indhold",
           "upcoming": "Kommende løb",
           "results": "Seneste resultater",
-          "running": "Igangværende løb",
+          "running": "Under forberedelse og i gang",
           "schedule": "Dagsprogram"
         },
         "scheduleMode": {
@@ -4333,13 +4337,13 @@
       "finishing": "Alle starter afviklet",
       "done": "Startsekvens afsluttet",
       "aborted": "Startsekvens afbrudt",
-      "next": "Ved starten",
+      "next": "Startopstilling",
       "following": "Derefter",
       "notStart": "Denne post er ikke en startpost — startskærmen viser intet her.",
       "paused": "Startsekvens sat på pause",
       "pausedHint": "Det fortsætter, så snart sekvensen genoptages.",
       "upcoming": "Næste løb",
-      "upcomingFirst": "Først til start",
+      "upcomingFirst": "Næste",
       "falseStart": "Tyvstart",
       "falseStartHint": "Løbet er kaldt tilbage — vend tilbage til starten og afvent besked."
     },
@@ -4841,8 +4845,8 @@
     "liveCount": "{{count}} live",
     "openBoard": "Åbn speaker-board",
     "error": {
-      "feed_one": "En af de tre lister (program, igangværende løb, resultater) kunne ikke indlæses – tavlen er ufuldstændig. Den prøver videre.",
-      "feed_other": "{{count}} af de tre lister (program, igangværende løb, resultater) kunne ikke indlæses – tavlen er ufuldstændig. Den prøver videre."
+      "feed_one": "En af de tre lister (program, aktuelle løb, resultater) kunne ikke indlæses – tavlen er ufuldstændig. Den prøver videre.",
+      "feed_other": "{{count}} af de tre lister (program, aktuelle løb, resultater) kunne ikke indlæses – tavlen er ufuldstændig. Den prøver videre."
     },
     "tabs": {
       "timeline": "Tidslinje",

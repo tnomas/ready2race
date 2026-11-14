@@ -40,7 +40,6 @@ import {Link} from '@tanstack/react-router'
 import {eventIndexRoute, eventRoute} from '@routes'
 import {resolveScheduleDay, ScheduleDay} from '@utils/navigation/scheduleDay.ts'
 import {
-    activateScheduleSlot,
     deleteScheduleSlot,
     finishScheduleSlot,
     getEventSchedule,
@@ -48,7 +47,6 @@ import {
     reopenMatch,
     skipScheduleSlot,
     unskipScheduleSlot,
-    updateMatchActivation,
 } from '@api/sdk.gen.ts'
 import {EventDto, EventScheduleSlotDto, UnplannedSetupMatchDto} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
@@ -87,6 +85,8 @@ import {
     unplannedMatchStatus,
 } from '@components/event/match/matchStatusChip.ts'
 import StatusChip from '@components/event/match/StatusChip.tsx'
+import {useMatchCall} from '@components/event/match/useMatchCall.ts'
+import {matchCallKeys, MatchCallTarget} from '@components/event/match/matchCall.ts'
 import {byeExplanation} from '@components/event/match/matchBye.ts'
 import ScheduleStartlistExportButton from './ScheduleStartlistExportButton.tsx'
 import ScheduleSettingsPopover from './ScheduleSettingsPopover.tsx'
@@ -433,47 +433,6 @@ const EventSchedule = ({event}: Props) => {
         )
     }
 
-    // Regattabüro greift direkt vom Zeitplan ein (C1) - unabhängig vom chainProgressionMode der
-    // Veranstaltung, die Aktion selbst prüft serverseitig nur, dass der Slot LINKED ist. Im
-    // Nicht-REGATTABUERO-Modus (SCHIEDSRICHTER/DEAKTIVIERT) ist Aktivieren/Beenden normalerweise
-    // Aufgabe des Schiedsrichter-Dashboards - die Bestätigung warnt hier zusätzlich und der
-    // OK-Button heißt "Trotzdem ..." (C2).
-    const handleActivate = (slot: EventScheduleSlotDto) => {
-        const mode = data?.chainProgressionMode ?? 'DEAKTIVIERT'
-        const isOffice = mode === 'REGATTABUERO'
-
-        confirmAction(
-            async () => {
-                const {error} = await activateScheduleSlot({path: {eventId, slotId: slot.id}})
-                if (error) {
-                    showSlotActionError(error)
-                }
-                reload()
-            },
-            {
-                content: isOffice ? (
-                    t('event.schedule.activateConfirm', {
-                        label: slotLabel(slot),
-                        time: format(new Date(slot.startTime), t('format.time')),
-                    })
-                ) : (
-                    <>
-                        {t('event.schedule.activateConfirm', {
-                            label: slotLabel(slot),
-                            time: format(new Date(slot.startTime), t('format.time')),
-                        })}
-                        <br />
-                        <br />
-                        {t('event.schedule.refereeModeWarning')}
-                    </>
-                ),
-                okText: isOffice
-                    ? t('event.schedule.activate')
-                    : t('event.schedule.activateAnyway'),
-            },
-        )
-    }
-
     const handleFinishSlot = (slot: EventScheduleSlotDto) => {
         const mode = data?.chainProgressionMode ?? 'DEAKTIVIERT'
         const isOffice = mode === 'REGATTABUERO'
@@ -524,33 +483,18 @@ const EventSchedule = ({event}: Props) => {
         reload()
     }
 
-    /** Nimmt die Aktivierung zurück — löscht auch den Ist-Start und pausiert den Abruf (Backend). */
-    const handleDeactivate = (slot: EventScheduleSlotDto) => {
-        if (!slot.matchId || !slot.competitionId) return
-        confirmAction(
-            async () => {
-                const {error} = await updateMatchActivation({
-                    path: {
-                        eventId,
-                        competitionId: slot.competitionId!,
-                        competitionMatchId: slot.matchId!,
-                    },
-                    body: {activated: false},
-                })
-                if (error) {
-                    showSlotActionError(error)
-                }
-                reload()
-            },
-            {
-                content: t('event.schedule.deactivateConfirm', {
-                    label: slotLabel(slot),
-                    time: format(new Date(slot.startTime), t('format.time')),
-                }),
-                okText: t('event.schedule.deactivate'),
-            },
-        )
-    }
+    // Aufrufen und Zurücknehmen: dieselbe Handlung wie in Band, Durchführung und Dashboard
+    // (useMatchCall, ADR-0114). Bis zum 14.11.2026 stand hier eine eigene Umsetzung mit
+    // Rückfrage und Modus-Warnung; die Warnung trägt jetzt der Automatik-Satz im Band.
+    const matchCall = useMatchCall(eventId, 'office', reload)
+    const callTarget = (slot: EventScheduleSlotDto): MatchCallTarget | null =>
+        slot.matchId
+            ? {
+                  matchId: slot.matchId,
+                  competitionId: slot.competitionId,
+                  label: `${format(new Date(slot.startTime), t('format.time'))} ${slotLabel(slot)}`,
+              }
+            : null
 
     /** Beenden zurücknehmen — der Server erlaubt es nur in der jüngsten Runde des Wettkampfs. */
     const handleReopen = (slot: EventScheduleSlotDto) => {
@@ -1020,13 +964,25 @@ const EventSchedule = ({event}: Props) => {
                                                                 slot.matchActivatedAt == null && (
                                                                     <Tooltip
                                                                         title={t(
-                                                                            'event.schedule.activate',
+                                                                            matchCallKeys.call,
                                                                         )}>
                                                                         <IconButton
                                                                             size={'small'}
-                                                                            onClick={() =>
-                                                                                handleActivate(slot)
-                                                                            }>
+                                                                            aria-label={t(
+                                                                                matchCallKeys.call,
+                                                                            )}
+                                                                            disabled={
+                                                                                matchCall.busyMatchId ===
+                                                                                slot.matchId
+                                                                            }
+                                                                            onClick={() => {
+                                                                                const target =
+                                                                                    callTarget(slot)
+                                                                                if (target)
+                                                                                    void matchCall.call(
+                                                                                        target,
+                                                                                    )
+                                                                            }}>
                                                                             <PlayArrow
                                                                                 fontSize={'small'}
                                                                             />
@@ -1062,15 +1018,21 @@ const EventSchedule = ({event}: Props) => {
                                                                 slot.matchActivatedAt != null && (
                                                                     <Tooltip
                                                                         title={t(
-                                                                            'event.schedule.deactivate',
+                                                                            matchCallKeys.uncall,
                                                                         )}>
                                                                         <IconButton
                                                                             size={'small'}
-                                                                            onClick={() =>
-                                                                                handleDeactivate(
-                                                                                    slot,
-                                                                                )
-                                                                            }>
+                                                                            aria-label={t(
+                                                                                matchCallKeys.uncall,
+                                                                            )}
+                                                                            onClick={() => {
+                                                                                const target =
+                                                                                    callTarget(slot)
+                                                                                if (target)
+                                                                                    matchCall.uncall(
+                                                                                        target,
+                                                                                    )
+                                                                            }}>
                                                                             <Undo
                                                                                 fontSize={'small'}
                                                                             />

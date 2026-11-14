@@ -50,6 +50,7 @@ import ExecutionMoreMenu, {
 } from '@components/event/competition/excecution/ExecutionMoreMenu.tsx'
 import {CardActionId, cardActionPlan, TOUCH_TARGET_PX} from './cardActionPlan.ts'
 import SeverityIcon from './SeverityIcon.tsx'
+import {matchCallKeys} from '@components/event/match/matchCall.ts'
 import LiveDashboardSequenceStrip from './LiveDashboardSequenceStrip.tsx'
 import {showsFalseStart, teamSequenceMarker} from './liveDashboardSequence.ts'
 
@@ -158,8 +159,8 @@ const LiveDashboardMatchCard = ({
             : undefined,
     }
     const actionLabels: Record<CardActionId, string> = {
-        activate: t('event.liveDashboard.control.activate'),
-        deactivate: t('event.liveDashboard.control.deactivate'),
+        activate: t(matchCallKeys.call),
+        deactivate: t(matchCallKeys.uncall),
         markStarted: t('event.liveDashboard.control.markStarted'),
         finish: t('event.liveDashboard.control.finish'),
         clarify: t('event.liveDashboard.clarification.set'),
