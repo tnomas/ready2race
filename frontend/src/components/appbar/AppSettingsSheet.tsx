@@ -57,8 +57,15 @@ export const AppSettingsProvider = ({
     const [deviceTarget, setDeviceTarget] = useState<HTMLElement | null>(null)
     const [deviceCount, setDeviceCount] = useState(0)
 
-    // Wechselt die Veranstaltung, schließt die Fläche.
-    useEffect(() => setRequest(null), [eventId])
+    // Wechselt die Veranstaltung, schließt die Fläche. Nur bei einem echten Wechsel: Beim ersten
+    // Rendern liefe dieser Effekt nach dem der Seite und schlösse eine eben per Adresse geöffnete
+    // Fläche gleich wieder.
+    const shownEvent = useRef(eventId)
+    useEffect(() => {
+        if (shownEvent.current === eventId) return
+        shownEvent.current = eventId
+        setRequest(null)
+    }, [eventId])
 
     const registerDevice = useCallback(() => {
         setDeviceCount(n => n + 1)
@@ -134,14 +141,33 @@ const AppSettingsSheet = ({
     useEffect(() => {
         if (!open || pane !== 'event' || !request?.section) return
         const id = sectionAnchor(request.section)
-        const timers = [50, 400, 1200].map(delay =>
-            window.setTimeout(() => {
-                const el = document.getElementById(id)
-                const box = scrollRef.current
-                if (el && box) box.scrollTop = el.offsetTop - (SECTION_NAV_HEIGHT + 8)
-            }, delay),
-        )
-        return () => timers.forEach(timer => window.clearTimeout(timer))
+        // Die Abschnitte laden nach und verschieben das Ziel; nachkorrigiert wird, bis die Person
+        // selbst scrollt (Rad, Berührung, Taste), höchstens sechs Sekunden lang.
+        const box = scrollRef.current
+        let userScrolled = false
+        const stop = () => {
+            userScrolled = true
+        }
+        const events = ['wheel', 'touchmove', 'keydown'] as const
+        events.forEach(e => box?.addEventListener(e, stop, {passive: true}))
+        const started = Date.now()
+        const timer = window.setInterval(() => {
+            const el = document.getElementById(id)
+            if (userScrolled || Date.now() - started > 6000) {
+                window.clearInterval(timer)
+                return
+            }
+            if (!el || !box) return
+            const delta =
+                el.getBoundingClientRect().top -
+                box.getBoundingClientRect().top -
+                (SECTION_NAV_HEIGHT + 8)
+            if (Math.abs(delta) > 2) box.scrollTop += delta
+        }, 150)
+        return () => {
+            window.clearInterval(timer)
+            events.forEach(e => box?.removeEventListener(e, stop))
+        }
     }, [open, pane, request?.section, request?.app])
 
     const setPane = (next: SettingsPane) => request && onRequest({...request, pane: next})
