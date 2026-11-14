@@ -54,8 +54,8 @@ const automaticKey = (mode: ChainProgressionMode) =>
  * Läufe ohne Slot. Entschieden wird in `raceDayBandLogic.ts`; hier wird nur gemalt.
  *
  * Es liest die Zeitplan-Antwort des umgebenden Zeitplans (derselbe Push-Kanal, dasselbe
- * Sicherheitsnetz). Nur für Läufe ohne Slot holt es die Lauf-Liste nach, die die Lauf-Kennung
- * zum Aufrufen trägt — und nur, wer aufrufen darf.
+ * Sicherheitsnetz). Nur für Läufe ohne Slot holt es die Lauf-Liste nach: Sie sagt, ob es den
+ * Lauf schon gibt und er offen ist — und nur, wer aufrufen darf.
  */
 const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now}: Props) => {
     const {t} = useTranslation()

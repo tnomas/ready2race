@@ -52,9 +52,11 @@ alle Jobs ohne UPDATE EVENT den lesenden Zeitplan, Wettkämpfe und Ergebnisse.
 
 ## Konsequenzen
 
-- Läufe ohne Slot kennt die Zeitplan-Antwort nur mit Setup-Kennung; die Lauf-Kennung kommt aus
-  `GET /event/{id}/matches?withoutPlaces=true` und wird über Wettkampf, Runde und Laufname zugeordnet. Ohne
-  eindeutigen Treffer fehlt der Knopf. Eine Lauf-Kennung in `UnplannedSetupMatchDto` würde das ersetzen.
+- Läufe ohne Slot kennt die Zeitplan-Antwort mit Setup-Kennung; sie ist zugleich die Lauf-Kennung
+  (`competition_match` hat `competition_setup_match` als Primärschlüssel). Ob der Lauf schon angelegt und offen
+  ist, sagt `GET /event/{id}/matches?withoutPlaces=true`; sonst fehlt der Knopf. (Die erste Fassung ordnete
+  über Wettkampf, Runde und Laufname zu und konnte einen gleichnamigen fremden Lauf rufen; im Review der
+  Stufe am 14.11.2026 korrigiert.)
 - Die Modus-Warnung beim Aufrufen aus dem Zeitplan entfällt (der Satz im Band trägt sie); beim Beenden
   bleibt sie. Das Dashboard fragt beim Zurücknehmen jetzt nach.
 - „Lauf beendet" verspricht keinen aufgerufenen Folgelauf mehr.

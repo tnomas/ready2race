@@ -150,8 +150,10 @@ describe('Band „Jetzt": Läufe ohne Slot', () => {
         matchName: 'A',
         ...extra,
     })
+    // Die Lauf-Kennung IST die Kennung des Setup-Laufs (`competition_match` hat
+    // `competition_setup_match` als Primärschlüssel).
     const known = (extra: Partial<MatchForRunningStatusDto> = {}): MatchForRunningStatusDto => ({
-        id: 'm-unplanned',
+        id: 'sm1',
         competitionId: 'c2',
         competitionName: 'Frauen Einer',
         roundNumber: 2,
@@ -164,7 +166,7 @@ describe('Band „Jetzt": Läufe ohne Slot', () => {
 
     test('aufrufbar mit Lauf-Kennung aus der Lauf-Liste; die Automatik ruft ihn nie', () => {
         const m = band(raceDayBand(input({unplanned: [unplanned()], matches: [known()]})))
-        expect(m.unplannedCallable.map(x => x.matchId)).toEqual(['m-unplanned'])
+        expect(m.unplannedCallable.map(x => x.matchId)).toEqual(['sm1'])
         expect(m.manual).toBeNull()
     })
 
@@ -178,21 +180,61 @@ describe('Band „Jetzt": Läufe ohne Slot', () => {
             ),
         )
         expect(m.current.map(x => [x.kind, x.status.state, x.matchId])).toEqual([
-            ['unplanned', 'PREPARING', 'm-unplanned'],
+            ['unplanned', 'PREPARING', 'sm1'],
         ])
         expect(m.unplannedCallable).toEqual([])
     })
 
-    test('ohne eindeutige Zuordnung kein Knopf', () => {
+    test('gleicher Wettkampf, gleiche Runde, gleicher Laufname: nie ein fremder Lauf', () => {
+        // Der eigene Lauf fehlt in der Lauf-Liste (etwa weil alle Plätze gesetzt sind), ein
+        // gleichnamiger anderer steht drin: Über Namen zugeordnet, riefe der Knopf den falschen.
         const m = band(
             raceDayBand(
                 input({
                     unplanned: [unplanned()],
-                    matches: [known(), known({id: 'm-other', matchNumber: 2})],
+                    matches: [known({id: 'sm-other', matchNumber: 2})],
                 }),
             ),
         )
         expect(m.unplannedCallable).toEqual([])
+    })
+
+    test('zwei gleichnamige Läufe ohne Slot: jeder bekommt seine eigene Kennung', () => {
+        const m = band(
+            raceDayBand(
+                input({
+                    unplanned: [
+                        unplanned({setupMatchId: 'sm1', matchName: null}),
+                        unplanned({setupMatchId: 'sm2', matchName: null}),
+                    ],
+                    matches: [
+                        known({id: 'sm2', matchName: null, matchNumber: 2}),
+                        known({id: 'sm1', matchName: null}),
+                    ],
+                }),
+            ),
+        )
+        expect(m.unplannedCallable.map(x => [x.key, x.matchId])).toEqual([
+            ['unplanned:sm1', 'sm1'],
+            ['unplanned:sm2', 'sm2'],
+        ])
+    })
+
+    test('Lauf noch nicht angelegt (Runde nicht gesetzt): kein Knopf', () => {
+        const m = band(raceDayBand(input({unplanned: [unplanned()], matches: []})))
+        expect(m.unplannedCallable).toEqual([])
+    })
+
+    test('aufgerufen, aber nicht mehr in der Lauf-Liste: Zurücknehmen bleibt möglich', () => {
+        const m = band(
+            raceDayBand(
+                input({
+                    unplanned: [unplanned({matchActivatedAt: '2026-08-14T09:00:00'})],
+                    matches: [],
+                }),
+            ),
+        )
+        expect(m.current.map(x => x.matchId)).toEqual(['sm1'])
     })
 
     test('verplante Läufe zählen nicht als „ohne Slot"', () => {

@@ -75,8 +75,9 @@ export type RaceDayBandInput = {
     unplanned: UnplannedSetupMatchDto[]
     /**
      * Die Läufe der Veranstaltung ohne Plätze (`GET /event/{id}/matches?withoutPlaces=true`):
-     * nur von dort kommt die Lauf-Kennung eines nicht verplanten Laufs. `null`, solange nicht
-     * geladen oder ohne Schreibrecht.
+     * sagen, ob es den Lauf eines nicht verplanten Setup-Laufs schon gibt und er offen ist (die
+     * Kennung selbst ist die des Setup-Laufs). `null`, solange nicht geladen oder ohne
+     * Schreibrecht.
      */
     matches: MatchForRunningStatusDto[] | null
     /** Wie viele Startgruppen „Als Nächstes" höchstens zeigt. */
@@ -122,23 +123,22 @@ const waitingMatch = (slot: EventScheduleSlotDto): BandMatch =>
         teamsDeregistered: 0,
     })
 
-const sameName = (a?: string | null, b?: string | null) => (a ?? '') === (b ?? '')
-
 /**
- * Ordnet einem nicht verplanten Lauf seine Lauf-Kennung zu: über Wettkampf, Runde und Laufname,
- * nur wenn das eindeutig ist (sonst kein Knopf, nur der Sprung in die Durchführung).
+ * Die Lauf-Kennung eines nicht verplanten Laufs. `competition_match` hat `competition_setup_match`
+ * als Primärschlüssel: Die Kennung des Laufs IST die Kennung des Setup-Laufs. Ob es den Lauf schon
+ * gibt (Runde gesetzt) und er noch offen ist, sagt die Lauf-Liste; ein aufgerufener oder in
+ * Klärung stehender Lauf existiert ohnehin.
+ *
+ * Bis zum Review der Stufe A2 ordnete das Band über Wettkampf, Runde und Laufname zu. Fehlte der
+ * eigene Lauf in der Liste (alle Plätze gesetzt) und stand ein gleichnamiger anderer darin, rief
+ * der Knopf den falschen Lauf; zwei gleichnamige Läufe einer Runde bekamen gar keinen Knopf.
  */
 const matchIdOfUnplanned = (
     u: UnplannedSetupMatchDto,
-    candidates: MatchForRunningStatusDto[],
+    knownMatchIds: ReadonlySet<string>,
 ): string | null => {
-    const found = candidates.filter(
-        m =>
-            m.competitionId === u.competitionId &&
-            sameName(m.roundName, u.roundName) &&
-            sameName(m.matchName, u.matchName),
-    )
-    return found.length === 1 ? found[0].id : null
+    if (u.matchActivatedAt != null || u.matchClarificationSince != null) return u.setupMatchId
+    return knownMatchIds.has(u.setupMatchId) ? u.setupMatchId : null
 }
 
 export const raceDayBand = (input: RaceDayBandInput): RaceDayBandModel => {
@@ -147,8 +147,7 @@ export const raceDayBand = (input: RaceDayBandInput): RaceDayBandModel => {
     const linkedSlots = slots.filter(s => s.state === 'LINKED' || s.state === 'WAITING')
     if (linkedSlots.length === 0 && unplanned.length === 0) return {kind: 'none'}
 
-    const slotMatchIds = new Set(slots.map(s => s.matchId).filter((id): id is string => !!id))
-    const unplannedCandidates = (matches ?? []).filter(m => !slotMatchIds.has(m.id))
+    const knownMatchIds = new Set((matches ?? []).map(m => m.id))
 
     // --- Verplante Läufe ---------------------------------------------------------------------
     const slotEntries = slots
@@ -210,7 +209,7 @@ export const raceDayBand = (input: RaceDayBandInput): RaceDayBandModel => {
         .map(({u, status}) => ({
             u,
             status,
-            matchId: matchIdOfUnplanned(u, unplannedCandidates),
+            matchId: matchIdOfUnplanned(u, knownMatchIds),
         }))
     const unplannedMatch = (
         u: UnplannedSetupMatchDto,
