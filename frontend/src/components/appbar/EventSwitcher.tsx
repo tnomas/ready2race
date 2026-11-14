@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react'
+import {useEffect, useId, useMemo, useState} from 'react'
 import {
     Box,
     Button,
@@ -48,6 +48,7 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
     const navigate = useNavigate()
     const [anchor, setAnchor] = useState<HTMLElement | null>(null)
     const open = anchor !== null
+    const menuId = useId()
 
     const {data: current} = useFetch(signal => getEvent({signal, path: {eventId: eventId ?? ''}}), {
         preCondition: () => eventId !== null,
@@ -90,6 +91,7 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                 onClick={e => setAnchor(e.currentTarget)}
                 aria-haspopup={'menu'}
                 aria-expanded={open}
+                aria-controls={open ? menuId : undefined}
                 aria-label={`${t('apps.frame.eventSwitcher')}: ${label}`}
                 startIcon={eventId === null ? <AdminPanelSettingsOutlined /> : <EventOutlined />}
                 endIcon={<ArrowDropDown />}
@@ -111,6 +113,7 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                 </Box>
             </Button>
             <Menu
+                id={menuId}
                 anchorEl={anchor}
                 open={open}
                 onClose={() => setAnchor(null)}

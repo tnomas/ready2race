@@ -61,6 +61,8 @@ const AppSettingsButton = ({eventId, place}: Props) => {
                 <IconButton
                     color={'inherit'}
                     aria-label={label}
+                    aria-haspopup={'dialog'}
+                    aria-expanded={dialogOpen}
                     onClick={() => setDialogOpen(true)}
                     sx={{cursor: 'pointer'}}>
                     <SettingsOutlined />

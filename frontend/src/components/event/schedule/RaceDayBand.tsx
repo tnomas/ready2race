@@ -88,7 +88,10 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
             : '–'
 
     const links = (m: BandMatch): ReactNode => (
-        <Stack direction={'row'} spacing={1.5} sx={{flexShrink: 0}}>
+        <Stack
+            direction={'row'}
+            spacing={1.5}
+            sx={{flexShrink: 0, typography: 'body2', '& a': {fontSize: 'inherit'}}}>
             {canDashboard && (
                 <TextLink to={'/event/$eventId/liveDashboard'} params={{eventId}}>
                     {t('event.raceDay.band.toDashboard')}
