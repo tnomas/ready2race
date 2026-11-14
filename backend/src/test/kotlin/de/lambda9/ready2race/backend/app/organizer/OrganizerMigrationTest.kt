@@ -68,6 +68,15 @@ class OrganizerMigrationTest {
                     assertTrue(columnNotNull(conn, table), "$table.organizer ist Pflicht")
                 }
 
+                // Der Rechnungszähler läuft beim ersten Ausrichter mit dem alten Stand weiter (eine
+                // Zeile, kein Neubeginn bei 1), die alte Rechnungsnummer bleibt unverändert.
+                assertEquals(1, count(conn, "select count(*) from ready2race.sequence where consumer = 'INVOICE'"))
+                assertEquals(
+                    42,
+                    count(conn, "select value from ready2race.sequence where organizer = ? and consumer = 'INVOICE'", FIRST_ORGANIZER),
+                )
+                assertEquals(1, count(conn, "select count(*) from ready2race.invoice where invoice_number = 'R-41'"))
+
                 // Eigene Rolle beim Ausrichter, Job-Rollen ohne.
                 assertEquals(FIRST_ORGANIZER, queryUuid(conn, "select organizer from ready2race.role where id = ?", customRoleId))
                 assertEquals(0, count(conn, "select count(*) from ready2race.role where static and organizer is not null"))
