@@ -1253,7 +1253,7 @@
         "running": {
           "error": {
             "alreadyFinished": "The match is already finished. Use “Undo finish” or “Reset race” to reopen it.",
-            "hasPlaces": "Cannot change running state for matches with results",
+            "hasPlaces": "A race with results cannot be called to start.",
             "update": "Failed to update running state"
           },
           "success": "Running state updated successfully"

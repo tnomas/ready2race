@@ -1253,7 +1253,7 @@
         "running": {
           "error": {
             "alreadyFinished": "Løbet er allerede afsluttet. Det kan genåbnes med „Fortryd afslutning“ eller „Nulstil løb“.",
-            "hasPlaces": "Kørselstatus kan ikke ændres for kampe med resultater",
+            "hasPlaces": "Et løb med resultater kan ikke kaldes frem.",
             "update": "Fejl ved opdatering af kørselstatus"
           },
           "success": "Kørselstatus opdateret"
@@ -2716,7 +2716,7 @@
           "label": "Indhold",
           "upcoming": "Kommende løb",
           "results": "Seneste resultater",
-          "running": "Under forberedelse og i gang",
+          "running": "Forbereder og i gang",
           "schedule": "Dagsprogram"
         },
         "scheduleMode": {
@@ -3066,7 +3066,7 @@
     "raceDay": {
       "band": {
         "title": "Nu",
-        "current": "Forbereder · I gang · Under afklaring",
+        "current": "Forbereder · I gang · Afklaring",
         "next": "Næste",
         "waiting": "Næste start venter på, at dens runde bliver sat",
         "nothingCurrent": "Intet løb forbereder sig eller er i gang.",
