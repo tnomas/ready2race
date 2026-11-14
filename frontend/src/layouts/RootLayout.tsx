@@ -29,7 +29,6 @@ import EventSwitcher from '@components/appbar/EventSwitcher.tsx'
 import AppSwitcher from '@components/appbar/AppSwitcher.tsx'
 import AppSettingsButton from '@components/appbar/AppSettingsButton.tsx'
 import {useEventPlace} from '../pages/event/useEventPlace.ts'
-import {browserStore, writeLastEvent} from '@utils/navigation/lastEvent.ts'
 
 /** Innere Inhaltsbreite des Verwaltungsrahmens (der Rahmen selbst ist vollflächig). */
 const CONTENT_MAX_WIDTH = 1600
@@ -59,7 +58,7 @@ const useIsLegacyThemeRoute = (): boolean => {
  * Innerhalb einer Veranstaltung (ADR-0112) zeigt die Kopfleiste links „Veranstaltung ▾" und
  * „App ▾", rechts das Zahnrad der geöffneten App; die Seitenleiste zeigt nur die Bereiche der
  * App, auf der Startseite gar keine. Außerhalb ist die Leiste die Verwaltung mit den globalen
- * Einträgen. Die zuletzt geöffnete Veranstaltung merkt sich das Gerät.
+ * Einträgen. Die zuletzt geöffnete Veranstaltung merkt sich das Gerät (`EventSwitcher`).
  */
 const RootLayout = () => (
     <AdminThemeScope>
@@ -79,10 +78,6 @@ const RootLayoutFrame = () => {
     // In der Veranstaltung gibt es eine Seitenleiste nur in einer App (nicht auf der Startseite).
     const showSidebar = eventId === null || place !== null
 
-    // Die Veranstaltung, in der man ist, für die nächste Landung merken (je Gerät).
-    useEffect(() => {
-        if (eventId !== null && user.loggedIn) writeLastEvent(eventId, browserStore())
-    }, [eventId, user.loggedIn])
     const location = useLocation()
     const matchRoute = useMatchRoute()
     const {themeConfig} = useThemeConfig()
@@ -187,7 +182,11 @@ const RootLayoutFrame = () => {
                                         flexItem
                                         sx={{display: {xs: 'none', md: 'block'}, mr: 1}}
                                     />
-                                    <EventSwitcher eventId={eventId} compact={isPhone} />
+                                    <EventSwitcher
+                                        eventId={eventId}
+                                        place={place}
+                                        compact={isPhone}
+                                    />
                                     {eventId !== null && (
                                         <AppSwitcher
                                             eventId={eventId}

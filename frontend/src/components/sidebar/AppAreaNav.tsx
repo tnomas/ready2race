@@ -1,6 +1,7 @@
 import {ListSubheader, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
-import {EventPlace} from '../../pages/event/eventApps.ts'
+import {useLocation} from '@tanstack/react-router'
+import {areaCarryFrom, EventPlace} from '../../pages/event/eventApps.ts'
 import {areaLinkProps} from '@components/event/apps/areaLinks.ts'
 import SidebarItem from './SidebarItem.tsx'
 import {useSidebar} from './SidebarContext.ts'
@@ -18,6 +19,7 @@ type Props = {
 const AppAreaNav = ({eventId, place}: Props) => {
     const {t} = useTranslation()
     const {isOpen} = useSidebar()
+    const carry = areaCarryFrom(useLocation().search)
     const app = place.app
     const AppIcon = app.icon
     return (
@@ -46,7 +48,7 @@ const AppAreaNav = ({eventId, place}: Props) => {
             )}
             {app.visibleAreas.map(area => {
                 const Icon = area.icon
-                const {newWindow, onClick, ...link} = areaLinkProps(eventId, area.target)
+                const {newWindow, onClick, ...link} = areaLinkProps(eventId, area.target, carry)
                 return (
                     <SidebarItem
                         key={area.id}

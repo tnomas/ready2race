@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react'
+import {useEffect, useMemo, useState} from 'react'
 import {
     Box,
     Button,
@@ -20,8 +20,9 @@ import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {getEvent, getEvents} from '@api/sdk.gen.ts'
 import {useFetch} from '@utils/hooks.ts'
-import {browserStore, readLastEvent} from '@utils/navigation/lastEvent.ts'
+import {browserStore, readLastEvent, writeLastEvent} from '@utils/navigation/lastEvent.ts'
 import {sortCurrentEvents} from '@components/dashboard/currentEventsLogic.ts'
+import {EventPlace, switchEventLink} from '../../pages/event/eventApps.ts'
 
 /** Wie viele Veranstaltungen das Menü zeigt; der Rest liegt hinter „Alle Veranstaltungen". */
 const SWITCHER_LIMIT = 8
@@ -29,6 +30,8 @@ const SWITCHER_LIMIT = 8
 type Props = {
     /** Die Veranstaltung, in der man ist; `null` außerhalb (Verwaltung). */
     eventId: string | null
+    /** Wo man in der Veranstaltung ist: Der Wechsel führt in denselben Bereich. */
+    place: EventPlace | null
     /** Schmale Kopfleiste: Name kürzer. */
     compact: boolean
 }
@@ -36,10 +39,11 @@ type Props = {
 /**
  * „Veranstaltung ▾" links in der Kopfleiste (Design 5.2, ADR-0112): zeigt, in welcher
  * Veranstaltung man ist; das Menü wechselt sie (laufende und kommende zuerst, Regel aus
- * `currentEventsLogic`), führt zur Liste aller Veranstaltungen und in die Verwaltung. Außerhalb
+ * `currentEventsLogic`; man bleibt im selben Bereich derselben App, `switchEventLink`), führt zur
+ * Liste aller Veranstaltungen und in die Verwaltung. Außerhalb
  * einer Veranstaltung steht hier „Verwaltung", die zuletzt geöffnete ist im Menü markiert.
  */
-const EventSwitcher = ({eventId, compact}: Props) => {
+const EventSwitcher = ({eventId, place, compact}: Props) => {
     const {t} = useTranslation()
     const navigate = useNavigate()
     const [anchor, setAnchor] = useState<HTMLElement | null>(null)
@@ -58,6 +62,13 @@ const EventSwitcher = ({eventId, compact}: Props) => {
         {preCondition: () => open, deps: [open]},
     )
     const remembered = eventId === null ? readLastEvent(browserStore()) : null
+
+    // Die Veranstaltung, in der man ist, für die nächste Landung merken (je Gerät) — erst wenn
+    // der Server sie geliefert hat: Ein Link auf eine fremde oder gelöschte Veranstaltung wird so
+    // nicht gemerkt und zeigt seinen Fehler, statt still in die Liste umzuleiten.
+    useEffect(() => {
+        if (current && current.id === eventId) writeLastEvent(current.id, browserStore())
+    }, [current, eventId])
 
     const entries = useMemo(
         () => (events ? sortCurrentEvents(events.data, new Date()).slice(0, SWITCHER_LIMIT) : []),
@@ -114,13 +125,7 @@ const EventSwitcher = ({eventId, compact}: Props) => {
                             key={event.id}
                             selected={isCurrent}
                             onClick={() =>
-                                go(
-                                    () =>
-                                        void navigate({
-                                            to: '/event/$eventId',
-                                            params: {eventId: event.id},
-                                        }),
-                                )
+                                go(() => void navigate(switchEventLink(event.id, place)))
                             }
                             sx={{cursor: 'pointer'}}>
                             <ListItemIcon>{isCurrent && <Check fontSize={'small'} />}</ListItemIcon>

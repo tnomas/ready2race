@@ -1,6 +1,7 @@
 import {writeRememberedEvent} from '@components/qrApp/appMemory.ts'
 import {browserStore} from '@utils/navigation/lastEvent.ts'
 import {
+    AreaCarry,
     AreaTarget,
     areaLink,
     carriesEventToHelperApp,
@@ -23,10 +24,10 @@ export const rememberForHelperApp = (eventId: string, target: AreaTarget): void 
     }
 }
 
-export const areaLinkProps = (eventId: string, target: AreaTarget) => {
+export const areaLinkProps = (eventId: string, target: AreaTarget, carry: AreaCarry = {}) => {
     const newWindow = opensNewWindow(target)
     return {
-        ...areaLink(eventId, target),
+        ...areaLink(eventId, target, carry),
         ...(newWindow ? {target: '_blank', rel: 'noopener'} : {}),
         onClick: () => rememberForHelperApp(eventId, target),
         newWindow,

@@ -2,7 +2,7 @@ import {describe, expect, test} from 'vitest'
 import {
     forgetLastEvent,
     LAST_EVENT_KEY,
-    landingTarget,
+    forgetsLastEvent,
     readLastEvent,
     writeLastEvent,
 } from './lastEvent.ts'
@@ -56,14 +56,15 @@ describe('Gemerkte Veranstaltung', () => {
     })
 })
 
-describe('Landeziel nach Anmeldung und auf /', () => {
-    test('gemerkte und sichtbare Veranstaltung', () => {
-        expect(landingTarget('e1', true)).toEqual({kind: 'event', eventId: 'e1'})
+describe('Gemerkte Veranstaltung nicht mehr sichtbar', () => {
+    test('gemerkt und 403/404 ⇒ vergessen (Landung in der Liste)', () => {
+        expect(forgetsLastEvent('e1', 'e1', 404)).toBe(true)
+        expect(forgetsLastEvent('e1', 'e1', 403)).toBe(true)
     })
-    test('gemerkt, aber nicht mehr sichtbar ⇒ Liste', () => {
-        expect(landingTarget('e1', false)).toEqual({kind: 'events'})
-    })
-    test('nichts gemerkt ⇒ Liste', () => {
-        expect(landingTarget(null, true)).toEqual({kind: 'events'})
+    test('anderer Fehler oder andere Veranstaltung ⇒ Fehler zeigen, nichts vergessen', () => {
+        expect(forgetsLastEvent('e1', 'e1', 500)).toBe(false)
+        expect(forgetsLastEvent('e1', 'e1', undefined)).toBe(false)
+        expect(forgetsLastEvent('e2', 'e1', 404)).toBe(false)
+        expect(forgetsLastEvent(null, 'e1', 404)).toBe(false)
     })
 })

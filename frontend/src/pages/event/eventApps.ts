@@ -507,8 +507,8 @@ export const resolveEventTab = (requested: unknown, access: EventAppAccess): Eve
 
 /**
  * Das Einstiegsziel einer App: ihr erster Bereich im Rahmen (Reiter oder Unterseite), sonst ihr
- * erster Arbeitsplatz, sonst ihre fremde Oberfläche (eine reine Helfer-Rolle landet so in der
- * Helfer-App).
+ * erster Arbeitsplatz, sonst ihre fremde Oberfläche (App-Umschalter; die Startseite leitet nie in
+ * eine fremde Oberfläche weiter, siehe `startPageRedirect`).
  */
 export function appEntryArea(app: VisibleEventApp): EventArea {
     const rank = (t: AreaTarget) =>
@@ -519,10 +519,16 @@ export function appEntryArea(app: VisibleEventApp): EventArea {
 /**
  * Wohin die Startseite führt: wer genau eine App hat, landet in ihr (`area`), sonst bleibt die
  * Startseite (`null`).
+ *
+ * Nicht in eine fremde Oberfläche: Die Helfer-App ist eine eigene PWA mit eigener Sitzung. Eine
+ * Weiterleitung dorthin endete für eine reine Helfer-Rolle an deren Anmeldemaske, und jedes `/`
+ * warf sie erneut aus der Verwaltung. Die Startseite zeigt die App mit ihrem Knopf (neues Fenster).
  */
 export function startPageRedirect(access: EventAppAccess): EventArea | null {
     const apps = visibleEventApps(access)
-    return apps.length === 1 ? appEntryArea(apps[0]) : null
+    if (apps.length !== 1) return null
+    const entry = appEntryArea(apps[0])
+    return entry.target.kind === 'external' ? null : entry
 }
 
 /**
@@ -569,8 +575,22 @@ export const carriesEventToHelperApp = (target: AreaTarget): boolean =>
     target.kind === 'external' &&
     (target.external === 'helperApp' || target.external === 'mobileCapture')
 
+/**
+ * Was beim Wechsel zwischen Bereichen aus der aktuellen Adresse mitreist: der gewählte
+ * Materialanbieter (`?provider=`) eines Kontos ohne eigene Anbieter-Zuordnung — sonst müsste es
+ * bei jedem Bereich der Materialvermietung und in der Flotte neu wählen.
+ */
+export type AreaCarry = {provider?: string}
+
+/** Liest das Mitreisende aus der Search der aktuellen Adresse. */
+export const areaCarryFrom = (search: Record<string, unknown> | undefined): AreaCarry =>
+    typeof search?.provider === 'string' && search.provider !== ''
+        ? {provider: search.provider}
+        : {}
+
 /** Router-Link eines Ziels. */
-export function areaLink(eventId: string, target: AreaTarget): CrumbLink {
+export function areaLink(eventId: string, target: AreaTarget, carry: AreaCarry = {}): CrumbLink {
+    const provider = carry.provider !== undefined ? {provider: carry.provider} : {}
     switch (target.kind) {
         case 'tab':
             return {to: '/event/$eventId', params: {eventId}, search: {tab: target.tab}}
@@ -586,7 +606,7 @@ export function areaLink(eventId: string, target: AreaTarget): CrumbLink {
                     return {
                         to: '/event/$eventId/material',
                         params: {eventId},
-                        search: {tab: target.materialTab},
+                        search: {tab: target.materialTab, ...provider},
                     }
             }
             break
@@ -607,7 +627,7 @@ export function areaLink(eventId: string, target: AreaTarget): CrumbLink {
                 case 'mobileCapture':
                     return {to: '/app/timing'}
                 case 'fleet':
-                    return {to: '/material/fleet'}
+                    return {to: '/material/fleet', search: provider}
             }
     }
 }
@@ -617,6 +637,14 @@ export const startPageLink = (eventId: string): CrumbLink => ({
     to: '/event/$eventId',
     params: {eventId},
 })
+
+/**
+ * Wohin der Wechsel in eine andere Veranstaltung führt: in denselben Bereich derselben App, wenn
+ * man in einem war (die Sichtbarkeit hängt an den Rechten, nicht an der Veranstaltung), sonst auf
+ * deren Startseite. Die Zahnrad-Seiten führen auf die Startseite.
+ */
+export const switchEventLink = (eventId: string, place: EventPlace | null): CrumbLink =>
+    place?.area ? areaLink(eventId, place.area.target) : startPageLink(eventId)
 
 /**
  * Rückweg eines Vollbild-Arbeitsplatzes: in den ersten Bereich seiner App im Rahmen, sonst auf

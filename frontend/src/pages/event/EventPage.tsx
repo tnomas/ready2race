@@ -12,12 +12,16 @@ import {useFetch} from '@utils/hooks.ts'
 import {getRegistrationState} from '@utils/helpers.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {loadChunk} from '@utils/chunkReload.ts'
-import {browserStore, forgetLastEvent, readLastEvent} from '@utils/navigation/lastEvent.ts'
+import {
+    browserStore,
+    forgetLastEvent,
+    forgetsLastEvent,
+    readLastEvent,
+} from '@utils/navigation/lastEvent.ts'
 import {ErrorState, LoadingState, PageHeader} from '@components/ui'
 import CompetitionsAndEventDays from '@components/event/CompetitionsAndEventDays.tsx'
 import EventNoticeCard from '@components/eventNotice/EventNoticeCard.tsx'
 import AreaButton from '@components/event/apps/AreaButton.tsx'
-import {rememberForHelperApp} from '@components/event/apps/areaLinks.ts'
 import {
     areaLink,
     areaViews,
@@ -95,19 +99,20 @@ const EventPage = () => {
     useDocumentTitle(data?.name)
 
     // Die gemerkte Veranstaltung ist nicht (mehr) sichtbar: vergessen und in die Liste — so endet
-    // die Landung auf `/` nie auf einer Fehlerseite. Direkt geöffnete Links zeigen den Fehler.
-    const gone = error !== null && (error.status === 404 || error.status === 403)
+    // die Landung auf `/` nie auf einer Fehlerseite. Direkt geöffnete Links zeigen den Fehler
+    // (gemerkt wird erst eine geladene Veranstaltung, siehe EventSwitcher).
+    const errorStatus = error?.status
+    const gone = errorStatus === 404 || errorStatus === 403
     useEffect(() => {
-        if (gone && readLastEvent(browserStore()) === eventId) {
+        if (forgetsLastEvent(readLastEvent(browserStore()), eventId, errorStatus)) {
             forgetLastEvent(browserStore())
             void navigate({to: '/event', replace: true})
         }
-    }, [gone, eventId, navigate])
+    }, [errorStatus, eventId, navigate])
 
     // Genau eine App: die Startseite führt direkt hinein (Design 5.2).
     useEffect(() => {
         if (redirectArea === null) return
-        rememberForHelperApp(eventId, redirectArea.target)
         void navigate({...areaLink(eventId, redirectArea.target), replace: true})
     }, [redirectArea, eventId, navigate])
 

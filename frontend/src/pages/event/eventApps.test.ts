@@ -6,6 +6,7 @@ import daTranslations from '@i18n/da/translations.json'
 import {
     appEntryArea,
     appPrimaryArea,
+    areaCarryFrom,
     areaLink,
     EVENT_APPS,
     EventAppAccess,
@@ -14,6 +15,7 @@ import {
     MAX_AREAS_PER_APP,
     resolveEventTab,
     startPageRedirect,
+    switchEventLink,
     visibleEventApps,
     workplaceBackLink,
 } from './eventApps.ts'
@@ -207,9 +209,11 @@ describe('App-Verzeichnis: wer sieht welche App', () => {
         expect(startPageRedirect(streamDirector)?.id).toBe('scenes')
     })
 
-    test('Helfer ohne Verwaltungsrecht landet in der Helfer-App', () => {
+    test('Helfer ohne Verwaltungsrecht bleibt auf der Startseite (Helfer-App hat eigene Sitzung)', () => {
         expect(appIds(helperCheckIn)).toEqual(['helpers'])
-        expect(startPageRedirect(helperCheckIn)?.id).toBe('helperApp')
+        expect(areaIds(helperCheckIn, 'helpers')).toEqual(['helperApp'])
+        // Keine Weiterleitung in die PWA: dort wartete nur deren Anmeldemaske.
+        expect(startPageRedirect(helperCheckIn)).toBeNull()
     })
 
     test('Materialanbieter landet in der Materialvermietung bei den Anfragen', () => {
@@ -274,6 +278,50 @@ describe('App-Verzeichnis: Ortung aus der Adresse', () => {
         ).toBe('damages')
     })
 
+    // Nachgezogen aus dem entfallenen eventSections.test.ts (Unterseiten → Bereich, Adressen
+    // außerhalb), jetzt gegen Apps statt Lebenszyklus-Bereiche.
+    test.each([
+        ['eventDay', 'raceOffice', 'planning'],
+        ['registration', 'raceOffice', 'registrations'],
+        ['register', 'raceOffice', 'registrations'],
+        ['liveDashboard', 'referee', 'dashboard'],
+        ['info', 'boards', 'boards'],
+        ['streamScenes', 'livestream', 'scenes'],
+        ['streamPanel', 'livestream', 'director'],
+    ])('Unterseite %s gehört zu %s › %s', (segment, appId, areaId) => {
+        expect(locateInEvent({segment, tab: null}, admin)).toMatchObject({
+            app: {id: appId},
+            area: {id: areaId},
+        })
+    })
+
+    test('unbekannte Unterseiten und Reiter gehören zu keiner App', () => {
+        expect(locateInEvent({segment: 'unbekannt', tab: null}, admin)).toBeNull()
+        expect(locateInEvent({segment: 'constructor', tab: null}, admin)).toBeNull()
+        expect(locateInEvent({segment: null, tab: 'constructor'}, admin)).toBeNull()
+        expect(locateInEvent({segment: null, tab: null}, admin)).toBeNull()
+        // Der Reiter einer Unterseite ist kein Bereich (Wettkampfseite hat eigene Reiter).
+        expect(locateInEvent({segment: 'competition', tab: 'settings'}, admin)?.area?.id).toBe(
+            'planning',
+        )
+    })
+
+    test('Adressen außerhalb einer Veranstaltung', () => {
+        for (const path of [
+            '/',
+            '/event/',
+            '/dashboard',
+            '/speaker/event/e1',
+            '/board/e1/b1',
+            '/app/timing',
+        ]) {
+            expect(eventLocation(path)).toBeNull()
+        }
+        expect(eventLocation('/other/event/e1', undefined, '/base')).toBeNull()
+        expect(eventLocation('/base/event/e1', undefined, '/base')?.eventId).toBe('e1')
+        expect(eventLocation('/event/e1/timing/station-1/anzeige')?.segment).toBe('timing')
+    })
+
     test('Zahnrad-Ziele gehören zur App, ohne eigenen Bereich', () => {
         expect(locateInEvent({segment: null, tab: 'settings'}, admin)).toMatchObject({
             app: {id: 'raceOffice'},
@@ -333,6 +381,46 @@ describe('App-Verzeichnis: Ziele', () => {
             to: '/event/$eventId/material',
             params: {eventId: 'e1'},
             search: {tab: 'damages'},
+        })
+    })
+
+    test('der gewählte Anbieter reist zwischen Material-Bereichen und in die Flotte mit', () => {
+        const carry = areaCarryFrom({tab: 'requests', provider: 'p1'})
+        expect(carry).toEqual({provider: 'p1'})
+        expect(
+            areaLink('e1', {kind: 'page', page: 'material', materialTab: 'assignment'}, carry),
+        ).toEqual({
+            to: '/event/$eventId/material',
+            params: {eventId: 'e1'},
+            search: {tab: 'assignment', provider: 'p1'},
+        })
+        expect(areaLink('e1', {kind: 'external', external: 'fleet'}, carry)).toEqual({
+            to: '/material/fleet',
+            search: {provider: 'p1'},
+        })
+        // Andere Ziele bleiben unberührt; ohne Anbieter reist nichts mit.
+        expect(areaLink('e1', {kind: 'tab', tab: 'schedule'}, carry)).toEqual(
+            areaLink('e1', {kind: 'tab', tab: 'schedule'}),
+        )
+        expect(areaCarryFrom({tab: 'requests'})).toEqual({})
+        expect(areaCarryFrom(undefined)).toEqual({})
+    })
+
+    test('Wechsel der Veranstaltung bleibt im Bereich, sonst Startseite', () => {
+        const place = locateInEvent({segment: 'competition', tab: null}, admin)
+        expect(switchEventLink('e2', place)).toEqual({
+            to: '/event/$eventId',
+            params: {eventId: 'e2'},
+            search: {tab: 'competitions'},
+        })
+        const settings = locateInEvent({segment: null, tab: 'settings'}, admin)
+        expect(switchEventLink('e2', settings)).toEqual({
+            to: '/event/$eventId',
+            params: {eventId: 'e2'},
+        })
+        expect(switchEventLink('e2', null)).toEqual({
+            to: '/event/$eventId',
+            params: {eventId: 'e2'},
         })
     })
 

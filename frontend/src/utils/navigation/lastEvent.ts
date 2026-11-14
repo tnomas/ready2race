@@ -4,7 +4,8 @@ import type {WebStorageLike} from '@contexts/user/sessionToken.ts'
  * Das Gedächtnis der Verwaltung: die zuletzt geöffnete Veranstaltung, je Gerät (ADR-0112).
  *
  * Wer die Verwaltung öffnet oder sich anmeldet, landet wieder in der Veranstaltung, in der er
- * zuletzt war — sofern er sie noch sehen darf; sonst in der Veranstaltungsliste. Der Speicher
+ * zuletzt war — sofern er sie noch sehen darf; sonst in der Veranstaltungsliste. Gemerkt wird
+ * eine Veranstaltung erst, wenn sie geladen ist. Der Speicher
  * kann fehlen oder werfen (privates Fenster, gesperrte Website-Daten): Dann gilt schlicht
  * „nichts gemerkt", die App funktioniert ohne.
  *
@@ -49,10 +50,14 @@ export const browserStore = (): WebStorageLike | null => {
 }
 
 /**
- * Wohin `/` eine angemeldete Person führt: in die gemerkte Veranstaltung, wenn es eine gibt und sie
- * noch sichtbar ist (`visible`: Ergebnis der Prüfung beim Server), sonst in die Liste.
+ * Ob die Veranstaltungsseite die gemerkte Veranstaltung vergessen und in die Liste führen soll:
+ * nur wenn genau sie gemerkt war und der Server sie nicht (mehr) zeigt (403/404). So endet die
+ * Landung auf `/` nie auf einer Fehlerseite; ein direkt geöffneter Link auf eine fremde
+ * Veranstaltung zeigt dagegen den Fehler, weil erst eine erfolgreich geladene Veranstaltung
+ * gemerkt wird (`writeLastEvent` nach dem Laden, siehe EventSwitcher).
  */
-export type LandingTarget = {kind: 'event'; eventId: string} | {kind: 'events'}
-
-export const landingTarget = (remembered: string | null, visible: boolean): LandingTarget =>
-    remembered !== null && visible ? {kind: 'event', eventId: remembered} : {kind: 'events'}
+export const forgetsLastEvent = (
+    remembered: string | null,
+    eventId: string,
+    status: number | undefined,
+): boolean => remembered === eventId && (status === 403 || status === 404)
