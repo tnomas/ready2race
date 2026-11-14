@@ -1,0 +1,647 @@
+import type {SvgIconComponent} from '@mui/icons-material'
+import AssignmentOutlined from '@mui/icons-material/AssignmentOutlined'
+import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined'
+import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
+import ConnectedTvOutlined from '@mui/icons-material/ConnectedTvOutlined'
+import DashboardOutlined from '@mui/icons-material/DashboardOutlined'
+import DeskOutlined from '@mui/icons-material/DeskOutlined'
+import DirectionsBoatOutlined from '@mui/icons-material/DirectionsBoatOutlined'
+import EmojiEventsOutlined from '@mui/icons-material/EmojiEventsOutlined'
+import GroupsOutlined from '@mui/icons-material/GroupsOutlined'
+import InboxOutlined from '@mui/icons-material/InboxOutlined'
+import LiveTvOutlined from '@mui/icons-material/LiveTvOutlined'
+import MonitorHeartOutlined from '@mui/icons-material/MonitorHeartOutlined'
+import PeopleOutlined from '@mui/icons-material/PeopleOutlined'
+import PhoneAndroidOutlined from '@mui/icons-material/PhoneAndroidOutlined'
+import PlaceOutlined from '@mui/icons-material/PlaceOutlined'
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
+import SailingOutlined from '@mui/icons-material/SailingOutlined'
+import SportsScoreOutlined from '@mui/icons-material/SportsScoreOutlined'
+import SwapHorizOutlined from '@mui/icons-material/SwapHorizOutlined'
+import TimerOutlined from '@mui/icons-material/TimerOutlined'
+import VideocamOutlined from '@mui/icons-material/VideocamOutlined'
+import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined'
+import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined'
+import WorkspacesOutlined from '@mui/icons-material/WorkspacesOutlined'
+import {Action, Privilege, Resource, Scope} from '@api/types.gen.ts'
+import {
+    createInvoiceGlobal,
+    readBoardGlobal,
+    readEventGlobal,
+    readInvoiceGlobal,
+    readLiveDashboardGlobal,
+    readMaterialOwn,
+    readRegistrationGlobal,
+    readStreamGlobal,
+    readUserGlobal,
+    updateAppTimingGlobal,
+    updateEventGlobal,
+    updateResultGlobal,
+} from '@authorization/privileges.ts'
+import {scanRightsOf} from '@components/qrApp/appAccess.ts'
+import type {CrumbLink} from '@utils/navigation/breadcrumbs.ts'
+import {isMaterialTab, MaterialTab} from '../material/materialDashboardLogic.ts'
+
+/**
+ * Das App-Verzeichnis: die EINE Wahrheit der Navigation innerhalb einer Veranstaltung (ADR-0112).
+ *
+ * Eine Veranstaltung ist der Ort, an dem man arbeitet; die Arbeit gliedert sich in Apps
+ * (Regattabüro, Schiedsrichter, Zeitnahme, …). Jede App hat höchstens fünf Bereiche. Kopfleiste
+ * (App-Umschalter, Zahnrad), Seitenleiste, Startseite, Schnellsprung, Breadcrumbs und die
+ * Rückwege der Vollbild-Arbeitsplätze rechnen nichts selbst, sondern fragen hier.
+ *
+ * Adressen: Ein Bereich zeigt auf einen `?tab=` der Veranstaltungsseite, eine Unterseite unter
+ * `/event/$eventId/…`, einen Vollbild-Arbeitsplatz oder eine fremde Oberfläche (Helfer-App,
+ * Flotte). Welche App gerade offen ist, ergibt sich aus der Adresse (`locateInEvent`) — es gibt
+ * kein zusätzliches App-Segment, alte Links auf Bereiche bleiben gültig.
+ *
+ * Sichtbarkeit (Stufe A1): aus den heutigen Privilegien, aber mit dem Recht, das den Job
+ * kennzeichnet (BOARD, STREAM, LIVE_DASHBOARD, APP_TIMING, REGISTRATION, INVOICE) bzw. UPDATE
+ * EVENT für die Wettkampfleitung — nicht mit dem Leserecht READ EVENT, das jeder Job trägt (sonst
+ * sähe jeder jede App). Die Routen-Wächter sind unverändert; wer eine Seite per Adresse öffnen
+ * durfte, darf es weiter. Der Schnitt der Rechte je App folgt in Stufe B3.
+ *
+ * Aktivierung (Stufe C1): `isAppActive` ist die Stelle, an der die Auswahl der Veranstaltung
+ * dazukommt; heute ist jede App aktiv.
+ */
+
+// --- Bausteine ----------------------------------------------------------------------------------
+
+/** Die `?tab=`-Werte der Veranstaltungsseite. `general` und `betrieb` gibt es nicht mehr. */
+export const EVENT_TAB_KEYS = [
+    'competitions',
+    'registrations',
+    'participants',
+    'invoices',
+    'schedule',
+    'organization',
+    'results',
+    'settings',
+    'stations',
+] as const
+export type EventTabKey = (typeof EVENT_TAB_KEYS)[number]
+
+export const isEventTabKey = (value: unknown): value is EventTabKey =>
+    typeof value === 'string' && (EVENT_TAB_KEYS as readonly string[]).includes(value)
+
+/** Unterseiten im Rahmen der Veranstaltung (`/event/$eventId/<seite>`). */
+export type EventPageSegment = 'liveDashboard' | 'info' | 'streamScenes' | 'material'
+
+/** Vollbild-Arbeitsplätze: im selben Fenster, eigener Kopf mit Rückweg in ihre App. */
+export type EventWorkplace = 'leitstand' | 'director' | 'speaker'
+
+/** Fremde Oberflächen: Helfer-App (eigene PWA, neues Fenster) und die Flotte des Anbieters. */
+export type EventExternal = 'helperApp' | 'mobileCapture' | 'fleet'
+
+export type AreaTarget =
+    | {kind: 'tab'; tab: EventTabKey}
+    | {kind: 'page'; page: EventPageSegment; materialTab?: MaterialTab}
+    | {kind: 'workplace'; workplace: EventWorkplace}
+    | {kind: 'external'; external: EventExternal}
+
+/** Wo man sich laut Adresse in einer Veranstaltung befindet. */
+export type EventLocation = {
+    eventId: string
+    /** Erstes Pfadsegment nach `/event/$eventId/`, `null` auf der Veranstaltungsseite selbst. */
+    segment: string | null
+    /** `?tab=` (roh); auf der Material-Seite deren Reiter. */
+    tab: string | null
+}
+
+/**
+ * Was die Regeln über die Person wissen müssen. `useUser()` erfüllt den Typ direkt.
+ */
+export type EventAppAccess = {
+    loggedIn: boolean
+    clubId?: string
+    checkPrivilege: (privilege: Privilege) => boolean
+    getPrivilegeScope: (action: Action, resource: Resource) => Scope | undefined
+}
+
+/** Wie eine Adresse zu einem Bereich passt: Unterseite und/oder Reiter. */
+type AreaMatch = {segment: string | null; tab?: string}
+
+export type EventAreaId =
+    | 'planning'
+    | 'registrations'
+    | 'raceDay'
+    | 'results'
+    | 'cash'
+    | 'dashboard'
+    | 'leitstand'
+    | 'stations'
+    | 'mobileCapture'
+    | 'boards'
+    | 'speakerBoard'
+    | 'director'
+    | 'scenes'
+    | 'team'
+    | 'helperApp'
+    | 'requests'
+    | 'assignment'
+    | 'damages'
+    | 'fleet'
+    | 'clubRegistration'
+    | 'clubParticipants'
+    | 'clubCompetitions'
+    | 'clubInvoices'
+    | 'clubResults'
+
+export type EventArea = {
+    id: EventAreaId
+    labelKey: `apps.areas.${EventAreaId}`
+    icon: SvgIconComponent
+    target: AreaTarget
+    /**
+     * Unteransichten eines Bereichs (mehrere `?tab=`), in Anzeigereihenfolge; der Bereich
+     * „Meldungen" des Regattabüros trägt Meldungen und Teilnehmende.
+     */
+    views?: readonly EventTabKey[]
+    /** Weitere Adressen, die zum Bereich gehören (Unterseiten). */
+    also?: readonly AreaMatch[]
+    visible: (access: EventAppAccess) => boolean
+}
+
+export type EventAppId =
+    | 'raceOffice'
+    | 'referee'
+    | 'timing'
+    | 'boards'
+    | 'speaker'
+    | 'livestream'
+    | 'helpers'
+    | 'material'
+    | 'club'
+
+/** Das Zahnrad der App: ihre Einstellungen (Stufe A3 baut sie aus). */
+export type AppSettings =
+    | {kind: 'target'; target: AreaTarget; visible: (access: EventAppAccess) => boolean}
+    | {kind: 'checkSeverity'; visible: (access: EventAppAccess) => boolean}
+
+export type EventApp = {
+    id: EventAppId
+    nameKey: `apps.ids.${EventAppId}.name`
+    descriptionKey: `apps.ids.${EventAppId}.description`
+    icon: SvgIconComponent
+    areas: readonly EventArea[]
+    settings?: AppSettings
+}
+
+// --- Rechte-Abkürzungen -------------------------------------------------------------------------
+
+type Rule = (a: EventAppAccess) => boolean
+const can =
+    (privilege: Privilege): Rule =>
+    a =>
+        a.checkPrivilege(privilege)
+const any =
+    (...rules: Rule[]): Rule =>
+    a =>
+        rules.some(rule => rule(a))
+const all =
+    (...rules: Rule[]): Rule =>
+    a =>
+        rules.every(rule => rule(a))
+
+/** Wettkampfleitung: heute der Universalschlüssel UPDATE EVENT (Schnitt folgt in B3). */
+const manage = can(updateEventGlobal)
+/**
+ * Vereinsvertretung: ein Konto mit Verein, das Meldungen nur im eigenen Umfang (OWN) liest. Wer
+ * GLOBAL liest (Administration mit Verein), arbeitet im Regattabüro.
+ */
+const clubRep: Rule = a =>
+    a.loggedIn && Boolean(a.clubId) && a.getPrivilegeScope('READ', 'REGISTRATION') === 'OWN'
+
+const area = (
+    id: EventAreaId,
+    icon: SvgIconComponent,
+    target: AreaTarget,
+    visible: Rule,
+    extra: Pick<EventArea, 'views' | 'also'> = {},
+): EventArea => ({id, labelKey: `apps.areas.${id}`, icon, target, visible, ...extra})
+
+const tab = (key: EventTabKey): AreaTarget => ({kind: 'tab', tab: key})
+
+const app = (
+    id: EventAppId,
+    icon: SvgIconComponent,
+    areas: EventArea[],
+    settings?: AppSettings,
+): EventApp => ({
+    id,
+    nameKey: `apps.ids.${id}.name`,
+    descriptionKey: `apps.ids.${id}.description`,
+    icon,
+    areas,
+    settings,
+})
+
+// --- Das Verzeichnis ----------------------------------------------------------------------------
+
+/**
+ * Alle Apps in Anzeigereihenfolge (Startseite, Umschalter). Das Regattabüro steht vorn: es ist
+ * immer aktiv und bei gemeinsamen Adressen (Wettkämpfe, Rechnungen) die App, die gewinnt.
+ */
+export const EVENT_APPS: readonly EventApp[] = [
+    app(
+        'raceOffice',
+        DeskOutlined,
+        [
+            area('planning', EmojiEventsOutlined, tab('competitions'), manage, {
+                also: [{segment: 'competition'}, {segment: 'eventDay'}],
+            }),
+            area(
+                'registrations',
+                AssignmentOutlined,
+                tab('registrations'),
+                can(readRegistrationGlobal),
+                {
+                    views: ['registrations', 'participants'],
+                    also: [{segment: 'registration'}, {segment: 'register'}],
+                },
+            ),
+            area('raceDay', CalendarMonthOutlined, tab('schedule'), manage),
+            area(
+                'results',
+                WorkspacePremiumOutlined,
+                tab('results'),
+                any(manage, can(updateResultGlobal)),
+            ),
+            area(
+                'cash',
+                ReceiptLongOutlined,
+                tab('invoices'),
+                any(can(readInvoiceGlobal), can(createInvoiceGlobal)),
+            ),
+        ],
+        // „Einstellungen" der Veranstaltung (A3 zerlegt sie): dasselbe Leserecht wie bisher.
+        {kind: 'target', target: tab('settings'), visible: can(readEventGlobal)},
+    ),
+    app(
+        'referee',
+        SportsScoreOutlined,
+        [
+            area(
+                'dashboard',
+                DashboardOutlined,
+                {kind: 'page', page: 'liveDashboard'},
+                can(readLiveDashboardGlobal),
+            ),
+        ],
+        // „Prüfungen verwalten" (Schweregrad je Wettkampf); der Server verlangt UPDATE EVENT.
+        {kind: 'checkSeverity', visible: manage},
+    ),
+    app('timing', TimerOutlined, [
+        // Der Leitstand schreibt in die Ergebnisse — Route und Server verlangen UPDATE EVENT.
+        area(
+            'leitstand',
+            MonitorHeartOutlined,
+            {kind: 'workplace', workplace: 'leitstand'},
+            manage,
+            {
+                also: [{segment: 'timing'}],
+            },
+        ),
+        // Posten lesen und ihre Erfassung öffnen geht mit APP_TIMING (Job Zeitnahme); Anlegen,
+        // Ändern und Teilen bleibt UPDATE EVENT (die Tabelle prüft das selbst).
+        area('stations', PlaceOutlined, tab('stations'), any(manage, can(updateAppTimingGlobal))),
+        area(
+            'mobileCapture',
+            PhoneAndroidOutlined,
+            {kind: 'external', external: 'mobileCapture'},
+            can(updateAppTimingGlobal),
+        ),
+    ]),
+    app('boards', ConnectedTvOutlined, [
+        area(
+            'boards',
+            ConnectedTvOutlined,
+            {kind: 'page', page: 'info'},
+            any(can(readBoardGlobal), manage),
+        ),
+    ]),
+    app('speaker', CampaignOutlined, [
+        area(
+            'speakerBoard',
+            CampaignOutlined,
+            {kind: 'workplace', workplace: 'speaker'},
+            any(can(readBoardGlobal), manage),
+        ),
+    ]),
+    app('livestream', LiveTvOutlined, [
+        area(
+            'director',
+            VideocamOutlined,
+            {kind: 'workplace', workplace: 'director'},
+            any(can(readStreamGlobal), manage),
+            {
+                also: [{segment: 'streamPanel'}],
+            },
+        ),
+        area(
+            'scenes',
+            LiveTvOutlined,
+            {kind: 'page', page: 'streamScenes'},
+            any(can(readStreamGlobal), manage),
+        ),
+    ]),
+    app('helpers', GroupsOutlined, [
+        area(
+            'team',
+            GroupsOutlined,
+            tab('organization'),
+            all(can(readEventGlobal), can(readUserGlobal)),
+        ),
+        area(
+            'helperApp',
+            PhoneAndroidOutlined,
+            {kind: 'external', external: 'helperApp'},
+            a => scanRightsOf(a.checkPrivilege).length > 0,
+        ),
+    ]),
+    app(
+        'material',
+        SailingOutlined,
+        [
+            // READ MATERIAL OWN ist auch mit GLOBAL erfüllt (GLOBAL schließt OWN ein).
+            area(
+                'requests',
+                InboxOutlined,
+                {kind: 'page', page: 'material', materialTab: 'requests'},
+                can(readMaterialOwn),
+            ),
+            area(
+                'assignment',
+                SwapHorizOutlined,
+                {kind: 'page', page: 'material', materialTab: 'assignment'},
+                can(readMaterialOwn),
+            ),
+            area(
+                'damages',
+                WarningAmberOutlined,
+                {kind: 'page', page: 'material', materialTab: 'damages'},
+                can(readMaterialOwn),
+            ),
+            area(
+                'fleet',
+                DirectionsBoatOutlined,
+                {kind: 'external', external: 'fleet'},
+                can(readMaterialOwn),
+            ),
+        ],
+        {
+            kind: 'target',
+            target: {kind: 'page', page: 'material', materialTab: 'settings'},
+            visible: can(readMaterialOwn),
+        },
+    ),
+    app('club', WorkspacesOutlined, [
+        area('clubRegistration', AssignmentOutlined, tab('registrations'), clubRep, {
+            also: [{segment: 'registration'}, {segment: 'register'}],
+        }),
+        area('clubParticipants', PeopleOutlined, tab('participants'), clubRep),
+        area('clubCompetitions', EmojiEventsOutlined, tab('competitions'), clubRep, {
+            also: [{segment: 'competition'}, {segment: 'eventDay'}],
+        }),
+        area(
+            'clubInvoices',
+            ReceiptLongOutlined,
+            tab('invoices'),
+            all(clubRep, a => a.getPrivilegeScope('READ', 'INVOICE') !== undefined),
+        ),
+        area('clubResults', WorkspacePremiumOutlined, tab('results'), clubRep),
+    ]),
+]
+
+/** Höchstzahl Bereiche je App (Design 5.2). */
+export const MAX_AREAS_PER_APP = 5
+
+// --- Regeln -------------------------------------------------------------------------------------
+
+/**
+ * Ob eine App für die Veranstaltung eingeschaltet ist. Stufe C1 ergänzt hier die Auswahl der
+ * Veranstaltung; bis dahin sind alle Apps aktiv (bestehende Veranstaltungen behalten nach C1 ohnehin
+ * alle Apps, Design 8).
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const isAppActive = (_app: EventApp): boolean => true
+
+export type VisibleEventApp = EventApp & {visibleAreas: EventArea[]}
+
+/** Die Apps, die eine Person in der Veranstaltung sieht, mit ihren sichtbaren Bereichen. */
+export function visibleEventApps(access: EventAppAccess): VisibleEventApp[] {
+    return EVENT_APPS.filter(isAppActive)
+        .map(a => ({...a, visibleAreas: a.areas.filter(ar => ar.visible(access))}))
+        .filter(a => a.visibleAreas.length > 0)
+}
+
+/** Ob das Zahnrad der App für die Person erscheint. */
+export const appSettingsVisible = (app: EventApp, access: EventAppAccess): boolean =>
+    app.settings !== undefined && app.settings.visible(access)
+
+const areaMatches = (ar: EventArea): AreaMatch[] => {
+    const own: AreaMatch[] = []
+    const target = ar.target
+    if (target.kind === 'tab') {
+        for (const view of ar.views ?? [target.tab]) own.push({segment: null, tab: view})
+    } else if (target.kind === 'page') {
+        own.push({segment: target.page, tab: target.materialTab})
+    }
+    return [...own, ...(ar.also ?? [])]
+}
+
+const matchesLocation = (m: AreaMatch, loc: Pick<EventLocation, 'segment' | 'tab'>): boolean =>
+    m.segment === loc.segment && (m.tab === undefined || m.tab === (loc.tab ?? undefined))
+
+const settingsMatches = (app: EventApp, loc: Pick<EventLocation, 'segment' | 'tab'>): boolean => {
+    const s = app.settings
+    if (s?.kind !== 'target') return false
+    const t = s.target
+    if (t.kind === 'tab') return loc.segment === null && loc.tab === t.tab
+    if (t.kind === 'page') return loc.segment === t.page && loc.tab === (t.materialTab ?? null)
+    return false
+}
+
+export type EventPlace = {
+    app: VisibleEventApp
+    /** `null` auf einer Seite der App ohne eigenen Bereich (Einstellungen hinter dem Zahnrad). */
+    area: EventArea | null
+}
+
+/**
+ * Welche App und welcher Bereich an einer Adresse offen ist: die erste sichtbare App, deren
+ * sichtbarer Bereich (oder deren Zahnrad-Ziel) die Adresse trägt. `null` auf der Startseite, bei
+ * unbekannten oder nicht erlaubten Reitern und auf Seiten ohne App.
+ *
+ * Auf der Material-Seite fällt ein fehlender oder unbekannter Reiter auf „Anfragen".
+ */
+export function locateInEvent(
+    loc: Pick<EventLocation, 'segment' | 'tab'>,
+    access: EventAppAccess,
+): EventPlace | null {
+    const normalized =
+        loc.segment === 'material'
+            ? {segment: 'material', tab: isMaterialTab(loc.tab) ? loc.tab : 'requests'}
+            : loc
+    if (normalized.segment === null && !isEventTabKey(normalized.tab)) return null
+    for (const a of visibleEventApps(access)) {
+        const ar = a.visibleAreas.find(x =>
+            areaMatches(x).some(m => matchesLocation(m, normalized)),
+        )
+        if (ar) return {app: a, area: ar}
+        if (appSettingsVisible(a, access) && settingsMatches(a, normalized)) {
+            return {app: a, area: null}
+        }
+    }
+    return null
+}
+
+/**
+ * Der Reiter, den die Veranstaltungsseite zeigt, oder `null` für die Startseite: ein unbekannter
+ * oder nicht erlaubter Reiter (auch die alten `general` und `betrieb`) landet auf der Startseite.
+ */
+export const resolveEventTab = (requested: unknown, access: EventAppAccess): EventTabKey | null =>
+    isEventTabKey(requested) && locateInEvent({segment: null, tab: requested}, access) !== null
+        ? requested
+        : null
+
+/**
+ * Das Einstiegsziel einer App: ihr erster Bereich im Rahmen (Reiter oder Unterseite), sonst ihr
+ * erster Arbeitsplatz, sonst ihre fremde Oberfläche (eine reine Helfer-Rolle landet so in der
+ * Helfer-App).
+ */
+export function appEntryArea(app: VisibleEventApp): EventArea {
+    const rank = (t: AreaTarget) =>
+        t.kind === 'tab' || t.kind === 'page' ? 0 : t.kind === 'workplace' ? 1 : 2
+    return [...app.visibleAreas].sort((x, y) => rank(x.target) - rank(y.target))[0]
+}
+
+/**
+ * Wohin die Startseite führt: wer genau eine App hat, landet in ihr (`area`), sonst bleibt die
+ * Startseite (`null`).
+ */
+export function startPageRedirect(access: EventAppAccess): EventArea | null {
+    const apps = visibleEventApps(access)
+    return apps.length === 1 ? appEntryArea(apps[0]) : null
+}
+
+/** Die sichtbaren Unteransichten eines Bereichs (mehr als eine ⇒ Reiter im Bereich). */
+export const areaViews = (ar: EventArea): readonly EventTabKey[] =>
+    ar.target.kind === 'tab' ? (ar.views ?? [ar.target.tab]) : []
+
+/** Öffnet das Ziel ein neues Fenster? Nur die Helfer-App (eigene PWA mit eigener Sitzung). */
+export const opensNewWindow = (target: AreaTarget): boolean =>
+    target.kind === 'external' && target.external !== 'fleet'
+
+/** Muss die Veranstaltung vor dem Sprung ins Gedächtnis der Helfer-App? */
+export const carriesEventToHelperApp = (target: AreaTarget): boolean =>
+    target.kind === 'external' &&
+    (target.external === 'helperApp' || target.external === 'mobileCapture')
+
+/** Router-Link eines Ziels. */
+export function areaLink(eventId: string, target: AreaTarget): CrumbLink {
+    switch (target.kind) {
+        case 'tab':
+            return {to: '/event/$eventId', params: {eventId}, search: {tab: target.tab}}
+        case 'page':
+            switch (target.page) {
+                case 'liveDashboard':
+                    return {to: '/event/$eventId/liveDashboard', params: {eventId}}
+                case 'info':
+                    return {to: '/event/$eventId/info', params: {eventId}}
+                case 'streamScenes':
+                    return {to: '/event/$eventId/streamScenes', params: {eventId}}
+                case 'material':
+                    return {
+                        to: '/event/$eventId/material',
+                        params: {eventId},
+                        search: {tab: target.materialTab},
+                    }
+            }
+            break
+        case 'workplace':
+            switch (target.workplace) {
+                case 'leitstand':
+                    return {to: '/event/$eventId/timing/leitstand', params: {eventId}}
+                case 'director':
+                    return {to: '/event/$eventId/streamPanel', params: {eventId}}
+                case 'speaker':
+                    return {to: '/speaker/event/$eventId', params: {eventId}}
+            }
+            break
+        case 'external':
+            switch (target.external) {
+                case 'helperApp':
+                    return {to: '/app'}
+                case 'mobileCapture':
+                    return {to: '/app/timing'}
+                case 'fleet':
+                    return {to: '/material/fleet'}
+            }
+    }
+}
+
+/** Link auf die Startseite der Veranstaltung. */
+export const startPageLink = (eventId: string): CrumbLink => ({
+    to: '/event/$eventId',
+    params: {eventId},
+})
+
+/**
+ * Rückweg eines Vollbild-Arbeitsplatzes: in den ersten Bereich seiner App im Rahmen, sonst auf
+ * die Startseite. Wer genau eine App hat, landet von der Startseite ohnehin wieder in ihr.
+ */
+export function workplaceBackLink(
+    eventId: string,
+    workplace: EventWorkplace,
+    access: EventAppAccess,
+): CrumbLink {
+    const owner = visibleEventApps(access).find(a =>
+        a.visibleAreas.some(
+            ar => ar.target.kind === 'workplace' && ar.target.workplace === workplace,
+        ),
+    )
+    const inFrame = owner?.visibleAreas.find(
+        ar => ar.target.kind === 'tab' || ar.target.kind === 'page',
+    )
+    return inFrame ? areaLink(eventId, inFrame.target) : startPageLink(eventId)
+}
+
+// --- Adresse lesen ------------------------------------------------------------------------------
+
+const trimSlashes = (s: string) => s.replace(/^\/+|\/+$/g, '')
+
+const tabFromSearch = (search: string | Record<string, unknown> | undefined): string | null => {
+    if (search === undefined) return null
+    const raw =
+        typeof search === 'string'
+            ? new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('tab')
+            : search.tab
+    return typeof raw === 'string' && raw !== '' ? raw : null
+}
+
+/**
+ * Ob und wo eine Adresse in einer Veranstaltung liegt (`/event/$eventId[/…][?tab=…]`). Außerhalb
+ * (`/event`, `/results/event/…`, `/speaker/event/…`) und auf der Stream-Bühne
+ * (`/event/$eventId/stream/$sceneId`, eine Geräte-Seite ohne Rahmen) `null`.
+ *
+ * @param pathname `useLocation().pathname`; der Router führt den `basepath` mit, deshalb übergeben.
+ */
+export function eventLocation(
+    pathname: string,
+    search?: string | Record<string, unknown>,
+    basepath: string = '/',
+): EventLocation | null {
+    const base = trimSlashes(basepath)
+    let path = trimSlashes(pathname)
+    if (base !== '') {
+        if (path === base) path = ''
+        else if (path.startsWith(base + '/')) path = path.slice(base.length + 1)
+        else return null
+    }
+    const segments = path.split('/').filter(s => s !== '')
+    if (segments[0] !== 'event' || segments.length < 2) return null
+    const segment = segments[2] ?? null
+    if (segment === 'stream') return null
+    return {eventId: decodeURIComponent(segments[1]), segment, tab: tabFromSearch(search)}
+}

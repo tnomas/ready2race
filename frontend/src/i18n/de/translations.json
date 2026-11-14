@@ -5388,5 +5388,134 @@
       "team": "Meldungsnr. {{number}}",
       "start": "Startnr. {{number}}"
     }
+  },
+  "apps": {
+    "ids": {
+      "raceOffice": {
+        "name": "Regattabüro",
+        "description": "Wettkämpfe planen, Meldungen prüfen, den Renntag im Zeitplan führen, Ergebnisse und Kasse."
+      },
+      "referee": {
+        "name": "Schiedsrichter",
+        "description": "Am Steg: laufenden und nächsten Lauf sehen, Aufstellung prüfen, Läufe starten, beenden oder in Klärung setzen."
+      },
+      "timing": {
+        "name": "Zeitnahme",
+        "description": "Leitstand der Zeitnahme-Leitung, Posten am Kurs und ihre Erfassung."
+      },
+      "boards": {
+        "name": "Anzeigen",
+        "description": "Bildschirme am Gelände: Läufe, Ergebnisse, Uhr und Hinweise als Boards."
+      },
+      "speaker": {
+        "name": "Sprecher",
+        "description": "Für die Moderation: aktueller und nächster Lauf, Startliste, Ergebnisse und Zeitnahme auf einem Bildschirm."
+      },
+      "livestream": {
+        "name": "Livestream",
+        "description": "Regie des Livestreams: Szenen wählen, Grafiken einblenden, im Probemodus proben."
+      },
+      "helpers": {
+        "name": "Helfer",
+        "description": "Helferinnen und Helfer, Aufgaben und Schichtplan; dazu die Helfer-App fürs Handy."
+      },
+      "material": {
+        "name": "Materialvermietung",
+        "description": "Anfragen der Vereine entscheiden, Material zuteilen, Schäden erfassen."
+      },
+      "club": {
+        "name": "Verein",
+        "description": "Die Meldung deines Vereins, eure Teilnehmenden, Rechnungen und Ergebnisse."
+      }
+    },
+    "areas": {
+      "planning": "Planung",
+      "registrations": "Meldungen",
+      "raceDay": "Renntag",
+      "results": "Ergebnisse",
+      "cash": "Kasse",
+      "dashboard": "Dashboard",
+      "leitstand": "Leitstand",
+      "stations": "Posten",
+      "mobileCapture": "Mobile Erfassung",
+      "boards": "Boards",
+      "speakerBoard": "Sprecher-Board",
+      "director": "Regie",
+      "scenes": "Szenen",
+      "team": "Team & Schichten",
+      "helperApp": "Helfer-App",
+      "requests": "Anfragen",
+      "assignment": "Zuteilung",
+      "damages": "Schäden",
+      "fleet": "Flotte",
+      "clubRegistration": "Meine Meldung",
+      "clubParticipants": "Teilnehmende",
+      "clubCompetitions": "Wettkämpfe",
+      "clubInvoices": "Rechnungen",
+      "clubResults": "Ergebnisse"
+    },
+    "views": {
+      "registrations": "Meldungen",
+      "participants": "Teilnehmende"
+    },
+    "frame": {
+      "eventSwitcher": "Veranstaltung wechseln",
+      "management": "Verwaltung",
+      "allEvents": "Alle Veranstaltungen",
+      "startPage": "Startseite der Veranstaltung",
+      "appSwitcher": "App wechseln",
+      "appSettings": "Einstellungen: {{app}}",
+      "otherEvents": "Veranstaltungen",
+      "lastOpened": "zuletzt geöffnet",
+      "areasLabel": "Bereiche: {{app}}",
+      "newWindow": "öffnet in neuem Fenster",
+      "back": "Zurück: {{target}}"
+    },
+    "start": {
+      "appsLabel": "Deine Apps",
+      "openArea": "{{area}} öffnen",
+      "noApps": "Für diese Veranstaltung hast du keine App.",
+      "noAppsHint": "Die öffentliche Seite zeigt Zeitplan, Live-Stand und Ergebnisse.",
+      "publicPage": "Öffentliche Seite",
+      "details": "Über die Veranstaltung",
+      "edit": "Veranstaltung bearbeiten"
+    },
+    "status": {
+      "raceOffice": {
+        "called_one": "{{count}} Lauf in Vorbereitung oder laufend",
+        "called_other": "{{count}} Läufe in Vorbereitung oder laufend",
+        "none": "Kein Lauf aufgerufen",
+        "next": "nächster geplanter Start {{time}}"
+      },
+      "timing": {
+        "stations_one": "{{count}} Posten eingerichtet",
+        "stations_other": "{{count}} Posten eingerichtet",
+        "none": "Noch keine Posten"
+      },
+      "boards": {
+        "count_one": "{{count}} Board",
+        "count_other": "{{count}} Boards",
+        "none": "Noch keine Boards"
+      },
+      "livestream": {
+        "scenes_one": "{{count}} Szene",
+        "scenes_other": "{{count}} Szenen",
+        "trial": "{{count}} im Probemodus",
+        "none": "Noch keine Szenen"
+      },
+      "material": {
+        "open_one": "{{count}} Anfrage offen",
+        "open_other": "{{count}} Anfragen offen",
+        "none": "Keine offenen Anfragen",
+        "closed": "Vergabe geschlossen"
+      },
+      "club": {
+        "registered": "Meldung abgegeben",
+        "notRegistered": "Noch keine Meldung"
+      }
+    },
+    "stations": {
+      "hint": "Posten anlegen, ihre Erfassung öffnen oder per Link auf ein Gerät teilen."
+    }
   }
 }

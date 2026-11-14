@@ -5388,5 +5388,134 @@
       "team": "Tilmeldingsnr. {{number}}",
       "start": "Startnr. {{number}}"
     }
+  },
+  "apps": {
+    "ids": {
+      "raceOffice": {
+        "name": "Kapsejladskontor",
+        "description": "Planlæg konkurrencer, tjek tilmeldinger, styr løbsdagen i tidsplanen, resultater og kasse."
+      },
+      "referee": {
+        "name": "Dommer",
+        "description": "Ved broen: se det aktuelle og næste løb, tjek opstillinger, start, afslut eller sæt løb til afklaring."
+      },
+      "timing": {
+        "name": "Tidtagning",
+        "description": "Tidtagningsledelsens kontrolcenter, poster langs banen og deres registrering."
+      },
+      "boards": {
+        "name": "Skærme",
+        "description": "Skærme på stedet: løb, resultater, ur og meddelelser som boards."
+      },
+      "speaker": {
+        "name": "Speaker",
+        "description": "Til kommenteringen: aktuelt og næste løb, startliste, resultater og tidtagning på én skærm."
+      },
+      "livestream": {
+        "name": "Livestream",
+        "description": "Livestreamets regi: vælg scener, vis grafik, øv i prøvetilstand."
+      },
+      "helpers": {
+        "name": "Hjælpere",
+        "description": "Hjælpere, opgaver og vagtplan; desuden hjælper-appen til telefonen."
+      },
+      "material": {
+        "name": "Materieludlejning",
+        "description": "Afgør klubbernes forespørgsler, tildel materiel, registrer skader."
+      },
+      "club": {
+        "name": "Klub",
+        "description": "Din klubs tilmelding, jeres deltagere, fakturaer og resultater."
+      }
+    },
+    "areas": {
+      "planning": "Planlægning",
+      "registrations": "Tilmeldinger",
+      "raceDay": "Løbsdag",
+      "results": "Resultater",
+      "cash": "Kasse",
+      "dashboard": "Dashboard",
+      "leitstand": "Kontrolcenter",
+      "stations": "Poster",
+      "mobileCapture": "Mobil registrering",
+      "boards": "Boards",
+      "speakerBoard": "Speaker-board",
+      "director": "Regi",
+      "scenes": "Scener",
+      "team": "Team & vagter",
+      "helperApp": "Hjælper-app",
+      "requests": "Forespørgsler",
+      "assignment": "Tildeling",
+      "damages": "Skader",
+      "fleet": "Flåde",
+      "clubRegistration": "Min tilmelding",
+      "clubParticipants": "Deltagere",
+      "clubCompetitions": "Konkurrencer",
+      "clubInvoices": "Fakturaer",
+      "clubResults": "Resultater"
+    },
+    "views": {
+      "registrations": "Tilmeldinger",
+      "participants": "Deltagere"
+    },
+    "frame": {
+      "eventSwitcher": "Skift arrangement",
+      "management": "Administration",
+      "allEvents": "Alle arrangementer",
+      "startPage": "Arrangementets startside",
+      "appSwitcher": "Skift app",
+      "appSettings": "Indstillinger: {{app}}",
+      "otherEvents": "Arrangementer",
+      "lastOpened": "senest åbnet",
+      "areasLabel": "Områder: {{app}}",
+      "newWindow": "åbner i et nyt vindue",
+      "back": "Tilbage: {{target}}"
+    },
+    "start": {
+      "appsLabel": "Dine apps",
+      "openArea": "Åbn {{area}}",
+      "noApps": "Du har ingen app til dette arrangement.",
+      "noAppsHint": "Den offentlige side viser tidsplan, live-status og resultater.",
+      "publicPage": "Offentlig side",
+      "details": "Om arrangementet",
+      "edit": "Rediger arrangement"
+    },
+    "status": {
+      "raceOffice": {
+        "called_one": "{{count}} løb under forberedelse eller i gang",
+        "called_other": "{{count}} løb under forberedelse eller i gang",
+        "none": "Intet løb kaldt op",
+        "next": "næste planlagte start {{time}}"
+      },
+      "timing": {
+        "stations_one": "{{count}} post oprettet",
+        "stations_other": "{{count}} poster oprettet",
+        "none": "Endnu ingen poster"
+      },
+      "boards": {
+        "count_one": "{{count}} board",
+        "count_other": "{{count}} boards",
+        "none": "Endnu ingen boards"
+      },
+      "livestream": {
+        "scenes_one": "{{count}} scene",
+        "scenes_other": "{{count}} scener",
+        "trial": "{{count}} i prøvetilstand",
+        "none": "Endnu ingen scener"
+      },
+      "material": {
+        "open_one": "{{count}} forespørgsel åben",
+        "open_other": "{{count}} forespørgsler åbne",
+        "none": "Ingen åbne forespørgsler",
+        "closed": "Tildeling lukket"
+      },
+      "club": {
+        "registered": "Tilmelding indsendt",
+        "notRegistered": "Endnu ingen tilmelding"
+      }
+    },
+    "stations": {
+      "hint": "Opret poster, åbn deres registrering eller del dem til en enhed via link."
+    }
   }
 }

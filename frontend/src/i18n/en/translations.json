@@ -5388,5 +5388,134 @@
       "team": "Entry no. {{number}}",
       "start": "Start no. {{number}}"
     }
+  },
+  "apps": {
+    "ids": {
+      "raceOffice": {
+        "name": "Race office",
+        "description": "Plan competitions, check registrations, run race day from the schedule, results and payments."
+      },
+      "referee": {
+        "name": "Referee",
+        "description": "At the pontoon: see the current and next race, check line-ups, start, finish or flag races for review."
+      },
+      "timing": {
+        "name": "Timing",
+        "description": "Control desk of the timing lead, stations along the course and their capture."
+      },
+      "boards": {
+        "name": "Displays",
+        "description": "Screens on site: races, results, clock and notices arranged as boards."
+      },
+      "speaker": {
+        "name": "Announcer",
+        "description": "For the commentary: current and next race, start list, results and timing on one screen."
+      },
+      "livestream": {
+        "name": "Livestream",
+        "description": "Livestream direction: choose scenes, show graphics, rehearse in trial mode."
+      },
+      "helpers": {
+        "name": "Helpers",
+        "description": "Helpers, tasks and shift plan; plus the helper app for phones."
+      },
+      "material": {
+        "name": "Equipment rental",
+        "description": "Decide club requests, assign equipment, record damages."
+      },
+      "club": {
+        "name": "Club",
+        "description": "Your club's registration, your participants, invoices and results."
+      }
+    },
+    "areas": {
+      "planning": "Planning",
+      "registrations": "Registrations",
+      "raceDay": "Race day",
+      "results": "Results",
+      "cash": "Payments",
+      "dashboard": "Dashboard",
+      "leitstand": "Control desk",
+      "stations": "Stations",
+      "mobileCapture": "Mobile capture",
+      "boards": "Boards",
+      "speakerBoard": "Announcer board",
+      "director": "Direction",
+      "scenes": "Scenes",
+      "team": "Team & shifts",
+      "helperApp": "Helper app",
+      "requests": "Requests",
+      "assignment": "Assignment",
+      "damages": "Damages",
+      "fleet": "Fleet",
+      "clubRegistration": "My registration",
+      "clubParticipants": "Participants",
+      "clubCompetitions": "Competitions",
+      "clubInvoices": "Invoices",
+      "clubResults": "Results"
+    },
+    "views": {
+      "registrations": "Registrations",
+      "participants": "Participants"
+    },
+    "frame": {
+      "eventSwitcher": "Switch event",
+      "management": "Administration",
+      "allEvents": "All events",
+      "startPage": "Event start page",
+      "appSwitcher": "Switch app",
+      "appSettings": "Settings: {{app}}",
+      "otherEvents": "Events",
+      "lastOpened": "last opened",
+      "areasLabel": "Areas: {{app}}",
+      "newWindow": "opens in a new window",
+      "back": "Back: {{target}}"
+    },
+    "start": {
+      "appsLabel": "Your apps",
+      "openArea": "Open {{area}}",
+      "noApps": "You have no app for this event.",
+      "noAppsHint": "The public page shows schedule, live status and results.",
+      "publicPage": "Public page",
+      "details": "About the event",
+      "edit": "Edit event"
+    },
+    "status": {
+      "raceOffice": {
+        "called_one": "{{count}} race in preparation or running",
+        "called_other": "{{count}} races in preparation or running",
+        "none": "No race called",
+        "next": "next planned start {{time}}"
+      },
+      "timing": {
+        "stations_one": "{{count}} station set up",
+        "stations_other": "{{count}} stations set up",
+        "none": "No stations yet"
+      },
+      "boards": {
+        "count_one": "{{count}} board",
+        "count_other": "{{count}} boards",
+        "none": "No boards yet"
+      },
+      "livestream": {
+        "scenes_one": "{{count}} scene",
+        "scenes_other": "{{count}} scenes",
+        "trial": "{{count}} in trial mode",
+        "none": "No scenes yet"
+      },
+      "material": {
+        "open_one": "{{count}} request open",
+        "open_other": "{{count}} requests open",
+        "none": "No open requests",
+        "closed": "Allocation closed"
+      },
+      "club": {
+        "registered": "Registration submitted",
+        "notRegistered": "No registration yet"
+      }
+    },
+    "stations": {
+      "hint": "Create stations, open their capture or share them to a device by link."
+    }
   }
 }

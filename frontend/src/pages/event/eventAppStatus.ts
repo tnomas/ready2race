@@ -1,0 +1,40 @@
+import {MatchForRunningStatusDto, StreamSceneDto} from '@api/types.gen.ts'
+
+/**
+ * Zustandszeilen der Startseite (Design 5.3), rein aus bestehenden Endpunkten abgeleitet — keine
+ * zweite Rechnung: Läufe aus `GET /event/{id}/matches` (`activatedAt` heißt „aufgerufen", also
+ * In Vorbereitung oder Läuft; die feinere Unterscheidung kennt nur das Schiedsrichter-Dashboard),
+ * Posten, Boards und Szenen als Anzahl, offene Materialanfragen über `requestFilterCounts`.
+ * Apps ohne günstige Quelle zeigen ihre Beschreibung.
+ */
+
+export type RaceOfficeStatus = {
+    /** Aufgerufene Läufe ohne Ergebnis (In Vorbereitung oder Läuft). */
+    called: number
+    /** Der früheste geplante Start eines noch nicht aufgerufenen Laufs ohne Ergebnis. */
+    nextStart: string | null
+}
+
+export function raceOfficeStatus(
+    matches: readonly Pick<
+        MatchForRunningStatusDto,
+        'activatedAt' | 'startTime' | 'hasPlacesSet'
+    >[],
+): RaceOfficeStatus {
+    const open = matches.filter(m => !m.hasPlacesSet)
+    const called = open.filter(m => m.activatedAt != null).length
+    const upcoming = open
+        .filter(m => m.activatedAt == null && m.startTime)
+        .map(m => m.startTime as string)
+        .sort((a, b) => Date.parse(a) - Date.parse(b))
+    return {called, nextStart: upcoming[0] ?? null}
+}
+
+export type LivestreamStatus = {scenes: number; trial: number}
+
+export const livestreamStatus = (
+    scenes: readonly Pick<StreamSceneDto, 'trialMode'>[],
+): LivestreamStatus => ({
+    scenes: scenes.length,
+    trial: scenes.filter(s => s.trialMode).length,
+})
