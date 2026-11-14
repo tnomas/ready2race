@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
+import {createPortal} from 'react-dom'
 import {
     Alert,
     Badge,
@@ -6,6 +7,7 @@ import {
     BottomNavigationAction,
     Box,
     Chip,
+    Drawer,
     IconButton,
     Paper,
     Stack,
@@ -16,6 +18,7 @@ import {
 import LiveTvIcon from '@mui/icons-material/LiveTv'
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered'
 import {ArrowBack} from '@mui/icons-material'
+import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
 import {useTranslation} from 'react-i18next'
 import {format} from 'date-fns'
 import {
@@ -39,7 +42,8 @@ import LiveDashboardTeamDialog from '@components/event/liveDashboard/LiveDashboa
 import ClarificationDialog from '@components/event/liveDashboard/ClarificationDialog.tsx'
 import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
 import RefreshCountdown from '@components/event/liveDashboard/RefreshCountdown.tsx'
-import DashboardSettingsPopover from '@components/event/liveDashboard/DashboardSettingsPopover.tsx'
+import DashboardDeviceSettings from '@components/event/liveDashboard/DashboardDeviceSettings.tsx'
+import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
 import {useShortLabels} from '@components/event/shortLabels.ts'
 import {
     DASHBOARD_COMPACT_KEY,
@@ -219,8 +223,17 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
     // Lesbarkeit: dreistufige Schriftgröße NEBEN dem Kompaktmodus — beide landen im selben
     // Karten-Wrapper und verrechnen sich dort (siehe dashboardTypographySizes).
     const [fontScale] = useDeviceChoice(DASHBOARD_FONT_SCALE_KEY, 'normal', DASHBOARD_FONT_SCALES)
-    // Das Popover wird von außen gesteuert, damit auch der Filter-Chip es öffnen kann.
-    const [settingsOpen, setSettingsOpen] = useState(false)
+    // „Dieses Gerät" der App Schiedsrichter: die Schalter hängen an dieser Seite und erscheinen
+    // per Portal in der Seitenfläche des Zahnrads (ADR-0116).
+    const appSettings = useAppSettings()
+    const {registerDevice} = appSettings
+    useEffect(() => registerDevice(), [registerDevice])
+    // Außerhalb des Rahmens (Helfer-App) gibt es kein Zahnrad der App: dort eine eigene Fläche.
+    const [localSettingsOpen, setLocalSettingsOpen] = useState(false)
+    const openDeviceSettings = () =>
+        appSettings.available
+            ? appSettings.open({app: 'referee', pane: 'device'})
+            : setLocalSettingsOpen(true)
     const cacheUserId = user.loggedIn ? user.id : ''
     // Einmal lesen, dreifach verwenden: Der Startwert aller drei Zustände kommt aus demselben
     // Eintrag, und der useState-Initialisierer läuft nur beim ersten Rendern.
@@ -819,7 +832,7 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
                                 label={t('event.liveDashboard.settings.competitionFilter.chip', {
                                     count: competitionFilter.length,
                                 })}
-                                onClick={() => setSettingsOpen(true)}
+                                onClick={openDeviceSettings}
                                 sx={{cursor: 'pointer'}}
                             />
                         )}
@@ -836,11 +849,22 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
                             gestreckten Sicherheitstakt (Aktualisierungen kommen dann gepusht,
                             meist lange bevor der Ring leerläuft). */}
                         <RefreshCountdown intervalMs={effectivePollMs} lastUpdated={lastUpdated} />
-                        <DashboardSettingsPopover
+                        {!appSettings.available && (
+                            <IconButton
+                                size={'small'}
+                                aria-label={t('settings.sheet.device')}
+                                onClick={openDeviceSettings}
+                                sx={{cursor: 'pointer'}}>
+                                <SettingsOutlined fontSize={'small'} />
+                            </IconButton>
+                        )}
+                    </Stack>
+                </Stack>
+                {(() => {
+                    const deviceSettings = (
+                        <DashboardDeviceSettings
                             eventId={eventId}
                             competitionOptions={competitionOptions}
-                            open={settingsOpen}
-                            onOpenChange={setSettingsOpen}
                             shortLabels={shortLabels}
                             toggleShortLabels={toggleShortLabels}
                             pollIntervalMs={pollIntervalMs}
@@ -848,8 +872,20 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
                             compact={compact}
                             setCompact={setCompact}
                         />
-                    </Stack>
-                </Stack>
+                    )
+                    if (appSettings.deviceTarget)
+                        return createPortal(deviceSettings, appSettings.deviceTarget)
+                    if (appSettings.available) return null
+                    return (
+                        <Drawer
+                            anchor={'right'}
+                            open={localSettingsOpen}
+                            onClose={() => setLocalSettingsOpen(false)}
+                            PaperProps={{sx: {width: 'min(420px, 100vw)', p: 2}}}>
+                            {deviceSettings}
+                        </Drawer>
+                    )
+                })()}
                 {/* Der veranstaltungsweite Hinweis (z.B. Wetterwarnung) — er hängt am selben
                     Poll wie das Dashboard und erscheint damit ohne Neuladen. */}
                 <EventNoticeBanner notice={dashboard?.notice} />

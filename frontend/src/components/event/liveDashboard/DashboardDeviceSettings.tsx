@@ -1,14 +1,14 @@
 import {
     Checkbox,
+    Stack,
     FormControlLabel,
     ListItemText,
     MenuItem,
     Switch,
     TextField,
-    Typography,
 } from '@mui/material'
 import {useTranslation} from 'react-i18next'
-import SettingsPopover, {SettingsSection} from '@components/SettingsPopover.tsx'
+import {SettingSection} from '@components/ui'
 import {
     dashboardCompetitionFilterKey,
     DASHBOARD_SHOW_CHECKS_KEY,
@@ -36,9 +36,6 @@ type Props = {
     eventId: string
     /** Die wählbaren Wettkämpfe, abgeleitet aus den im Dashboard vorhandenen Läufen. */
     competitionOptions: DashboardCompetitionOption[]
-    /** Von außen gesteuert, damit auch der Filter-Chip in der Kopfzeile das Popover öffnet. */
-    open: boolean
-    onOpenChange: (open: boolean) => void
     shortLabels: boolean
     toggleShortLabels: () => void
     pollIntervalMs: number
@@ -48,28 +45,15 @@ type Props = {
 }
 
 /**
- * Das Einstellungs-Popover des Schiedsrichter-Boards — dasselbe Zahnrad-Muster wie am
- * Zeitplan-Tab, hier durchgehend geräte-lokal. Seit dem 12.08.2026 in vier Abschnitten:
- * „Fokus" (Wettkampf-Filter, Tagesfilter, Beendete, Folgen), „Anzeige" (Kurznamen,
- * Notiz-Vorschau, Aufstellung, Prüfungs-Icons), „Lesbarkeit" (Kompaktmodus, Schriftgröße) und
- * „Aktualisierung" (Abruftakt). Der Kompaktmodus steht bewusst bei der Schriftgröße: die beiden
- * verrechnen sich (siehe dashboardTypographySizes) und gehören nebeneinander bedient.
- *
- * Einen Abschnitt „Dieses Gerät" gibt es hier bewusst NICHT (Rückmeldung vom 12.08.2026): Auf
- * diesem Board gilt ausnahmslos alles geräte-lokal, die Überschrift über nur einem Teil
- * suggerierte fälschlich, die übrigen Abschnitte gälten für die Veranstaltung. Stattdessen sagt
- * es eine Zeile am Fuß einmal für alle. Anders am Zeitplan-Popover: Dort gibt es die Trennung
- * Gerät/Veranstaltung wirklich, und dort bleibt sie.
- *
- * Die Schalter der neuen Abschnitte lesen und schreiben ihre Werte selbst über die
- * deviceSettings-Hooks — die Seite liest dieselben Schlüssel, das Fenster-Ereignis hält beide
- * synchron, ohne dass jeder Wert einzeln durchgereicht werden muss.
+ * „Dieses Gerät" der App Schiedsrichter (ADR-0116): die Schalter des Dashboards, bis A3a ein
+ * Popover am Zahnrad des Boards. Die Seite rendert sie per Portal in die Seitenfläche, weil
+ * Wettkampfliste, Takt und Kurznamen an ihr hängen; alles bleibt geräte-lokal (deviceSettings).
+ * Gruppen: Fokus, Anzeige, Lesbarkeit (Kompakt neben Schriftgröße, beide verrechnen sich),
+ * Aktualisierung.
  */
-const DashboardSettingsPopover = ({
+const DashboardDeviceSettings = ({
     eventId,
     competitionOptions,
-    open,
-    onOpenChange,
     shortLabels,
     toggleShortLabels,
     pollIntervalMs,
@@ -117,8 +101,8 @@ const DashboardSettingsPopover = ({
     }
 
     return (
-        <SettingsPopover open={open} onOpenChange={onOpenChange}>
-            <SettingsSection title={t('event.liveDashboard.settings.focus')}>
+        <Stack spacing={4}>
+            <SettingSection title={t('event.liveDashboard.settings.focus')}>
                 {/* Mehrfachauswahl; leer heißt „alle". Die Optionen kommen aus den gerade
                     vorhandenen Läufen — eine gespeicherte Wahl, deren Wettkampf hier fehlt,
                     bleibt gespeichert und filtert einfach nichts Zusätzliches weg. */}
@@ -191,8 +175,8 @@ const DashboardSettingsPopover = ({
                     }
                     label={t('event.liveDashboard.settings.followCurrent')}
                 />
-            </SettingsSection>
-            <SettingsSection title={t('event.liveDashboard.settings.display')}>
+            </SettingSection>
+            <SettingSection title={t('event.liveDashboard.settings.display')}>
                 <FormControlLabel
                     control={<Switch checked={shortLabels} onChange={toggleShortLabels} />}
                     label={t('event.settings.shortLabels')}
@@ -237,8 +221,8 @@ const DashboardSettingsPopover = ({
                     }
                     label={t('event.liveDashboard.settings.showMaterial')}
                 />
-            </SettingsSection>
-            <SettingsSection title={t('event.liveDashboard.settings.readability')}>
+            </SettingSection>
+            <SettingSection title={t('event.liveDashboard.settings.readability')}>
                 <FormControlLabel
                     control={
                         <Switch checked={compact} onChange={(_, checked) => setCompact(checked)} />
@@ -262,8 +246,8 @@ const DashboardSettingsPopover = ({
                         </MenuItem>
                     ))}
                 </TextField>
-            </SettingsSection>
-            <SettingsSection title={t('event.liveDashboard.settings.refresh')}>
+            </SettingSection>
+            <SettingSection title={t('event.liveDashboard.settings.refresh')}>
                 <TextField
                     select
                     size={'small'}
@@ -279,14 +263,9 @@ const DashboardSettingsPopover = ({
                         </MenuItem>
                     ))}
                 </TextField>
-            </SettingsSection>
-            {/* Einmal für alle Abschnitte statt einer Überschrift über nur einem Teil — der Text
-                ist geteilt mit dem Zeitplan-Popover (event.settings.deviceHint). */}
-            <Typography variant="caption" sx={{color: 'text.secondary'}}>
-                {t('event.settings.deviceHint')}
-            </Typography>
-        </SettingsPopover>
+            </SettingSection>
+        </Stack>
     )
 }
 
-export default DashboardSettingsPopover
+export default DashboardDeviceSettings

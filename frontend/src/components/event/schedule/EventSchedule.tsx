@@ -89,7 +89,6 @@ import {useMatchCall} from '@components/event/match/useMatchCall.ts'
 import {matchCallKeys, MatchCallTarget} from '@components/event/match/matchCall.ts'
 import {byeExplanation} from '@components/event/match/matchBye.ts'
 import ScheduleStartlistExportButton from './ScheduleStartlistExportButton.tsx'
-import ScheduleSettingsPopover from './ScheduleSettingsPopover.tsx'
 import ScheduleSlotDialog from './ScheduleSlotDialog.tsx'
 import ScheduleShiftDialog from './ScheduleShiftDialog.tsx'
 import ScheduleAdvanceDialog from './ScheduleAdvanceDialog.tsx'
@@ -246,12 +245,13 @@ const EventSchedule = ({event}: Props) => {
     // auch der Zeitplan in der Kurzform - die vollen Wettkampfnamen sprengten jede Zeile, und wer
     // sie will, schaltet einmal um und behält das überall. Umgeschaltet wird seit dem 11.08.2026
     // im Einstellungs-Popover der Kopfzeile statt am Spaltenkopf "Slot".
-    const [shortLabels, toggleShortLabels] = useShortLabels(true)
+    // Geschaltet wird im Zahnrad des Regattabüros, Reiter „Dieses Gerät“ (ADR-0116).
+    const [shortLabels] = useShortLabels(true)
 
     // Geräte-lokal (siehe deviceSettings.ts): ob der Sprung "Zur Durchführung" ein neues Fenster
     // öffnet. Am Regattatag lebt der Zeitplan oft auf einem eigenen Bildschirm - der Sprung soll
     // ihn dann nicht wegnavigieren.
-    const [openExecutionInNewTab, setOpenExecutionInNewTab] = useDeviceFlag(EXECUTION_NEW_TAB_KEY)
+    const [openExecutionInNewTab] = useDeviceFlag(EXECUTION_NEW_TAB_KEY)
 
     // Veranstaltungs-Modus: Zeitplan als Leitstand in nahezu voller Browserbreite, die
     // Durchführung des angeklickten Wettkampfs daneben statt auf der eigenen Seite. Die Wahl ist
@@ -638,12 +638,6 @@ const EventSchedule = ({event}: Props) => {
                             </IconButton>
                         </Box>
                     </Tooltip>
-                    <ScheduleSettingsPopover
-                        shortLabels={shortLabels}
-                        toggleShortLabels={toggleShortLabels}
-                        openExecutionInNewTab={openExecutionInNewTab}
-                        setOpenExecutionInNewTab={setOpenExecutionInNewTab}
-                    />
                 </Stack>
             </Stack>
             {!data && pending && <Throbber />}

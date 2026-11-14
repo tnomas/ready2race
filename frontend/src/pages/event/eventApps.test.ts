@@ -373,17 +373,9 @@ describe('App-Verzeichnis: Ortung aus der Adresse', () => {
         expect(eventLocation('/event/e1/timing/station-1/anzeige')?.segment).toBe('timing')
     })
 
-    test('Zahnrad-Ziele gehören zur App, ohne eigenen Bereich', () => {
-        expect(locateInEvent({segment: null, tab: 'settings'}, admin)).toMatchObject({
-            app: {id: 'raceOffice'},
-            area: null,
-        })
-        expect(
-            locateInEvent({segment: 'material', tab: 'settings'}, materialProvider),
-        ).toMatchObject({
-            app: {id: 'material'},
-            area: null,
-        })
+    test('der alte Bereich „Einstellungen" ist kein Reiter mehr', () => {
+        expect(locateInEvent({segment: null, tab: 'settings'}, admin)).toBeNull()
+        expect(resolveEventTab('settings', admin)).toBeNull()
     })
 
     test('derselbe Reiter gehört der Vereinsvertretung zur Vereinssicht', () => {
@@ -464,8 +456,9 @@ describe('App-Verzeichnis: Ziele', () => {
             params: {eventId: 'e2'},
             search: {tab: 'competitions'},
         })
-        const settings = locateInEvent({segment: null, tab: 'settings'}, admin)
-        expect(switchEventLink('e2', settings)).toEqual({
+        const scenes = locateInEvent({segment: 'streamScenes', tab: null}, admin)
+        expect(scenes?.area?.id).toBe('scenes')
+        expect(switchEventLink('e2', {app: scenes!.app, area: null})).toEqual({
             to: '/event/$eventId',
             params: {eventId: 'e2'},
         })

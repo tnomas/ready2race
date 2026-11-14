@@ -1,6 +1,10 @@
 import {describe, expect, it} from 'vitest'
 import {EventDto, UpdateEventRequest} from '@api/types.gen.ts'
-import {applyEventSettingsPatch, EventSettingsApi, writeEventSettings} from './eventSettingsWrite.ts'
+import {
+    applyEventSettingsPatch,
+    EventSettingsApi,
+    writeEventSettings,
+} from './eventSettingsWrite.ts'
 
 const stale: EventDto = {
     id: 'e1',

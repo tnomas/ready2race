@@ -36,6 +36,8 @@ type Props = {
      * (on delete cascade), das soll ohne Neuladen der Seite sichtbar sein.
      */
     lastRequested?: number
+    /** Als Inhalt einer Einstellung (ADR-0116): ohne eigene Überschrift und Hinweis. */
+    embedded?: boolean
 }
 
 /** Der leere Auswahlwert des "Dokument hinzufügen"-Selects - MUI mag kein null. */
@@ -52,7 +54,7 @@ const NONE = ''
  * Content-Type, entschieden wird über den Dateinamen (exportBundle.ts, isPdfName); der Server
  * überspringt Nicht-PDFs beim Zusammenbau ohnehin tolerant.
  */
-const ExportBundleCard = ({eventId, lastRequested}: Props) => {
+const ExportBundleCard = ({eventId, lastRequested, embedded = false}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const user = useUser()
@@ -83,8 +85,7 @@ const ExportBundleCard = ({eventId, lastRequested}: Props) => {
 
     const addable = (documents?.data ?? []).filter(
         document =>
-            isPdfName(document.name) &&
-            !(items ?? []).some(item => item.document === document.id),
+            isPdfName(document.name) && !(items ?? []).some(item => item.document === document.id),
     )
 
     const add = async () => {
@@ -129,12 +130,14 @@ const ExportBundleCard = ({eventId, lastRequested}: Props) => {
 
     return (
         <Stack spacing={1.5}>
-            <Stack spacing={0.5}>
-                <Typography variant={'h2'}>{t('event.document.exportBundle.title')}</Typography>
-                <Typography variant={'body2'} color={'text.secondary'}>
-                    {t('event.document.exportBundle.hint')}
-                </Typography>
-            </Stack>
+            {!embedded && (
+                <Stack spacing={0.5}>
+                    <Typography variant={'h2'}>{t('event.document.exportBundle.title')}</Typography>
+                    <Typography variant={'body2'} color={'text.secondary'}>
+                        {t('event.document.exportBundle.hint')}
+                    </Typography>
+                </Stack>
+            )}
             <TableContainer component={Paper}>
                 <Table size={'small'} sx={{minWidth: 360}}>
                     <TableBody>

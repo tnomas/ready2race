@@ -757,58 +757,14 @@
       "unchangeable": "Dass \"Challenge-Modus\" aktiviert ist oder nicht, kann nach der Erstellung nicht mehr geändert werden."
     },
     "challengeResultType": "Challenge Ergebnistyp",
-    "allowSelfSubmission": "Selbstständiges Einreichen von Ergebnissen erlauben",
-    "submissionNeedsVerification": "Eingereichte Ergebnisse müssen verifiziert werden",
-    "allowParticipantSelfRegistration": "Selbstständiges Anmelden von Teilnehmenden erlauben",
-    "chainProgressionMode": {
-      "label": "Lauf beenden & nächsten aufrufen",
-      "SCHIEDSRICHTER": "Schiedsrichter beenden im Dashboard — der nächste Lauf wird automatisch aufgerufen",
-      "REGATTABUERO": "Nur das Regattabüro beendet, über den Zeitplan — der nächste Lauf wird automatisch aufgerufen",
-      "DEAKTIVIERT": "Schiedsrichter beenden im Dashboard — der nächste Lauf wird von Hand aufgerufen",
-      "hint": "Das Regattabüro kann Läufe über den Zeitplan in jedem Fall beenden, unabhängig von dieser Einstellung."
-    },
-    "autoCreateFollowingRounds": {
-      "label": "Folgerunden automatisch erzeugen",
-      "hint": "Sobald alle Läufe einer Runde beendet und gewertet sind, werden die Paarungen der nächsten Runde von selbst gesetzt. Aufgerufen wird dadurch nichts - das bleibt beim Zeitplan.",
-      "INHERIT": "Veranstaltung folgen",
-      "ENABLED": "Ein",
-      "DISABLED": "Aus",
-      "inherited": "Veranstaltung: {{value}}",
-      "effective": {
-        "ENABLED": "Es gilt: Folgerunden werden automatisch erzeugt.",
-        "DISABLED": "Es gilt: Folgerunden werden nicht automatisch erzeugt."
-      }
-    },
-    "allowCrossClubRegistration": "Meldende dürfen Personen anderer Vereine sehen und melden",
     "allowCrossClubRegistrationHint": "Erlaubt Meldenden, über eine Suche (ab zwei Zeichen) auch Personen anderer Vereine zu finden und zu melden. Die Stammdaten bleiben immer beim Stammverein. Standardmäßig aus.",
-    "showBreaksOnPublicBoards": "Pausen auf öffentlichen Anzeigen zeigen",
     "showBreaksOnPublicBoardsHint": "Zeigt Pausen und Programmpunkte aus dem Zeitplan (z. B. \"Mittagspause\") auch auf der Kiosk-Ansicht und der Athleten-Anzeige. Standardmäßig aus, damit öffentliche Anzeigen sparsam bleiben.",
-    "publicResultsVisibility": {
-      "label": "Ergebnisse öffentlich zeigen ab",
-      "FINISHED_ONLY": "Nur beendete Läufe",
-      "RESULTS_COMPLETE": "Auch vollständig gewertete Läufe",
-      "hint": "Gilt für Athleten-Anzeige, Kiosk-Ansicht und die öffentliche Ergebnisseite. Standardmäßig nur beendete Läufe: solange ein Lauf nicht beendet ist, kann noch eine Zeitstrafe kommen, und ein bereits veröffentlichtes Ergebnis lässt sich nicht zurückholen."
-    },
-    "executionAutoRefresh": {
-      "label": "Durchführungsseite automatisch aktualisieren",
-      "seconds": "Takt in Sekunden",
-      "hint": "Die Durchführungsseite zieht Zeiten, Ergebnisse, Läufe, Rundenwechsel und Check-ins im eingestellten Takt im Hintergrund nach — ohne die Seite neu zu laden. Erlaubt sind 5 bis 60 Sekunden, voreingestellt sind 5. Während ein Dialog offen ist, ruht der Abgleich."
-    },
     "settings": {
-      "openExecutionInNewTab": "„Zur Durchführung“ in neuem Fenster öffnen",
       "shortLabels": "Kurznamen statt ausgeschriebener Wettkampfnamen",
-      "compact": "Kompakte Darstellung",
-      "deviceHint": "Alle Einstellungen gelten nur für dieses Gerät.",
-      "jumpTo": "Springen zu",
-      "execution": {
-        "title": "Durchführung",
-        "hint": "Wie Läufe am Renntag beendet und Folgerunden erzeugt werden und in welchem Takt sich die Durchführungsseite selbst aktualisiert. Gilt für die ganze Veranstaltung, nicht nur für dieses Gerät."
-      }
+      "compact": "Kompakte Darstellung"
     },
     "invoice": {
-      "prefix": "Rechnungspräfix",
-      "paymentDueBy": "Zahlungstermin Meldegebühren",
-      "latePaymentDueBy": "Zahlungstermin Nachmeldegebühren"
+      "paymentDueBy": "Zahlungstermin Meldegebühren"
     },
     "invoices": {
       "infoCard": {
@@ -818,15 +774,11 @@
       }
     },
     "location": "Ort",
-    "mixedTeamTerm": "Bezeichnung vereins-gemischter Teams",
     "upcoming": "Anstehende Veranstaltungen",
     "toResults": "Zur Ergebnisübersicht",
     "registrationAvailable": {
       "timespan": "Anmeldezeitraum",
-      "timespanFrom": "Anmeldezeitraum von",
-      "timespanTo": "Anmeldezeitraum bis",
       "lateTimespan": "Nachmeldezeitraum",
-      "lateTo": "Nachmeldezeitraum bis",
       "from": "ab",
       "to": "bis",
       "unknown": "Noch nicht bekannt gegeben"
@@ -1504,11 +1456,6 @@
       "requirementIsValidValues": "Gültige Werte für Teilnahmebedingung",
       "participantsOpen": "Offen",
       "participantsApproved": "Überprüft",
-      "tableHint": {
-        "part1": "Bedingungen können ",
-        "part2Link": "hier",
-        "part3": " erstellt oder bearbeitet werden."
-      },
       "checkInApp": "Per App prüfbar",
       "approve": "Bestätigen",
       "checkedNote": "Bemerkung",
@@ -1581,20 +1528,20 @@
         "refinalizeRegistrations": "Meldungen refinalisieren",
         "keepTeamNumbers": {
           "keep": "Vergebene Meldungsnummern behalten",
-          "hint": "Behalten: Teams mit Meldungsnummer behalten sie; nur neu gemeldete Teams bekommen eine, höher als die bisher höchste im Wettkampf. Nicht behalten: Alle Meldungsnummern werden neu vergeben, außer bei Teams, die schon in Läufen stehen."
+          "hint": "Behalten: Nur neu gemeldete Teams bekommen eine Nummer. Sonst wird neu vergeben, außer für Teams in Läufen."
         },
-        "reshuffle": "Alle Teams haben schon eine Meldungsnummer. Refinalisieren vergibt die Meldungsnummern neu, außer bei Teams, die schon in Läufen stehen. „Behalten“ gibt es nur, solange neu gemeldete Teams ohne Nummer da sind.",
+        "reshuffle": "Alle Teams haben eine Nummer; Refinalisieren vergibt sie neu, außer für Teams in Läufen.",
         "success": "Meldungen finalisiert: Jedes Team hat eine Meldungsnummer.",
         "alignMaterialNumbers": "Meldungsnummern nach Bootsnummern vergeben",
         "material": {
           "openRequestsHint_one": "{{count}} Materialanfrage ist noch nicht entschieden. Erst entscheiden, dann fixieren, sonst greift die Nummerngleichheit nur zufällig.",
           "openRequestsHint_other": "{{count}} Materialanfragen sind noch nicht entschieden. Erst entscheiden, dann fixieren, sonst greift die Nummerngleichheit nur zufällig.",
-          "numbersOn": "Mit Haken: Teams mit Leihboot bekommen nach Möglichkeit die Nummer ihres Boots als Meldungsnummer, und neu angelegte Runden nehmen die Meldungsnummer als Startnummer – das Boot startet in jedem Lauf unter seiner Nummer.",
-          "numbersOff": "Ohne Haken: Neu angelegte Runden vergeben die Startnummer je Lauf ab 1 (in Folgerunden den Rang). Steht dort eine andere Zahl als auf dem Leihboot, zeigen die Anzeigen „abweichend“.",
-          "existingMatches": "Es gibt schon Läufe. Sie behalten ihre Startnummern, und ihre Teams behalten die Meldungsnummer. Läufe mit Ergebnissen lassen sich nicht angleichen; Läufe ohne Ergebnisse gleicht man an, indem man ihre Runde löscht und neu anlegt.",
+          "numbersOn": "Leihboote bekommen ihre Bootsnummer als Meldungsnummer; neue Runden nehmen sie als Startnummer.",
+          "numbersOff": "Neue Runden vergeben die Startnummer je Lauf ab 1.",
+          "existingMatches": "Bestehende Läufe behalten ihre Startnummern. Angleichen: Runde ohne Ergebnisse löschen und neu anlegen.",
           "providersError": "Die Materialanbieter der Veranstaltung ließen sich nicht laden. Fixieren geht erst, wenn sie geladen sind.",
-          "stateOn": "Startnummer = Meldungsnummer: Neu angelegte Runden geben jedem Boot in jedem Lauf seine Meldungsnummer als Startnummer. Schon angelegte Läufe behalten ihre Regel – zum Angleichen die Runde löschen und neu anlegen (nur ohne Ergebnisse). In so angelegten Läufen ändert ein Umsortieren in RaceClocker die Startnummern nicht.",
-          "stateOff": "Neu angelegte Runden vergeben die Startnummer je Lauf nach Setzposition (ab 1, in Folgerunden der Rang). Damit Leihboote in jedem Lauf ihre Nummer tragen, mit „Meldungsnummern nach Bootsnummern vergeben“ refinalisieren und die Runden danach anlegen."
+          "stateOn": "Startnummer = Meldungsnummer in neu angelegten Runden.",
+          "stateOff": "Startnummer je Lauf nach Setzposition."
         },
         "whereNumbers": "Vergeben wurden Meldungsnummern je Wettkampf. Sie stehen bei jedem Wettkampf im Reiter „Meldungen“ („Meldungsnr. n“ beim Team) und im Meldeergebnis (PDF, Knopf oben) und ordnen die Setzliste der ersten Runde."
       }
@@ -1610,7 +1557,6 @@
       "documents": "Dokumente",
       "name": "Name",
       "tableHint": {
-        "description": "Werden bei der Meldung zur Verfügung gestellt.",
         "part1": "Zum Gruppieren und Konfigurieren können ",
         "part2Link": "Dokumenttypen",
         "part3": " definiert werden."
@@ -2324,7 +2270,6 @@
       },
       "checkSeverity": {
         "title": "Schweregrad der Prüfungen",
-        "description": "Legt je Wettkampf fest, wie schwer eine nicht erfüllte Prüfung wiegt.",
         "setAll": "alle setzen",
         "uniform": "alle: {{severity}}",
         "mixed": "gemischt",
@@ -3054,7 +2999,6 @@
       "inviteNeedsMaterialRead": "Zum Einladen fehlt das Recht, Anbieter zu lesen.",
       "counts": "Anfragen ohne Entscheidung: {{requests}} · offene Schäden: {{damages}}",
       "description": "Eingeladene Anbieter legen Angebote an; Vereine fragen bei der Meldung an. Die Anfragen entscheidet der Anbieter in seinem Dashboard.",
-      "jumpLabel": "Materialvermietung",
       "uninviteNamed": "{{name}} ausladen",
       "uninviteTitle": "{{name}} ausladen?",
       "uninviteInUse": "{{name}} hat schon Anfragen von Vereinen und kann deshalb nicht ausgeladen werden. Sollen keine neuen Anfragen mehr kommen, schließt der Anbieter in seinem Dashboard die Vergabe.",
@@ -5428,8 +5372,7 @@
       "noApps": "Für diese Veranstaltung hast du keine App.",
       "noAppsHint": "Die öffentliche Seite zeigt Zeitplan, Live-Stand und Ergebnisse.",
       "publicPage": "Öffentliche Seite",
-      "details": "Über die Veranstaltung",
-      "edit": "Veranstaltung bearbeiten"
+      "details": "Über die Veranstaltung"
     },
     "status": {
       "raceOffice": {
@@ -5467,6 +5410,303 @@
     },
     "stations": {
       "hint": "Posten anlegen, ihre Erfassung öffnen oder per Link auf ein Gerät teilen."
+    }
+  },
+  "settings": {
+    "sheet": {
+      "forEvent": "Für die Veranstaltung",
+      "device": "Dieses Gerät",
+      "close": "Einstellungen schließen",
+      "jumpTo": "Abschnitte",
+      "deviceHint": "Gilt nur in diesem Browser auf diesem Gerät und wirkt sofort.",
+      "noDevice": "In dieser App gibt es für dieses Gerät nichts einzustellen.",
+      "deviceElsewhere": "Die Einstellungen dieses Geräts stehen hier, solange das Dashboard geöffnet ist."
+    },
+    "sections": {
+      "planning": "Planung",
+      "registrations": "Meldungen",
+      "raceDay": "Renntag",
+      "results": "Ergebnisse",
+      "cash": "Kasse",
+      "checks": "Prüfungen",
+      "displays": "Anzeigen",
+      "timing": "Zeitnahme",
+      "offers": "Angebote und Vergabe",
+      "providers": "Anbieter der Veranstaltung"
+    },
+    "section": {
+      "readOnly": "Nur lesen – ändern darf die Wettkampfleitung.",
+      "advanced": "Erweitert"
+    },
+    "row": {
+      "affects": "Wirkt auf",
+      "more": "Mehr dazu",
+      "less": "Weniger",
+      "saving": "Wird gespeichert",
+      "saved": "Gespeichert",
+      "error": "Nicht gespeichert",
+      "apply": "Übernehmen",
+      "required": "Darf nicht leer sein.",
+      "whenEmpty": "Ohne Wert: {{value}}"
+    },
+    "value": {
+      "on": "an",
+      "off": "aus",
+      "empty": "nicht gesetzt",
+      "none": "keine"
+    },
+    "error": {
+      "load": "Die Einstellungen ließen sich nicht laden.",
+      "save": "Nicht gespeichert. Bitte erneut versuchen.",
+      "forbidden": "Nicht gespeichert: Diese Einstellung dürfen Sie nicht ändern."
+    },
+    "affects": {
+      "schedule": "Zeitplan",
+      "dashboard": "Schiedsrichter-Dashboard",
+      "execution": "Durchführung",
+      "publicResults": "Ergebnisseite",
+      "athleteBoard": "Athleten-Anzeige",
+      "registrationForm": "Meldeformular",
+      "invoices": "Rechnungen",
+      "competitionPage": "Wettkampfseite",
+      "certificates": "Urkunden und Listen",
+      "exportPdf": "PDF-Sammelexport",
+      "helperApp": "Helfer-App",
+      "startPage": "Startseite",
+      "boards": "Anzeigen",
+      "participants": "Teilnehmende",
+      "publicPage": "Öffentliche Seite",
+      "eventList": "Veranstaltungsliste"
+    },
+    "raceOffice": {
+      "eventDays": {
+        "label": "Veranstaltungstage",
+        "effect": "Die Tage der Veranstaltung; „Betrieb ab“ legt fest, ab wann am Tag vor Ort gearbeitet wird.",
+        "more": "Ab „Betrieb ab“ zählen Akkreditierung, Bedingungen und Check-in für diesen Tag; die Zeit darf am Vorabend liegen. Leer heißt: ab Tagesbeginn. Wettkämpfe ordnet man den Tagen auf der Seite des Tages zu."
+      },
+      "ratingCategories": {
+        "label": "Wertungskategorien",
+        "effect": "Welche Wertungskategorien die Veranstaltung nutzt, in welcher Reihenfolge und für welches Alter."
+      },
+      "mixedTeamTerm": {
+        "label": "Bezeichnung vereins-gemischter Teams",
+        "effect": "Das Wort, das an Booten mit Athleten aus mehreren Vereinen steht.",
+        "empty": "Vorgabe: Vereinskette"
+      },
+      "registrationFrom": {
+        "label": "Meldung ab",
+        "effect": "Ab diesem Zeitpunkt können Vereine melden.",
+        "empty": "Meldung sofort möglich"
+      },
+      "registrationTo": {
+        "label": "Meldeschluss",
+        "effect": "Danach nimmt das Meldeformular keine regulären Meldungen mehr an.",
+        "empty": "keine Frist"
+      },
+      "lateRegistrationTo": {
+        "label": "Nachmeldung bis",
+        "effect": "Bis dahin sind Nachmeldungen möglich; dafür gilt die Nachmeldegebühr.",
+        "more": "Nachmelden geht nur in Wettkämpfen, die Nachmeldungen erlauben. Ohne Wert gibt es keine Nachmeldung.",
+        "empty": "keine Nachmeldung"
+      },
+      "selfRegistration": {
+        "label": "Selbstanmeldung von Teilnehmenden",
+        "effect": "Teilnehmende können sich selbst anmelden, ohne dass ihr Verein sie meldet."
+      },
+      "crossClub": {
+        "label": "Personen anderer Vereine melden",
+        "effect": "Meldende finden und melden auch Personen anderer Vereine.",
+        "more": "Gesucht wird ab zwei Zeichen. Die Stammdaten bleiben beim Stammverein; gemeldet wird trotzdem für den eigenen Verein."
+      },
+      "teamNumbers": {
+        "label": "Startnummer = Meldungsnummer",
+        "effect": "Neu angelegte Runden nehmen die Meldungsnummer als Startnummer.",
+        "more": "Die Regel legt die Fixierung der Meldungen fest („Meldungsnummern nach Bootsnummern vergeben“); dort wird sie geändert. Bestehende Läufe behalten ihre Regel.",
+        "on": "an (Meldungsnummer)",
+        "off": "aus (Setzposition)",
+        "jump": "Ändern bei der Fixierung der Meldungen"
+      },
+      "requirements": {
+        "label": "Teilnahmebedingungen",
+        "effect": "Welche Bedingungen in dieser Veranstaltung gelten und für wen."
+      },
+      "selfSubmission": {
+        "label": "Ergebnisse selbst einreichen",
+        "effect": "Teams reichen ihre Challenge-Ergebnisse selbst ein."
+      },
+      "verification": {
+        "label": "Eingereichte Ergebnisse prüfen",
+        "effect": "Eingereichte Ergebnisse erscheinen erst nach Freigabe."
+      },
+      "chainProgression": {
+        "label": "Lauf beenden und nächsten aufrufen",
+        "effect": "Wer einen Lauf beendet, ruft damit den nächsten Lauf im Zeitplan auf.",
+        "more": "Das Regattabüro kann Läufe über den Zeitplan immer beenden, unabhängig von dieser Einstellung. „Von Hand“ heißt: Der nächste Lauf wird im Band „Jetzt“ aufgerufen.",
+        "options": {
+          "SCHIEDSRICHTER": "Schiedsrichter beenden, nächster Lauf automatisch",
+          "REGATTABUERO": "Nur das Regattabüro beendet, nächster Lauf automatisch",
+          "DEAKTIVIERT": "Schiedsrichter beenden, nächster Lauf von Hand"
+        }
+      },
+      "followingRounds": {
+        "label": "Folgerunden automatisch erzeugen",
+        "effect": "Ist eine Runde beendet und gewertet, entstehen die Paarungen der nächsten Runde von selbst.",
+        "more": "Aufgerufen wird dadurch nichts. Je Wettkampf lässt sich in der Durchführung abweichen; diese Einstellung ist die Vorgabe dafür."
+      },
+      "autoRefresh": {
+        "label": "Durchführung aktualisiert sich selbst",
+        "effect": "Die Durchführungsseite holt Zeiten und Ergebnisse im Hintergrund nach."
+      },
+      "autoRefreshSeconds": {
+        "label": "Takt der Aktualisierung",
+        "effect": "Wie oft die Durchführungsseite nachholt, 5 bis 60 Sekunden.",
+        "value": "alle {{count}} Sekunden"
+      },
+      "publicResults": {
+        "label": "Ergebnisse öffentlich ab",
+        "effect": "Ab welchem Zustand ein Lauf sein Ergebnis öffentlich zeigt.",
+        "more": "Bis zum Beenden kann noch eine Zeitstrafe kommen, und ein veröffentlichtes Ergebnis lässt sich nicht zurückholen. Deshalb ist „Lauf beendet“ die Vorgabe.",
+        "options": {
+          "FINISHED_ONLY": "Lauf beendet",
+          "RESULTS_COMPLETE": "Lauf vollständig gewertet"
+        }
+      },
+      "templates": {
+        "label": "Vorlagen für Urkunden und Listen",
+        "effect": "Gelten für alle Veranstaltungen und werden zentral zugewiesen.",
+        "builtIn": "eingebaute Vorlage",
+        "kinds": {
+          "AWARD_CERTIFICATE": "Siegerurkunde",
+          "CERTIFICATE_OF_PARTICIPATION": "Teilnahmeurkunde",
+          "START_LIST": "Startliste",
+          "REGISTRATION_REPORT": "Meldeergebnis",
+          "INVOICE": "Rechnung"
+        }
+      },
+      "exportBundle": {
+        "label": "Export-Mappe",
+        "effect": "Reihenfolge der Dokumente und Startlisten im PDF-Sammelexport."
+      },
+      "invoicePrefix": {
+        "label": "Rechnungspräfix",
+        "effect": "Steht vor jeder Rechnungsnummer dieser Veranstaltung.",
+        "empty": "ohne Präfix"
+      },
+      "paymentDueBy": {
+        "label": "Zahlungsziel Meldegebühren",
+        "effect": "Bis wann Rechnungen über Meldegebühren zu zahlen sind.",
+        "empty": "14 Tage nach Rechnungsstellung"
+      },
+      "latePaymentDueBy": {
+        "label": "Zahlungsziel Nachmeldegebühren",
+        "effect": "Bis wann Rechnungen über Nachmeldungen zu zahlen sind."
+      },
+      "bankAccount": {
+        "label": "Bankverbindung",
+        "effect": "Steht als Empfänger auf den Rechnungen dieser Veranstaltung."
+      },
+      "contact": {
+        "label": "Kontakt",
+        "effect": "Steht als Absender und Ansprechpartner auf den Rechnungen."
+      },
+      "invoiceTemplate": {
+        "label": "Rechnungsvorlage",
+        "effect": "Gestaltung der Rechnungen; gilt für alle Veranstaltungen."
+      },
+      "payee": {
+        "inherited": "Vorgabe des Ausrichters: {{value}}",
+        "useDefault": "Vorgabe des Ausrichters ({{value}})"
+      },
+      "globalLink": "Zu den Vorgaben des Ausrichters"
+    },
+    "device": {
+      "schedule": {
+        "title": "Zeitplan",
+        "shortLabels": {
+          "label": "Kurznamen",
+          "effect": "Läufe tragen Rennnummer und Kurzname statt des ausgeschriebenen Namens."
+        },
+        "newWindow": {
+          "label": "Durchführung in neuem Fenster",
+          "effect": "„Zur Durchführung“ öffnet die Wettkampfseite in einem neuen Fenster."
+        }
+      }
+    },
+    "referee": {
+      "checks": {
+        "effect": "Wie schwer eine nicht erfüllte Prüfung je Wettkampf wiegt; das Dashboard färbt danach.",
+        "save": "Prüfungen speichern"
+      }
+    },
+    "boards": {
+      "showBreaks": {
+        "label": "Pausen auf Anzeigen zeigen",
+        "effect": "Pausen und Programmpunkte aus dem Zeitplan erscheinen auch auf öffentlichen Anzeigen."
+      }
+    },
+    "timing": {
+      "stationsHint": "Posten legt man in der App Zeitnahme an.",
+      "stationsLink": "Zu den Posten"
+    },
+    "material": {
+      "offers": {
+        "effect": "Was der Anbieter in dieser Veranstaltung anbietet und ob noch angefragt werden kann.",
+        "noProvider": "Wählen Sie zuerst in der Materialvermietung einen Anbieter."
+      },
+      "providers": {
+        "effect": "Welche Anbieter Material für diese Veranstaltung anbieten."
+      }
+    },
+    "deviation": {
+      "followingRounds": {
+        "label": "Folgerunden automatisch"
+      },
+      "default": "Vorgabe",
+      "ofEvent": "der Veranstaltung",
+      "deviates": "abweichend, Vorgabe: {{value}}",
+      "deviate": "abweichen",
+      "change": "ändern",
+      "followDefault": "Vorgabe folgen ({{value}})",
+      "always": "für diesen Wettkampf {{value}}"
+    },
+    "setup": {
+      "title": "Veranstaltung einrichten",
+      "subtitle": "Was die Veranstaltung als Ganzes ausmacht. Die Arbeit der Apps richtet man an ihrem Zahnrad ein.",
+      "sections": {
+        "basics": "Stammdaten",
+        "publication": "Veröffentlichung"
+      },
+      "name": {
+        "label": "Name",
+        "effect": "So heißt die Veranstaltung überall."
+      },
+      "description": {
+        "label": "Beschreibung",
+        "effect": "Steht auf der Startseite und der öffentlichen Seite."
+      },
+      "location": {
+        "label": "Ort",
+        "effect": "Steht im Kopf der Startseite und auf der öffentlichen Seite."
+      },
+      "challenge": {
+        "label": "Challenge-Modus",
+        "effect": "Wird beim Anlegen festgelegt und lässt sich danach nicht ändern.",
+        "more": "Im Challenge-Modus zählen Ergebnisse über die ganze Veranstaltung; je Wettkampf ein Ergebnis je Team, ohne Turnierbäume."
+      },
+      "published": {
+        "label": "Veröffentlicht",
+        "effect": "Die Veranstaltung erscheint öffentlich, mit Zeitplan und Ergebnissen.",
+        "more": "Unveröffentlicht sehen sie nur angemeldete Konten mit Rechten an der Veranstaltung.",
+        "link": "Öffentliche Seite ansehen"
+      },
+      "documents": {
+        "label": "Dokumente der Veranstaltung",
+        "effect": "Ausschreibung und weitere Dateien zum Herunterladen."
+      }
+    },
+    "create": {
+      "hint": "Meldezeitraum, Veröffentlichung und alles Weitere richten Sie danach ein.",
+      "distance": "Strecke (m)"
     }
   }
 }

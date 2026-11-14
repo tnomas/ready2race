@@ -13,7 +13,7 @@ import {ParticipantRequirementForEventDto} from '@api/types.gen.ts'
 import {BaseEntityTableProps, EntityAction} from '@utils/types.ts'
 import {useTranslation} from 'react-i18next'
 import EntityTable from '@components/EntityTable.tsx'
-import {eventIndexRoute} from '@routes'
+import {eventRoute} from '@routes'
 import {Cancel, Check, CheckCircle, Person} from '@mui/icons-material'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
@@ -33,7 +33,7 @@ const ParticipantRequirementForEventTable = (
 ) => {
     const {t} = useTranslation() as { t: (key: string, options?: { [key: string]: string | number }) => string }
     const feedback = useFeedback()
-    const {eventId} = eventIndexRoute.useParams()
+    const {eventId} = eventRoute.useParams()
     const {confirmAction} = useConfirmation()
     const [assignModalOpen, setAssignModalOpen] = useState(false)
     const [selectedRequirementId, setSelectedRequirementId] = useState<string | null>(null)

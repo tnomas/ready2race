@@ -45,7 +45,8 @@ type RatingCategoryForm = {
     yearTo?: number | null
 }
 
-const RatingCategoriesForEvent = () => {
+/** `embedded`: als Inhalt einer Einstellung (ADR-0116), ohne eigene Überschrift. */
+const RatingCategoriesForEvent = ({embedded = false}: {embedded?: boolean}) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const {confirmAction} = useConfirmation()
@@ -172,12 +173,15 @@ const RatingCategoriesForEvent = () => {
 
     return (
         <>
-            {/* Blanker Abschnitt statt Karte: die Nachbarn im Einstellungen-Tab (Zeitnahme,
-                Dokumente, Teilnahmebedingungen) sind h2-Überschrift plus Inhalt darunter, und die
-                Anlegen-Schaltfläche sitzt dort rechts über der Liste — siehe EntityTable. */}
             <Box>
-                <Typography variant={'h2'}>{t('event.ratingCategory.title')}</Typography>
-                <Box display={'flex'} justifyContent={'flex-end'} mb={1} pt={1}>
+                {!embedded && (
+                    <Typography variant={'h2'}>{t('event.ratingCategory.title')}</Typography>
+                )}
+                <Box
+                    display={'flex'}
+                    justifyContent={embedded ? 'flex-start' : 'flex-end'}
+                    mb={1}
+                    pt={embedded ? 0 : 1}>
                     <Button
                         variant={'outlined'}
                         startIcon={<AddIcon />}

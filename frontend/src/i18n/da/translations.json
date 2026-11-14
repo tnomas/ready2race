@@ -757,58 +757,14 @@
       "unchangeable": "Om \"Challenge-tilstand\" er aktiveret eller ej, kan ikke ændres efter oprettelsen."
     },
     "challengeResultType": "Challenge-resultattype",
-    "allowSelfSubmission": "Tillad selvstændig indsendelse af resultater",
-    "submissionNeedsVerification": "Indsendte resultater skal verificeres",
-    "allowParticipantSelfRegistration": "Tillad deltageres selvregistrering",
-    "chainProgressionMode": {
-      "label": "Afslut løb & kald det næste frem",
-      "SCHIEDSRICHTER": "Dommere afslutter i dashboardet — næste løb kaldes automatisk frem",
-      "REGATTABUERO": "Kun stævnekontoret afslutter, via tidsplanen — næste løb kaldes automatisk frem",
-      "DEAKTIVIERT": "Dommere afslutter i dashboardet — næste løb kaldes manuelt frem",
-      "hint": "Stævnekontoret kan altid afslutte løb via tidsplanen, uanset denne indstilling."
-    },
-    "autoCreateFollowingRounds": {
-      "label": "Opret automatisk følgende runder",
-      "hint": "Så snart alle løb i en runde er afsluttet og bedømt, sættes parringerne til den næste runde af sig selv. Det kalder ikke noget frem - det afhænger stadig af tidsplanen.",
-      "INHERIT": "Følg arrangementet",
-      "ENABLED": "Til",
-      "DISABLED": "Fra",
-      "inherited": "Arrangement: {{value}}",
-      "effective": {
-        "ENABLED": "Der gælder: Følgende runder oprettes automatisk.",
-        "DISABLED": "Der gælder: Følgende runder oprettes ikke automatisk."
-      }
-    },
-    "allowCrossClubRegistration": "Tilmeldere må se og tilmelde personer fra andre klubber",
     "allowCrossClubRegistrationHint": "Lader tilmeldere finde og tilmelde personer fra andre klubber via en søgning (fra to tegn). Stamdata bliver altid hos hjemklubben. Slået fra som standard.",
-    "showBreaksOnPublicBoards": "Vis pauser på offentlige skærme",
     "showBreaksOnPublicBoardsHint": "Viser pauser og programpunkter fra tidsplanen (f.eks. \"Frokostpause\") også på kiosk-visningen og atletskærmen. Slået fra som standard, så offentlige skærme forbliver sparsomme.",
-    "publicResultsVisibility": {
-      "label": "Vis resultater offentligt fra",
-      "FINISHED_ONLY": "Kun afsluttede løb",
-      "RESULTS_COMPLETE": "Også fuldt bedømte løb",
-      "hint": "Gælder for atletskærmen, kiosk-visningen og den offentlige resultatside. Som standard kun afsluttede løb: så længe et løb ikke er afsluttet, kan der stadig komme en tidsstraf, og et allerede offentliggjort resultat kan ikke trækkes tilbage."
-    },
-    "executionAutoRefresh": {
-      "label": "Opdater gennemførelsessiden automatisk",
-      "seconds": "Interval i sekunder",
-      "hint": "Gennemførelsessiden henter tider, resultater, løb, rundeskift og check-ins i baggrunden i det indstillede interval — uden at genindlæse siden. Tilladt er 5 til 60 sekunder, standard er 5. Synkroniseringen hviler, mens en dialog er åben."
-    },
     "settings": {
-      "openExecutionInNewTab": "Åbn „Til gennemførelse“ i nyt vindue",
       "shortLabels": "Korte navne i stedet for fulde konkurrencenavne",
-      "compact": "Kompakt visning",
-      "deviceHint": "Alle indstillinger gælder kun for denne enhed.",
-      "jumpTo": "Gå til",
-      "execution": {
-        "title": "Gennemførelse",
-        "hint": "Hvordan løb afsluttes og følgende runder oprettes på løbsdagen, og hvor ofte gennemførelsessiden holder sig opdateret. Gælder for hele arrangementet, ikke kun denne enhed."
-      }
+      "compact": "Kompakt visning"
     },
     "invoice": {
-      "prefix": "Fakturapræfiks",
-      "paymentDueBy": "Betalingsfrist for tilmeldingsgebyrer",
-      "latePaymentDueBy": "Betalingsfrist for eftertilmeldingsgebyrer"
+      "paymentDueBy": "Betalingsfrist for tilmeldingsgebyrer"
     },
     "invoices": {
       "infoCard": {
@@ -818,15 +774,11 @@
       }
     },
     "location": "Sted",
-    "mixedTeamTerm": "Betegnelse for klub-mixede hold",
     "upcoming": "Kommende arrangementer",
     "toResults": "Til resultatoversigt",
     "registrationAvailable": {
       "timespan": "Tilmeldingsperiode",
-      "timespanFrom": "Tilmeldingsperiode fra",
-      "timespanTo": "Tilmeldingsperiode til",
       "lateTimespan": "Eftertilmeldingsperiode",
-      "lateTo": "Eftertilmeldingsperiode til",
       "from": "fra",
       "to": "til",
       "unknown": "Endnu ikke offentliggjort"
@@ -1504,11 +1456,6 @@
       "requirementIsValidValues": "Gyldige værdier for deltagelsesbetingelse",
       "participantsOpen": "Åben",
       "participantsApproved": "Kontrolleret",
-      "tableHint": {
-        "part1": "Betingelser kan ",
-        "part2Link": "her",
-        "part3": " oprettes eller redigeres."
-      },
       "checkInApp": "Kan kontrolleres i app",
       "approve": "Godkend",
       "checkedNote": "Bemærkning",
@@ -1581,20 +1528,20 @@
         "refinalizeRegistrations": "Afslut tilmeldinger igen",
         "keepTeamNumbers": {
           "keep": "Behold tildelte tilmeldingsnumre",
-          "hint": "Behold: Hold med tilmeldingsnummer beholder det; kun nyligt tilmeldte hold får et, højere end det hidtil højeste i konkurrencen. Behold ikke: Alle tilmeldingsnumre tildeles på ny, undtagen for hold, der allerede står i heats."
+          "hint": "Behold: Kun nyligt tilmeldte hold får et nummer. Ellers tildeles på ny, undtagen for hold i heats."
         },
-        "reshuffle": "Alle hold har allerede et tilmeldingsnummer. Genafslutning tildeler tilmeldingsnumrene på ny, undtagen for hold, der allerede står i heats. „Behold“ findes kun, så længe nyligt tilmeldte hold mangler et nummer.",
+        "reshuffle": "Alle hold har et nummer; genafslutning tildeler dem på ny, undtagen for hold i heats.",
         "success": "Tilmeldinger afsluttet: Hvert hold har et tilmeldingsnummer.",
         "alignMaterialNumbers": "Tildel tilmeldingsnumre efter bådnumre",
         "material": {
           "openRequestsHint_one": "{{count}} materialeanmodning er endnu ikke afgjort. Afgør først, afslut derefter, ellers rammer nummerligheden kun tilfældigt.",
           "openRequestsHint_other": "{{count}} materialeanmodninger er endnu ikke afgjort. Afgør først, afslut derefter, ellers rammer nummerligheden kun tilfældigt.",
-          "numbersOn": "Med flueben: Hold med lejet båd får så vidt muligt bådens nummer som tilmeldingsnummer, og nyoprettede runder bruger tilmeldingsnummeret som startnummer – båden starter under sit nummer i hvert heat.",
-          "numbersOff": "Uden flueben: Nyoprettede runder tildeler startnumre pr. heat fra 1 (i senere runder placeringen). Står der et andet tal end på den lejede båd, viser visningerne „afviger“.",
-          "existingMatches": "Der findes allerede heats. De beholder deres startnumre, og deres hold beholder tilmeldingsnummeret. Heats med resultater kan ikke tilpasses; heats uden resultater tilpasses ved at slette runden og oprette den igen.",
+          "numbersOn": "Lejede både får deres bådnummer som tilmeldingsnummer; nye runder bruger det som startnummer.",
+          "numbersOff": "Nye runder tildeler startnumre pr. heat fra 1.",
+          "existingMatches": "Eksisterende heats beholder deres startnumre. Tilpasning: slet en runde uden resultater og opret den igen.",
           "providersError": "Arrangementets materialeudbydere kunne ikke indlæses. Afslutning er først mulig, når de er indlæst.",
-          "stateOn": "Startnummer = tilmeldingsnummer: Nyoprettede runder giver hver båd sit tilmeldingsnummer som startnummer i hvert heat. Allerede oprettede heats beholder deres regel – for at tilpasse dem slettes runden og oprettes igen (kun uden resultater). I heats oprettet på denne måde ændrer en omsortering i RaceClocker ikke startnumrene.",
-          "stateOff": "Nyoprettede runder tildeler startnumre pr. heat efter seedningsposition (fra 1, i senere runder placeringen). For at lejede både bærer deres nummer i hvert heat: færdiggør igen med „Tildel tilmeldingsnumre efter bådnumre“ og opret runderne bagefter."
+          "stateOn": "Startnummer = tilmeldingsnummer i nyoprettede runder.",
+          "stateOff": "Startnummer pr. heat efter seedningsposition."
         },
         "whereNumbers": "Der er tildelt tilmeldingsnumre pr. konkurrence. De står under fanen „Tilmeldinger“ i hver konkurrence („Tilmeldingsnr. n“ ved holdet) og i tilmeldingsresultatet (PDF, knappen ovenfor) og ordner seedningen i første runde."
       }
@@ -1610,7 +1557,6 @@
       "documents": "Dokumenter",
       "name": "Navn",
       "tableHint": {
-        "description": "Stilles til rådighed ved tilmelding.",
         "part1": "Til gruppering og konfiguration kan ",
         "part2Link": "dokumenttyper",
         "part3": " defineres."
@@ -2324,7 +2270,6 @@
       },
       "checkSeverity": {
         "title": "Kontrollernes alvorsgrad",
-        "description": "Angiver pr. konkurrence, hvor tungt en ikke-opfyldt kontrol vejer.",
         "setAll": "sæt alle",
         "uniform": "alle: {{severity}}",
         "mixed": "blandet",
@@ -3054,7 +2999,6 @@
       "inviteNeedsMaterialRead": "Invitation kræver ret til at læse udlejere.",
       "counts": "Uafgjorte forespørgsler: {{requests}} · åbne skader: {{damages}}",
       "description": "Inviterede udbydere opretter tilbud; klubber forespørger ved tilmeldingen. Udbyderen afgør forespørgslerne i sit dashboard.",
-      "jumpLabel": "Materieludlejning",
       "uninviteNamed": "Fjern invitation for {{name}}",
       "uninviteTitle": "Fjern invitation for {{name}}?",
       "uninviteInUse": "{{name}} har allerede forespørgsler fra klubber og kan derfor ikke fjernes. Skal der ikke komme flere forespørgsler, lukker udlejeren for tildelingen i sit dashboard.",
@@ -5428,8 +5372,7 @@
       "noApps": "Du har ingen app til dette arrangement.",
       "noAppsHint": "Den offentlige side viser tidsplan, live-status og resultater.",
       "publicPage": "Offentlig side",
-      "details": "Om arrangementet",
-      "edit": "Rediger arrangement"
+      "details": "Om arrangementet"
     },
     "status": {
       "raceOffice": {
@@ -5467,6 +5410,303 @@
     },
     "stations": {
       "hint": "Opret poster, åbn deres registrering eller del dem til en enhed via link."
+    }
+  },
+  "settings": {
+    "sheet": {
+      "forEvent": "For arrangementet",
+      "device": "Denne enhed",
+      "close": "Luk indstillinger",
+      "jumpTo": "Afsnit",
+      "deviceHint": "Gælder kun i denne browser på denne enhed og virker straks.",
+      "noDevice": "I denne app er der intet at indstille for denne enhed.",
+      "deviceElsewhere": "Indstillingerne for denne enhed står her, så længe dashboardet er åbent."
+    },
+    "sections": {
+      "planning": "Planlægning",
+      "registrations": "Tilmeldinger",
+      "raceDay": "Løbsdag",
+      "results": "Resultater",
+      "cash": "Kasse",
+      "checks": "Kontroller",
+      "displays": "Visninger",
+      "timing": "Tidtagning",
+      "offers": "Tilbud og tildeling",
+      "providers": "Arrangementets udbydere"
+    },
+    "section": {
+      "readOnly": "Kun læsning – konkurrenceledelsen kan ændre det.",
+      "advanced": "Avanceret"
+    },
+    "row": {
+      "affects": "Virker på",
+      "more": "Mere",
+      "less": "Mindre",
+      "saving": "Gemmer",
+      "saved": "Gemt",
+      "error": "Ikke gemt",
+      "apply": "Anvend",
+      "required": "Må ikke være tom.",
+      "whenEmpty": "Uden værdi: {{value}}"
+    },
+    "value": {
+      "on": "til",
+      "off": "fra",
+      "empty": "ikke angivet",
+      "none": "ingen"
+    },
+    "error": {
+      "load": "Indstillingerne kunne ikke indlæses.",
+      "save": "Ikke gemt. Prøv igen.",
+      "forbidden": "Ikke gemt: Du må ikke ændre denne indstilling."
+    },
+    "affects": {
+      "schedule": "Tidsplan",
+      "dashboard": "Dommer-dashboard",
+      "execution": "Gennemførelse",
+      "publicResults": "Resultatside",
+      "athleteBoard": "Atletvisning",
+      "registrationForm": "Tilmeldingsformular",
+      "invoices": "Fakturaer",
+      "competitionPage": "Konkurrenceside",
+      "certificates": "Diplomer og lister",
+      "exportPdf": "Samlet PDF-eksport",
+      "helperApp": "Hjælper-app",
+      "startPage": "Startside",
+      "boards": "Visninger",
+      "participants": "Deltagere",
+      "publicPage": "Offentlig side",
+      "eventList": "Arrangementsliste"
+    },
+    "raceOffice": {
+      "eventDays": {
+        "label": "Arrangementsdage",
+        "effect": "Arrangementets dage; „Drift fra“ angiver, hvornår der arbejdes på stedet den dag.",
+        "more": "Fra „Drift fra“ gælder akkreditering, betingelser og check-in for dagen; tiden må ligge aftenen før. Tom betyder: fra dagens start. Konkurrencer tildeles på dagens side."
+      },
+      "ratingCategories": {
+        "label": "Vurderingskategorier",
+        "effect": "Hvilke vurderingskategorier arrangementet bruger, i hvilken rækkefølge og for hvilken alder."
+      },
+      "mixedTeamTerm": {
+        "label": "Betegnelse for blandede klubhold",
+        "effect": "Ordet, der står ved både med atleter fra flere klubber.",
+        "empty": "standard: klubkæde"
+      },
+      "registrationFrom": {
+        "label": "Tilmelding fra",
+        "effect": "Fra dette tidspunkt kan klubber tilmelde.",
+        "empty": "tilmelding mulig straks"
+      },
+      "registrationTo": {
+        "label": "Tilmeldingsfrist",
+        "effect": "Derefter tager formularen ikke imod almindelige tilmeldinger.",
+        "empty": "ingen frist"
+      },
+      "lateRegistrationTo": {
+        "label": "Eftertilmelding indtil",
+        "effect": "Indtil da er eftertilmelding mulig; eftertilmeldingsgebyret gælder.",
+        "more": "Eftertilmelding går kun i konkurrencer, der tillader det. Uden værdi er der ingen eftertilmelding.",
+        "empty": "ingen eftertilmelding"
+      },
+      "selfRegistration": {
+        "label": "Deltageres selvtilmelding",
+        "effect": "Deltagere kan tilmelde sig selv, uden at klubben tilmelder dem."
+      },
+      "crossClub": {
+        "label": "Tilmeld personer fra andre klubber",
+        "effect": "De tilmeldende kan også finde og tilmelde personer fra andre klubber.",
+        "more": "Søgningen starter ved to tegn. Stamdata bliver i hjemmeklubben; tilmeldingen sker stadig for egen klub."
+      },
+      "teamNumbers": {
+        "label": "Startnummer = tilmeldingsnummer",
+        "effect": "Nyoprettede runder bruger tilmeldingsnummeret som startnummer.",
+        "more": "Reglen fastlægges ved afslutning af tilmeldingerne („Tildel tilmeldingsnumre efter bådnumre“); den ændres dér. Eksisterende heats beholder deres regel.",
+        "on": "til (tilmeldingsnummer)",
+        "off": "fra (seedningsposition)",
+        "jump": "Ændres ved afslutning af tilmeldingerne"
+      },
+      "requirements": {
+        "label": "Deltagerbetingelser",
+        "effect": "Hvilke betingelser der gælder i arrangementet og for hvem."
+      },
+      "selfSubmission": {
+        "label": "Indsend resultater selv",
+        "effect": "Holdene indsender selv deres challenge-resultater."
+      },
+      "verification": {
+        "label": "Kontrollér indsendte resultater",
+        "effect": "Indsendte resultater vises først efter godkendelse."
+      },
+      "chainProgression": {
+        "label": "Afslut heat og kald det næste",
+        "effect": "Den, der afslutter et heat, kalder dermed det næste heat i tidsplanen.",
+        "more": "Løbskontoret kan altid afslutte heats via tidsplanen, uanset denne indstilling. „Manuelt“ betyder: Det næste heat kaldes i båndet „Nu“.",
+        "options": {
+          "SCHIEDSRICHTER": "Dommere afslutter, næste heat automatisk",
+          "REGATTABUERO": "Kun løbskontoret afslutter, næste heat automatisk",
+          "DEAKTIVIERT": "Dommere afslutter, næste heat manuelt"
+        }
+      },
+      "followingRounds": {
+        "label": "Opret efterfølgende runder automatisk",
+        "effect": "Når en runde er afsluttet og vurderet, sættes næste rundes parringer af sig selv.",
+        "more": "Der kaldes intet derved. Hver konkurrence kan afvige i gennemførelsen; denne indstilling er standarden."
+      },
+      "autoRefresh": {
+        "label": "Gennemførelsen opdaterer sig selv",
+        "effect": "Gennemførelsessiden henter tider og resultater i baggrunden."
+      },
+      "autoRefreshSeconds": {
+        "label": "Opdateringsinterval",
+        "effect": "Hvor ofte gennemførelsessiden henter, 5 til 60 sekunder.",
+        "value": "hvert {{count}}. sekund"
+      },
+      "publicResults": {
+        "label": "Vis resultater offentligt fra",
+        "effect": "Fra hvilken tilstand et heat viser sit resultat offentligt.",
+        "more": "Indtil heatet er afsluttet, kan der stadig komme en tidsstraf, og et offentliggjort resultat kan ikke trækkes tilbage. Derfor er „heat afsluttet“ standarden.",
+        "options": {
+          "FINISHED_ONLY": "Heat afsluttet",
+          "RESULTS_COMPLETE": "Heat fuldt vurderet"
+        }
+      },
+      "templates": {
+        "label": "Skabeloner til diplomer og lister",
+        "effect": "Gælder for alle arrangementer og tildeles centralt.",
+        "builtIn": "indbygget skabelon",
+        "kinds": {
+          "AWARD_CERTIFICATE": "Vinderdiplom",
+          "CERTIFICATE_OF_PARTICIPATION": "Deltagerdiplom",
+          "START_LIST": "Startliste",
+          "REGISTRATION_REPORT": "Tilmeldingsresultat",
+          "INVOICE": "Faktura"
+        }
+      },
+      "exportBundle": {
+        "label": "Eksportmappe",
+        "effect": "Rækkefølgen af dokumenter og startlister i den samlede PDF-eksport."
+      },
+      "invoicePrefix": {
+        "label": "Fakturapræfiks",
+        "effect": "Står foran hvert fakturanummer i dette arrangement.",
+        "empty": "uden præfiks"
+      },
+      "paymentDueBy": {
+        "label": "Betalingsfrist tilmeldingsgebyrer",
+        "effect": "Hvornår fakturaer for tilmeldingsgebyrer skal betales.",
+        "empty": "14 dage efter fakturering"
+      },
+      "latePaymentDueBy": {
+        "label": "Betalingsfrist eftertilmeldingsgebyrer",
+        "effect": "Hvornår fakturaer for eftertilmeldinger skal betales."
+      },
+      "bankAccount": {
+        "label": "Bankforbindelse",
+        "effect": "Står som modtager på arrangementets fakturaer."
+      },
+      "contact": {
+        "label": "Kontakt",
+        "effect": "Står som afsender og kontaktperson på fakturaerne."
+      },
+      "invoiceTemplate": {
+        "label": "Fakturaskabelon",
+        "effect": "Fakturaernes udformning; gælder for alle arrangementer."
+      },
+      "payee": {
+        "inherited": "Arrangørens standard: {{value}}",
+        "useDefault": "Arrangørens standard ({{value}})"
+      },
+      "globalLink": "Til arrangørens standarder"
+    },
+    "device": {
+      "schedule": {
+        "title": "Tidsplan",
+        "shortLabels": {
+          "label": "Korte navne",
+          "effect": "Heats viser løbsnummer og kort navn i stedet for det fulde navn."
+        },
+        "newWindow": {
+          "label": "Gennemførelse i nyt vindue",
+          "effect": "„Til gennemførelse“ åbner konkurrencesiden i et nyt vindue."
+        }
+      }
+    },
+    "referee": {
+      "checks": {
+        "effect": "Hvor alvorligt en ikke-opfyldt kontrol vejer pr. konkurrence; dashboardet farver derefter.",
+        "save": "Gem kontroller"
+      }
+    },
+    "boards": {
+      "showBreaks": {
+        "label": "Vis pauser på visninger",
+        "effect": "Pauser og programpunkter fra tidsplanen vises også på offentlige visninger."
+      }
+    },
+    "timing": {
+      "stationsHint": "Poster oprettes i appen Tidtagning.",
+      "stationsLink": "Til posterne"
+    },
+    "material": {
+      "offers": {
+        "effect": "Hvad udbyderen tilbyder i dette arrangement, og om der stadig kan forespørges.",
+        "noProvider": "Vælg først en udbyder i materialeudlejningen."
+      },
+      "providers": {
+        "effect": "Hvilke udbydere der tilbyder materiel til dette arrangement."
+      }
+    },
+    "deviation": {
+      "followingRounds": {
+        "label": "Efterfølgende runder automatisk"
+      },
+      "default": "Standard",
+      "ofEvent": "for arrangementet",
+      "deviates": "afvigende, standard: {{value}}",
+      "deviate": "afvig",
+      "change": "ændr",
+      "followDefault": "Følg standard ({{value}})",
+      "always": "{{value}} for denne konkurrence"
+    },
+    "setup": {
+      "title": "Indret arrangement",
+      "subtitle": "Det, der kendetegner arrangementet som helhed. Hver app indrettes ved sit tandhjul.",
+      "sections": {
+        "basics": "Stamdata",
+        "publication": "Offentliggørelse"
+      },
+      "name": {
+        "label": "Navn",
+        "effect": "Sådan hedder arrangementet overalt."
+      },
+      "description": {
+        "label": "Beskrivelse",
+        "effect": "Står på startsiden og den offentlige side."
+      },
+      "location": {
+        "label": "Sted",
+        "effect": "Står øverst på startsiden og på den offentlige side."
+      },
+      "challenge": {
+        "label": "Challenge-tilstand",
+        "effect": "Fastlægges ved oprettelsen og kan ikke ændres bagefter.",
+        "more": "I challenge-tilstand tæller resultater over hele arrangementet; ét resultat pr. hold og konkurrence, uden turneringstræer."
+      },
+      "published": {
+        "label": "Offentliggjort",
+        "effect": "Arrangementet vises offentligt med tidsplan og resultater.",
+        "more": "Uoffentliggjort ser kun tilmeldte konti med rettigheder til arrangementet det.",
+        "link": "Se offentlig side"
+      },
+      "documents": {
+        "label": "Arrangementets dokumenter",
+        "effect": "Udbud og andre filer til download."
+      }
+    },
+    "create": {
+      "hint": "Tilmeldingsperiode, offentliggørelse og alt andet indrettes bagefter.",
+      "distance": "Distance (m)"
     }
   }
 }

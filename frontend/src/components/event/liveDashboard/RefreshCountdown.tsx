@@ -12,7 +12,7 @@ type Props = {
  * Ring that empties until the next poll, so it is obvious how fresh the data is.
  *
  * Reine Anzeige: Der Abruftakt wird seit dem 11.08.2026 im Einstellungs-Popover der Kopfzeile
- * gewählt (siehe DashboardSettingsPopover) — vorher öffnete ein Klick auf den Ring ein Menü, das
+ * gewählt (siehe DashboardDeviceSettings) — vorher öffnete ein Klick auf den Ring ein Menü, das
  * dort niemand vermutete.
  */
 const RefreshCountdown = ({intervalMs, lastUpdated}: Props) => {

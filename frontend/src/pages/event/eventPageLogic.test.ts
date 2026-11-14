@@ -1,12 +1,6 @@
 import {describe, expect, test} from 'vitest'
 import {Privilege} from '@api/types.gen.ts'
-import {
-    canEditEvent,
-    eventDateRange,
-    settingsAnchorFromHash,
-    settingsAnchorId,
-    visibleResultActions,
-} from './eventPageLogic.ts'
+import {canEditEvent, eventDateRange, visibleResultActions} from './eventPageLogic.ts'
 
 const scopeLevel = {OWN: 1, GLOBAL: 2} as const
 
@@ -127,20 +121,5 @@ describe('eventDateRange', () => {
 
     test('ein Tag: Anfang gleich Ende', () => {
         expect(eventDateRange(['2026-08-14'])).toEqual({from: '2026-08-14', to: '2026-08-14'})
-    })
-})
-
-describe('Sprunganker der Einstellungen', () => {
-    test('kurzer Anker, volle ID und unbekannte Werte', () => {
-        expect(settingsAnchorFromHash('#timing')).toBe('timing')
-        expect(settingsAnchorFromHash('documents')).toBe('documents')
-        expect(settingsAnchorFromHash('#event-settings-execution')).toBe('execution')
-        expect(settingsAnchorFromHash('#unbekannt')).toBeNull()
-        expect(settingsAnchorFromHash('')).toBeNull()
-        expect(settingsAnchorFromHash(undefined)).toBeNull()
-    })
-
-    test('Element-IDs tragen ein Präfix', () => {
-        expect(settingsAnchorId('rating-categories')).toBe('event-settings-rating-categories')
     })
 })

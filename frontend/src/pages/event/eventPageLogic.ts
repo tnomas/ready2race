@@ -2,7 +2,7 @@ import {EventDto, Privilege} from '@api/types.gen.ts'
 import {readClubOwn, readEventGlobal, updateEventGlobal} from '@authorization/privileges.ts'
 
 /**
- * Reine Regeln der Veranstaltungsseite (Kopf, Ergebnisse & Urkunden, Einstellungen), getrennt von
+ * Reine Regeln der Veranstaltungsseite (Kopf, Ergebnisse & Urkunden), getrennt von
  * den Komponenten, damit sie ohne Rendern testbar sind. Die Sichtbarkeit der Bereiche selbst
  * steht im App-Verzeichnis (`eventApps.ts`).
  */
@@ -77,36 +77,4 @@ export function eventDateRange(dates: readonly string[]): {from: string; to: str
     if (valid.length === 0) return null
     const sorted = [...valid].sort()
     return {from: sorted[0], to: sorted[sorted.length - 1]}
-}
-
-/**
- * Die Blöcke des Bereichs „Einstellungen" mit ihren Sprungankern (`#…` in der Adresse). Die
- * Reihenfolge ist die der Seite und der Sprungleiste.
- */
-export const EVENT_SETTINGS_ANCHORS = [
-    'rating-categories',
-    'execution',
-    'timing',
-    'documents',
-    'requirements',
-    'material',
-] as const
-export type EventSettingsAnchor = (typeof EVENT_SETTINGS_ANCHORS)[number]
-
-/** Präfix der Element-IDs, damit die Anker nicht mit anderen IDs der Seite kollidieren. */
-export const settingsAnchorId = (anchor: EventSettingsAnchor): string => `event-settings-${anchor}`
-
-/**
- * Welcher Block laut Adresse angesprungen werden soll. Nimmt den Hash mit oder ohne `#` und
- * sowohl den kurzen Anker (`timing`) als auch die volle Element-ID (`event-settings-timing`).
- */
-export function settingsAnchorFromHash(
-    hash: string | undefined | null,
-): EventSettingsAnchor | null {
-    if (!hash) return null
-    const raw = decodeURIComponent(hash.startsWith('#') ? hash.slice(1) : hash)
-    const short = raw.startsWith('event-settings-') ? raw.slice('event-settings-'.length) : raw
-    return (EVENT_SETTINGS_ANCHORS as readonly string[]).includes(short)
-        ? (short as EventSettingsAnchor)
-        : null
 }

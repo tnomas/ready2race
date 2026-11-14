@@ -68,7 +68,10 @@ import {isMaterialTab, MaterialTab} from '../material/materialDashboardLogic.ts'
 
 // --- Bausteine ----------------------------------------------------------------------------------
 
-/** Die `?tab=`-Werte der Veranstaltungsseite. `general` und `betrieb` gibt es nicht mehr. */
+/**
+ * Die `?tab=`-Werte der Veranstaltungsseite. `general`, `betrieb` und `settings` gibt es nicht mehr
+ * (`settings` leitet auf das passende Zahnrad um, `legacySettingsTarget`).
+ */
 export const EVENT_TAB_KEYS = [
     'competitions',
     'registrations',
@@ -77,7 +80,6 @@ export const EVENT_TAB_KEYS = [
     'schedule',
     'organization',
     'results',
-    'settings',
     'stations',
 ] as const
 export type EventTabKey = (typeof EVENT_TAB_KEYS)[number]
@@ -185,10 +187,44 @@ export type EventAppId =
     | 'material'
     | 'club'
 
-/** Das Zahnrad der App: ihre Einstellungen (Stufe A3 baut sie aus). */
+/**
+ * Ein Abschnitt in den Einstellungen einer App (Design 7.3). Sichtbar für wen den zugehörigen
+ * Bereich bedient (`area`), ändern darf, wer `edit` erfüllt; alle anderen sehen die Werte ohne
+ * Bedienelemente. Stufe B3 tauscht hier nur `edit` gegen das Recht der App.
+ */
+export type SettingsSectionId =
+    | 'planning'
+    | 'registrations'
+    | 'raceDay'
+    | 'results'
+    | 'cash'
+    | 'checks'
+    | 'displays'
+    | 'timing'
+    | 'offers'
+    | 'providers'
+
+export type SettingsSection = {
+    id: SettingsSectionId
+    labelKey: `settings.sections.${SettingsSectionId}`
+    area: EventAreaId
+    edit: (access: EventAppAccess) => boolean
+    /** Zusätzliche Bedingung zum Sehen (Anbieter einladen sieht nur, wer einladen darf). */
+    see?: (access: EventAppAccess) => boolean
+}
+
+/**
+ * Das Zahnrad der App (ADR-0116): eine Seitenfläche über dem Arbeitsbild mit den Abschnitten
+ * „Für die Veranstaltung" und — wenn `device` gesetzt — Einstellungen „Dieses Gerät", sichtbar
+ * für wen den Bereich `device` bedient. Oder (bis A3b) ein Sprung auf eine eigene Seite.
+ */
 export type AppSettings =
+    | {
+          kind: 'sheet'
+          sections: readonly SettingsSection[]
+          device?: EventAreaId
+      }
     | {kind: 'target'; target: AreaTarget; visible: (access: EventAppAccess) => boolean}
-    | {kind: 'checkSeverity'; visible: (access: EventAppAccess) => boolean}
 
 export type EventApp = {
     id: EventAppId
@@ -239,6 +275,13 @@ const area = (
 ): EventArea => ({id, labelKey: `apps.areas.${id}`, icon, target, visible, ...extra})
 
 const tab = (key: EventTabKey): AreaTarget => ({kind: 'tab', tab: key})
+
+const section = (
+    id: SettingsSectionId,
+    areaId: EventAreaId,
+    edit: Rule,
+    see?: Rule,
+): SettingsSection => ({id, labelKey: `settings.sections.${id}`, area: areaId, edit, see})
 
 const app = (
     id: EventAppId,
@@ -295,9 +338,18 @@ export const EVENT_APPS: readonly EventApp[] = [
                 any(can(readInvoiceGlobal), can(createInvoiceGlobal)),
             ),
         ],
-        // „Einstellungen" der Veranstaltung (A3 zerlegt sie): dasselbe Leserecht wie bisher, aber
-        // nur für wen das Regattabüro nicht bloß Lesesicht ist (`appSettingsVisible`).
-        {kind: 'target', target: tab('settings'), visible: can(readEventGlobal)},
+        // Je Bereich ein Abschnitt; geändert wird heute mit UPDATE EVENT (der Server verlangt es).
+        {
+            kind: 'sheet',
+            sections: [
+                section('planning', 'planning', manage),
+                section('registrations', 'registrations', manage),
+                section('raceDay', 'raceDay', manage),
+                section('results', 'results', manage),
+                section('cash', 'cash', manage),
+            ],
+            device: 'raceDay',
+        },
     ),
     app(
         'referee',
@@ -310,38 +362,56 @@ export const EVENT_APPS: readonly EventApp[] = [
                 can(readLiveDashboardGlobal),
             ),
         ],
-        // „Prüfungen verwalten" (Schweregrad je Wettkampf); der Server verlangt UPDATE EVENT.
-        {kind: 'checkSeverity', visible: manage},
+        // Prüfungsschweregrad je Wettkampf (der Server verlangt UPDATE EVENT); „Dieses Gerät"
+        // bringt das Dashboard selbst mit (Portal, siehe AppSettingsSheet).
+        {kind: 'sheet', sections: [section('checks', 'dashboard', manage)], device: 'dashboard'},
     ),
-    app('timing', TimerOutlined, [
-        // Der Leitstand schreibt in die Ergebnisse — Route und Server verlangen UPDATE EVENT.
-        area(
-            'leitstand',
-            MonitorHeartOutlined,
-            {kind: 'workplace', workplace: 'leitstand'},
-            manage,
-            {
-                also: [{segment: 'timing'}],
-            },
-        ),
-        // Posten lesen und ihre Erfassung öffnen geht mit APP_TIMING (Job Zeitnahme); Anlegen,
-        // Ändern und Teilen bleibt UPDATE EVENT (die Tabelle prüft das selbst).
-        area('stations', PlaceOutlined, tab('stations'), any(manage, can(updateAppTimingGlobal))),
-        area(
-            'mobileCapture',
-            PhoneAndroidOutlined,
-            {kind: 'external', external: 'mobileCapture'},
-            can(updateAppTimingGlobal),
-        ),
-    ]),
-    app('boards', ConnectedTvOutlined, [
-        area(
-            'boards',
-            ConnectedTvOutlined,
-            {kind: 'page', page: 'info'},
-            any(can(readBoardGlobal), manage),
-        ),
-    ]),
+    app(
+        'timing',
+        TimerOutlined,
+        [
+            // Der Leitstand schreibt in die Ergebnisse — Route und Server verlangen UPDATE EVENT.
+            area(
+                'leitstand',
+                MonitorHeartOutlined,
+                {kind: 'workplace', workplace: 'leitstand'},
+                manage,
+                {
+                    also: [{segment: 'timing'}],
+                },
+            ),
+            // Posten lesen und ihre Erfassung öffnen geht mit APP_TIMING (Job Zeitnahme); Anlegen,
+            // Ändern und Teilen bleibt UPDATE EVENT (die Tabelle prüft das selbst).
+            area(
+                'stations',
+                PlaceOutlined,
+                tab('stations'),
+                any(manage, can(updateAppTimingGlobal)),
+            ),
+            area(
+                'mobileCapture',
+                PhoneAndroidOutlined,
+                {kind: 'external', external: 'mobileCapture'},
+                can(updateAppTimingGlobal),
+            ),
+        ],
+        // Die heutige Zeitnahme-Konfiguration unverändert in der Seitenfläche (A3b gestaltet sie
+        // im Leitstand neu); sichtbar wie der Leitstand, denn sie hat keine Lesesicht.
+        {kind: 'sheet', sections: [section('timing', 'leitstand', manage)]},
+    ),
+    app(
+        'boards',
+        ConnectedTvOutlined,
+        [
+            area(
+                'boards',
+                ConnectedTvOutlined,
+                {kind: 'page', page: 'info'},
+                any(can(readBoardGlobal), manage),
+            ),
+        ],
+        {kind: 'sheet', sections: [section('displays', 'boards', manage)]},
+    ),
     app('speaker', CampaignOutlined, [
         area(
             'speakerBoard',
@@ -350,23 +420,34 @@ export const EVENT_APPS: readonly EventApp[] = [
             any(can(readBoardGlobal), manage),
         ),
     ]),
-    app('livestream', LiveTvOutlined, [
-        area(
-            'director',
-            VideocamOutlined,
-            {kind: 'workplace', workplace: 'director'},
-            any(can(readStreamGlobal), manage),
-            {
-                also: [{segment: 'streamPanel'}],
-            },
-        ),
-        area(
-            'scenes',
-            LiveTvOutlined,
-            {kind: 'page', page: 'streamScenes'},
-            any(can(readStreamGlobal), manage),
-        ),
-    ]),
+    app(
+        'livestream',
+        LiveTvOutlined,
+        [
+            area(
+                'director',
+                VideocamOutlined,
+                {kind: 'workplace', workplace: 'director'},
+                any(can(readStreamGlobal), manage),
+                {
+                    also: [{segment: 'streamPanel'}],
+                },
+            ),
+            area(
+                'scenes',
+                LiveTvOutlined,
+                {kind: 'page', page: 'streamScenes'},
+                any(can(readStreamGlobal), manage),
+            ),
+        ],
+        // Bis A3b die heutige Szenen-Verwaltung; der Bereich „Szenen" bleibt bis dahin die
+        // Heimat der Regie im Rahmen (Rückweg aus der Regie).
+        {
+            kind: 'target',
+            target: {kind: 'page', page: 'streamScenes'},
+            visible: any(can(readStreamGlobal), manage),
+        },
+    ),
     app('helpers', GroupsOutlined, [
         area(
             'team',
@@ -411,10 +492,14 @@ export const EVENT_APPS: readonly EventApp[] = [
                 can(readMaterialOwn),
             ),
         ],
+        // Angebote und „Vergabe geschlossen" (Schreibrecht des Anbieters prüft die Fläche);
+        // Anbieter einladen darf heute nur UPDATE EVENT.
         {
-            kind: 'target',
-            target: {kind: 'page', page: 'material', materialTab: 'settings'},
-            visible: can(readMaterialOwn),
+            kind: 'sheet',
+            sections: [
+                section('offers', 'requests', can(readMaterialOwn)),
+                section('providers', 'requests', manage, manage),
+            ],
         },
     ),
     app('club', WorkspacesOutlined, [
@@ -472,11 +557,38 @@ export const areaWritable = (ar: EventArea, access: EventAppAccess): boolean =>
 export const appReadOnly = (app: VisibleEventApp, access: EventAppAccess): boolean =>
     app.visibleAreas.every(ar => areaReadOnly(ar, access))
 
+/** Bedient die Person den Bereich `areaId` der App (nicht bloß lesend)? */
+const servesArea = (app: EventApp, areaId: EventAreaId, access: EventAppAccess): boolean =>
+    app.areas.some(ar => ar.id === areaId && ar.visible(access))
+
+/** Die Abschnitte „Für die Veranstaltung", die die Person sieht: die ihrer Bereiche. */
+export const visibleSettingsSections = (
+    app: EventApp,
+    access: EventAppAccess,
+): SettingsSection[] =>
+    app.settings?.kind === 'sheet'
+        ? app.settings.sections.filter(
+              s => servesArea(app, s.area, access) && (s.see?.(access) ?? true),
+          )
+        : []
+
+/** Darf die Person den Abschnitt ändern? Sonst Werte ohne Bedienelemente. */
+export const settingsSectionEditable = (s: SettingsSection, access: EventAppAccess): boolean =>
+    s.edit(access)
+
+/** Sieht die Person „Dieses Gerät" der App? */
+export const deviceSettingsVisible = (app: EventApp, access: EventAppAccess): boolean =>
+    app.settings?.kind === 'sheet' &&
+    app.settings.device !== undefined &&
+    servesArea(app, app.settings.device, access)
+
 /** Ob das Zahnrad der App für die Person erscheint: nie in einer reinen Lesesicht. */
-export const appSettingsVisible = (app: EventApp, access: EventAppAccess): boolean =>
-    app.settings !== undefined &&
-    app.settings.visible(access) &&
-    app.areas.some(ar => ar.visible(access))
+export const appSettingsVisible = (app: EventApp, access: EventAppAccess): boolean => {
+    const s = app.settings
+    if (s === undefined || !app.areas.some(ar => ar.visible(access))) return false
+    if (s.kind === 'target') return s.visible(access)
+    return visibleSettingsSections(app, access).length > 0 || deviceSettingsVisible(app, access)
+}
 
 const areaMatches = (ar: EventArea): AreaMatch[] => {
     const own: AreaMatch[] = []

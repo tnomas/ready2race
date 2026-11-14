@@ -15,7 +15,7 @@ import {exportOpenParticipantRequirements} from '@api/sdk.gen.ts'
 import {ParticipantRequirementForEventDto} from '@api/types.gen.ts'
 import {useFeedback} from '@utils/hooks.ts'
 import {runDownload} from '@utils/download.ts'
-import {eventIndexRoute} from '@routes'
+import {eventRoute} from '@routes'
 import LoadingButton from '@components/form/LoadingButton.tsx'
 import {isRequestNetworkError} from '@utils/request.ts'
 
@@ -40,7 +40,7 @@ type Props = {
 const OpenRequirementExportDialog = ({open, onClose, requirements}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
-    const {eventId} = eventIndexRoute.useParams()
+    const {eventId} = eventRoute.useParams()
 
     const [requirementId, setRequirementId] = useState<string>(ALL)
     const [pending, setPending] = useState(false)

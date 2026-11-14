@@ -41,8 +41,24 @@ describe('validateEventIndexSearch', () => {
         expect(Object.keys(validateEventIndexSearch({tab: 'general', foo: 'bar'})).sort()).toEqual([
             'day',
             'notice',
+            'pane',
+            'settings',
             'tab',
         ])
+    })
+
+    it('übernimmt die Seitenfläche der Einstellungen (ADR-0116)', () => {
+        expect(
+            validateEventIndexSearch({settings: 'raceOffice.cash', pane: 'device'}),
+        ).toMatchObject({
+            settings: 'raceOffice.cash',
+            pane: 'device',
+        })
+        expect(validateEventIndexSearch({settings: '', pane: 'x'})).toMatchObject({
+            settings: undefined,
+            pane: undefined,
+        })
+        expect(validateEventIndexSearch({tab: 'settings'}).tab).toBeUndefined()
     })
 })
 

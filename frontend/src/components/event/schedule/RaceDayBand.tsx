@@ -174,7 +174,11 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
 
     const nothing = model.current.length === 0 && !model.manual && !model.waitingForRound
     const settingsLink = canCall ? (
-        <TextLink to={'/event/$eventId'} params={{eventId}} search={{tab: 'settings'}}>
+        // Das Zahnrad des Regattabüros, Abschnitt Renntag (ADR-0116).
+        <TextLink
+            to={'/event/$eventId'}
+            params={{eventId}}
+            search={{tab: 'schedule', settings: 'raceOffice.raceDay'}}>
             {t('event.raceDay.band.automatic.setting')}
         </TextLink>
     ) : null

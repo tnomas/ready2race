@@ -1,0 +1,70 @@
+import {EVENT_APPS, EventAppId, EventTabKey, SettingsSectionId} from './eventApps.ts'
+
+/**
+ * Adressen der Einstellungen (ADR-0116). Die Seitenfläche einer App öffnet man über ihr Zahnrad
+ * oder per Adresse `?settings=<app>[.<abschnitt>][&pane=device]` auf der Veranstaltungsseite (die
+ * Seite öffnet die Fläche und nimmt den Parameter wieder aus der Adresse).
+ */
+
+export type SettingsPane = 'event' | 'device'
+
+export type SettingsRequest = {
+    app: EventAppId
+    section?: SettingsSectionId
+    pane?: SettingsPane
+}
+
+const APP_IDS = EVENT_APPS.map(a => a.id) as readonly string[]
+
+const sectionsOf = (app: EventAppId): readonly SettingsSectionId[] => {
+    const s = EVENT_APPS.find(a => a.id === app)?.settings
+    return s?.kind === 'sheet' ? s.sections.map(x => x.id) : []
+}
+
+/** `raceOffice.raceDay` → `{app, section}`; Unbekanntes ergibt `null` bzw. keinen Abschnitt. */
+export function parseSettingsParam(raw: unknown, pane?: unknown): SettingsRequest | null {
+    if (typeof raw !== 'string' || raw === '') return null
+    const [app, section] = raw.split('.', 2)
+    if (!APP_IDS.includes(app)) return null
+    const appId = app as EventAppId
+    const known = section !== undefined && sectionsOf(appId).includes(section as SettingsSectionId)
+    return {
+        app: appId,
+        ...(known ? {section: section as SettingsSectionId} : {}),
+        ...(pane === 'device' ? {pane: 'device' as const} : {}),
+    }
+}
+
+/** Gegenstück zu `parseSettingsParam`. */
+export const settingsParam = (request: SettingsRequest): string =>
+    request.section ? `${request.app}.${request.section}` : request.app
+
+/**
+ * Wohin die alten Adressen des Bereichs „Einstellungen" (`?tab=settings#<anker>`) führen: auf das
+ * Arbeitsbild, über dem die zuständige Seitenfläche aufgeht, oder auf „Veranstaltung einrichten"
+ * (Dokumente). Ohne oder mit unbekanntem Anker: das Zahnrad des Regattabüros über dem Renntag.
+ */
+export type LegacySettingsTarget =
+    | {kind: 'setup'}
+    | {kind: 'sheet'; tab?: EventTabKey; settings: string}
+
+export function legacySettingsTarget(hash: string | null | undefined): LegacySettingsTarget {
+    const raw = decodeURIComponent((hash ?? '').replace(/^#/, '')).replace(/^event-settings-/, '')
+    switch (raw) {
+        case 'rating-categories':
+            return {kind: 'sheet', tab: 'competitions', settings: 'raceOffice.planning'}
+        case 'requirements':
+            return {kind: 'sheet', tab: 'registrations', settings: 'raceOffice.registrations'}
+        case 'timing':
+            return {kind: 'sheet', tab: 'stations', settings: 'timing'}
+        case 'documents':
+            return {kind: 'setup'}
+        case 'material':
+            return {kind: 'sheet', settings: 'material.providers'}
+        default:
+            return {kind: 'sheet', tab: 'schedule', settings: 'raceOffice.raceDay'}
+    }
+}
+
+/** Sprungziel eines Abschnitts in der Seitenfläche. */
+export const sectionAnchor = (section: SettingsSectionId) => `app-settings-${section}`

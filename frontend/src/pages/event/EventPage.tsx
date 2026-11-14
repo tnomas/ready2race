@@ -34,6 +34,8 @@ import {
     visibleEventApps,
 } from './eventApps.ts'
 import EventStartPage, {EventDetails, RegisterButton} from './EventStartPage.tsx'
+import {parseSettingsParam} from './appSettingsLogic.ts'
+import {useAppSettings, useAppSettingsChanged} from '@components/appbar/appSettingsContext.ts'
 
 // Bereiche mit schweren Abhängigkeiten (Zeitplan mit Drag-and-drop, Schichtplan-Kalender,
 // PDF-Dialoge, Rechnungen) laden erst, wenn sie gezeigt werden. `loadChunk` lädt nach einem
@@ -46,7 +48,6 @@ const EventRegistrations = lazy(() =>
 )
 const ParticipantsTab = lazy(() => loadChunk(() => import('./tabs/ParticipantsTab.tsx')))
 const OrganizationTab = lazy(() => loadChunk(() => import('./tabs/OrganizationTab.tsx')))
-const SettingsTab = lazy(() => loadChunk(() => import('./tabs/SettingsTab.tsx')))
 const InvoicesTab = lazy(() => loadChunk(() => import('./tabs/InvoicesTab.tsx')))
 const ResultsTab = lazy(() => loadChunk(() => import('./tabs/ResultsTab.tsx')))
 const TimingStationPanel = lazy(() =>
@@ -75,6 +76,26 @@ const EventPage = () => {
     const {data, error, reload} = useFetch(signal => getEvent({signal, path: {eventId}}), {
         deps: [eventId],
     })
+    // Änderungen aus der Seitenfläche der Einstellungen zeigen sich sofort (ADR-0116).
+    useAppSettingsChanged(reload)
+
+    // `?settings=<app>[.<abschnitt>]` öffnet die Seitenfläche (Sprung aus alten Adressen, Band,
+    // Wettkampf) und verschwindet danach aus der Adresse.
+    const search = eventIndexRoute.useSearch()
+    const appSettings = useAppSettings()
+    const settingsRequest = parseSettingsParam(search.settings, search.pane)
+    useEffect(() => {
+        if (!settingsRequest || !appSettings.available) return
+        appSettings.open(settingsRequest)
+        void navigate({
+            to: '/event/$eventId',
+            params: {eventId},
+            search: {tab: search.tab, day: search.day},
+            replace: true,
+        })
+        // nur wenn der Parameter kommt
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search.settings, search.pane, appSettings.available])
 
     // Zeitraum für den Kopf der Startseite aus den Tagen; ohne Tage bleibt er einfach weg.
     const {data: eventDays} = useFetch(
@@ -136,7 +157,6 @@ const EventPage = () => {
         return (
             <EventStartPage
                 event={data}
-                reloadEvent={reload}
                 eventDays={eventDays?.data.map(d => d.date) ?? []}
                 apps={apps}
                 hasOwnRegistration={hasOwnRegistration}
@@ -191,7 +211,7 @@ const EventAreaPage = ({
     const views = area ? areaViews(area) : []
     const leitstand = place?.app.visibleAreas.find(a => a.id === 'leitstand')
 
-    const title = area ? t(area.labelKey) : t('apps.frame.settings')
+    const title = area ? t(area.labelKey) : ''
 
     const canManage = user.checkPrivilege(updateEventGlobal)
     const registrationOpen = getRegistrationState(event) !== 'CLOSED'
@@ -232,8 +252,6 @@ const EventAreaPage = ({
         switch (tab) {
             case 'competitions':
                 return <CompetitionsAndEventDays isChallengeEvent={event.challengeEvent} />
-            case 'settings':
-                return <SettingsTab event={event} reloadEvent={reloadEvent} />
             case 'registrations':
                 return (
                     <Stack spacing={3}>

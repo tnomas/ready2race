@@ -3,7 +3,7 @@ import {BaseEntityTableProps} from '@utils/types.ts'
 import {deleteEventDay, getEventDays} from '@api/sdk.gen.ts'
 import {EventDayDto} from '@api/types.gen.ts'
 import {useTranslation} from 'react-i18next'
-import {eventIndexRoute} from '@routes'
+import {eventRoute} from '@routes'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import EntityTable from '@components/EntityTable.tsx'
 
@@ -17,7 +17,7 @@ const initialSort: GridSortModel = [{field: 'date', sort: 'asc'}]
 const EventDayTable = (props: BaseEntityTableProps<EventDayDto>) => {
     const {t} = useTranslation()
 
-    const {eventId} = eventIndexRoute.useParams()
+    const {eventId} = eventRoute.useParams()
 
     const dataRequest = (signal: AbortSignal, paginationParameters: PaginationParameters) => {
         return getEventDays({

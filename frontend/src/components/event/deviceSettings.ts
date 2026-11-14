@@ -23,7 +23,7 @@ export const DASHBOARD_COMPACT_KEY = 'live_dashboard_compact'
 
 // --- Schiedsrichter-Board: die acht Anpassungen vom 12.08.2026 -------------------------------
 // Alle geräte-lokal, alle im selben Muster. Die Voreinstellungen stehen bei den jeweiligen
-// Abnehmern (LiveDashboardPage / DashboardSettingsPopover), nicht hier — hier liegen nur die
+// Abnehmern (LiveDashboardPage / DashboardDeviceSettings), nicht hier — hier liegen nur die
 // Schlüssel, damit kein zweiter Ort dieselbe Zeichenkette erfindet.
 
 /**

@@ -1,0 +1,563 @@
+import {ReactNode, useState} from 'react'
+import {MenuItem, Stack, Switch, TextField} from '@mui/material'
+import {useTranslation} from 'react-i18next'
+import {
+    assignBankAccount,
+    assignContact,
+    getAssignedBankAccount,
+    getAssignedContact,
+    getBankAccounts,
+    getContacts,
+    getDocumentTemplates,
+    getDocumentTemplateTypes,
+    getGapDocumentTemplates,
+    getGapDocumentTemplateTypes,
+} from '@api/sdk.gen.ts'
+import {EventDayDto, ParticipantRequirementForEventDto} from '@api/types.gen.ts'
+import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
+import {SettingRow, SettingSection, SettingStatus, TextLink} from '@components/ui'
+import EventDayTable from '@components/event/eventDay/EventDayTable.tsx'
+import EventDayDialog from '@components/event/eventDay/EventDayDialog.tsx'
+import RatingCategoriesForEvent from '@components/ratingCategory/RatingCategoriesForEvent.tsx'
+import ParticipantRequirementForEventTable from '@components/event/participantRequirement/ParticipantRequirementForEventTable.tsx'
+import ExportBundleCard from '@components/event/document/ExportBundleCard.tsx'
+import {
+    AUTO_REFRESH_MAX_SECONDS,
+    AUTO_REFRESH_MIN_SECONDS,
+    clampRefreshSeconds,
+} from '@components/event/competition/excecution/autoRefresh.ts'
+import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
+import type {SettingsSectionId} from '../../../pages/event/eventApps.ts'
+import {EventInputSetting, EventSelectSetting, EventSwitchSetting} from './EventSettingFields.tsx'
+import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
+
+/** Kurzform für die Texte einer Einstellung aus `settings.raceOffice.<key>`. */
+const useRowText = () => {
+    const {t} = useTranslation()
+    return (key: RaceOfficeSettingKey, affects: AffectKey[] = [], withMore = false) => ({
+        label: t(`settings.raceOffice.${key}.label`),
+        effect: t(`settings.raceOffice.${key}.effect`),
+        affects: affects.map(a => t(`settings.affects.${a}`)),
+        more: withMore
+            ? t(`settings.raceOffice.${key}.more` as 'settings.raceOffice.eventDays.more')
+            : undefined,
+    })
+}
+
+type RaceOfficeSettingKey =
+    | 'eventDays'
+    | 'ratingCategories'
+    | 'mixedTeamTerm'
+    | 'registrationFrom'
+    | 'registrationTo'
+    | 'lateRegistrationTo'
+    | 'selfRegistration'
+    | 'crossClub'
+    | 'teamNumbers'
+    | 'requirements'
+    | 'selfSubmission'
+    | 'verification'
+    | 'chainProgression'
+    | 'followingRounds'
+    | 'autoRefresh'
+    | 'autoRefreshSeconds'
+    | 'publicResults'
+    | 'templates'
+    | 'exportBundle'
+    | 'invoicePrefix'
+    | 'paymentDueBy'
+    | 'latePaymentDueBy'
+    | 'bankAccount'
+    | 'contact'
+    | 'invoiceTemplate'
+
+type AffectKey =
+    | 'schedule'
+    | 'dashboard'
+    | 'execution'
+    | 'publicResults'
+    | 'athleteBoard'
+    | 'registrationForm'
+    | 'invoices'
+    | 'competitionPage'
+    | 'certificates'
+    | 'exportPdf'
+    | 'helperApp'
+    | 'startPage'
+    | 'boards'
+    | 'participants'
+
+/** Die Abschnitte des Regattabüros (Design 7.3), je Bereich einer. */
+export const RaceOfficeSection = ({
+    section,
+    editable,
+}: {
+    section: SettingsSectionId
+    editable: boolean
+}): ReactNode => {
+    switch (section) {
+        case 'planning':
+            return <PlanningSection />
+        case 'registrations':
+            return <RegistrationsSection readOnly={!editable} />
+        case 'raceDay':
+            return <RaceDaySection />
+        case 'results':
+            return <ResultsSection />
+        case 'cash':
+            return <CashSection readOnly={!editable} />
+        default:
+            return null
+    }
+}
+
+const PlanningSection = () => {
+    const {t} = useTranslation()
+    const row = useRowText()
+    const {event} = useEventSettings()
+    const days = useEntityAdministration<EventDayDto>(t('event.eventDay.eventDay'))
+    return (
+        <SettingSection title={t('settings.sections.planning')}>
+            {!event.challengeEvent && (
+                <SettingRow {...row('eventDays', ['schedule', 'helperApp'], true)} stacked>
+                    <EventDayTable {...days.table} />
+                    <EventDayDialog {...days.dialog} />
+                </SettingRow>
+            )}
+            <SettingRow {...row('ratingCategories', ['registrationForm', 'publicResults'])} stacked>
+                <RatingCategoriesForEvent embedded />
+            </SettingRow>
+            <EventInputSetting
+                field={'mixedTeamTerm'}
+                {...row('mixedTeamTerm', ['schedule', 'publicResults', 'boards'])}
+                emptyLabel={t('settings.raceOffice.mixedTeamTerm.empty')}
+            />
+        </SettingSection>
+    )
+}
+
+const RegistrationsSection = ({readOnly}: {readOnly: boolean}) => {
+    const {t} = useTranslation()
+    const row = useRowText()
+    const {event} = useEventSettings()
+    const requirements = useEntityAdministration<ParticipantRequirementForEventDto>(
+        t('participantRequirement.participantRequirements'),
+        {entityCreate: false, entityUpdate: false},
+    )
+    const {close} = useAppSettings()
+    return (
+        <SettingSection
+            title={t('settings.sections.registrations')}
+            readOnly={readOnly}
+            advanced={
+                event.challengeEvent ? (
+                    <>
+                        <EventSwitchSetting
+                            field={'allowSelfSubmission'}
+                            {...row('selfSubmission', ['competitionPage'])}
+                        />
+                        <EventSwitchSetting
+                            field={'submissionNeedsVerification'}
+                            {...row('verification', ['publicResults'])}
+                        />
+                    </>
+                ) : undefined
+            }>
+            <EventInputSetting
+                field={'registrationAvailableFrom'}
+                kind={'datetime'}
+                {...row('registrationFrom', ['registrationForm', 'startPage'])}
+                emptyLabel={t('settings.raceOffice.registrationFrom.empty')}
+            />
+            <EventInputSetting
+                field={'registrationAvailableTo'}
+                kind={'datetime'}
+                {...row('registrationTo', ['registrationForm', 'startPage'])}
+                emptyLabel={t('settings.raceOffice.registrationTo.empty')}
+            />
+            <EventInputSetting
+                field={'lateRegistrationAvailableTo'}
+                kind={'datetime'}
+                {...row('lateRegistrationTo', ['registrationForm', 'invoices'], true)}
+                emptyLabel={t('settings.raceOffice.lateRegistrationTo.empty')}
+            />
+            <EventSwitchSetting
+                field={'allowParticipantSelfRegistration'}
+                {...row('selfRegistration', ['registrationForm'])}
+            />
+            <EventSwitchSetting
+                field={'allowCrossClubRegistration'}
+                {...row('crossClub', ['registrationForm'], true)}
+            />
+            <SettingRow
+                {...row('teamNumbers', ['schedule', 'execution'], true)}
+                value={
+                    event.teamNumbersAsStartNumbers
+                        ? t('settings.raceOffice.teamNumbers.on')
+                        : t('settings.raceOffice.teamNumbers.off')
+                }
+                inherited={
+                    <TextLink
+                        to={'/event/$eventId'}
+                        params={{eventId: event.id}}
+                        search={{tab: 'registrations'}}
+                        onClick={close}>
+                        {t('settings.raceOffice.teamNumbers.jump')}
+                    </TextLink>
+                }
+            />
+            <SettingRow
+                {...row('requirements', ['participants', 'helperApp', 'dashboard'])}
+                stacked>
+                <ParticipantRequirementForEventTable {...requirements.table} />
+            </SettingRow>
+        </SettingSection>
+    )
+}
+
+const RaceDaySection = () => {
+    const {t} = useTranslation()
+    const row = useRowText()
+    const modes = ['SCHIEDSRICHTER', 'REGATTABUERO', 'DEAKTIVIERT'] as const
+    return (
+        <SettingSection
+            title={t('settings.sections.raceDay')}
+            advanced={
+                <>
+                    <EventSwitchSetting
+                        field={'executionAutoRefresh'}
+                        {...row('autoRefresh', ['execution'])}
+                    />
+                    <RefreshSecondsSetting />
+                </>
+            }>
+            <EventSelectSetting
+                field={'chainProgressionMode'}
+                {...row('chainProgression', ['schedule', 'dashboard'], true)}
+                options={modes.map(mode => ({
+                    value: mode,
+                    label: t(`settings.raceOffice.chainProgression.options.${mode}`),
+                }))}
+            />
+            <EventSwitchSetting
+                field={'autoCreateFollowingRounds'}
+                {...row('followingRounds', ['execution', 'competitionPage'], true)}
+            />
+        </SettingSection>
+    )
+}
+
+/** Der Takt ist eine Zahl mit Grenzen; gespeichert wird mit „Übernehmen" wie bei Textfeldern. */
+const RefreshSecondsSetting = () => {
+    const {t} = useTranslation()
+    const row = useRowText()
+    const {event, save, statusOf} = useEventSettings()
+    const editable = useSettingsEditable()
+    const stored = String(clampRefreshSeconds(event.executionAutoRefreshSeconds))
+    const [draft, setDraft] = useState(stored)
+    const dirty = draft !== stored
+    const commit = () => {
+        if (dirty)
+            void save('executionAutoRefreshSeconds', {
+                executionAutoRefreshSeconds: clampRefreshSeconds(Number(draft)),
+            })
+    }
+    return (
+        <SettingRow
+            {...row('autoRefreshSeconds', ['execution'])}
+            status={statusOf('executionAutoRefreshSeconds')}
+            value={t('settings.raceOffice.autoRefreshSeconds.value', {count: Number(stored)})}
+            control={
+                editable ? (
+                    <TextField
+                        size={'small'}
+                        type={'number'}
+                        value={draft}
+                        disabled={!event.executionAutoRefresh}
+                        onChange={e => setDraft(e.target.value)}
+                        onBlur={commit}
+                        onKeyDown={e => e.key === 'Enter' && commit()}
+                        slotProps={{
+                            htmlInput: {
+                                min: AUTO_REFRESH_MIN_SECONDS,
+                                max: AUTO_REFRESH_MAX_SECONDS,
+                                'aria-label': t('settings.raceOffice.autoRefreshSeconds.label'),
+                            },
+                        }}
+                        sx={{width: 110}}
+                    />
+                ) : undefined
+            }
+        />
+    )
+}
+
+const ResultsSection = () => {
+    const {t} = useTranslation()
+    const row = useRowText()
+    const {event} = useEventSettings()
+    const visibilities = ['FINISHED_ONLY', 'RESULTS_COMPLETE'] as const
+    return (
+        <SettingSection title={t('settings.sections.results')}>
+            <EventSelectSetting
+                field={'publicResultsVisibility'}
+                {...row('publicResults', ['publicResults', 'athleteBoard', 'boards'], true)}
+                options={visibilities.map(v => ({
+                    value: v,
+                    label: t(`settings.raceOffice.publicResults.options.${v}`),
+                }))}
+            />
+            <SettingRow
+                {...row('templates', ['certificates'])}
+                stacked
+                value={
+                    <GlobalTemplates
+                        kinds={[
+                            'AWARD_CERTIFICATE',
+                            'CERTIFICATE_OF_PARTICIPATION',
+                            'START_LIST',
+                            'REGISTRATION_REPORT',
+                        ]}
+                    />
+                }
+                inherited={<GlobalSettingsLink />}
+            />
+            <SettingRow {...row('exportBundle', ['exportPdf'])} stacked>
+                <ExportBundleCard eventId={event.id} embedded />
+            </SettingRow>
+        </SettingSection>
+    )
+}
+
+const CashSection = ({readOnly}: {readOnly: boolean}) => {
+    const {t} = useTranslation()
+    const row = useRowText()
+    return (
+        <SettingSection title={t('settings.sections.cash')} readOnly={readOnly}>
+            <EventInputSetting
+                field={'invoicePrefix'}
+                {...row('invoicePrefix', ['invoices'])}
+                emptyLabel={t('settings.raceOffice.invoicePrefix.empty')}
+            />
+            <EventInputSetting
+                field={'paymentDueBy'}
+                kind={'date'}
+                {...row('paymentDueBy', ['invoices'])}
+                emptyLabel={t('settings.raceOffice.paymentDueBy.empty')}
+            />
+            <EventInputSetting
+                field={'latePaymentDueBy'}
+                kind={'date'}
+                {...row('latePaymentDueBy', ['invoices'])}
+                emptyLabel={t('settings.raceOffice.paymentDueBy.empty')}
+            />
+            <PayeeSetting kind={'bankAccount'} />
+            <PayeeSetting kind={'contact'} />
+            <SettingRow
+                {...row('invoiceTemplate', ['invoices'])}
+                stacked
+                value={<GlobalTemplates kinds={['INVOICE']} />}
+                inherited={<GlobalSettingsLink />}
+            />
+        </SettingSection>
+    )
+}
+
+const GlobalSettingsLink = () => {
+    const {t} = useTranslation()
+    const {close} = useAppSettings()
+    return (
+        <TextLink to={'/config'} search={{tab: 'global-settings'}} onClick={close}>
+            {t('settings.raceOffice.globalLink')}
+        </TextLink>
+    )
+}
+
+type TemplateKind =
+    | 'AWARD_CERTIFICATE'
+    | 'CERTIFICATE_OF_PARTICIPATION'
+    | 'START_LIST'
+    | 'REGISTRATION_REPORT'
+    | 'INVOICE'
+
+/**
+ * Die Vorlagen gelten heute für alle Veranstaltungen (eine Zuweisung je Veranstaltung lässt sich
+ * schreiben, aber nicht lesen); gezeigt wird der wirksame Wert des Ausrichters.
+ */
+const GlobalTemplates = ({kinds}: {kinds: TemplateKind[]}) => {
+    const {t} = useTranslation()
+    const {data: docTypes} = useFetch(signal => getDocumentTemplateTypes({signal}))
+    const {data: docTemplates} = useFetch(signal => getDocumentTemplates({signal}))
+    const {data: gapTypes} = useFetch(signal => getGapDocumentTemplateTypes({signal}))
+    const {data: gapTemplates} = useFetch(signal => getGapDocumentTemplates({signal}))
+    const nameOf = (kind: TemplateKind): string => {
+        const gap = gapTypes?.find(x => x.type === kind)
+        const doc = docTypes?.find(x => x.type === kind)
+        const id = (gap ?? doc)?.assignedTemplate?.value
+        const name =
+            gapTemplates?.data.find(x => x.id === id)?.name ??
+            docTemplates?.data.find(x => x.id === id)?.name
+        return name ?? t('settings.raceOffice.templates.builtIn')
+    }
+    return (
+        <Stack component={'span'} spacing={0.25}>
+            {kinds.map(kind => (
+                <span key={kind}>
+                    {t(`settings.raceOffice.templates.kinds.${kind}`)}: {nameOf(kind)}
+                </span>
+            ))}
+        </Stack>
+    )
+}
+
+/**
+ * Bankverbindung und Kontakt der Rechnungen: je Veranstaltung zuweisbar; ohne eigene Zuweisung
+ * gilt die Vorgabe des Ausrichters (so rechnet der Server, `InvoiceService`).
+ */
+const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
+    const {t} = useTranslation()
+    const row = useRowText()
+    const feedback = useFeedback()
+    const {event} = useEventSettings()
+    const editable = useSettingsEditable()
+    const {notifyChanged} = useAppSettings()
+    const [status, setStatus] = useState<SettingStatus>('idle')
+    const [stamp, setStamp] = useState(0)
+
+    const isBank = kind === 'bankAccount'
+    const {data: accounts} = useFetch(signal => getBankAccounts({signal, query: {limit: 200}}), {
+        preCondition: () => isBank,
+        deps: [isBank],
+    })
+    const {data: contacts} = useFetch(signal => getContacts({signal, query: {limit: 200}}), {
+        preCondition: () => !isBank,
+        deps: [isBank],
+    })
+    const options = isBank
+        ? accounts?.data.map(a => ({id: a.id, label: `${a.holder}, ${a.iban}`}))
+        : contacts?.data.map(c => ({id: c.id, label: `${c.name}, ${c.email}`}))
+
+    // Eigene Zuweisung der Veranstaltung und Vorgabe des Ausrichters (ohne `event`).
+    const {data: ownBank} = useFetch(
+        signal => getAssignedBankAccount({signal, query: {event: event.id}}),
+        {preCondition: () => isBank, deps: [isBank, event.id, stamp]},
+    )
+    const {data: ownContact} = useFetch(
+        signal => getAssignedContact({signal, query: {event: event.id}}),
+        {preCondition: () => !isBank, deps: [isBank, event.id, stamp]},
+    )
+    const {data: defaultBank} = useFetch(signal => getAssignedBankAccount({signal}), {
+        preCondition: () => isBank,
+        deps: [isBank],
+    })
+    const {data: defaultContact} = useFetch(signal => getAssignedContact({signal}), {
+        preCondition: () => !isBank,
+        deps: [isBank],
+    })
+    const ownDto = isBank ? ownBank : ownContact
+    const own = ownDto ? (ownDto.assigned?.id ?? null) : undefined
+    const fallback = (isBank ? defaultBank : defaultContact)?.assigned?.id ?? null
+
+    const labelOf = (id: string | null | undefined) =>
+        id ? (options?.find(o => o.id === id)?.label ?? '…') : t('settings.value.none')
+    const effective = own ?? fallback
+
+    const change = async (value: string) => {
+        setStatus('saving')
+        const id = value === '' ? undefined : value
+        const {error} = isBank
+            ? await assignBankAccount({body: {event: event.id, bankAccount: id}})
+            : await assignContact({body: {event: event.id, contact: id}})
+        if (error) {
+            setStatus('error')
+            feedback.error(t('settings.error.save'))
+        } else {
+            setStatus('saved')
+            setStamp(Date.now())
+            notifyChanged()
+        }
+    }
+
+    return (
+        <SettingRow
+            {...row(kind, ['invoices'])}
+            stacked
+            status={status}
+            value={labelOf(effective)}
+            inherited={
+                own === null
+                    ? t('settings.raceOffice.payee.inherited', {value: labelOf(fallback)})
+                    : undefined
+            }
+            control={
+                editable && options && own !== undefined ? (
+                    <TextField
+                        select
+                        size={'small'}
+                        value={own ?? ''}
+                        onChange={e => void change(e.target.value)}
+                        slotProps={{
+                            htmlInput: {'aria-label': t(`settings.raceOffice.${kind}.label`)},
+                            select: {displayEmpty: true},
+                        }}
+                        sx={{minWidth: {xs: '100%', sm: 360}}}>
+                        <MenuItem value={''}>
+                            {t('settings.raceOffice.payee.useDefault', {
+                                value: labelOf(fallback),
+                            })}
+                        </MenuItem>
+                        {options.map(o => (
+                            <MenuItem key={o.id} value={o.id}>
+                                {o.label}
+                            </MenuItem>
+                        ))}
+                    </TextField>
+                ) : undefined
+            }
+        />
+    )
+}
+
+/** „Dieses Gerät" des Regattabüros: die Darstellung des Zeitplans. */
+export const RaceOfficeDeviceSettings = ({
+    shortLabels,
+    toggleShortLabels,
+    openExecutionInNewTab,
+    setOpenExecutionInNewTab,
+}: {
+    shortLabels: boolean
+    toggleShortLabels: () => void
+    openExecutionInNewTab: boolean
+    setOpenExecutionInNewTab: (value: boolean) => void
+}) => {
+    const {t} = useTranslation()
+    const text = (key: 'shortLabels' | 'newWindow') => ({
+        label: t(`settings.device.schedule.${key}.label`),
+        effect: t(`settings.device.schedule.${key}.effect`),
+        affects: [t('settings.affects.schedule')],
+    })
+    return (
+        <SettingSection title={t('settings.device.schedule.title')}>
+            <SettingRow
+                {...text('shortLabels')}
+                control={
+                    <Switch
+                        checked={shortLabels}
+                        onChange={toggleShortLabels}
+                        inputProps={{'aria-label': text('shortLabels').label}}
+                    />
+                }
+            />
+            <SettingRow
+                {...text('newWindow')}
+                control={
+                    <Switch
+                        checked={openExecutionInNewTab}
+                        onChange={(_, checked) => setOpenExecutionInNewTab(checked)}
+                        inputProps={{'aria-label': text('newWindow').label}}
+                    />
+                }
+            />
+        </SettingSection>
+    )
+}

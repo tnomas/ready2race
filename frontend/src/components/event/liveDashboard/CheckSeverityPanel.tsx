@@ -4,17 +4,11 @@ import {
     AccordionSummary,
     Box,
     Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    IconButton,
     MenuItem,
     Select,
     Stack,
     Typography,
 } from '@mui/material'
-import {Close} from '@mui/icons-material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {useEffect, useState} from 'react'
 import {useTranslation} from 'react-i18next'
@@ -36,17 +30,21 @@ import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 const SEVERITIES: CheckSeverity[] = ['OK', 'WARNING', 'CRITICAL']
 
 type Props = {
-    open: boolean
-    onClose: () => void
     eventId: string
+    /** Ohne Recht: Werte ohne Bedienelemente. */
+    editable: boolean
+    /** Nach dem Speichern (die Fläche meldet die Änderung weiter). */
+    onSaved?: () => void
 }
 
 /**
- * Gegliedert nach Prüfung, nicht nach Wettkampf: der Schiedsrichter-Obmann entscheidet über
- * "offene Rechnungen", nicht über "Wettkampf 7". Gespeichert wird trotzdem je Wettkampf - die
+ * Prüfungsschweregrad je Wettkampf, im Zahnrad der App Schiedsrichter (ADR-0116; bis A3a der
+ * Dialog „Prüfungen verwalten"). Gegliedert nach Prüfung, nicht nach Wettkampf: der
+ * Schiedsrichter-Obmann entscheidet über "offene Rechnungen", nicht über "Wettkampf 7".
+ * Gespeichert wird je Abschnitt mit einem Knopf, weil der Server die ganze Matrix ersetzt; die
  * Sammelaktion je Zeile ist der Regattatag-Fall in einem Klick.
  */
-const CheckSeverityDialog = ({open, onClose, eventId}: Props) => {
+const CheckSeverityPanel = ({eventId, editable, onSaved}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const [entries, setEntries] = useState<CheckSeverityEntryDto[]>([])
@@ -64,7 +62,7 @@ const CheckSeverityDialog = ({open, onClose, eventId}: Props) => {
     const {data: config, error: configError} = useFetch(
         signal => getCheckSeverityConfig({signal, path: {eventId}}),
         {
-            deps: [eventId, open],
+            deps: [eventId],
             onResponse: ({error}) => {
                 if (error) {
                     feedback.error(
@@ -155,25 +153,13 @@ const CheckSeverityDialog = ({open, onClose, eventId}: Props) => {
             feedback.error(t('event.liveDashboard.checkSeverity.saveError'))
         } else {
             feedback.success(t('event.liveDashboard.checkSeverity.saved'))
-            onClose()
+            onSaved?.()
         }
     }
 
     return (
-        <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-            <DialogTitle sx={{pr: 6}}>
-                {t('event.liveDashboard.checkSeverity.title')}
-                <IconButton
-                    onClick={onClose}
-                    aria-label={t('common.close')}
-                    sx={{position: 'absolute', right: 8, top: 8}}>
-                    <Close />
-                </IconButton>
-            </DialogTitle>
-            <DialogContent>
-                <Typography variant="body2" color="text.secondary" sx={{mb: 2}}>
-                    {t('event.liveDashboard.checkSeverity.description')}
-                </Typography>
+        <Box>
+            <Box>
                 {configError ? (
                     <Typography color="error">
                         {t('common.load.error.single', {
@@ -207,6 +193,7 @@ const CheckSeverityDialog = ({open, onClose, eventId}: Props) => {
                                 </Box>
                             </AccordionSummary>
                             <AccordionDetails>
+                                {editable && (
                                 <Stack
                                     direction="row"
                                     spacing={1}
@@ -227,6 +214,7 @@ const CheckSeverityDialog = ({open, onClose, eventId}: Props) => {
                                         </Button>
                                     ))}
                                 </Stack>
+                                )}
                                 {config?.competitions.map(competition => {
                                     // Ohne An-/Abmeldung gibt es beim Beachsprint nichts zu bewerten
                                     const notApplicable = !isRowApplicable(row, competition)
@@ -249,6 +237,12 @@ const CheckSeverityDialog = ({open, onClose, eventId}: Props) => {
                                                 <Typography variant="body2" color="text.secondary">
                                                     {t(
                                                         'event.liveDashboard.checkSeverity.noCheckInOut',
+                                                    )}
+                                                </Typography>
+                                            ) : !editable ? (
+                                                <Typography variant="body2" sx={{fontWeight: 600}}>
+                                                    {t(
+                                                        `event.liveDashboard.checkSeverity.severity.${entry?.severity ?? 'CRITICAL'}`,
                                                     )}
                                                 </Typography>
                                             ) : (
@@ -278,19 +272,20 @@ const CheckSeverityDialog = ({open, onClose, eventId}: Props) => {
                         </Accordion>
                     ))
                 )}
-            </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>{t('common.cancel')}</Button>
-                <LoadingButton
-                    pending={saving}
-                    disabled={!entriesReady || !!configError}
-                    variant="contained"
-                    onClick={handleSave}>
-                    {t('common.save')}
-                </LoadingButton>
-            </DialogActions>
-        </Dialog>
+            </Box>
+            {editable && (
+                <Box sx={{mt: 2, position: 'sticky', bottom: 0, py: 1, bgcolor: 'background.paper'}}>
+                    <LoadingButton
+                        pending={saving}
+                        disabled={!entriesReady || !!configError}
+                        variant="contained"
+                        onClick={handleSave}>
+                        {t('settings.referee.checks.save')}
+                    </LoadingButton>
+                </Box>
+            )}
+        </Box>
     )
 }
 
-export default CheckSeverityDialog
+export default CheckSeverityPanel

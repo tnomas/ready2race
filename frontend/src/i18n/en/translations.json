@@ -757,58 +757,14 @@
       "unchangeable": "Whether \"Challenge Mode\" is activated or not cannot be changed after creation."
     },
     "challengeResultType": "Challenge result type",
-    "allowSelfSubmission": "Allow self submission of results",
-    "submissionNeedsVerification": "Submitted results must be verified",
-    "allowParticipantSelfRegistration": "Allow participants to register themselves",
-    "chainProgressionMode": {
-      "label": "Finishing races & calling the next one",
-      "SCHIEDSRICHTER": "Referees finish in the dashboard — the next race is called automatically",
-      "REGATTABUERO": "Only the race office finishes, via the schedule — the next race is called automatically",
-      "DEAKTIVIERT": "Referees finish in the dashboard — the next race is called by hand",
-      "hint": "The race office can always finish races via the schedule, regardless of this setting."
-    },
-    "autoCreateFollowingRounds": {
-      "label": "Create following rounds automatically",
-      "hint": "As soon as every race of a round is finished and scored, the pairings of the next round are set on their own. This does not call anything - that still follows the schedule.",
-      "INHERIT": "Follow the event",
-      "ENABLED": "On",
-      "DISABLED": "Off",
-      "inherited": "Event: {{value}}",
-      "effective": {
-        "ENABLED": "Currently in effect: following rounds are created automatically.",
-        "DISABLED": "Currently in effect: following rounds are not created automatically."
-      }
-    },
-    "allowCrossClubRegistration": "Registrants may see and register participants of other clubs",
     "allowCrossClubRegistrationHint": "Lets registrants find and register participants of other clubs through a search (from two characters on). Master data always stays with the home club. Off by default.",
-    "showBreaksOnPublicBoards": "Show breaks on public boards",
     "showBreaksOnPublicBoardsHint": "Shows breaks and schedule items from the timeline (e.g. \"Lunch break\") on the kiosk view and the athlete board too. Off by default so public boards stay sparse.",
-    "publicResultsVisibility": {
-      "label": "Publish results from",
-      "FINISHED_ONLY": "Finished matches only",
-      "RESULTS_COMPLETE": "Fully scored matches too",
-      "hint": "Applies to the athlete board, the kiosk view and the public results page. Finished matches only by default: as long as a match is not finished a time penalty can still arrive, and a result that is already public cannot be taken back."
-    },
-    "executionAutoRefresh": {
-      "label": "Keep the execution page up to date automatically",
-      "seconds": "Interval in seconds",
-      "hint": "The execution page picks up times, results, matches, round changes and check-ins in the background at the configured interval — without reloading the page. Allowed are 5 to 60 seconds, 5 by default. The sync rests while a dialog is open."
-    },
     "settings": {
-      "openExecutionInNewTab": "Open “Go to execution” in a new window",
       "shortLabels": "Short names instead of full competition names",
-      "compact": "Compact view",
-      "deviceHint": "All settings apply to this device only.",
-      "jumpTo": "Jump to",
-      "execution": {
-        "title": "Execution",
-        "hint": "How matches are finished and following rounds are created on race day, and how often the execution page keeps itself up to date. Applies to the whole event, not just this device."
-      }
+      "compact": "Compact view"
     },
     "invoice": {
-      "prefix": "Invoice prefix",
-      "paymentDueBy": "Registration payment due by",
-      "latePaymentDueBy": "Late registration payment due by"
+      "paymentDueBy": "Registration payment due by"
     },
     "invoices": {
       "infoCard": {
@@ -818,15 +774,11 @@
       }
     },
     "location": "Location",
-    "mixedTeamTerm": "Term for club-mixed teams",
     "upcoming": "Upcoming events",
     "toResults": "Go to result view",
     "registrationAvailable": {
       "timespan": "Registration period",
-      "timespanFrom": "Registration period start",
-      "timespanTo": "Registration period end",
       "lateTimespan": "Late registration period",
-      "lateTo": "Late registration period end",
       "from": "from",
       "to": "until",
       "unknown": "Not announced yet"
@@ -1504,11 +1456,6 @@
       "requirementIsValidValues": "Accepted values in requirement column",
       "participantsOpen": "Open",
       "participantsApproved": "Approved",
-      "tableHint": {
-        "part1": "Requirements can be created or edited ",
-        "part2Link": "here",
-        "part3": "."
-      },
       "checkInApp": "Checkable in app",
       "approve": "Approve",
       "checkedNote": "remark",
@@ -1581,20 +1528,20 @@
         "refinalizeRegistrations": "Refinalize Registrations",
         "keepTeamNumbers": {
           "keep": "Keep assigned entry numbers",
-          "hint": "Keep: teams with an entry number keep it; only newly registered teams get one, higher than the current highest in the competition. Don't keep: all entry numbers are assigned anew, except for teams that already appear in races."
+          "hint": "Keep: only newly registered teams get a number. Otherwise numbers are reassigned, except for teams in races."
         },
-        "reshuffle": "All teams already have an entry number. Refinalizing assigns entry numbers anew, except for teams that already appear in races. “Keep” is only offered while newly registered teams have no number yet.",
+        "reshuffle": "All teams have a number; refinalizing reassigns them, except for teams in races.",
         "success": "Registrations finalized: every team has an entry number.",
         "alignMaterialNumbers": "Assign entry numbers based on boat numbers",
         "material": {
           "openRequestsHint_one": "{{count}} material request is not decided yet. Decide first, then finalize, otherwise matching numbers only happen by chance.",
           "openRequestsHint_other": "{{count}} material requests are not decided yet. Decide first, then finalize, otherwise matching numbers only happen by chance.",
-          "numbersOn": "Checked: teams with a rental boat get their boat’s number as entry number where possible, and newly created rounds use the entry number as start number – the boat starts under its number in every race.",
-          "numbersOff": "Unchecked: newly created rounds assign start numbers per race from 1 (in later rounds the rank). If that differs from the number on the rental boat, displays show “differs”.",
-          "existingMatches": "Races already exist. They keep their start numbers, and their teams keep their entry numbers. Races with results cannot be aligned; to align races without results, delete their round and create it again.",
+          "numbersOn": "Rental boats get their boat number as entry number; new rounds use it as start number.",
+          "numbersOff": "New rounds assign start numbers per race from 1.",
+          "existingMatches": "Existing races keep their start numbers. To align: delete a round without results and create it again.",
           "providersError": "The event’s material providers could not be loaded. Finalizing is possible once they are loaded.",
-          "stateOn": "Start number = entry number: newly created rounds give every boat its entry number as start number in every race. Races that already exist keep their rule – to align them, delete the round and create it again (only without results). In races created this way, reordering in RaceClocker does not change start numbers.",
-          "stateOff": "Newly created rounds assign start numbers per race by seeding position (from 1, in later rounds the rank). For rental boats to carry their number in every race, finalize again with “Assign entry numbers based on boat numbers” and create the rounds afterwards."
+          "stateOn": "Start number = entry number in newly created rounds.",
+          "stateOff": "Start number per race by seeding position."
         },
         "whereNumbers": "Entry numbers were assigned per competition. They are shown in each competition’s “Registrations” tab (“Entry no. n” next to the team) and in the registration result (PDF, button above), and they order the seeding of the first round."
       }
@@ -1610,7 +1557,6 @@
       "documents": "Documents",
       "name": "Name",
       "tableHint": {
-        "description": "Will be provided upon event registration.",
         "part1": "In order to group and configure documents, ",
         "part2Link": "document types",
         "part3": " must first be defined."
@@ -2324,7 +2270,6 @@
       },
       "checkSeverity": {
         "title": "Severity of checks",
-        "description": "Sets per competition how much an unmet check weighs.",
         "setAll": "set all",
         "uniform": "all: {{severity}}",
         "mixed": "mixed",
@@ -3054,7 +2999,6 @@
       "inviteNeedsMaterialRead": "Inviting requires the right to read providers.",
       "counts": "Undecided requests: {{requests}} · open damages: {{damages}}",
       "description": "Invited providers create offers; clubs request equipment when registering. The provider decides on requests in their dashboard.",
-      "jumpLabel": "Equipment rental",
       "uninviteNamed": "Uninvite {{name}}",
       "uninviteTitle": "Uninvite {{name}}?",
       "uninviteInUse": "{{name}} already has requests from clubs and therefore cannot be uninvited. To stop new requests, the provider closes requests in its dashboard.",
@@ -5428,8 +5372,7 @@
       "noApps": "You have no app for this event.",
       "noAppsHint": "The public page shows schedule, live status and results.",
       "publicPage": "Public page",
-      "details": "About the event",
-      "edit": "Edit event"
+      "details": "About the event"
     },
     "status": {
       "raceOffice": {
@@ -5467,6 +5410,303 @@
     },
     "stations": {
       "hint": "Create stations, open their capture or share them to a device by link."
+    }
+  },
+  "settings": {
+    "sheet": {
+      "forEvent": "For the event",
+      "device": "This device",
+      "close": "Close settings",
+      "jumpTo": "Sections",
+      "deviceHint": "Applies only to this browser on this device and takes effect immediately.",
+      "noDevice": "This app has nothing to set for this device.",
+      "deviceElsewhere": "The settings for this device appear here while the dashboard is open."
+    },
+    "sections": {
+      "planning": "Planning",
+      "registrations": "Registrations",
+      "raceDay": "Race day",
+      "results": "Results",
+      "cash": "Finance",
+      "checks": "Checks",
+      "displays": "Displays",
+      "timing": "Timing",
+      "offers": "Offers and allocation",
+      "providers": "Providers of the event"
+    },
+    "section": {
+      "readOnly": "Read only – competition management can change this.",
+      "advanced": "Advanced"
+    },
+    "row": {
+      "affects": "Affects",
+      "more": "More",
+      "less": "Less",
+      "saving": "Saving",
+      "saved": "Saved",
+      "error": "Not saved",
+      "apply": "Apply",
+      "required": "Must not be empty.",
+      "whenEmpty": "Without value: {{value}}"
+    },
+    "value": {
+      "on": "on",
+      "off": "off",
+      "empty": "not set",
+      "none": "none"
+    },
+    "error": {
+      "load": "The settings could not be loaded.",
+      "save": "Not saved. Please try again.",
+      "forbidden": "Not saved: you may not change this setting."
+    },
+    "affects": {
+      "schedule": "Schedule",
+      "dashboard": "Referee dashboard",
+      "execution": "Execution",
+      "publicResults": "Results page",
+      "athleteBoard": "Athlete display",
+      "registrationForm": "Registration form",
+      "invoices": "Invoices",
+      "competitionPage": "Competition page",
+      "certificates": "Certificates and lists",
+      "exportPdf": "PDF bundle export",
+      "helperApp": "Helper app",
+      "startPage": "Start page",
+      "boards": "Displays",
+      "participants": "Participants",
+      "publicPage": "Public page",
+      "eventList": "Event list"
+    },
+    "raceOffice": {
+      "eventDays": {
+        "label": "Event days",
+        "effect": "The days of the event; “Operations from” sets when work on site starts that day.",
+        "more": "From “Operations from”, accreditation, requirements and check-in count for that day; it may be the evening before. Empty means: from the start of the day. Competitions are assigned on the day’s page."
+      },
+      "ratingCategories": {
+        "label": "Rating categories",
+        "effect": "Which rating categories the event uses, in which order and for which age."
+      },
+      "mixedTeamTerm": {
+        "label": "Term for mixed-club teams",
+        "effect": "The word shown on boats with athletes from several clubs.",
+        "empty": "default: club chain"
+      },
+      "registrationFrom": {
+        "label": "Registration from",
+        "effect": "From this time clubs can register.",
+        "empty": "registration open immediately"
+      },
+      "registrationTo": {
+        "label": "Registration deadline",
+        "effect": "After this the registration form accepts no regular entries.",
+        "empty": "no deadline"
+      },
+      "lateRegistrationTo": {
+        "label": "Late registration until",
+        "effect": "Late entries are possible until then; the late fee applies.",
+        "more": "Late entries only work in competitions that allow them. Without a value there is no late registration.",
+        "empty": "no late registration"
+      },
+      "selfRegistration": {
+        "label": "Participant self-registration",
+        "effect": "Participants can register themselves without their club entering them."
+      },
+      "crossClub": {
+        "label": "Register people of other clubs",
+        "effect": "Registrants can also find and enter people from other clubs.",
+        "more": "The search starts at two characters. Master data stays with the home club; the entry is still made for the own club."
+      },
+      "teamNumbers": {
+        "label": "Start number = entry number",
+        "effect": "Newly created rounds use the entry number as start number.",
+        "more": "Finalizing the registrations sets this rule (“Assign entry numbers based on boat numbers”); change it there. Existing races keep their rule.",
+        "on": "on (entry number)",
+        "off": "off (seeding position)",
+        "jump": "Change when finalizing registrations"
+      },
+      "requirements": {
+        "label": "Participant requirements",
+        "effect": "Which requirements apply in this event and to whom."
+      },
+      "selfSubmission": {
+        "label": "Submit results themselves",
+        "effect": "Teams submit their challenge results themselves."
+      },
+      "verification": {
+        "label": "Verify submitted results",
+        "effect": "Submitted results appear only after approval."
+      },
+      "chainProgression": {
+        "label": "Finish race and call the next",
+        "effect": "Finishing a race calls the next race in the schedule.",
+        "more": "The race office can always finish races from the schedule, regardless of this setting. “Manually” means: the next race is called in the “Now” band.",
+        "options": {
+          "SCHIEDSRICHTER": "Referees finish, next race automatically",
+          "REGATTABUERO": "Only the race office finishes, next race automatically",
+          "DEAKTIVIERT": "Referees finish, next race manually"
+        }
+      },
+      "followingRounds": {
+        "label": "Create following rounds automatically",
+        "effect": "Once a round is finished and scored, the next round’s pairings are set on their own.",
+        "more": "Nothing is called by this. Each competition can deviate in its execution; this setting is the default for that."
+      },
+      "autoRefresh": {
+        "label": "Execution refreshes itself",
+        "effect": "The execution page fetches times and results in the background."
+      },
+      "autoRefreshSeconds": {
+        "label": "Refresh interval",
+        "effect": "How often the execution page fetches, 5 to 60 seconds.",
+        "value": "every {{count}} seconds"
+      },
+      "publicResults": {
+        "label": "Show results publicly from",
+        "effect": "From which state a race shows its result publicly.",
+        "more": "Until a race is finished a time penalty may still come, and a published result cannot be taken back. That is why “race finished” is the default.",
+        "options": {
+          "FINISHED_ONLY": "Race finished",
+          "RESULTS_COMPLETE": "Race fully scored"
+        }
+      },
+      "templates": {
+        "label": "Templates for certificates and lists",
+        "effect": "Apply to all events and are assigned centrally.",
+        "builtIn": "built-in template",
+        "kinds": {
+          "AWARD_CERTIFICATE": "Award certificate",
+          "CERTIFICATE_OF_PARTICIPATION": "Participation certificate",
+          "START_LIST": "Start list",
+          "REGISTRATION_REPORT": "Registration result",
+          "INVOICE": "Invoice"
+        }
+      },
+      "exportBundle": {
+        "label": "Export bundle",
+        "effect": "Order of documents and start lists in the PDF bundle export."
+      },
+      "invoicePrefix": {
+        "label": "Invoice prefix",
+        "effect": "Precedes every invoice number of this event.",
+        "empty": "no prefix"
+      },
+      "paymentDueBy": {
+        "label": "Payment due for entry fees",
+        "effect": "When invoices for entry fees are due.",
+        "empty": "14 days after invoicing"
+      },
+      "latePaymentDueBy": {
+        "label": "Payment due for late fees",
+        "effect": "When invoices for late entries are due."
+      },
+      "bankAccount": {
+        "label": "Bank account",
+        "effect": "Shown as payee on this event’s invoices."
+      },
+      "contact": {
+        "label": "Contact",
+        "effect": "Shown as sender and contact on the invoices."
+      },
+      "invoiceTemplate": {
+        "label": "Invoice template",
+        "effect": "Layout of invoices; applies to all events."
+      },
+      "payee": {
+        "inherited": "Organizer default: {{value}}",
+        "useDefault": "Organizer default ({{value}})"
+      },
+      "globalLink": "Go to the organizer defaults"
+    },
+    "device": {
+      "schedule": {
+        "title": "Schedule",
+        "shortLabels": {
+          "label": "Short names",
+          "effect": "Races show race number and short name instead of the full name."
+        },
+        "newWindow": {
+          "label": "Execution in a new window",
+          "effect": "“To execution” opens the competition page in a new window."
+        }
+      }
+    },
+    "referee": {
+      "checks": {
+        "effect": "How serious an unmet check is per competition; the dashboard colors accordingly.",
+        "save": "Save checks"
+      }
+    },
+    "boards": {
+      "showBreaks": {
+        "label": "Show breaks on displays",
+        "effect": "Breaks and programme items from the schedule also appear on public displays."
+      }
+    },
+    "timing": {
+      "stationsHint": "Stations are created in the Timing app.",
+      "stationsLink": "Go to stations"
+    },
+    "material": {
+      "offers": {
+        "effect": "What the provider offers in this event and whether requests are still possible.",
+        "noProvider": "First choose a provider in Material rental."
+      },
+      "providers": {
+        "effect": "Which providers offer material for this event."
+      }
+    },
+    "deviation": {
+      "followingRounds": {
+        "label": "Following rounds automatically"
+      },
+      "default": "Default",
+      "ofEvent": "of the event",
+      "deviates": "deviating, default: {{value}}",
+      "deviate": "deviate",
+      "change": "change",
+      "followDefault": "Follow default ({{value}})",
+      "always": "{{value}} for this competition"
+    },
+    "setup": {
+      "title": "Set up event",
+      "subtitle": "What makes up the event as a whole. Each app is set up at its gear.",
+      "sections": {
+        "basics": "Basic data",
+        "publication": "Publication"
+      },
+      "name": {
+        "label": "Name",
+        "effect": "The event is called this everywhere."
+      },
+      "description": {
+        "label": "Description",
+        "effect": "Shown on the start page and the public page."
+      },
+      "location": {
+        "label": "Location",
+        "effect": "Shown in the start page header and on the public page."
+      },
+      "challenge": {
+        "label": "Challenge mode",
+        "effect": "Set when the event is created; cannot be changed afterwards.",
+        "more": "In challenge mode results count across the whole event; one result per team and competition, no tournament trees."
+      },
+      "published": {
+        "label": "Published",
+        "effect": "The event appears publicly, with schedule and results.",
+        "more": "Unpublished, only signed-in accounts with rights on the event see it.",
+        "link": "View public page"
+      },
+      "documents": {
+        "label": "Event documents",
+        "effect": "Announcement and further files to download."
+      }
+    },
+    "create": {
+      "hint": "Registration period, publication and everything else are set up afterwards.",
+      "distance": "Distance (m)"
     }
   }
 }

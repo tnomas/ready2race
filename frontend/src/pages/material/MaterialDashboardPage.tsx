@@ -9,7 +9,7 @@ import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {readMaterialGlobal} from '@authorization/privileges.ts'
 import {ErrorState, LoadingState, PageHeader} from '@components/ui'
-import MaterialSettingsPanel from '@components/material/MaterialSettingsPanel.tsx'
+import {useAppSettingsChanged} from '@components/appbar/appSettingsContext.ts'
 import MaterialRequestsPanel from '@components/material/MaterialRequestsPanel.tsx'
 import MaterialAssignmentPanel from '@components/material/MaterialAssignmentPanel.tsx'
 import MaterialDamagesPanel from '@components/material/MaterialDamagesPanel.tsx'
@@ -37,7 +37,6 @@ const TAB_TITLE_KEYS = {
     requests: 'apps.areas.requests',
     assignment: 'apps.areas.assignment',
     damages: 'apps.areas.damages',
-    settings: 'apps.frame.settings',
 } as const satisfies Record<MaterialTab, string>
 
 const MaterialDashboardPage = () => {
@@ -70,6 +69,8 @@ const MaterialDashboardPage = () => {
 
     const overviewState = useMaterialOverview({eventId, providerId})
     const {overview, pending, error, reload} = overviewState
+    // „Vergabe geschlossen" und Angebote ändern sich im Zahnrad (ADR-0116).
+    useAppSettingsChanged(reload)
     const conflicts = useMaterialConflicts(overview)
 
     const openRequests = requestFilterCounts(overview?.requests ?? []).OPEN
@@ -183,15 +184,6 @@ const MaterialDashboardPage = () => {
                             pending={pending}
                             canWrite={canWrite}
                             reloadOverview={reload}
-                        />
-                    )}
-                    {activeTab === 'settings' && (
-                        <MaterialSettingsPanel
-                            eventId={eventId}
-                            providerId={providerId}
-                            requestsClosed={overview.requestsClosed}
-                            canWrite={canWrite}
-                            reload={reload}
                         />
                     )}
                 </Box>

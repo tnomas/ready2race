@@ -5,7 +5,8 @@
  */
 
 /** Reiter in Anzeigereihenfolge; der erste ist der Rückfall. */
-export const MATERIAL_TABS = ['requests', 'assignment', 'damages', 'settings'] as const
+/** „Einstellungen" ist seit A3a kein Reiter mehr, sondern das Zahnrad der App (ADR-0116). */
+export const MATERIAL_TABS = ['requests', 'assignment', 'damages'] as const
 export type MaterialTab = (typeof MATERIAL_TABS)[number]
 
 export const isMaterialTab = (value: unknown): value is MaterialTab =>

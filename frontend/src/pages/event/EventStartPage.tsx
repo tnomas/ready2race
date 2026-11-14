@@ -1,7 +1,6 @@
 import {ReactNode} from 'react'
 import {
     Box,
-    Button,
     Card,
     Chip,
     Divider,
@@ -15,7 +14,7 @@ import {
 import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import AppsOutlined from '@mui/icons-material/AppsOutlined'
 import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline'
-import EditOutlined from '@mui/icons-material/EditOutlined'
+import TuneOutlined from '@mui/icons-material/TuneOutlined'
 import Forward from '@mui/icons-material/Forward'
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
 import PlaceIcon from '@mui/icons-material/Place'
@@ -31,10 +30,9 @@ import {
 import {EventDto} from '@api/types.gen.ts'
 import {readEventGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {useEntityAdministration, useFetch} from '@utils/hooks.ts'
+import {useFetch} from '@utils/hooks.ts'
 import {getRegistrationPeriods, getRegistrationState} from '@utils/helpers.ts'
 import {ButtonLink, EmptyState, PageHeader, SectionHeader} from '@components/ui'
-import EventDialog from '@components/event/EventDialog.tsx'
 import AreaButton from '@components/event/apps/AreaButton.tsx'
 import {requestFilterCounts} from '@components/material/materialWorkplace.ts'
 import {primaryTextColor, statusTextColor} from '../../theme/themeColors.ts'
@@ -44,7 +42,6 @@ import {canEditEvent, eventDateRange} from './eventPageLogic.ts'
 
 type Props = {
     event: EventDto
-    reloadEvent: () => void
     eventDays: string[]
     apps: VisibleEventApp[]
     /** Hat der eigene Verein schon gemeldet (nur mit Meldungs-Leserecht OWN verlässlich)? */
@@ -60,10 +57,9 @@ type Props = {
  * Zustandszeilen kommen nur aus bestehenden Endpunkten (`eventAppStatus.ts`); Apps ohne günstige
  * Quelle (Schiedsrichter, Sprecher, Helfer) zeigen ihre Beschreibung.
  */
-const EventStartPage = ({event, reloadEvent, eventDays, apps, hasOwnRegistration}: Props) => {
+const EventStartPage = ({event, eventDays, apps, hasOwnRegistration}: Props) => {
     const {t} = useTranslation()
     const user = useUser()
-    const eventAdministration = useEntityAdministration<EventDto>(t('event.event'))
 
     const registrationState = getRegistrationState(event)
     const hasRegistrationPeriod = Boolean(
@@ -110,12 +106,13 @@ const EventStartPage = ({event, reloadEvent, eventDays, apps, hasOwnRegistration
         canRegister || canEditEvent(user.checkPrivilege) ? (
             <>
                 {canEditEvent(user.checkPrivilege) && (
-                    <Button
+                    <ButtonLink
+                        to={'/event/$eventId/setup'}
+                        params={{eventId: event.id}}
                         variant={'outlined'}
-                        startIcon={<EditOutlined />}
-                        onClick={() => eventAdministration.table.openDialog(event)}>
-                        {t('apps.start.edit')}
-                    </Button>
+                        startIcon={<TuneOutlined />}>
+                        {t('settings.setup.title')}
+                    </ButtonLink>
                 )}
                 {canRegister && <RegisterButton eventId={event.id} edit={hasOwnRegistration} />}
             </>
@@ -163,7 +160,6 @@ const EventStartPage = ({event, reloadEvent, eventDays, apps, hasOwnRegistration
                 )}
                 <EventDetails event={event} />
             </Stack>
-            <EventDialog {...eventAdministration.dialog} reloadData={reloadEvent} />
         </Box>
     )
 }

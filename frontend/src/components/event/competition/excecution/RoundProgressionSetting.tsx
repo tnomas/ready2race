@@ -1,16 +1,14 @@
-import {Box, Stack, Typography} from '@mui/material'
-import {FormContainer, useForm, useWatch} from 'react-hook-form-mui'
+import {useState} from 'react'
+import {Button, CircularProgress, Link, Menu, MenuItem, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
-import {useState} from 'react'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {
     CompetitionScopeProps,
     useCompetitionScope,
 } from '@components/event/competition/excecution/competitionScope.ts'
 import {getRoundProgressionConfig, updateRoundProgressionConfig} from '@api/sdk.gen.ts'
-import {FormInputRadioButtonGroup} from '@components/form/input/FormInputRadioButtonGroup.tsx'
-import {SubmitButton} from '@components/form/SubmitButton.tsx'
+import {useAppSettings, useAppSettingsChanged} from '@components/appbar/appSettingsContext.ts'
 import {
     choiceFromDto,
     effectiveFromChoice,
@@ -18,108 +16,106 @@ import {
     RoundProgressionChoice,
 } from './roundProgressionForm.ts'
 
-type RoundProgressionForm = {
-    choice: RoundProgressionChoice
-}
-
-const choiceLabelKeys = {
-    INHERIT: 'event.autoCreateFollowingRounds.INHERIT',
-    ENABLED: 'event.autoCreateFollowingRounds.ENABLED',
-    DISABLED: 'event.autoCreateFollowingRounds.DISABLED',
-} as const satisfies Record<RoundProgressionChoice, string>
-
 /**
- * Übersteuert für diesen Wettkampf, ob nach einer beendeten Runde die Paarungen der nächsten Runde
- * automatisch entstehen. Bewusst im Zahnrad-Popover neben dem Knopf für die nächste Runde: die
- * Einstellung betrifft genau das, was daneben angestoßen wird — aber sie ist ein Ausnahmefall-
- * Override, und als offenes Formular thronte sie über der ganzen Durchführung (Nutzer-Feedback
- * aus dem Veranstaltungs-Modus, 12.08.2026).
- *
- * Erben (`INHERIT`) ist der Normalfall - die Veranstaltung entscheidet dann für alle ihre
- * Wettkämpfe auf einmal (siehe `EventDialog.tsx`). Das Backend liefert beim Laden bereits fertig
- * gerechnet, was gilt (`effective` in [RoundProgressionConfigDto]) - das gilt aber nur für den
- * geladenen Stand. Sobald der Nutzer eine andere Auswahl trifft, muss der Hinweistext darunter
- * mitziehen, ohne auf Speichern zu warten; dafür wird `effectiveFromChoice` auf die aktuelle
- * Formularauswahl angewandt statt auf den geladenen Wert.
+ * „Folgerunden automatisch erzeugen" am Wettkampf (Abweichung am Objekt, Design 7.1, ADR-0116):
+ * eine Zeile „Vorgabe: an · abweichen". Die Erklärung steht bei der Vorgabe (Zahnrad des
+ * Regattabüros › Renntag); „Vorgabe" springt dorthin. Abweichen speichert sofort.
  */
 const RoundProgressionSetting = (scope: CompetitionScopeProps) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
-
+    const settings = useAppSettings()
     const {eventId, competitionId} = useCompetitionScope(scope)
-
     const [submitting, setSubmitting] = useState(false)
-    const [eventDefault, setEventDefault] = useState(false)
+    const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 
-    const formContext = useForm<RoundProgressionForm>({defaultValues: {choice: 'INHERIT'}})
+    const {data, reload} = useFetch(
+        signal => getRoundProgressionConfig({signal, path: {eventId, competitionId}}),
+        {deps: [eventId, competitionId]},
+    )
+    // Ändert jemand die Vorgabe im Zahnrad, zieht die Zeile nach.
+    useAppSettingsChanged(reload)
+    if (!data) return null
 
-    useFetch(signal => getRoundProgressionConfig({signal, path: {eventId, competitionId}}), {
-        onResponse: ({data, error}) => {
-            if (error) {
-                feedback.error(t('common.error.unexpected'))
-            } else if (data) {
-                formContext.reset({choice: choiceFromDto(data)})
-                setEventDefault(data.eventAutoCreateFollowingRounds)
-            }
-        },
-        deps: [eventId, competitionId],
-    })
+    const choice = choiceFromDto(data)
+    const eventDefault = data.eventAutoCreateFollowingRounds
+    const onOff = (value: boolean) => (value ? t('settings.value.on') : t('settings.value.off'))
 
-    // useWatch() ohne `name` typisiert das Ergebnis als DeepPartialSkipArrayKey<RoundProgressionForm>;
-    // tatsächlich ist jedes Feld belegt, weil defaultValues bereits alle Felder abdeckt.
-    const {choice} = useWatch<RoundProgressionForm>({
-        control: formContext.control,
-    }) as RoundProgressionForm
-    const effective = effectiveFromChoice(choice, eventDefault)
+    const set = async (next: RoundProgressionChoice) => {
+        setAnchor(null)
+        const {error} = await runRequest(setSubmitting, () =>
+            updateRoundProgressionConfig({
+                path: {eventId, competitionId},
+                body: requestFromChoice(next),
+            }),
+        )
+        if (isRequestNetworkError(error)) feedback.error(t('common.error.network'))
+        else if (error) feedback.error(t('common.error.unexpected'))
+        else {
+            feedback.success(t('event.competition.execution.roundProgression.saved'))
+            reload()
+        }
+    }
+
+    const openDefault = settings.available
+        ? () => settings.open({app: 'raceOffice', section: 'raceDay'})
+        : undefined
 
     return (
-        <Box>
-            <FormContainer
-                formContext={formContext}
-                onSuccess={async (data: RoundProgressionForm) => {
-                    const {error} = await runRequest(setSubmitting, () =>
-                        updateRoundProgressionConfig({
-                            path: {eventId, competitionId},
-                            body: requestFromChoice(data.choice),
-                        }),
-                    )
-
-                    if (isRequestNetworkError(error)) {
-                        feedback.error(t('common.error.network'))
-                    } else if (error) {
-                        feedback.error(t('common.error.unexpected'))
-                    } else {
-                        feedback.success(t('event.competition.execution.roundProgression.saved'))
-                    }
-                }}>
-                <Stack direction={'row'} spacing={2} alignItems={'center'} flexWrap={'wrap'}>
-                    <FormInputRadioButtonGroup
-                        name={'choice'}
-                        label={t('event.autoCreateFollowingRounds.label')}
-                        row
-                        options={(['INHERIT', 'ENABLED', 'DISABLED'] as const).map(option => ({
-                            id: option,
-                            label: t(choiceLabelKeys[option]),
-                        }))}
-                    />
-                    <SubmitButton submitting={submitting}>{t('common.save')}</SubmitButton>
-                </Stack>
-                {/* Was die aktuelle Auswahl bedeutet - live aus dem Formular berechnet, damit der
-                    Hinweis der Auswahl folgt und nicht erst nach dem Speichern nachzieht. */}
-                <Typography variant={'body2'} color={'text.secondary'}>
-                    {t(
-                        `event.autoCreateFollowingRounds.effective.${effective ? 'ENABLED' : 'DISABLED'}`,
-                    )}
-                </Typography>
-                {choice === 'INHERIT' && (
-                    <Typography variant={'body2'} color={'text.secondary'}>
-                        {t('event.autoCreateFollowingRounds.inherited', {
-                            value: t(choiceLabelKeys[eventDefault ? 'ENABLED' : 'DISABLED']),
-                        })}
-                    </Typography>
+        <Stack direction={'row'} spacing={1} alignItems={'center'} flexWrap={'wrap'}>
+            <Typography variant={'body2'}>
+                {t('settings.deviation.followingRounds.label')}:{' '}
+                <strong>{onOff(effectiveFromChoice(choice, eventDefault))}</strong>
+            </Typography>
+            <Typography variant={'body2'} color={'text.secondary'}>
+                {choice === 'INHERIT' ? (
+                    <>
+                        {openDefault ? (
+                            <Link
+                                component={'button'}
+                                onClick={openDefault}
+                                sx={{cursor: 'pointer'}}>
+                                {t('settings.deviation.default')}
+                            </Link>
+                        ) : (
+                            t('settings.deviation.default')
+                        )}{' '}
+                        {t('settings.deviation.ofEvent')}
+                    </>
+                ) : (
+                    t('settings.deviation.deviates', {value: onOff(eventDefault)})
                 )}
-            </FormContainer>
-        </Box>
+            </Typography>
+            {submitting ? (
+                <CircularProgress size={16} />
+            ) : (
+                <Button
+                    size={'small'}
+                    onClick={e => setAnchor(e.currentTarget)}
+                    sx={{cursor: 'pointer'}}>
+                    {choice === 'INHERIT'
+                        ? t('settings.deviation.deviate')
+                        : t('settings.deviation.change')}
+                </Button>
+            )}
+            <Menu anchorEl={anchor} open={anchor !== null} onClose={() => setAnchor(null)}>
+                {choice !== 'INHERIT' && (
+                    <MenuItem onClick={() => void set('INHERIT')}>
+                        {t('settings.deviation.followDefault', {value: onOff(eventDefault)})}
+                    </MenuItem>
+                )}
+                {choice !== 'ENABLED' && (
+                    <MenuItem onClick={() => void set('ENABLED')}>
+                        {t('settings.deviation.always', {value: t('settings.value.on')})}
+                    </MenuItem>
+                )}
+                {choice !== 'DISABLED' && (
+                    <MenuItem onClick={() => void set('DISABLED')}>
+                        {t('settings.deviation.always', {value: t('settings.value.off')})}
+                    </MenuItem>
+                )}
+            </Menu>
+        </Stack>
     )
 }
 

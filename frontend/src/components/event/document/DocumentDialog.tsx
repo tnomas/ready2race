@@ -7,7 +7,7 @@ import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
 import FormInputAutocomplete from '@components/form/input/FormInputAutocomplete.tsx'
 import {useFetch} from '@utils/hooks.ts'
 import {addDocuments, getDocumentTypes, updateDocument} from '@api/sdk.gen.ts'
-import {eventIndexRoute} from '@routes'
+import {eventRoute} from '@routes'
 import {Box, IconButton, Stack, Typography} from '@mui/material'
 import {Delete} from '@mui/icons-material'
 import SelectFileButton from '@components/SelectFileButton.tsx'
@@ -94,7 +94,7 @@ const FileSelection = () => {
 }
 
 const DocumentDialog = (props: BaseEntityDialogProps<EventDocumentDto>) => {
-    const {eventId} = eventIndexRoute.useParams()
+    const {eventId} = eventRoute.useParams()
     const {t} = useTranslation()
 
     const formContext = useForm<Form>()

@@ -4,7 +4,7 @@ import {EventDocumentDto} from '@api/types.gen.ts'
 import {GridActionsCellItem, GridColDef, GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {deleteDocument, downloadDocument, getDocuments} from '@api/sdk.gen.ts'
-import {eventIndexRoute} from '@routes'
+import {eventRoute} from '@routes'
 import {Download} from '@mui/icons-material'
 import {Box} from '@mui/material'
 import {downloadNamed} from '@utils/download.ts'
@@ -23,7 +23,7 @@ const DocumentTable = (props: BaseEntityTableProps<EventDocumentDto>) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
 
-    const {eventId} = eventIndexRoute.useParams()
+    const {eventId} = eventRoute.useParams()
 
     const dataRequest = (signal: AbortSignal, paginationParameters: PaginationParameters) =>
         getDocuments({

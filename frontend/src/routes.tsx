@@ -46,6 +46,8 @@ import {validateConfigurationSearch} from './pages/configurationPageLogic.ts'
 import {readRememberedEvent} from './components/qrApp/appMemory.ts'
 import {browserStore, readLastEvent} from './utils/navigation/lastEvent.ts'
 import {startPageRedirect, workplaceBackLink} from './pages/event/eventApps.ts'
+import {legacySettingsTarget} from './pages/event/appSettingsLogic.ts'
+import {updateEventAnyScope} from './pages/event/eventPageLogic.ts'
 import {scanRightsOf} from './components/qrApp/appAccess.ts'
 import {parseResultsTabSearch} from './pages/results/resultsTab.ts'
 import {Outlet} from '@tanstack/react-router'
@@ -95,6 +97,7 @@ const UserPage = lazyPage(() => import('./pages/user/UserPage.tsx'))
 const RolesPage = lazyPage(() => import('./pages/user/RolesPage.tsx'))
 const EventsPage = lazyPage(() => import('./pages/event/EventsPage.tsx'))
 const EventPage = lazyPage(() => import('./pages/event/EventPage.tsx'))
+const EventSetupPage = lazyPage(() => import('./pages/event/EventSetupPage.tsx'))
 const CompetitionPage = lazyPage(() => import('./pages/event/CompetitionPage.tsx'))
 const EventDayPage = lazyPage(() => import('./pages/event/EventDayPage.tsx'))
 const EventInfoPage = lazyPage(() => import('./pages/event/EventInfoPage.tsx'))
@@ -406,6 +409,24 @@ export const eventIndexRoute = createRoute({
                 replace: true,
             })
         }
+        // Alter Bereich „Einstellungen": auf das zuständige Zahnrad bzw. „Veranstaltung
+        // einrichten" (ADR-0116).
+        if (rawTab === 'settings') {
+            const target = legacySettingsTarget(location.hash)
+            throw target.kind === 'setup'
+                ? redirect({
+                      to: '/event/$eventId/setup',
+                      params: {eventId: params.eventId},
+                      replace: true,
+                  })
+                : redirect({
+                      to: '/event/$eventId',
+                      params: {eventId: params.eventId},
+                      search: {tab: target.tab, settings: target.settings},
+                      hash: '',
+                      replace: true,
+                  })
+        }
         if (!context.loggedIn) {
             throw redirect({
                 to: '/results/event/$eventId',
@@ -414,6 +435,16 @@ export const eventIndexRoute = createRoute({
                 replace: true,
             })
         }
+    },
+})
+
+/** „Veranstaltung einrichten" (ADR-0116): Stammdaten und Veröffentlichung. */
+export const eventSetupRoute = createRoute({
+    getParentRoute: () => eventRoute,
+    path: '/setup',
+    component: EventSetupPage,
+    beforeLoad: ({context, location}) => {
+        checkAuth(context, location, updateEventAnyScope)
     },
 })
 
@@ -666,8 +697,17 @@ export const eventMaterialRoute = createRoute({
     path: 'material',
     component: MaterialDashboardPage,
     validateSearch: validateMaterialEventSearch,
-    beforeLoad: ({context, location}) => {
+    beforeLoad: ({context, location, params}) => {
         checkAuth(context, location, readMaterialOwn)
+        // Alter Reiter „Einstellungen": das Zahnrad der App über der Startseite (ADR-0116).
+        if ((location.search as Record<string, unknown>).tab === 'settings') {
+            throw redirect({
+                to: '/event/$eventId',
+                params: {eventId: params.eventId},
+                search: {settings: 'material.offers'},
+                replace: true,
+            })
+        }
     },
 })
 
@@ -1165,6 +1205,7 @@ const routeTree = rootRoute.addChildren([
             eventsIndexRoute,
             eventRoute.addChildren([
                 eventIndexRoute,
+                eventSetupRoute,
                 eventRegistrationRoute,
                 eventInfoRoute,
                 eventStreamScenesRoute,

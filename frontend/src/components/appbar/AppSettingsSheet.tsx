@@ -1,0 +1,300 @@
+import {lazy, ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {
+    Box,
+    Chip,
+    Drawer,
+    IconButton,
+    Stack,
+    Tab,
+    Tabs,
+    Typography,
+    useMediaQuery,
+    useTheme,
+} from '@mui/material'
+import CloseRounded from '@mui/icons-material/CloseRounded'
+import {useTranslation} from 'react-i18next'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {loadChunk} from '@utils/chunkReload.ts'
+import {LoadingState} from '@components/ui'
+import {
+    deviceSettingsVisible,
+    EVENT_APPS,
+    settingsSectionEditable,
+    SettingsSectionId,
+    visibleSettingsSections,
+} from '../../pages/event/eventApps.ts'
+import {
+    sectionAnchor,
+    type SettingsPane,
+    type SettingsRequest,
+} from '../../pages/event/appSettingsLogic.ts'
+import {AppSettingsContext, AppSettingsContextValue} from './appSettingsContext.ts'
+
+// Die Inhalte laden erst beim Öffnen (die Zeitnahme-Konfiguration ist groß).
+const AppSettingsContent = lazy(() =>
+    loadChunk(() => import('@components/event/settings/AppSettingsContent.tsx')),
+)
+
+/** Breite der Fläche: genug für Tabellen, schmal genug, dass das Arbeitsbild sichtbar bleibt. */
+const SHEET_WIDTH = 640
+const SHEET_WIDTH_WIDE = 880
+/** Die Sprungleiste klebt oben in der Fläche; Sprungziele landen darunter. */
+const SECTION_NAV_HEIGHT = 64
+
+/**
+ * Hält den Zustand der Seitenfläche und rendert sie (ADR-0116). Sitzt im Rahmen um die ganze
+ * Verwaltung; geöffnet wird über `useAppSettings().open(...)`.
+ */
+export const AppSettingsProvider = ({
+    eventId,
+    children,
+}: {
+    eventId: string | null
+    children: ReactNode
+}) => {
+    const [request, setRequest] = useState<SettingsRequest | null>(null)
+    const [changedAt, setChangedAt] = useState(0)
+    const [deviceTarget, setDeviceTarget] = useState<HTMLElement | null>(null)
+    const [deviceCount, setDeviceCount] = useState(0)
+
+    // Wechselt die Veranstaltung, schließt die Fläche.
+    useEffect(() => setRequest(null), [eventId])
+
+    const registerDevice = useCallback(() => {
+        setDeviceCount(n => n + 1)
+        return () => setDeviceCount(n => n - 1)
+    }, [])
+
+    const value = useMemo<AppSettingsContextValue>(
+        () => ({
+            available: eventId !== null,
+            eventId,
+            request,
+            open: setRequest,
+            close: () => setRequest(null),
+            changedAt,
+            notifyChanged: () => setChangedAt(Date.now()),
+            deviceTarget,
+            registerDevice,
+        }),
+        [eventId, request, changedAt, deviceTarget, registerDevice],
+    )
+
+    return (
+        <AppSettingsContext.Provider value={value}>
+            {children}
+            {eventId !== null && (
+                <AppSettingsSheet
+                    eventId={eventId}
+                    request={request}
+                    onRequest={setRequest}
+                    onClose={() => setRequest(null)}
+                    onDeviceTarget={setDeviceTarget}
+                    pageDevice={deviceCount > 0}
+                />
+            )}
+        </AppSettingsContext.Provider>
+    )
+}
+
+const AppSettingsSheet = ({
+    eventId,
+    request,
+    onRequest,
+    onClose,
+    onDeviceTarget,
+    pageDevice,
+}: {
+    eventId: string
+    request: SettingsRequest | null
+    onRequest: (request: SettingsRequest) => void
+    onClose: () => void
+    onDeviceTarget: (el: HTMLElement | null) => void
+    pageDevice: boolean
+}) => {
+    const {t} = useTranslation()
+    const user = useUser()
+    const theme = useTheme()
+    const phone = useMediaQuery(theme.breakpoints.down('sm'))
+    const scrollRef = useRef<HTMLDivElement | null>(null)
+
+    const app = request ? EVENT_APPS.find(a => a.id === request.app) : undefined
+    const sections = app ? visibleSettingsSections(app, user) : []
+    const hasDevice = app ? deviceSettingsVisible(app, user) : false
+    const open = app !== undefined && (sections.length > 0 || hasDevice)
+    const pane: SettingsPane =
+        request?.pane === 'device' && hasDevice
+            ? 'device'
+            : sections.length === 0
+              ? 'device'
+              : 'event'
+    const wide = request?.app === 'timing'
+
+    // Zum angefragten Abschnitt springen, sobald er da ist (Inhalte laden nach).
+    useEffect(() => {
+        if (!open || pane !== 'event' || !request?.section) return
+        const id = sectionAnchor(request.section)
+        const timers = [50, 400, 1200].map(delay =>
+            window.setTimeout(() => {
+                const el = document.getElementById(id)
+                const box = scrollRef.current
+                if (el && box) box.scrollTop = el.offsetTop - (SECTION_NAV_HEIGHT + 8)
+            }, delay),
+        )
+        return () => timers.forEach(timer => window.clearTimeout(timer))
+    }, [open, pane, request?.section, request?.app])
+
+    const setPane = (next: SettingsPane) => request && onRequest({...request, pane: next})
+    const jump = (section: SettingsSectionId) =>
+        request && onRequest({app: request.app, section, pane: 'event'})
+
+    return (
+        <Drawer
+            anchor={phone ? 'bottom' : 'right'}
+            open={open}
+            onClose={onClose}
+            // „Dieses Gerät" einer Seite kommt per Portal hierher; der Behälter muss stehen.
+            keepMounted
+            PaperProps={{
+                'aria-labelledby': 'app-settings-title',
+                sx: {
+                    width: phone
+                        ? '100%'
+                        : `min(${wide ? SHEET_WIDTH_WIDE : SHEET_WIDTH}px, 100vw)`,
+                    height: phone ? '92dvh' : '100%',
+                    borderTopLeftRadius: phone ? 12 : 0,
+                    borderTopRightRadius: phone ? 12 : 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                },
+            }}>
+            {app && (
+                <Box
+                    sx={{
+                        px: {xs: 2, sm: 3},
+                        pt: 2,
+                        borderBottom: 1,
+                        borderColor: 'divider',
+                        flexShrink: 0,
+                    }}>
+                    <Stack direction={'row'} alignItems={'center'} spacing={1.5}>
+                        <Box
+                            aria-hidden
+                            sx={{
+                                width: 36,
+                                height: 36,
+                                borderRadius: 1,
+                                display: 'grid',
+                                placeItems: 'center',
+                                bgcolor: 'action.hover',
+                                color: 'primary.main',
+                                flexShrink: 0,
+                            }}>
+                            <app.icon fontSize={'small'} />
+                        </Box>
+                        <Box sx={{flex: 1, minWidth: 0}}>
+                            <Typography variant={'caption'} color={'text.secondary'}>
+                                {t('apps.frame.settings')}
+                            </Typography>
+                            <Typography
+                                id={'app-settings-title'}
+                                variant={'h2'}
+                                sx={{fontSize: '1.3rem', fontWeight: 700, lineHeight: 1.2}}>
+                                {t(app.nameKey)}
+                            </Typography>
+                        </Box>
+                        <IconButton
+                            onClick={onClose}
+                            aria-label={t('settings.sheet.close')}
+                            sx={{cursor: 'pointer'}}>
+                            <CloseRounded />
+                        </IconButton>
+                    </Stack>
+                    <Tabs
+                        value={pane}
+                        onChange={(_, next: SettingsPane) => setPane(next)}
+                        sx={{mt: 1, minHeight: 44}}>
+                        <Tab
+                            value={'event'}
+                            label={t('settings.sheet.forEvent')}
+                            disabled={sections.length === 0}
+                            sx={{minHeight: 44, cursor: 'pointer'}}
+                        />
+                        <Tab
+                            value={'device'}
+                            label={t('settings.sheet.device')}
+                            sx={{minHeight: 44, cursor: 'pointer'}}
+                        />
+                    </Tabs>
+                </Box>
+            )}
+            <Box ref={scrollRef} sx={{flex: 1, overflowY: 'auto', position: 'relative'}}>
+                {app && pane === 'event' && sections.length > 1 && (
+                    <Stack
+                        direction={'row'}
+                        gap={1}
+                        flexWrap={'wrap'}
+                        component={'nav'}
+                        aria-label={t('settings.sheet.jumpTo')}
+                        sx={{
+                            px: {xs: 2, sm: 3},
+                            py: 1.5,
+                            position: 'sticky',
+                            top: 0,
+                            zIndex: 1,
+                            bgcolor: 'background.paper',
+                            borderBottom: 1,
+                            borderColor: 'divider',
+                        }}>
+                        {sections.map(s => (
+                            <Chip
+                                key={s.id}
+                                label={t(s.labelKey)}
+                                onClick={() => jump(s.id)}
+                                color={request?.section === s.id ? 'primary' : 'default'}
+                                variant={request?.section === s.id ? 'filled' : 'outlined'}
+                                sx={{cursor: 'pointer'}}
+                            />
+                        ))}
+                    </Stack>
+                )}
+                {app && pane === 'event' && (
+                    <Stack spacing={5} sx={{px: {xs: 2, sm: 3}, py: 3}}>
+                        <Suspense fallback={<LoadingState />}>
+                            <AppSettingsContent
+                                eventId={eventId}
+                                appId={app.id}
+                                sections={sections.map(s => ({
+                                    id: s.id,
+                                    editable: settingsSectionEditable(s, user),
+                                    anchor: sectionAnchor(s.id),
+                                }))}
+                            />
+                        </Suspense>
+                    </Stack>
+                )}
+                <Box hidden={!app || pane !== 'device'} sx={{px: {xs: 2, sm: 3}, py: 3}}>
+                    {app && pane === 'device' && (
+                        <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 2}}>
+                            {t('settings.sheet.deviceHint')}
+                        </Typography>
+                    )}
+                    {app && pane === 'device' && app.id === 'raceOffice' && (
+                        <Suspense fallback={<LoadingState />}>
+                            <AppSettingsContent eventId={eventId} appId={app.id} device />
+                        </Suspense>
+                    )}
+                    {/* Hier rendert eine offene Seite ihr „Dieses Gerät" (Portal). */}
+                    <Box ref={onDeviceTarget} />
+                    {app && pane === 'device' && app.id !== 'raceOffice' && !pageDevice && (
+                        <Typography variant={'body2'} color={'text.secondary'}>
+                            {hasDevice
+                                ? t('settings.sheet.deviceElsewhere')
+                                : t('settings.sheet.noDevice')}
+                        </Typography>
+                    )}
+                </Box>
+            </Box>
+        </Drawer>
+    )
+}
