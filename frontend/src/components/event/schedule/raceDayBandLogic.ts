@@ -267,6 +267,14 @@ export const raceDayBand = (input: RaceDayBandInput): RaceDayBandModel => {
     }
 }
 
+/**
+ * Ob das Band an einem Lauf „Aufrufen" bzw. „Aufruf zurücknehmen" anbietet. Nicht an einem Lauf in
+ * Klärung — wie das Schiedsrichter-Dashboard (`matchControls`): Der Lauf ist gefahren und strittig,
+ * Zurücknehmen löschte seinen Ist-Start, Aufrufen änderte nichts Sichtbares. Gelöst wird die
+ * Klärung im Dashboard oder in der Durchführung.
+ */
+export const bandCallOffered = (m: BandMatch): boolean => m.status.state !== 'CLARIFICATION'
+
 /** Kurzform eines Laufs für Band, Rückfrage und Rückmeldung: „17 CM 4x+ · Vorlauf · Lauf 1". */
 export const bandMatchLabel = (m: BandMatch): string =>
     [

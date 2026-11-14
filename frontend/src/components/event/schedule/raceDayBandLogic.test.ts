@@ -5,6 +5,7 @@ import {
     UnplannedSetupMatchDto,
 } from '@api/types.gen.ts'
 import {
+    bandCallOffered,
     bandMatchLabel,
     raceDayBand,
     RaceDayBandInput,
@@ -114,6 +115,10 @@ describe('Band „Jetzt": Handgriffe', () => {
         expect(m.current.map(x => x.status.state)).toEqual(['CLARIFICATION'])
         expect(m.manual?.group.matches[0].slotId).toBe(b.id)
         expect(m.manual?.reason).toBe('idle')
+        // Wie im Schiedsrichter-Dashboard: an einem strittigen Lauf weder Aufrufen noch
+        // Zurücknehmen (das löschte den Ist-Start des gefahrenen Laufs).
+        expect(bandCallOffered(m.current[0])).toBe(false)
+        expect(bandCallOffered(m.manual!.group.matches[0])).toBe(true)
     })
 
     test('Tageswechsel: Tag 1 fertig, Tag 2 noch nicht begonnen → erster Lauf des Tages', () => {

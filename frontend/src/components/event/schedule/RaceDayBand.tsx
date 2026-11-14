@@ -19,6 +19,7 @@ import {MatchCall} from '@components/event/match/useMatchCall.ts'
 import {
     BandGroup,
     BandMatch,
+    bandCallOffered,
     bandMatchLabel,
     ManualReason,
     raceDayBand,
@@ -109,7 +110,7 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
     )
 
     const callButton = (m: BandMatch) =>
-        canCall && m.matchId ? (
+        canCall && m.matchId && bandCallOffered(m) ? (
             <MatchCallButton
                 matchCall={matchCall}
                 called={m.called}
