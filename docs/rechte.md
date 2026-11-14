@@ -37,7 +37,9 @@ Rollen und Superadmin nur ohne Kontext, eigene Rollen nur bei ihrem Ausrichter. 
 Migration sie hingelegt hätte (Plattform-Rolle plattformweit, sonst beim Ausrichter).
 
 **Einladung** an eine Adresse mit Konto: Die Einladung trägt das Konto, es bestätigt sie angemeldet
-(`POST /user/invitation/confirm`); `accept` (neues Konto) antwortet dann 409.
+(`POST /user/invitation/confirm`); `accept` (neues Konto) antwortet dann 409. Annahme und Bestätigung prüfen die
+Vergaberegeln noch einmal mit dem heutigen Stand des Einladenden im Kontext jeder Rolle; hat er das Recht verloren,
+antworten beide 404 wie bei einer unbekannten Einladung.
 
 **Auskunft:** `GET /login` liefert weiter die flache Liste `privileges` (Vereinigung) und zusätzlich `grants` (je
 Privileg und Zuweisung mit `organizerId`/`eventId`); `AppUserDto.assignments`, `EventDto.organizerId`.
