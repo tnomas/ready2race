@@ -1,7 +1,11 @@
 package de.lambda9.ready2race.backend.app.auth
 
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import de.lambda9.ready2race.backend.app.auth.boundary.ContextParams
+import de.lambda9.ready2race.backend.app.competitionProperties.entity.CompetitionPropertiesRequest
+import de.lambda9.ready2race.backend.app.timingConfig.entity.EventTimingConfigRequest
 import de.lambda9.ready2race.backend.app.auth.boundary.ORGANIZER_HEADER
+import de.lambda9.ready2race.backend.app.auth.boundary.RequestContextResolver
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.calls.requests.authenticateAnyWithToken
 import de.lambda9.ready2race.backend.database.ADMIN_ROLE
@@ -83,6 +87,8 @@ class RouteSeparationTest {
         "POST /timing/serverTime" to "öffentlich: Uhrzeitabgleich",
         "POST /caterer/transactions" to "Kontext im Rumpf: Rumpf zuerst (400 bei leerem Rumpf); mit Rumpf geprüft, siehe unten",
         "PUT /gapDocumentTemplateType/{documentType}/assignTemplate" to "Kontext im Rumpf: Rumpf zuerst (400 bei leerem Rumpf); mit Rumpf geprüft, siehe unten",
+        "PUT /app/appuser" to "Kontext im Rumpf: Rumpf zuerst (400 bei leerem Rumpf); mit Rumpf geprüft, siehe unten",
+        "PUT /app/participant" to "Kontext im Rumpf: Rumpf zuerst (400 bei leerem Rumpf); mit Rumpf geprüft, siehe unten",
         "PUT /user/{userId}" to "UPDATE USER OWN der Rolle Nutzer: Rumpf wird vor der Zielprüfung gelesen (400), ein fremdes Konto lehnt der Dienst ab",
         // Öffentliche Seiten einer veröffentlichten Veranstaltung (optionalAuthenticate bzw. ohne Anmeldung)
         "GET /app/{qrCodeId}" to "öffentlich: Band auflösen; Einzelheiten nur mit Recht in der Veranstaltung des Bands",
@@ -128,6 +134,20 @@ class RouteSeparationTest {
         assertEquals(emptySet(), unknown, "Pfadparameter ohne Einordnung in ContextParams")
 
         !seed()
+        // Die Auflösung Objekt -> Veranstaltung trifft für jedes Objekt der Veranstaltung A1 genau
+        // A1 (Review B2: vorher für Läufe, Meldungen, Sequenzen und Material nur über den Pfad belegt).
+        val deep = listOf(
+            "competitionId", "setupRoundId", "competitionMatchId", "matchId", "eventRegistrationId",
+            "competitionRegistrationId", "registrationId", "competitionMatchTeamId", "teamId", "noteId",
+            "sequenceId", "timeMarkId", "modeId", "tokenId", "sceneId", "slotId", "workshiftId",
+            "trackingId", "offerId", "requestId", "stationId", "boardId", "eventDayId", "taskId",
+            "eventDocumentId", "toneSetId", "raceId", "qrCodeId",
+        )
+        deep.forEach { name ->
+            val owners = !RequestContextResolver.ownersOf(listOf(name to objectsOfA.getValue(name)), "/api/event/x")
+            assertEquals(listOf<ContextParams.Owner>(ContextParams.Owner.OfEvent(eventA1)), owners, "Auflösung von $name")
+        }
+
         val foreign = !session(adminAt(organizer = orgB))
         val eventOnly = !session(adminAt(event = eventA1))
 
@@ -165,13 +185,25 @@ class RouteSeparationTest {
             }
         }
 
-        // Kontext im Rumpf: mit gültigem Rumpf, der auf A zeigt, lehnt die Prüfung ab.
+        // Kontext im Rumpf: mit gültigem Rumpf, der auf A zeigt, lehnt die Prüfung ab. Alle Fälle
+        // laufen durch; die Liste der durchgekommenen steht am Ende in einer Meldung.
+        val bodyLeaks = mutableListOf<String>()
         listOf(
             Triple("POST", "/caterer/transactions", """{"appUserId":"${UUID.randomUUID()}","price":1,"eventId":"$eventA1"}"""),
             Triple("PUT", "/gapDocumentTemplateType/CERTIFICATE_OF_PARTICIPATION/assignTemplate", """{"template":"${objectsOfA["gapDocumentTemplateId"]}"}"""),
             Triple("PUT", "/assignedBankAccount", """{"bankAccount":"${objectsOfA["bankAccountId"]}","event":"$eventA1"}"""),
             Triple("PUT", "/assignedContact", """{"contact":"${objectsOfA["contactId"]}","event":"$eventA1"}"""),
             Triple("PUT", "/documentTemplateType/INVOICE/assignTemplate", """{"template":"${objectsOfA["documentTemplateId"]}","event":"$eventA1"}"""),
+            // Review B2: Veranstaltung nur im Rumpf - das Band einer fremden Veranstaltung.
+            Triple("PUT", "/app/appuser", """{"id":"${UUID.randomUUID()}","qrCodeId":"qr-fremd","eventId":"$eventA1"}"""),
+            Triple("PUT", "/app/participant", """{"id":"${UUID.randomUUID()}","qrCodeId":"qr-fremd","eventId":"$eventA1"}"""),
+            // Review B2: eigene Veranstaltung im Pfad, Katalog-Objekte von A im Rumpf.
+            Triple("POST", "/event/$eventB1/ratingCategories", """{"ratingCategories":[{"ratingCategory":"${objectsOfA["ratingCategoryId"]}","yearFrom":null,"yearTo":null}]}"""),
+            Triple("POST", "/event/$eventB1/competition", propertiesWith(competitionCategory = objectsOfA["competitionCategoryId"])),
+            Triple("POST", "/competitionTemplate", propertiesWith(competitionCategory = objectsOfA["competitionCategoryId"])),
+            Triple("PUT", "/event/$eventB1/timing-config", jacksonObjectMapper().writeValueAsString(EventTimingConfigRequest.example.copy(startlistConfig = UUID.fromString(objectsOfA["startListConfigId"]), resultImportConfig = null))),
+            Triple("POST", "/event/$eventB1/workshift", """{"workType":"${objectsOfA["workTypeId"]}","timeFrom":"2026-11-15T10:00:00","timeTo":"2026-11-15T11:00:00","minUser":1,"maxUser":null,"remark":null,"assignedUsers":[]}"""),
+            Triple("POST", "/event/$eventB1/participantRequirement/namedParticipant/${UUID.randomUUID()}", """{"requirementId":"${objectsOfA["participantRequirementId"]}","qrCodeRequired":false}"""),
         ).forEach { (method, path, body) ->
             val r = client.request("/api$path") {
                 this.method = HttpMethod.parse(method)
@@ -179,8 +211,35 @@ class RouteSeparationTest {
                 contentType(ContentType.Application.Json)
                 setBody(body)
             }
-            assertTrue(refused(r.status, r.bodyAsText()), "$method $path mit Rumpf aus A: ${r.status}")
+            if (!refused(r.status, r.bodyAsText())) bodyLeaks += "fremd: $method $path -> ${r.status.value} ${r.bodyAsText().take(300)}"
         }
+
+        // Review B2: Konto nur an A1, Pfad in A1, Objekte von A2 im Rumpf.
+        listOf(
+            Triple("PUT", "/event/$eventA1/competition/${objectsOfA["competitionId"]}/days", """{"days":["${objectsOfA2["eventDayId"]}"]}"""),
+            Triple("POST", "/event/$eventA1/participantRequirement/approve/participant", """{"requirementId":"${objectsOfA["participantRequirementId"]}","participantId":"${UUID.randomUUID()}","approved":true,"competitionId":"${objectsOfA2["competitionId"]}"}"""),
+            Triple("PUT", "/event/$eventA1/eventDay/${objectsOfA["eventDayId"]}/competitions", """{"competitions":["${objectsOfA2["competitionId"]}"]}"""),
+            Triple("PUT", "/app/appuser", """{"id":"${UUID.randomUUID()}","qrCodeId":"qr-a2","eventId":"$eventA2"}"""),
+        ).forEach { (method, path, body) ->
+            val r = client.request("/api$path") {
+                this.method = HttpMethod.parse(method)
+                header("X-Api-Session", eventOnly)
+                contentType(ContentType.Application.Json)
+                setBody(body)
+            }
+            if (!refused(r.status, r.bodyAsText())) bodyLeaks += "nurA1: $method $path -> ${r.status.value}"
+        }
+        assertEquals(emptyList(), bodyLeaks, "Objekte im Rumpf nicht abgelehnt")
+
+        // Gegenprobe: Ein Helfer nur an A1 ordnet dort ein Band zu (vorher 403, weil nur der
+        // Ausrichter als Kontext galt).
+        val ownQr = client.put("/api/app/appuser") {
+            header("X-Api-Session", eventOnly)
+            contentType(ContentType.Application.Json)
+            // Das Systemkonto gibt es in jeder Datenbank (siehe Band im Seed).
+            setBody("""{"id":"00000000-0000-0000-0000-000000000000","qrCodeId":"qr-a1-neu","eventId":"$eventA1"}""")
+        }
+        assertTrue(ownQr.status.isSuccess(), "Band an A1 mit Rolle an A1: ${ownQr.status} ${ownQr.bodyAsText()}")
 
         // Öffentliche Route, fremdes Objekt unter eigener Veranstaltung: auch anonym 404.
         val anonymous = client.get("/api/event/$eventB1/competition/${objectsOfA["competitionId"]}")
@@ -260,6 +319,12 @@ class RouteSeparationTest {
         status == HttpStatusCode.Unauthorized || status == HttpStatusCode.Forbidden ||
             (status == HttpStatusCode.NotFound && body.contains("Object not found in this context"))
 
+    /** Ein gültiger Rumpf für Wettkampf bzw. Vorlage mit einem Katalog-Objekt. */
+    private fun propertiesWith(competitionCategory: String?): String =
+        jacksonObjectMapper().writeValueAsString(
+            CompetitionPropertiesRequest.example.copy(competitionCategory = competitionCategory?.let(UUID::fromString), setupTemplate = null, challengeConfig = null)
+        )
+
     private fun sessionToken(header: String): String = Regex("\"token\"\\s*:\\s*\"([^\"]+)\"").find(header)!!.groupValues[1]
 
     private data class Account(val organizer: UUID?, val event: UUID?)
@@ -321,6 +386,15 @@ class RouteSeparationTest {
         )
         one("roleId", "insert into role (id, name, static, organizer, created_at, updated_at) values (?, 'Eigene Rolle A', false, ?, now(), now())", FIRST_ORGANIZER)
 
+        val club = UUID.randomUUID()
+        execute("insert into club (id, name, created_at, updated_at) values (?, 'Ruderverein', now(), now())", club)
+        val participant = UUID.randomUUID()
+        execute("insert into participant (id, club, firstname, lastname, gender, year, created_at, updated_at) values (?, ?, 'R', 'V', 'F'::gender, 2000, now(), now())", participant, club)
+        val provider = UUID.randomUUID()
+        execute("insert into material_provider (id, name, created_at, updated_at) values (?, 'Bootsverleih', now(), now())", provider)
+        val materialType = UUID.randomUUID()
+        execute("insert into material_type (id, name, category, created_at, updated_at) values (?, 'Gig-Vierer', 'BOAT', now(), now())", materialType)
+
         // Objekte der Veranstaltung A1 (für Durchlauf 4) und A2 (für das Konto nur an A1)
         fun eventObjects(event: UUID, into: MutableMap<String, String>) {
             fun obj(name: String, sql: String, vararg args: Any?) {
@@ -329,10 +403,38 @@ class RouteSeparationTest {
                 into[name] = id.toString()
             }
             obj("competitionId", "insert into competition (id, event, created_at, updated_at) values (?, ?, now(), now())", event)
+            val properties = UUID.randomUUID()
             execute(
                 "insert into competition_properties (id, competition, identifier, name) values (?, ?, '1', 'Rennen')",
-                UUID.randomUUID(), UUID.fromString(into["competitionId"]),
+                properties, UUID.fromString(into["competitionId"]),
             )
+            // Objekte tief unter der Veranstaltung (Review B2): Ablauf, Lauf, Meldung, Boot im Lauf,
+            // Notiz, Sequenz, Material-Angebot und -Anfrage, Slot, Schicht, Modus, Szene, Marke,
+            // Geräte-Token, Check-in.
+            execute("insert into competition_setup (competition_properties, created_at, updated_at) values (?, now(), now())", properties)
+            obj("setupRoundId", "insert into competition_setup_round (id, competition_setup, name, required, use_default_seeding, places_option) values (?, ?, 'Vorlauf', true, true, 'EQUAL')", properties)
+            obj("competitionMatchId", "insert into competition_setup_match (id, competition_setup_round, weighting, execution_order) values (?, ?, 1, 1)", UUID.fromString(into["setupRoundId"]))
+            into["matchId"] = into["competitionMatchId"]!!
+            execute("insert into competition_match (competition_setup_match, created_at, updated_at) values (?, now(), now())", UUID.fromString(into["matchId"]))
+            obj("eventRegistrationId", "insert into event_registration (id, event, club, created_at, updated_at) values (?, ?, ?, now(), now())", event, club)
+            obj("competitionRegistrationId", "insert into competition_registration (id, competition, event_registration, club, created_at, updated_at) values (?, ?, ?, ?, now(), now())", UUID.fromString(into["competitionId"]), UUID.fromString(into["eventRegistrationId"]), club)
+            into["registrationId"] = into["competitionRegistrationId"]!!
+            obj("competitionMatchTeamId", "insert into competition_match_team (id, competition_match, competition_registration, start_number, created_at, updated_at) values (?, ?, ?, 1, now(), now())", UUID.fromString(into["matchId"]), UUID.fromString(into["registrationId"]))
+            into["teamId"] = into["competitionMatchTeamId"]!!
+            obj("noteId", "insert into match_team_note (id, competition_match_team, note, created_at) values (?, ?, 'Notiz', now())", UUID.fromString(into["teamId"]))
+            val station = UUID.randomUUID()
+            execute("insert into timing_station (id, event, name, type, sorting, created_at, updated_at) values (?, ?, 'Ziel', 'FINISH', 2, now(), now())", station, event)
+            obj("sequenceId", "insert into timing_start_sequence (id, event, station, mode, created_at, updated_at) values (?, ?, ?, 'MASS', now(), now())", event, station)
+            obj("timeMarkId", "insert into timing_time_mark (id, event, station, timestamp_millis, created_at) values (?, ?, ?, 0, now())", event, station)
+            obj("modeId", "insert into timing_mode (id, event, name, start_grouping, created_at, updated_at) values (?, ?, 'Modus', 'EINZEL', now(), now())", event)
+            obj("tokenId", "insert into timing_device_token (id, event, station, name, token_hash, created_at) values (?, ?, ?, 'Gerät', ?, now())", event, station, UUID.randomUUID().toString())
+            obj("sceneId", "insert into stream_scene (id, event, name, created_at, updated_at) values (?, ?, 'Szene', now(), now())", event)
+            obj("slotId", "insert into event_schedule_slot (id, event, name, start_time, created_at, updated_at) values (?, ?, 'Pause', now(), now(), now())", event)
+            obj("workshiftId", "insert into work_shift (id, event, work_type, time_from, time_to, min_user, created_at, updated_at) values (?, ?, ?, now(), now(), 1, now(), now())", event, UUID.fromString(objectsOfA["workTypeId"]))
+            obj("trackingId", "insert into participant_tracking (id, event, participant, scan_type, scanned_at) values (?, ?, ?, 'ENTRY', now())", event, participant)
+            execute("insert into event_has_material_provider (event, material_provider, created_at, updated_at) values (?, ?, now(), now())", event, provider)
+            obj("offerId", "insert into material_offer (id, event, material_provider, material_type, created_at, updated_at) values (?, ?, ?, ?, now(), now())", event, provider, materialType)
+            obj("requestId", "insert into material_request (id, material_offer, competition_registration, count, status, requested_at, created_at, updated_at) values (?, ?, ?, 1, 'REQUESTED', now(), now(), now())", UUID.fromString(into["offerId"]), UUID.fromString(into["registrationId"]))
             obj("eventDayId", "insert into event_day (id, event, date, created_at, updated_at) values (?, ?, current_date, now(), now())", event)
             obj("eventDocumentId", "insert into event_document (id, event, name, created_at, updated_at) values (?, ?, 'Dokument', now(), now())", event)
             obj("taskId", "insert into task (id, event, name, created_at, updated_at) values (?, ?, 'Aufgabe', now(), now())", event)

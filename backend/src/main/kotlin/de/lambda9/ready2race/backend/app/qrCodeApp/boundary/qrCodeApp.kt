@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.auth.entity.LoginRequest
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.qrCodeApp.entity.QrCodeUpdateDto
 import de.lambda9.ready2race.backend.calls.requests.authenticate
+import de.lambda9.ready2race.backend.calls.requests.authenticateIn
 import de.lambda9.ready2race.backend.calls.requests.optionalAuthenticate
 import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -38,18 +39,19 @@ fun Route.qrCodeApp() {
 
         put("/appuser") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateAppQrManagementGlobal)
-
+                // Die Veranstaltung steht nur im Rumpf: dort prüfen (ADR-0115). Ohne das galt der
+                // Kontext der Anfrage (Ausrichter des Kontos), und ein Band ließ sich in eine fremde
+                // Veranstaltung schreiben; Helfer mit Rolle nur an der Veranstaltung kamen nicht durch.
                 val payload = !receiveKIO(QrCodeUpdateDto.QrCodeAppuserUpdate.example)
+                val user = !authenticateIn(Privilege.UpdateAppQrManagementGlobal, "eventId" to payload.eventId)
                 QrCodeAppService.updateQrCode(payload, user)
             }
         }
 
         put("/participant") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateAppQrManagementGlobal)
-
                 val payload = !receiveKIO(QrCodeUpdateDto.QrCodeParticipantUpdate.example)
+                val user = !authenticateIn(Privilege.UpdateAppQrManagementGlobal, "eventId" to payload.eventId)
                 QrCodeAppService.updateQrCode(payload, user)
             }
         }

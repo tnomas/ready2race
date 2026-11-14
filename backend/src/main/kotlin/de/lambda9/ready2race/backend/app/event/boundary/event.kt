@@ -192,6 +192,8 @@ fun Route.event() {
                         val user = !authenticate(Privilege.UpdateEventGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val body = !receiveKIO(RatingCategoriesToEventRequest.example)
+                        // Wertungskategorien eines fremden Ausrichters: 404 (ADR-0115).
+                        !requireInContext("ratingCategoryId" to body.ratingCategories.map { it.ratingCategory })
 
                         RatingCategoryService.assignToEvent(eventId, user.id!!, body)
                     }

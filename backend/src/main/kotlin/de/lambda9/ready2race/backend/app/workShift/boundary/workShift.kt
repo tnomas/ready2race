@@ -28,6 +28,8 @@ fun Route.workShift() {
                 val user = !authenticate(Privilege.UpdateEventGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val body = !receiveKIO(WorkShiftUpsertDto.example)
+                // Arbeitsart eines fremden Ausrichters: 404 (ADR-0115).
+                !requireInContext("workTypeId" to body.workType)
 
                 WorkShiftService.addWorkShift(eventId, body, user.id!!)
             }
@@ -39,6 +41,9 @@ fun Route.workShift() {
                     val user = !authenticate(Privilege.UpdateEventGlobal)
                     val workshiftId = !pathParam("workshiftId", uuid)
                     val body = !receiveKIO(WorkShiftUpsertDto.example)
+                    !requireInContext("workTypeId" to body.workType)
+                // Arbeitsart eines fremden Ausrichters: 404 (ADR-0115).
+                !requireInContext("workTypeId" to body.workType)
 
                     WorkShiftService.updateWorkShift(workshiftId, body, user.id!!)
                 }

@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.timingConfig.entity.EventTimingConfigRe
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
+import de.lambda9.ready2race.backend.calls.requests.requireInContext
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.uuid
 import io.ktor.server.routing.*
@@ -26,6 +27,8 @@ fun Route.eventTimingConfig() {
                 val eventId = !pathParam("eventId", uuid)
 
                 val body = !receiveKIO(EventTimingConfigRequest.example)
+                // Startlisten- und Importformat gehören dem Ausrichter der Veranstaltung (ADR-0115).
+                !requireInContext("startListConfigId" to body.startlistConfig, "matchResultImportConfigId" to body.resultImportConfig)
                 TimingConfigService.updateEventTimingConfig(
                     eventId = eventId,
                     userId = user.id!!,

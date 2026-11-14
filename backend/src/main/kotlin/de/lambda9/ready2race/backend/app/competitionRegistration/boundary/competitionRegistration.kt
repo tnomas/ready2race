@@ -14,6 +14,7 @@ import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.queryParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
+import de.lambda9.ready2race.backend.calls.requests.requireInContext
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.boolean
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.enum
@@ -39,6 +40,8 @@ fun Route.competitionRegistration() {
                 val competitionId = !pathParam("competitionId", uuid)
                 val eventId = !pathParam("eventId", uuid)
                 val body = !receiveKIO(CompetitionRegistrationTeamUpsertDto.example)
+                // Wertungskategorie und Gebühren im Rumpf gehören zum Ausrichter (ADR-0115).
+                !requireInContext("ratingCategoryId" to body.ratingCategory, "feeId" to body.optionalFees)
                 !checkCallbackUrl(body.callbackUrl)
 
                 val requestProperties = when (scope) {
@@ -64,6 +67,9 @@ fun Route.competitionRegistration() {
                     val competitionId = !pathParam("competitionId", uuid)
                     val competitionRegistrationId = !pathParam("competitionRegistrationId", uuid)
                     val body = !receiveKIO(CompetitionRegistrationTeamUpsertDto.example)
+                    !requireInContext("ratingCategoryId" to body.ratingCategory, "feeId" to body.optionalFees)
+                // Wertungskategorie und Gebühren im Rumpf gehören zum Ausrichter (ADR-0115).
+                !requireInContext("ratingCategoryId" to body.ratingCategory, "feeId" to body.optionalFees)
                     !checkCallbackUrl(body.callbackUrl)
 
                     val requestProperties = when (scope) {

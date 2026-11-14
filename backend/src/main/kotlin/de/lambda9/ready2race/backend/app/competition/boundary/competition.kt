@@ -8,6 +8,7 @@ import de.lambda9.ready2race.backend.app.competition.entity.CompetitionWithPrope
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.competitionExecution
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.roundProgression
 import de.lambda9.ready2race.backend.app.competitionProperties.entity.CompetitionPropertiesRequest
+import de.lambda9.ready2race.backend.app.competitionProperties.boundary.contextObjects
 import de.lambda9.ready2race.backend.app.competitionRegistration.boundary.competitionRegistration
 import de.lambda9.ready2race.backend.app.competitionSetup.boundary.competitionSetup
 import de.lambda9.ready2race.backend.app.timing.boundary.competitionTimingStations
@@ -28,6 +29,8 @@ fun Route.competition() {
                 val eventId = !pathParam("eventId", uuid)
 
                 val body = !receiveKIO(CompetitionPropertiesRequest.example)
+                // Objekte im Rumpf gehören zum Kontext der Anfrage (ADR-0115).
+                !requireInContext(*body.contextObjects())
                 CompetitionService.addCompetition(body, user.id!!, eventId)
             }
         }
@@ -93,6 +96,8 @@ fun Route.competition() {
                     val eventId = !pathParam("eventId", uuid)
 
                     val body = !receiveKIO(CompetitionPropertiesRequest.example)
+                    // Objekte im Rumpf gehören zum Kontext der Anfrage (ADR-0115).
+                    !requireInContext(*body.contextObjects())
                     CompetitionService.updateCompetition(body, user.id!!, competitionId, eventId)
                 }
             }
@@ -111,6 +116,8 @@ fun Route.competition() {
                     val competitionId = !pathParam("competitionId", uuid)
 
                     val body = !receiveKIO(AssignDaysToCompetitionRequest.example)
+                    // Tage einer anderen Veranstaltung: 404 wie ein fremdes Objekt im Pfad (ADR-0115).
+                    !requireInContext("eventDayId" to body.days)
                     CompetitionService.updateEventDayHasCompetition(body, user.id!!, competitionId)
                 }
             }

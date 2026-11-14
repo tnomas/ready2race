@@ -72,6 +72,8 @@ fun Route.eventDocument() {
                     val id = !pathParam("eventDocumentId", uuid)
 
                     val body = !payload
+                    // Dokumenttyp eines fremden Ausrichters: 404 (ADR-0115).
+                    !requireInContext("eventDocumentTypeId" to body.documentType)
                     EventDocumentService.updateDocument(id, body, user.id!!)
                 }
             }

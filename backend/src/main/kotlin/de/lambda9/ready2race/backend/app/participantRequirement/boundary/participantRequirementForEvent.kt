@@ -150,6 +150,8 @@ fun Route.participantRequirementForEvent() {
                     val user = !authenticateAny(Privilege.UpdateEventGlobal, Privilege.UpdateAppEventRequirementGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(ParticipantRequirementCheckForEventUpsertDto.example)
+                    // Wettkampf, Bedingung und Teilnehmertyp im Rumpf gehören zum Kontext (ADR-0115).
+                    !requireInContext("competitionId" to body.competitionId, "requirementId" to body.requirementId, "namedParticipantId" to body.namedParticipantId)
                     ParticipantRequirementService.approveRequirementForEvent(eventId, body, user.id!!)
                 }
             }
@@ -161,6 +163,7 @@ fun Route.participantRequirementForEvent() {
                         val user = !authenticateAny(Privilege.UpdateEventGlobal, Privilege.UpdateAppEventRequirementGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val body = !receiveKIO(ParticipantRequirementApproveForParticipantDto.example)
+                        !requireInContext("competitionId" to body.competitionId, "requirementId" to body.requirementId, "namedParticipantId" to body.namedParticipantId)
                         ParticipantRequirementService.approveRequirementForParticipant(eventId, body, user.id!!)
                     }
                 }
@@ -199,6 +202,8 @@ fun Route.participantRequirementForEvent() {
                     val eventId = !pathParam("eventId", uuid)
                     val namedParticipantId = !pathParam("namedParticipantId", uuid)
                     val body = !receiveKIO(AssignRequirementToNamedParticipantDto.example)
+                    // Bedingung eines fremden Ausrichters: 404 (ADR-0115).
+                    !requireInContext("requirementId" to body.requirementId)
                     ParticipantRequirementService.assignRequirementToNamedParticipant(
                         eventId,
                         body.requirementId,
