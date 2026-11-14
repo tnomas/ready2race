@@ -1,6 +1,6 @@
 # ADR-0103: Veranstaltungsbereiche in der Seitenleiste nach Lebenszyklus, Seitenkopf mit Breadcrumbs, Reiter per Suchparameter
 
-- Status: angenommen
+- Status: teilweise ersetzt durch ADR-0112 (Bereichsmodell, Veranstaltungsblock der Seitenleiste, Rückwege nach „Betrieb“)
 - Datum: 2026-11-13
 - Bereich: frontend
 - Rekonstruiert: ja, aus der Commit-Historie des Zweigs
