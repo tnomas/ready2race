@@ -68,8 +68,11 @@ außen (Filter, zweiter Ausrichter, Einstiegsseite, Erscheinungsbild, Absender, 
   Mailvorlagen, `existsByName`-Prüfungen). Das ist B4; ein zweiter Ausrichter darf vorher nicht angelegt werden.
 - Schreibende Upserts der Standards und Zuordnungen grenzen schon auf den Ausrichter ein, der Rechnungszähler läuft
   je Ausrichter (`SequenceRepo.getAndIncrement(organizer, …)`, `addMissing` legt je Ausrichter an).
-- WebDAV-Exporte tragen ab jetzt die Spalte `organizer`; ein Import in eine andere Installation landet beim ersten
-  Ausrichter, weil die Kennung überall gleich ist. Ältere Exporte ohne die Spalte landen über den Default dort.
+- WebDAV-Exporte tragen ab jetzt die Spalte `organizer`. Der Import übernimmt sie **nicht**, sondern setzt jede
+  importierte Zeile auf den Zielausrichter (`ImportOrganizer`, Ziel aus `OrganizerContext.ofRequest()`); Job-Rollen
+  und Zuordnungen je Veranstaltung bleiben ohne. Das gilt auch für ältere Exporte ohne die Spalte. Eine übernommene
+  fremde Kennung schlüge am Fremdschlüssel fehl oder legte Daten bei einem fremden Ausrichter ab, und eine eigene
+  Rolle aus einem alten Export verletzte ohne Ausrichter den Check an `role` (Ergänzung aus dem Review von B1).
 - Vor dem Ausrollen ein Dump (Betriebshinweise `2026-11-14-apps-ausrichter-betriebshinweise.md`).
 
 ## Quellen

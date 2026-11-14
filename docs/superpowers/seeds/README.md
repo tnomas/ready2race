@@ -32,6 +32,23 @@ liegen können, ohne sich zu stören:
 
 Ein neuer Seed nimmt einen bisher unbenutzten Präfix und trägt sich hier ein.
 
+## Voraussetzungen und Stand (geprüft am 14.11.2026, Schema mit Ausrichter)
+
+Gegen eine frisch migrierte Datenbank (einmal das Backend gestartet):
+
+| Seed | Stand |
+| --- | --- |
+| `docs/seeds/seed-club-name-rules-rowing.sql`, `2026-08-07-seed-schiedsrichter-testrennen.sql`, `2026-08-30-seed-zeitnahme-livestream.sql` | laufen eigenständig |
+| `docs/seeds/seed-dm-coastal-2026.sql` | setzt die Veranstaltung `5eed0001-…` aus `seed-zeitstrahl.sql` voraus (nicht im Repo); auf einer frischen Datenbank scheitert er an `event_day_event_fkey` |
+| `docs/seeds/seed-material.sql`, `docs/seeds/seed-block-l-wertungskategorien.sql` | setzen den DM-Seed voraus (also ebenso `seed-zeitstrahl.sql`) |
+| `2026-08-06-seed-auflagen.sql`, `2026-08-06-seed-challenge.sql` | **veraltet:** schreiben `competition_match.currently_running`, die Spalte fiel mit `V202608091400` |
+
+Keiner der Seeds schreibt Rollen, Standard-Bankkonto/-Kontakt, Zähler oder Mailvorlagen; ihre Katalogzeilen und
+Veranstaltungen bekommen bis Stufe B4 den ersten Ausrichter über den Spalten-Default (ADR-0113). Fällt der Default
+in B4, brauchen alle Seeds, die Veranstaltungen oder Katalogeinträge anlegen, die Spalte `organizer`.
+Die Seeds im Repo laufen ohne eigene Transaktion: immer mit `--single-transaction` einspielen, sonst bleibt nach einem
+Abbruch der Cleanup halb ausgeführt.
+
 > **Ablage:** Die älteren Seeds lagen in einem gitignorierten Worktree; seit dessen Auflösung am
 > 10.08.2026 liegen sie — weiterhin ungetrackt — im Hauptcheckout unter `.superpowers/sdd/`.
 > Neue Seeds liegen hier im Repo. Ob die älteren nachziehen, entscheidet Thomas.
