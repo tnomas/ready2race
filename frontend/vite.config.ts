@@ -22,7 +22,7 @@ const pdfjsDistDir = (() => {
 /**
  * Bibliotheken, die fast jede Seite braucht, als eigene, lange gültige Stücke: Ein neues
  * Deployment ändert meist nur App-Code, und Browser, Boards und Helfer-Handys behalten dann
- * React und MUI im Cache. Schwere Spezialbibliotheken (pdf.js, Kalender, dnd-kit, QR-Scanner)
+ * React und MUI im Cache. Schwere Spezialbibliotheken (pdf.js, Kalender, QR-Scanner)
  * stehen bewusst NICHT hier - sie landen über das Lazy-Loading der Routen von selbst in den
  * Stücken der wenigen Seiten, die sie brauchen.
  */

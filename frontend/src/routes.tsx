@@ -62,7 +62,7 @@ import RouteErrorPage, {
 //
 // Jede Seite und jedes Layout ist ein eigenes Stück, das erst geladen wird, wenn seine Route
 // gebraucht wird: Eine OBS-Quelle oder ein Board lädt so nicht die Verwaltung mit, und pdf.js,
-// Kalender, dnd-kit und QR-Scanner landen nur in den Stücken der Seiten, die sie verwenden. Der
+// Kalender und QR-Scanner landen nur in den Stücken der Seiten, die sie verwenden. Der
 // Router lädt die Stücke aller getroffenen Routen parallel zu `beforeLoad`/`loader`; bis dahin
 // zeigt er `RoutePending`. Nach einem Deployment fehlende alte Stücke fängt `loadChunk` ab
 // (einmaliges Neuladen mit Schleifenschutz, siehe utils/chunkReload.ts).
