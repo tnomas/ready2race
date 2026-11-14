@@ -144,6 +144,10 @@ object ContextParams {
             "select event, organizer from app_user_invitation_has_role where app_user_invitation = ? limit 1",
         ),
 
+        // Kontext ausdrücklich im Pfad (Team, Einladung)
+        Param("organizerId", Kind.ORGANIZER, "select id from organizer where id = ?"),
+        Param("assignmentId", Kind.EVENT_OR_ORGANIZER, "select event, organizer from app_user_has_role where id = ?"),
+
         // Plattform
         platform("userId"),
         platform("clubId"),

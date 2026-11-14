@@ -57,6 +57,15 @@ object RequestContextResolver {
             .filter { ContextParams.isKnown(it.key) }
             .flatMap { (k, v) -> v.map { k to it } }
 
+    /** Wem gehören die Objekte dieser Parameter? */
+    fun ownersOf(params: List<Pair<String, String>>, path: String): App<Nothing, List<ContextParams.Owner>> =
+        KIO.comprehension {
+            KIO.ok(params.mapNotNull { (name, value) ->
+                val param = ContextParams.lookup(name, path) ?: return@mapNotNull null
+                !ContextParams.owner(param, value).orDie()
+            })
+        }
+
     private fun fromObjects(
         params: List<Pair<String, String>>,
         path: String,

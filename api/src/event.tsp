@@ -16,6 +16,8 @@ model EventDto {
   // Rundenanlage übernimmt die Meldungsnummer als Startnummer in jedem Lauf (ADR-0111). Gilt für
   // neu anzulegende Runden; jeder Lauf trägt die Regel, mit der er angelegt wurde.
   teamNumbersAsStartNumbers: boolean;
+  // Ausrichter der Veranstaltung: Kontext der Zuweisungen beim Ausrichter (ADR-0115).
+  organizerId?: string; // UUID, immer gesendet; optional nur für bestehende Clients
 }
 
 model CreateEventRequest {

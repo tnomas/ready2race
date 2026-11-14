@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.competitionExecution.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -132,7 +134,7 @@ object CompetitionExecutionChallengeService {
                 .onNullFail { CompetitionRegistrationError.NotFound }
 
         // Check if user is allowed to submit results
-        !KIO.failOn(scope == Privilege.Scope.OWN && (competitionRegistrationRecord.club != user.club)) { CompetitionRegistrationError.NotFound }
+        !KIO.failOn(OwnAccess.deniesClub(user, scope, competitionRegistrationRecord.club)) { CompetitionRegistrationError.NotFound }
 
         // Results can only be submitted once // todo: allow this for admins? #17913
         !CompetitionMatchTeamRepo.existsByMatchAndRegistrationId(
@@ -361,7 +363,7 @@ object CompetitionExecutionChallengeService {
             !CompetitionRegistrationRepo.findByIdAndCompetitionId(competitionRegistrationId, competitionId).orDie()
                 .onNullFail { CompetitionRegistrationError.NotFound }
 
-        !KIO.failOn(scope == Privilege.Scope.OWN && (competitionRegistrationRecord.club != user.club)) { CompetitionRegistrationError.NotFound }
+        !KIO.failOn(OwnAccess.deniesClub(user, scope, competitionRegistrationRecord.club)) { CompetitionRegistrationError.NotFound }
 
         val record = !CompetitionMatchTeamRepo.getByMatchAndRegistrationId(
             matchId = match.competitionSetupMatch!!,
@@ -411,7 +413,7 @@ object CompetitionExecutionChallengeService {
             !CompetitionRegistrationRepo.findByIdAndCompetitionId(competitionRegistrationId, competitionId).orDie()
                 .onNullFail { CompetitionRegistrationError.NotFound }
 
-        !KIO.failOn(scope == Privilege.Scope.OWN && (competitionRegistrationRecord.club != user.club)) { CompetitionRegistrationError.NotFound }
+        !KIO.failOn(OwnAccess.deniesClub(user, scope, competitionRegistrationRecord.club)) { CompetitionRegistrationError.NotFound }
 
         val record = !CompetitionMatchTeamRepo.getByMatchAndRegistrationId(
             matchId = match.competitionSetupMatch!!,

@@ -4,6 +4,7 @@ import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.boundary.Access
 import de.lambda9.ready2race.backend.app.auth.boundary.AuthService
 import de.lambda9.ready2race.backend.app.auth.boundary.RequestContextResolver
+import de.lambda9.ready2race.backend.app.auth.boundary.ContextParams
 import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
 import de.lambda9.ready2race.backend.plugins.kioEnv
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
@@ -90,7 +91,7 @@ private fun ApplicationCall.userInContext(): App<AuthError, Pair<AppUserWithPriv
  * Ein Recht ist im Kontext geprüft: Ab jetzt liefert `OrganizerContext.ofRequest()` dessen
  * Ausrichter.
  */
-private fun ApplicationCall.contextVerified(context: RequestContext) {
+internal fun ApplicationCall.contextVerified(context: RequestContext) {
     kioEnv.env.request?.let {
         it.context = context
         it.organizer = context.organizerId
@@ -235,4 +236,56 @@ fun ApplicationCall.checkCaptcha(): App<ToApiError, Unit> = KIO.comprehension {
     val captchaId = !queryParam("challenge", uuid)
     val captchaInput = !queryParam("input", int)
     CaptchaService.trySolution(captchaId, captchaInput)
+}
+/** Der von `authenticate…` aufgelöste Kontext dieser Anfrage (ADR-0115). */
+fun ApplicationCall.requestContext(): App<AuthError, RequestContext> =
+    kioEnv.env.request?.context?.let { KIO.ok(it) } ?: KIO.fail(AuthError.PrivilegeMissing)
+
+private fun bodyParams(params: Array<out Pair<String, Any?>>): List<Pair<String, String>> =
+    params.flatMap { (name, value) ->
+        when (value) {
+            null -> emptyList()
+            is Collection<*> -> value.filterNotNull().map { name to it.toString() }
+            else -> listOf(name to value.toString())
+        }
+    }
+
+/**
+ * Wie [authenticate], aber der Kontext kommt zusätzlich aus Objekten im **Rumpf** (z. B. die
+ * Veranstaltung einer Bankverbindungs-Zuordnung). Für Routen, deren Pfad die Veranstaltung nicht
+ * nennt; die Namen sind die der [de.lambda9.ready2race.backend.app.auth.boundary.ContextParams].
+ */
+fun ApplicationCall.authenticateIn(
+    privilege: Privilege,
+    vararg bodyContext: Pair<String, Any?>,
+): App<AuthError, AppUserWithPrivilegesRecord> = KIO.comprehension {
+    val user = !AuthService.useSessionToken(sessions.get<UserSession>()?.token)
+    val params = RequestContextResolver.contextParameters(this@authenticateIn) + bodyParams(bodyContext)
+    val context = !RequestContextResolver.resolve(params, request.path(), RequestContextResolver.headerOrganizer(this@authenticateIn), user)
+    val narrowed = Access.narrow(user, context)
+    if (narrowed.hasPrivilege(privilege)) {
+        contextVerified(context)
+        KIO.ok(narrowed)
+    } else {
+        KIO.fail(AuthError.PrivilegeMissing)
+    }
+}
+
+/**
+ * Objekte im Rumpf einer Route, deren Kontext schon geprüft ist (Pfad mit Veranstaltung): Sie müssen
+ * zu demselben Kontext gehören, sonst 404 wie ein fremdes Objekt im Pfad.
+ */
+fun ApplicationCall.requireInContext(
+    vararg bodyContext: Pair<String, Any?>,
+): App<AuthError, Unit> = KIO.comprehension {
+    val current = !requestContext()
+    val params = RequestContextResolver.contextParameters(this@requireInContext) + bodyParams(bodyContext)
+    val owners = !RequestContextResolver.ownersOf(params, request.path())
+    val mismatch = owners.any { owner ->
+        when (owner) {
+            is ContextParams.Owner.OfEvent -> current !is RequestContext.Event || current.id != owner.event
+            is ContextParams.Owner.OfOrganizer -> current.organizerId != owner.organizer
+        }
+    }
+    if (mismatch) KIO.fail(AuthError.ContextMismatch) else KIO.unit
 }

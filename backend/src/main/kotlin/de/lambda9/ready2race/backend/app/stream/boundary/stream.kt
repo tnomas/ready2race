@@ -14,6 +14,7 @@ import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.queryParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
+import de.lambda9.ready2race.backend.calls.requests.requireInContext
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.enum
@@ -123,6 +124,8 @@ fun Route.stream() {
                 val sceneId = !pathParam("sceneId", uuid)
                 val graphicType = !pathParam("graphicType", enum<StreamGraphicType>())
                 val request = !receiveKIO(StreamOverrideRequest.example)
+                // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
+                !requireInContext("matchId" to request.match)
 
                 StreamSceneService.setOverride(eventId, sceneId, graphicType, request)
             }

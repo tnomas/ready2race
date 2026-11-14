@@ -8,6 +8,7 @@ import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
+import de.lambda9.ready2race.backend.calls.requests.requireInContext
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.boolean
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.enum
@@ -39,6 +40,8 @@ fun Route.awardCeremony() {
                 !authenticate(Privilege.ReadEventGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val body = !receiveKIO(AwardCeremonySelectionRequest.example)
+                // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
+                !requireInContext("competitionId" to body.selection?.map { it.competitionId }, "ratingCategoryId" to body.selection?.mapNotNull { it.ratingCategoryId })
 
                 AwardCeremonyService.download(eventId, body)
             }

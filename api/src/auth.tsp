@@ -53,7 +53,21 @@ model LoginRequest {
 model LoginDto {
   id: uuid;
   clubId?: uuid;
+  // Vereinigung über alle Zuweisungen, unabhängig vom Kontext.
   privileges: PrivilegeDto[];
+  // Je Privileg und Rollenzuweisung der Kontext (ADR-0115): ohne organizerId und eventId
+  // plattformweit, mit organizerId beim Ausrichter und all seinen Veranstaltungen, mit eventId nur
+  // an dieser Veranstaltung. Die Oberfläche entscheidet damit je Veranstaltung.
+  grants?: GrantDto[]; // immer gesendet; optional nur für bestehende Clients
+}
+
+model GrantDto {
+  privilegeId: uuid;
+  action: string; // Action
+  resource: string; // Resource
+  scope: string; // Scope des Privilegs an der Rolle: OWN oder GLOBAL ("voll")
+  organizerId?: uuid;
+  eventId?: uuid;
 }
 
 @tag("Auth")

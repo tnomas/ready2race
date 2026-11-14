@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.eventParticipant.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
@@ -70,7 +72,7 @@ object EventParticipantService {
                 it.email == null
             }) { EventParticipantError.NoEmail }
 
-        !KIO.failOn(scope == Privilege.Scope.OWN && user.club != participant.club) { AuthError.PrivilegeMissing }
+        !KIO.failOn(OwnAccess.deniesClub(user, scope, participant.club)) { AuthError.PrivilegeMissing }
 
         val event = !EventRepo.get(eventId).orDie().onNullFail { EventError.NotFound }.failIf({
             it.challengeEvent != true || it.selfSubmission != true

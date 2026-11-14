@@ -2,7 +2,14 @@ openapi: 3.1.0
 
 info:
   title: Ready2Race Application API
-  description: REST-like API for CSR application Ready2Race
+  description: |
+    REST-like API for CSR application Ready2Race.
+
+    Context (ADR-0115): Every request is checked in its context - the event named in the path
+    (or the event of an object in the path), otherwise the organizer named in the optional header
+    `X-Organizer`, otherwise (transition until stage B4) the single organizer of the account resp.
+    of the installation. Objects of a request that belong to different events or organizers are
+    answered with 404.
   version: 0.0.1
 
 paths:
@@ -351,6 +358,225 @@ paths:
           $ref: '#/components/responses/401'
         403:
           $ref: '#/components/responses/403'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /user/invitation/confirm:
+    post:
+      operationId: confirmUserInvitation
+      description: "Confirms an invitation addressed to an existing account (ADR-0115); the logged-in account must be the invited one. Adds the invited roles in their context."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmInvitationRequest'
+      responses:
+        204:
+          description: Roles added
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/staff:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    get:
+      operationId: getEventStaff
+      description: "Role assignments in this context (ADR-0115). Requires READ STAFF here."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleAssignmentDto'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+    post:
+      operationId: assignEventRole
+      description: "Assigns a role in this context. Requires UPDATE STAFF here and every privilege of the role (subset rule within the context). Roles with platform privileges, the superadmin and system-managed roles cannot be bound to a context; custom roles only to their organizer. Returns the assignment id."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignRoleRequest'
+      responses:
+        201:
+          description: Created
+          content:
+            text/plain:
+              schema:
+                type: string
+                format: uuid
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/staff/{assignmentId}:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - $ref: '#/components/parameters/assignmentId'
+    delete:
+      operationId: removeEventRole
+      description: "Removes an assignment of exactly this context."
+      responses:
+        204:
+          description: Removed
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/staff/invitation:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    post:
+      operationId: inviteEventStaff
+      description: "Invites an e-mail address into roles of this context. Requires UPDATE STAFF here (not CREATE USER). If the address already has an account, the invitation is bound to it and confirmed via /user/invitation/confirm."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteRequest'
+      responses:
+        204:
+          description: Invitation initiated
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /organizer/{organizerId}/staff:
+    parameters:
+      - $ref: '#/components/parameters/organizerId'
+    get:
+      operationId: getOrganizerStaff
+      description: "Role assignments in this context (ADR-0115). Requires READ STAFF here."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleAssignmentDto'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+    post:
+      operationId: assignOrganizerRole
+      description: "Assigns a role in this context. Requires UPDATE STAFF here and every privilege of the role (subset rule within the context). Roles with platform privileges, the superadmin and system-managed roles cannot be bound to a context; custom roles only to their organizer. Returns the assignment id."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignRoleRequest'
+      responses:
+        201:
+          description: Created
+          content:
+            text/plain:
+              schema:
+                type: string
+                format: uuid
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+  /organizer/{organizerId}/staff/{assignmentId}:
+    parameters:
+      - $ref: '#/components/parameters/organizerId'
+      - $ref: '#/components/parameters/assignmentId'
+    delete:
+      operationId: removeOrganizerRole
+      description: "Removes an assignment of exactly this context."
+      responses:
+        204:
+          description: Removed
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+  /organizer/{organizerId}/staff/invitation:
+    parameters:
+      - $ref: '#/components/parameters/organizerId'
+    post:
+      operationId: inviteOrganizerStaff
+      description: "Invites an e-mail address into roles of this context. Requires UPDATE STAFF here (not CREATE USER). If the address already has an account, the invitation is bound to it and confirmed via /user/invitation/confirm."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteRequest'
+      responses:
+        204:
+          description: Invitation initiated
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        409:
+          $ref: '#/components/responses/409'
         422:
           $ref: '#/components/responses/422'
         500:
@@ -12949,6 +13175,22 @@ components:
 
     # path params
 
+    organizerId:
+      name: organizerId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    assignmentId:
+      name: assignmentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
     eventId:
       name: eventId
       in: path
@@ -13622,8 +13864,14 @@ components:
           format: uuid
         privileges:
           type: array
+          description: "Union over all role assignments, regardless of their context."
           items:
             $ref: '#/components/schemas/PrivilegeDto'
+        grants:
+          type: array
+          description: "Always sent (optional only for compatibility of existing clients). Every privilege per role assignment with its context (ADR-0115). Without organizerId and eventId it applies platform-wide; with organizerId to that organizer and all its events; with eventId only to that event."
+          items:
+            $ref: '#/components/schemas/GrantDto'
         clubId:
           type: string
           format: uuid
@@ -13706,6 +13954,75 @@ components:
         lastname:
           type: string
 
+    GrantDto:
+      type: object
+      required:
+        - privilegeId
+        - action
+        - resource
+        - scope
+      properties:
+        privilegeId:
+          type: string
+          format: uuid
+        action:
+          $ref: '#/components/schemas/Action'
+        resource:
+          $ref: '#/components/schemas/Resource'
+        scope:
+          $ref: '#/components/schemas/Scope'
+        organizerId:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+
+    RoleAssignmentDto:
+      type: object
+      description: "A role assignment with context (ADR-0115): neither organizerId nor eventId means platform-wide."
+      required:
+        - id
+        - userId
+        - roleId
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        roleId:
+          type: string
+          format: uuid
+        organizerId:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+
+    AssignRoleRequest:
+      type: object
+      required:
+        - userId
+        - roleId
+      properties:
+        userId:
+          type: string
+          format: uuid
+        roleId:
+          type: string
+          format: uuid
+
+    ConfirmInvitationRequest:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+
     AppUserDto:
       type: object
       required:
@@ -13714,6 +14031,7 @@ components:
         - firstname
         - lastname
         - roles
+        - assignments
       properties:
         id:
           type: string
@@ -13735,6 +14053,11 @@ components:
           format: uuid
         materialProviderName:
           type: string
+        assignments:
+          type: array
+          description: "Role assignments with context; roles lists every role once."
+          items:
+            $ref: '#/components/schemas/RoleAssignmentDto'
 
     UpdateAppUserRequest:
       type: object
@@ -14219,6 +14542,10 @@ components:
           type: string
           format: date
           description: "The last event day; the operations window closes at the end of it"
+        organizerId:
+          type: string
+          format: uuid
+          description: "Always sent. Organizer of the event; the context for organizer-wide role assignments (ADR-0115)"
 
     EventNoticeSeverity:
       type: string

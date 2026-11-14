@@ -45,3 +45,40 @@ Ausrichter). Beide laufen beim Start des Backends (Flyway).
    Nummer läuft nach B1 und sieht das neue Schema: Legt sie eigene Rollen (`static = false`) oder Standard-Bankkonto
    bzw. -Kontakt (`event is null`) an, muss sie `organizer` setzen, sonst scheitert sie am Check. Katalogzeilen
    bekommen bis B4 den Default.
+
+## B2: Geltungsbereiche (ADR-0115)
+
+**Migrationen:** `V202611142300__geltungsbereiche.sql` (Spalten `organizer`/`event`/`id` an `app_user_has_role` und
+`app_user_invitation_has_role`, `app_user` an `app_user_invitation`, `organizer` an `webdav_import_process`, Bestand),
+`V202611142310__geltungsbereiche_schluessel.sql` (Schlüssel auf `id`, eindeutig `(Konto, Rolle, Ausrichter,
+Veranstaltung)` nulls not distinct). **Vorher einen Dump ziehen** (`pg_dump`, mindestens `app_user_has_role`,
+`app_user_invitation*`, `email_address`).
+
+**Was die Migration mit bestehenden Rollen tut:**
+- bleiben **plattformweit**: Superadmin, Nutzer, Vereinsvertreter, Materialanbieter und jede Rolle mit einem
+  Plattform-Privileg (alles auf SYSTEM, ADMINISTRATION, WEB_DAV, MATERIAL; auf USER/CLUB alles außer Lesen) – also
+  Admin und Kopien von Admin. Diese Konten sind danach die Betreiber.
+- wandern **zum ersten Ausrichter**: Wettkampfleitung, Meldestelle, Kasse, Schiedsrichter, Zeitnahme, Sprecher, Regie,
+  Helfer-Jobs und eigene Rollen ohne Plattform-Privileg; offene Einladungen mit diesen Rollen ebenso.
+- Vorher messen (Produktionsabzug): welche Zuweisung wohin wandert –
+  `select r.name, count(*) filter (where not exists(select 1 from role_has_privilege rhp join privilege p on p.id=rhp.privilege where rhp.role=r.id and (p.resource in ('SYSTEM','ADMINISTRATION','WEB_DAV','MATERIAL') or (p.resource in ('USER','CLUB') and p.action<>'READ')))) as zum_ausrichter, count(*) from app_user_has_role a join role r on r.id=a.role group by r.name;`
+- Mit genau einem Ausrichter ändert sich für kein Konto etwas (Beleg `AssignmentScopeMigrationTest`). Sichtbar neu:
+  `GET /login` trägt `grants`, Konten `assignments`, Veranstaltungen `organizerId`.
+
+**Verhalten im Betrieb:**
+- Jede Anfrage wird im Kontext geprüft; Objekte einer Anfrage, die nicht zusammengehören (Wettkampf einer anderen
+  Veranstaltung unter `/event/{id}`), ergeben **404** statt der Bearbeitung.
+- OWN an einer **unveröffentlichten** Veranstaltung gilt für Vereinsvertreter nicht mehr (403 statt bisher meist 404).
+- `GET /app/{qrCode}` liefert die Einzelheiten eines Bands nur noch an Konten mit vollem Recht in dessen Veranstaltung;
+  alle anderen angemeldeten Konten sehen den öffentlichen Zuschnitt.
+- Bankverbindung, Kontakt und Vorlagen zuordnen, Kassenbuchung: Rumpf wird vor der Rechteprüfung gelesen (leerer
+  Rumpf → 400).
+- Kopfzeile `X-Organizer` (CORS freigegeben) nennt den Ausrichter einer Anfrage ohne Veranstaltung. Solange es einen
+  Ausrichter gibt, ist sie entbehrlich. **Mit einem zweiten Ausrichter (B4)** braucht ein Betreiber sie zum Anlegen von
+  Katalogzeilen, sonst bricht `OrganizerContext.ofRequest()` mit 500 ab.
+- WebDAV-Import: Der Zielausrichter wird beim Anstoßen gespeichert (`webdav_import_process.organizer`).
+
+**Rollback:** Die alte Version ignoriert `organizer`/`event` und liest jede Zuweisung wieder installationsweit (keine
+Rechte gehen verloren, aber Zuweisungen an einer Veranstaltung gelten dann überall). Doppelte (Konto, Rolle)-Zeilen aus
+mehreren Kontexten stören sie nicht. Einladungen an bestehende Konten (`app_user` gesetzt) kann die alte Version nicht
+annehmen; vor einem Rollback löschen: `delete from app_user_invitation where app_user is not null;`.

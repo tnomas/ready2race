@@ -45,6 +45,33 @@ import type {
     GetInvitationsData,
     GetInvitationsError,
     GetInvitationsResponse,
+    ConfirmUserInvitationData,
+    ConfirmUserInvitationError,
+    ConfirmUserInvitationResponse,
+    GetEventStaffData,
+    GetEventStaffError,
+    GetEventStaffResponse,
+    AssignEventRoleData,
+    AssignEventRoleError,
+    AssignEventRoleResponse,
+    RemoveEventRoleData,
+    RemoveEventRoleError,
+    RemoveEventRoleResponse,
+    InviteEventStaffData,
+    InviteEventStaffError,
+    InviteEventStaffResponse,
+    GetOrganizerStaffData,
+    GetOrganizerStaffError,
+    GetOrganizerStaffResponse,
+    AssignOrganizerRoleData,
+    AssignOrganizerRoleError,
+    AssignOrganizerRoleResponse,
+    RemoveOrganizerRoleData,
+    RemoveOrganizerRoleError,
+    RemoveOrganizerRoleResponse,
+    InviteOrganizerStaffData,
+    InviteOrganizerStaffError,
+    InviteOrganizerStaffResponse,
     AcceptUserInvitationData,
     AcceptUserInvitationError,
     AcceptUserInvitationResponse,
@@ -1481,6 +1508,148 @@ export const getInvitations = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/user/invitation',
+    })
+}
+
+/**
+ * Confirms an invitation addressed to an existing account (ADR-0115); the logged-in account must be the invited one. Adds the invited roles in their context.
+ */
+export const confirmUserInvitation = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ConfirmUserInvitationData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        ConfirmUserInvitationResponse,
+        ConfirmUserInvitationError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/user/invitation/confirm',
+    })
+}
+
+/**
+ * Role assignments in this context (ADR-0115). Requires READ STAFF here.
+ */
+export const getEventStaff = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetEventStaffData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<GetEventStaffResponse, GetEventStaffError, ThrowOnError>(
+        {
+            ...options,
+            url: '/event/{eventId}/staff',
+        },
+    )
+}
+
+/**
+ * Assigns a role in this context. Requires UPDATE STAFF here and every privilege of the role (subset rule within the context). Roles with platform privileges, the superadmin and system-managed roles cannot be bound to a context; custom roles only to their organizer. Returns the assignment id.
+ */
+export const assignEventRole = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<AssignEventRoleData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        AssignEventRoleResponse,
+        AssignEventRoleError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/staff',
+    })
+}
+
+/**
+ * Removes an assignment of exactly this context.
+ */
+export const removeEventRole = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<RemoveEventRoleData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        RemoveEventRoleResponse,
+        RemoveEventRoleError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/staff/{assignmentId}',
+    })
+}
+
+/**
+ * Invites an e-mail address into roles of this context. Requires UPDATE STAFF here (not CREATE USER). If the address already has an account, the invitation is bound to it and confirmed via /user/invitation/confirm.
+ */
+export const inviteEventStaff = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<InviteEventStaffData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        InviteEventStaffResponse,
+        InviteEventStaffError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/staff/invitation',
+    })
+}
+
+/**
+ * Role assignments in this context (ADR-0115). Requires READ STAFF here.
+ */
+export const getOrganizerStaff = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetOrganizerStaffData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetOrganizerStaffResponse,
+        GetOrganizerStaffError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}/staff',
+    })
+}
+
+/**
+ * Assigns a role in this context. Requires UPDATE STAFF here and every privilege of the role (subset rule within the context). Roles with platform privileges, the superadmin and system-managed roles cannot be bound to a context; custom roles only to their organizer. Returns the assignment id.
+ */
+export const assignOrganizerRole = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<AssignOrganizerRoleData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        AssignOrganizerRoleResponse,
+        AssignOrganizerRoleError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}/staff',
+    })
+}
+
+/**
+ * Removes an assignment of exactly this context.
+ */
+export const removeOrganizerRole = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<RemoveOrganizerRoleData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        RemoveOrganizerRoleResponse,
+        RemoveOrganizerRoleError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}/staff/{assignmentId}',
+    })
+}
+
+/**
+ * Invites an e-mail address into roles of this context. Requires UPDATE STAFF here (not CREATE USER). If the address already has an account, the invitation is bound to it and confirmed via /user/invitation/confirm.
+ */
+export const inviteOrganizerStaff = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<InviteOrganizerStaffData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        InviteOrganizerStaffResponse,
+        InviteOrganizerStaffError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}/staff/invitation',
     })
 }
 

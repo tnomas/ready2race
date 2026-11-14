@@ -13,7 +13,13 @@ enum class AppUserError : ServiceError {
     InvitationNotFound,
     PasswordResetNotFound,
     ClubNameAlreadyExists,
-    ClubRepresentativeCanNotBeApproved;
+    ClubRepresentativeCanNotBeApproved,
+
+    /** Die Einladung gilt einem bestehenden Konto: annehmen heißt dort angemeldet bestätigen. */
+    InvitationForExistingAccount,
+
+    /** Die Zuweisung gehört nicht zum Kontext der Route. */
+    AssignmentNotFound;
 
     override fun respond(): ApiError = when (this) {
         EmailAlreadyInUse ->
@@ -52,6 +58,18 @@ enum class AppUserError : ServiceError {
                 status = HttpStatusCode.Conflict,
                 message = "Club name already exists",
                 errorCode = ErrorCode.CLUB_NAME_ALREADY_EXISTS
+            )
+
+        InvitationForExistingAccount ->
+            ApiError(
+                status = HttpStatusCode.Conflict,
+                message = "Invitation is for an existing account; confirm it while logged in",
+            )
+
+        AssignmentNotFound ->
+            ApiError(
+                status = HttpStatusCode.NotFound,
+                message = "Role assignment not found",
             )
 
         ClubRepresentativeCanNotBeApproved ->

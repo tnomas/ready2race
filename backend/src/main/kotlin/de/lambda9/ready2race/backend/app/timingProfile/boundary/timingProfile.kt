@@ -6,6 +6,7 @@ import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
+import de.lambda9.ready2race.backend.calls.requests.requireInContext
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.uuid
 import io.ktor.server.routing.*
@@ -27,6 +28,8 @@ fun Route.timingProfile() {
                 val eventId = !pathParam("eventId", uuid)
 
                 val body = !receiveKIO(TimingProfileAssignmentRequest.example)
+                // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
+                !requireInContext("competitionId" to body.competition, "setupRoundId" to body.competitionSetupRound, "matchId" to body.competitionSetupMatch)
                 TimingProfileService.upsertAssignment(eventId, user.id!!, body)
             }
         }

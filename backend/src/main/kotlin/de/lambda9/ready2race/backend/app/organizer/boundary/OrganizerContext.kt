@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.organizer.boundary
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.auth.boundary.RequestContextResolver
+import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
 import de.lambda9.tailwind.core.KIO
 import de.lambda9.tailwind.core.extensions.kio.orDie
 import java.util.UUID
@@ -36,4 +37,7 @@ object OrganizerContext {
             }
         }
     }
+
+    /** Der geprüfte Kontext der Anfrage, falls eine Prüfung ihn schon festgestellt hat. */
+    fun requestContext(): App<Nothing, RequestContext?> = KIO.access<JEnv, RequestContext?> { it.env.request?.context }
 }

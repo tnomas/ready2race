@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.appuser.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+
 import de.lambda9.ready2race.backend.afterNow
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
@@ -33,6 +35,8 @@ import de.lambda9.ready2race.backend.app.material.control.MaterialProviderRepo
 import de.lambda9.ready2race.backend.app.material.entity.MaterialError
 import de.lambda9.ready2race.backend.app.participant.control.ParticipantRepo
 import de.lambda9.ready2race.backend.app.role.boundary.RoleService
+import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.role.entity.RoleError
 import de.lambda9.ready2race.backend.calls.requests.hasPrivilege
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
@@ -142,7 +146,7 @@ object AppUserService {
 
         // Regel 3: ein Superadmin-Konto fasst nur an, wer selbst UPDATE SYSTEM trägt.
         !KIO.failOn(
-            scope == Privilege.Scope.OWN && requestingUserId != targetUserId
+            OwnAccess.deniesSelf(requester, scope, targetUserId)
                 || targetIsSuperadmin && requestingUserId != targetUserId && !requester.hasPrivilege(Privilege.UpdateSystemGlobal)
         ) { AuthError.PrivilegeMissing }
 
@@ -165,9 +169,12 @@ object AppUserService {
             // schon beim Ändern des eigenen Namens.
             // Systemverwaltete Rollen (USER, Vereinsvertreter, Materialanbieter) zählen weder
             // zum Ist- noch zum Soll-Stand: sie vergeben andere Abläufe, und deleteManaged lässt sie stehen.
-            val current = (!AppUserHasRoleRepo.getRoleIds(targetUserId).orDie())
-                .filter { it !in ROLES_MANAGED_ELSEWHERE }
-                .toSet()
+            // Seit B2 (ADR-0115) verwaltet dieser Dialog die Zuweisungen ohne Kontext und die beim
+            // Ausrichter der Anfrage; Zuweisungen an Veranstaltungen und bei anderen Ausrichtern
+            // bleiben unberührt (dafür gibt es die Team-Routen).
+            val organizer = (!OrganizerContext.requestContext())?.organizerId
+            val managed = !AppUserHasRoleRepo.getDialogManaged(targetUserId, organizer).orDie()
+            val current = managed.map { it.role!! }.toSet()
             val wanted = requestedRoles.filter { it !in ROLES_MANAGED_ELSEWHERE }.toSet()
 
             if (wanted != current) {
@@ -187,15 +194,12 @@ object AppUserService {
                 // und neuer Menge, damit auch das Entziehen einer Rolle nicht über die eigenen
                 // Privilegien hinausgeht.
                 !RoleService.checkAssignable(requester, (wanted + current).toList(), targetUserId)
-                !AppUserHasRoleRepo.deleteManaged(targetUserId).orDie()
-                !AppUserHasRoleRepo.create(
-                    wanted.map {
-                        AppUserHasRoleRecord(
-                            appUser = targetUserId,
-                            role = it
-                        )
-                    }
-                ).orDie()
+
+                managed.filter { it.role !in wanted }.forEach { !AppUserHasRoleRepo.deleteById(it.id!!).orDie() }
+                val contexts = !RoleService.defaultContexts(wanted - current, organizer)
+                (wanted - current).forEach { role ->
+                    !AppUserHasRoleRepo.assign(targetUserId, role, contexts[role], null).orDie()
+                }
             }
         }
 
@@ -289,25 +293,51 @@ object AppUserService {
         }
     }
 
+    /**
+     * Lädt eine Adresse in Rollen ein (Design 6.3, ADR-0115). Mit [context] (Team-Route einer
+     * Veranstaltung bzw. eines Ausrichters) gelten alle Rollen dort, sonst landet jede Rolle in ihrem
+     * Standardkontext ([RoleService.defaultContexts]). Hat die Adresse schon ein Konto, scheitert die
+     * Einladung nicht mehr: Sie trägt das Konto, und dieses bestätigt sie angemeldet
+     * ([confirmInvitation]).
+     */
     fun invite(
         request: InviteRequest,
         inviter: AppUserWithPrivilegesRecord,
+        context: RequestContext? = null,
     ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
 
-        !EmailAddressRepo.exists(request.email).orDie()
-            .onTrueFail { AppUserError.EmailAlreadyInUse }
+        val existing = !AppUserRepo.getByEmail(request.email).orDie()
+        if (existing == null) {
+            !EmailAddressRepo.exists(request.email).orDie()
+                .onTrueFail { AppUserError.EmailAlreadyInUse }
+        }
 
         val record = !request.toRecord(inviter.id!!, invitationLifeTime)
+        record.appUser = existing?.id
         val id = !AppUserInvitationRepo.create(record).orDie()
 
         // Die Vergaberegeln greifen hier; die Einladung trägt danach nur noch, was der
-        // Einladende auch selbst vergeben darf.
-        !RoleService.checkAssignable(inviter, request.roles, null)
+        // Einladende auch selbst vergeben darf - im Kontext, in dem die Rollen gelten werden.
+        val targets: Map<UUID, Pair<UUID?, UUID?>> = if (context != null) {
+            !RoleService.checkAssignableIn(inviter, request.roles, existing?.id, context)
+            val target = when (context) {
+                is RequestContext.Event -> null to context.id
+                is RequestContext.Organizer -> context.id to null
+                RequestContext.Platform -> null to null
+            }
+            request.roles.associateWith { target }
+        } else {
+            !RoleService.checkAssignable(inviter, request.roles, existing?.id)
+            val organizer = (!OrganizerContext.requestContext())?.organizerId
+            (!RoleService.defaultContexts(request.roles, organizer)).mapValues { (_, org) -> org to null }
+        }
         !AppUserInvitationHasRoleRepo.create(
             request.roles.map {
                 AppUserInvitationHasRoleRecord(
                     appUserInvitation = id,
-                    role = it
+                    role = it,
+                    organizer = targets[it]?.first,
+                    event = targets[it]?.second,
                 )
             }
         ).orDie()
@@ -403,28 +433,49 @@ object AppUserService {
         val invitation = !AppUserInvitationRepo.consumeWithRoles(request.token).orDie()
             .onNullFail { AppUserError.InvitationNotFound }
 
+        // Eine Einladung an ein bestehendes Konto legt kein zweites an (Rollback der Transaktion
+        // stellt die Einladung wieder her).
+        !KIO.failOn(invitation.appUser != null) { AppUserError.InvitationForExistingAccount }
+
         val record = !invitation.toAppUser(request.password)
         val id = !createUser(record, listOf(USER_ROLE))
-
-        val roles = invitation.roles!!.map { it!!.id!! }
 
         // Die Rollen wurden beim Einladen geprüft und werden hier unverändert zugewiesen.
         // Ist das einladende Konto inzwischen weg, gilt die Einladung nicht mehr - lieber eine
         // neue verschicken, als eine Vergabe ohne Absender auszuführen.
         !KIO.failOn(invitation.createdBy?.id == null) { AppUserError.InvitationNotFound }
 
-        !AppUserHasRoleRepo.create(
-            roles.map {
-                AppUserHasRoleRecord(
-                    appUser = id,
-                    role = it
-                )
-            }
-        ).orDie()
+        !assignInvitedRoles(id, invitation)
 
         KIO.ok(
             ApiResponse.Created(id)
         )
+    }
+
+    /**
+     * Eine Einladung an eine Adresse mit Konto: Das angemeldete Konto bestätigt sie mit dem Token
+     * der Mail und bekommt die Rollen in ihrem Kontext dazu (Design 6.3).
+     */
+    fun confirmInvitation(
+        request: ConfirmInvitationRequest,
+        user: AppUserWithPrivilegesRecord,
+    ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
+        val invitation = !AppUserInvitationRepo.consumeWithRoles(request.token).orDie()
+            .onNullFail { AppUserError.InvitationNotFound }
+        !KIO.failOn(invitation.appUser != user.id) { AppUserError.InvitationNotFound }
+        !KIO.failOn(invitation.createdBy?.id == null) { AppUserError.InvitationNotFound }
+        !assignInvitedRoles(user.id!!, invitation)
+        noData
+    }
+
+    private fun assignInvitedRoles(
+        userId: UUID,
+        invitation: AppUserInvitationWithRolesRecord,
+    ): App<Nothing, Unit> = KIO.comprehension {
+        InvitationAssignment.parse(invitation.assignments?.data()).forEach {
+            !AppUserHasRoleRepo.assign(userId, it.role, it.organizer, it.event).orDie()
+        }
+        KIO.unit
     }
 
     fun register(
@@ -922,7 +973,7 @@ object AppUserService {
         val approval = !AppUserClubRepresentativeApprovalRepo.getOpenByUserId(targetUser).orDie()
             .onNullFail { AppUserError.NotFound }
 
-        !KIO.failOn(scope == Privilege.Scope.OWN && approval.club != user.club) {
+        !KIO.failOn(OwnAccess.deniesClub(user, scope, approval.club)) {
             AuthError.PrivilegeMissing
         }
 

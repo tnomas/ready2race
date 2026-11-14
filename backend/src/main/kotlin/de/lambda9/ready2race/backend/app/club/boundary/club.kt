@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.club.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+
 import com.fasterxml.jackson.module.kotlin.readValue
 import de.lambda9.ready2race.backend.app.appuser.boundary.AppUserService
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
@@ -64,7 +66,7 @@ fun Route.club() {
                 call.respondComprehension {
                     val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.CLUB)
                     val id = !pathParam("clubId", uuid)
-                    if (scope == Privilege.Scope.OWN && id != user.club) {
+                    if (OwnAccess.deniesClub(user, scope, id)) {
                         KIO.fail(AuthError.PrivilegeMissing)
                     } else {
                         ClubService.getClub(id)
@@ -77,7 +79,7 @@ fun Route.club() {
                     val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.CLUB)
                     val id = !pathParam("clubId", uuid)
                     val payload = !receiveKIO(ClubUpsertDto.example)
-                    if (scope == Privilege.Scope.OWN && id != user.club) {
+                    if (OwnAccess.deniesClub(user, scope, id)) {
                         KIO.fail(AuthError.PrivilegeMissing)
                     } else if (payload.shortName != null && scope != Privilege.Scope.GLOBAL) {
                         // Den eigenen Verein umbenennen darf, wer ihn verwaltet. Die Kurzform
@@ -103,7 +105,7 @@ fun Route.club() {
                     call.respondComprehension {
                         val id = !pathParam("clubId", uuid)
                         val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.USER)
-                        if (scope == Privilege.Scope.OWN && id != user.club) {
+                        if (OwnAccess.deniesClub(user, scope, id)) {
                             KIO.fail(AuthError.PrivilegeMissing)
                         } else {
                             AppUserService.getAllByClubId(id)
@@ -120,7 +122,7 @@ fun Route.club() {
                         val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.CLUB)
                         val id = !pathParam("clubId", uuid)
 
-                        if (scope == Privilege.Scope.OWN && id != user.club) {
+                        if (OwnAccess.deniesClub(user, scope, id)) {
                             KIO.fail(AuthError.PrivilegeMissing)
                         } else {
                             AppUserService.getPendingClubRepresentativeApprovals(id)

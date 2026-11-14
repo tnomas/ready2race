@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.bankAccount.entity.AssignBankAccountReq
 import de.lambda9.ready2race.backend.app.bankAccount.entity.BankAccountRequest
 import de.lambda9.ready2race.backend.app.bankAccount.entity.BankAccountSort
 import de.lambda9.ready2race.backend.calls.requests.authenticate
+import de.lambda9.ready2race.backend.calls.requests.authenticateIn
 import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -30,8 +31,9 @@ fun Route.bankAccount() {
         }
         put {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
                 val payload = !receiveKIO(AssignBankAccountRequest.example)
+                // Veranstaltung und Bankverbindung stehen im Rumpf: dort prüfen (ADR-0115).
+                val user = !authenticateIn(Privilege.UpdateEventGlobal, "event" to payload.event, "bankAccountId" to payload.bankAccount)
                 BankAccountService.assignAccount(payload, user.id!!)
             }
         }

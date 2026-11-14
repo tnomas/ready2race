@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.participant.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+
 import com.fasterxml.jackson.module.kotlin.readValue
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -62,7 +64,7 @@ fun Route.participant() {
                 val clubId = !pathParam("clubId", uuid)
                 val eventId = !queryParam("eventId", uuid)
                 val search = !optionalQueryParam("search")
-                if (scope == Privilege.Scope.OWN && clubId != user.club) {
+                if (OwnAccess.deniesClub(user, scope, clubId)) {
                     KIO.fail(AuthError.PrivilegeMissing)
                 } else {
                     ParticipantService.searchAcrossClubs(eventId, clubId, search)
@@ -75,7 +77,7 @@ fun Route.participant() {
                 val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.CLUB)
                 val clubId = !pathParam("clubId", uuid)
                 val payload = !receiveKIO(ParticipantUpsertDto.example)
-                if (scope == Privilege.Scope.OWN && clubId != user.club) {
+                if (OwnAccess.deniesClub(user, scope, clubId)) {
                     KIO.fail(AuthError.PrivilegeMissing)
                 } else {
                     ParticipantService.addParticipant(payload, user.id!!, clubId)
@@ -87,7 +89,7 @@ fun Route.participant() {
             call.respondComprehension {
                 val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.CLUB)
                 val clubId = !pathParam("clubId", uuid)
-                if (scope == Privilege.Scope.OWN && clubId != user.club) {
+                if (OwnAccess.deniesClub(user, scope, clubId)) {
                     KIO.fail(AuthError.PrivilegeMissing)
                 } else {
 
@@ -189,7 +191,7 @@ fun Route.participant() {
                         val id = !pathParam("participantId", uuid)
                         val clubId = !pathParam("clubId", uuid)
                         val additionalClubId = !pathParam("additionalClubId", uuid)
-                        if (scope == Privilege.Scope.OWN && clubId != user.club) {
+                        if (OwnAccess.deniesClub(user, scope, clubId)) {
                             KIO.fail(AuthError.PrivilegeMissing)
                         } else {
                             ParticipantService.addAdditionalClub(id, clubId, additionalClubId, user.id!!)
@@ -203,7 +205,7 @@ fun Route.participant() {
                         val id = !pathParam("participantId", uuid)
                         val clubId = !pathParam("clubId", uuid)
                         val additionalClubId = !pathParam("additionalClubId", uuid)
-                        if (scope == Privilege.Scope.OWN && clubId != user.club) {
+                        if (OwnAccess.deniesClub(user, scope, clubId)) {
                             KIO.fail(AuthError.PrivilegeMissing)
                         } else {
                             ParticipantService.removeAdditionalClub(id, clubId, additionalClubId)

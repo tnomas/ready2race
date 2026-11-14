@@ -7,6 +7,14 @@ using Http;
 @format("uuid")
 scalar uuid extends string;
 
+// Kontext einer Anfrage (ADR-0115): Jede Anfrage wird in ihrem Kontext geprüft - der Veranstaltung im
+// Pfad (bzw. der Veranstaltung eines Objekts im Pfad oder Rumpf), sonst dem Ausrichter aus der
+// optionalen Kopfzeile, sonst (Übergang bis B4) dem einen Ausrichter des Kontos bzw. der Installation.
+// Gehören Objekte einer Anfrage zu verschiedenen Veranstaltungen/Ausrichtern, antwortet sie 404.
+model OrganizerHeader {
+  @header("X-Organizer") organizer?: uuid;
+}
+
 @format("date-time")
 scalar dateTime extends string;
 

@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.auth.entity.Grant
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWithPrivilegesRecord
+import de.lambda9.ready2race.backend.database.generated.tables.records.PrivilegeRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER_WITH_PRIVILEGES
 import java.util.UUID
 
@@ -64,9 +65,13 @@ object Access {
      * Kontext (z. B. Zuweisung an einer Veranstaltung) erneut verengen kann.
      */
     fun narrow(user: AppUserWithPrivilegesRecord, context: RequestContext): AppUserWithPrivilegesRecord {
-        val ids = applicableGrants(user, context).map { it.privilege }.toSet()
+        // Aus den Grants gebaut, nicht aus der flachen Liste: so lässt sich ein schon verengter
+        // Datensatz für einen anderen Kontext erneut verengen.
+        val privileges = applicableGrants(user, context)
+            .distinctBy { it.privilege }
+            .map { PrivilegeRecord(id = it.privilege, action = it.action, resource = it.resource, scope = it.scope) }
         val narrowed = user.into(APP_USER_WITH_PRIVILEGES)
-        narrowed.privileges = user.privileges!!.filter { it != null && it.id in ids }.toTypedArray()
+        narrowed.privileges = privileges.toTypedArray()
         return narrowed
     }
 

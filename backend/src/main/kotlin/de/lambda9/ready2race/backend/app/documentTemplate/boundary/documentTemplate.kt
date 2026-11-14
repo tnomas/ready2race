@@ -226,9 +226,10 @@ fun Route.documentTemplate() {
         }
         put("/{documentType}/assignTemplate") {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
                 val docType = !pathParam("documentType", enum<GapDocumentType>())
                 val body = !receiveKIO(AssignGapDocumentTemplateRequest.example)
+                // Die Vorlage steht im Rumpf: Sie muss dem Ausrichter der Anfrage gehören (ADR-0115).
+                !authenticateIn(Privilege.UpdateEventGlobal, "gapDocumentTemplateId" to body.template)
                 GapDocumentTemplateService.assignTemplate(docType, body)
             }
         }
@@ -295,9 +296,10 @@ fun Route.documentTemplate() {
         }
         put("/{documentType}/assignTemplate") {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
                 val docType = !pathParam("documentType") { DocumentType.valueOf(it) }
                 val body = !receiveKIO(AssignDocumentTemplateRequest.example)
+                // Veranstaltung und Vorlage stehen im Rumpf: dort prüfen (ADR-0115).
+                !authenticateIn(Privilege.UpdateEventGlobal, "event" to body.event, "documentTemplateId" to body.template)
                 DocumentTemplateService.assignTemplate(docType, body)
             }
         }

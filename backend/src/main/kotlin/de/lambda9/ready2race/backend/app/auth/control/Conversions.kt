@@ -1,5 +1,9 @@
 package de.lambda9.ready2race.backend.app.auth.control
 
+import de.lambda9.ready2race.backend.app.auth.entity.Grant
+import de.lambda9.ready2race.backend.app.auth.entity.GrantDto
+import de.lambda9.ready2race.backend.app.auth.entity.Privilege
+
 import de.lambda9.ready2race.backend.afterNow
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.entity.LoginDto
@@ -19,7 +23,19 @@ fun AppUserWithPrivilegesRecord.loginDto(): App<Nothing, LoginDto> =
             id = id!!,
             clubId = club,
             materialProviderId = materialProvider,
-            privileges = it
+            privileges = it,
+            grants = Grant.parse(grants?.data())
+                .filter { g -> Privilege.Action.entries.any { a -> a.name == g.action } && Privilege.Resource.entries.any { r -> r.name == g.resource } }
+                .map { g ->
+                    GrantDto(
+                        privilegeId = g.privilege,
+                        action = Privilege.Action.valueOf(g.action),
+                        resource = Privilege.Resource.valueOf(g.resource),
+                        scope = Privilege.Scope.valueOf(g.scope),
+                        organizerId = g.organizer,
+                        eventId = g.event,
+                    )
+                },
         )
     }
 

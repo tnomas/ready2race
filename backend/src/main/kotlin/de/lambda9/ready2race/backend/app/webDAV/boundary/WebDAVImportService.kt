@@ -2,6 +2,10 @@ package de.lambda9.ready2race.backend.app.webDAV.boundary
 
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.JEnv
+import de.lambda9.ready2race.backend.app.RequestScope
+import de.lambda9.ready2race.backend.app.withRequestScope
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
+import de.lambda9.tailwind.core.KIO.Companion.unsafeRunSync
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.webDAV.boundary.WebDAVService.checkRequestTypeDependencies
 import de.lambda9.ready2race.backend.app.webDAV.boundary.WebDAVService.webDAVExportTypeDependencies
@@ -206,7 +210,9 @@ object WebDAVImportService {
             id = UUID.randomUUID(),
             importFolderName = request.folderName,
             createdAt = LocalDateTime.now(),
-            createdBy = userId
+            createdBy = userId,
+            // Der Job läuft ohne Anfrage: Zielausrichter jetzt festhalten (ADR-0115).
+            organizer = !OrganizerContext.ofRequest(),
         )
         val processId = !WebDAVImportProcessRepo.create(importProcess).orDie()
 
@@ -309,7 +315,11 @@ object WebDAVImportService {
                     !WebDAVImportDataRepo.getNextImport().orDie()
                         ?: return@comprehension KIO.ok(DynamicIntervalJobState.Empty)
 
-                val exit = !importNextData(env, nextImport).transact().run()
+                // Der Job trägt den Zielausrichter aus dem Anstoßen; OrganizerContext.ofRequest()
+                // liefert ihn in allen importData-Funktionen.
+                val organizer = !WebDAVImportProcessRepo.organizerOf(nextImport.webdavImportProcess!!).orDie()
+                val scoped = if (organizer == null) env else env.withRequestScope(RequestScope.forOrganizer(organizer))
+                val exit = importNextData(scoped, nextImport).transact().unsafeRunSync(scoped)
 
                 val (jobState, errorMsg) = exit.fold(
                     onError = { cause ->

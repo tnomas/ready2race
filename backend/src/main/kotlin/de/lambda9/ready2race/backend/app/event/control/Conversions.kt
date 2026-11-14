@@ -101,6 +101,7 @@ fun EventViewRecord.eventDto(scope: Privilege.Scope?, userClubId: UUID?): App<No
         operationsStartsAt = operationsStart,
         firstEventDay = firstEventDay,
         lastEventDay = lastEventDay,
+        organizerId = organizer!!,
     )
 )
 

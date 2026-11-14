@@ -24,6 +24,8 @@ und steuert Helfer über eine QR-basierte App.
 - **Ausrichter als Mandant (ADR-0113):** Alle Ausrichter leben in einer Datenbank. Veranstaltungen, Kataloge,
   Vorlagen, Standards, eigene Rollen und Rechnungen tragen die Spalte `organizer`; Konten, Vereine, Personen und
   Materialanbieter gehören der Plattform. Der Bestand ist der erste Ausrichter (`FIRST_ORGANIZER`).
+- **Geltungsbereiche (ADR-0115):** Eine Rollenzuweisung gilt plattformweit, beim Ausrichter oder an einer
+  Veranstaltung; jede Anfrage wird an einer Stelle in ihrem Kontext geprüft (Abschnitt 4, `docs/rechte.md`).
 
 ## 2. Repo-Karte
 
@@ -38,6 +40,7 @@ und steuert Helfer über eine QR-basierte App.
 | `frontend/src/api/*.gen.ts` | generierter Client, eingecheckt, nie von Hand ändern |
 | `frontend/src/theme/` | MUI-Theme und Geltungsbereiche (`AdminThemeScope`, `LegacyThemeScope`), Kontrasthilfen (`readableColor`) |
 | `frontend/src/pages/material/`, `frontend/src/components/material/` | Materialvermietung: Anbieter-Dashboard (Anfragen, Zuteilung, Schäden, Einstellungen), Flotte, Verwaltung; Entscheidungslogik in `*Logic.ts`/`materialNumbers.ts`/`materialWorkplace.ts` mit Tests |
+| `frontend/src/pages/event/eventApps.ts` | App-Verzeichnis der Veranstaltung (ADR-0112): Apps, Bereiche, Sichtbarkeit, Zahnrad, Rückwege; die Materialvermietung liegt unter `/event/$eventId/material` |
 | `frontend/src/components/ui/` | gemeinsame Seitenbausteine (`PageHeader`, `EmptyState`, `ErrorState`, `LoadingState`, Link-Varianten), Import über `@components/ui` |
 | `frontend/src/pwa/` | Helfer-App als PWA unter `/app/` (eigener Service Worker) |
 | `frontend/src/demo/` | Sprecher-Board-Demo und Livestream-Grafik-Galerie ohne Backend |
@@ -134,7 +137,16 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Effekte nach dem Commit über `calls/responses/AfterCommit.kt`.
 - **Routen:** `call.respondComprehension { val user = !authenticate(Privilege.X); val body = !receiveKIO(Req.example); Service.f(body, user.id!!) }`.
   Hilfen in `calls/requests/Extensions.kt`: `authenticate`, `optionalAuthenticate`, `authenticateAny`, `authenticateAll` (mehrere Privilegien zugleich),
+  `authenticateIn` (Kontext aus dem Rumpf), `requireInContext` (Objekte im Rumpf gehören zum Kontext), `requestContext()`,
   `pathParam`, `queryParam`, `pagination<S>()`, `checkCaptcha()`.
+- **Zentrale Prüfung im Kontext (ADR-0115):** Jedes `authenticate…` löst den Kontext der Anfrage einmal auf
+  (`app/auth/boundary/RequestContextResolver.kt`): Veranstaltung bzw. Ausrichter der Objekte in Pfad/Query (Registry
+  `ContextParams`, Parametername → Objekt → Veranstaltung/Ausrichter), sonst Kopfzeile `X-Organizer`, sonst
+  **Übergang bis B4** der eine Ausrichter des Kontos bzw. der Installation. Objekte, die nicht zusammengehören, ergeben
+  404. Die Route bekommt den Nutzer **auf den Kontext verengt** (`Access.narrow`): `privileges` enthält nur, was dort
+  gilt, `GLOBAL` heißt „voll im geprüften Kontext“. Eine neue Route mit neuem Pfadparameter trägt ihn in
+  `ContextParams` ein (sonst rot im `RouteSeparationTest`); Objekt-Kennungen im Rumpf prüft `requireInContext` bzw.
+  `authenticateIn`. OWN-Vergleiche (Verein, Anbieter, Konto) laufen über `app/auth/boundary/OwnAccess.kt`.
 - **Antworten:** `ApiResponse.NoData | Dto<T> | ETagged<T> | ListDto<T> | Page<T,S> | File | Created`.
   `ETagged` für sekündlich gepollte Endpunkte (304 via `If-None-Match`). Listen **immer** paginieren.
 - **Fehler:** je Domäne `sealed interface XyzError : ServiceError` mit `respond(): ApiError`;
@@ -143,6 +155,12 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 - **Auth:** DB-gestützte Session-Tokens (6 h gleitend), Header `X-Api-Session` mit JSON `{"token": "…"}`.
   Kein JWT. Zusätzlich Geräte-Tokens für Zeitnahme-Posten, Boards und Stream-Szenen
   (`X-Timing-Device-Token`).
+- **Geltungsbereiche:** Zuweisung `app_user_has_role(id, app_user, role, organizer?, event?)`; der Kontext deckelt die
+  Rollen-Privilegien (EVENT/ORGANIZER/GLOBAL, `AccessScope`). Plattform-Ressourcen (SYSTEM, ADMINISTRATION, WEB_DAV,
+  MATERIAL, USER, CLUB) wirken nur aus Zuweisungen ohne Kontext, außer Lesen von USER/CLUB. Team-Routen
+  `/event/{eventId}/staff`, `/organizer/{organizerId}/staff`; STAFF und Teilmengenregel gelten im Bereich, in dem man
+  sie hält (`RoleService.checkAssignableIn`). Die Sitzung bringt die Zuweisungen mit (`grants` an
+  `app_user_with_privileges`); `GET /login` liefert `privileges` (Vereinigung) und `grants`.
 - **Privilegien:** `app/auth/entity/Privilege.kt` (`Action × Resource × Scope OWN/GLOBAL`). Ein neues
   Privileg braucht **keine Migration** (`initializeDatabase` sät beim Start), aber den Enum-Wert in
   `documentation.yaml` und die Konstante in `frontend/src/authorization/privileges.ts`. Neue Privilegien
@@ -153,6 +171,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Veranstaltung hängt (Rechnung, Rechnungszähler), nimmt den Ausrichter der Veranstaltung. Die Pflichtspalten haben bis
   Stufe B4 einen Übergangs-Default auf `FIRST_ORGANIZER`; Lesen filtert noch nicht (ADR-0113). Der WebDAV-Import
   übernimmt keine Ausrichter-Kennung aus dem Export, sondern setzt den Zielausrichter (`webDAV/entity/ImportOrganizer.kt`).
+  Seit B2 kommt der Ausrichter aus dem geprüften Kontext (`Env.request`, je Anfrage eine Kopie der Umgebung);
+  Hintergrundjobs bringen ihn mit (`RequestScope.forOrganizer`, WebDAV-Import: `webdav_import_process.organizer`).
 - **Hintergrundjobs:** DB-Tabellen als Warteschlangen, Scheduler in `Application.kt`
   (E-Mail, Rechnungen, Urkunden, WebDAV, Startsequenzen, RaceClocker-Poll, Aufräumen).
 - **Websockets:** `/api/ws/event/{eventId}/{timing|info|board/{id}|stream/{id}}`; Änderungen werden
@@ -206,11 +226,13 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   gestrecktes Polling als Sicherheitsnetz (`utils/eventChange`, `utils/polling.ts`); kein `setInterval`,
   Timer starten erst nach der Antwort. Die App kennt nur den Light-Mode; Alarmfarben stehen fest im Code.
 - **Bausteine:** Seitenköpfe, Leer-, Lade- und Fehlerzustände kommen aus `@components/ui`. `PageHeader` ist
-  das **einzige `h1`** einer Seite (Breadcrumbs über `utils/navigation/breadcrumbs.ts`). Die Bereiche der
-  Veranstaltung (Gruppen, Sichtbarkeit, aktiver Eintrag) stehen nur in `pages/event/eventSections.ts`;
-  Seitenleiste und `EventPage` rufen dessen Funktionen. Reiter sind `?tab=` mit `validateSearch` und
-  reiner Logik in `*Logic.ts` (`competitionPageLogic.ts`, `configurationPageLogic.ts`); ungültige Werte
-  fallen auf den ersten sichtbaren Reiter zurück (ADR-0103).
+  das **einzige `h1`** einer Seite (Breadcrumbs über `utils/navigation/breadcrumbs.ts`). Apps, ihre Bereiche,
+  Sichtbarkeit, Zahnrad und Rückwege stehen nur in `pages/event/eventApps.ts` (ADR-0112); Kopfleiste (Veranstaltung ▾,
+  App ▾, ⚙), Seitenleiste, Startseite, Schnellsprung und Breadcrumbs (`useEventAreaCrumb`) rufen dessen Funktionen.
+  Die zuletzt geöffnete Veranstaltung merkt `utils/navigation/lastEvent.ts`, geschrieben erst nach erfolgreichem Laden
+  (EventSwitcher). Links auf App-Bereiche über `areaLink` mit `areaCarryFrom(search)`, damit `?provider=` mitreist.
+  Reiter sind `?tab=` mit `validateSearch` und reiner Logik in `*Logic.ts`; ungültige Werte fallen auf die
+  Startseite zurück (ADR-0103, ADR-0112).
 - **Anfragen:** Absende-Handler laufen über `runRequest` (`utils/request.ts`), Netzfehler erkennt
   `isNetworkError` bzw. `isRequestNetworkError`, Downloads gehen über `utils/download.ts`
   (`runDownload`); die Sitzungsentscheidungen stehen in `contexts/user/sessionPolicy.ts` (ADR-0105).
@@ -227,11 +249,12 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   (`useMaterialOverview`); Schreibaktionen prüft `useMaterialWrite` (GLOBAL überall, OWN beim eigenen Anbieter),
   nach jeder Mutation lädt die Übersicht neu (`reloadGate` sperrt bis dahin). Zwei Zahlen nie vermischen:
   „Meldungsnr. n“ (`teamNumberOf`, Grundzuteilung) und „Startnr. n“ (`startNumberInMatch`, je Lauf). Der
-  Veranstalter-Block „Materialvermietung“ ist ein Abschnitt der Einstellungen, kein eigener Bereich in
-  `eventSections.ts`. Lauftitel „Runde · Lauf“ in Material-Dialogen kommen aus `utils/roundMatchLabel.ts`
+  Veranstalter-Block „Materialvermietung“ ist ein Abschnitt der Einstellungen; die Anbieter-Sicht ist die App
+  Materialvermietung (`/event/$eventId/material`). Lauftitel „Runde · Lauf“ in Material-Dialogen kommen aus `utils/roundMatchLabel.ts`
   (keine Dopplung wie „Finale · Finale“).
 - **Sonderseiten:** Boards (`/board/$eventId/$boardId`), Stream-Szenen (`/event/$eventId/stream/$sceneId`,
   Browserquelle für Wirecast/OBS), Regie (`…/streamPanel`), Sprecher (`/speaker/…`), Helfer-App (`/app/…`).
+  Regie, Leitstand und Sprecher führen zurück in ihre App (`workplaceBackLink`).
 
 ## 6. API-Änderung Schritt für Schritt
 
@@ -354,6 +377,11 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 |---|---|
 | Ausrichter (`organizer`) | Mandant: richtet Veranstaltungen aus und besitzt Kataloge, Vorlagen, Standards, eigene Rollen, Mailvorlagen, Rechnungen und den Rechnungszähler; Konten, Vereine, Personen und Materialanbieter gehören keinem Ausrichter. Der Bestand ist der erste Ausrichter (`FIRST_ORGANIZER`, ADR-0113) |
 | Veranstaltung (`event`) | Regatta/Wettkampftage mit Wettkämpfen, Meldungen, Dokumenten, Boards |
+| App | Arbeitsplatz in der Veranstaltung (Regattabüro, Zeitnahme, Schiedsrichter …); App-Verzeichnis `pages/event/eventApps.ts` (ADR-0112) |
+| Startseite der Veranstaltung | Einstieg in eine Veranstaltung mit Zustand je App (`EventStartPage`); „Betrieb“ gibt es nur noch als „Betrieb ab“ je Tag |
+| Zuweisung / Geltungsbereich | Konto + Rolle, plattformweit, beim Ausrichter oder an einer Veranstaltung; wirksamer Bereich = Minimum aus Privileg und Kontext: eigener (OWN) · Veranstaltung · Ausrichter · Plattform (ADR-0115) |
+| Betreiber | Konto mit plattformweiter Rolle mit Plattform-Rechten (Admin, Superadmin); arbeitet in jeder Veranstaltung |
+| Team | die Zuweisungen einer Veranstaltung bzw. eines Ausrichters (`/…/staff`) |
 | Wettkampf (`competition`) | ein Rennen der Ausschreibung (z. B. „12 JM4x"); `identifier` = **Kennung** (Rennnummer), `short_name` = **Kurzname/Kürzel** |
 | Setup (`competitionSetup`) | Rundenstruktur eines Wettkampfs (Vorlauf, Hoffnungslauf, Finale), auch als Vorlage |
 | Lauf (`competition_match`) | ein Start innerhalb einer Runde; Zustände u. a. „in Vorbereitung" (`activated_at`), „läuft", „Klärung", beendet |

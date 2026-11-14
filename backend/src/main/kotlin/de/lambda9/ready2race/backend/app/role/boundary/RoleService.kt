@@ -17,6 +17,9 @@ import de.lambda9.ready2race.backend.calls.requests.hasPrivilege
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse.Companion.noData
 import de.lambda9.ready2race.backend.database.MATERIAL_PROVIDER_ROLE
+import de.lambda9.ready2race.backend.database.ROLES_MANAGED_ELSEWHERE
+import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
+import de.lambda9.ready2race.backend.app.auth.entity.isPlatformOnly
 import de.lambda9.ready2race.backend.database.SUPERADMIN_ROLE
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWithPrivilegesRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.PrivilegeRecord
@@ -245,5 +248,54 @@ object RoleService {
         } else {
             KIO.unit
         }
+    }
+    /**
+     * Wo eine Rolle ohne ausdrücklichen Kontext landet (Konto-Dialog `PUT /user/{id}`, Einladung über
+     * `POST /user/invitation`): plattformweit, wenn sie ein Plattform-Recht trägt (sonst verlöre sie
+     * es) oder der Superadmin ist; eine eigene Rolle bei ihrem Ausrichter; jede andere beim
+     * Ausrichter [organizer] der Anfrage, ohne ihn plattformweit. Dieselbe Regel wie die Migration
+     * V202611142300. Ergebnis: Rolle → Ausrichter (null = plattformweit).
+     */
+    fun defaultContexts(
+        roles: Collection<UUID>,
+        organizer: UUID?,
+    ): App<Nothing, Map<UUID, UUID?>> = KIO.comprehension {
+        val found = !RoleRepo.getIfExist(roles.toList()).orDie()
+        val privilegesByRole = !RoleHasPrivilegeRepo.getPrivilegeRecordsByRoles(found.map { it.id }).orDie()
+        KIO.ok(found.associate { role ->
+            val platform = role.id == SUPERADMIN_ROLE ||
+                (privilegesByRole[role.id] ?: emptyList()).any { isPlatformOnly(it.action, it.resource) }
+            role.id to when {
+                platform -> null
+                role.organizer != null -> role.organizer
+                else -> organizer
+            }
+        })
+    }
+
+    /**
+     * Die Vergaberegeln für eine Zuweisung im Kontext [context] (ADR-0115). [requester] ist auf
+     * diesen Kontext verengt (Access.narrow): STAFF und die Teilmengenregel gelten damit innerhalb
+     * des Bereichs, in dem der Vergebende das Recht selbst hält.
+     */
+    fun checkAssignableIn(
+        requester: AppUserWithPrivilegesRecord,
+        roles: List<UUID>,
+        targetUserId: UUID?,
+        context: RequestContext,
+    ): App<ServiceError, Unit> = KIO.comprehension {
+        val found = !RoleRepo.getIfExist(roles).orDie()
+        val privilegesByRole = !RoleHasPrivilegeRepo.getPrivilegeRecordsByRoles(found.map { it.id }).orDie()
+        val platformContext = context is RequestContext.Platform
+        val misfits = found.filter { role ->
+            val platformRole = role.id == SUPERADMIN_ROLE ||
+                (privilegesByRole[role.id] ?: emptyList()).any { isPlatformOnly(it.action, it.resource) }
+            role.id in ROLES_MANAGED_ELSEWHERE ||
+                (platformRole && !platformContext) ||
+                (role.organizer != null && role.organizer != context.organizerId)
+        }.map { it.id }
+        !KIO.failOn(misfits.isNotEmpty()) { RoleError.NotAssignableInContext(misfits) }
+
+        checkRules(requester, roles, targetUserId)
     }
 }

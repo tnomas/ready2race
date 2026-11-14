@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.eventRegistration.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
@@ -1027,7 +1029,7 @@ object EventRegistrationService {
         }
 
         !KIO.failOn(
-            scope == Privilege.Scope.OWN && record.clubId != user.club
+            OwnAccess.deniesClub(user, scope, record.clubId)
         ) { AuthError.PrivilegeMissing }
 
         record.toDto().map { ApiResponse.Dto(it) }

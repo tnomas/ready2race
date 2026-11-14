@@ -11,5 +11,11 @@ object WebDAVImportProcessRepo {
 
     fun create(record: WebdavImportProcessRecord) = WEBDAV_IMPORT_PROCESS.insertReturning(record) { ID }
 
+    /** Der beim Anstoßen festgehaltene Zielausrichter des Imports (ADR-0115). */
+    fun organizerOf(id: java.util.UUID) = de.lambda9.tailwind.jooq.Jooq.query {
+        select(WEBDAV_IMPORT_PROCESS.ORGANIZER).from(WEBDAV_IMPORT_PROCESS)
+            .where(WEBDAV_IMPORT_PROCESS.ID.eq(id)).fetchOne { it.value1() }
+    }
+
     fun all() = WEBDAV_IMPORT_PROCESS_STATUS.select { DSL.trueCondition() }
 }

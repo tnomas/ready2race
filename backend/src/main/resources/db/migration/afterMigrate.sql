@@ -116,7 +116,12 @@ select au.id,
         where qc.app_user = au.id
         limit 1)                                                          as qr_code_id,
        au.material_provider,
-       mp.name                                                            as material_provider_name
+       mp.name                                                            as material_provider_name,
+       -- Zuweisungen mit Kontext (ADR-0115)
+       coalesce((select jsonb_agg(jsonb_build_object('id', a.id, 'userId', a.app_user, 'roleId', a.role,
+                                                    'organizerId', a.organizer, 'eventId', a.event))
+                 from app_user_has_role a
+                 where a.app_user = au.id), '[]'::jsonb)                  as assignments
 from app_user au
          -- Seit B2 kann ein Konto dieselbe Rolle in mehreren Kontexten tragen; die Rollenliste
          -- nennt jede Rolle einmal, die Zuweisungen mit Kontext liefert AppUserHasRoleRepo.
@@ -135,7 +140,8 @@ select au.id,
        au.roles,
        au.qr_code_id,
        au.material_provider,
-       au.material_provider_name
+       au.material_provider_name,
+       au.assignments
 from every_app_user_with_roles au
 where not exists(select *
                  from app_user_has_role auhr2

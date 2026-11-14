@@ -79,4 +79,6 @@ data class EventDto(
     val firstEventDay: LocalDate?,
     /** Der letzte Veranstaltungstag; das Fenster schließt mit dessen Ablauf. */
     val lastEventDay: LocalDate?,
+    /** Ausrichter der Veranstaltung (ADR-0113/0115): Kontext für Rechte je Veranstaltung. */
+    val organizerId: UUID,
 )

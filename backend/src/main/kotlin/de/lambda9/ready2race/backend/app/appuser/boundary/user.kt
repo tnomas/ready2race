@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.appuser.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+
 import de.lambda9.ready2race.backend.app.appuser.entity.*
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -42,7 +44,7 @@ fun Route.user() {
                 call.respondComprehension {
                     val id = !pathParam("userId", uuid)
                     val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.USER)
-                    if (scope == Privilege.Scope.OWN && user.id != id) {
+                    if (OwnAccess.deniesSelf(user, scope, id)) {
                         KIO.fail(AuthError.PrivilegeMissing)
                     } else if (user.hasPrivilege(Privilege.UpdateSystemGlobal) || user.id == id) {
                         AppUserService.getIncludingSuperadmins(id)
@@ -82,7 +84,7 @@ fun Route.user() {
                         )
                         val params = !pagination<TaskWithResponsibleUsersSort>()
 
-                        if (scope == Privilege.Scope.OWN && id != user.id!!) {
+                        if (OwnAccess.deniesSelf(user, scope, id)) {
                             KIO.fail(AuthError.PrivilegeMissing)
                         } else {
                             TaskService.pageOpenForUser(params, id)
@@ -103,7 +105,7 @@ fun Route.user() {
                         val timeFrom = !optionalQueryParam("timeFrom", datetime)
                         val timeTo = !optionalQueryParam("timeTo", datetime)
 
-                        if (scope == Privilege.Scope.OWN && id != user.id!!) {
+                        if (OwnAccess.deniesSelf(user, scope, id)) {
                             KIO.fail(AuthError.PrivilegeMissing)
                         } else {
                             WorkShiftService.pageByUser(params, id, timeFrom, timeTo)
@@ -185,6 +187,14 @@ fun Route.user() {
                     !authenticate(Privilege.ReadUserGlobal)
                     val params = !pagination<AppUserInvitationWithRolesSort>()
                     AppUserService.pageInvitations(params)
+                }
+            }
+
+            post("/confirm") {
+                call.respondComprehension {
+                    val user = !authenticate()
+                    val body = !receiveKIO(ConfirmInvitationRequest.example)
+                    AppUserService.confirmInvitation(body, user)
                 }
             }
 

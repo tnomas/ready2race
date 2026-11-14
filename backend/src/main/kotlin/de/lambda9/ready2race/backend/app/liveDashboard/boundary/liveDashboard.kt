@@ -12,6 +12,7 @@ import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.queryParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
+import de.lambda9.ready2race.backend.calls.requests.requireInContext
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.boolean
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.enum
@@ -175,6 +176,8 @@ fun Route.liveDashboard() {
                 val user = !authenticate(Privilege.UpdateEventGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val body = !receiveKIO(UpdateCheckSeverityRequest.example)
+                // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
+                !requireInContext("competitionId" to body.entries.map { it.competitionId }, "requirementId" to body.entries.mapNotNull { it.requirementId })
 
                 LiveDashboardService.updateCheckSeverityConfig(eventId, body, user.id!!)
             }

@@ -48,6 +48,10 @@ export type AppUserDto = {
     qrCodeId?: string
     materialProviderId?: string
     materialProviderName?: string
+    /**
+     * Role assignments with context; roles lists every role once.
+     */
+    assignments: Array<RoleAssignmentDto>
 }
 
 export type AppUserForEventDto = {
@@ -165,6 +169,11 @@ export type AssignGapDocumentTemplateRequest = {
 export type AssignRequirementToNamedParticipantDto = {
     requirementId: string
     qrCodeRequired: boolean
+}
+
+export type AssignRoleRequest = {
+    userId: string
+    roleId: string
 }
 
 export type AssignTimeMarkRequest = {
@@ -1497,6 +1506,10 @@ export type ComputeOfficialTimesRequest = {
     teams?: Array<uuid>
 }
 
+export type ConfirmInvitationRequest = {
+    token: string
+}
+
 export type ContactInformationDto = {
     id: string
     name: string
@@ -1924,6 +1937,10 @@ export type EventDto = {
      * The last event day; the operations window closes at the end of it
      */
     lastEventDay?: string
+    /**
+     * Always sent. Organizer of the event; the context for organizer-wide role assignments (ADR-0115)
+     */
+    organizerId?: string
 }
 
 export type EventExportBundleItemDto = {
@@ -2432,6 +2449,15 @@ export type GapDocumentTypeDto = {
 
 export type Gender = 'M' | 'F' | 'D'
 
+export type GrantDto = {
+    privilegeId: string
+    action: Action
+    resource: Resource
+    scope: Scope
+    organizerId?: string
+    eventId?: string
+}
+
 export type GroupedParticipantQrAssignmentDto = {
     competitionRegistrationId: string
     competitionRegistrationName: string
@@ -2848,7 +2874,14 @@ export type LiveMatchInfo = {
 
 export type LoginDto = {
     id: string
+    /**
+     * Union over all role assignments, regardless of their context.
+     */
     privileges: Array<PrivilegeDto>
+    /**
+     * Always sent (optional only for compatibility of existing clients). Every privilege per role assignment with its context (ADR-0115). Without organizerId and eventId it applies platform-wide; with organizerId to that organizer and all its events; with eventId only to that event.
+     */
+    grants?: Array<GrantDto>
     clubId?: string
     materialProviderId?: string
 }
@@ -3689,6 +3722,8 @@ export type Pagination = {
     search: string
 }
 
+export type ParameterassignmentId = string
+
 /**
  * Captcha challenge id
  */
@@ -3716,6 +3751,8 @@ export type Parameterlimit = number
  * Result offset for pagination
  */
 export type Parameteroffset = number
+
+export type ParameterorganizerId = string
 
 /**
  * Filter result with space-separated search terms for pagination
@@ -4434,6 +4471,17 @@ export type ResultChallengeParticipantTeamDto = {
     competitionIdentifier: string
     competitionName: string
     ratingCategoryDto?: RatingCategoryDto
+}
+
+/**
+ * A role assignment with context (ADR-0115): neither organizerId nor eventId means platform-wide.
+ */
+export type RoleAssignmentDto = {
+    id: string
+    userId: string
+    roleId: string
+    organizerId?: string
+    eventId?: string
 }
 
 export type RoleDto = {
@@ -6232,6 +6280,100 @@ export type GetInvitationsResponse = {
 }
 
 export type GetInvitationsError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type ConfirmUserInvitationData = {
+    body: ConfirmInvitationRequest
+}
+
+export type ConfirmUserInvitationResponse = void
+
+export type ConfirmUserInvitationError = BadRequestError | ApiError
+
+export type GetEventStaffData = {
+    path: {
+        eventId: string
+    }
+}
+
+export type GetEventStaffResponse = Array<RoleAssignmentDto>
+
+export type GetEventStaffError = ApiError
+
+export type AssignEventRoleData = {
+    body: AssignRoleRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type AssignEventRoleResponse = string
+
+export type AssignEventRoleError = BadRequestError | ApiError
+
+export type RemoveEventRoleData = {
+    path: {
+        assignmentId: string
+        eventId: string
+    }
+}
+
+export type RemoveEventRoleResponse = void
+
+export type RemoveEventRoleError = ApiError
+
+export type InviteEventStaffData = {
+    body: InviteRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type InviteEventStaffResponse = void
+
+export type InviteEventStaffError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type GetOrganizerStaffData = {
+    path: {
+        organizerId: string
+    }
+}
+
+export type GetOrganizerStaffResponse = Array<RoleAssignmentDto>
+
+export type GetOrganizerStaffError = ApiError
+
+export type AssignOrganizerRoleData = {
+    body: AssignRoleRequest
+    path: {
+        organizerId: string
+    }
+}
+
+export type AssignOrganizerRoleResponse = string
+
+export type AssignOrganizerRoleError = BadRequestError | ApiError
+
+export type RemoveOrganizerRoleData = {
+    path: {
+        assignmentId: string
+        organizerId: string
+    }
+}
+
+export type RemoveOrganizerRoleResponse = void
+
+export type RemoveOrganizerRoleError = ApiError
+
+export type InviteOrganizerStaffData = {
+    body: InviteRequest
+    path: {
+        organizerId: string
+    }
+}
+
+export type InviteOrganizerStaffResponse = void
+
+export type InviteOrganizerStaffError = BadRequestError | ApiError | UnprocessableEntityError
 
 export type AcceptUserInvitationData = {
     body: AcceptInvitationRequest

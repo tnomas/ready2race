@@ -12,4 +12,6 @@ data class AppUserDto(
     val qrCodeId: String?,
     val materialProviderId: UUID?,
     val materialProviderName: String?,
+    /** Rollenzuweisungen mit Kontext (ADR-0115); `roles` nennt jede Rolle einmal. */
+    val assignments: List<RoleAssignmentDto>,
 )

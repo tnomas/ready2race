@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.material.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -26,6 +28,7 @@ import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
+import de.lambda9.ready2race.backend.calls.requests.requireInContext
 import de.lambda9.ready2race.backend.calls.requests.receiveUploads
 import de.lambda9.ready2race.backend.calls.responses.ToApiError
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
@@ -39,22 +42,6 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import java.util.UUID
-
-/**
- * OWN heißt hier: der Anbieter, dem der Benutzer über `app_user.material_provider` zugeordnet ist -
- * dieselbe Mechanik wie beim Verein. Wiederverwendet von den Angebots-/Anfrage-Routen der
- * Folgeaufgaben.
- */
-fun ownProviderCheck(
-    user: AppUserWithPrivilegesRecord,
-    scope: Privilege.Scope,
-    providerId: UUID,
-): App<AuthError, Unit> =
-    if (scope == Privilege.Scope.OWN && providerId != user.materialProvider) {
-        KIO.fail(AuthError.PrivilegeMissing)
-    } else {
-        KIO.unit
-    }
 
 fun Route.material() {
     route("/materialProvider") {
@@ -81,7 +68,7 @@ fun Route.material() {
                 call.respondComprehension {
                     val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.MATERIAL)
                     val id = !pathParam("providerId", uuid)
-                    !ownProviderCheck(user, scope, id)
+                    !OwnAccess.requireProvider(user, scope, id)
                     MaterialService.getProvider(id)
                 }
             }
@@ -109,7 +96,7 @@ fun Route.material() {
                     call.respondComprehension {
                         val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.MATERIAL)
                         val providerId = !pathParam("providerId", uuid)
-                        !ownProviderCheck(user, scope, providerId)
+                        !OwnAccess.requireProvider(user, scope, providerId)
                         val params = !pagination<MaterialItemSort>()
                         MaterialService.pageItems(providerId, params)
                     }
@@ -119,7 +106,7 @@ fun Route.material() {
                     call.respondComprehension {
                         val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                         val providerId = !pathParam("providerId", uuid)
-                        !ownProviderCheck(user, scope, providerId)
+                        !OwnAccess.requireProvider(user, scope, providerId)
                         val body = !receiveKIO(MaterialItemRequest.example)
                         MaterialService.addItem(providerId, body, user.id!!)
                     }
@@ -131,7 +118,7 @@ fun Route.material() {
                         call.respondComprehension {
                             val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val providerId = !pathParam("providerId", uuid)
-                            !ownProviderCheck(user, scope, providerId)
+                            !OwnAccess.requireProvider(user, scope, providerId)
                             val itemId = !pathParam("itemId", uuid)
                             val body = !receiveKIO(MaterialItemRequest.example)
                             MaterialService.updateItem(providerId, itemId, body, user.id!!)
@@ -142,7 +129,7 @@ fun Route.material() {
                         call.respondComprehension {
                             val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val providerId = !pathParam("providerId", uuid)
-                            !ownProviderCheck(user, scope, providerId)
+                            !OwnAccess.requireProvider(user, scope, providerId)
                             val itemId = !pathParam("itemId", uuid)
                             MaterialService.deleteItem(providerId, itemId)
                         }
@@ -157,7 +144,7 @@ fun Route.material() {
                     call.respondComprehension {
                         val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.MATERIAL)
                         val providerId = !pathParam("providerId", uuid)
-                        !ownProviderCheck(user, scope, providerId)
+                        !OwnAccess.requireProvider(user, scope, providerId)
                         MaterialService.getProviderEvents(providerId)
                     }
                 }
@@ -170,7 +157,7 @@ fun Route.material() {
                     call.respondComprehension {
                         val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.MATERIAL)
                         val providerId = !pathParam("providerId", uuid)
-                        !ownProviderCheck(user, scope, providerId)
+                        !OwnAccess.requireProvider(user, scope, providerId)
                         val params = !pagination<MaterialDamageSort>()
                         val eventId = !optionalQueryParam("eventId", uuid)
                         val itemId = !optionalQueryParam("itemId", uuid)
@@ -182,7 +169,7 @@ fun Route.material() {
                     call.respondComprehension {
                         val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                         val providerId = !pathParam("providerId", uuid)
-                        !ownProviderCheck(user, scope, providerId)
+                        !OwnAccess.requireProvider(user, scope, providerId)
                         val body = !receiveKIO(MaterialDamageRequest.example)
                         MaterialService.addDamage(providerId, body, user.id!!)
                     }
@@ -194,7 +181,7 @@ fun Route.material() {
                         call.respondComprehension {
                             val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.MATERIAL)
                             val providerId = !pathParam("providerId", uuid)
-                            !ownProviderCheck(user, scope, providerId)
+                            !OwnAccess.requireProvider(user, scope, providerId)
                             val damageId = !pathParam("damageId", uuid)
                             MaterialService.getDamage(providerId, damageId)
                         }
@@ -204,7 +191,7 @@ fun Route.material() {
                         call.respondComprehension {
                             val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val providerId = !pathParam("providerId", uuid)
-                            !ownProviderCheck(user, scope, providerId)
+                            !OwnAccess.requireProvider(user, scope, providerId)
                             val damageId = !pathParam("damageId", uuid)
                             val body = !receiveKIO(MaterialDamageRequest.example)
                             MaterialService.updateDamage(providerId, damageId, body, user.id!!)
@@ -218,7 +205,7 @@ fun Route.material() {
                         call.respondComprehension {
                             val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val providerId = !pathParam("providerId", uuid)
-                            !ownProviderCheck(user, scope, providerId)
+                            !OwnAccess.requireProvider(user, scope, providerId)
                             val damageId = !pathParam("damageId", uuid)
                             // Grenzen schon beim Lesen (je Datei 10 MB, je Anfrage
                             // MATERIAL_PHOTOS_MAX_TOTAL_BYTES): Darüber endet das Lesen sofort, und
@@ -240,7 +227,7 @@ fun Route.material() {
                     call.respondComprehension {
                         val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.MATERIAL)
                         val providerId = !pathParam("providerId", uuid)
-                        !ownProviderCheck(user, scope, providerId)
+                        !OwnAccess.requireProvider(user, scope, providerId)
                         val photoId = !pathParam("photoId", uuid)
                         MaterialService.getPhoto(providerId, photoId)
                     }
@@ -250,7 +237,7 @@ fun Route.material() {
                     call.respondComprehension {
                         val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                         val providerId = !pathParam("providerId", uuid)
-                        !ownProviderCheck(user, scope, providerId)
+                        !OwnAccess.requireProvider(user, scope, providerId)
                         val photoId = !pathParam("photoId", uuid)
                         MaterialService.deletePhoto(providerId, photoId)
                     }
@@ -341,7 +328,7 @@ fun Route.eventMaterial() {
                     val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                     val eventId = !pathParam("eventId", uuid)
                     val providerId = !pathParam("providerId", uuid)
-                    !ownProviderCheck(user, scope, providerId)
+                    !OwnAccess.requireProvider(user, scope, providerId)
                     val body = !receiveKIO(SetRequestsClosedRequest.example)
                     MaterialService.setRequestsClosed(eventId, providerId, body.requestsClosed, user.id!!)
                 }
@@ -358,7 +345,7 @@ fun Route.eventMaterial() {
                         val eventId = !pathParam("eventId", uuid)
                         val providerId = !pathParam("providerId", uuid)
                         if (!user.hasPrivilege(Privilege.ReadEventGlobal)) {
-                            !ownProviderCheck(user, Privilege.Scope.OWN, providerId)
+                            !OwnAccess.requireProvider(user, Privilege.Scope.OWN, providerId)
                         }
                         MaterialService.listOffers(eventId, providerId)
                     }
@@ -369,7 +356,7 @@ fun Route.eventMaterial() {
                         val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                         val eventId = !pathParam("eventId", uuid)
                         val providerId = !pathParam("providerId", uuid)
-                        !ownProviderCheck(user, scope, providerId)
+                        !OwnAccess.requireProvider(user, scope, providerId)
                         val body = !receiveKIO(MaterialOfferRequest.example)
                         MaterialService.addOffer(eventId, providerId, body, user.id!!)
                     }
@@ -382,7 +369,7 @@ fun Route.eventMaterial() {
                             val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val eventId = !pathParam("eventId", uuid)
                             val providerId = !pathParam("providerId", uuid)
-                            !ownProviderCheck(user, scope, providerId)
+                            !OwnAccess.requireProvider(user, scope, providerId)
                             val offerId = !pathParam("offerId", uuid)
                             val body = !receiveKIO(MaterialOfferRequest.example)
                             MaterialService.updateOffer(eventId, providerId, offerId, body, user.id!!)
@@ -394,7 +381,7 @@ fun Route.eventMaterial() {
                             val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val eventId = !pathParam("eventId", uuid)
                             val providerId = !pathParam("providerId", uuid)
-                            !ownProviderCheck(user, scope, providerId)
+                            !OwnAccess.requireProvider(user, scope, providerId)
                             val offerId = !pathParam("offerId", uuid)
                             MaterialService.deleteOffer(eventId, providerId, offerId)
                         }
@@ -408,7 +395,7 @@ fun Route.eventMaterial() {
                     val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.MATERIAL)
                     val eventId = !pathParam("eventId", uuid)
                     val providerId = !pathParam("providerId", uuid)
-                    !ownProviderCheck(user, scope, providerId)
+                    !OwnAccess.requireProvider(user, scope, providerId)
                     MaterialService.getOverview(eventId, providerId)
                 }
             }
@@ -420,7 +407,7 @@ fun Route.eventMaterial() {
                         val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                         val eventId = !pathParam("eventId", uuid)
                         val providerId = !pathParam("providerId", uuid)
-                        !ownProviderCheck(user, scope, providerId)
+                        !OwnAccess.requireProvider(user, scope, providerId)
                         val requestId = !pathParam("requestId", uuid)
                         val body = !receiveKIO(MaterialDecisionRequest.example)
                         MaterialService.decideRequest(eventId, providerId, requestId, body, user.id!!)
@@ -432,9 +419,11 @@ fun Route.eventMaterial() {
                         val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                         val eventId = !pathParam("eventId", uuid)
                         val providerId = !pathParam("providerId", uuid)
-                        !ownProviderCheck(user, scope, providerId)
+                        !OwnAccess.requireProvider(user, scope, providerId)
                         val requestId = !pathParam("requestId", uuid)
                         val body = !receiveKIO(MaterialAssignmentsRequest.example)
+                        // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
+                        !requireInContext("matchId" to body.assignments.mapNotNull { it.competitionMatch })
                         MaterialService.setAssignments(eventId, providerId, requestId, body, user.id!!)
                     }
                 }
@@ -446,7 +435,7 @@ fun Route.eventMaterial() {
                     val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.MATERIAL)
                     val eventId = !pathParam("eventId", uuid)
                     val providerId = !pathParam("providerId", uuid)
-                    !ownProviderCheck(user, scope, providerId)
+                    !OwnAccess.requireProvider(user, scope, providerId)
                     MaterialService.damagesCsv(eventId, providerId)
                 }
             }

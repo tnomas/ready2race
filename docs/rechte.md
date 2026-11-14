@@ -1,14 +1,60 @@
 # Rechte in ready2race
 
 Ein Privileg ist ein Tripel aus Aktion (CREATE, READ, UPDATE, DELETE), Ressource und Scope
-(OWN, GLOBAL; EVENT folgt). Rollen bündeln Privilegien. Jobs sind im Code definierte Rollen
+(OWN oder GLOBAL = „voll“). Rollen bündeln Privilegien. Jobs sind im Code definierte Rollen
 (`backend/.../app/role/entity/Job.kt`); sie werden beim Start als statische Rollen gesät und
 synchronisiert. Eigene Rollen entstehen als Kopie eines Jobs und bekommen neue Job-Privilegien
 nachgetragen, behalten aber ihre Abweichungen.
 
+## Geltungsbereiche (ADR-0115)
+
+Eine **Zuweisung** (`app_user_has_role`) verbindet Konto und Rolle, wahlweise mit einem Ausrichter oder einer
+Veranstaltung (höchstens eins). Der Kontext deckelt die Privilegien der Rolle; wirksam ist das Minimum:
+
+| Zuweisung | wirksamer Bereich eines vollen Privilegs | gilt in Anfragen … |
+|---|---|---|
+| ohne Kontext | GLOBAL (Plattform) | überall |
+| beim Ausrichter | ORGANIZER | des Ausrichters und aller seiner Veranstaltungen |
+| an einer Veranstaltung | EVENT | nur dieser Veranstaltung |
+
+OWN (eigener Verein, Anbieter, eigenes Konto) bleibt OWN; an einer Veranstaltung gilt es für Vereinsressourcen nur,
+wenn sie veröffentlicht ist, für Material nur, wenn sie den Anbieter eingeladen hat. Gegen den Verein bzw. Anbieter
+des Objekts prüft `OwnAccess`.
+
+**Ressourcen der Plattform** (SYSTEM, ADMINISTRATION, WEB_DAV, MATERIAL, USER, CLUB) wirken nur aus Zuweisungen ohne
+Kontext – außer Lesen von USER und CLUB. Eine Rolle mit einem solchen Privileg (Admin, Superadmin, Kopien davon) wird
+deshalb nur plattformweit zugewiesen; das ist der **Betreiber**.
+
+**Kontext einer Anfrage:** die Veranstaltung im Pfad bzw. die Veranstaltung/der Ausrichter eines Objekts im Pfad,
+in der Query oder im Rumpf; sonst die Kopfzeile `X-Organizer`; sonst (Übergang bis B4) der eine Ausrichter des Kontos
+bzw. der Installation. Gehören die Objekte einer Anfrage nicht zusammen, antwortet sie 404. Die Route nennt nur das
+Recht; `authenticate…` prüft im Kontext und reicht den darauf verengten Nutzer weiter.
+
+**Team:** `/event/{eventId}/staff` und `/organizer/{organizerId}/staff` (Liste, Zuweisen, Entziehen, Einladen).
+STAFF gilt in dem Bereich, in dem man es hält; die Teilmengenregel ebenda. Systemverwaltete Rollen nie, Plattform-
+Rollen und Superadmin nur ohne Kontext, eigene Rollen nur bei ihrem Ausrichter. Der Konto-Dialog (`PUT /user/{id}`,
+`roles`) verwaltet die Zuweisungen ohne Kontext und beim Ausrichter der Anfrage; neue Rollen landen dort, wo die
+Migration sie hingelegt hätte (Plattform-Rolle plattformweit, sonst beim Ausrichter).
+
+**Einladung** an eine Adresse mit Konto: Die Einladung trägt das Konto, es bestätigt sie angemeldet
+(`POST /user/invitation/confirm`); `accept` (neues Konto) antwortet dann 409.
+
+**Auskunft:** `GET /login` liefert weiter die flache Liste `privileges` (Vereinigung) und zusätzlich `grants` (je
+Privileg und Zuweisung mit `organizerId`/`eventId`); `AppUserDto.assignments`, `EventDto.organizerId`.
+
+**Neue Route:** Jeder Pfadparameter steht in `ContextParams` (sonst rot im `RouteSeparationTest`); Objekt-Kennungen
+im Rumpf prüft `requireInContext` (Kontext schon aus dem Pfad) bzw. `authenticateIn` (Kontext nur im Rumpf).
+
+### Umstieg (Migration V202611142300)
+
+Ohne Kontext bleiben Superadmin, Nutzer, Vereinsvertreter, Materialanbieter und jede Rolle mit Plattform-Privileg
+(Admin und Kopien). Wettkampfleitung, Meldestelle, Kasse, Schiedsrichter, Zeitnahme, Sprecher, Regie, Helfer-Jobs und
+eigene Rollen ohne Plattform-Privileg wandern zum ersten Ausrichter, offene Einladungen ebenso. Beleg:
+`AssignmentScopeMigrationTest` („Rechte vorher ⊆ Rechte nachher“ in jedem Kontext einer Ein-Ausrichter-Installation).
+
 ## Vergaberegeln
 
-1. Rollen anlegen, ändern, löschen und zuweisen kann nur, wer jedes ihrer Privilegien selbst hat.
+1. Rollen anlegen, ändern, löschen und zuweisen kann nur, wer jedes ihrer Privilegien selbst hat – im Kontext, in dem zugewiesen wird.
 2. Niemand ändert die eigenen Rollenzuweisungen.
 3. Konten mit Superadmin-Rolle sieht und ändert nur, wer `UPDATE SYSTEM GLOBAL` trägt.
 

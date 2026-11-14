@@ -337,6 +337,8 @@ fun Route.timing() {
                     } else {
                         val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
                         val body = !receiveKIO(CreateTimeMarkRequest.example)
+                        // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
+                        !requireInContext("stationId" to body.station)
                         TimingService.createTimeMark(body, user.id!!, eventId)
                     }
                 }
@@ -399,6 +401,8 @@ fun Route.timing() {
                     val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(CreateSequenceRequest.example)
+                    // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
+                    !requireInContext("stationId" to body.station, "teamId" to body.teams)
                     TimingSequenceService.createSequence(body, user.id!!, eventId)
                 }
             }
@@ -581,6 +585,8 @@ fun Route.timing() {
                     val user = !authenticate(Privilege.UpdateEventGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(TimingDeviceTokenRequest.example)
+                    // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
+                    !requireInContext("stationId" to body.station)
                     TimingDeviceTokenService.issue(eventId, body, user.id!!)
                 }
             }

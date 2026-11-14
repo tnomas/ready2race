@@ -19,6 +19,12 @@ sealed interface RoleError : ServiceError {
     data class ScopeNotAllowedForLevel(val level: RoleLevel) : RoleError
     data class CannotAssignRoles(val notFound: List<UUID>, val notAssignable: List<UUID>) : RoleError
 
+    /**
+     * Die Rolle passt nicht in diesen Kontext (ADR-0115): systemverwaltete Rollen nie, Rollen mit
+     * Plattform-Rechten und der Superadmin nur plattformweit, eigene Rollen nur bei ihrem Ausrichter.
+     */
+    data class NotAssignableInContext(val roles: List<UUID>) : RoleError
+
     override fun respond(): ApiError = when (this) {
         NotFound -> ApiError(status = HttpStatusCode.NotFound, message = "Role not found")
         Static -> ApiError(status = HttpStatusCode.Forbidden, message = "Role is static and cannot be changed")
@@ -50,6 +56,11 @@ sealed interface RoleError : ServiceError {
         is ScopeNotAllowedForLevel -> ApiError(
             status = HttpStatusCode.BadRequest,
             message = "Privilege scope does not fit role level ${level.name}",
+        )
+        is NotAssignableInContext -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Role cannot be assigned in this context",
+            details = mapOf("roles" to roles),
         )
         is CannotAssignRoles -> ApiError(
             status = HttpStatusCode.Conflict,

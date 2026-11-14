@@ -60,7 +60,11 @@ fun Route.qrCodeApp() {
                     val maybeUser = !optionalAuthenticate()
                     val qrCodeId = !pathParam("qrCodeId")
 
-                    QrCodeAppService.loadQrCode(qrCodeId, isAnonymous = maybeUser == null)
+                    // Die Einzelheiten nur für, wer in der Veranstaltung des Bands ein volles Recht
+                    // hat (ADR-0115: der Nutzer ist auf deren Kontext verengt); jedes andere Konto
+                    // sieht wie ein anonymer Aufruf nur den öffentlichen Zuschnitt.
+                    val staff = maybeUser?.privileges?.any { it?.scope == Privilege.Scope.GLOBAL.name } == true
+                    QrCodeAppService.loadQrCode(qrCodeId, isAnonymous = !staff)
                 }
             }
 

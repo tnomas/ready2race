@@ -28,6 +28,7 @@ fun AppUserWithRolesRecord.appUserDto(): App<Nothing, AppUserDto> =
             qrCodeId = qrCodeId,
             materialProviderId = materialProvider,
             materialProviderName = materialProviderName,
+            assignments = parseAssignments(assignments?.data()),
         )
     }
 
@@ -42,6 +43,7 @@ fun EveryAppUserWithRolesRecord.appUserDto(): App<Nothing, AppUserDto> =
             qrCodeId = qrCodeId,
             materialProviderId = materialProvider,
             materialProviderName = materialProviderName,
+            assignments = parseAssignments(assignments?.data()),
         )
     }
 
@@ -181,3 +183,8 @@ fun AppUserForEventRecord.toDto(): App<Nothing, AppUserForEventDto> = KIO.ok(
         qrCodeId = qrCodeId,
     )
 )
+private val assignmentMapper = com.fasterxml.jackson.module.kotlin.jacksonObjectMapper()
+
+private fun parseAssignments(json: String?): List<RoleAssignmentDto> =
+    if (json.isNullOrBlank()) emptyList()
+    else assignmentMapper.readValue(json, object : com.fasterxml.jackson.core.type.TypeReference<List<RoleAssignmentDto>>() {})

@@ -289,3 +289,4 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 | [0112](0112-veranstaltung-als-kontext-apps-als-arbeitsplaetze.md) | 2026-11-14 | Die Veranstaltung ist der Ort, Apps sind die Arbeitsplätze; ein App-Verzeichnis als Wahrheit der Navigation | angenommen |
 | [0113](0113-ausrichter-als-mandant-in-einer-datenbank.md) | 2026-11-14 | Der Ausrichter ist ein Mandant in einer gemeinsamen Datenbank; Veranstaltung, Kataloge, Vorlagen und Rechnungen tragen ihn | angenommen |
 | [0114](0114-renntag-aufrufen-als-eine-handlung-lesesichten.md) | 2026-11-14 | Renntag: Aufrufen als eine Handlung, Band „Jetzt" über dem Zeitplan, Lesesichten im Regattabüro | angenommen |
+| [0115](0115-geltungsbereiche-und-zentrale-zugehoerigkeitspruefung.md) | 2026-11-14 | Rollenzuweisungen haben einen Kontext (Plattform, Ausrichter, Veranstaltung); jede Anfrage wird an einer Stelle in ihrem Kontext geprüft | angenommen |

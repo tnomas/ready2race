@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.contactInformation.entity.AssignContact
 import de.lambda9.ready2race.backend.app.contactInformation.entity.ContactInformationRequest
 import de.lambda9.ready2race.backend.app.contactInformation.entity.ContactInformationSort
 import de.lambda9.ready2race.backend.calls.requests.authenticate
+import de.lambda9.ready2race.backend.calls.requests.authenticateIn
 import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -32,8 +33,9 @@ fun Route.contactInformation() {
 
         put {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
                 val payload = !receiveKIO(AssignContactInformationRequest.example)
+                // Veranstaltung und Kontakt stehen im Rumpf: dort prüfen (ADR-0115).
+                val user = !authenticateIn(Privilege.UpdateEventGlobal, "event" to payload.event, "contactId" to payload.contact)
                 ContactInformationService.assignContact(payload, user.id!!)
             }
         }

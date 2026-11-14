@@ -70,6 +70,8 @@ fun Route.eventDay() {
                     val eventDayId = !pathParam("eventDayId", uuid)
 
                     val body = !receiveKIO(AssignCompetitionsToDayRequest.example)
+                    // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
+                    !requireInContext("competitionId" to body.competitions)
                     EventDayService.updateEventDayHasCompetition(body, user.id!!, eventDayId)
                 }
             }

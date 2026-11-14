@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.invoice.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.appuser.boundary.AppUserService.fullName
@@ -138,7 +140,7 @@ object InvoiceService {
             EventRegistrationError.NotFound
         }
             .failIf({
-                scope == Privilege.Scope.OWN && it != user.club
+                OwnAccess.deniesClub(user, scope, it)
             }) { AuthError.PrivilegeMissing }
 
         val total = !InvoiceRepo.countForRegistration(id, params.search).orDie()
@@ -172,7 +174,7 @@ object InvoiceService {
 
         !InvoiceRepo.getClubForRegistration(id).orDie().onNullFail { InvoiceError.NotFound }
             .failIf({
-                scope == Privilege.Scope.OWN && it != user.club
+                OwnAccess.deniesClub(user, scope, it)
             }) { AuthError.PrivilegeMissing }
 
         InvoiceRepo.getDownload(id).orDie().onNullDie("existence checked before").map {
