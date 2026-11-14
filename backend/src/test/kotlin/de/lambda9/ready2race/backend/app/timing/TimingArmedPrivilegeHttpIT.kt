@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.timing
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.timing.entity.TimingCaptureMode
 import de.lambda9.ready2race.backend.app.timing.entity.TimingStationType
@@ -100,7 +101,7 @@ class TimingArmedPrivilegeHttpIT {
                 updatedAt = now,
             )
         )
-        !ROLE.insert(RoleRecord(id = readerRole, name = "Zuschauerin", static = false, createdAt = now, updatedAt = now))
+        !ROLE.insert(RoleRecord(id = readerRole, name = "Zuschauerin", static = false, organizer = FIRST_ORGANIZER, createdAt = now, updatedAt = now))
         !APP_USER_HAS_ROLE.insert(AppUserHasRoleRecord(appUser = readerId, role = readerRole))
 
         val readPrivilege = Privilege.ReadEventGlobal

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionSetupTemplate.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.competitionSetup.boundary.CompetitionSetupService
@@ -25,10 +26,12 @@ object CompetitionSetupTemplateService {
         request: CompetitionSetupTemplateRequest,
         userId: UUID,
     ): App<ServiceError, ApiResponse.Created> = KIO.comprehension {
+        val organizer = !OrganizerContext.ofRequest()
         val competitionSetupTemplateId = !CompetitionSetupTemplateRepo.create(
             LocalDateTime.now().let { now ->
                 CompetitionSetupTemplateRecord(
                     id = UUID.randomUUID(),
+                    organizer = organizer,
                     name = request.name,
                     description = request.description,
                     createdAt = now,

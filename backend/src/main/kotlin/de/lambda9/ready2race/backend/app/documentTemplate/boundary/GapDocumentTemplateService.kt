@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.documentTemplate.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.certificate.boundary.CertificateService
@@ -95,6 +96,7 @@ object GapDocumentTemplateService {
 
         val templateRecord = request.toRecord(file.name)
 
+        templateRecord.organizer = !OrganizerContext.ofRequest()
         val id = !GapDocumentTemplateRepo.create(templateRecord).orDie()
 
         val placeholderRecords = request.placeholders.map { it.toRecord(id) }
@@ -271,6 +273,7 @@ object GapDocumentTemplateService {
         if (assigned.none { it.type == request.type.name }) {
             !GapDocumentTemplateUsageRepo.upsert(
                 GapDocumentTemplateUsageRecord(
+                    organizer = !OrganizerContext.ofRequest(),
                     type = request.type.name,
                     template = id,
                 )
@@ -358,6 +361,7 @@ object GapDocumentTemplateService {
 
             !GapDocumentTemplateUsageRepo.upsert(
                 GapDocumentTemplateUsageRecord(
+                    organizer = !OrganizerContext.ofRequest(),
                     type = type.name,
                     template = request.template,
                 )

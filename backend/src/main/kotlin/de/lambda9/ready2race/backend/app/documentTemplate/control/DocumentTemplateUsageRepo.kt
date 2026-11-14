@@ -16,7 +16,7 @@ object DocumentTemplateUsageRepo {
     fun upsert(
         record: DocumentTemplateUsageRecord,
     ): JIO<DocumentTemplateUsageRecord> =
-        DOCUMENT_TEMPLATE_USAGE.update(f = { template = record.template }) { DOCUMENT_TYPE.eq(record.documentType) }
+        DOCUMENT_TEMPLATE_USAGE.update(f = { template = record.template }) { DOCUMENT_TYPE.eq(record.documentType).and(ORGANIZER.eq(record.organizer)) }
             .onNull {
                 DOCUMENT_TEMPLATE_USAGE.insertReturning(record)
             }

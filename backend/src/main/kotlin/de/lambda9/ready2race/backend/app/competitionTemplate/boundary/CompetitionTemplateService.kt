@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionTemplate.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.competitionProperties.boundary.CompetitionPropertiesService
@@ -35,10 +36,12 @@ object CompetitionTemplateService {
             CompetitionTemplateError.ChallengeConfigNotSupported
         }
 
+        val organizer = !OrganizerContext.ofRequest()
         val competitionTemplateId = !CompetitionTemplateRepo.create(
             LocalDateTime.now().let { now ->
                 CompetitionTemplateRecord(
                     id = UUID.randomUUID(),
+                    organizer = organizer,
                     competitionSetupTemplate = request.setupTemplate,
                     createdAt = now,
                     createdBy = userId,

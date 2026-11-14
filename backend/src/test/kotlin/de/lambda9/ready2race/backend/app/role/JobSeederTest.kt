@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.role
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.auth.control.PrivilegeRepo
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.role.boundary.JobSeeder
@@ -61,7 +62,7 @@ class JobSeederTest {
         val copyId = UUID.randomUUID()
         !RoleRepo.create(
             RoleRecord(
-                id = copyId, name = "Zeitnahme mit Boards", description = null, static = false,
+                id = copyId, name = "Zeitnahme mit Boards", description = null, static = false, organizer = FIRST_ORGANIZER,
                 job = Job.Timekeeper.key, level = Job.Timekeeper.level.name,
                 createdAt = now, createdBy = SYSTEM_USER, updatedAt = now, updatedBy = SYSTEM_USER,
             )

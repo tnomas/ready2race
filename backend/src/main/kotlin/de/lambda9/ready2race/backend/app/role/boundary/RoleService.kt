@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.role.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserHasRoleRepo
@@ -92,12 +93,14 @@ object RoleService {
         val privileges = !resolvePrivileges(request.privileges, job.level, requester)
 
         val now = LocalDateTime.now()
+        val organizer = !OrganizerContext.ofRequest()
         val roleId = !RoleRepo.create(
             RoleRecord(
                 id = UUID.randomUUID(),
                 name = request.name,
                 description = request.description,
                 static = false,
+                organizer = organizer,
                 job = job.key,
                 level = job.level.name,
                 createdAt = now,

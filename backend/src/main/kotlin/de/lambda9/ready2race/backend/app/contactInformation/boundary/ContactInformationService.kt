@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.contactInformation.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.contactInformation.control.ContactInformationRepo
@@ -57,6 +58,8 @@ object ContactInformationService {
         if (request.contact != null) {
             !ContactInformationRepo.exists(request.contact).orDie().onFalseFail { ContactInformationError.NotFound }
             val record = !request.toRecord(userId)
+            // Die Zeile ohne Veranstaltung ist der Standard des Ausrichters und trägt ihn (ADR-0113).
+            if (record.event == null) record.organizer = !OrganizerContext.ofRequest()
             !ContactInformationUsageRepo.upsert(record).orDie()
         } else {
             !ContactInformationUsageRepo.deleteByEvent(request.event).orDie()
@@ -72,6 +75,7 @@ object ContactInformationService {
 
         val record = !request.toRecord(userId)
 
+        record.organizer = !OrganizerContext.ofRequest()
         ContactInformationRepo.create(record).orDie().map {
             ApiResponse.Created(it)
         }

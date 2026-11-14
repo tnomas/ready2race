@@ -19,7 +19,7 @@ object ContactInformationUsageRepo {
         with(CONTACT_INFORMATION_USAGE) {
             update(this)
                 .set(record)
-                .where(record.event?.let { EVENT.eq(it) } ?: EVENT.isNull)
+                .where(record.event?.let { EVENT.eq(it) } ?: EVENT.isNull.and(ORGANIZER.eq(record.organizer)))
                 .execute()
         }
     }.andThen {

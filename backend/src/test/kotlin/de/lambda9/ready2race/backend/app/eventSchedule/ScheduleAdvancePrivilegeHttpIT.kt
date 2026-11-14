@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventSchedule
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserHasRoleRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserRecord
@@ -113,7 +114,7 @@ class ScheduleAdvancePrivilegeHttpIT {
             RoleRecord(
                 id = refereeRole,
                 name = "Schiedsrichter",
-                static = false,
+                static = false, organizer = FIRST_ORGANIZER,
                 createdAt = now,
                 updatedAt = now,
             )

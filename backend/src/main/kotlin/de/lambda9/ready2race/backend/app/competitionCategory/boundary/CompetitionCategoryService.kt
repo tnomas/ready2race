@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionCategory.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.competitionCategory.control.CompetitionCategoryRepo
 import de.lambda9.ready2race.backend.app.competitionCategory.control.competitionCategoryDto
@@ -27,6 +28,7 @@ object CompetitionCategoryService {
         userId: UUID,
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
         val record = !request.toRecord(userId)
+        record.organizer = !OrganizerContext.ofRequest()
         val competitionCategoryId = !CompetitionCategoryRepo.create(record).orDie()
         KIO.ok(ApiResponse.Created(competitionCategoryId))
     }

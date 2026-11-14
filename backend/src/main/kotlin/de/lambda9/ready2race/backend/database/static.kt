@@ -35,3 +35,9 @@ val MATERIAL_PROVIDER_ROLE = UUID.fromString("00000000-0000-0000-0000-0000000000
 // jedes Konto trägt USER, die Vereinsfreigabe vergibt CLUB_REPRESENTATIVE, die Anbieter-Zuordnung
 // MATERIAL_PROVIDER. Siehe AppUserHasRoleRepo.deleteManaged und AppUserService.update.
 val ROLES_MANAGED_ELSEWHERE = setOf(USER_ROLE, CLUB_REPRESENTATIVE_ROLE, MATERIAL_PROVIDER_ROLE)
+
+// Ausrichter (ADR-0113): Der Bestand jeder Installation wird bei der Migration V202611142100 zu
+// diesem einen Ausrichter. Die Kennung ist in jeder Datenbank dieselbe, damit Seeds, Tests und
+// WebDAV-Exporte zwischen Installationen auf ihn zeigen. Wer den Ausrichter einer Anfrage braucht,
+// fragt OrganizerContext.ofRequest(), nicht diese Konstante.
+val FIRST_ORGANIZER = UUID.fromString("00000000-0000-0000-0001-000000000001")!!

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.testing
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserHasRoleRepo
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserRepo
@@ -39,7 +40,7 @@ suspend fun TestApplicationComprehensionScope<JEnv>.loginWith(
             id = roleId,
             name = "Testrolle $roleId",
             description = null,
-            static = false,
+            static = false, organizer = FIRST_ORGANIZER,
             createdAt = now,
             createdBy = SYSTEM_USER,
             updatedAt = now,

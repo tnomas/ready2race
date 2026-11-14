@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.namedParticipant.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.competitionProperties.control.CompetitionPropertiesHasNamedParticipantRepo
 import de.lambda9.ready2race.backend.app.competitionProperties.entity.splitTemplatesAndCompetitions
@@ -27,6 +28,7 @@ object NamedParticipantService {
         userId: UUID,
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
         val record = !request.toRecord(userId)
+        record.organizer = !OrganizerContext.ofRequest()
         NamedParticipantRepo.create(record).orDie().map {
             ApiResponse.Created(it)
         }

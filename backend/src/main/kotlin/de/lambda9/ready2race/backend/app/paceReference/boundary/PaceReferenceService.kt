@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.paceReference.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.paceReference.control.PaceReferenceRepo
 import de.lambda9.ready2race.backend.app.paceReference.control.toDto
@@ -34,6 +35,7 @@ object PaceReferenceService {
         !KIO.failOn(nameTaken) { PaceReferenceError.NameTaken }
 
         val record = !request.toRecord(userId)
+        record.organizer = !OrganizerContext.ofRequest()
         PaceReferenceRepo.create(record).orDie().createdResponse()
     }
 

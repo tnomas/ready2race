@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.startListConfig.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.startListConfig.control.StartListConfigRepo
 import de.lambda9.ready2race.backend.app.startListConfig.control.toDto
@@ -27,6 +28,7 @@ object StartListConfigService {
         userId: UUID,
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
         val record = !request.toRecord(userId)
+        record.organizer = !OrganizerContext.ofRequest()
         StartListConfigRepo.create(record).orDie().createdResponse()
     }
 

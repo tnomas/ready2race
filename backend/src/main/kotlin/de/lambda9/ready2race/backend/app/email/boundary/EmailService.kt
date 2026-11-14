@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.email.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import com.fasterxml.jackson.module.kotlin.readValue
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.appuser.boundary.AppUserService.fullName
@@ -267,11 +268,13 @@ object EmailService {
         language: EmailLanguage,
         userId: UUID,
         template: EmailTemplateRequest
-    ): App<Nothing, ApiResponse.NoData> =
+    ): App<Nothing, ApiResponse.NoData> = KIO.comprehension {
+        val organizer = !OrganizerContext.ofRequest()
         EmailIndividualTemplateRepo.replaceIndividualTemplate(
             key,
             language,
             EmailIndividualTemplateRecord(
+                organizer = organizer,
                 key = key.name,
                 language = language.name,
                 subject = template.subject,
@@ -283,6 +286,7 @@ object EmailService {
                 updatedBy = userId,
             )
         ).orDie().map { ApiResponse.NoData }
+    }
 
     fun getSMTPConfigOverride(): App<Nothing, ApiResponse.Dto<SmtpConfigOverrideDto>> =
         EmailRepo.getSMTPConfigOverride().orDie()

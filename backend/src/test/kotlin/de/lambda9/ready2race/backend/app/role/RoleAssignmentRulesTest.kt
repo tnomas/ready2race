@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.role
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserHasRoleRepo
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserRepo
@@ -45,7 +46,7 @@ class RoleAssignmentRulesTest {
         val roleId = UUID.randomUUID()
         !RoleRepo.create(
             RoleRecord(
-                id = roleId, name = "Test $roleId", description = null, static = false,
+                id = roleId, name = "Test $roleId", description = null, static = false, organizer = FIRST_ORGANIZER,
                 job = Job.Admin.key, level = "GLOBAL",
                 createdAt = now, createdBy = SYSTEM_USER, updatedAt = now, updatedBy = SYSTEM_USER,
             )

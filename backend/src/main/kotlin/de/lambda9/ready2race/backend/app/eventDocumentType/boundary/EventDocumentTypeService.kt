@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventDocumentType.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.eventDocumentType.control.EventDocumentTypeRepo
 import de.lambda9.ready2race.backend.app.eventDocumentType.control.toDto
@@ -26,6 +27,7 @@ object EventDocumentTypeService {
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
 
         val record = !request.toRecord(userId)
+        record.organizer = !OrganizerContext.ofRequest()
         EventDocumentTypeRepo.create(record).orDie().map { ApiResponse.Created(it) }
 
     }

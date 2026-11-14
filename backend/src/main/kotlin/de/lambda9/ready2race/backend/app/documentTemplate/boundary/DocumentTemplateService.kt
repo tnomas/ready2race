@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.documentTemplate.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
@@ -414,6 +415,7 @@ object DocumentTemplateService {
 
         val record = !request.toRecord(upload.name)
 
+        record.organizer = !OrganizerContext.ofRequest()
         val id = !DocumentTemplateRepo.create(record).orDie()
         !DocumentTemplateDataRepo.create(
             DocumentTemplateDataRecord(
@@ -449,6 +451,7 @@ object DocumentTemplateService {
             if (request.event == null) {
                 !DocumentTemplateUsageRepo.upsert(
                     DocumentTemplateUsageRecord(
+                        organizer = !OrganizerContext.ofRequest(),
                         documentType = docType.name,
                         template = request.template,
                     )

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.timing
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.eventInfo.boundary.BoardService
@@ -80,7 +81,7 @@ class TimingDeviceTokenRevokePrivilegeHttpIT {
                 updatedAt = now,
             )
         )
-        !ROLE.insert(RoleRecord(id = roleId, name = "Rolle $email", static = false, createdAt = now, updatedAt = now))
+        !ROLE.insert(RoleRecord(id = roleId, name = "Rolle $email", static = false, organizer = FIRST_ORGANIZER, createdAt = now, updatedAt = now))
         !APP_USER_HAS_ROLE.insert(AppUserHasRoleRecord(appUser = userId, role = roleId))
         for (privilege in privileges) {
             val privilegeId = assertNotNull(

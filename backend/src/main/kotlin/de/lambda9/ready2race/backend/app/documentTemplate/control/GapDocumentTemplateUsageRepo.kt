@@ -14,7 +14,7 @@ object GapDocumentTemplateUsageRepo {
 
     fun upsert(
         record: GapDocumentTemplateUsageRecord,
-    ) = GAP_DOCUMENT_TEMPLATE_USAGE.update(f = { template = record.template }) { TYPE.eq(record.type)}
+    ) = GAP_DOCUMENT_TEMPLATE_USAGE.update(f = { template = record.template }) { TYPE.eq(record.type).and(ORGANIZER.eq(record.organizer)) }
         .onNull { GAP_DOCUMENT_TEMPLATE_USAGE.insertReturning(record) }
 
     fun all() = GAP_DOCUMENT_TEMPLATE_USAGE.select { DSL.trueCondition() }

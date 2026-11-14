@@ -20,6 +20,7 @@ class EventViewEquivalenceTest {
 
     private val legacyEventView = """
             select e.id,
+                   e.organizer,
                    e.name,
                    e.description,
                    e.location,

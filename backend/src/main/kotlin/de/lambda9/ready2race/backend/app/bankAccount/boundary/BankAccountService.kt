@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.bankAccount.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.bankAccount.control.BankAccountRepo
@@ -58,6 +59,8 @@ object BankAccountService {
         if (request.bankAccount != null) {
             !BankAccountRepo.exists(request.bankAccount).orDie().onFalseFail { BankAccountError.NotFound }
             val record = !request.toRecord(userId)
+            // Die Zeile ohne Veranstaltung ist der Standard des Ausrichters und trägt ihn (ADR-0113).
+            if (record.event == null) record.organizer = !OrganizerContext.ofRequest()
             !PayeeBankAccountRepo.upsert(record).orDie()
         } else {
             !PayeeBankAccountRepo.deleteByEvent(request.event).orDie()
@@ -72,6 +75,7 @@ object BankAccountService {
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
 
         val record = !request.toRecord(userId)
+        record.organizer = !OrganizerContext.ofRequest()
         BankAccountRepo.create(record).orDie().map {
             ApiResponse.Created(it)
         }

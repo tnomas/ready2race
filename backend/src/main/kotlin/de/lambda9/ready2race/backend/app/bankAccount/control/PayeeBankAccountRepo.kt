@@ -20,7 +20,7 @@ object PayeeBankAccountRepo {
             update(this)
                 .set(record)
                 .where(
-                    record.event?.let { EVENT.eq(it) } ?: EVENT.isNull
+                    record.event?.let { EVENT.eq(it) } ?: EVENT.isNull.and(ORGANIZER.eq(record.organizer))
                 )
                 .execute()
         }

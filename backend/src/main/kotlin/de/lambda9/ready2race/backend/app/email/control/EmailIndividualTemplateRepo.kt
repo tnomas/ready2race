@@ -68,7 +68,9 @@ object EmailIndividualTemplateRepo {
     fun insertJsonData(data: String) = EMAIL_INDIVIDUAL_TEMPLATE.insertJsonData(data)
 
     fun replaceIndividualTemplate(key: EmailTemplateKey, language: EmailLanguage, record: EmailIndividualTemplateRecord) =
-        delete(key, language).andThen {
+        EMAIL_INDIVIDUAL_TEMPLATE.delete {
+            DSL.and(KEY.eq(key.name), LANGUAGE.eq(language.name), ORGANIZER.eq(record.organizer))
+        }.andThen {
             create(record)
         }
 

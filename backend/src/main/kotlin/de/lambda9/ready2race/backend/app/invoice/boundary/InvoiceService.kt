@@ -324,7 +324,9 @@ object InvoiceService {
                 val event = !EventRepo.get(registration.event!!).orDie().onNullDie("foreign key constraint")
 
                 KIO.comprehension {
-                    val seq = !SequenceRepo.getAndIncrement(SequenceConsumer.INVOICE).orDie()
+                    // Rechnung und Zähler gehören dem Ausrichter der Veranstaltung (ADR-0113).
+                    val organizer = event.organizer!!
+                    val seq = !SequenceRepo.getAndIncrement(organizer, SequenceConsumer.INVOICE).orDie()
 
                     val invoiceNumber = (event.invoicePrefix ?: "") + seq.toString()
 
@@ -332,6 +334,7 @@ object InvoiceService {
 
                     val invoice = InvoiceRecord(
                         id = UUID.randomUUID(),
+                        organizer = organizer,
                         invoiceNumber = invoiceNumber,
                         filename = filename,
                         billedToName = recipients.singleOrNull()?.fullName(),

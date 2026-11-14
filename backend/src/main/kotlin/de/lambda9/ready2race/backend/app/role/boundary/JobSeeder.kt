@@ -71,6 +71,7 @@ object JobSeeder {
                 job = key
                 level = levelName
                 static = true
+                organizer = null
                 updatedAt = now
                 updatedBy = SYSTEM_USER
             }.orDie()

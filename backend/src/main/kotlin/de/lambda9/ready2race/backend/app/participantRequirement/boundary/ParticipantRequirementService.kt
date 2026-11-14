@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participantRequirement.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.competitionRegistration.control.CompetitionRegistrationRepo
@@ -41,6 +42,7 @@ object ParticipantRequirementService {
         userId: UUID
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
         val record = !request.toRecord(userId)
+        record.organizer = !OrganizerContext.ofRequest()
         ParticipantRequirementRepo.create(record).orDie().map {
             ApiResponse.Created(it)
         }

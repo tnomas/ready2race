@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.workType.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.workType.control.WorkTypeRepo
 import de.lambda9.ready2race.backend.app.workType.control.toDto
@@ -25,6 +26,7 @@ object WorkTypeService {
         userId: UUID
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
         val record = !request.toRecord(userId)
+        record.organizer = !OrganizerContext.ofRequest()
         val created = !WorkTypeRepo.create(record).orDie()
 
         KIO.ok(

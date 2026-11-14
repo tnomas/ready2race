@@ -600,6 +600,7 @@ order by c.name, p.firstname, p.lastname;
 
 create view event_public_view as
 select e.id,
+       e.organizer,
        e.name,
        e.description,
        e.location,
@@ -631,6 +632,7 @@ create view event_view as
 -- sie sich (60 Wettkämpfe x 3 Tage x 120 Meldungen = 21 600 Zwischenzeilen je Veranstaltung) - und
 -- die View wird für jede Seite der Veranstaltungsliste gelesen, auch unangemeldet.
 select e.id,
+       e.organizer,
        e.name,
        e.description,
        e.location,
