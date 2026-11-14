@@ -5,6 +5,7 @@ import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
 import {eventDayRoute, eventRoute} from '@routes'
 import {ErrorState, LoadingState, PageHeader} from '@components/ui'
 import {buildEventTrail} from '@utils/navigation/breadcrumbs.ts'
+import {useEventAreaCrumb} from '../event/useEventPlace.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {updateEventGlobal} from '@authorization/privileges.ts'
 import EventDayDialog from '@components/event/eventDay/EventDayDialog.tsx'
@@ -18,6 +19,7 @@ import {getEventDay, getCompetitions} from '@api/sdk.gen.ts'
 
 const EventDayPage = () => {
     const {t} = useTranslation()
+    const areaCrumb = useEventAreaCrumb()
     const feedback = useFeedback()
     const user = useUser()
 
@@ -105,10 +107,9 @@ const EventDayPage = () => {
             title={eventDayData ? dayTitle : t('event.eventDay.eventDay')}
             subtitle={eventDayData?.description}
             breadcrumbs={buildEventTrail({
-                eventsLabel: t('navigation.titles.events'),
                 eventId,
                 eventName,
-                section: {tab: 'competitions', label: t('nav.event.sections.competitions')},
+                area: areaCrumb,
                 trail: [{label: eventDayData ? dayTitle : t('event.eventDay.eventDay')}],
             })}
             actions={

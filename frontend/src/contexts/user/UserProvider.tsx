@@ -149,7 +149,7 @@ const UserProvider = ({children}: PropsWithChildren) => {
                         navigate({to: authenticated ? '/app' : '/app/login'})
                     } else {
                         const redirect = router.state.resolvedLocation.search.redirect
-                        navigate({to: authenticated ? (redirect ? redirect : '/dashboard') : '/'})
+                        navigate({to: authenticated ? (redirect ? redirect : '/') : '/'})
                     }
                 }
                 userInitiatedRef.current = false

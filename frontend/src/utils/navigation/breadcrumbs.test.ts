@@ -23,43 +23,30 @@ describe('crumbLabel', () => {
 })
 
 describe('buildEventTrail', () => {
-    it('baut Veranstaltungen › Veranstaltung › Bereich › Wettkampf', () => {
+    it('baut Veranstaltung › Bereich › Wettkampf', () => {
         const trail = buildEventTrail({
-            eventsLabel: 'Veranstaltungen',
             eventId,
             eventName: 'DM Coastal Rowing 2026',
-            section: {tab: 'competitions', label: 'Wettkämpfe & Tage'},
+            area: {
+                label: 'Planung',
+                link: {to: '/event/$eventId', params: {eventId}, search: {tab: 'competitions'}},
+            },
             trail: [{label: '12 JM4x'}],
         })
-        expect(trail.map(c => c.label)).toEqual([
-            'Veranstaltungen',
-            'DM Coastal Rowing 2026',
-            'Wettkämpfe & Tage',
-            '12 JM4x',
-        ])
-        expect(trail[0].link).toEqual({to: '/event'})
-        expect(trail[1].link).toEqual({to: '/event/$eventId', params: {eventId}})
-        // Bereichsglied springt mit ?tab= in denselben Bereich wie die Seitenleiste
-        expect(trail[2].link).toEqual({
-            to: '/event/$eventId',
-            params: {eventId},
-            search: {tab: 'competitions'},
-        })
-        expect(trail[3].link).toBeUndefined()
+        expect(trail.map(c => c.label)).toEqual(['DM Coastal Rowing 2026', 'Planung', '12 JM4x'])
+        // Die Veranstaltung führt auf ihre Startseite
+        expect(trail[0].link).toEqual({to: '/event/$eventId', params: {eventId}})
+        expect(trail[2].link).toBeUndefined()
     })
 
     it('kommt ohne Bereich und Unterglieder aus', () => {
-        const trail = buildEventTrail({eventsLabel: 'Veranstaltungen', eventId, eventName: 'X'})
-        expect(trail.map(c => c.label)).toEqual(['Veranstaltungen', 'X'])
+        const trail = buildEventTrail({eventId, eventName: 'X'})
+        expect(trail.map(c => c.label)).toEqual(['X'])
     })
 
     it('zeigt den Platzhalter, solange der Veranstaltungsname lädt', () => {
-        const trail = buildEventTrail({
-            eventsLabel: 'Veranstaltungen',
-            eventId,
-            eventName: undefined,
-        })
-        expect(trail[1].label).toBe(PENDING_LABEL)
+        const trail = buildEventTrail({eventId, eventName: undefined})
+        expect(trail[0].label).toBe(PENDING_LABEL)
     })
 })
 
@@ -95,15 +82,15 @@ describe('finalizeTrail', () => {
 
     it('legt direkt aufeinanderfolgende Doppel zusammen und behält das genauere Glied', () => {
         const rendered = finalizeTrail([
-            {label: 'Betrieb', link: {to: '/event'}},
+            {label: 'Renntag', link: {to: '/event'}},
             {
-                label: 'Betrieb',
-                link: {to: '/event/$eventId', params: {eventId}, search: {tab: 'betrieb'}},
+                label: 'Renntag',
+                link: {to: '/event/$eventId', params: {eventId}, search: {tab: 'schedule'}},
             },
-            {label: 'Regie'},
+            {label: 'Lauf'},
         ])
         expect(rendered).toHaveLength(2)
-        expect(rendered[0].link?.search).toEqual({tab: 'betrieb'})
+        expect(rendered[0].link?.search).toEqual({tab: 'schedule'})
     })
 
     it('legt zwei noch ladende Namen nicht zusammen', () => {

@@ -1,40 +1,37 @@
-import {lazy, ReactNode, Suspense, useMemo} from 'react'
-import {Box, Button, Chip, ListItemIcon, ListSubheader, MenuItem, TextField} from '@mui/material'
-import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline'
-import EditOutlined from '@mui/icons-material/EditOutlined'
-import Forward from '@mui/icons-material/Forward'
-import {format, parseISO} from 'date-fns'
+import {lazy, ReactNode, Suspense, useEffect, useMemo, useState} from 'react'
+import {Box, Button, Card, Stack, Tab, Tabs, Typography} from '@mui/material'
+import PlayCircleOutlined from '@mui/icons-material/PlayCircleOutlined'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {eventIndexRoute, eventRoute} from '@routes'
 import {getEvent, getEventDays, getRegistrationsForEvent} from '@api/sdk.gen.ts'
 import {EventDto} from '@api/types.gen.ts'
-import {readEventGlobal} from '@authorization/privileges.ts'
+import {updateEventGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {useEntityAdministration, useFetch} from '@utils/hooks.ts'
+import {useFetch} from '@utils/hooks.ts'
 import {getRegistrationState} from '@utils/helpers.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {loadChunk} from '@utils/chunkReload.ts'
-import {primaryTextColor, statusTextColor} from '../../theme/themeColors.ts'
-import {buildEventTrail} from '@utils/navigation/breadcrumbs.ts'
-import {ButtonLink, ErrorState, LoadingState, PageHeader} from '@components/ui'
-import EventDialog from '@components/event/EventDialog.tsx'
+import {browserStore, forgetLastEvent, readLastEvent} from '@utils/navigation/lastEvent.ts'
+import {ErrorState, LoadingState, PageHeader} from '@components/ui'
 import CompetitionsAndEventDays from '@components/event/CompetitionsAndEventDays.tsx'
+import EventNoticeCard from '@components/eventNotice/EventNoticeCard.tsx'
+import AreaButton, {rememberForHelperApp} from '@components/event/apps/AreaButton.tsx'
 import {
-    EventSection,
-    EventSectionKey,
-    groupEventSections,
-    isEventSectionKey,
+    areaLink,
+    areaViews,
+    EventArea,
+    EventTabKey,
+    locateInEvent,
     resolveEventTab,
-    showEventSectionGroupHeadings,
-    visibleEventSections,
-} from './eventSections.ts'
-import {canEditEvent, eventDateRange} from './eventPageLogic.ts'
-import OverviewTab from './tabs/OverviewTab.tsx'
+    startPageRedirect,
+    visibleEventApps,
+} from './eventApps.ts'
+import EventStartPage, {EventDetails, RegisterButton} from './EventStartPage.tsx'
 
 // Bereiche mit schweren Abhängigkeiten (Zeitplan mit Drag-and-drop, Schichtplan-Kalender,
-// Betrieb mit „Laufende Läufe verwalten", PDF-Dialoge, Rechnungen) laden erst, wenn sie gezeigt
-// werden. `loadChunk` lädt nach einem Deployment einmal neu, statt an einem alten Stück zu hängen.
+// PDF-Dialoge, Rechnungen) laden erst, wenn sie gezeigt werden. `loadChunk` lädt nach einem
+// Deployment einmal neu, statt an einem alten Stück zu hängen.
 const EventSchedule = lazy(() =>
     loadChunk(() => import('@components/event/schedule/EventSchedule.tsx')),
 )
@@ -43,68 +40,23 @@ const EventRegistrations = lazy(() =>
 )
 const ParticipantsTab = lazy(() => loadChunk(() => import('./tabs/ParticipantsTab.tsx')))
 const OrganizationTab = lazy(() => loadChunk(() => import('./tabs/OrganizationTab.tsx')))
-const BetriebTab = lazy(() => loadChunk(() => import('./tabs/BetriebTab.tsx')))
 const SettingsTab = lazy(() => loadChunk(() => import('./tabs/SettingsTab.tsx')))
 const InvoicesTab = lazy(() => loadChunk(() => import('./tabs/InvoicesTab.tsx')))
 const ResultsTab = lazy(() => loadChunk(() => import('./tabs/ResultsTab.tsx')))
+const TimingStationPanel = lazy(() =>
+    loadChunk(() => import('@components/event/timing/TimingStationPanel.tsx')),
+)
+const ManageRunningMatchesDialog = lazy(() =>
+    loadChunk(() => import('@components/event/match/ManageRunningMatchesDialog.tsx')),
+)
 
 /**
- * Kompakte Bereichsauswahl unter `md`. Ab `md` navigiert die Seitenleiste (Bereichsmodell aus
- * `eventSections.ts`); darunter ist die Seitenleiste ein eingeklappter Drawer, deshalb steht hier
- * eine Auswahl mit denselben Bereichen und Gruppen.
+ * Die Veranstaltungsseite `/event/$eventId` (ADR-0112): ohne `?tab=` die Startseite mit den
+ * eigenen Apps, mit `?tab=` ein Bereich einer App. Welcher Reiter zu welcher App gehört und wer
+ * ihn sieht, steht im App-Verzeichnis (`eventApps.ts`); ein unbekannter oder nicht erlaubter
+ * Reiter (auch die alten `general` und `betrieb`) zeigt die Startseite. Wer genau eine App hat,
+ * wird von der Startseite in sie weitergeleitet.
  */
-const EventSectionSelect = ({
-    visible,
-    active,
-    onChange,
-}: {
-    visible: EventSection[]
-    active: EventSectionKey
-    onChange: (key: EventSectionKey) => void
-}) => {
-    const {t} = useTranslation()
-    const headings = showEventSectionGroupHeadings(visible)
-    const items: ReactNode[] = []
-    for (const block of groupEventSections(visible)) {
-        if (headings && block.labelKey) {
-            items.push(
-                <ListSubheader key={`group-${block.group}`}>{t(block.labelKey)}</ListSubheader>,
-            )
-        }
-        for (const s of block.sections) {
-            const Icon = s.icon
-            items.push(
-                <MenuItem key={s.key} value={s.key} sx={{cursor: 'pointer'}}>
-                    <ListItemIcon>
-                        <Icon fontSize={'small'} />
-                    </ListItemIcon>
-                    {t(s.labelKey)}
-                </MenuItem>,
-            )
-        }
-    }
-    const labelOf = (key: unknown) => {
-        const s = visible.find(v => v.key === key)
-        return s ? t(s.labelKey) : ''
-    }
-
-    return (
-        <TextField
-            select
-            fullWidth
-            size={'small'}
-            label={t('nav.event.sectionSelect')}
-            value={active}
-            onChange={e => {
-                if (isEventSectionKey(e.target.value)) onChange(e.target.value)
-            }}
-            slotProps={{select: {renderValue: labelOf}}}
-            sx={{display: {xs: 'flex', md: 'none'}, mb: 3}}>
-            {items}
-        </TextField>
-    )
-}
-
 const EventPage = () => {
     const {t} = useTranslation()
     const user = useUser()
@@ -113,30 +65,22 @@ const EventPage = () => {
     const {eventId} = eventRoute.useParams()
     const {tab} = eventIndexRoute.useSearch()
 
-    // Sichtbarkeit und Rückfall kommen aus dem Bereichsmodell: ein unbekannter oder nicht
-    // erlaubter `?tab=` landet auf der Übersicht statt auf einem leeren Panel.
-    const visible = useMemo(() => visibleEventSections(user), [user])
-    const activeTab = resolveEventTab(tab, visible)
-    const activeSection = visible.find(s => s.key === activeTab)
-
-    const switchTab = (next: EventSectionKey) => {
-        navigate({to: '/event/$eventId', params: {eventId}, search: {tab: next}}).then()
-    }
+    const activeTab = resolveEventTab(tab, user)
+    const apps = useMemo(() => visibleEventApps(user), [user])
+    const redirectArea = activeTab === null ? startPageRedirect(user) : null
 
     const {data, error, reload} = useFetch(signal => getEvent({signal, path: {eventId}}), {
         deps: [eventId],
     })
 
-    // Zeitraum für den Kopf aus den Tagen; ohne Tage oder bei Fehler bleibt er einfach weg.
+    // Zeitraum für den Kopf der Startseite aus den Tagen; ohne Tage bleibt er einfach weg.
     const {data: eventDays} = useFetch(
         signal => getEventDays({signal, path: {eventId}, query: {limit: 100}}),
         {deps: [eventId]},
     )
 
     // Hat der eigene Verein schon gemeldet? Verlässlich nur mit Leserecht im Umfang OWN: dann
-    // liefert die Meldungsliste genau die Meldung(en) des eigenen Vereins. Mit GLOBAL (etwa
-    // Administration mit Verein) wäre es eine Seite fremder Meldungen - dort bleibt der Knopf
-    // beim neutralen „Zur Meldung".
+    // liefert die Meldungsliste genau die Meldung(en) des eigenen Vereins.
     const ownRegistrationScope =
         user.loggedIn &&
         Boolean(user.clubId) &&
@@ -149,28 +93,31 @@ const EventPage = () => {
 
     useDocumentTitle(data?.name)
 
-    const eventAdministration = useEntityAdministration<EventDto>(t('event.event'))
+    // Die gemerkte Veranstaltung ist nicht (mehr) sichtbar: vergessen und in die Liste — so endet
+    // die Landung auf `/` nie auf einer Fehlerseite. Direkt geöffnete Links zeigen den Fehler.
+    const gone = error !== null && (error.status === 404 || error.status === 403)
+    useEffect(() => {
+        if (gone && readLastEvent(browserStore()) === eventId) {
+            forgetLastEvent(browserStore())
+            void navigate({to: '/event', replace: true})
+        }
+    }, [gone, eventId, navigate])
 
-    const breadcrumbs = buildEventTrail({
-        eventsLabel: t('navigation.titles.events'),
-        eventId,
-        eventName: data?.name,
-        section:
-            activeSection && activeSection.group !== null
-                ? {tab: activeSection.key, label: t(activeSection.labelKey)}
-                : undefined,
-    })
+    // Genau eine App: die Startseite führt direkt hinein (Design 5.2).
+    useEffect(() => {
+        if (redirectArea === null) return
+        rememberForHelperApp(eventId, redirectArea.target)
+        void navigate({...areaLink(eventId, redirectArea.target), replace: true})
+    }, [redirectArea, eventId, navigate])
 
     if (!data) {
         if (error) {
             return (
                 <Box>
-                    <PageHeader title={t('event.event')} breadcrumbs={breadcrumbs} />
+                    <PageHeader title={t('event.event')} />
                     <ErrorState
                         message={
-                            error.status === 404 || error.status === 403
-                                ? t('event.overview.notFound')
-                                : t('event.overview.loadError')
+                            gone ? t('event.overview.notFound') : t('event.overview.loadError')
                         }
                         onRetry={reload}
                     />
@@ -180,147 +127,181 @@ const EventPage = () => {
         return <LoadingState variant={'page'} />
     }
 
-    const registrationState = getRegistrationState(data)
-    const hasRegistrationPeriod = Boolean(
-        data.registrationAvailableFrom || data.registrationAvailableTo,
+    if (activeTab === null) {
+        if (redirectArea !== null) return <LoadingState variant={'page'} />
+        return (
+            <EventStartPage
+                event={data}
+                reloadEvent={reload}
+                eventDays={eventDays?.data.map(d => d.date) ?? []}
+                apps={apps}
+                hasOwnRegistration={hasOwnRegistration}
+            />
+        )
+    }
+
+    return (
+        <EventAreaPage
+            event={data}
+            reloadEvent={reload}
+            tab={activeTab}
+            hasOwnRegistration={hasOwnRegistration}
+        />
     )
-    const canRegister = user.loggedIn && Boolean(user.clubId) && registrationState !== 'CLOSED'
+}
 
-    const range = eventDateRange(eventDays?.data.map(d => d.date) ?? [])
-    const formatDay = (date: string) => format(parseISO(date), t('format.date'))
-    const subtitleParts = [
-        range &&
-            (range.from === range.to
-                ? formatDay(range.from)
-                : `${formatDay(range.from)} – ${formatDay(range.to)}`),
-        data.location,
-    ].filter((part): part is string => Boolean(part))
+/** Ein Bereich einer App auf der Veranstaltungsseite (`?tab=`). */
+const EventAreaPage = ({
+    event,
+    reloadEvent,
+    tab,
+    hasOwnRegistration,
+}: {
+    event: EventDto
+    reloadEvent: () => void
+    tab: EventTabKey
+    hasOwnRegistration: boolean
+}) => {
+    const {t} = useTranslation()
+    const user = useUser()
+    const navigate = useNavigate()
+    const eventId = event.id
+    const [manageRunningOpen, setManageRunningOpen] = useState(false)
 
-    const meta = (
-        <>
-            {user.checkPrivilege(readEventGlobal) && (
-                <Chip
-                    size={'small'}
-                    variant={'outlined'}
-                    icon={data.published ? <CheckCircleOutline /> : undefined}
-                    sx={
-                        data.published
-                            ? {
-                                  color: theme => statusTextColor(theme, 'success'),
-                                  borderColor: 'currentColor',
-                                  '& .MuiChip-icon': {color: 'inherit'},
-                              }
-                            : undefined
-                    }
-                    label={
-                        data.published ? t('event.published.published') : t('event.published.not')
-                    }
-                />
-            )}
-            {hasRegistrationPeriod && (
-                <Chip
-                    size={'small'}
-                    variant={'outlined'}
-                    sx={
-                        registrationState === 'CLOSED'
-                            ? undefined
-                            : {color: theme => primaryTextColor(theme), borderColor: 'currentColor'}
-                    }
-                    label={
-                        registrationState === 'REGULAR'
-                            ? t('event.overview.registration.open')
-                            : registrationState === 'LATE'
-                              ? t('event.overview.registration.late')
-                              : t('event.overview.registration.closed')
-                    }
-                />
-            )}
-        </>
-    )
+    const place = locateInEvent({segment: null, tab}, user)
+    const area: EventArea | null = place?.area ?? null
+    const views = area ? areaViews(area) : []
+    const leitstand = place?.app.visibleAreas.find(a => a.id === 'leitstand')
 
-    const actions =
-        canRegister || canEditEvent(user.checkPrivilege) ? (
-            <>
-                {canEditEvent(user.checkPrivilege) && (
+    const title = area ? t(area.labelKey) : t('apps.frame.settings')
+
+    const canManage = user.checkPrivilege(updateEventGlobal)
+    const registrationOpen = getRegistrationState(event) !== 'CLOSED'
+
+    const actions: ReactNode = (() => {
+        switch (tab) {
+            // „Laufende Läufe verwalten" (A2 ersetzt den Dialog durch das Band „Jetzt"): nur mit
+            // UPDATE EVENT — der Server verlangt es zum Umlegen, früher stand der Knopf schon mit
+            // dem Leserecht da und endete im 403.
+            case 'schedule':
+                return canManage && !event.challengeEvent ? (
                     <Button
                         variant={'outlined'}
-                        startIcon={<EditOutlined />}
-                        onClick={() => eventAdministration.table.openDialog(data)}>
-                        {t('common.edit')}
+                        startIcon={<PlayCircleOutlined />}
+                        onClick={() => setManageRunningOpen(true)}>
+                        {t('event.competition.execution.match.manageRunning')}
                     </Button>
-                )}
-                {canRegister && (
-                    <ButtonLink
-                        to={'/event/$eventId/register'}
-                        params={{eventId}}
-                        variant={'contained'}
-                        endIcon={<Forward />}>
-                        {hasOwnRegistration ? t('event.registerEdit') : t('event.registerNow')}
-                    </ButtonLink>
-                )}
-            </>
-        ) : undefined
+                ) : undefined
+            case 'stations':
+                return leitstand ? (
+                    <AreaButton eventId={eventId} target={leitstand.target} variant={'contained'}>
+                        {t('apps.start.openArea', {area: t(leitstand.labelKey)})}
+                    </AreaButton>
+                ) : undefined
+            case 'registrations':
+                return place?.app.id === 'club' &&
+                    user.loggedIn &&
+                    user.clubId &&
+                    registrationOpen ? (
+                    <RegisterButton eventId={eventId} edit={hasOwnRegistration} />
+                ) : undefined
+            default:
+                return undefined
+        }
+    })()
 
     const panel = (() => {
-        switch (activeTab) {
-            case 'general':
-                return (
-                    <OverviewTab
-                        event={data}
-                        reloadEvent={reload}
-                        showRaceDay={visible.some(s => s.key === 'betrieb')}
-                        showResults={visible.some(s => s.key === 'results')}
-                    />
-                )
+        switch (tab) {
             case 'competitions':
-                return <CompetitionsAndEventDays isChallengeEvent={data.challengeEvent} />
+                return <CompetitionsAndEventDays isChallengeEvent={event.challengeEvent} />
             case 'settings':
-                return <SettingsTab event={data} reloadEvent={reload} />
+                return <SettingsTab event={event} reloadEvent={reloadEvent} />
             case 'registrations':
                 return (
-                    <EventRegistrations
-                        registrationsFinalized={data.registrationsFinalized}
-                        eventDto={data}
-                        reloadEvent={reload}
-                    />
+                    <Stack spacing={3}>
+                        {place?.app.id === 'club' && <EventDetails event={event} />}
+                        <EventRegistrations
+                            registrationsFinalized={event.registrationsFinalized}
+                            eventDto={event}
+                            reloadEvent={reloadEvent}
+                        />
+                    </Stack>
                 )
             case 'participants':
-                return <ParticipantsTab event={data} />
+                return <ParticipantsTab event={event} />
             case 'invoices':
-                return <InvoicesTab event={data} reloadEvent={reload} />
+                return <InvoicesTab event={event} reloadEvent={reloadEvent} />
             case 'schedule':
-                return <EventSchedule event={data} />
-            case 'betrieb':
                 return (
-                    <BetriebTab
-                        eventId={eventId}
-                        switchTab={switchTab}
-                        challengeEvent={data.challengeEvent}
-                    />
+                    <Stack spacing={3}>
+                        {/* Hinweis für alle (Wetterwarnung u. ä.): erscheint auf allen öffentlichen
+                            Anzeigen und im Schiedsrichter-Dashboard; bis 14.11.2026 auf der
+                            Übersicht, seitdem im Renntag des Regattabüros (Design 5.4). */}
+                        {canManage && (
+                            <EventNoticeCard
+                                eventId={eventId}
+                                notice={event.notice}
+                                onChanged={reloadEvent}
+                            />
+                        )}
+                        <EventSchedule event={event} />
+                    </Stack>
                 )
             case 'organization':
                 return <OrganizationTab eventId={eventId} />
             case 'results':
-                return <ResultsTab event={data} />
+                return <ResultsTab event={event} />
+            case 'stations':
+                // Bis 14.11.2026 unten im Betrieb; die Posten gehören der App Zeitnahme.
+                return (
+                    <Card sx={{p: 2, display: 'flex', flexDirection: 'column', gap: 1}}>
+                        <TimingStationPanel />
+                        <Typography variant={'body2'} color={'text.secondary'}>
+                            {t('apps.stations.hint')}
+                        </Typography>
+                    </Card>
+                )
         }
     })()
 
     return (
         <Box>
-            <PageHeader
-                title={data.name}
-                subtitle={subtitleParts.length > 0 ? subtitleParts.join(' · ') : undefined}
-                meta={meta}
-                actions={actions}
-                breadcrumbs={breadcrumbs}
-            />
-            <EventSectionSelect visible={visible} active={activeTab} onChange={switchTab} />
-            <Box
-                component={'section'}
-                aria-label={activeSection ? t(activeSection.labelKey) : undefined}>
+            <PageHeader title={title} actions={actions} />
+            {views.length > 1 && (
+                <Tabs
+                    value={tab}
+                    onChange={(_, next: EventTabKey) =>
+                        void navigate({
+                            to: '/event/$eventId',
+                            params: {eventId},
+                            search: {tab: next},
+                        })
+                    }
+                    variant={'scrollable'}
+                    allowScrollButtonsMobile
+                    sx={{mb: 3, borderBottom: 1, borderColor: 'divider'}}>
+                    {views.map(view => (
+                        <Tab
+                            key={view}
+                            value={view}
+                            label={t(`apps.views.${view as 'registrations' | 'participants'}`)}
+                            sx={{cursor: 'pointer'}}
+                        />
+                    ))}
+                </Tabs>
+            )}
+            <Box component={'section'} aria-label={title}>
                 <Suspense fallback={<LoadingState />}>{panel}</Suspense>
             </Box>
-            <EventDialog {...eventAdministration.dialog} reloadData={reload} />
+            {manageRunningOpen && (
+                <Suspense fallback={null}>
+                    <ManageRunningMatchesDialog
+                        open={manageRunningOpen}
+                        onClose={() => setManageRunningOpen(false)}
+                        eventId={eventId}
+                    />
+                </Suspense>
+            )}
         </Box>
     )
 }

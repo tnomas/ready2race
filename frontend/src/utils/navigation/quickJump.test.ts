@@ -14,7 +14,6 @@ import {
     rankQuickJumpSections,
     shouldSearchQuickJumpEvents,
 } from './quickJump.ts'
-import {EVENT_SECTIONS} from '../../pages/event/eventSections.ts'
 
 const key = (overrides: Partial<QuickJumpKeyInput> = {}): QuickJumpKeyInput => ({
     key: '/',
@@ -63,39 +62,37 @@ describe('quickJumpMatchRank', () => {
 })
 
 describe('rankQuickJumpSections', () => {
+    const tab = (key: 'competitions' | 'schedule' | 'invoices') => ({
+        kind: 'tab' as const,
+        tab: key,
+    })
     const sections = [
-        {key: 'general' as const, label: 'Übersicht'},
-        {key: 'competitions' as const, label: 'Wettkämpfe & Tage'},
-        {key: 'schedule' as const, label: 'Zeitplan'},
-        {key: 'betrieb' as const, label: 'Betrieb'},
+        {key: 'planning', label: 'Regattabüro › Planung', target: tab('competitions')},
+        {key: 'raceDay', label: 'Regattabüro › Renntag', target: tab('schedule')},
+        {key: 'cash', label: 'Regattabüro › Kasse', target: tab('invoices')},
     ]
 
-    it('zeigt ohne Suchbegriff alle Bereiche in Seitenleisten-Reihenfolge', () => {
+    it('zeigt ohne Suchbegriff alle Bereiche in Verzeichnis-Reihenfolge', () => {
         expect(rankQuickJumpSections('', 'e1', sections).map(s => s.section)).toEqual([
-            'general',
-            'competitions',
-            'schedule',
-            'betrieb',
+            'planning',
+            'raceDay',
+            'cash',
         ])
-    })
-
-    it('kappt Bereiche nicht (bis zu zehn sichtbar)', () => {
-        const all = EVENT_SECTIONS.map(s => ({key: s.key, label: s.key}))
-        expect(rankQuickJumpSections('', 'e1', all)).toHaveLength(EVENT_SECTIONS.length)
     })
 
     it('filtert und reiht nach Treffergüte', () => {
-        const result = rankQuickJumpSections('zeit', 'e1', sections)
+        const result = rankQuickJumpSections('renn', 'e1', sections)
         expect(result).toEqual([
             {
                 kind: 'section',
-                id: 'section:schedule',
+                id: 'section:raceDay',
                 eventId: 'e1',
-                section: 'schedule',
-                label: 'Zeitplan',
+                section: 'raceDay',
+                label: 'Regattabüro › Renntag',
+                target: tab('schedule'),
             },
         ])
-        expect(rankQuickJumpSections('uber', 'e1', sections)[0].section).toBe('general')
+        expect(rankQuickJumpSections('regatta', 'e1', sections)).toHaveLength(3)
     })
 })
 
@@ -156,7 +153,9 @@ describe('buildQuickJumpOptions / quickJumpGroup', () => {
     it('ordnet Bereiche, Wettkämpfe, Veranstaltungen', () => {
         const options = buildQuickJumpOptions({
             events: rankQuickJumpEvents('regatta', [{id: 'x', name: 'Regatta'}]),
-            sections: rankQuickJumpSections('', 'e1', [{key: 'general', label: 'Übersicht'}]),
+            sections: rankQuickJumpSections('', 'e1', [
+                {key: 'raceDay', label: 'Renntag', target: {kind: 'tab', tab: 'schedule'}},
+            ]),
             competitions: rankQuickJumpCompetitions('1', 'e1', [competition('c1', '1', 'Einer')]),
         })
         expect(options.map(quickJumpGroup)).toEqual(['sections', 'competitions', 'events'])
@@ -194,18 +193,25 @@ describe('quickJumpContext', () => {
 })
 
 describe('quickJumpTarget', () => {
-    const [section] = rankQuickJumpSections('', 'e1', [{key: 'schedule', label: 'Zeitplan'}])
-    const [overview] = rankQuickJumpSections('', 'e1', [{key: 'general', label: 'Übersicht'}])
+    const [section] = rankQuickJumpSections('', 'e1', [
+        {key: 'raceDay', label: 'Renntag', target: {kind: 'tab', tab: 'schedule'}},
+    ])
+    const [boards] = rankQuickJumpSections('', 'e1', [
+        {key: 'boards', label: 'Boards', target: {kind: 'page', page: 'info'}},
+    ])
     const [comp] = rankQuickJumpCompetitions('1', 'e1', [competition('c1', '1', 'Einer')])
     const [event] = rankQuickJumpEvents('regatta', [{id: 'e2', name: 'Regatta'}])
 
-    it('springt in Bereiche per ?tab=, die Übersicht ohne', () => {
+    it('springt in Bereiche wie die Seitenleiste (Reiter oder Unterseite)', () => {
         expect(quickJumpTarget(section, null)).toEqual({
             to: '/event/$eventId',
             params: {eventId: 'e1'},
             search: {tab: 'schedule'},
         })
-        expect(quickJumpTarget(overview, null).search).toEqual({tab: undefined})
+        expect(quickJumpTarget(boards, null)).toEqual({
+            to: '/event/$eventId/info',
+            params: {eventId: 'e1'},
+        })
     })
 
     it('behält auf einer Wettkampfseite den Reiter', () => {

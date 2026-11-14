@@ -18,7 +18,8 @@ import {
     Workspaces,
 } from '@mui/icons-material'
 import {Box, Divider, IconButton, ListSubheader, Tooltip, Typography} from '@mui/material'
-import EventSidebarSection from '@components/sidebar/EventSidebarSection.tsx'
+import AppAreaNav from '@components/sidebar/AppAreaNav.tsx'
+import type {EventPlace} from '../../pages/event/eventApps.ts'
 import {useLocation, useRouter} from '@tanstack/react-router'
 import {isMaterialWorkplacePath} from '../../pages/material/materialDashboardLogic.ts'
 import {
@@ -41,6 +42,11 @@ type Props = {
     drawerExpanded: boolean
     setDrawerExpanded: (expanded: boolean) => void
     isSmallScreen: boolean
+    /**
+     * Innerhalb einer Veranstaltung mit offener App: die Leiste zeigt nur deren Bereiche
+     * (ADR-0112). Ohne Angabe die Verwaltung mit den globalen Einträgen.
+     */
+    inEvent?: {eventId: string; place: EventPlace}
 }
 
 const SidebarContent = ({...props}: Props) => {
@@ -106,7 +112,10 @@ const SidebarContent = ({...props}: Props) => {
                     <Divider sx={{my: 1}} />
                 </>
             )}
-            {props.isSmallScreen && (
+            {props.inEvent && (
+                <AppAreaNav eventId={props.inEvent.eventId} place={props.inEvent.place} />
+            )}
+            {!props.inEvent && props.isSmallScreen && (
                 <>
                     <SidebarItem
                         text={t('landing.smallScreen.to.results')}
@@ -121,106 +130,111 @@ const SidebarContent = ({...props}: Props) => {
                     <Divider sx={{my: 1}} />
                 </>
             )}
-            {!user.loggedIn && (
+            {/* Verwaltung: die globalen Einträge, nur außerhalb einer Veranstaltung. Stufe C3 teilt
+                sie in „Ausrichter" und „Plattform". */}
+            {!props.inEvent && !user.loggedIn && (
                 <SidebarItem text={t('navigation.titles.landing')} icon={<Home />} to={'/'} exact />
             )}
-            <SidebarItem
-                text={t('navigation.titles.dashboard')}
-                icon={<Dashboard />}
-                authenticatedOnly
-                to={'/dashboard'}
-            />
-            {/* `exact`: innerhalb einer Veranstaltung ist ihr Bereich hervorgehoben, nicht die Liste. */}
-            <SidebarItem
-                text={t('navigation.titles.events')}
-                icon={<Event />}
-                to={'/event'}
-                exact
-            />
-            {user.loggedIn && user.clubId && (
-                <SidebarItem
-                    text={t('navigation.titles.myClub')}
-                    icon={<Workspaces />}
-                    privilege={readClubOwn}
-                    to={'/club/$clubId'}
-                    params={{clubId: user.clubId}}
-                />
-            )}
-            <SidebarItem
-                text={t('navigation.titles.clubs')}
-                icon={<Groups />}
-                privilege={readClubGlobal}
-                to={'/club'}
-                exact
-            />
-            {/* Arbeitsplatz der Materialvermietung: READ MATERIAL OWN (der eigene Anbieter); wer
-                GLOBAL trägt, wählt dort einen Anbieter. Die Stammdaten stehen unter Verwaltung. */}
-            <SidebarItem
-                text={t('navigation.titles.material')}
-                icon={<Sailing />}
-                privilege={readMaterialOwn}
-                to={'/material'}
-                active={materialActive}
-            />
-            <SidebarItem
-                text={t('navigation.titles.invoices')}
-                icon={<Receipt />}
-                privilege={readInvoiceGlobal}
-                to={'/invoices'}
-            />
-            {showManagement && (
+            {!props.inEvent && (
                 <>
-                    {props.drawerExpanded ? (
-                        <ListSubheader
-                            disableSticky
-                            sx={{
-                                lineHeight: '32px',
-                                mt: 1,
-                                bgcolor: 'transparent',
-                                fontSize: '0.75rem',
-                                fontWeight: 600,
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.04em',
-                            }}>
-                            {t('nav.management')}
-                        </ListSubheader>
-                    ) : (
-                        <Divider component={'li'} sx={{my: 0.5, mx: 1}} />
+                    <SidebarItem
+                        text={t('navigation.titles.dashboard')}
+                        icon={<Dashboard />}
+                        authenticatedOnly
+                        to={'/dashboard'}
+                    />
+                    {/* `exact`: die Liste, nicht die Seiten einzelner Veranstaltungen. */}
+                    <SidebarItem
+                        text={t('navigation.titles.events')}
+                        icon={<Event />}
+                        to={'/event'}
+                        exact
+                    />
+                    {user.loggedIn && user.clubId && (
+                        <SidebarItem
+                            text={t('navigation.titles.myClub')}
+                            icon={<Workspaces />}
+                            privilege={readClubOwn}
+                            to={'/club/$clubId'}
+                            params={{clubId: user.clubId}}
+                        />
                     )}
                     <SidebarItem
-                        text={t('navigation.titles.users')}
-                        icon={<People />}
-                        privilege={readUserGlobal}
-                        to={'/user'}
+                        text={t('navigation.titles.clubs')}
+                        icon={<Groups />}
+                        privilege={readClubGlobal}
+                        to={'/club'}
+                        exact
                     />
-                    {/* Dasselbe Recht wie die Route (rolesIndexRoute). */}
+                    {/* Arbeitsplatz der Materialvermietung: READ MATERIAL OWN (der eigene Anbieter); wer
+                GLOBAL trägt, wählt dort einen Anbieter. Die Stammdaten stehen unter Verwaltung. */}
                     <SidebarItem
-                        text={t('navigation.titles.roles')}
-                        icon={<Work />}
-                        privilege={readRoleGlobal}
-                        to={'/role'}
-                    />
-                    <SidebarItem
-                        text={t('navigation.titles.config')}
-                        icon={<Settings />}
-                        privilege={updateEventGlobal}
-                        to={'/config'}
-                    />
-                    <SidebarItem
-                        text={t('navigation.titles.materialAdmin')}
+                        text={t('navigation.titles.material')}
                         icon={<Sailing />}
-                        privilege={readMaterialGlobal}
-                        to={'/material/admin'}
+                        privilege={readMaterialOwn}
+                        to={'/material'}
+                        active={materialActive}
                     />
                     <SidebarItem
-                        text={t('navigation.titles.administration')}
-                        icon={<AdminPanelSettings />}
-                        privilege={readAdministrationConfigGlobal}
-                        to={'/administration'}
+                        text={t('navigation.titles.invoices')}
+                        icon={<Receipt />}
+                        privilege={readInvoiceGlobal}
+                        to={'/invoices'}
                     />
+                    {showManagement && (
+                        <>
+                            {props.drawerExpanded ? (
+                                <ListSubheader
+                                    disableSticky
+                                    sx={{
+                                        lineHeight: '32px',
+                                        mt: 1,
+                                        bgcolor: 'transparent',
+                                        fontSize: '0.75rem',
+                                        fontWeight: 600,
+                                        textTransform: 'uppercase',
+                                        letterSpacing: '0.04em',
+                                    }}>
+                                    {t('nav.management')}
+                                </ListSubheader>
+                            ) : (
+                                <Divider component={'li'} sx={{my: 0.5, mx: 1}} />
+                            )}
+                            <SidebarItem
+                                text={t('navigation.titles.users')}
+                                icon={<People />}
+                                privilege={readUserGlobal}
+                                to={'/user'}
+                            />
+                            {/* Dasselbe Recht wie die Route (rolesIndexRoute). */}
+                            <SidebarItem
+                                text={t('navigation.titles.roles')}
+                                icon={<Work />}
+                                privilege={readRoleGlobal}
+                                to={'/role'}
+                            />
+                            <SidebarItem
+                                text={t('navigation.titles.config')}
+                                icon={<Settings />}
+                                privilege={updateEventGlobal}
+                                to={'/config'}
+                            />
+                            <SidebarItem
+                                text={t('navigation.titles.materialAdmin')}
+                                icon={<Sailing />}
+                                privilege={readMaterialGlobal}
+                                to={'/material/admin'}
+                            />
+                            <SidebarItem
+                                text={t('navigation.titles.administration')}
+                                icon={<AdminPanelSettings />}
+                                privilege={readAdministrationConfigGlobal}
+                                to={'/administration'}
+                            />
+                        </>
+                    )}
                 </>
             )}
-            <EventSidebarSection />
             {props.isSmallScreen && (
                 <Box
                     sx={{

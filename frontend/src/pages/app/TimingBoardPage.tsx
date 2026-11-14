@@ -24,6 +24,7 @@ import {useTranslation} from 'react-i18next'
 import {useMatchRoute, useNavigate} from '@tanstack/react-router'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useUser} from '@contexts/user/UserContext.ts'
+import {areaLink, resolveEventTab, startPageLink} from '../event/eventApps.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext'
 import {updateAppTimingGlobal, updateEventGlobal} from '@authorization/privileges.ts'
 import BoardHeader from '@components/timing/BoardHeader.tsx'
@@ -84,7 +85,7 @@ function formatTimeOfDay(ms: number): string {
 
 /**
  * Route-unabhängig: hängt unter `/app/timing/$stationId` (App-Welt) und kanonisch unter
- * `/event/$eventId/timing/$stationId` (Betrieb-Reiter, geteilte Posten-Links) — Parameter kommen
+ * `/event/$eventId/timing/$stationId` (App Zeitnahme, geteilte Posten-Links) — Parameter kommen
  * als Props von der jeweiligen Route.
  */
 export type TimingBoardPageProps = {
@@ -709,8 +710,8 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
     // --- Zurück ----------------------------------------------------------------------------------
     //
     // Die installierte App hat keine Browser-Leiste: ohne eigenen Pfeil kommt man vom Posten nicht
-    // mehr weg. In der App-Welt geht es zur Postenwahl, unter `/event/…/timing` mit Anmeldung zum
-    // Betrieb der Veranstaltung. Ein geteiltes Gerät mit nur dem Geräte-Token hat kein Ziel —
+    // mehr weg. In der App-Welt geht es zur Postenwahl, unter `/event/…/timing` mit Anmeldung in
+    // die App Zeitnahme der Veranstaltung. Ein geteiltes Gerät mit nur dem Geräte-Token hat kein Ziel —
     // dort bleibt der Pfeil weg. Läuft am Startposten gerade eine Sequenz, wird gefragt: Sie läuft
     // auf dem Server weiter, die Töne kommen aber nur von diesem Gerät.
     const matchRoute = useMatchRoute()
@@ -722,7 +723,12 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
             if (leaveTo === 'app') {
                 void navigate({to: '/app/timing'})
             } else {
-                void navigate({to: '/event/$eventId', params: {eventId}, search: {tab: 'betrieb'}})
+                // In die App Zeitnahme, Bereich Posten (ADR-0112); ohne ihn die Startseite.
+                void navigate(
+                    resolveEventTab('stations', user) !== null
+                        ? areaLink(eventId, {kind: 'tab', tab: 'stations'})
+                        : startPageLink(eventId),
+                )
             }
         }
         return () => {
@@ -737,7 +743,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                 leave()
             }
         }
-    }, [leaveTo, navigate, eventId, isStart, sequenceLive, confirmAction, t])
+    }, [leaveTo, navigate, eventId, isStart, sequenceLive, confirmAction, t, user])
 
     const handleAbortSequence = useCallback(() => {
         confirmAction(

@@ -1,5 +1,5 @@
-import type {EventSectionKey} from '../../pages/event/eventSections.ts'
-import {DEFAULT_EVENT_SECTION, sectionForRoute} from '../../pages/event/eventSections.ts'
+import {AreaTarget, areaLink, eventLocation} from '../../pages/event/eventApps.ts'
+import type {CrumbLink} from './breadcrumbs.ts'
 import type {CompetitionTab} from '@components/event/competition/common.ts'
 import type {CompetitionSearch} from '../../pages/event/competitionPageLogic.ts'
 import {competitionTabSearch, isCompetitionTab} from '../../pages/event/competitionPageLogic.ts'
@@ -28,12 +28,15 @@ export const QUICK_JUMP_DEBOUNCE_MS = 250
 /** Höchstzahl Treffer je Gruppe für Wettkämpfe und Veranstaltungen; Bereiche erscheinen alle. */
 export const QUICK_JUMP_GROUP_LIMIT = 8
 
+/** Ein Bereich einer App der aktuellen Veranstaltung („Regattabüro › Renntag"). */
 export type QuickJumpSectionOption = {
     kind: 'section'
     id: string
     eventId: string
-    section: EventSectionKey
+    /** Kennung des Bereichs im App-Verzeichnis. */
+    section: string
     label: string
+    target: AreaTarget
 }
 
 export type QuickJumpCompetitionOption = {
@@ -124,7 +127,7 @@ const byRank = <T>(ranked: {item: T; rank: number}[]): T[] =>
         .sort((a, b) => a.rank - b.rank || a.index - b.index)
         .map(entry => entry.item)
 
-export type QuickJumpSectionInput = {key: EventSectionKey; label: string}
+export type QuickJumpSectionInput = {key: string; label: string; target: AreaTarget}
 
 /** Bereiche, die zum Suchbegriff passen; ohne Suchbegriff alle (in Seitenleisten-Reihenfolge). */
 export function rankQuickJumpSections(
@@ -144,6 +147,7 @@ export function rankQuickJumpSections(
                 eventId,
                 section: s.key,
                 label: s.label,
+                target: s.target,
             },
         })
     }
@@ -261,7 +265,7 @@ export function quickJumpContext(
     search: Record<string, unknown> | undefined,
     basepath: string = '/',
 ): QuickJumpContext | null {
-    const route = sectionForRoute(pathname, search, basepath)
+    const route = eventLocation(pathname, search, basepath)
     if (route === null) return null
     if (!COMPETITION_PAGE_PATH.test(pathname)) return {eventId: route.eventId}
     const tab = search?.tab
@@ -269,10 +273,11 @@ export function quickJumpContext(
 }
 
 export type QuickJumpTarget =
+    | CrumbLink
     | {
           to: '/event/$eventId'
           params: {eventId: string}
-          search: {tab?: EventSectionKey}
+          search: Record<string, never>
       }
     | {
           to: '/event/$eventId/competition/$competitionId'
@@ -290,13 +295,7 @@ export function quickJumpTarget(
 ): QuickJumpTarget {
     switch (option.kind) {
         case 'section':
-            return {
-                to: '/event/$eventId',
-                params: {eventId: option.eventId},
-                search: {
-                    tab: option.section === DEFAULT_EVENT_SECTION ? undefined : option.section,
-                },
-            }
+            return areaLink(option.eventId, option.target)
         case 'competition':
             return {
                 to: '/event/$eventId/competition/$competitionId',

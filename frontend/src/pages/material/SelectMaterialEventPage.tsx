@@ -22,8 +22,9 @@ import MaterialProviderSwitch from '@components/material/MaterialProviderSwitch.
 import {effectiveProviderId, showsProviderSwitch} from './materialDashboardLogic.ts'
 
 /**
- * Einstieg des Materialanbieters: die Veranstaltungen, zu denen der Anbieter eingeladen ist, und
- * der Weg zur Flotte. Konten mit READ MATERIAL GLOBAL ohne eigene Zuordnung wählen zuerst einen
+ * Einstieg des Materialanbieters außerhalb einer Veranstaltung: die Veranstaltungen, zu denen der
+ * Anbieter eingeladen ist (je ein Sprung in die App Materialvermietung der Veranstaltung), und der
+ * Weg zur Flotte. Konten mit READ MATERIAL GLOBAL ohne eigene Zuordnung wählen zuerst einen
  * Anbieter (`?provider=`).
  */
 const SelectMaterialEventPage = () => {
@@ -108,7 +109,7 @@ const SelectMaterialEventPage = () => {
                         {events?.map(event => (
                             <ListItemButtonLink
                                 key={event.event}
-                                to={'/material/event/$eventId'}
+                                to={'/event/$eventId/material'}
                                 params={{eventId: event.event}}
                                 search={providerSearch}
                                 sx={{cursor: 'pointer', py: 1.5, gap: 1}}>

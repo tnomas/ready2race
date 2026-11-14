@@ -421,30 +421,7 @@
   },
   "nav": {
     "mainLabel": "Hovednavigation",
-    "management": "Administration",
-    "event": {
-      "areasLabel": "Arrangementets områder",
-      "fallbackName": "Arrangement",
-      "sectionSelect": "Område",
-      "groups": {
-        "preparation": "Forberedelse",
-        "registration": "Tilmelding",
-        "raceDay": "Løbsdag",
-        "followUp": "Opfølgning"
-      },
-      "sections": {
-        "general": "Oversigt",
-        "competitions": "Konkurrencer og dage",
-        "settings": "Indstillinger",
-        "registrations": "Tilmeldinger",
-        "participants": "Deltagere",
-        "invoices": "Fakturaer",
-        "schedule": "Tidsplan",
-        "betrieb": "Drift",
-        "organization": "Team og hjælpere",
-        "results": "Resultater og diplomer"
-      }
-    }
+    "management": "Administration"
   },
   "navigation": {
     "titles": {
@@ -471,7 +448,6 @@
       "title": "Aktuelle arrangementer",
       "all": "Alle arrangementer",
       "empty": "Endnu ingen arrangementer oprettet",
-      "linksLabel": "Genveje til {{name}}",
       "status": {
         "running": "I gang",
         "upcoming": "Kommende",
@@ -2635,15 +2611,6 @@
         "open": "Tilmelding åben",
         "late": "Eftertilmelding",
         "closed": "Tilmelding lukket"
-      },
-      "raceDay": {
-        "title": "Løbsdag",
-        "description": "Regattakontor, dommer-dashboard, speaker-board, skærme, livestream, tidtagning og hjælper-app er samlet under Drift.",
-        "open": "Til Drift"
-      },
-      "results": {
-        "description": "Offentlig resultatside, resultater til download og diplomer.",
-        "open": "Til Resultater og diplomer"
       }
     },
     "ratingCategory": {
@@ -3075,48 +3042,6 @@
       },
       "material": {
         "own": "egen båd"
-      }
-    },
-    "betrieb": {
-      "intro": "Løbsdagens arbejdspladser, de mest brugte først. Fuldskærmsvisninger åbner i et nyt vindue.",
-      "raceOffice": {
-        "title": "Regattakontor",
-        "description": "Kald løb til start eller tag dem tilbage, og styr dagens forløb fra tidsplanen.",
-        "openSchedule": "Til tidsplanen"
-      },
-      "referee": {
-        "title": "Dommer",
-        "description": "Ved broen: se igangværende og næste løb, tjek opstillingen, start og afslut løb eller sæt dem til afklaring.",
-        "open": "Åbn dommer-dashboard"
-      },
-      "speaker": {
-        "title": "Speaker",
-        "description": "Til speakeren: aktuelt og næste løb, startliste, resultater og live-tidtagning på én skærm.",
-        "open": "Åbn speaker-board"
-      },
-      "timing": {
-        "title": "Tidtagning",
-        "description": "Kontrolpulten til tidtagningslederen på en bærbar; posterne på banen registrerer på telefonen.",
-        "openLeitstand": "Åbn kontrolpult",
-        "mobileLink": "Åbn mobil registrering",
-        "stationsHint": "Opret poster, åbn deres registrering eller del dem til en enhed via link."
-      },
-      "boards": {
-        "title": "Offentlige visninger",
-        "description": "Skærme på stedet: arrangér løb, resultater, ur og infotekster som boards.",
-        "open": "Administrér boards"
-      },
-      "livestream": {
-        "title": "Livestream",
-        "description": "Livestreamens regi: vælg scener, vis grafik og øv i prøvetilstand.",
-        "open": "Administrér livestream",
-        "openDirector": "Åbn regi"
-      },
-      "helpers": {
-        "title": "Hjælpere",
-        "description": "Hjælper-appen til telefonen (scanning, check-in/-ud, poster) og vagtplanen.",
-        "openApp": "Åbn hjælper-app",
-        "shifts": "Til vagtplanen (team og hjælpere)"
       }
     },
     "material": {
@@ -5469,7 +5394,8 @@
       "lastOpened": "senest åbnet",
       "areasLabel": "Områder: {{app}}",
       "newWindow": "åbner i et nyt vindue",
-      "back": "Tilbage: {{target}}"
+      "back": "Tilbage: {{target}}",
+      "settings": "Indstillinger"
     },
     "start": {
       "appsLabel": "Dine apps",

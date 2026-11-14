@@ -5,6 +5,7 @@ import {eventRegistrationRoute} from '@routes'
 import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
 import {ErrorState, LoadingState, PageHeader} from '@components/ui'
 import {buildEventTrail} from '@utils/navigation/breadcrumbs.ts'
+import {useEventAreaCrumb} from '../event/useEventPlace.ts'
 import InvoiceTable from '@components/invoice/InvoiceTable.tsx'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {InvoiceDto} from '@api/types.gen.ts'
@@ -12,6 +13,7 @@ import {useEventName} from '../event/useEventName.ts'
 
 const EventRegistrationPage = () => {
     const {t} = useTranslation()
+    const areaCrumb = useEventAreaCrumb()
     const feedback = useFeedback()
 
     const path = eventRegistrationRoute.useParams()
@@ -41,10 +43,9 @@ const EventRegistrationPage = () => {
                 title={title}
                 subtitle={data && t('event.registration.registration')}
                 breadcrumbs={buildEventTrail({
-                    eventsLabel: t('navigation.titles.events'),
                     eventId: path.eventId,
                     eventName: data?.eventName ?? eventName,
-                    section: {tab: 'registrations', label: t('nav.event.sections.registrations')},
+                    area: areaCrumb,
                     trail: [{label: title}],
                 })}
             />

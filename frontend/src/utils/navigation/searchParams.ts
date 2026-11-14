@@ -1,20 +1,21 @@
-import {EventSectionKey, validateEventSearch} from '../../pages/event/eventSections.ts'
+import {EventTabKey, isEventTabKey} from '../../pages/event/eventApps.ts'
 import {parseScheduleDay, ScheduleDay} from './scheduleDay.ts'
 
 /**
  * Search der Veranstaltungsseite `/event/$eventId`:
- * - `tab`: der Bereich (unbekannte Werte fallen weg; ob die Person ihn sehen darf, prüft erst
- *   `resolveEventTab`, weil die Route die Rechte nicht kennt),
+ * - `tab`: der Reiter eines App-Bereichs (unbekannte Werte fallen weg, auch die alten `general`
+ *   und `betrieb` — ohne Reiter zeigt die Seite die Startseite; ob die Person den Reiter sehen
+ *   darf, prüft erst `resolveEventTab`, weil die Route die Rechte nicht kennt),
  * - `day`: der gewählte Zeitplan-Tag (`all` oder `YYYY-MM-DD`, siehe scheduleDay.ts).
  */
 export type EventIndexSearch = {
-    tab?: EventSectionKey
+    tab?: EventTabKey
     day?: ScheduleDay
 }
 
 /** Für `eventIndexRoute.validateSearch`. */
 export const validateEventIndexSearch = (search: Record<string, unknown>): EventIndexSearch => ({
-    ...validateEventSearch(search),
+    tab: isEventTabKey(search.tab) ? search.tab : undefined,
     day: parseScheduleDay(search.day),
 })
 

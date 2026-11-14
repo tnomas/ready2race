@@ -4,10 +4,11 @@ import type {LinkComponentProps} from '@tanstack/react-router'
  * Breadcrumb-Pfade für den Seitenkopf (`PageHeader`, Prop `breadcrumbs`).
  *
  * Regeln (UX-Navigationskonzept, Abschnitt „Seitenkopf, Breadcrumbs, Zurück"):
- * - Der Pfad beginnt beim Bereich der Seitenleiste (Veranstaltungen, Vereine, Benutzer:innen …)
- *   und endet mit der aktuellen Seite. Das letzte Glied ist kein Link (`aria-current="page"`).
- * - Glieder sind echte Links; Bereiche einer Veranstaltung verlinken mit `?tab=`, damit der
- *   Sprung in denselben Bereich führt wie die Seitenleiste.
+ * - Der Pfad beginnt beim Bereich der Seitenleiste (Vereine, Benutzer:innen …) bzw. in einer
+ *   Veranstaltung bei ihr selbst, und endet mit der aktuellen Seite. Das letzte Glied ist kein
+ *   Link (`aria-current="page"`).
+ * - Glieder sind echte Links; Bereiche einer App verlinken auf dasselbe Ziel wie die
+ *   Seitenleiste.
  * - Namen, die noch laden, erscheinen als „…" statt die Kette springen zu lassen.
  *
  * Reine Funktionen – die Texte reicht der Aufrufer übersetzt herein (`t('navigation.titles.events')`).
@@ -62,54 +63,38 @@ export const finalizeTrail = (crumbs: readonly Crumb[]): RenderedCrumb[] => {
 // ---------------------------------------------------------------------------------------------
 // Bausteine für die wiederkehrenden Pfade
 
-/** Bereich einer Veranstaltung (`?tab=`), etwa „Wettkämpfe & Tage" oder „Betrieb". */
-export type EventSectionCrumb = {
-    /** Wert für `?tab=` auf der Veranstaltungsseite. */
-    tab: string
-    label: string
-}
-
 type EventTrailInput = {
-    /** Übersetzter Bereichsname der Seitenleiste, z. B. `t('navigation.titles.events')`. */
-    eventsLabel: string
     eventId: string
     eventName: string | null | undefined
-    section?: EventSectionCrumb
     /**
-     * Weitere Glieder unterhalb des Bereichs; das letzte ist die aktuelle Seite
-     * (z. B. Wettkampf „12 JM4x", Tag „Sa., 15.08.2026", Verein einer Meldung).
+     * Der Bereich der geöffneten App, in dem die Seite liegt (z. B. „Planung" über einem
+     * Wettkampf). Kommt aus dem App-Verzeichnis (`useEventAreaCrumb`), nie von Hand gebaut.
      */
+    area?: Crumb
+    /** Weitere Glieder unterhalb des Bereichs; das letzte ist die aktuelle Seite. */
     trail?: Crumb[]
 }
 
 /**
- * `Veranstaltungen › <Veranstaltung> › <Bereich> › …`
+ * `<Veranstaltung> › <Bereich> › …` für Unterseiten einer Veranstaltung (ADR-0112). Die
+ * Veranstaltung verlinkt auf ihre Startseite; „Alle Veranstaltungen" liegt im Umschalter der
+ * Kopfleiste, deshalb beginnt der Pfad nicht mehr bei der Liste.
  *
  * @example
  * buildEventTrail({
- *     eventsLabel: t('navigation.titles.events'),
  *     eventId, eventName: event?.name,
- *     section: {tab: 'competitions', label: t('event.tabs.competitions')},
+ *     area: useEventAreaCrumb(),
  *     trail: [{label: `${competition.identifier} ${competition.shortName}`}],
  * })
  */
 export const buildEventTrail = ({
-    eventsLabel,
     eventId,
     eventName,
-    section,
+    area,
     trail = [],
 }: EventTrailInput): Crumb[] => [
-    {label: eventsLabel, link: {to: '/event'}},
     {label: crumbLabel(eventName), link: {to: '/event/$eventId', params: {eventId}}},
-    ...(section
-        ? [
-              {
-                  label: section.label,
-                  link: {to: '/event/$eventId', params: {eventId}, search: {tab: section.tab}},
-              } satisfies Crumb,
-          ]
-        : []),
+    ...(area ? [area] : []),
     ...trail,
 ]
 

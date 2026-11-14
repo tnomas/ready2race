@@ -13,6 +13,7 @@ import {a11yProps, getRegistrationState} from '@utils/helpers.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {loadChunk} from '@utils/chunkReload.ts'
 import {buildEventTrail} from '@utils/navigation/breadcrumbs.ts'
+import {useEventAreaCrumb} from './useEventPlace.ts'
 import {AutocompleteOption} from '@utils/types.ts'
 import {ErrorState, LoadingState, PageHeader} from '@components/ui'
 import TabSelectionContainer from '@components/tab/TabSelectionContainer'
@@ -20,7 +21,6 @@ import {eventDayName} from '@components/event/common.ts'
 import {competitionLabelName, CompetitionTab} from '@components/event/competition/common.ts'
 import CompetitionNavigation from '@components/event/competition/CompetitionNavigation.tsx'
 import CompetitionDialog from '@components/event/competition/CompetitionDialog.tsx'
-import {EVENT_SECTIONS} from './eventSections.ts'
 import {
     canEditCompetition,
     COMPETITION_TAB_LABEL_KEYS,
@@ -56,10 +56,9 @@ const CompetitionPlaces = lazy(() =>
     loadChunk(() => import('@components/event/competition/excecution/CompetitionPlaces.tsx')),
 )
 
-const competitionsSection = EVENT_SECTIONS.find(s => s.key === 'competitions')
-
 const CompetitionPage = () => {
     const {t} = useTranslation()
+    const areaCrumb = useEventAreaCrumb()
     const feedback = useFeedback()
     const user = useUser()
     const navigate = useNavigate()
@@ -149,12 +148,9 @@ const CompetitionPage = () => {
     }
 
     const breadcrumbs = buildEventTrail({
-        eventsLabel: t('navigation.titles.events'),
         eventId,
         eventName: eventData?.name,
-        section: competitionsSection
-            ? {tab: competitionsSection.key, label: t(competitionsSection.labelKey)}
-            : undefined,
+        area: areaCrumb,
         trail: competitionData ? [{label: competitionCrumbLabel(competitionData.properties)}] : [],
     })
 

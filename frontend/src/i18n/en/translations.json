@@ -421,30 +421,7 @@
   },
   "nav": {
     "mainLabel": "Main navigation",
-    "management": "Administration",
-    "event": {
-      "areasLabel": "Event sections",
-      "fallbackName": "Event",
-      "sectionSelect": "Section",
-      "groups": {
-        "preparation": "Preparation",
-        "registration": "Registration",
-        "raceDay": "Race day",
-        "followUp": "Follow-up"
-      },
-      "sections": {
-        "general": "Overview",
-        "competitions": "Competitions & days",
-        "settings": "Settings",
-        "registrations": "Registrations",
-        "participants": "Participants",
-        "invoices": "Invoices",
-        "schedule": "Schedule",
-        "betrieb": "Operations",
-        "organization": "Team & Helpers",
-        "results": "Results & certificates"
-      }
-    }
+    "management": "Administration"
   },
   "navigation": {
     "titles": {
@@ -471,7 +448,6 @@
       "title": "Current events",
       "all": "All events",
       "empty": "No events created yet",
-      "linksLabel": "Shortcuts for {{name}}",
       "status": {
         "running": "Running",
         "upcoming": "Upcoming",
@@ -2635,15 +2611,6 @@
         "open": "Registration open",
         "late": "Late registration",
         "closed": "Registration closed"
-      },
-      "raceDay": {
-        "title": "Race day",
-        "description": "Race office, referee dashboard, speaker board, displays, livestream, timing and the helper app are all gathered under Operations.",
-        "open": "Go to Operations"
-      },
-      "results": {
-        "description": "Public results page, downloadable results and certificates.",
-        "open": "Go to Results & certificates"
       }
     },
     "ratingCategory": {
@@ -3075,48 +3042,6 @@
       },
       "material": {
         "own": "own boat"
-      }
-    },
-    "betrieb": {
-      "intro": "The race-day workplaces, most used first. Fullscreen views open in a new window.",
-      "raceOffice": {
-        "title": "Race office",
-        "description": "Call races to the start or take them back and run the day from the schedule.",
-        "openSchedule": "Go to schedule"
-      },
-      "referee": {
-        "title": "Referee",
-        "description": "On the pontoon: see the running and next race, check line-ups, start and finish races or put them under review.",
-        "open": "Open referee dashboard"
-      },
-      "speaker": {
-        "title": "Speaker",
-        "description": "For the commentary: current and next race, start list, results and live timing on one screen.",
-        "open": "Open speaker board"
-      },
-      "timing": {
-        "title": "Timing",
-        "description": "The control desk for the timing lead on a laptop; the stations on the course capture on phones.",
-        "openLeitstand": "Open control desk",
-        "mobileLink": "Open mobile capture",
-        "stationsHint": "Create stations, open their capture or share them to a device by link."
-      },
-      "boards": {
-        "title": "Public displays",
-        "description": "Screens on site: arrange races, results, clock and notices as boards.",
-        "open": "Manage boards"
-      },
-      "livestream": {
-        "title": "Livestream",
-        "description": "The livestream director: pick scenes, show graphics and rehearse in trial mode.",
-        "open": "Manage livestream",
-        "openDirector": "Open director"
-      },
-      "helpers": {
-        "title": "Helpers",
-        "description": "The helper app for phones (scanning, check-in/out, stations) and the shift plan.",
-        "openApp": "Open helper app",
-        "shifts": "Go to shift plan (team & helpers)"
       }
     },
     "material": {
@@ -5469,7 +5394,8 @@
       "lastOpened": "last opened",
       "areasLabel": "Areas: {{app}}",
       "newWindow": "opens in a new window",
-      "back": "Back: {{target}}"
+      "back": "Back: {{target}}",
+      "settings": "Settings"
     },
     "start": {
       "appsLabel": "Your apps",

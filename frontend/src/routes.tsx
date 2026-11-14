@@ -9,7 +9,7 @@ import {
     SearchSchemaInput,
     useNavigate,
 } from '@tanstack/react-router'
-import {AuthenticatedUser, User} from './contexts/user/UserContext.ts'
+import {AuthenticatedUser, User, useUser} from './contexts/user/UserContext.ts'
 import {Action, Privilege, Resource, Scope} from './api'
 import {
     readInvoiceGlobal,
@@ -44,6 +44,8 @@ import {
 } from './pages/material/materialDashboardLogic.ts'
 import {validateConfigurationSearch} from './pages/configurationPageLogic.ts'
 import {readRememberedEvent} from './components/qrApp/appMemory.ts'
+import {browserStore, readLastEvent} from './utils/navigation/lastEvent.ts'
+import {startPageRedirect, workplaceBackLink} from './pages/event/eventApps.ts'
 import {scanRightsOf} from './components/qrApp/appAccess.ts'
 import {parseResultsTabSearch} from './pages/results/resultsTab.ts'
 import {Outlet} from '@tanstack/react-router'
@@ -216,9 +218,15 @@ export const indexRoute = createRoute({
     getParentRoute: () => mainLayoutRoute,
     path: '/',
     component: LandingPage,
+    // Angemeldet geht es in die zuletzt geöffnete Veranstaltung (je Gerät gemerkt), sonst in die
+    // Liste. Ob die gemerkte Veranstaltung noch sichtbar ist, prüft die Veranstaltungsseite beim
+    // Laden: Bei 403/404 vergisst sie sie und leitet in die Liste (ADR-0112).
     beforeLoad: ({context}) => {
         if (context.loggedIn) {
-            throw redirect({to: '/dashboard'})
+            const remembered = readLastEvent(browserStore())
+            throw remembered !== null
+                ? redirect({to: '/event/$eventId', params: {eventId: remembered}, replace: true})
+                : redirect({to: '/event', replace: true})
         }
     },
 })
@@ -381,9 +389,22 @@ export const eventIndexRoute = createRoute({
     getParentRoute: () => eventRoute,
     path: '/',
     component: EventPage,
-    // Bereich (`tab`) und Zeitplan-Tag (`day`); unbekannte Werte fallen weg, ob ein Bereich
-    // sichtbar ist, entscheidet die Seite (`resolveEventTab`).
+    // Reiter (`tab`) und Zeitplan-Tag (`day`); unbekannte Werte fallen weg (auch die alten
+    // `general` und `betrieb`: dann zeigt die Seite die Startseite). Ob ein Reiter sichtbar ist,
+    // entscheidet das App-Verzeichnis (`resolveEventTab`).
     validateSearch: validateEventIndexSearch,
+    // Die Veranstaltungsseite ist der Arbeitsort angemeldeter Personen; wer nicht angemeldet ist,
+    // bekommt die öffentliche Seite der Veranstaltung (Zeitplan, Live, Ergebnisse).
+    beforeLoad: ({context, params}) => {
+        if (!context.loggedIn) {
+            throw redirect({
+                to: '/results/event/$eventId',
+                params: {eventId: params.eventId},
+                search: {tab: undefined, competition: undefined},
+                replace: true,
+            })
+        }
+    },
 })
 
 export const eventRegisterRoute = createRoute({
@@ -443,13 +464,17 @@ export const eventLiveDashboardRoute = createRoute({
     component: withPreload(LiveDashboardPage, function EventLiveDashboard() {
         const {eventId} = eventLiveDashboardRoute.useParams()
         const navigate = useNavigate()
-        // Zurück führt zum fachlichen Elternteil, dem Betrieb der Veranstaltung — wer das
-        // Dashboard sehen darf, sieht dort auch dessen Kachel.
+        const user = useUser()
+        // Das Dashboard ist der Bereich der App Schiedsrichter im Rahmen. Zurück führt auf die
+        // Startseite der Veranstaltung — außer für Personen mit nur dieser App: Die Startseite
+        // schickte sie gleich wieder her, der Pfeil entfällt.
         return (
             <LiveDashboardPage
                 eventId={eventId}
-                onBack={() =>
-                    navigate({to: '/event/$eventId', params: {eventId}, search: {tab: 'betrieb'}})
+                onBack={
+                    startPageRedirect(user) === null
+                        ? () => void navigate({to: '/event/$eventId', params: {eventId}})
+                        : undefined
                 }
             />
         )
@@ -528,16 +553,12 @@ export const eventTimingLeitstandRoute = createRoute({
     component: withPreload(TimingLeitstandPage, function EventTimingLeitstand() {
         const {eventId} = eventRoute.useParams()
         const navigate = useNavigate()
+        const user = useUser()
+        // Zurück in die App Zeitnahme (Posten), siehe `workplaceBackLink`.
         return (
             <TimingLeitstandPage
                 eventId={eventId}
-                onBack={() =>
-                    void navigate({
-                        to: '/event/$eventId',
-                        params: {eventId},
-                        search: {tab: 'betrieb'},
-                    })
-                }
+                onBack={() => void navigate(workplaceBackLink(eventId, 'leitstand', user))}
             />
         )
     }),
@@ -624,6 +645,19 @@ export const eventTimingStationRoute = createRoute({
         ) {
             throw redirect({to: '/dashboard'})
         }
+    },
+})
+
+// Die App Materialvermietung in der Veranstaltung (bis 14.11.2026 `/material/event/$eventId`).
+// `?tab=` mit Rückfall auf „Anfragen" (ADR-0103); `?provider=` zählt nur für Konten ohne eigene
+// Anbieter-Zuordnung mit READ MATERIAL GLOBAL (siehe materialDashboardLogic.ts).
+export const eventMaterialRoute = createRoute({
+    getParentRoute: () => eventRoute,
+    path: 'material',
+    component: MaterialDashboardPage,
+    validateSearch: validateMaterialEventSearch,
+    beforeLoad: ({context, location}) => {
+        checkAuth(context, location, readMaterialOwn)
     },
 })
 
@@ -936,13 +970,20 @@ export const materialIndexRoute = createRoute({
     validateSearch: validateMaterialProviderSearch,
 })
 
-// `?tab=` mit Rückfall auf den ersten Reiter (ADR-0103); `?provider=` zählt nur für Konten ohne
-// eigene Anbieter-Zuordnung mit READ MATERIAL GLOBAL (siehe materialDashboardLogic.ts).
+// Alte Adresse des Anbieter-Dashboards: Gespeicherte Links führen in die App Materialvermietung
+// der Veranstaltung, Reiter und Anbieter reisen mit.
 export const materialEventRoute = createRoute({
     getParentRoute: () => materialRoute,
     path: 'event/$eventId',
-    component: MaterialDashboardPage,
     validateSearch: validateMaterialEventSearch,
+    beforeLoad: ({params, search}) => {
+        throw redirect({
+            to: '/event/$eventId/material',
+            params: {eventId: params.eventId},
+            search,
+            replace: true,
+        })
+    },
 })
 
 export const materialFleetRoute = createRoute({
@@ -1119,6 +1160,7 @@ const routeTree = rootRoute.addChildren([
                 eventStreamScenesRoute,
                 eventLiveDashboardRoute,
                 eventStreamPanelRoute,
+                eventMaterialRoute,
                 eventTimingRoute.addChildren([
                     eventTimingLeitstandRoute,
                     eventTimingStartDisplayRoute,

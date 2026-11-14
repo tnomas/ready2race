@@ -4,7 +4,6 @@ import {EventAvailable, Forward} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {getEvents} from '@api/sdk.gen.ts'
 import {EventDto} from '@api/types.gen.ts'
-import {useUser} from '@contexts/user/UserContext.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {ButtonLink, EmptyState, ErrorState, LoadingState, TextLink} from '@components/ui'
 import {DashboardWidget} from '@components/dashboard/DashboardWidget.tsx'
@@ -15,11 +14,6 @@ import {
     formatEventDateRange,
     sortCurrentEvents,
 } from '@components/dashboard/currentEventsLogic.ts'
-import {
-    EVENT_SECTIONS,
-    EventSectionKey,
-    visibleEventSections,
-} from '../../pages/event/eventSections.ts'
 
 const STATUS_COLOR: Record<CurrentEventStatus, ChipProps['color']> = {
     running: 'success',
@@ -35,16 +29,14 @@ const STATUS_LABEL_KEYS = {
     undated: 'dashboard.currentEvents.status.undated',
 } as const satisfies Record<CurrentEventStatus, string>
 
-/** Direktlinks je Veranstaltung, in dieser Reihenfolge; Zeitplan und Betrieb nur, wenn sichtbar. */
-const LINK_SECTIONS: readonly EventSectionKey[] = ['general', 'schedule', 'betrieb']
-
 /**
  * „Aktuelle Veranstaltungen" ganz oben auf der Übersicht: laufende zuerst, dann kommende, dann
- * vergangene – je mit Datum, Status und Direktlinks in die Bereiche, die die Person sieht.
+ * vergangene – je mit Datum und Status. Der Name führt auf die Startseite der Veranstaltung; die
+ * früheren Direktlinks in Übersicht, Zeitplan und Betrieb sind mit dem App-Rahmen entfallen
+ * (die Startseite zeigt die eigenen Apps, ADR-0112).
  */
 export function CurrentEventsWidget() {
     const {t, i18n} = useTranslation()
-    const user = useUser()
 
     const {data, error, pending, reload} = useFetch(signal =>
         getEvents({
@@ -61,11 +53,6 @@ export function CurrentEventsWidget() {
         () => (data ? sortCurrentEvents(data.data, new Date()).slice(0, CURRENT_EVENTS_LIMIT) : []),
         [data],
     )
-
-    const linkSections = useMemo(() => {
-        const visible = new Set(visibleEventSections(user).map(s => s.key))
-        return EVENT_SECTIONS.filter(s => LINK_SECTIONS.includes(s.key) && visible.has(s.key))
-    }, [user])
 
     const content =
         data === null && pending ? (
@@ -91,7 +78,6 @@ export function CurrentEventsWidget() {
                                 event.lastEventDay,
                                 i18n.language,
                             )}
-                            linkSections={linkSections}
                         />
                     </Fragment>
                 ))}
@@ -117,10 +103,9 @@ type EntryProps = {
     event: EventDto
     status: CurrentEventStatus
     dateRange: string | null
-    linkSections: typeof EVENT_SECTIONS
 }
 
-const CurrentEventEntry = ({event, status, dateRange, linkSections}: EntryProps) => {
+const CurrentEventEntry = ({event, status, dateRange}: EntryProps) => {
     const {t} = useTranslation()
     return (
         <ListItem
@@ -156,30 +141,6 @@ const CurrentEventEntry = ({event, status, dateRange, linkSections}: EntryProps)
                     </Typography>
                 )}
             </Box>
-            <Stack
-                direction={'row'}
-                spacing={1}
-                useFlexGap
-                flexWrap={'wrap'}
-                aria-label={t('dashboard.currentEvents.linksLabel', {name: event.name})}
-                role={'group'}
-                sx={{flexShrink: 0}}>
-                {linkSections.map(s => {
-                    const Icon = s.icon
-                    return (
-                        <ButtonLink
-                            key={s.key}
-                            to={'/event/$eventId'}
-                            params={{eventId: event.id}}
-                            search={{tab: s.key === 'general' ? undefined : s.key}}
-                            size={'small'}
-                            variant={'outlined'}
-                            startIcon={<Icon />}>
-                            {t(s.labelKey)}
-                        </ButtonLink>
-                    )
-                })}
-            </Stack>
         </ListItem>
     )
 }

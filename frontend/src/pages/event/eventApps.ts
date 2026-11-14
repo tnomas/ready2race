@@ -525,6 +525,37 @@ export function startPageRedirect(access: EventAppAccess): EventArea | null {
     return apps.length === 1 ? appEntryArea(apps[0]) : null
 }
 
+/**
+ * Die häufigste Handlung je App für die Startseite (Design 5.3): der erste sichtbare Bereich in
+ * dieser Reihenfolge. Am Renntag zählt der Renntag, in der Zeitnahme der Leitstand, im Livestream
+ * die Regie.
+ */
+const PRIMARY_ORDER: Record<EventAppId, readonly EventAreaId[]> = {
+    raceOffice: ['raceDay', 'registrations', 'cash', 'planning', 'results'],
+    referee: ['dashboard'],
+    timing: ['leitstand', 'stations', 'mobileCapture'],
+    boards: ['boards'],
+    speaker: ['speakerBoard'],
+    livestream: ['director', 'scenes'],
+    helpers: ['team', 'helperApp'],
+    material: ['requests', 'assignment', 'damages', 'fleet'],
+    club: [
+        'clubRegistration',
+        'clubParticipants',
+        'clubCompetitions',
+        'clubInvoices',
+        'clubResults',
+    ],
+}
+
+export function appPrimaryArea(app: VisibleEventApp): EventArea {
+    for (const id of PRIMARY_ORDER[app.id]) {
+        const found = app.visibleAreas.find(ar => ar.id === id)
+        if (found) return found
+    }
+    return app.visibleAreas[0]
+}
+
 /** Die sichtbaren Unteransichten eines Bereichs (mehr als eine ⇒ Reiter im Bereich). */
 export const areaViews = (ar: EventArea): readonly EventTabKey[] =>
     ar.target.kind === 'tab' ? (ar.views ?? [ar.target.tab]) : []

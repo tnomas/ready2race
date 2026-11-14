@@ -16,6 +16,7 @@ import {eventRegisterRoute} from '@routes'
 import {Result} from '@components/Result.tsx'
 import {ButtonLink, PageHeader} from '@components/ui'
 import {buildEventTrail} from '@utils/navigation/breadcrumbs.ts'
+import {useEventAreaCrumb} from '../event/useEventPlace.ts'
 import EventRegistrationForm from '../../components/eventRegistration/EventRegistrationForm.tsx'
 import EventRegistrationProvider from '@contexts/eventRegistration/EventRegistrationProvider.tsx'
 import {useBlocker, useNavigate} from '@tanstack/react-router'
@@ -116,6 +117,7 @@ const formDataToRequest = (formData: EventRegistrationFormData): EventRegistrati
 
 const EventRegistrationCreatePage = () => {
     const {t} = useTranslation()
+    const areaCrumb = useEventAreaCrumb()
     const navigate = useNavigate()
     // const user = useUser() // TODO use later for explicit clubId
     const feedback = useFeedback()
@@ -401,9 +403,9 @@ const EventRegistrationCreatePage = () => {
                     title={t('event.registration.page.title')}
                     subtitle={registrationInfo?.name}
                     breadcrumbs={buildEventTrail({
-                        eventsLabel: t('navigation.titles.events'),
                         eventId,
                         eventName: registrationInfo?.name,
+                        area: areaCrumb,
                         trail: [{label: t('event.registration.page.title')}],
                     })}
                 />

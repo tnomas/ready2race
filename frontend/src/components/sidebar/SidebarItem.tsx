@@ -1,6 +1,7 @@
 import {ReactElement} from 'react'
 import {LinkComponentProps} from '@tanstack/react-router'
 import {ListItem, ListItemIcon, ListItemText, Tooltip} from '@mui/material'
+import OpenInNew from '@mui/icons-material/OpenInNew'
 import {useSidebar} from './SidebarContext.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {Privilege} from '@api/types.gen.ts'
@@ -17,6 +18,10 @@ type Props = {
     active?: boolean
     /** Nur genau dieser Pfad ist aktiv, nicht seine Unterseiten. */
     exact?: boolean
+    /** Zusätzlich beim Klick, vor der Navigation (z. B. Veranstaltung für die Helfer-App merken). */
+    onNavigate?: () => void
+    /** Öffnet ein neues Fenster; der Text wird Symbol-Hinweis und zugänglicher Zusatz. */
+    newWindowLabel?: string
 } & (
     | {
           authenticatedOnly?: never
@@ -27,7 +32,7 @@ type Props = {
           privilege?: never
       }
 ) &
-    Pick<LinkComponentProps<'a'>, 'to' | 'params' | 'search'>
+    Pick<LinkComponentProps<'a'>, 'to' | 'params' | 'search' | 'target' | 'rel'>
 
 /**
  * Ein Eintrag der Seitenleiste: EIN Link mit EINEM Tabstopp (`ListItemButtonLink`), aktiv mit
@@ -40,6 +45,8 @@ const SidebarItem = ({
     exact,
     authenticatedOnly,
     privilege,
+    onNavigate,
+    newWindowLabel,
     ...linkProps
 }: Props) => {
     // Alle Hooks vor jedem bedingten `return` — die Sichtbarkeit hängt an Rechten, die sich zur
@@ -66,7 +73,9 @@ const SidebarItem = ({
             selected={controlled ? active : undefined}
             aria-current={controlled && active ? 'page' : undefined}
             aria-label={isOpen ? undefined : text}
+            aria-description={newWindowLabel}
             onClick={() => {
+                onNavigate?.()
                 // Nur der Drawer (unter md) schließt nach dem Klick; die feste Leiste bleibt, wie
                 // sie ist. Der Drawer schließt hier und nicht erst beim Pfadwechsel, weil ein
                 // Bereichswechsel (`?tab=`) den Pfad nicht ändert.
@@ -94,6 +103,9 @@ const SidebarItem = ({
                 {icon}
             </ListItemIcon>
             {isOpen && <ListItemText primary={text} sx={{margin: 0}} />}
+            {isOpen && newWindowLabel && (
+                <OpenInNew fontSize={'small'} sx={{color: 'text.secondary', ml: 1}} />
+            )}
         </ListItemButtonLink>
     )
 

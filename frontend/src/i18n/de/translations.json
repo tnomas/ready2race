@@ -421,30 +421,7 @@
   },
   "nav": {
     "mainLabel": "Hauptnavigation",
-    "management": "Verwaltung",
-    "event": {
-      "areasLabel": "Bereiche der Veranstaltung",
-      "fallbackName": "Veranstaltung",
-      "sectionSelect": "Bereich",
-      "groups": {
-        "preparation": "Vorbereitung",
-        "registration": "Meldung",
-        "raceDay": "Renntag",
-        "followUp": "Nachbereitung"
-      },
-      "sections": {
-        "general": "Übersicht",
-        "competitions": "Wettkämpfe & Tage",
-        "settings": "Einstellungen",
-        "registrations": "Meldungen",
-        "participants": "Teilnehmende",
-        "invoices": "Rechnungen",
-        "schedule": "Zeitplan",
-        "betrieb": "Betrieb",
-        "organization": "Team & Helfer",
-        "results": "Ergebnisse & Urkunden"
-      }
-    }
+    "management": "Verwaltung"
   },
   "navigation": {
     "titles": {
@@ -471,7 +448,6 @@
       "title": "Aktuelle Veranstaltungen",
       "all": "Alle Veranstaltungen",
       "empty": "Noch keine Veranstaltungen angelegt",
-      "linksLabel": "Direktlinks zu {{name}}",
       "status": {
         "running": "Läuft",
         "upcoming": "Kommend",
@@ -2635,15 +2611,6 @@
         "open": "Meldung offen",
         "late": "Nachmeldung",
         "closed": "Meldung geschlossen"
-      },
-      "raceDay": {
-        "title": "Renntag",
-        "description": "Regattabüro, Schiedsrichter-Dashboard, Sprecher-Board, Anzeigen, Livestream, Zeitnahme und Helfer-App stehen gesammelt im Betrieb.",
-        "open": "Zum Betrieb"
-      },
-      "results": {
-        "description": "Öffentliche Ergebnisseite, Ergebnisse zum Herunterladen und Urkunden.",
-        "open": "Zu Ergebnissen & Urkunden"
       }
     },
     "ratingCategory": {
@@ -3075,48 +3042,6 @@
       },
       "material": {
         "own": "eigenes Boot"
-      }
-    },
-    "betrieb": {
-      "intro": "Die Arbeitsplätze des Renntags, die häufigsten zuerst. Vollbild-Ansichten öffnen in einem neuen Fenster.",
-      "raceOffice": {
-        "title": "Regattabüro",
-        "description": "Läufe an den Start rufen oder zurücknehmen und den Tagesablauf im Zeitplan führen.",
-        "openSchedule": "Zum Zeitplan"
-      },
-      "referee": {
-        "title": "Schiedsrichter:in",
-        "description": "Am Steg: laufenden und nächsten Lauf sehen, Aufstellung prüfen, Läufe starten, beenden oder in Klärung setzen.",
-        "open": "Schiedsrichter-Dashboard öffnen"
-      },
-      "speaker": {
-        "title": "Sprecher:in",
-        "description": "Für die Moderation: aktueller und nächster Lauf, Startliste, Ergebnisse und Zeitnahme live auf einem Bildschirm.",
-        "open": "Sprecher-Board öffnen"
-      },
-      "timing": {
-        "title": "Zeitnahme",
-        "description": "Der Leitstand für die Zeitnahme-Leitung am Laptop; die Posten am Kurs erfassen am Handy.",
-        "openLeitstand": "Leitstand öffnen",
-        "mobileLink": "Mobile Erfassung öffnen",
-        "stationsHint": "Posten anlegen, ihre Erfassung öffnen oder per Link auf ein Gerät teilen."
-      },
-      "boards": {
-        "title": "Öffentliche Anzeigen",
-        "description": "Bildschirme am Gelände: Läufe, Ergebnisse, Uhr und Hinweise als Boards anordnen.",
-        "open": "Boards verwalten"
-      },
-      "livestream": {
-        "title": "Livestream",
-        "description": "Die Regie des Livestreams: Szenen wählen, Grafiken einblenden und im Testmodus proben.",
-        "open": "Livestream verwalten",
-        "openDirector": "Regie öffnen"
-      },
-      "helpers": {
-        "title": "Helfer:innen",
-        "description": "Die Helfer-App fürs Handy (Scannen, Check-in/-out, Posten) und der Schichtplan.",
-        "openApp": "Helfer-App öffnen",
-        "shifts": "Zum Schichtplan (Team & Helfer)"
       }
     },
     "material": {
@@ -5469,7 +5394,8 @@
       "lastOpened": "zuletzt geöffnet",
       "areasLabel": "Bereiche: {{app}}",
       "newWindow": "öffnet in neuem Fenster",
-      "back": "Zurück: {{target}}"
+      "back": "Zurück: {{target}}",
+      "settings": "Einstellungen"
     },
     "start": {
       "appsLabel": "Deine Apps",

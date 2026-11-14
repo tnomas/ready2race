@@ -33,7 +33,8 @@ import {
     rankQuickJumpSections,
     shouldSearchQuickJumpEvents,
 } from '@utils/navigation/quickJump.ts'
-import {EVENT_SECTIONS, visibleEventSections} from '../../pages/event/eventSections.ts'
+import {EVENT_APPS, visibleEventApps} from '../../pages/event/eventApps.ts'
+import {rememberForHelperApp} from '@components/event/apps/AreaButton.tsx'
 import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
 
 const INPUT_ID = 'ready2race-quick-jump'
@@ -133,7 +134,13 @@ const QuickJump = () => {
         () =>
             eventId === undefined
                 ? []
-                : visibleEventSections(user).map(s => ({key: s.key, label: t(s.labelKey)})),
+                : visibleEventApps(user).flatMap(app =>
+                      app.visibleAreas.map(area => ({
+                          key: area.id,
+                          label: `${t(app.nameKey)} › ${t(area.labelKey)}`,
+                          target: area.target,
+                      })),
+                  ),
         [eventId, user, t],
     )
 
@@ -202,6 +209,7 @@ const QuickJump = () => {
 
     const jump = (option: QuickJumpOption) => {
         const target = quickJumpTarget(option, context)
+        if (option.kind === 'section') rememberForHelperApp(option.eventId, option.target)
         close()
         void navigate(target)
     }
@@ -383,7 +391,9 @@ const QuickJump = () => {
 const OptionIcon = ({option}: {option: QuickJumpOption}) => {
     const sx = {color: 'text.secondary', fontSize: 20, flexShrink: 0}
     if (option.kind === 'section') {
-        const Icon = EVENT_SECTIONS.find(s => s.key === option.section)?.icon
+        const Icon = EVENT_APPS.flatMap(app => app.areas).find(
+            area => area.id === option.section,
+        )?.icon
         return Icon ? <Icon sx={sx} /> : null
     }
     if (option.kind === 'competition') return <EmojiEventsOutlined sx={sx} />

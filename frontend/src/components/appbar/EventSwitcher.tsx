@@ -1,0 +1,169 @@
+import {useMemo, useState} from 'react'
+import {
+    Box,
+    Button,
+    Chip,
+    Divider,
+    ListItemIcon,
+    ListItemText,
+    ListSubheader,
+    Menu,
+    MenuItem,
+    Typography,
+} from '@mui/material'
+import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined'
+import ArrowDropDown from '@mui/icons-material/ArrowDropDown'
+import Check from '@mui/icons-material/Check'
+import EventOutlined from '@mui/icons-material/EventOutlined'
+import ListAltOutlined from '@mui/icons-material/ListAltOutlined'
+import {useTranslation} from 'react-i18next'
+import {useNavigate} from '@tanstack/react-router'
+import {getEvent, getEvents} from '@api/sdk.gen.ts'
+import {useFetch} from '@utils/hooks.ts'
+import {browserStore, readLastEvent} from '@utils/navigation/lastEvent.ts'
+import {sortCurrentEvents} from '@components/dashboard/currentEventsLogic.ts'
+
+/** Wie viele Veranstaltungen das Menü zeigt; der Rest liegt hinter „Alle Veranstaltungen". */
+const SWITCHER_LIMIT = 8
+
+type Props = {
+    /** Die Veranstaltung, in der man ist; `null` außerhalb (Verwaltung). */
+    eventId: string | null
+    /** Schmale Kopfleiste: Name kürzer. */
+    compact: boolean
+}
+
+/**
+ * „Veranstaltung ▾" links in der Kopfleiste (Design 5.2, ADR-0112): zeigt, in welcher
+ * Veranstaltung man ist; das Menü wechselt sie (laufende und kommende zuerst, Regel aus
+ * `currentEventsLogic`), führt zur Liste aller Veranstaltungen und in die Verwaltung. Außerhalb
+ * einer Veranstaltung steht hier „Verwaltung", die zuletzt geöffnete ist im Menü markiert.
+ */
+const EventSwitcher = ({eventId, compact}: Props) => {
+    const {t} = useTranslation()
+    const navigate = useNavigate()
+    const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+    const open = anchor !== null
+
+    const {data: current} = useFetch(signal => getEvent({signal, path: {eventId: eventId ?? ''}}), {
+        preCondition: () => eventId !== null,
+        deps: [eventId],
+    })
+    const {data: events} = useFetch(
+        signal =>
+            getEvents({
+                signal,
+                query: {limit: 200, sort: JSON.stringify([{field: 'NAME', direction: 'ASC'}])},
+            }),
+        {preCondition: () => open, deps: [open]},
+    )
+    const remembered = eventId === null ? readLastEvent(browserStore()) : null
+
+    const entries = useMemo(
+        () => (events ? sortCurrentEvents(events.data, new Date()).slice(0, SWITCHER_LIMIT) : []),
+        [events],
+    )
+
+    const label =
+        eventId === null ? t('apps.frame.management') : (current?.name ?? t('event.event'))
+
+    const go = (to: () => void) => {
+        setAnchor(null)
+        to()
+    }
+
+    return (
+        <>
+            <Button
+                color={'inherit'}
+                onClick={e => setAnchor(e.currentTarget)}
+                aria-haspopup={'menu'}
+                aria-expanded={open}
+                aria-label={`${t('apps.frame.eventSwitcher')}: ${label}`}
+                startIcon={eventId === null ? <AdminPanelSettingsOutlined /> : <EventOutlined />}
+                endIcon={<ArrowDropDown />}
+                sx={{
+                    cursor: 'pointer',
+                    minWidth: 0,
+                    maxWidth: compact ? '42vw' : 360,
+                    justifyContent: 'flex-start',
+                    textTransform: 'none',
+                    fontWeight: 700,
+                    fontSize: compact ? '0.875rem' : '1rem',
+                    px: 1,
+                    '& .MuiButton-startIcon': {display: compact ? 'none' : 'inherit'},
+                }}>
+                <Box
+                    component={'span'}
+                    sx={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
+                    {label}
+                </Box>
+            </Button>
+            <Menu
+                anchorEl={anchor}
+                open={open}
+                onClose={() => setAnchor(null)}
+                slotProps={{paper: {sx: {minWidth: 280, maxWidth: 'calc(100vw - 32px)'}}}}>
+                <ListSubheader sx={{lineHeight: '32px'}}>
+                    {t('apps.frame.otherEvents')}
+                </ListSubheader>
+                {entries.map(({event}) => {
+                    const isCurrent = event.id === eventId
+                    return (
+                        <MenuItem
+                            key={event.id}
+                            selected={isCurrent}
+                            onClick={() =>
+                                go(
+                                    () =>
+                                        void navigate({
+                                            to: '/event/$eventId',
+                                            params: {eventId: event.id},
+                                        }),
+                                )
+                            }
+                            sx={{cursor: 'pointer'}}>
+                            <ListItemIcon>{isCurrent && <Check fontSize={'small'} />}</ListItemIcon>
+                            <ListItemText
+                                primary={event.name}
+                                slotProps={{primary: {noWrap: true}}}
+                            />
+                            {event.id === remembered && (
+                                <Chip
+                                    size={'small'}
+                                    variant={'outlined'}
+                                    label={t('apps.frame.lastOpened')}
+                                    sx={{ml: 1}}
+                                />
+                            )}
+                        </MenuItem>
+                    )
+                })}
+                {events === null && (
+                    <MenuItem disabled>
+                        <Typography variant={'body2'}>…</Typography>
+                    </MenuItem>
+                )}
+                <Divider />
+                <MenuItem
+                    onClick={() => go(() => void navigate({to: '/event'}))}
+                    sx={{cursor: 'pointer'}}>
+                    <ListItemIcon>
+                        <ListAltOutlined fontSize={'small'} />
+                    </ListItemIcon>
+                    <ListItemText primary={t('apps.frame.allEvents')} />
+                </MenuItem>
+                <MenuItem
+                    onClick={() => go(() => void navigate({to: '/dashboard'}))}
+                    sx={{cursor: 'pointer'}}>
+                    <ListItemIcon>
+                        <AdminPanelSettingsOutlined fontSize={'small'} />
+                    </ListItemIcon>
+                    <ListItemText primary={t('apps.frame.management')} />
+                </MenuItem>
+            </Menu>
+        </>
+    )
+}
+
+export default EventSwitcher

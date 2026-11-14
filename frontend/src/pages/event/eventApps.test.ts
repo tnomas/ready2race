@@ -5,6 +5,7 @@ import enTranslations from '@i18n/en/translations.json'
 import daTranslations from '@i18n/da/translations.json'
 import {
     appEntryArea,
+    appPrimaryArea,
     areaLink,
     EVENT_APPS,
     EventAppAccess,
@@ -305,6 +306,16 @@ describe('App-Verzeichnis: Ortung aus der Adresse', () => {
 })
 
 describe('App-Verzeichnis: Ziele', () => {
+    test('häufigste Handlung: Renntag, Leitstand, Regie; sonst der erste sichtbare Bereich', () => {
+        const byId = (access: EventAppAccess, id: string) =>
+            visibleEventApps(access).find(a => a.id === id)!
+        expect(appPrimaryArea(byId(admin, 'raceOffice')).id).toBe('raceDay')
+        expect(appPrimaryArea(byId(finance, 'raceOffice')).id).toBe('registrations')
+        expect(appPrimaryArea(byId(admin, 'timing')).id).toBe('leitstand')
+        expect(appPrimaryArea(byId(timekeeper, 'timing')).id).toBe('stations')
+        expect(appPrimaryArea(byId(admin, 'livestream')).id).toBe('director')
+    })
+
     test('Einstieg einer App bevorzugt einen Bereich im Rahmen', () => {
         const timing = visibleEventApps(admin).find(a => a.id === 'timing')!
         expect(appEntryArea(timing).id).toBe('stations')

@@ -25,6 +25,11 @@ import {FullWidthLayoutContext} from './fullWidthLayout.ts'
 import {AdminThemeScope, LegacyThemeScope} from '../theme/AdminThemeScope.tsx'
 import {ButtonLink, TextLink} from '@components/ui/links.tsx'
 import QuickJump from '@components/appbar/QuickJump.tsx'
+import EventSwitcher from '@components/appbar/EventSwitcher.tsx'
+import AppSwitcher from '@components/appbar/AppSwitcher.tsx'
+import AppSettingsButton from '@components/appbar/AppSettingsButton.tsx'
+import {useEventPlace} from '../pages/event/useEventPlace.ts'
+import {browserStore, writeLastEvent} from '@utils/navigation/lastEvent.ts'
 
 /** Innere Inhaltsbreite des Verwaltungsrahmens (der Rahmen selbst ist vollflächig). */
 const CONTENT_MAX_WIDTH = 1600
@@ -50,6 +55,11 @@ const useIsLegacyThemeRoute = (): boolean => {
 /**
  * Rahmen der Verwaltungsoberfläche: Kopfleiste, Seitenleiste, Arbeitsfläche. Legt das
  * Verwaltungs-Theme über alles darunter (siehe theme/adminTheme.ts).
+ *
+ * Innerhalb einer Veranstaltung (ADR-0112) zeigt die Kopfleiste links „Veranstaltung ▾" und
+ * „App ▾", rechts das Zahnrad der geöffneten App; die Seitenleiste zeigt nur die Bereiche der
+ * App, auf der Startseite gar keine. Außerhalb ist die Leiste die Verwaltung mit den globalen
+ * Einträgen. Die zuletzt geöffnete Veranstaltung merkt sich das Gerät.
  */
 const RootLayout = () => (
     <AdminThemeScope>
@@ -61,8 +71,18 @@ const RootLayoutFrame = () => {
     const {t} = useTranslation()
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.down('md'))
+    const isPhone = useMediaQuery(theme.breakpoints.down('sm'))
     const [drawerExpanded, setDrawerExpanded] = useState(!isMobile)
     const user = useUser()
+    const {location: eventLoc, place} = useEventPlace()
+    const eventId = eventLoc?.eventId ?? null
+    // In der Veranstaltung gibt es eine Seitenleiste nur in einer App (nicht auf der Startseite).
+    const showSidebar = eventId === null || place !== null
+
+    // Die Veranstaltung, in der man ist, für die nächste Landung merken (je Gerät).
+    useEffect(() => {
+        if (eventId !== null && user.loggedIn) writeLastEvent(eventId, browserStore())
+    }, [eventId, user.loggedIn])
     const location = useLocation()
     const matchRoute = useMatchRoute()
     const {themeConfig} = useThemeConfig()
@@ -113,7 +133,7 @@ const RootLayoutFrame = () => {
                             spacing={{xs: 1, sm: 2}}
                             alignItems={'center'}
                             sx={{minWidth: 0}}>
-                            {isMobile && (
+                            {isMobile && showSidebar && (
                                 <IconButton
                                     edge={'start'}
                                     aria-label={
@@ -130,9 +150,17 @@ const RootLayoutFrame = () => {
                                 component={'img'}
                                 src={logo}
                                 alt={'Ready2Race Logo'}
-                                sx={{height: {xs: 24, sm: 32, md: 40}, width: 'auto'}}
+                                sx={{
+                                    height: {xs: 24, sm: 32, md: 40},
+                                    width: 'auto',
+                                    // Am Telefon braucht die Veranstaltung den Platz.
+                                    display: {
+                                        xs: user.loggedIn ? 'none' : 'block',
+                                        sm: 'block',
+                                    },
+                                }}
                             />
-                            {customLogo && (
+                            {customLogo && !(user.loggedIn && isMobile) && (
                                 <>
                                     <Typography
                                         variant={'subtitle2'}
@@ -148,7 +176,28 @@ const RootLayoutFrame = () => {
                                     />
                                 </>
                             )}
-                            {showModeChip && (
+                            {user.loggedIn && !isFullscreenWorkplace && (
+                                <Stack
+                                    direction={'row'}
+                                    alignItems={'center'}
+                                    spacing={0.5}
+                                    sx={{minWidth: 0, pl: {xs: 0, sm: 1}}}>
+                                    <Divider
+                                        orientation={'vertical'}
+                                        flexItem
+                                        sx={{display: {xs: 'none', sm: 'block'}, mr: 1}}
+                                    />
+                                    <EventSwitcher eventId={eventId} compact={isPhone} />
+                                    {eventId !== null && (
+                                        <AppSwitcher
+                                            eventId={eventId}
+                                            place={place}
+                                            compact={isPhone}
+                                        />
+                                    )}
+                                </Stack>
+                            )}
+                            {showModeChip && !isMobile && (
                                 <Chip
                                     size={'small'}
                                     label={Config.mode === 'development' ? 'Dev-Mode' : 'Test-Mode'}
@@ -162,6 +211,9 @@ const RootLayoutFrame = () => {
                             spacing={1}
                             alignItems={'center'}
                             sx={{flexShrink: 0}}>
+                            {eventId !== null && place !== null && (
+                                <AppSettingsButton eventId={eventId} place={place} />
+                            )}
                             {user.loggedIn && !isFullscreenWorkplace && <QuickJump />}
                             {!languageSet && <LanguageWidget />}
                             <UserWidget />
@@ -169,7 +221,7 @@ const RootLayoutFrame = () => {
                     </Toolbar>
                 </AppBar>
                 <Box sx={{display: 'flex', position: 'relative', flex: 1}}>
-                    {isMobile ? (
+                    {!showSidebar ? null : isMobile ? (
                         <Drawer
                             variant="temporary"
                             open={drawerExpanded}
@@ -188,6 +240,11 @@ const RootLayoutFrame = () => {
                                 drawerExpanded={drawerExpanded}
                                 setDrawerExpanded={setDrawerExpanded}
                                 isSmallScreen={isMobile}
+                                inEvent={
+                                    eventId !== null && place !== null
+                                        ? {eventId, place}
+                                        : undefined
+                                }
                             />
                         </Drawer>
                     ) : (
@@ -196,6 +253,11 @@ const RootLayoutFrame = () => {
                                 drawerExpanded={drawerExpanded}
                                 setDrawerExpanded={setDrawerExpanded}
                                 isSmallScreen={isMobile}
+                                inEvent={
+                                    eventId !== null && place !== null
+                                        ? {eventId, place}
+                                        : undefined
+                                }
                             />
                         </Box>
                     )}

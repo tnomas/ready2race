@@ -36,6 +36,7 @@ import {STREAM_GRAPHIC_TYPES} from '@components/event/stream/streamGraphicCatalo
 import {STREAM_PRELOAD_FONT_FACES} from '@components/event/stream/graphics/design/streamTheme.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {ButtonLink} from '@components/ui'
+import {workplaceBackLink} from './eventApps.ts'
 
 type Props = {eventId: string}
 
@@ -63,6 +64,8 @@ const StreamDirectorPage = ({eventId}: Props) => {
     const theme = useMemo(() => directorTheme(baseTheme), [baseTheme])
     const navigate = useNavigate()
     const user = useUser()
+    // Zurück in die App Livestream (Szenen), siehe `workplaceBackLink` (ADR-0112).
+    const goBack = () => void navigate(workplaceBackLink(eventId, 'director', user))
     const canEdit =
         user.checkPrivilege(updateStreamGlobal) || user.checkPrivilege(updateEventGlobal)
 
@@ -122,13 +125,7 @@ const StreamDirectorPage = ({eventId}: Props) => {
                         onToggleFullscreen={toggleFullscreen}
                         onSelectScene={setSceneId}
                         onScenesChanged={() => setScenesReload(n => n + 1)}
-                        onBack={() =>
-                            void navigate({
-                                to: '/event/$eventId',
-                                params: {eventId},
-                                search: {tab: 'betrieb'},
-                            })
-                        }
+                        onBack={goBack}
                     />
                 ) : (
                     <>
@@ -140,13 +137,7 @@ const StreamDirectorPage = ({eventId}: Props) => {
                             health={null}
                             fullscreen={fullscreen}
                             onToggleFullscreen={toggleFullscreen}
-                            onBack={() =>
-                                void navigate({
-                                    to: '/event/$eventId',
-                                    params: {eventId},
-                                    search: {tab: 'betrieb'},
-                                })
-                            }
+                            onBack={goBack}
                         />
                         {scenes && scenes.length === 0 && (
                             <Stack alignItems="center" spacing={2} sx={{p: 6}}>

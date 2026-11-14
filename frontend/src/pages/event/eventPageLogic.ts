@@ -4,7 +4,7 @@ import {readClubOwn, readEventGlobal, updateEventGlobal} from '@authorization/pr
 /**
  * Reine Regeln der Veranstaltungsseite (Kopf, Ergebnisse & Urkunden, Einstellungen), getrennt von
  * den Komponenten, damit sie ohne Rendern testbar sind. Die Sichtbarkeit der Bereiche selbst
- * steht in `eventSections.ts`.
+ * steht im App-Verzeichnis (`eventApps.ts`).
  */
 
 /**

@@ -42,7 +42,7 @@ import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket.ts'
 import {useParams} from '@tanstack/react-router'
 import {IconButtonLink} from '@components/ui/links.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {readEventGlobal} from '@authorization/privileges.ts'
+import {visibleEventApps, workplaceBackLink} from '../event/eventApps.ts'
 import {format} from 'date-fns'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
@@ -67,7 +67,8 @@ const POLL_BASE_MS = 30_000
 const SpeakerBoardPage = () => {
     const {t} = useTranslation()
     const {eventId} = useParams({from: '/speaker/event/$eventId'})
-    const canReadEvent = useUser().checkPrivilege(readEventGlobal)
+    const user = useUser()
+    const hasOtherApps = user.loggedIn && visibleEventApps(user).length > 1
 
     const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null)
     const [selectedParticipantId, setSelectedParticipantId] = useState<string | null>(null)
@@ -334,13 +335,12 @@ const SpeakerBoardPage = () => {
                         flexShrink: 0,
                         '& .MuiIconButton-root': {width: 48, height: 48},
                     }}>
-                    {/* Zurück zum fachlichen Elternteil: wer die Veranstaltung lesen darf, in
-                        deren Betrieb; sonst wie bisher zur Auswahl der Sprecher-Boards. */}
-                    {canReadEvent ? (
+                    {/* Zurück in die Veranstaltung (Startseite, ADR-0112) für Personen mit mehr
+                        als dieser App; wer nur die App Sprecher hat (die Startseite schickte ihn
+                        gleich wieder her) und Anonyme gehen zur Auswahl der Sprecher-Boards. */}
+                    {hasOtherApps ? (
                         <IconButtonLink
-                            to={'/event/$eventId'}
-                            params={{eventId}}
-                            search={{tab: 'betrieb'}}
+                            {...workplaceBackLink(eventId, 'speaker', user)}
                             aria-label={t('common.back')}
                             sx={{color: colors.textSecondary}}>
                             <ArrowBackIcon />
