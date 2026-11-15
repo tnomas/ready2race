@@ -757,8 +757,6 @@
       "unchangeable": "Dass \"Challenge-Modus\" aktiviert ist oder nicht, kann nach der Erstellung nicht mehr geändert werden."
     },
     "challengeResultType": "Challenge Ergebnistyp",
-    "allowCrossClubRegistrationHint": "Erlaubt Meldenden, über eine Suche (ab zwei Zeichen) auch Personen anderer Vereine zu finden und zu melden. Die Stammdaten bleiben immer beim Stammverein. Standardmäßig aus.",
-    "showBreaksOnPublicBoardsHint": "Zeigt Pausen und Programmpunkte aus dem Zeitplan (z. B. \"Mittagspause\") auch auf der Kiosk-Ansicht und der Athleten-Anzeige. Standardmäßig aus, damit öffentliche Anzeigen sparsam bleiben.",
     "settings": {
       "shortLabels": "Kurznamen statt ausgeschriebener Wettkampfnamen",
       "compact": "Kompakte Darstellung"

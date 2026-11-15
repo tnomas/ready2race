@@ -757,8 +757,6 @@
       "unchangeable": "Om \"Challenge-tilstand\" er aktiveret eller ej, kan ikke ændres efter oprettelsen."
     },
     "challengeResultType": "Challenge-resultattype",
-    "allowCrossClubRegistrationHint": "Lader tilmeldere finde og tilmelde personer fra andre klubber via en søgning (fra to tegn). Stamdata bliver altid hos hjemklubben. Slået fra som standard.",
-    "showBreaksOnPublicBoardsHint": "Viser pauser og programpunkter fra tidsplanen (f.eks. \"Frokostpause\") også på kiosk-visningen og atletskærmen. Slået fra som standard, så offentlige skærme forbliver sparsomme.",
     "settings": {
       "shortLabels": "Korte navne i stedet for fulde konkurrencenavne",
       "compact": "Kompakt visning"

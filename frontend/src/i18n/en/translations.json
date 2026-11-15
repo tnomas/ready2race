@@ -757,8 +757,6 @@
       "unchangeable": "Whether \"Challenge Mode\" is activated or not cannot be changed after creation."
     },
     "challengeResultType": "Challenge result type",
-    "allowCrossClubRegistrationHint": "Lets registrants find and register participants of other clubs through a search (from two characters on). Master data always stays with the home club. Off by default.",
-    "showBreaksOnPublicBoardsHint": "Shows breaks and schedule items from the timeline (e.g. \"Lunch break\") on the kiosk view and the athlete board too. Off by default so public boards stay sparse.",
     "settings": {
       "shortLabels": "Short names instead of full competition names",
       "compact": "Compact view"
