@@ -4,22 +4,14 @@ import EntityDialog from '@components/EntityDialog.tsx'
 import {Alert, Box, Stack, Typography} from '@mui/material'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import {useForm} from 'react-hook-form-mui'
-import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
 import {useCallback} from 'react'
-import {CreateEventRequest, EventDto, MatchResultType} from '@api/types.gen.ts'
+import {EventDto} from '@api/types.gen.ts'
+import {createEventRequest, EventCreateForm} from './eventCreateRequest.ts'
 import {addEvent} from '@api/sdk.gen.ts'
 import {FormInputCheckbox} from '@components/form/input/FormInputCheckbox.tsx'
 import {FormInputSelect} from '@components/form/input/FormInputSelect.tsx'
 
-type EventForm = {
-    name: string
-    description: string
-    location: string
-    challengeEvent: boolean
-    challengeResultType: MatchResultType
-}
-
-const defaultValues: EventForm = {
+const defaultValues: EventCreateForm = {
     name: '',
     description: '',
     location: '',
@@ -27,7 +19,7 @@ const defaultValues: EventForm = {
     challengeResultType: 'DISTANCE',
 }
 
-const addAction = (formData: EventForm) => addEvent({body: mapFormToCreateRequest(formData)})
+const addAction = (formData: EventCreateForm) => addEvent({body: createEventRequest(formData)})
 
 /**
  * „Veranstaltung anlegen" (ADR-0116): nur das Nötigste — Name, Beschreibung, Ort und der
@@ -37,7 +29,7 @@ const addAction = (formData: EventForm) => addEvent({body: mapFormToCreateReques
  */
 const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
     const {t} = useTranslation()
-    const formContext = useForm<EventForm>()
+    const formContext = useForm<EventCreateForm>()
 
     const onOpen = useCallback(() => {
         formContext.reset(defaultValues)
@@ -90,22 +82,6 @@ const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
             </Stack>
         </EntityDialog>
     )
-}
-
-function mapFormToCreateRequest(formData: EventForm): CreateEventRequest {
-    return {
-        name: formData.name,
-        description: takeIfNotEmpty(formData.description),
-        location: takeIfNotEmpty(formData.location),
-        // Unveröffentlicht anlegen; veröffentlicht wird in „Veranstaltung einrichten".
-        published: false,
-        challengeEvent: formData.challengeEvent,
-        challengeResultType: formData.challengeEvent ? formData.challengeResultType : undefined,
-        allowSelfSubmission: false,
-        submissionNeedsVerification: false,
-        allowParticipantSelfRegistration: false,
-        // Übrige Felder: Vorgaben des Servers; geändert wird am Ort der Einstellung.
-    }
 }
 
 export default EventDialog
