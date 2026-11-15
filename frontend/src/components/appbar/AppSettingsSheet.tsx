@@ -170,6 +170,23 @@ const AppSettingsSheet = ({
         }
     }, [open, pane, request?.section, request?.app])
 
+    // Die Sprungmarke zeigt den Abschnitt, der gerade oben steht — nicht bloß den angefragten.
+    const [inView, setInView] = useState<SettingsSectionId | null>(null)
+    useEffect(() => setInView(null), [request?.app, pane])
+    const trackInView = () => {
+        const box = scrollRef.current
+        if (!box || sections.length < 2) return
+        const top = box.getBoundingClientRect().top + SECTION_NAV_HEIGHT + 24
+        const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 2
+        let current: SettingsSectionId | null = null
+        for (const s of sections) {
+            const el = document.getElementById(sectionAnchor(s.id))
+            if (el && (el.getBoundingClientRect().top <= top || atEnd)) current = s.id
+        }
+        setInView(current ?? sections[0].id)
+    }
+    const highlighted = inView ?? request?.section
+
     const setPane = (next: SettingsPane) => request && onRequest({...request, pane: next})
     const jump = (section: SettingsSectionId) =>
         request && onRequest({app: request.app, section, pane: 'event'})
@@ -254,7 +271,10 @@ const AppSettingsSheet = ({
                     </Tabs>
                 </Box>
             )}
-            <Box ref={scrollRef} sx={{flex: 1, overflowY: 'auto', position: 'relative'}}>
+            <Box
+                ref={scrollRef}
+                onScroll={trackInView}
+                sx={{flex: 1, overflowY: 'auto', position: 'relative'}}>
                 {app && pane === 'event' && sections.length > 1 && (
                     <Stack
                         direction={'row'}
@@ -277,8 +297,9 @@ const AppSettingsSheet = ({
                                 key={s.id}
                                 label={t(s.labelKey)}
                                 onClick={() => jump(s.id)}
-                                color={request?.section === s.id ? 'primary' : 'default'}
-                                variant={request?.section === s.id ? 'filled' : 'outlined'}
+                                color={highlighted === s.id ? 'primary' : 'default'}
+                                variant={highlighted === s.id ? 'filled' : 'outlined'}
+                                aria-current={highlighted === s.id ? 'true' : undefined}
                                 sx={{cursor: 'pointer'}}
                             />
                         ))}
