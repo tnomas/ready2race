@@ -5494,7 +5494,7 @@
       "registrationFrom": {
         "label": "Registration from",
         "effect": "From this moment clubs can register; without a value registration stays closed.",
-        "empty": "not set – registration closed"
+        "empty": "registration closed"
       },
       "registrationTo": {
         "label": "Registration deadline",

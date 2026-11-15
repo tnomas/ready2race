@@ -5494,7 +5494,7 @@
       "registrationFrom": {
         "label": "Tilmelding fra",
         "effect": "Fra dette tidspunkt kan klubber tilmelde; uden værdi forbliver tilmeldingen lukket.",
-        "empty": "ikke angivet – tilmelding lukket"
+        "empty": "tilmelding lukket"
       },
       "registrationTo": {
         "label": "Tilmeldingsfrist",

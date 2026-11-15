@@ -5494,7 +5494,7 @@
       "registrationFrom": {
         "label": "Meldung ab",
         "effect": "Ab diesem Zeitpunkt können Vereine melden; ohne Wert bleibt die Meldung geschlossen.",
-        "empty": "nicht gesetzt – Meldung geschlossen"
+        "empty": "Meldung geschlossen"
       },
       "registrationTo": {
         "label": "Meldeschluss",
