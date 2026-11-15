@@ -69,15 +69,19 @@ const CompetitionsAndEventDays = (props: Props) => {
             {/* Ergebnisliste und Siegerehrungsbogen standen bis zum 13.11.2026 hier unter der
                 Wettkampftabelle; sie liegen jetzt im Bereich „Ergebnisse & Urkunden"
                 (pages/event/tabs/ResultsTab.tsx), mit denselben Bedingungen. */}
-            {!props.isChallengeEvent && user.checkPrivilege(readEventGlobal) && (
-                <>
-                    <EventDayTable
-                        {...eventDayAdministrationProps.table}
-                        title={t('event.eventDay.eventDays')}
-                    />
-                    <EventDayDialog {...eventDayAdministrationProps.dialog} />
-                </>
-            )}
+            {/* Tage richtet ein, wer UPDATE EVENT hat – im ⚙ des Regattabüros, Abschnitt Planung
+                (ADR-0116). Hier sehen sie nur noch Lesende. */}
+            {!props.isChallengeEvent &&
+                user.checkPrivilege(readEventGlobal) &&
+                !user.checkPrivilege(updateEventGlobal) && (
+                    <>
+                        <EventDayTable
+                            {...eventDayAdministrationProps.table}
+                            title={t('event.eventDay.eventDays')}
+                        />
+                        <EventDayDialog {...eventDayAdministrationProps.dialog} />
+                    </>
+                )}
         </Stack>
     )
 }
