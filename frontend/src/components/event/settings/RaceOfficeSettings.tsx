@@ -516,7 +516,7 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
                             htmlInput: {'aria-label': t(`settings.raceOffice.${kind}.label`)},
                             select: {displayEmpty: true},
                         }}
-                        sx={{minWidth: {xs: '100%', sm: 360}}}>
+                        sx={{minWidth: {xs: '100%', sm: 360}, maxWidth: '100%'}}>
                         <MenuItem value={''}>
                             {t('settings.raceOffice.payee.useDefault', {
                                 value: labelOf(fallback),

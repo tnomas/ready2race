@@ -152,7 +152,7 @@ export const EventSelectSetting = <F extends StringField>({
                         disabled={statusOf(field) === 'saving'}
                         onChange={e => void save(field, {[field]: e.target.value})}
                         slotProps={{htmlInput: {'aria-label': text.label}}}
-                        sx={{minWidth: {xs: '100%', sm: 320}}}>
+                        sx={{minWidth: {xs: '100%', sm: 320}, maxWidth: '100%'}}>
                         {options.map(o => (
                             <MenuItem key={o.value} value={o.value}>
                                 {o.label}

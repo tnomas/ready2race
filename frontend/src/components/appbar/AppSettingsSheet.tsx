@@ -38,8 +38,13 @@ const AppSettingsContent = lazy(() =>
 /** Breite der Fläche: genug für Tabellen, schmal genug, dass das Arbeitsbild sichtbar bleibt. */
 const SHEET_WIDTH = 640
 const SHEET_WIDTH_WIDE = 880
-/** Die Sprungleiste klebt oben in der Fläche; Sprungziele landen darunter. */
+/**
+ * Die Sprungleiste klebt oben in der Fläche; Sprungziele landen darunter. Auf dem Telefon bricht
+ * sie in zwei Zeilen um — gemessen wird deshalb die echte Höhe, der Wert hier ist nur der Rückfall.
+ */
 const SECTION_NAV_HEIGHT = 64
+const navHeightOf = (box: HTMLElement | null): number =>
+    box?.querySelector('nav')?.getBoundingClientRect().height ?? SECTION_NAV_HEIGHT
 
 /**
  * Hält den Zustand der Seitenfläche und rendert sie (ADR-0116). Sitzt im Rahmen um die ganze
@@ -161,7 +166,7 @@ const AppSettingsSheet = ({
             const delta =
                 el.getBoundingClientRect().top -
                 box.getBoundingClientRect().top -
-                (SECTION_NAV_HEIGHT + 8)
+                (navHeightOf(box) + 8)
             if (Math.abs(delta) > 2) box.scrollTop += delta
         }, 150)
         return () => {
@@ -176,7 +181,7 @@ const AppSettingsSheet = ({
     const trackInView = () => {
         const box = scrollRef.current
         if (!box || sections.length < 2) return
-        const top = box.getBoundingClientRect().top + SECTION_NAV_HEIGHT + 24
+        const top = box.getBoundingClientRect().top + navHeightOf(box) + 24
         const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 2
         let current: SettingsSectionId | null = null
         for (const s of sections) {
