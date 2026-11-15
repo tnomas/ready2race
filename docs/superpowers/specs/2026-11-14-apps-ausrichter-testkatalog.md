@@ -136,8 +136,8 @@ die `b2fe`-Konten, Ausrichter B mit B1, Wertungskategorie und Arbeitsart (Seed l
 | A3a-07 | Anzeigen ⚙: „Pausen auf Anzeigen zeigen“ an und wieder aus | API folgt, Nachbarwerte unverändert | belegt |
 | A3a-08 | Zeitnahme ⚙ über Posten | bisherige Zeitnahme-Konfiguration unverändert in breiter Fläche, Hinweis mit Link „Zu den Posten“ | belegt (angesehen, nichts geändert) |
 | A3a-09 | `?tab=settings#execution`, `#documents`, `material?tab=settings` | Renntag mit offener Fläche „Regattabüro“ · Einrichten-Seite · Startseite mit Fläche „Materialvermietung“ | belegt |
-| A3a-10 | Band „Jetzt“: Link „Einstellung“ | öffnet Fläche Regattabüro › Renntag | im Code (`?settings=raceOffice.raceDay`), Klick nicht gelaufen |
-| A3a-11 | Wettkampf › Durchführung: Zeile „Folgerunden automatisch: … Vorgabe der Veranstaltung · abweichen“ | Menü „für diesen Wettkampf an/aus“, „Vorgabe folgen“; „Vorgabe“ öffnet die Fläche | nicht gelaufen |
+| A3a-10 | Band „Jetzt“: Link „Einstellung“ | öffnet Fläche Regattabüro › Renntag | Review 15.11.: bestanden (Admin, Link geklickt: Fläche „Regattabüro“, Marke „Renntag“ hervorgehoben, Adresse wieder `?tab=schedule`) |
+| A3a-11 | Wettkampf › Durchführung: Zeile „Folgerunden automatisch: … Vorgabe der Veranstaltung · abweichen“ | Menü „für diesen Wettkampf an/aus“, „Vorgabe folgen“; „Vorgabe“ öffnet die Fläche | Review 15.11.: bestanden (Admin, Wettkampf 1 – nur sichtbar, solange Runden fehlen): „abweichen“ → „für diesen Wettkampf an“ → „an · abweichend, Vorgabe: aus“, API `autoCreateFollowingRounds: true`; „ändern“ → „Vorgabe folgen (aus)“ → API ohne Wert; „Vorgabe“ öffnet ⚙ Regattabüro › Renntag |
 | A3a-12 | Wettkampfleitung | ⚙ im Regattabüro mit allen fünf Abschnitten bedienbar, Schiedsrichter bedienbar, keine Materialvermietung | belegt |
 | A3a-13 | Meldestelle | nur Abschnitt „Meldungen“, „Nur lesen“, keine Bedienelemente | belegt |
 | A3a-14 | Kasse | Abschnitte „Meldungen“ und „Kasse“, beide „Nur lesen“ | belegt |
@@ -146,11 +146,42 @@ die `b2fe`-Konten, Ausrichter B mit B1, Wertungskategorie und Arbeitsart (Seed l
 | A3a-17 | Nur READ EVENT | kein ⚙, `?settings=raceOffice` öffnet nichts | belegt |
 | A3a-18 | 375 px / 768 px | Fläche von unten (92 % Höhe) bzw. rechts; kein waagerechtes Scrollen (Kasse 375, Einrichten 768) | belegt |
 | A3a-19 | Konsole frisch geladen (Dashboard, Regattabüro-Fläche, Einrichten, Zeitnahme) | nur 404 `/static/theme.json` | belegt nach Korrektur `36662d01` (PropTypes-Warnung am Portal) |
-| A3a-20 | Materialanbieter ⚙: „Vergabe geschlossen“, Angebote; Admin mit `?provider=` | Abschnitt „Angebote und Vergabe“ mit Schalter und Tabelle; Admin ohne Anbieter: Hinweis | nur Admin ohne Anbieter angesehen |
-| A3a-21 | Bankverbindung/Kontakt je Veranstaltung wählen und auf Vorgabe zurück | Zeile zeigt „Vorgabe des Ausrichters: …“; Rechnung nutzt die Wahl | nicht gelaufen (keine Bankverbindungen in den Testdaten geprüft) |
-| A3a-22 | Veranstaltung anlegen (Liste „Veranstaltungen“) | knapper Dialog: Name, Beschreibung, Ort, Challenge; Zeilen der Liste ohne „Bearbeiten“ | nicht gelaufen |
-| A3a-23 | Helfer-App: Dashboard (PWA) | eigenes Zahnrad im Kopf öffnet „Dieses Gerät“ | nicht gelaufen |
+| A3a-20 | Materialanbieter ⚙: „Vergabe geschlossen“, Angebote; Admin mit `?provider=` | Abschnitt „Angebote und Vergabe“ mit Schalter und Tabelle; Admin ohne Anbieter: Hinweis | Review 15.11.: bestanden nach Korrektur `99c544e7` (vorher alte Karte „Einstellungen“ in der Fläche): Anbieterkonto schaltet „Vergabe geschlossen“ an und wieder aus, Rückmeldung an der Zeile, vier Angebote; Admin mit `?provider=` nicht angesehen |
+| A3a-21 | Bankverbindung/Kontakt je Veranstaltung wählen und auf Vorgabe zurück | Zeile zeigt „Vorgabe des Ausrichters: …“; Rechnung nutzt die Wahl | Review 15.11.: Auswahl bestanden (Admin, Testkonto und -kontakt angelegt, gewählt → `GET /assignedBankAccount?event=` liefert sie; „Vorgabe des Ausrichters (keine)“ → `{}`; danach gelöscht). Rechnung mit der Wahl nicht erzeugt |
+| A3a-22 | Veranstaltung anlegen (Liste „Veranstaltungen“) | knapper Dialog: Name, Beschreibung, Ort, Challenge; Zeilen der Liste ohne „Bearbeiten“ | Review 15.11.: **scheiterte** (400, drei Pflichtfelder des Servers fehlten); bestanden nach `180c0c7f`: „Veranstaltung angelegt“, unveröffentlicht, Startseite mit allen Apps, Einrichten zeigt Stammdaten/Veröffentlichung, ⚙ Meldungen „Ohne Wert: Meldung geschlossen“; über ⋮ › Löschen wieder gelöscht |
+| A3a-23 | Helfer-App: Dashboard (PWA) | eigenes Zahnrad im Kopf öffnet „Dieses Gerät“ | Review 15.11.: bestanden (Schiedsrichter mit `session.app`, `/app/dashboard`: Knopf „Dieses Gerät“ öffnet Fokus/Anzeige/Lesbarkeit/Aktualisierung) |
+| A3a-24 | Kasse ⚙ (Abschnitte Meldungen, Kasse) frisch geladen, Netzwerk | keine 403 | Review 15.11.: vorher 403 auf `/documentTemplate`, `/gapDocumentTemplate`; bestanden nach `f9dfcf7a` (768 px) |
+| A3a-25 | Rechnungen: Hinweis „… legen Sie im ⚙ Kasse fest“ | Link öffnet ⚙ Regattabüro › Kasse | Review 15.11.: bestanden (Admin) |
+| A3a-26 | Fläche scrollen | Sprungmarke folgt dem Abschnitt oben | Review 15.11.: bestanden mit Einschränkung (Scroll-Ereignis im verdeckten Pane von Hand ausgelöst, echtes Rad nicht) |
+| A3a-27 | 375 px: ⚙ Regattabüro › Renntag | kein Querscrollen, Überschrift unter der zweizeiligen Sprungleiste sichtbar | Review 15.11.: vorher Fläche 482 px breit; bestanden nach `36ddfa22` |
+| A3a-28 | Wettkampf › Zeitnahme bzw. Warnung „Zeitnahme noch nicht einsatzbereit“: Link | öffnet ⚙ Zeitnahme über den Posten | Review 15.11.: bestanden (Hinweis im Zeitnahme-Reiter geklickt); vorher Umleitung auf ⚙ Renntag |
+| A3a-29 | Lauf in Klärung: Zeitplan-Tabelle, Lauf-Karte der Durchführung | weder „Aufrufen“ noch „Aufruf zurücknehmen“ | nur Vitest (`c4256a43`); kein Lauf in Klärung in den Testdaten, nicht in der App gesehen |
 
 Veränderte Testdaten: alle zurückgestellt (Folgerunden aus, Präfix leer, Ort „Flensburg“, Pausen aus); der
 Prüfungsschweregrad „Rechnung offen“ wurde einmal auf Warnung und zurück auf Kritisch gespeichert (die Werte liegen
-damit ausdrücklich gespeichert vor statt als Vorgabe; gleichwertig).
+damit ausdrücklich gespeichert vor statt als Vorgabe; gleichwertig). Review 15.11.: Bankverbindung und Kontakt
+angelegt, zugewiesen, zurückgesetzt, gelöscht; Folgerunden an Wettkampf 1 abweichend und zurück; „Vergabe geschlossen“
+an und aus; Wegwerf-Veranstaltungen angelegt und gelöscht; Vorlauf 2 (M1) aufgerufen und zurückgenommen (Leitung,
+Schiedsrichter per API); Präfix per API gesetzt und geleert.
+
+## Block Zusammenspiel A/B – Oberfläche gegen das Rechte-Backend B2 (15.11.2026)
+
+Vorschau 5179 gegen 8139 mit B2-Stand. Je Konto Landung nach `/`, alle Bereiche und das ⚙ per Adresse, Netzwerk
+(Status ≥ 400) und sichtbare Fehlermeldungen. Typische Handlung je Rolle per API mit dem Rumpf der Oberfläche.
+
+| Konto | Landung | Auffälligkeiten | Ergebnis |
+|---|---|---|---|
+| Admin | Startseite | `invoicingInfo` 404 (ohne Rechnungen, vorbestehend) | bestanden; Verwaltung (`/event`, `/user`, `/role`, `/administration`, `/config`) ohne Fehler |
+| Wettkampfleitung | Startseite | wie Admin; Lauf aufrufen/zurücknehmen (Büro-Weg) 204 | bestanden |
+| Meldestelle | Meldungen | keine; Meldung öffnen 200 | bestanden |
+| Kasse | Kasse | ⚙: 403 `/documentTemplate`, `/gapDocumentTemplate` (A3a, kein B2) → behoben; Rechnungsliste leer (keine Rechnungen in den Testdaten) | bestanden nach Korrektur |
+| Schiedsrichter | Dashboard | keine; Aufrufen/Zurücknehmen über das Dashboard 204, Prüfungen lesen 200 | bestanden |
+| Zeitnahme | Posten | keine; Leitstand leitet weg (kein UPDATE EVENT) | bestanden |
+| Sprecher | Startseite | keine; Sprecher-Board, Boards | bestanden |
+| Regie | Szenen | keine; Regie öffnet | bestanden |
+| Helfer | Startseite (Helfer) | keine | bestanden |
+| nur READ EVENT | Renntag | keine; `?settings=raceOffice` öffnet nichts | bestanden |
+| Materialanbieter | Materialvermietung › Anfragen | keine; ⚙ (A3a-20) | bestanden |
+| Vereinsvertretung | Meine Meldung | 403 `GET /namedParticipant/event/{id}` (Teilnehmende) und `GET /event/{id}/invoicingInfo` (Rechnungen): beide Routen verlangen GLOBAL, die Oberfläche ruft sie trotzdem – vorbestehend, nicht B2 | offen (Frontend, C2) |
+| Leitung **nur an der Testveranstaltung** (`a3-nur-dm@test.invalid`, per `POST /event/{id}/staff`) | gemerkte fremde Veranstaltung | an der eigenen Veranstaltung 403 auf Kataloge ohne Objekt: `/competitionTemplate`, `/eventDocumentType`, `/namedParticipant`, `/documentTemplate(Type)`, `/gapDocumentTemplate(Type)`, `/assignedBankAccount` (ohne `event`), `/assignedContact`, `/contact`, `/bankAccount`, `/worktype` (Spur B); an fremden Veranstaltungen alle Apps und ⚙ sichtbar, jede Seite 403 mit Fehlermeldung (erwartet bis C2) | offen (B, C2) |
+

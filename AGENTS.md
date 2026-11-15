@@ -189,7 +189,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
     in `TimingSequenceService.activeTiming`, wirksames Leihmaterial je Lauf-Team in der Sicht
     `effective_material_for_match_team` (Ausnahme je Lauf vor Grundzuteilung, kleinste Stücknummer, höchstens ein
     Stück; ADR-0111). Aufrufen und Aufruf zurücknehmen eines Laufs nur über `useMatchCall`
-    (`frontend/src/components/event/match/`). Neue Oberflächen rufen diese Stellen, sie bauen keine Kopie.
+    (`frontend/src/components/event/match/`); ob beides angeboten wird, sagt `callActionsOffered` (nicht in
+    Klärung). Neue Oberflächen rufen diese Stellen, sie bauen keine Kopie.
   - Die Lauf-Kennung ist die Kennung des Setup-Laufs (`competition_match.competition_setup_match` ist
     Primärschlüssel); Läufe nie über Namen zuordnen.
   - Ein neuer Enum-Wert fällt still in jeden `else`-Zweig; vor dem Einführen alle `when`/`switch` auflisten.
@@ -240,6 +241,14 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Reiter sind `?tab=` mit `validateSearch` und reiner Logik in `*Logic.ts`; ungültige Werte fallen auf die
   Startseite zurück (ADR-0103, ADR-0112). Bereiche im App-Verzeichnis: `visible` bedient, `read` lesend sichtbar,
   `writes` schreibend gehalten; Einstieg ist der erste schreibend gehaltene Bereich (ADR-0114).
+- **Einstellungen:** genau ein Ort je Einstellung – `/event/$eventId/setup` („Veranstaltung einrichten“) oder das
+  ⚙ der App (Seitenfläche `AppSettingsSheet`, Abschnitte im App-Verzeichnis, Adresse
+  `?settings=<app>[.<abschnitt>][&pane=device]` auf der Veranstaltungsseite); jede Einstellung der Veranstaltung
+  schreibt über `writeEventSettings` (`components/event/settings/eventSettingsWrite.ts`), nie direkt `updateEvent`
+  (ADR-0116). Zeilen aus `SettingRow`/`SettingSection` (`@components/ui`): ein Satz Wirkung, „Wirkt auf“, „Mehr
+  dazu“; der Satz sagt, was der Server tut (gegen den Code lesen, nicht gegen die alte Hilfe). Ein Abschnitt, den
+  jemand nur liest, lädt nichts, was dessen Recht nicht trägt (sonst 403 beim Öffnen der Fläche). Neue Pflichtfelder
+  im `CreateEventRequest` gehören in `components/event/eventCreateRequest.ts` (der generierte Typ nennt sie optional).
 - **Renntag** ist der Zeitplan mit dem Band „Jetzt“ (`components/event/schedule/raceDayBandLogic.ts`); den Hinweis
   für alle schaltet man dort („Hinweis schalten“, `?tab=schedule&notice=true`).
 - **Anfragen:** Absende-Handler laufen über `runRequest` (`utils/request.ts`), Netzfehler erkennt
@@ -257,8 +266,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 - **Material-Oberflächen:** Das Anbieter-Dashboard lädt die Übersicht einmal und reicht sie an alle Reiter
   (`useMaterialOverview`); Schreibaktionen prüft `useMaterialWrite` (GLOBAL überall, OWN beim eigenen Anbieter),
   nach jeder Mutation lädt die Übersicht neu (`reloadGate` sperrt bis dahin). Zwei Zahlen nie vermischen:
-  „Meldungsnr. n“ (`teamNumberOf`, Grundzuteilung) und „Startnr. n“ (`startNumberInMatch`, je Lauf). Der
-  Veranstalter-Block „Materialvermietung“ ist ein Abschnitt der Einstellungen; die Anbieter-Sicht ist die App
+  „Meldungsnr. n“ (`teamNumberOf`, Grundzuteilung) und „Startnr. n“ (`startNumberInMatch`, je Lauf). Angebote,
+  „Vergabe geschlossen“ und Anbieter einladen stehen im ⚙ der Materialvermietung; die Anbieter-Sicht ist die App
   Materialvermietung (`/event/$eventId/material`). Lauftitel „Runde · Lauf“ in Material-Dialogen kommen aus `utils/roundMatchLabel.ts`
   (keine Dopplung wie „Finale · Finale“).
 - **Sonderseiten:** Boards (`/board/$eventId/$boardId`), Stream-Szenen (`/event/$eventId/stream/$sceneId`,
@@ -397,6 +406,9 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Aufrufen | setzt `activated_at`, der Lauf ist „In Vorbereitung“; „Aufruf zurücknehmen“ ist das Gegenstück. Die Wörter „aktivieren“, „Am Start“ und „Laufende Läufe“ gibt es nicht mehr |
 | Start erfassen | den Ist-Start eines Laufs festhalten |
 | Band „Jetzt“ | Kopf des Renntags: In Vorbereitung · Läuft · Klärung, Als Nächstes, Handgriffe (ADR-0114) |
+| Zahnrad der App (⚙) | die Einstellungen einer App als Seitenfläche über dem Arbeitsbild, Reiter „Für die Veranstaltung“ und „Dieses Gerät“ (ADR-0116) |
+| Veranstaltung einrichten | Seite `/event/$eventId/setup`: Stammdaten und Veröffentlichung (später Apps, Team); ersetzt „Veranstaltung bearbeiten“ |
+| Dieses Gerät | geräte-lokale Einstellungen (`localStorage`), wirken nur in diesem Browser; im ⚙ der zweite Reiter |
 | Welle/Kette | Startgruppe im Zeitplan; Name `HH:MM \| Kennung Kurzname \| Rundenkürzel` |
 | Meldung (`eventRegistration`, `competitionRegistration`) | Verein meldet Athleten/Teams; Ersatzleute über `substitution` |
 | Vereinskette | die Vereine der Athleten eines Boots in Bootsreihenfolge (`ClubComposition`); ersetzt den früheren Begriff Renngemeinschaft; Kurzformen aus `club_short_name` (je Namensschlüssel) und `club_name_rule` |
