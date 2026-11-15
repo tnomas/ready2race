@@ -3584,9 +3584,9 @@
       "2": "Konten für Zahlungsempfänger und Absenderdaten können ",
       "3": "hier",
       "4": " definiert werden.",
-      "5": "Vor dem Erstellen von Rechnungen müssen in den ",
-      "6": "globalen Einstellungen",
-      "7": " die zu verwendenden Daten zugewiesen werden."
+      "5": "Welche Bankverbindung und welcher Kontakt auf den Rechnungen stehen, legst du im ",
+      "6": "⚙ Kasse",
+      "7": " fest; ohne eigene Wahl gilt die Vorgabe des Ausrichters. Ohne beides lassen sich keine Rechnungen erstellen."
     },
     "action": {
       "setPaid": "Zahlungseingang feststellen",
@@ -5575,6 +5575,7 @@
         "label": "Vorlagen für Urkunden und Listen",
         "effect": "Gelten für alle Veranstaltungen und werden zentral zugewiesen.",
         "builtIn": "eingebaute Vorlage",
+        "custom": "eigene Vorlage",
         "kinds": {
           "AWARD_CERTIFICATE": "Siegerurkunde",
           "CERTIFICATE_OF_PARTICIPATION": "Teilnahmeurkunde",

@@ -3584,9 +3584,9 @@
       "2": "You can provide payee bank account information and sender contact information ",
       "3": "here",
       "4": ".",
-      "5": "You have to assign payee and sender in ",
-      "6": "global settings",
-      "7": " before producing any invoices."
+      "5": "Which bank account and contact appear on the invoices is set in ",
+      "6": "⚙ Payments",
+      "7": "; without a choice of its own the organiser's default applies. Without both, no invoices can be produced."
     },
     "action": {
       "setPaid": "Confirm receipt of payment",
@@ -5575,6 +5575,7 @@
         "label": "Templates for certificates and lists",
         "effect": "Apply to all events and are assigned centrally.",
         "builtIn": "built-in template",
+        "custom": "custom template",
         "kinds": {
           "AWARD_CERTIFICATE": "Award certificate",
           "CERTIFICATE_OF_PARTICIPATION": "Participation certificate",

@@ -153,7 +153,10 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                               </>,
                               <>
                                   {t('invoice.tableHint.5')}
-                                  <InlineLink to={'/config'} search={{tab: 'global-settings'}}>
+                                  <InlineLink
+                                      to={'/event/$eventId'}
+                                      params={{eventId: event.id}}
+                                      search={{tab: 'invoices', settings: 'raceOffice.cash'}}>
                                       {t('invoice.tableHint.6')}
                                   </InlineLink>
                                   {t('invoice.tableHint.7')}

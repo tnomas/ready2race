@@ -27,6 +27,8 @@ import {
     clampRefreshSeconds,
 } from '@components/event/competition/excecution/autoRefresh.ts'
 import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {updateEventGlobal} from '@authorization/privileges.ts'
 import type {SettingsSectionId} from '../../../pages/event/eventApps.ts'
 import {EventInputSetting, EventSelectSetting, EventSwitchSetting} from './EventSettingFields.tsx'
 import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
@@ -363,9 +365,12 @@ const CashSection = ({readOnly}: {readOnly: boolean}) => {
     )
 }
 
+/** Nur wer die Vorlagen verwalten darf, bekommt den Weg dorthin (die Seite verlangt UPDATE EVENT). */
 const GlobalSettingsLink = () => {
     const {t} = useTranslation()
     const {close} = useAppSettings()
+    const user = useUser()
+    if (!user.checkPrivilege(updateEventGlobal)) return null
     return (
         <TextLink to={'/config'} search={{tab: 'global-settings'}} onClick={close}>
             {t('settings.raceOffice.globalLink')}
@@ -386,18 +391,29 @@ type TemplateKind =
  */
 const GlobalTemplates = ({kinds}: {kinds: TemplateKind[]}) => {
     const {t} = useTranslation()
+    const user = useUser()
+    // Die Namen der Vorlagen liest nur, wer sie verwalten darf (UPDATE EVENT); die Kasse sieht die
+    // Abschnitte lesend und bekommt nur, ob eine eigene Vorlage zugewiesen ist.
+    const mayReadNames = user.checkPrivilege(updateEventGlobal)
     const {data: docTypes} = useFetch(signal => getDocumentTemplateTypes({signal}))
-    const {data: docTemplates} = useFetch(signal => getDocumentTemplates({signal}))
+    const {data: docTemplates} = useFetch(signal => getDocumentTemplates({signal}), {
+        preCondition: () => mayReadNames,
+        deps: [mayReadNames],
+    })
     const {data: gapTypes} = useFetch(signal => getGapDocumentTemplateTypes({signal}))
-    const {data: gapTemplates} = useFetch(signal => getGapDocumentTemplates({signal}))
+    const {data: gapTemplates} = useFetch(signal => getGapDocumentTemplates({signal}), {
+        preCondition: () => mayReadNames,
+        deps: [mayReadNames],
+    })
     const nameOf = (kind: TemplateKind): string => {
         const gap = gapTypes?.find(x => x.type === kind)
         const doc = docTypes?.find(x => x.type === kind)
         const id = (gap ?? doc)?.assignedTemplate?.value
+        if (!id) return t('settings.raceOffice.templates.builtIn')
         const name =
             gapTemplates?.data.find(x => x.id === id)?.name ??
             docTemplates?.data.find(x => x.id === id)?.name
-        return name ?? t('settings.raceOffice.templates.builtIn')
+        return name ?? t('settings.raceOffice.templates.custom')
     }
     return (
         <Stack component={'span'} spacing={0.25}>

@@ -3584,9 +3584,9 @@
       "2": "Konti for betalingsmodtager og afsenderdata kan ",
       "3": "her",
       "4": " defineres.",
-      "5": "Før fakturaer oprettes, skal de data, der skal bruges, tildeles i de ",
-      "6": "globale indstillinger",
-      "7": "."
+      "5": "Hvilken bankkonto og hvilken kontakt der står på fakturaerne, vælger du under ",
+      "6": "⚙ Kasse",
+      "7": "; uden eget valg gælder arrangørens standard. Uden begge kan der ikke oprettes fakturaer."
     },
     "action": {
       "setPaid": "Registrér betaling",
@@ -5575,6 +5575,7 @@
         "label": "Skabeloner til diplomer og lister",
         "effect": "Gælder for alle arrangementer og tildeles centralt.",
         "builtIn": "indbygget skabelon",
+        "custom": "egen skabelon",
         "kinds": {
           "AWARD_CERTIFICATE": "Vinderdiplom",
           "CERTIFICATE_OF_PARTICIPATION": "Deltagerdiplom",
