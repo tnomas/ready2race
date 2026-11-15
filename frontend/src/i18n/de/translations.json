@@ -5031,7 +5031,6 @@
       }
     },
     "settings": {
-      "title": "Einstellungen",
       "requestsClosed": "Vergabe geschlossen",
       "requestsClosedHint": "Solange die Vergabe geschlossen ist, können keine neuen Anfragen gestellt werden.",
       "closedNow": "Vereine können derzeit keine neuen Anfragen stellen und bestehende nicht zurückziehen.",

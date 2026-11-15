@@ -5031,7 +5031,6 @@
       }
     },
     "settings": {
-      "title": "Indstillinger",
       "requestsClosed": "Forespørgsler lukket",
       "requestsClosedHint": "Så længe forespørgsler er lukket, kan der ikke oprettes nye forespørgsler.",
       "closedNow": "Klubber kan i øjeblikket ikke oprette nye forespørgsler eller trække eksisterende tilbage.",

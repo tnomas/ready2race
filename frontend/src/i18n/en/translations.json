@@ -5031,7 +5031,6 @@
       }
     },
     "settings": {
-      "title": "Settings",
       "requestsClosed": "Requests closed",
       "requestsClosedHint": "While requests are closed, no new requests can be made.",
       "closedNow": "Clubs currently cannot make new requests or withdraw existing ones.",

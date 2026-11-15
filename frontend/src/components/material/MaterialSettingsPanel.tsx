@@ -1,11 +1,11 @@
 import {useEffect, useState} from 'react'
-import {FormControlLabel, Paper, Stack, Switch, Typography} from '@mui/material'
+import {Stack, Switch} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {useEntityAdministration, useFeedback} from '@utils/hooks.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {setMaterialRequestsClosed} from '@api/sdk.gen.ts'
 import {MaterialOfferDto} from '@api/types.gen.ts'
-import {SectionHeader} from '@components/ui'
+import {SettingRow, SettingStatus} from '@components/ui'
 import MaterialOfferTable from '@components/material/MaterialOfferTable.tsx'
 import MaterialOfferDialog from '@components/material/MaterialOfferDialog.tsx'
 
@@ -20,14 +20,16 @@ type Props = {
 }
 
 /**
- * Reiter „Einstellungen": Vergabe öffnen/schließen und die Angebote dieser Veranstaltung. Der
- * Schalter schaltet sofort (optimistisch) und springt bei Fehler zurück.
+ * Im ⚙ der Materialvermietung (ADR-0116): Vergabe öffnen/schließen und die Angebote dieser
+ * Veranstaltung, als Zeilen der Einstellungen. Der Schalter schaltet sofort (optimistisch), springt
+ * bei Fehler zurück, und die Zeile meldet das Speichern wie jede andere Einstellung.
  */
 const MaterialSettingsPanel = ({eventId, providerId, requestsClosed, canWrite, reload}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
 
     const [submitting, setSubmitting] = useState(false)
+    const [status, setStatus] = useState<SettingStatus>('idle')
     const [checked, setChecked] = useState(requestsClosed)
     useEffect(() => {
         setChecked(requestsClosed)
@@ -36,6 +38,7 @@ const MaterialSettingsPanel = ({eventId, providerId, requestsClosed, canWrite, r
     const handleToggle = async (value: boolean) => {
         if (submitting) return
         setChecked(value)
+        setStatus('saving')
         const {error} = await runRequest(setSubmitting, () =>
             setMaterialRequestsClosed({
                 path: {eventId, providerId},
@@ -44,15 +47,14 @@ const MaterialSettingsPanel = ({eventId, providerId, requestsClosed, canWrite, r
         )
         if (error) {
             setChecked(!value)
+            setStatus('error')
             feedback.error(
                 isRequestNetworkError(error)
                     ? t('common.error.network')
                     : t('entity.edit.error', {entity: t('material.settings.requestsClosed')}),
             )
         } else {
-            feedback.success(
-                t('entity.edit.success', {entity: t('material.settings.requestsClosed')}),
-            )
+            setStatus('saved')
             reload()
         }
     }
@@ -68,27 +70,26 @@ const MaterialSettingsPanel = ({eventId, providerId, requestsClosed, canWrite, r
     }
 
     return (
-        <Stack spacing={4}>
-            <Paper variant={'outlined'} sx={{p: 2}}>
-                <SectionHeader
-                    title={t('material.settings.title')}
-                    description={t('material.settings.requestsClosedHint')}
-                />
-                <FormControlLabel
-                    control={
+        <Stack spacing={2}>
+            <SettingRow
+                label={t('material.settings.requestsClosed')}
+                effect={t('material.settings.requestsClosedHint')}
+                inherited={
+                    checked ? t('material.settings.closedNow') : t('material.settings.openNow')
+                }
+                status={status}
+                value={checked ? t('settings.value.on') : t('settings.value.off')}
+                control={
+                    canWrite ? (
                         <Switch
                             checked={checked}
-                            disabled={submitting || !canWrite}
+                            disabled={submitting}
                             onChange={(_, value) => void handleToggle(value)}
+                            inputProps={{'aria-label': t('material.settings.requestsClosed')}}
                         />
-                    }
-                    label={t('material.settings.requestsClosed')}
-                    sx={{cursor: 'pointer'}}
-                />
-                <Typography variant={'body2'} color={'text.secondary'}>
-                    {checked ? t('material.settings.closedNow') : t('material.settings.openNow')}
-                </Typography>
-            </Paper>
+                    ) : undefined
+                }
+            />
             <MaterialOfferTable
                 eventId={eventId}
                 providerId={providerId}
