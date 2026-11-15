@@ -5436,6 +5436,7 @@
     },
     "section": {
       "readOnly": "Read only – competition management can change this.",
+      "readOnlyProvider": "Read only – the provider can change this.",
       "advanced": "Advanced"
     },
     "row": {
@@ -5490,13 +5491,13 @@
       },
       "mixedTeamTerm": {
         "label": "Term for mixed-club teams",
-        "effect": "The word shown on boats with athletes from several clubs.",
-        "empty": "default: club chain"
+        "effect": "Shown in result lists and start list exports for boats with athletes from several clubs.",
+        "empty": "not set"
       },
       "registrationFrom": {
         "label": "Registration from",
-        "effect": "From this time clubs can register.",
-        "empty": "registration open immediately"
+        "effect": "From this moment clubs can register; without a value registration stays closed.",
+        "empty": "not set – registration closed"
       },
       "registrationTo": {
         "label": "Registration deadline",
@@ -5551,7 +5552,7 @@
       "followingRounds": {
         "label": "Create following rounds automatically",
         "effect": "Once a round is finished and scored, the next round’s pairings are set on their own.",
-        "more": "Nothing is called by this. Each competition can deviate in its execution; this setting is the default for that."
+        "more": "If the chain (“Finish race and call next” set to automatic) is waiting for a race of the new round, it calls that race afterwards. Each competition can deviate in its execution; this setting is the default for that."
       },
       "autoRefresh": {
         "label": "Execution refreshes itself",
@@ -5573,7 +5574,7 @@
       },
       "templates": {
         "label": "Templates for certificates and lists",
-        "effect": "Apply to all events and are assigned centrally.",
+        "effect": "Assigned by the organiser; shown is what applies there.",
         "builtIn": "built-in template",
         "custom": "custom template",
         "kinds": {
@@ -5612,7 +5613,7 @@
       },
       "invoiceTemplate": {
         "label": "Invoice template",
-        "effect": "Layout of invoices; applies to all events."
+        "effect": "Layout of the invoices; assigned by the organiser, shown is its default."
       },
       "payee": {
         "inherited": "Organizer default: {{value}}",

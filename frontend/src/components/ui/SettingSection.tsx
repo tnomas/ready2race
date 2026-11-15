@@ -10,6 +10,8 @@ export type SettingSectionProps = {
     description?: string
     /** Werte ohne Bedienelemente: einmal oben gesagt statt an jeder Zeile. */
     readOnly?: boolean
+    /** Wer statt der Wettkampfleitung ändern darf (Satz unter der Überschrift). */
+    readOnlyNote?: string
     /** Höchstens sieben Einstellungen (Design 7.2). */
     children: ReactNode
     /** Selteneres, eingeklappt unter „Erweitert". */
@@ -26,6 +28,7 @@ export const SettingSection = ({
     title,
     description,
     readOnly = false,
+    readOnlyNote,
     children,
     advanced,
     id,
@@ -53,7 +56,9 @@ export const SettingSection = ({
                     alignItems={'center'}
                     sx={{mt: 1, color: 'text.secondary'}}>
                     <LockOutlined sx={{fontSize: 16}} />
-                    <Typography variant={'caption'}>{t('settings.section.readOnly')}</Typography>
+                    <Typography variant={'caption'}>
+                        {readOnlyNote ?? t('settings.section.readOnly')}
+                    </Typography>
                 </Stack>
             )}
             <Stack divider={<Divider flexItem />} sx={{mt: 1}}>

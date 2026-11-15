@@ -158,7 +158,8 @@ const OffersSection = ({eventId}: {eventId: string}) => {
         <SettingSection
             title={t('settings.sections.offers')}
             description={t('settings.material.offers.effect')}
-            readOnly={providerId !== undefined && !canWrite}>
+            readOnly={providerId !== undefined && !canWrite}
+            readOnlyNote={t('settings.section.readOnlyProvider')}>
             {providerId === undefined ? (
                 <Typography variant={'body2'} color={'text.secondary'} sx={{py: 2}}>
                     {t('settings.material.offers.noProvider')}

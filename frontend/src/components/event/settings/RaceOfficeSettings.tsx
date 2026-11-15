@@ -131,7 +131,7 @@ const PlanningSection = () => {
             </SettingRow>
             <EventInputSetting
                 field={'mixedTeamTerm'}
-                {...row('mixedTeamTerm', ['schedule', 'publicResults', 'boards'])}
+                {...row('mixedTeamTerm', ['certificates'])}
                 emptyLabel={t('settings.raceOffice.mixedTeamTerm.empty')}
             />
         </SettingSection>

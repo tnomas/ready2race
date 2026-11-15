@@ -3584,7 +3584,7 @@
       "2": "Konten für Zahlungsempfänger und Absenderdaten können ",
       "3": "hier",
       "4": " definiert werden.",
-      "5": "Welche Bankverbindung und welcher Kontakt auf den Rechnungen stehen, legst du im ",
+      "5": "Welche Bankverbindung und welcher Kontakt auf den Rechnungen stehen, legen Sie im ",
       "6": "⚙ Kasse",
       "7": " fest; ohne eigene Wahl gilt die Vorgabe des Ausrichters. Ohne beides lassen sich keine Rechnungen erstellen."
     },
@@ -5436,6 +5436,7 @@
     },
     "section": {
       "readOnly": "Nur lesen – ändern darf die Wettkampfleitung.",
+      "readOnlyProvider": "Nur lesen – ändern darf der Anbieter.",
       "advanced": "Erweitert"
     },
     "row": {
@@ -5490,13 +5491,13 @@
       },
       "mixedTeamTerm": {
         "label": "Bezeichnung vereins-gemischter Teams",
-        "effect": "Das Wort, das an Booten mit Athleten aus mehreren Vereinen steht.",
-        "empty": "Vorgabe: Vereinskette"
+        "effect": "Steht in Ergebnislisten und Startlisten-Exporten an Booten mit Athleten aus mehreren Vereinen.",
+        "empty": "nicht gesetzt"
       },
       "registrationFrom": {
         "label": "Meldung ab",
-        "effect": "Ab diesem Zeitpunkt können Vereine melden.",
-        "empty": "Meldung sofort möglich"
+        "effect": "Ab diesem Zeitpunkt können Vereine melden; ohne Wert bleibt die Meldung geschlossen.",
+        "empty": "nicht gesetzt – Meldung geschlossen"
       },
       "registrationTo": {
         "label": "Meldeschluss",
@@ -5551,7 +5552,7 @@
       "followingRounds": {
         "label": "Folgerunden automatisch erzeugen",
         "effect": "Ist eine Runde beendet und gewertet, entstehen die Paarungen der nächsten Runde von selbst.",
-        "more": "Aufgerufen wird dadurch nichts. Je Wettkampf lässt sich in der Durchführung abweichen; diese Einstellung ist die Vorgabe dafür."
+        "more": "Wartet die Kette („Lauf beenden und nächsten aufrufen“ auf automatisch) auf einen Lauf der neuen Runde, ruft sie ihn danach auf. Je Wettkampf lässt sich in der Durchführung abweichen; diese Einstellung ist die Vorgabe dafür."
       },
       "autoRefresh": {
         "label": "Durchführung aktualisiert sich selbst",
@@ -5573,7 +5574,7 @@
       },
       "templates": {
         "label": "Vorlagen für Urkunden und Listen",
-        "effect": "Gelten für alle Veranstaltungen und werden zentral zugewiesen.",
+        "effect": "Werden beim Ausrichter zugewiesen; gezeigt ist, was dort gilt.",
         "builtIn": "eingebaute Vorlage",
         "custom": "eigene Vorlage",
         "kinds": {
@@ -5612,7 +5613,7 @@
       },
       "invoiceTemplate": {
         "label": "Rechnungsvorlage",
-        "effect": "Gestaltung der Rechnungen; gilt für alle Veranstaltungen."
+        "effect": "Gestaltung der Rechnungen; zugewiesen beim Ausrichter, gezeigt ist dessen Vorgabe."
       },
       "payee": {
         "inherited": "Vorgabe des Ausrichters: {{value}}",

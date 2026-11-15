@@ -5436,6 +5436,7 @@
     },
     "section": {
       "readOnly": "Kun læsning – konkurrenceledelsen kan ændre det.",
+      "readOnlyProvider": "Kun læsning – udlejeren kan ændre det.",
       "advanced": "Avanceret"
     },
     "row": {
@@ -5490,13 +5491,13 @@
       },
       "mixedTeamTerm": {
         "label": "Betegnelse for blandede klubhold",
-        "effect": "Ordet, der står ved både med atleter fra flere klubber.",
-        "empty": "standard: klubkæde"
+        "effect": "Står i resultatlister og startlisteeksporter ved både med atleter fra flere klubber.",
+        "empty": "ikke angivet"
       },
       "registrationFrom": {
         "label": "Tilmelding fra",
-        "effect": "Fra dette tidspunkt kan klubber tilmelde.",
-        "empty": "tilmelding mulig straks"
+        "effect": "Fra dette tidspunkt kan klubber tilmelde; uden værdi forbliver tilmeldingen lukket.",
+        "empty": "ikke angivet – tilmelding lukket"
       },
       "registrationTo": {
         "label": "Tilmeldingsfrist",
@@ -5551,7 +5552,7 @@
       "followingRounds": {
         "label": "Opret efterfølgende runder automatisk",
         "effect": "Når en runde er afsluttet og vurderet, sættes næste rundes parringer af sig selv.",
-        "more": "Der kaldes intet derved. Hver konkurrence kan afvige i gennemførelsen; denne indstilling er standarden."
+        "more": "Venter kæden („Afslut løb og kald næste“ sat til automatisk) på et løb i den nye runde, kalder den det bagefter. Hver konkurrence kan afvige i gennemførelsen; denne indstilling er standarden."
       },
       "autoRefresh": {
         "label": "Gennemførelsen opdaterer sig selv",
@@ -5573,7 +5574,7 @@
       },
       "templates": {
         "label": "Skabeloner til diplomer og lister",
-        "effect": "Gælder for alle arrangementer og tildeles centralt.",
+        "effect": "Tildeles hos arrangøren; vist er, hvad der gælder dér.",
         "builtIn": "indbygget skabelon",
         "custom": "egen skabelon",
         "kinds": {
@@ -5612,7 +5613,7 @@
       },
       "invoiceTemplate": {
         "label": "Fakturaskabelon",
-        "effect": "Fakturaernes udformning; gælder for alle arrangementer."
+        "effect": "Fakturaernes udformning; tildeles hos arrangøren, vist er dennes standard."
       },
       "payee": {
         "inherited": "Arrangørens standard: {{value}}",
