@@ -6,6 +6,7 @@ import {
     UnplannedSetupMatchDto,
 } from '@api/types.gen.ts'
 import {slotMatchStatus, unplannedMatchStatus} from '@components/event/match/matchStatusChip.ts'
+import {callActionsOffered} from '@components/event/match/matchCall.ts'
 
 /**
  * Das Band „Jetzt" über dem Zeitplan (Design 5.5, ADR-0114): was gerade ist, was die Automatik
@@ -267,13 +268,8 @@ export const raceDayBand = (input: RaceDayBandInput): RaceDayBandModel => {
     }
 }
 
-/**
- * Ob das Band an einem Lauf „Aufrufen" bzw. „Aufruf zurücknehmen" anbietet. Nicht an einem Lauf in
- * Klärung — wie das Schiedsrichter-Dashboard (`matchControls`): Der Lauf ist gefahren und strittig,
- * Zurücknehmen löschte seinen Ist-Start, Aufrufen änderte nichts Sichtbares. Gelöst wird die
- * Klärung im Dashboard oder in der Durchführung.
- */
-export const bandCallOffered = (m: BandMatch): boolean => m.status.state !== 'CLARIFICATION'
+/** Ob das Band an einem Lauf „Aufrufen" bzw. „Aufruf zurücknehmen" anbietet (`callActionsOffered`). */
+export const bandCallOffered = (m: BandMatch): boolean => callActionsOffered(m.status.state)
 
 /** Kurzform eines Laufs für Band, Rückfrage und Rückmeldung: „17 CM 4x+ · Vorlauf · Lauf 1". */
 export const bandMatchLabel = (m: BandMatch): string =>

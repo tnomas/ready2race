@@ -1,4 +1,5 @@
 import {CompetitionMatchDto} from '@api/types.gen.ts'
+import {callActionsOffered} from '@components/event/match/matchCall.ts'
 import {ExecutionTimingSystem, MatchResultOption, matchResultOptions} from './matchResultOptions.ts'
 
 /** Aktionen, die als Knopf direkt auf der Lauf-Karte stehen. */
@@ -84,10 +85,11 @@ export const matchCardActions = (
     if (isCurrentRound && primary !== 'enterResults') {
         buttons.push('enterResults')
     }
-    if (!finished && !activated && !hasPlaces(match)) {
+    const callable = callActionsOffered(state)
+    if (callable && !finished && !activated && !hasPlaces(match)) {
         buttons.push('activate')
     }
-    if (!finished && activated) {
+    if (callable && !finished && activated) {
         buttons.push('deactivate')
     }
     if (!finished && activated && match.startedAt == null) {

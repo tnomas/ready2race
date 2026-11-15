@@ -86,7 +86,11 @@ import {
 } from '@components/event/match/matchStatusChip.ts'
 import StatusChip from '@components/event/match/StatusChip.tsx'
 import {useMatchCall} from '@components/event/match/useMatchCall.ts'
-import {matchCallKeys, MatchCallTarget} from '@components/event/match/matchCall.ts'
+import {
+    callActionsOffered,
+    matchCallKeys,
+    MatchCallTarget,
+} from '@components/event/match/matchCall.ts'
 import {byeExplanation} from '@components/event/match/matchBye.ts'
 import ScheduleStartlistExportButton from './ScheduleStartlistExportButton.tsx'
 import ScheduleSlotDialog from './ScheduleSlotDialog.tsx'
@@ -971,7 +975,10 @@ const EventSchedule = ({event}: Props) => {
                                                             {slot.state === 'LINKED' &&
                                                                 !slot.bye &&
                                                                 !slot.matchFinishedAt &&
-                                                                slot.matchActivatedAt == null && (
+                                                                slot.matchActivatedAt == null &&
+                                                                callActionsOffered(
+                                                                    matchStatus?.state,
+                                                                ) && (
                                                                     <Tooltip
                                                                         title={t(
                                                                             matchCallKeys.call,
@@ -1025,7 +1032,10 @@ const EventSchedule = ({event}: Props) => {
                                                         <Box sx={actionSlotSx}>
                                                             {slot.state === 'LINKED' &&
                                                                 !slot.matchFinishedAt &&
-                                                                slot.matchActivatedAt != null && (
+                                                                slot.matchActivatedAt != null &&
+                                                                callActionsOffered(
+                                                                    matchStatus?.state,
+                                                                ) && (
                                                                     <Tooltip
                                                                         title={t(
                                                                             matchCallKeys.uncall,

@@ -77,7 +77,8 @@ describe('matchCardActions', () => {
         )
 
         expect(actions.primary).toBe('resolveClarification')
-        expect(actions.buttons).toEqual(['enterResults', 'deactivate', 'finish', 'editMatch'])
+        // Festlegung 15.11.2026: in Klärung weder aufrufen noch zurücknehmen (wie Dashboard und Band).
+        expect(actions.buttons).toEqual(['enterResults', 'finish', 'editMatch'])
         expect(actions.more).not.toContain('setClarification')
     })
 

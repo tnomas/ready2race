@@ -3,7 +3,7 @@ import deTranslations from '@i18n/de/translations.json'
 import enTranslations from '@i18n/en/translations.json'
 import daTranslations from '@i18n/da/translations.json'
 import {networkError} from '@utils/request.ts'
-import {matchCallErrorKey, matchCallKeys} from './matchCall.ts'
+import {callActionsOffered, matchCallErrorKey, matchCallKeys} from './matchCall.ts'
 
 const lookup = (tree: unknown, key: string) =>
     key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], tree)
@@ -33,5 +33,15 @@ describe('Aufrufen: ein Fehlertext für beide Wege', () => {
         }
         expect(lookup(deTranslations, matchCallKeys.call)).toBe('Aufrufen')
         expect(lookup(deTranslations, matchCallKeys.uncall)).toBe('Aufruf zurücknehmen')
+    })
+})
+
+describe('callActionsOffered', () => {
+    test('bietet Aufrufen und Zurücknehmen in jedem Zustand außer Klärung an', () => {
+        expect(callActionsOffered('UPCOMING')).toBe(true)
+        expect(callActionsOffered('PREPARING')).toBe(true)
+        expect(callActionsOffered('RUNNING')).toBe(true)
+        expect(callActionsOffered(undefined)).toBe(true)
+        expect(callActionsOffered('CLARIFICATION')).toBe(false)
     })
 })

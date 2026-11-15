@@ -1,4 +1,4 @@
-import {ErrorCode} from '@api/types.gen.ts'
+import {ErrorCode, LiveDashboardMatchState} from '@api/types.gen.ts'
 import {isRequestNetworkError} from '@utils/request.ts'
 
 /**
@@ -20,6 +20,15 @@ export type MatchCallTarget = {
     competitionId?: string | null
     label: string
 }
+
+/**
+ * Ob an einem Lauf „Aufrufen" bzw. „Aufruf zurücknehmen" angeboten wird — die EINE Regel für Band,
+ * Zeitplan-Tabelle, Durchführung und Dashboard (Festlegung 15.11.2026). Nicht in Klärung: Der Lauf
+ * ist gefahren und strittig; Zurücknehmen löschte seinen Ist-Start, Aufrufen änderte nichts
+ * Sichtbares. Gelöst wird die Klärung im Dashboard oder in der Durchführung.
+ */
+export const callActionsOffered = (state: LiveDashboardMatchState | null | undefined): boolean =>
+    state !== 'CLARIFICATION'
 
 export const matchCallKeys = {
     call: 'event.match.call.call',
