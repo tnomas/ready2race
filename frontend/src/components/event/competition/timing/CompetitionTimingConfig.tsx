@@ -35,7 +35,7 @@ const CompetitionTimingConfig = () => {
                         <InlineLink
                             to={'/event/$eventId'}
                             params={{eventId}}
-                            search={{tab: 'settings'}}>
+                            search={{tab: 'stations', settings: 'timing'}}>
                             <Trans i18nKey={'event.competition.timing.inheritedHint.2'} />
                         </InlineLink>
                         <Trans i18nKey={'event.competition.timing.inheritedHint.3'} />

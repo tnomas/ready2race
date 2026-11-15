@@ -1410,7 +1410,7 @@
         "tabTitle": "Tidtagning",
         "inheritedHint": {
           "1": "Tidtagningssystem og filformater gælder for hele stævnet og vedligeholdes ",
-          "2": "i dets indstillinger",
+          "2": "i tidtagningens indstillinger (⚙)",
           "3": ". Her tildeles kun, hvad denne konkurrence tages tid med."
         },
         "incomplete": {
@@ -1420,7 +1420,7 @@
         },
         "stations": {
           "title": "Poster på ruten",
-          "hint": "Hvilke tidtagningsposter denne konkurrence passerer, og ved hvilken meter. Start- og målposter må gerne føres med — starten ved 0, målet ved den samlede distance — så hele distancen er beskrevet. En mellemtid opstår dog kun ved poster af typen “Mellemtid”: ved målet måles den officielle tid, så der hverken står en mellemtid eller et tempo for den sidste strækning. Mellemtiderne ordnes efter meteren, ikke efter posternes rækkefølge i kontrolrummet. Posterne selv vedligeholdes i arrangementets indstillinger.",
+          "hint": "Hvilke tidtagningsposter denne konkurrence passerer, og ved hvilken meter. Start- og målposter må gerne føres med — starten ved 0, målet ved den samlede distance — så hele distancen er beskrevet. En mellemtid opstår dog kun ved poster af typen “Mellemtid”: ved målet måles den officielle tid, så der hverken står en mellemtid eller et tempo for den sidste strækning. Mellemtiderne ordnes efter meteren, ikke efter posternes rækkefølge i kontrolrummet. Posterne selv oprettes i appen Tidtagning under „Poster“.",
           "distance": "Meter",
           "noStations": "Der er endnu ingen registrerende tidtagningsposter for dette arrangement. Visningsposter tilbydes ikke - de registrerer ingen tider.",
           "saved": "Poster på ruten gemt",
@@ -2323,10 +2323,10 @@
         },
         "bundle": {
           "label": "Vedhæft mappedokumenter",
-          "hint": "Samler arrangementets eksportmappe – dokumenter og samlede startlister i den rækkefølge, der er fastlagt under indstillinger, hver kan fravælges.",
+          "hint": "Samler arrangementets eksportmappe – dokumenter og samlede startlister i den rækkefølge, der er fastlagt i kapsejladskontorets indstillinger (⚙ Resultater › Eksportmappe), hver kan fravælges.",
           "skippedNonPdf": "ikke en PDF, springes over",
           "disabled": {
-            "onlyStartlists": "Eksportmappen indeholder intet at vedhæfte ud over de samlede startlister – dokumenter kan tilføjes på arrangementets fane “Indstillinger” under “Eksportmappe”.",
+            "onlyStartlists": "Eksportmappen indeholder intet at vedhæfte ud over de samlede startlister – dokumenter tilføjes i kapsejladskontorets indstillinger (⚙) under Resultater › Eksportmappe.",
             "loading": "Eksportmappen indlæses …",
             "loadFailed": "Eksportmappen kunne ikke indlæses – luk dialogen og prøv igen.",
             "forbidden": "Ingen tilladelse til at læse eksportmappen."

@@ -363,7 +363,7 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
                     <InlineLink
                         to={'/event/$eventId'}
                         params={{eventId}}
-                        search={{tab: 'settings'}}>
+                        search={{tab: 'stations', settings: 'timing'}}>
                         <Trans i18nKey={'event.timing.profiles.fromEventLink'} />
                     </InlineLink>
                 </Typography>

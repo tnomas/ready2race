@@ -1141,7 +1141,7 @@ const CompetitionExecution = ({autoRefresh, focusMatchId, onDataChanged, ...scop
                     <InlineLink
                         to={'/event/$eventId'}
                         params={{eventId}}
-                        search={{tab: 'settings'}}>
+                        search={{tab: 'stations', settings: 'timing'}}>
                         <Trans i18nKey={'event.competition.timing.incomplete.link'} />
                     </InlineLink>
                 </Alert>
