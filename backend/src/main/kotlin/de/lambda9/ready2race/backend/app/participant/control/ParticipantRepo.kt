@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participant.control
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.participant.entity.ParticipantSort
 import de.lambda9.ready2race.backend.app.ratingcategory.entity.AgeRestriction
@@ -230,7 +231,7 @@ object ParticipantRepo {
     private fun filterScope(
         scope: Privilege.Scope,
         clubId: UUID?,
-    ): Condition = if (scope == Privilege.Scope.OWN) PARTICIPANT.CLUB.eq(clubId) else DSL.trueCondition()
+    ): Condition = ClubFilter.of(scope, clubId).on(PARTICIPANT.CLUB)
 
     /**
      * Der OWN-Riegel auf der LESESEITE. Hier ist die Weitung nötig und nicht bloß bequem: ohne
@@ -243,9 +244,11 @@ object ParticipantRepo {
     private fun filterScopeForView(
         scope: Privilege.Scope,
         clubId: UUID?,
-    ): Condition = if (scope == Privilege.Scope.OWN) {
-        clubId?.let { belongsToClubInView(it) } ?: DSL.falseCondition()
-    } else DSL.trueCondition()
+    ): Condition = when (val filter = ClubFilter.of(scope, clubId)) {
+        ClubFilter.All -> DSL.trueCondition()
+        is ClubFilter.Only -> belongsToClubInView(filter.club)
+        ClubFilter.None -> DSL.falseCondition()
+    }
 
     /**
      * Die vereinsübergreifende Suche — der einzige Weg zu Personen, die dem meldenden Verein

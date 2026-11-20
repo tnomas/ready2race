@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionRegistration.control
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.competitionDeregistration.entity.CompetitionDeregistrationDto
 import de.lambda9.ready2race.backend.app.competitionRegistration.entity.CompetitionRegistrationDto
@@ -480,7 +481,7 @@ object CompetitionRegistrationRepo {
     private fun filterScope(
         scope: Privilege.Scope,
         clubId: UUID?,
-    ): Condition = if (scope == Privilege.Scope.OWN) COMPETITION_REGISTRATION.CLUB.eq(clubId) else DSL.trueCondition()
+    ): Condition = ClubFilter.of(scope, clubId).on(COMPETITION_REGISTRATION.CLUB)
 
     fun competitionRgistrationReferenced(): Condition =
         DSL.exists(

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionExecution.boundary
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.material.control.MaterialAssignmentRepo
 import de.lambda9.ready2race.backend.app.material.control.toMaterialForTeamDto
 import de.lambda9.ready2race.backend.app.competition.boundary.CompetitionService
@@ -3819,7 +3820,7 @@ object CompetitionExecutionService {
         val document = !CompetitionMatchTeamDocumentDataRepo.getDownload(documentId).orDie()
             .onNullFail { CompetitionExecutionError.ResultDocumentNotFound }
 
-        !KIO.failOn(scope == Privilege.Scope.OWN && clubId != document.club) {
+        !KIO.failOn(!ClubFilter.of(scope, clubId).admits(document.club)) {
             AuthError.PrivilegeMissing
         }
 

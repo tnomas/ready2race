@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.auth.boundary
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -14,8 +15,8 @@ import java.util.UUID
  * nur noch gegen den Verein bzw. Anbieter des Objekts verglichen. Ein voller Scope im Kontext
  * besteht jede dieser Prüfungen.
  *
- * Die Routen und Dienste fragen diese Funktionen statt eigener Vergleiche. Die Repo-Bedingungen
- * (`if (scope == OWN) X.CLUB.eq(clubId)`) bekommen ihren Verein aus [clubOf].
+ * Die Routen und Dienste fragen diese Funktionen statt eigener Vergleiche; die Repo-Bedingungen bauen
+ * ihren Vereinsfilter aus [ClubFilter] (OWN ohne Verein sieht nichts).
  */
 object OwnAccess {
 
@@ -36,6 +37,9 @@ object OwnAccess {
 
     fun requireClub(user: AppUserWithPrivilegesRecord, scope: Privilege.Scope, clubId: UUID?): App<AuthError, Unit> =
         if (deniesClub(user, scope, clubId)) KIO.fail(AuthError.PrivilegeMissing) else KIO.unit
+
+    /** Der Vereinsfilter für Listen dieses Kontos ([ClubFilter]: OWN ohne Verein sieht nichts). */
+    fun clubFilter(user: AppUserWithPrivilegesRecord, scope: Privilege.Scope): ClubFilter = ClubFilter.of(scope, user.club)
 
     /** Der Verein, auf den eine Liste bei OWN beschränkt wird; `null` heißt: ohne Beschränkung. */
     fun clubOf(user: AppUserWithPrivilegesRecord, scope: Privilege.Scope): UUID? =

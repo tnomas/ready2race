@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participant.control
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWithPrivilegesRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.ParticipantForEventRecord
@@ -63,6 +64,6 @@ object ParticipantForEventRepo {
     private fun filterScope(
         scope: Privilege.Scope,
         clubId: UUID?,
-    ): Condition = if (scope == Privilege.Scope.OWN) PARTICIPANT_FOR_EVENT.CLUB_ID.eq(clubId) else DSL.trueCondition()
+    ): Condition = ClubFilter.of(scope, clubId).on(PARTICIPANT_FOR_EVENT.CLUB_ID)
 
 }

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.invoice.control
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.invoice.entity.InvoiceForEventRegistrationSort
 import de.lambda9.ready2race.backend.database.*
@@ -119,6 +120,6 @@ object InvoiceRepo {
     private fun filterScope(
         scope: Privilege.Scope,
         clubId: UUID?,
-    ): Condition = if (scope == Privilege.Scope.OWN) INVOICE_FOR_EVENT_REGISTRATION.CLUB.eq(clubId) else DSL.trueCondition()
+    ): Condition = ClubFilter.of(scope, clubId).on(INVOICE_FOR_EVENT_REGISTRATION.CLUB)
 
 }

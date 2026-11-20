@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.substitution.control
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.database.delete
 import de.lambda9.ready2race.backend.database.generated.tables.records.SubstitutionRecord
@@ -35,13 +36,7 @@ object SubstitutionRepo {
 
     fun getByEvent(
         eventId: UUID,
-        clubId: UUID?,
-        scope: Privilege.Scope,
-    ) = SUBSTITUTION_VIEW.select { EVENT_ID.eq(eventId).and(filterScope(scope, clubId)) }
-
-    private fun filterScope(
-        scope: Privilege.Scope,
-        clubId: UUID?,
-    ): Condition = if (scope == Privilege.Scope.OWN) SUBSTITUTION_VIEW.CLUB_ID.eq(clubId) else DSL.trueCondition()
+        clubs: ClubFilter,
+    ) = SUBSTITUTION_VIEW.select { EVENT_ID.eq(eventId).and(clubs.on(SUBSTITUTION_VIEW.CLUB_ID)) }
 
 }

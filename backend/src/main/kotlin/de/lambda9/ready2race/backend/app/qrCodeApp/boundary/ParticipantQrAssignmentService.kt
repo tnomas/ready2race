@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.qrCodeApp.boundary
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -17,14 +18,10 @@ object ParticipantQrAssignmentService {
     fun getGroupedParticipants(eventId: UUID, clubId: UUID?): App<ServiceError, ApiResponse> = KIO.comprehension {
         val participants = !ParticipantQrAssignmentRepo.findByEventAndClub(eventId, clubId).orDie()
 
+        // Ohne Verein liest die Ausgabe alle Ummeldungen der Veranstaltung, mit Verein nur dessen.
         val substitutionsForEventScoped = !SubstitutionRepo.getByEvent(
             eventId = eventId,
-            clubId = clubId,
-            scope = if (clubId != null) {
-                Privilege.Scope.OWN
-            } else {
-                Privilege.Scope.GLOBAL
-            }
+            clubs = clubId?.let { ClubFilter.Only(it) } ?: ClubFilter.All,
         ).orDie()
 
         val actualTeams = participants.groupBy { it.competitionRegistrationId!! }

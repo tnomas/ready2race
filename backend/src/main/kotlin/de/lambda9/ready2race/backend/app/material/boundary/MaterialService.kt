@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.material.boundary
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserRepo
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -519,7 +520,7 @@ object MaterialService {
         val ref = !MaterialRequestRepo.registrationRef(competitionRegistrationId, lock = true).orDie()
             .onNullFail { MaterialError.RegistrationNotFound }
         !KIO.failOn(ref.event != eventId) { MaterialError.RegistrationNotFound }
-        !KIO.failOn(scope == Privilege.Scope.OWN && ref.club != club) { MaterialError.RegistrationNotFound }
+        !KIO.failOn(!ClubFilter.of(scope, club).admits(ref.club)) { MaterialError.RegistrationNotFound }
 
         val demand = !MaterialRequestRepo.demandForRegistration(competitionRegistrationId).orDie()
         val existing = !MaterialRequestRepo.forRegistration(competitionRegistrationId).orDie()

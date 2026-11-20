@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.liveDashboard.boundary
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.eventDay.control.EventDayRepo
@@ -71,7 +72,7 @@ object LiveDashboardService {
             val requirementRecords = !LiveDashboardRepo.getEventRequirements(eventId).orDie()
             val checkRecords = !LiveDashboardRepo.getChecks(eventId).orDie()
             val invoiceRecords = !LiveDashboardRepo.getInvoicePaymentsByClub(eventId).orDie()
-            val substitutionRecords = !SubstitutionRepo.getByEvent(eventId, null, Privilege.Scope.GLOBAL).orDie()
+            val substitutionRecords = !SubstitutionRepo.getByEvent(eventId, ClubFilter.All).orDie()
             // Letzter Steg-Scan je Person: Grundlage für "Boot ist in der Arena" pro Team.
             val lastScanByParticipant = !ParticipantTrackingRepo.getScansByEvent(eventId).orDie()
                 .map { scans ->
@@ -482,7 +483,7 @@ object LiveDashboardService {
         val startTime = !LiveDashboardRepo.getMatchStartTime(matchId).orDie()
         val requirementRecords = !LiveDashboardRepo.getEventRequirements(eventId).orDie()
         val checkRecords = !LiveDashboardRepo.getChecks(eventId).orDie()
-        val substitutionRecords = !SubstitutionRepo.getByEvent(eventId, null, Privilege.Scope.GLOBAL).orDie()
+        val substitutionRecords = !SubstitutionRepo.getByEvent(eventId, ClubFilter.All).orDie()
         val severityConfig = LiveDashboardLogic.buildCheckSeverityConfig(
             !CheckSeverityRepo.getByEvent(eventId).orDie().map { rows ->
                 rows.map {

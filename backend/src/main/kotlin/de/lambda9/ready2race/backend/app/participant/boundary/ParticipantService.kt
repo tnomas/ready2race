@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participant.boundary
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -278,7 +279,7 @@ object ParticipantService {
         val allRegisteredForEventScoped = !ParticipantForEventRepo.getByEvent(eventId, clubId, scope).orDie()
 
         // Get Participants that were subbed in
-        val substitutionsForEventScoped = !SubstitutionRepo.getByEvent(eventId, clubId, scope).orDie()
+        val substitutionsForEventScoped = !SubstitutionRepo.getByEvent(eventId, ClubFilter.of(scope, clubId)).orDie()
 
         // If a participant was subbed into a role and subbed out again in a later round they will still be displayed with that role
         val participantInSubs = substitutionsForEventScoped
