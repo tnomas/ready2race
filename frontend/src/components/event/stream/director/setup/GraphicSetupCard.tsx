@@ -66,10 +66,8 @@ const GraphicSetupCard = ({eventId, graphic, onChange}: Props) => {
 
     return (
         <Stack spacing={1.5}>
-            <Stack direction={'row'} alignItems={'center'} spacing={1}>
-                <Typography variant={'subtitle1'} sx={{fontWeight: 800, flex: 1}}>
-                    {t(`event.stream.scenes.type.${graphic.type}`)}
-                </Typography>
+            {/* Der Name der Grafik steht schon in der Zeile darüber, die die Karte aufklappt. */}
+            <Stack direction={'row'} alignItems={'center'} justifyContent={'flex-end'}>
                 <FormControlLabel
                     labelPlacement={'start'}
                     control={
@@ -97,7 +95,8 @@ const GraphicSetupCard = ({eventId, graphic, onChange}: Props) => {
                             label={t(`event.stream.scenes.placement.${placement}`)}
                             color={graphic.placement === placement ? 'primary' : 'default'}
                             variant={graphic.placement === placement ? 'filled' : 'outlined'}
-                            onClick={() => save({placement})}
+                            // Wie der Klick in die Vorschau: der Platz schaltet die Grafik ein.
+                            onClick={() => save({placement, enabled: true})}
                             sx={{cursor: 'pointer'}}
                         />
                     ))}

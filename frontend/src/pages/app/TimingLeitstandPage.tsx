@@ -265,8 +265,19 @@ const TimingLeitstandPage = ({eventId, onBack, setup}: TimingLeitstandPageProps)
                         color={setupPart ? 'warning' : 'inherit'}
                         startIcon={setupPart ? <CheckIcon /> : <TuneIcon />}
                         aria-pressed={setupPart !== undefined}
-                        sx={{flexShrink: 0, minHeight: 40, cursor: 'pointer'}}>
-                        {setupPart ? t('timing.setup.done') : t('timing.setup.start')}
+                        aria-label={setupPart ? t('timing.setup.done') : t('timing.setup.start')}
+                        // Auf dem Telefon nur das Symbol: die Reiter brauchen die Breite.
+                        sx={{
+                            flexShrink: 0,
+                            minHeight: 40,
+                            minWidth: {xs: 40, sm: 64},
+                            px: {xs: 1, sm: 2},
+                            cursor: 'pointer',
+                            '& .MuiButton-startIcon': {mx: {xs: 0, sm: undefined}},
+                        }}>
+                        <Box component={'span'} sx={{display: {xs: 'none', sm: 'inline'}}}>
+                            {setupPart ? t('timing.setup.done') : t('timing.setup.start')}
+                        </Box>
                     </Button>
                 )}
             </Stack>

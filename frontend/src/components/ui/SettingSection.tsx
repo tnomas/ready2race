@@ -17,6 +17,11 @@ export type SettingSectionProps = {
     children: ReactNode
     /** Selteneres, eingeklappt unter „Erweitert". */
     advanced?: ReactNode
+    /**
+     * Breite Fläche (Arbeitsplatz statt Seitenfläche): ab `lg` stehen die Zeilen in zwei Spalten,
+     * statt eine schmale Spalte am linken Rand zu lassen.
+     */
+    wide?: boolean
     id?: string
 }
 
@@ -32,6 +37,7 @@ export const SettingSection = ({
     readOnlyNote,
     children,
     advanced,
+    wide = false,
     id,
 }: SettingSectionProps) => {
     const {t} = useTranslation()
@@ -63,9 +69,22 @@ export const SettingSection = ({
                     </Typography>
                 </Stack>
             )}
-            <Stack divider={<Divider flexItem />} sx={{mt: 1}}>
-                {rows}
-            </Stack>
+            {wide ? (
+                <Box
+                    sx={{
+                        mt: 1,
+                        display: 'grid',
+                        gridTemplateColumns: {xs: '1fr', lg: 'repeat(2, minmax(0, 1fr))'},
+                        columnGap: 5,
+                        '& > *': {borderBottom: 1, borderColor: 'divider'},
+                    }}>
+                    {rows}
+                </Box>
+            ) : (
+                <Stack divider={<Divider flexItem />} sx={{mt: 1}}>
+                    {rows}
+                </Stack>
+            )}
             {advancedRows.length > 0 && (
                 // Selteneres sichtbar abgesetzt: eigene Fläche mit Linie links, damit man beim
                 // Aufklappen sieht, wo die üblichen Einstellungen enden.

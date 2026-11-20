@@ -96,8 +96,9 @@ const BasicsSetup = ({eventId, onChanged}: Props) => {
     const external = system === 'RACECLOCKER' || system === 'WEBSCORER'
 
     return (
-        <Stack spacing={4} sx={{maxWidth: 880}}>
+        <Stack spacing={4} sx={{maxWidth: {xs: 880, lg: 1400}}}>
             <SettingSection
+                wide
                 title={t('timing.setup.basics.title')}
                 description={t('timing.setup.basics.description')}
                 advanced={
