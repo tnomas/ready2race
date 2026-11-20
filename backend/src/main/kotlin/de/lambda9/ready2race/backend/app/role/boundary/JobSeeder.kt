@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.role.boundary
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.control.PrivilegeRepo
 import de.lambda9.ready2race.backend.app.role.control.RoleHasPrivilegeRepo
+import de.lambda9.ready2race.backend.app.role.control.RoleJobBaselineRepo
 import de.lambda9.ready2race.backend.app.role.control.RoleRepo
 import de.lambda9.ready2race.backend.app.role.entity.Job
 import de.lambda9.ready2race.backend.database.SYSTEM_USER
@@ -16,8 +17,10 @@ import java.util.UUID
 /**
  * Sät die Jobs als statische Rollen und hält sie synchron:
  *  - statische Rollen tragen exakt die Privilegien ihres Jobs (Fehlendes kommt dazu, Überzähliges geht weg),
- *  - Kopien (static = false, job gesetzt) bekommen neue Job-Privilegien nachgetragen, behalten aber
- *    ihre Abweichungen.
+ *  - Kopien (static = false, job gesetzt) bekommen nur nachgetragen, was **neu im Job** ist, seit sie ihn
+ *    zuletzt gesehen haben (Grundlinie `role_job_baseline`, ADR-0119). Was die Leitung einer Kopie
+ *    genommen hat, bleibt weg; was der Job verliert, behält die Kopie (Abweichung). Eine Kopie ohne
+ *    Grundlinie (etwa aus einem Import) bekommt einmal alle Job-Privilegien wie bisher.
  *
  * Läuft bei jedem Start aus initializeDatabase und ist idempotent.
  */
@@ -38,7 +41,7 @@ object JobSeeder {
 
             val copies = !RoleRepo.getByJob(job.key).orDie()
             copies.filter { !it.static }.forEach { copy ->
-                !addMissing(copy.id, wanted)
+                !addNewInJob(copy.id, wanted)
             }
         }
 
@@ -92,11 +95,15 @@ object JobSeeder {
         KIO.unit
     }
 
-    private fun addMissing(roleId: UUID, wanted: Set<UUID>): App<Nothing, Unit> = KIO.comprehension {
+    private fun addNewInJob(roleId: UUID, wanted: Set<UUID>): App<Nothing, Unit> = KIO.comprehension {
+        val baseline = !RoleJobBaselineRepo.get(roleId).orDie()
         val current = (!RoleHasPrivilegeRepo.getPrivilegesByRole(roleId).orDie()).toSet()
-        val missing = wanted - current
+        val missing = wanted - baseline - current
         if (missing.isNotEmpty()) {
             !RoleHasPrivilegeRepo.create(missing.map { RoleHasPrivilegeRecord(role = roleId, privilege = it) }).orDie()
+        }
+        if (baseline != wanted) {
+            !RoleJobBaselineRepo.set(roleId, wanted).orDie()
         }
         KIO.unit
     }

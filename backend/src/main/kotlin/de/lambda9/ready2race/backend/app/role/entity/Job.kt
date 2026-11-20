@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.role.entity
 
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege.*
+import de.lambda9.ready2race.backend.app.auth.entity.isPlatformOnly
 import de.lambda9.ready2race.backend.database.*
 import java.util.UUID
 
@@ -10,9 +11,10 @@ import java.util.UUID
  * Beim Start werden Jobs als statische Rollen gesät und synchronisiert; eigene Rollen entstehen
  * als Kopie eines Jobs und tragen dessen Schlüssel.
  *
- * Stand B3a (ADR-0117): Die Jobs tragen genau, was die Migration V202611202100 Bestandsrollen gibt
- * (UPDATE EVENT ⇒ alle Teilrechte, READ EVENT ⇒ READ TEMPLATE) - sonst nähme `JobSeeder.syncExact`
- * es den statischen Rollen beim Start wieder weg. Neu gebündelt werden die Jobs in B3b. Anzeigename und Beschreibung übersetzt das Frontend über
+ * Rechte je App (ADR-0117, neu gebündelt mit ADR-0119): Der Job einer App trägt das Recht der App und
+ * richtet sie damit auch ein; jeder Job mit READ EVENT liest auch die Kataloge (READ TEMPLATE). Was ein
+ * Job neu bekommt, trägt der Start den Kopien nach; was er verliert, behalten sie (`JobSeeder`).
+ * Anzeigename und Beschreibung übersetzt das Frontend über
  * `job.<key>.name` und `job.<key>.description`; `defaultName` ist nur der Datenbankname.
  */
 sealed class Job(
@@ -70,6 +72,15 @@ sealed class Job(
     )
 
     /**
+     * Leitung des Ausrichters (ADR-0119): jedes volle Privileg, das nicht der Plattform gehört -
+     * Veranstaltungen anlegen und löschen, alle Apps und Bereiche, Kataloge, eigene Rollen, Team.
+     */
+    data object OrganizerManagement : Job(
+        "ORGANIZER_MANAGEMENT", ORGANIZER_MANAGEMENT_ROLE, RoleLevel.ORGANIZER, "Organizer management",
+        Privilege.entries.filter { it.scope == Scope.GLOBAL && !it.isPlatformOnly() },
+    )
+
+    /**
      * Trägt STAFF schon jetzt; nutzbar wird es mit dem Team-Reiter der Veranstaltung in
      * Schritt 3 - die Nutzerseite verlangt zusätzlich UPDATE USER.
      */
@@ -123,11 +134,21 @@ sealed class Job(
 
     data object Timekeeper : Job(
         "TIMEKEEPER", TIMEKEEPER_ROLE, RoleLevel.EVENT, "Timekeeper",
-        listOf(ReadEventGlobal, ReadTemplateGlobal, UpdateAppTimingGlobal),
+        // Die Zeitnahme richtet ihre App ein (Leitstand, Posten, Typen, Profil): UPDATE TIMING.
+        listOf(ReadEventGlobal, ReadTemplateGlobal, UpdateTimingGlobal, UpdateAppTimingGlobal),
     )
 
     data object Announcer : Job(
         "ANNOUNCER", ANNOUNCER_ROLE, RoleLevel.EVENT, "Announcer",
+        // Der Sprecher liest (Boards, Sprecher-Board) und stellt nur „Dieses Gerät“ ein; Boards einrichten
+        // und den Hinweis schalten gehört dem Job Anzeigen. Bestehende Sprecher-Zuweisungen bekamen ihn per
+        // Migration V202611202210 dazu.
+        listOf(ReadEventGlobal, ReadTemplateGlobal, ReadBoardGlobal, ReadResultGlobal),
+    )
+
+    /** Anzeigen (ADR-0119): Boards einrichten, Pausen auf Anzeigen, Hinweis für alle. */
+    data object Displays : Job(
+        "DISPLAYS", DISPLAYS_ROLE, RoleLevel.EVENT, "Displays",
         listOf(ReadEventGlobal, ReadTemplateGlobal, ReadBoardGlobal, UpdateBoardGlobal, ReadResultGlobal),
     )
 
@@ -154,6 +175,21 @@ sealed class Job(
     data object HelperCatering : Job(
         "HELPER_CATERING", HELPER_CATERING_ROLE, RoleLevel.EVENT, "Helper: catering",
         listOf(UpdateAppCatererGlobal),
+    )
+
+    /**
+     * Helfer-Koordination (ADR-0119): Aufgaben und Schichten, das Team der Veranstaltung und die vier
+     * Helfer-Apps; vergibt die Helfer-Jobs nach der Teilmengenregel.
+     */
+    data object HelperCoordination : Job(
+        "HELPER_COORDINATION", HELPER_COORDINATION_ROLE, RoleLevel.EVENT, "Helper coordination",
+        listOf(
+            ReadEventGlobal, ReadTemplateGlobal,
+            UpdateTaskGlobal,
+            ReadUserGlobal, ReadStaffGlobal, UpdateStaffGlobal,
+            UpdateAppEventRequirementGlobal, UpdateAppQrManagementGlobal,
+            UpdateAppCompetitionCheckGlobal, UpdateAppCatererGlobal,
+        ),
     )
 
     companion object {

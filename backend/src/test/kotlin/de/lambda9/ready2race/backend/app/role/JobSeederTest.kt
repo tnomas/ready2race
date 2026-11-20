@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.auth.control.PrivilegeRepo
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.role.boundary.JobSeeder
 import de.lambda9.ready2race.backend.app.role.control.RoleHasPrivilegeRepo
+import de.lambda9.ready2race.backend.app.role.control.RoleJobBaselineRepo
 import de.lambda9.ready2race.backend.app.role.control.RoleRepo
 import de.lambda9.ready2race.backend.app.role.entity.Job
 import de.lambda9.ready2race.backend.database.SYSTEM_USER
@@ -18,6 +19,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+
+/** Legt eine Kopie des Jobs beim ersten Ausrichter an (ohne Privilegien und ohne Grundlinie). */
+internal fun testCopy(job: Job, now: LocalDateTime) = RoleRepo.create(
+    RoleRecord(
+        id = UUID.randomUUID(), name = "Kopie ${job.key}", description = null, static = false, organizer = FIRST_ORGANIZER,
+        job = job.key, level = job.level.name,
+        createdAt = now, createdBy = SYSTEM_USER, updatedAt = now, updatedBy = SYSTEM_USER,
+    )
+)
 
 class JobSeederTest {
 
@@ -75,6 +85,52 @@ class JobSeederTest {
         val after = (!RoleHasPrivilegeRepo.getPrivilegesByRole(copyId)).toSet()
         val jobPrivileges = Job.Timekeeper.privileges.map { privilegeId(all, it) }.toSet()
         assertEquals(jobPrivileges + deviation, after)
+    }
+
+    private fun copyOf(job: Job) = testCopy(job, now)
+
+    /**
+     * Review-Befund N4 (ADR-0119): Was die Leitung einer Kopie genommen hat, gibt der Start nicht zurück;
+     * nur was neu im Job ist, kommt dazu. Was der Job verliert, behält die Kopie.
+     */
+    @Test
+    fun syncGivesCopiesOnlyWhatIsNewInTheJob() = testComprehension {
+        val all = !PrivilegeRepo.all()
+        val job = Job.Timekeeper.privileges.map { privilegeId(all, it) }.toSet()
+        val timing = privilegeId(all, Privilege.UpdateTimingGlobal)
+        val withdrawn = privilegeId(all, Privilege.ReadTemplateGlobal)
+        val oldInJob = privilegeId(all, Privilege.UpdateBoardGlobal)
+
+        // Kopie aus der Zeit vor B3b: kennt den Job ohne UPDATE TIMING, dafür mit UPDATE BOARD (das der
+        // Job inzwischen verloren hat); die Leitung hat ihr READ TEMPLATE genommen.
+        val copyId = !copyOf(Job.Timekeeper)
+        val baseline = job - timing + oldInJob
+        !RoleJobBaselineRepo.set(copyId, baseline)
+        !RoleHasPrivilegeRepo.create((baseline - withdrawn).map { RoleHasPrivilegeRecord(role = copyId, privilege = it) })
+
+        !JobSeeder.sync(now)
+        !JobSeeder.sync(now)
+
+        val after = (!RoleHasPrivilegeRepo.getPrivilegesByRole(copyId)).toSet()
+        assertTrue(timing in after, "neu im Job: nachgetragen")
+        assertTrue(withdrawn !in after, "bewusst genommen: bleibt weg, auch nach dem zweiten Start")
+        assertTrue(oldInJob in after, "vom Job verloren: die Kopie behält es")
+        assertEquals(job, !RoleJobBaselineRepo.get(copyId), "Grundlinie folgt dem Job")
+    }
+
+    /** Eine Kopie ohne Grundlinie (etwa aus einem Import) bekommt einmal alles, danach gilt die Grundlinie. */
+    @Test
+    fun copyWithoutBaselineGetsTheJobOnceThenKeepsWithdrawals() = testComprehension {
+        val all = !PrivilegeRepo.all()
+        val copyId = !copyOf(Job.Judge)
+        !JobSeeder.sync(now)
+        val job = Job.Judge.privileges.map { privilegeId(all, it) }.toSet()
+        assertEquals(job, (!RoleHasPrivilegeRepo.getPrivilegesByRole(copyId)).toSet())
+
+        val withdrawn = privilegeId(all, Privilege.UpdateLiveDashboardGlobal)
+        !RoleHasPrivilegeRepo.delete(copyId, listOf(withdrawn))
+        !JobSeeder.sync(now)
+        assertEquals(job - withdrawn, (!RoleHasPrivilegeRepo.getPrivilegesByRole(copyId)).toSet())
     }
 
     @Test

@@ -9,6 +9,7 @@ import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.auth.entity.PrivilegeDto
 import de.lambda9.ready2race.backend.app.role.control.RoleHasPrivilegeRepo
+import de.lambda9.ready2race.backend.app.role.control.RoleJobBaselineRepo
 import de.lambda9.ready2race.backend.app.role.control.RoleRepo
 import de.lambda9.ready2race.backend.app.role.control.toDto
 import de.lambda9.ready2race.backend.app.role.entity.*
@@ -115,6 +116,16 @@ object RoleService {
         ).orDie()
 
         !RoleHasPrivilegeRepo.create(privileges.map { RoleHasPrivilegeRecord(role = roleId, privilege = it.id) }).orDie()
+
+        // Die Kopie kennt den Job, wie er jetzt ist: Der Start trägt ihr später nur Neues im Job nach,
+        // nicht, was hier bewusst weggelassen wurde (ADR-0119).
+        val jobPrivileges = !PrivilegeRepo.all().orDie()
+        !RoleJobBaselineRepo.set(
+            roleId,
+            jobPrivileges.filter { p ->
+                job.privileges.any { it.action.name == p.action && it.resource.name == p.resource && it.scope.name == p.scope }
+            }.map { it.id },
+        ).orDie()
 
         KIO.ok(ApiResponse.Created(roleId))
     }

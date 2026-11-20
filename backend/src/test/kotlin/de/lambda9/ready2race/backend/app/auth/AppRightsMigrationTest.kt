@@ -40,10 +40,18 @@ class AppRightsMigrationTest {
     private val onlyReadEventOwn = UUID.randomUUID()
     private val managementWithoutBoard = UUID.randomUUID()
 
+    /** Die Jobs vor B3a (die drei Jobs aus B3b gab es noch nicht). */
+    private val legacyJobs = Job.entries - setOf(Job.OrganizerManagement, Job.Displays, Job.HelperCoordination)
+
     /** Die Rechte der Jobs vor B3a. */
     private fun legacy(job: Job): Set<Privilege> {
         val old = job.privileges.toSet() - newPrivileges
-        return if (job == Job.CompetitionManagement) old - Privilege.UpdateInvoiceGlobal else old
+        return when (job) {
+            Job.CompetitionManagement -> old - Privilege.UpdateInvoiceGlobal
+            // Bis B3b trug der Sprecher UPDATE BOARD (ADR-0119).
+            Job.Announcer -> old + Privilege.UpdateBoardGlobal
+            else -> old
+        }
     }
 
     @Test
@@ -78,8 +86,14 @@ class AppRightsMigrationTest {
 
                 // 3. Die statischen Rollen tragen danach genau ihren Job (sonst nähme JobSeeder.syncExact
                 // beim Start etwas weg oder gäbe etwas dazu).
-                Job.entries.forEach { job ->
-                    assertEquals(job.privileges.toSet(), after.getValue(job.roleId), "Job ${job.key}")
+                // Stand B3a: Der Sprecher trug noch UPDATE BOARD, der Zeitnahme fehlte UPDATE TIMING (B3b, ADR-0119).
+                legacyJobs.forEach { job ->
+                    val b3a = when (job) {
+                        Job.Announcer -> job.privileges.toSet() + Privilege.UpdateBoardGlobal
+                        Job.Timekeeper -> job.privileges.toSet() - Privilege.UpdateTimingGlobal
+                        else -> job.privileges.toSet()
+                    }
+                    assertEquals(b3a, after.getValue(job.roleId), "Job ${job.key}")
                 }
 
                 // 4. Keine doppelten Privilegien-Zeilen; erneutes Ausführen ändert nichts.
@@ -105,12 +119,12 @@ class AppRightsMigrationTest {
             exec(conn, "insert into ready2race.role (id, name, static, organizer, created_at, updated_at) values (?, ?, ?, ?, now(), now())", id, name, static, if (static) null else FIRST_ORGANIZER)
             privileges.forEach { exec(conn, "insert into ready2race.role_has_privilege (role, privilege) values (?, ?)", id, ids.getValue(it)) }
         }
-        Job.entries.forEach { role(it.roleId, it.defaultName, true, legacy(it)) }
+        legacyJobs.forEach { role(it.roleId, it.defaultName, true, legacy(it)) }
         role(onlyUpdateEvent, "Nur Veranstaltung ändern", false, listOf(Privilege.UpdateEventGlobal))
         role(onlyReadEvent, "Beobachter", false, listOf(Privilege.ReadEventGlobal))
         role(onlyReadEventOwn, "Verein lesend", false, listOf(Privilege.ReadEventOwn))
         role(managementWithoutBoard, "Leitung ohne Anzeigen", false, legacy(Job.CompetitionManagement) - Privilege.UpdateBoardGlobal)
-        return Job.entries.map { it.roleId } + listOf(onlyUpdateEvent, onlyReadEvent, onlyReadEventOwn, managementWithoutBoard)
+        return legacyJobs.map { it.roleId } + listOf(onlyUpdateEvent, onlyReadEvent, onlyReadEventOwn, managementWithoutBoard)
     }
 
     private fun privilegesOf(conn: Connection, role: UUID): Set<Privilege> =

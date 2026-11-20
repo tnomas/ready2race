@@ -15,20 +15,23 @@ val SUPERADMIN_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000003")!!
 val COMPETITION_MANAGEMENT_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000010")!!
 val REGISTRATION_OFFICE_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000011")!!
 val FINANCE_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000012")!!
+val ORGANIZER_MANAGEMENT_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000013")!!
 
 // Jobs der Ebene Veranstaltung (Zuweisung an einer Veranstaltung oder beim Ausrichter, ADR-0115)
 val JUDGE_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000020")!!
 val TIMEKEEPER_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000021")!!
 val ANNOUNCER_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000022")!!
 val STREAM_DIRECTOR_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000023")!!
+val DISPLAYS_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000024")!!
 val HELPER_REQUIREMENTS_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000030")!!
 val HELPER_ACCESS_PASS_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000031")!!
 val HELPER_CHECK_IN_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000032")!!
 val HELPER_CATERING_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000033")!!
+val HELPER_COORDINATION_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000034")!!
 
 // Systemverwaltete Rolle der Materialvermietung: folgt allein der Anbieter-Zuordnung
 // (`app_user.material_provider`, AppUserService.setMaterialProvider). Bewusst außerhalb der
-// belegten Bereiche 0000-0003 und 0010-0033 - die frühere Kennung …0003 war die Superadmin-Rolle.
+// belegten Bereiche 0000-0003 und 0010-0034 - die frühere Kennung …0003 war die Superadmin-Rolle.
 val MATERIAL_PROVIDER_ROLE = UUID.fromString("00000000-0000-0000-0000-000000000040")!!
 
 // Rollen, die andere Abläufe verwalten und die die Rollenverwaltung weder vergibt noch entzieht:
