@@ -8,7 +8,10 @@ import {useEntityAdministration} from '@utils/hooks.ts'
 import {CompetitionDto, EventDayDto} from '@api/types.gen.ts'
 import {Trans, useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {Stack} from '@mui/material'
+import {Button, Paper, Stack, Typography} from '@mui/material'
+import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined'
+import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
+import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
 
 type Props = {
     isChallengeEvent: boolean
@@ -25,8 +28,42 @@ const CompetitionsAndEventDays = (props: Props) => {
         t('event.eventDay.eventDay'),
     )
 
+    const appSettings = useAppSettings()
+    // Die Tage liegen nur im ⚙ Planung (ADR-0116); wer sie ändern darf, bekommt hier den Weg
+    // dorthin, statt sie suchen zu müssen (ADR-0118).
+    const daysInSettings =
+        !props.isChallengeEvent && user.checkPrivilege(updateEventGlobal) && appSettings.available
+
     return (
         <Stack spacing={2}>
+            {daysInSettings && (
+                <Paper
+                    variant={'outlined'}
+                    sx={{
+                        px: 2,
+                        py: 1.25,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        flexWrap: 'wrap',
+                    }}>
+                    <CalendarMonthOutlined color={'action'} />
+                    <Typography
+                        variant={'body2'}
+                        color={'text.secondary'}
+                        sx={{flex: 1, minWidth: 200}}>
+                        {t('event.eventDay.inSettingsHint')}
+                    </Typography>
+                    <Button
+                        variant={'outlined'}
+                        size={'small'}
+                        endIcon={<SettingsOutlined />}
+                        onClick={() => appSettings.open({app: 'raceOffice', section: 'planning'})}
+                        sx={{minHeight: 36, cursor: 'pointer'}}>
+                        {t('event.eventDay.setUpDays')}
+                    </Button>
+                </Paper>
+            )}
             <CompetitionTable
                 {...competitionAdministrationProps.table}
                 title={t('event.competition.competitions')}

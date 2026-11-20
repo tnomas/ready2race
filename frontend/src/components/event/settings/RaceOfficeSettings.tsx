@@ -26,7 +26,7 @@ import {
     AUTO_REFRESH_MIN_SECONDS,
     clampRefreshSeconds,
 } from '@components/event/competition/excecution/autoRefresh.ts'
-import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
+import {useAppSettings, useSettingsDraft} from '@components/appbar/appSettingsContext.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {updateEventGlobal} from '@authorization/privileges.ts'
 import type {SettingsSectionId} from '../../../pages/event/eventApps.ts'
@@ -258,6 +258,7 @@ const RefreshSecondsSetting = () => {
     const stored = String(clampRefreshSeconds(event.executionAutoRefreshSeconds))
     const [draft, setDraft] = useState(stored)
     const dirty = draft !== stored
+    useSettingsDraft(dirty)
     const commit = () => {
         if (dirty)
             void save('executionAutoRefreshSeconds', {

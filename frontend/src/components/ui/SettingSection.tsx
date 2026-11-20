@@ -1,8 +1,9 @@
-import {Children, ReactNode, useId, useState} from 'react'
+import {ReactNode, useId, useState} from 'react'
 import {Box, Button, Collapse, Divider, Stack, Typography} from '@mui/material'
 import LockOutlined from '@mui/icons-material/LockOutlined'
 import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded'
 import {useTranslation} from 'react-i18next'
+import {flattenChildren} from './flattenChildren.ts'
 
 export type SettingSectionProps = {
     title: string
@@ -37,7 +38,8 @@ export const SettingSection = ({
     const [advancedOpen, setAdvancedOpen] = useState(false)
     const advancedId = useId()
     const headingId = useId()
-    const rows = Children.toArray(children).filter(Boolean)
+    const rows = flattenChildren(children)
+    const advancedRows = flattenChildren(advanced)
 
     return (
         <Box component={'section'} id={id} aria-labelledby={headingId} sx={{scrollMarginTop: 8}}>
@@ -64,8 +66,10 @@ export const SettingSection = ({
             <Stack divider={<Divider flexItem />} sx={{mt: 1}}>
                 {rows}
             </Stack>
-            {advanced && (
-                <Box sx={{mt: 0.5}}>
+            {advancedRows.length > 0 && (
+                // Selteneres sichtbar abgesetzt: eigene Fläche mit Linie links, damit man beim
+                // Aufklappen sieht, wo die üblichen Einstellungen enden.
+                <Box sx={{mt: 1, borderTop: 1, borderColor: 'divider', pt: 0.5}}>
                     <Button
                         size={'small'}
                         onClick={() => setAdvancedOpen(o => !o)}
@@ -83,8 +87,17 @@ export const SettingSection = ({
                         {t('settings.section.advanced')}
                     </Button>
                     <Collapse in={advancedOpen} id={advancedId}>
-                        <Stack divider={<Divider flexItem />}>
-                            {Children.toArray(advanced).filter(Boolean)}
+                        <Stack
+                            divider={<Divider flexItem />}
+                            sx={{
+                                mt: 0.5,
+                                pl: {xs: 1.5, sm: 2},
+                                borderLeft: 3,
+                                borderColor: 'divider',
+                                bgcolor: 'action.hover',
+                                borderRadius: '0 4px 4px 0',
+                            }}>
+                            {advancedRows}
                         </Stack>
                     </Collapse>
                 </Box>

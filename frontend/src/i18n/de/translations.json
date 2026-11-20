@@ -793,7 +793,9 @@
       "description": "Beschreibung",
       "assignedCompetitions": "Wettkämpfe an diesem Tag",
       "operationsStart": "Betrieb ab",
-      "operationsStartHint": "Ab wann vor Ort gearbeitet wird — Akkreditierung, Bedingungen, Check-in. Darf am Vorabend liegen. Leer: ab Tagesbeginn."
+      "operationsStartHint": "Ab wann vor Ort gearbeitet wird — Akkreditierung, Bedingungen, Check-in. Darf am Vorabend liegen. Leer: ab Tagesbeginn.",
+      "inSettingsHint": "Veranstaltungstage und „Betrieb ab“ richtet man im ⚙ des Regattabüros ein, Abschnitt Planung.",
+      "setUpDays": "Tage einrichten"
     },
     "competition": {
       "competition": "Wettkampf",
@@ -5417,7 +5419,14 @@
       "jumpTo": "Abschnitte",
       "deviceHint": "Gilt nur in diesem Browser auf diesem Gerät und wirkt sofort.",
       "noDevice": "In dieser App gibt es für dieses Gerät nichts einzustellen.",
-      "deviceElsewhere": "Die Einstellungen dieses Geräts stehen hier, solange das Dashboard geöffnet ist."
+      "deviceElsewhere": "Die Einstellungen dieses Geräts stehen hier, solange das Dashboard geöffnet ist.",
+      "drafts": {
+        "title": "Nicht übernommene Änderung",
+        "content_one": "Ein Feld hat einen Wert, der noch nicht übernommen ist. Verwerfen?",
+        "content_other": "{{count}} Felder haben Werte, die noch nicht übernommen sind. Verwerfen?",
+        "discard": "Verwerfen",
+        "keep": "Weiter bearbeiten"
+      }
     },
     "sections": {
       "planning": "Planung",

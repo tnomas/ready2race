@@ -1,4 +1,4 @@
-import {createContext, useContext, useEffect, useRef} from 'react'
+import {createContext, useContext, useEffect, useId, useRef} from 'react'
 import type {SettingsRequest} from '../../pages/event/appSettingsLogic.ts'
 
 /**
@@ -24,6 +24,11 @@ export type AppSettingsContextValue = {
     deviceTarget: HTMLElement | null
     /** Wie viele Seiten gerade „Dieses Gerät" beitragen. */
     registerDevice: () => () => void
+    /**
+     * Meldet einen nicht übernommenen Entwurf (Text-, Datums-, Zahlenfeld mit „Übernehmen"). Solange
+     * einer offen ist, fragt die Fläche beim Schließen und beim Reiterwechsel nach (ADR-0118).
+     */
+    reportDraft: (id: string, dirty: boolean) => void
 }
 
 const noop = () => {}
@@ -38,6 +43,7 @@ export const AppSettingsContext = createContext<AppSettingsContextValue>({
     notifyChanged: noop,
     deviceTarget: null,
     registerDevice: () => noop,
+    reportDraft: noop,
 })
 
 export const useAppSettings = () => useContext(AppSettingsContext)
@@ -53,4 +59,17 @@ export function useAppSettingsChanged(onChange: () => void) {
         seen.current = changedAt
         callback.current()
     }, [changedAt])
+}
+
+/**
+ * Hängt ein Feld mit Entwurf an die Rückfrage der Fläche: solange [dirty], verliert man den Entwurf
+ * nicht still beim Schließen. Außerhalb der Fläche (Regie, Leitstand) wirkungslos.
+ */
+export function useSettingsDraft(dirty: boolean) {
+    const {reportDraft} = useAppSettings()
+    const id = useId()
+    useEffect(() => {
+        reportDraft(id, dirty)
+        return () => reportDraft(id, false)
+    }, [id, dirty, reportDraft])
 }

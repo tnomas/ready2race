@@ -793,7 +793,9 @@
       "description": "Description",
       "assignedCompetitions": "Competitions on this day",
       "operationsStart": "Operations from",
-      "operationsStartHint": "When on-site work starts — accreditation, requirements, check-in. May fall on the previous evening. Empty: from the start of the day."
+      "operationsStartHint": "When on-site work starts — accreditation, requirements, check-in. May fall on the previous evening. Empty: from the start of the day.",
+      "inSettingsHint": "Event days and “operation from” are set up in the ⚙ of the race office, section Planning.",
+      "setUpDays": "Set up days"
     },
     "competition": {
       "competition": "Competition",
@@ -5417,7 +5419,14 @@
       "jumpTo": "Sections",
       "deviceHint": "Applies only to this browser on this device and takes effect immediately.",
       "noDevice": "This app has nothing to set for this device.",
-      "deviceElsewhere": "The settings for this device appear here while the dashboard is open."
+      "deviceElsewhere": "The settings for this device appear here while the dashboard is open.",
+      "drafts": {
+        "title": "Change not applied",
+        "content_one": "A field holds a value that has not been applied yet. Discard it?",
+        "content_other": "{{count}} fields hold values that have not been applied yet. Discard them?",
+        "discard": "Discard",
+        "keep": "Keep editing"
+      }
     },
     "sections": {
       "planning": "Planning",

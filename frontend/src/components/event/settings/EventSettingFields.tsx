@@ -6,7 +6,7 @@ import {getEvent} from '@api/sdk.gen.ts'
 import {EventDto, UpdateEventRequest} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {ErrorState, LoadingState, SettingRow, SettingStatus} from '@components/ui'
-import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
+import {useAppSettings, useSettingsDraft} from '@components/appbar/appSettingsContext.ts'
 import {EventSettingsPatch, writeEventSettings} from './eventSettingsWrite.ts'
 import {
     EditableContext,
@@ -206,6 +206,7 @@ export const EventInputSetting = ({
     const [draft, setDraft] = useState(stored)
     useEffect(() => setDraft(stored), [stored])
     const dirty = draft !== stored
+    useSettingsDraft(dirty)
 
     const shown = (() => {
         const raw = event[field] as string | undefined

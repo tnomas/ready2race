@@ -793,7 +793,9 @@
       "description": "Beskrivelse",
       "assignedCompetitions": "Konkurrencer på denne dag",
       "operationsStart": "Drift fra",
-      "operationsStartHint": "Hvornår arbejdet på stedet begynder — akkreditering, betingelser, check-in. Må ligge aftenen før. Tom: fra dagens begyndelse."
+      "operationsStartHint": "Hvornår arbejdet på stedet begynder — akkreditering, betingelser, check-in. Må ligge aftenen før. Tom: fra dagens begyndelse.",
+      "inSettingsHint": "Arrangementsdage og „drift fra“ opsættes i regattakontorets ⚙, afsnit Planlægning.",
+      "setUpDays": "Opsæt dage"
     },
     "competition": {
       "competition": "Konkurrence",
@@ -5417,7 +5419,14 @@
       "jumpTo": "Afsnit",
       "deviceHint": "Gælder kun i denne browser på denne enhed og virker straks.",
       "noDevice": "I denne app er der intet at indstille for denne enhed.",
-      "deviceElsewhere": "Indstillingerne for denne enhed står her, så længe dashboardet er åbent."
+      "deviceElsewhere": "Indstillingerne for denne enhed står her, så længe dashboardet er åbent.",
+      "drafts": {
+        "title": "Ændring ikke anvendt",
+        "content_one": "Et felt har en værdi, der endnu ikke er anvendt. Kassér den?",
+        "content_other": "{{count}} felter har værdier, der endnu ikke er anvendt. Kassér dem?",
+        "discard": "Kassér",
+        "keep": "Fortsæt redigering"
+      }
     },
     "sections": {
       "planning": "Planlægning",
