@@ -119,3 +119,61 @@ In `r2r_apps_b2` liefert sie nur das Superadmin-Konto; in Produktion sind die Ad
   antworten Annahme und Bestätigung 404 wie bei einer unbekannten Einladung (neu einladen).
 - Offene Websocket-Verbindungen (Boards, Szenen, Zeitnahme) werden nur beim Aufbau geprüft; ein Entzug wirkt erst
   beim nächsten Verbindungsaufbau (wie vorher). Anfragen wirken sofort (Zuweisungen kommen je Anfrage aus der Sicht).
+
+## B3a: Rechte je App (ADR-0117)
+
+**Migration** `V202611202100__rechte_je_app.sql` (nur Daten, kein Schema): legt sechs neue Privilegien an
+(`UPDATE COMPETITION/EXECUTION/TIMING/TASK`, `READ/UPDATE TEMPLATE`) und gibt jeder Rolle mit `UPDATE EVENT`
+(voll) alle Teilrechte, jeder Rolle mit `READ EVENT` (voll) `READ TEMPLATE`. Wiederholbar (`on conflict do nothing`),
+kein Abbau-Schritt, `UPDATE EVENT` bleibt bestehen. Rollback: Die zusätzlichen `role_has_privilege`-Zeilen schaden dem
+alten Jar nicht (es kennt die Ressourcen nicht und prüft sie nie); der Start des alten Jars entfernt sie bei den
+statischen Rollen über `JobSeeder.syncExact`, eigene Rollen behalten sie.
+
+**Vor dem Einspielen an einem Produktionsabzug zählen – bewusste Weitungen.** Eigene Rollen mit `UPDATE EVENT`, denen
+eines der Teilrechte mit bestehender Ressource fehlt, dürfen danach mehr (Meldungen bearbeiten, Rechnungen als bezahlt
+markieren, Challenge-Ergebnisse prüfen, Dashboard-, Board- und Stream-Aktionen):
+
+```sql
+set search_path to ready2race, pg_catalog, public;
+select r.name, r.static,
+       array(select x from unnest(array['REGISTRATION','INVOICE','RESULT','LIVE_DASHBOARD','BOARD','STREAM']) x
+             where not exists (select 1 from role_has_privilege q join privilege pq on pq.id = q.privilege
+                               where q.role = r.id and pq.action = 'UPDATE' and pq.resource = x and pq.scope = 'GLOBAL')) as bekommt_dazu,
+       (select count(*) from app_user_has_role h where h.role = r.id) as zuweisungen
+from role r
+join role_has_privilege rhp on rhp.role = r.id
+join privilege p on p.id = rhp.privilege and p.action = 'UPDATE' and p.resource = 'EVENT' and p.scope = 'GLOBAL'
+order by r.static, r.name;
+```
+
+Erwartung im Bestand: Admin/Superadmin und Wettkampfleitung bekommen nichts Fühlbares dazu (Admin hat alles,
+Wettkampfleitung bekommt nur `UPDATE INVOICE`: Rechnungen als bezahlt markieren). Jede Zeile mit nicht leerem
+`bekommt_dazu` und `static = false` dem Ausrichter nennen. Daneben lesen alle Rollen mit `READ EVENT` die
+Dokument-Vorlagen (`GET /documentTemplate`, `/gapDocumentTemplate`, bisher `UPDATE EVENT`).
+
+**Bewusste Verengung (Sicherheitsbefund):** Zuweisungen **an einer Veranstaltung** legen keine Veranstaltung mehr an
+(`POST /event`), löschen keine (`DELETE /event/{id}`), schreiben keine Kataloge (Gebühren, Kategorien, Vorlagen,
+Bankverbindungen, Kontakte …) und keine Rollen – auch nicht mit `?event=` in der Query (vorher ging das, belegt gegen
+das B2-Backend). Wer das in Produktion an einer Veranstaltung tat, braucht eine Zuweisung beim Ausrichter:
+
+```sql
+select u.email, r.name, h.event
+from app_user_has_role h join app_user u on u.id = h.app_user join role r on r.id = h.role
+where h.event is not null and exists (
+  select 1 from role_has_privilege q join privilege p on p.id = q.privilege
+  where q.role = r.id and ((p.resource = 'EVENT' and p.action in ('CREATE','DELETE'))
+                           or (p.resource in ('TEMPLATE','ROLE') and p.action <> 'READ')));
+```
+
+**Geändertes Verhalten sonst:**
+- Anbieter einladen (`PUT /event/{id}/materialProvider/{providerId}`) verlangt nur noch `UPDATE EVENT` (vorher
+  zusätzlich `READ MATERIAL`, ein Plattform-Recht – beim Ausrichter oder an einer Veranstaltung also nie möglich).
+- Boards und Szenen ändern verlangen `UPDATE BOARD` bzw. `UPDATE STREAM` (der Umweg über `UPDATE EVENT` entfällt; die
+  Migration gibt `UPDATE EVENT`-Rollen beides).
+- Bankverbindung/Kontakt/Dokumentvorlage **einer Veranstaltung** zuordnen: `UPDATE INVOICE` (Vorlagen nach Typ:
+  Rechnung = Kasse, Meldebericht = `UPDATE REGISTRATION`, Startliste = `UPDATE EXECUTION`); die **Vorgabe des
+  Ausrichters** (ohne `event`) `UPDATE TEMPLATE`.
+- Rundenstruktur einer **Wettkampf-Vorlage** (`/competitionTemplate/{id}/competitionSetup`) ist Katalog
+  (`UPDATE TEMPLATE`), die eines Wettkampfs Planung (`UPDATE COMPETITION`).
+- Die Oberfläche fragt weiter `updateEventGlobal` ab (Umstellung nach B3b, Spur A); für Admin und Wettkampfleitung
+  ändert sich nichts. Eigene Rollen mit nur einem der neuen Rechte sehen Knöpfe erst nach der Umstellung.

@@ -185,3 +185,30 @@ Vorschau 5179 gegen 8139 mit B2-Stand. Je Konto Landung nach `/`, alle Bereiche 
 | Vereinsvertretung | Meine Meldung | 403 `GET /namedParticipant/event/{id}` (Teilnehmende) und `GET /event/{id}/invoicingInfo` (Rechnungen): beide Routen verlangen GLOBAL, die Oberfläche ruft sie trotzdem – vorbestehend, nicht B2 | offen (Frontend, C2) |
 | Leitung **nur an der Testveranstaltung** (`a3-nur-dm@test.invalid`, per `POST /event/{id}/staff`) | gemerkte fremde Veranstaltung | an der eigenen Veranstaltung 403 auf Kataloge ohne Objekt: `/competitionTemplate`, `/eventDocumentType`, `/namedParticipant`, `/documentTemplate(Type)`, `/gapDocumentTemplate(Type)`, `/assignedBankAccount` (ohne `event`), `/assignedContact`, `/contact`, `/bankAccount`, `/worktype` (Spur B); an fremden Veranstaltungen alle Apps und ⚙ sichtbar, jede Seite 403 mit Fehlermeldung (erwartet bis C2) | offen (B, C2) |
 
+
+## Block B3a – Rechte je App (ADR-0117)
+
+Vorbereitung (Wegwerf-Datenbank `r2r_apps_b2`, nie Produktion): zwei Wegwerf-Veranstaltungen des ersten Ausrichters
+(Präfix `b3a0`, „B3a Wegwerf vorher“ = W1, „B3a Wegwerf nachher“ = W2), Konto „Leitung nur Wegwerf“ (Wettkampfleitung
+an W1 und W2), Konto „Admin nur Wegwerf“ (Admin-Rolle an W2, per SQL – über die API an einer Veranstaltung nicht
+zuweisbar). „vorher“ = B2-Jar auf 8141, „nachher“ = B3a-Jar auf 8141 (Migration V202611202100 beim Start). Rumpf `{}`:
+400 heißt „Prüfung bestanden, Rumpf ungültig“.
+
+| Fall | Schritte | Erwartung nach B3a | vorher (B2, 20.11.) | nachher (B3a, 20.11.) |
+|---|---|---|---|---|
+| B3a-01 | Leitung nur Wegwerf: `POST /fee?event=W` | 403 | 400 (durch) | 403 |
+| B3a-02 | Admin nur W2: `POST /role?event=W2` | 403 | 400 (durch) | 403 |
+| B3a-03 | Leitung bzw. Admin nur Wegwerf: `POST /event?event=W` | 403 | 400 (durch) | 403 |
+| B3a-04 | Leitung nur Wegwerf: `DELETE /event/W` | 403, Veranstaltung bleibt | **204, W1 gelöscht** | 403, W2 besteht |
+| B3a-05 | Leitung nur W2: `GET /fee` ohne `event` | 403 | – | 403 |
+| B3a-06 | Leitung nur W2: `GET /fee?event=W2`, `GET /bankAccount?event=W2` | 200 | – | 200, 200 |
+| B3a-07 | Leitung nur W2: `GET /fee?event=A1` (fremde Veranstaltung) | 403 | – | 403 |
+| B3a-08 | Leitung nur W2: `GET /event/W2/timing/deviceTokens`, `GET /event/W2/schedule` | 200 | – | 200, 200 |
+| B3a-09 | Statische Rollen nach dem Start: Zahl der Privilegien auf COMPETITION/EXECUTION/TIMING/TASK/TEMPLATE | Admin/Superadmin/Wettkampfleitung 6, Jobs mit READ EVENT 1, Helfer/Verein/Nutzer/Anbieter 0 | – | wie erwartet |
+| B3a-10 | Oberfläche: Admin und Wettkampfleitung (beim Ausrichter) arbeiten wie vorher in Planung, Renntag, Zeitnahme, Kataloge | unverändert | – | nicht gelaufen (Browser gehörte Spur A) |
+| B3a-11 | Oberfläche: Konto nur an einer Veranstaltung öffnet ⚙ Kasse/Planung | Kataloge laden erst, wenn das Frontend `?event=` sendet (nach B3b, Spur A) | – | nicht gelaufen |
+| B3a-12 | Produktionsabzug: Messabfragen aus den Betriebshinweisen (Weitungen, Zuweisungen an Veranstaltungen mit organisationsweiten Rechten) | gezählt und dem Ausrichter genannt | – | nicht gelaufen |
+
+Automatisch belegt: `AppRightsMatrixTest` (11 Jobs nur an einer Veranstaltung × 256 Routen, 2816 Aufrufe, 0
+Abweichungen), `AppRightsMigrationTest`, `AccessTest`, `RouteSeparationTest` (461 Routen, 53 Ausnahmen). Bestehen
+bleiben die `b3a0`-Konten, W2 und ihre Sitzungen in `r2r_apps_b2`; W1 wurde im Fall B3a-04 „vorher“ gelöscht.

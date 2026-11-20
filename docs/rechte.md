@@ -54,9 +54,51 @@ Ohne Kontext bleiben Superadmin, Nutzer, Vereinsvertreter, Materialanbieter und 
 eigene Rollen ohne Plattform-Privileg wandern zum ersten Ausrichter, offene Einladungen ebenso. Beleg:
 `AssignmentScopeMigrationTest` („Rechte vorher ⊆ Rechte nachher“ in jedem Kontext einer Ein-Ausrichter-Installation).
 
+## Rechte je App (ADR-0117)
+
+Wer die Rolle einer App hat, **bedient sie und richtet sie ein**; die Trennung liegt in der Ressource:
+
+| Ressource | Bereich | Aktionen |
+|---|---|---|
+| EVENT | Veranstaltung einrichten (Stammdaten, Veröffentlichung, Dokumente, Anbieter einladen); READ = alle Lesesichten, READ OWN = Vereinssicht; CREATE/DELETE = anlegen/löschen | C, R, U, D |
+| COMPETITION | Regattabüro · Planung: Wettkämpfe, Tage, Rundenstruktur, Wertungskategorien der Veranstaltung | U |
+| REGISTRATION | Regattabüro · Meldungen, Teilnahmebedingungen der Veranstaltung, Mail an Vereine | wie bisher |
+| EXECUTION | Regattabüro · Renntag: Zeitplan, Aufrufen, Läufe, Lauf-Ergebnisse, Folgerunden, Klärung, manuelle Check-ins | U |
+| RESULT | Regattabüro · Ergebnisse: Urkunden versenden, Export-Mappe, Challenge-Prüfung | R, U |
+| INVOICE | Kasse; Bankverbindung, Kontakt und Rechnungsvorlage der Veranstaltung | C, R, U |
+| LIVE_DASHBOARD | Schiedsrichter: Dashboard und Prüfungsschweregrad | R, U |
+| TIMING | Zeitnahme: Leitstand, Posten, Typen, Ton-Sätze, Profil, Konfiguration, RaceClocker-Rennen, Geräte-Token, offizielle Zeiten | U |
+| APP_TIMING | Zeitnahme bedienen (Helfer-App): Marken, Sequenzen, Scharfschalten | U |
+| BOARD, STREAM | Anzeigen bzw. Livestream (ohne Umweg über UPDATE EVENT) | R, U |
+| TASK | Helfer: Aufgaben und Schichten | U |
+| TEMPLATE | Kataloge und Vorlagen des Ausrichters (Gebühren, Kategorien, Vorlagen, Teilnehmertypen, Bankverbindungen, Kontakte, Startlisten-/Importformate, Arbeitsarten, Dokument- und Urkundenvorlagen samt Vorgabe) | R, U |
+
+Lesen der Veranstaltung bleibt `READ EVENT`. Wer Ergebnisse aus RaceClocker holt, braucht EXECUTION **oder** TIMING;
+den Hinweis für alle setzt EXECUTION oder BOARD; Klärung und manuelle Check-ins LIVE_DASHBOARD oder EXECUTION.
+Das alte `PUT /event/{id}` verlangt bis B3c alle Abschnittsrechte (EVENT, COMPETITION, REGISTRATION, EXECUTION,
+RESULT, INVOICE, BOARD) zugleich.
+
+**Nur beim Ausrichter:** `CREATE EVENT`, `DELETE EVENT` und jedes Schreiben auf `TEMPLATE` und `ROLE` wirken nie aus
+einer Zuweisung an einer Veranstaltung – auch nicht mit `?event=` in der Query (`isOrganizerOnly`, geprüft in
+`Access.applies`). Solche Rollen bleiben an Veranstaltungen zuweisbar; die Privilegien schweigen dort und zählen dort
+nicht zur Teilmengenregel.
+
+**Kataloge im Veranstaltungskontext:** Die Katalog-Lesungen nehmen die optionale Query `event`. Ein Konto mit Rolle
+nur an der Veranstaltung liest so mit `READ TEMPLATE` oder dem Recht seines Bereichs (Tabelle im Plan B3, 2.12) die
+Kataloge des Ausrichters dieser Veranstaltung. Ohne `event` gilt der Kontext des Ausrichters.
+
+### Umstieg (Migration V202611202100)
+
+Jede Rolle mit `UPDATE EVENT` bekommt alle Teilrechte (COMPETITION, EXECUTION, TIMING, TASK, READ/UPDATE TEMPLATE,
+UPDATE REGISTRATION/INVOICE/RESULT/LIVE_DASHBOARD/BOARD/STREAM), jede Rolle mit `READ EVENT` `READ TEMPLATE`.
+`Job.kt` trägt dasselbe (Wettkampfleitung alle Teilrechte, jeder Job mit READ EVENT auch READ TEMPLATE). Beleg:
+`AppRightsMigrationTest` (jede Route vorher erreichbar ⇒ nachher erreichbar, genaue Zusatzrechte, wiederholbar),
+`AppRightsMatrixTest` (je Job an einer Veranstaltung genau die Routen seiner Rechte). Neu gebündelt werden die Jobs
+in B3b.
+
 ## Vergaberegeln
 
-1. Rollen anlegen, ändern, löschen und zuweisen kann nur, wer jedes ihrer Privilegien selbst hat – im Kontext, in dem zugewiesen wird.
+1. Rollen anlegen, ändern, löschen und zuweisen kann nur, wer jedes ihrer Privilegien selbst hat – im Kontext, in dem zugewiesen wird (an einer Veranstaltung ohne die Privilegien, die nur beim Ausrichter wirken).
 2. Niemand ändert die eigenen Rollenzuweisungen.
 3. Konten mit Superadmin-Rolle sieht und ändert nur, wer `UPDATE SYSTEM GLOBAL` trägt.
 
@@ -76,6 +118,7 @@ Superadmin-Konten nur mit UPDATE SYSTEM); entzogen wird beim Lösen der Zuordnun
 
 1. `Privilege.kt`: Ressource und `data object`.
 2. `Job.kt`: dem passenden Job hinzufügen. Beim nächsten Start bekommen es die statische Rolle und alle Kopien.
+   Ebene in `AccessScope.kt` (`Resource.level`) einordnen; schreibt es organisationsweit, in `isOrganizerOnly`.
 3. `documentation.yaml`: `Resource`-Enum ergänzen, `npm run generate`, Konstante in `privileges.ts`.
 4. Übersetzung `privilege.resource.<NAME>` in de/en/da.
 

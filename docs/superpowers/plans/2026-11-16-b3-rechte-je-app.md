@@ -8,8 +8,8 @@ Recht; erst danach werden die Jobs neu gebündelt.
 
 **Spec:** Design `2026-11-14-apps-einstellungen-ausrichter-design.md` 2.4, 3.3, 5.4, 6.2, 6.3, 7.3, 7.4, 10–12;
 Rechtekonzept `2026-09-07-rechtekonzept-design.md` §4, §6, Anhang A; ADR-0111, ADR-0114, ADR-0115, ADR-0116;
-`docs/rechte.md`. **ADR:** 0117 „Rechte je App“ (mit B3a). **Migrationen:** `V202611161000__rechte_je_app.sql`
-(B3a), `V202611161100__jobs_neu_gebuendelt.sql` (B3b). Vor dem Anlegen `ls backend/src/main/resources/db/migration |
+`docs/rechte.md`. **ADR:** 0117 „Rechte je App“ (mit B3a). **Migrationen:** `V202611202100__rechte_je_app.sql`
+(B3a; ursprünglich als `V202611161000` geplant), `V202611161100__jobs_neu_gebuendelt.sql` (B3b). Vor dem Anlegen `ls backend/src/main/resources/db/migration |
 tail` prüfen; ist eine Nummer belegt, die nächste freie nehmen und im Bericht nennen. Kein Abbau-Schritt: keine Spalte
 fällt weg, `UPDATE EVENT` bleibt als Recht bestehen.
 
@@ -597,7 +597,7 @@ ohne Verein) – die eine Stelle, die aus Scope und Konto den Vereinsfilter mach
   im Veranstaltungskontext nicht, aus Zuweisung beim Ausrichter in beiden.
 - **`AppRightsMigrationTest`** (Muster `AssignmentScopeMigrationTest`): Flyway bis `202611142310`, Bestand säen
   (Privilegien-Zeilen alt; Rollen: nur U EVENT, nur R EVENT, Kopie Wettkampfleitung ohne U BOARD, nur R EVENT OWN,
-  statische Jobs), dann bis `202611161000`. Für jede Rolle: **Routen vorher ⊆ Routen nachher**, gemessen an der
+  statische Jobs), dann bis `202611202100`. Für jede Rolle: **Routen vorher ⊆ Routen nachher**, gemessen an der
   Tabelle `RouteRights` (Testquelle `testing/RouteRights.kt`: je Route `before`/`after` als Any-Liste aus Abschnitt 2);
   genaue Zusatzrechte je Rolle; keine doppelten Privilegien-Zeilen; zweimaliges Ausführen des SQL ändert nichts.
 - **`AssignmentScopeMigrationTest`** anpassen: zweites `migrate` auf `target("202611142310")` begrenzen (sonst wächst
@@ -639,7 +639,7 @@ ohne Verein) – die eine Stelle, die aus Scope und Konto den Vereinsfilter mach
 `auth/boundary/Access.kt`. Test `AccessTest`. Neue Enum-Werte: alle `when` über `Privilege.Resource` auflisten
 (`AccessScope.level` ist erschöpfend – Compiler zeigt sie).
 
-**A2. Migration + Übergangs-Jobs** — `V202611161000__rechte_je_app.sql` (Abschnitt 4), `role/entity/Job.kt`
+**A2. Migration + Übergangs-Jobs** — `V202611202100__rechte_je_app.sql` (Abschnitt 4), `role/entity/Job.kt`
 (Wettkampfleitung alle Teilrechte; jeder Job mit `ReadEventGlobal` + `ReadTemplateGlobal`). Tests
 `AppRightsMigrationTest`, `AssignmentScopeMigrationTest` anpassen, `JobSeederTest`.
 
@@ -659,6 +659,22 @@ Test `CatalogReadInEventTest`, `RouteSeparationTest`-Fälle.
 einrichten über Ressource, „nur beim Ausrichter“, Kataloge über `?event=`, verworfene Alternativen aus Abschnitt 1/4/6),
 `docs/rechte.md` (Ressourcen-Tabelle, Regel), Betriebshinweise (Migration B3, Messabfrage Weitungen), Testkatalog
 Block B3a. `clean test` + HttpIT.
+
+### B3a – Abweichungen bei der Umsetzung (20.11.2026)
+
+- **Migrationsnummer** `V202611202100` statt `V202611161000` (Erstellzeit).
+- **Rundenstruktur der Wettkampf-Vorlage** (`/competitionTemplate/{id}/competitionSetup`) fehlte in 2.12: Dieselbe
+  Routen-Funktion hängt unter Wettkampf und Vorlage. Unter der Vorlage schreibt jetzt `U:TPL` und liest
+  `Any(R:TPL, U:COMP)`, unter dem Wettkampf `U:COMP` bzw. `R:EVENT`.
+- **Teilmengenregel der Vergabe:** Privilegien „nur beim Ausrichter“ zählen bei einer Zuweisung an einer Veranstaltung
+  nicht mit (`RoleService.checkRules(atEvent)`), sonst könnte eine Wettkampfleitung an der Veranstaltung ihren eigenen
+  Job dort nicht mehr vergeben (CREATE/DELETE EVENT wären im verengten Nutzer nicht mehr enthalten).
+- **Tests:** Die Befund-Fälle (`POST /fee|/role|/event?event=E`, `DELETE /event/E`) und `CatalogReadInEventTest` stehen
+  als eigene Fälle in `AppRightsMatrixTest` statt im `RouteSeparationTest` (dessen Konten tragen die Admin-Rolle; die
+  Fälle brauchen eigene Konten je Job). `testing/RouteRights.kt` ist aus dem Quelltext vor/nach erzeugt (275 Zeilen,
+  davon 10 „Rumpf zuerst“ und 13 öffentlich – beide nicht in der Matrix).
+- **`api/src/auth.tsp`:** Die `.tsp`-Katalogrouten sind Stubs ohne Operationen; die Query `event` und die Regeln stehen
+  dort als Kommentar am `Resource`-Enum (dem auch ROLE, STAFF, SYSTEM fehlten).
 
 ### B3b – Abschnitte, Jobs, OWN
 
