@@ -478,9 +478,12 @@ const DirectorScene = ({
                     p: 1.5,
                     overflow: {xs: 'auto', md: 'hidden'},
                 }}>
+                {/* Spalten nur ab md auf die Höhe begrenzt (`minHeight: {md: 0}`): einspaltig wachsen sie
+                    mit ihrem Inhalt und die Fläche scrollt — mit `minHeight: 0` schrumpften die
+                    Zeilen und die rechte Spalte lag über dem Probemodus. */}
                 {/* Linke Spalte: Programm bleibt oben stehen, darunter scrollen Probemodus und Szene —
                     die Regie soll beim Durchklicken der Phasen immer sehen, was gerade gesendet wird. */}
-                <Stack spacing={1.5} sx={{minHeight: 0}}>
+                <Stack spacing={1.5} sx={{minHeight: {md: 0}}}>
                     <Section
                         title={t('event.stream.director.program')}
                         hint={t('event.stream.director.programHint')}>
@@ -550,7 +553,7 @@ const DirectorScene = ({
 
                     <Stack
                         spacing={1.5}
-                        sx={{minHeight: 0, overflowY: {md: 'auto'}, pr: {md: 0.5}}}>
+                        sx={{minHeight: {md: 0}, overflowY: {md: 'auto'}, pr: {md: 0.5}}}>
                         <Section>
                             <DirectorTrialPanel
                                 trialMode={view?.trialMode ?? scene.trialMode}
@@ -605,7 +608,9 @@ const DirectorScene = ({
                 {/* Rechte Spalte: Grafiken — im Einrichten alle acht zum Einstellen, sonst die
                     eingeschalteten mit ihren Regie-Schaltern. */}
                 {setup ? (
-                    <Stack spacing={1} sx={{minHeight: 0, overflowY: {md: 'auto'}, pr: {md: 0.5}}}>
+                    <Stack
+                        spacing={1}
+                        sx={{minHeight: {md: 0}, overflowY: {md: 'auto'}, pr: {md: 0.5}}}>
                         <Typography variant="caption" color="text.secondary" sx={{px: 0.5}}>
                             {t('event.stream.setup.graphicsHint')}
                         </Typography>
@@ -674,7 +679,7 @@ const DirectorScene = ({
                 ) : (
                     <Stack
                         spacing={1.5}
-                        sx={{minHeight: 0, overflowY: {md: 'auto'}, pr: {md: 0.5}}}>
+                        sx={{minHeight: {md: 0}, overflowY: {md: 'auto'}, pr: {md: 0.5}}}>
                         {view && view.graphics.length === 0 && (
                             <Typography color="text.secondary" sx={{p: 2}}>
                                 {t('event.stream.panel.noGraphics')}
