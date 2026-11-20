@@ -2,12 +2,8 @@ import {Button, DialogActions, DialogContent, DialogTitle, Stack, Typography} fr
 import {FormContainer, useForm} from 'react-hook-form-mui'
 import {useState} from 'react'
 import {useTranslation} from 'react-i18next'
-import {getEventTimingConfig, updateEventTimingConfig} from '@api/sdk.gen.ts'
-import {
-    EventTimingConfigDto,
-    EventTimingConfigRequest,
-    StartDisplaySettingsDto,
-} from '@api/types.gen.ts'
+import {getEventTimingConfig} from '@api/sdk.gen.ts'
+import {StartDisplaySettingsDto} from '@api/types.gen.ts'
 import BaseDialog from '@components/BaseDialog.tsx'
 import FormInputNumber from '@components/form/input/FormInputNumber.tsx'
 import FormInputSwitch from '@components/form/input/FormInputSwitch.tsx'
@@ -19,9 +15,11 @@ import {
     START_DISPLAY_FOLLOWING_MIN,
     START_DISPLAY_SCALE_MAX,
     START_DISPLAY_SCALE_MIN,
-    isDefaultStartDisplay,
 } from '@utils/timing/startDisplay.ts'
-import {isRequestNetworkError, runRequest} from '@utils/request.ts'
+import {
+    timingConfigErrorKey,
+    writeTimingConfig,
+} from '@components/event/timing/timingConfigWrite.ts'
 
 export type StartDisplaySettingsDialogProps = {
     open: boolean
@@ -40,11 +38,9 @@ export type StartDisplaySettingsDialogProps = {
  * kein Geräte-Vorzug. Der Gewinn ist die Sicht: Wer die Schalter hier umlegt, sieht dahinter
  * sofort, was er tut — der Server verteilt den neuen Stand über `settingsChanged`.
  *
- * Der Umweg über GET und anschließendes PUT ist Absicht und keine Bequemlichkeit: Der Endpunkt
- * schreibt die ganze Zeitnahme-Konfiguration in einem Stück (System, Dateiformate, Abruf-Takte,
- * Genauigkeit). Deshalb wird bei jedem Öffnen der aktuelle Stand geladen und beim Speichern
- * unverändert zurückgeschickt — ersetzt wird ausschließlich der Anzeige-Block. Ein eigener,
- * schmalerer Endpunkt wäre eine Backend-Änderung, und die gehört nicht in diesen Umzug.
+ * Der Endpunkt schreibt die ganze Zeitnahme-Konfiguration in einem Stück. Gespeichert wird deshalb
+ * über `writeTimingConfig` (ADR-0118): frisch lesen, nur den Anzeige-Block ersetzen, schreiben —
+ * nicht mehr der Stand vom Öffnen des Dialogs, der eine Änderung im Leitstand zurückgesetzt hätte.
  */
 const StartDisplaySettingsDialog = ({open, onClose, eventId}: StartDisplaySettingsDialogProps) => {
     const {t} = useTranslation()
@@ -92,29 +88,13 @@ const StartDisplaySettingsDialog = ({open, onClose, eventId}: StartDisplaySettin
         },
     }
 
-    const onSubmit = async (values: StartDisplaySettingsDto, loaded: EventTimingConfigDto) => {
-        const body: EventTimingConfigRequest = {
-            // Alles andere geht unverändert zurück, wie es gelesen wurde: Dieser Dialog ist für
-            // den Anzeige-Block zuständig und für nichts sonst.
-            ...loaded,
-            // Ein unangetasteter Block wird wieder zu `null` — so bleibt die Veranstaltung an den
-            // eingebauten Vorgaben HÄNGEN statt sie einzufrieren; dieselbe Überlegung wie im
-            // Veranstaltungs-Formular (siehe eventTimingConfigForm.ts).
-            startDisplay: isDefaultStartDisplay(values) ? null : values,
-        }
-
-        const {error} = await runRequest(setSubmitting, () =>
-            updateEventTimingConfig({path: {eventId}, body}),
+    const onSubmit = async (values: StartDisplaySettingsDto) => {
+        setSubmitting(true)
+        const result = await writeTimingConfig(eventId, {startDisplay: values}).finally(() =>
+            setSubmitting(false),
         )
-
-        if (isRequestNetworkError(error)) {
-            feedback.error(t('common.error.network'))
-        } else if (error) {
-            feedback.error(
-                error.status.value === 422
-                    ? t('event.timing.invalid')
-                    : t('common.error.unexpected'),
-            )
+        if (!result.ok) {
+            feedback.error(t(timingConfigErrorKey(result)))
         } else {
             // Kein Neuladen von Hand: Der Server schickt `settingsChanged`, und der Bildschirm
             // dahinter zeichnet sich neu, noch während der Dialog zufällt.
@@ -130,9 +110,9 @@ const StartDisplaySettingsDialog = ({open, onClose, eventId}: StartDisplaySettin
                 FormProps={{style: {display: 'contents'}}}
                 formContext={formContext}
                 onSuccess={values => {
-                    // Ohne geladenen Stand gibt es nichts, worin der Block ersetzt werden könnte;
-                    // der Speichern-Knopf ist dann ohnehin gesperrt.
-                    if (config !== null) void onSubmit(values, config)
+                    // Erst speichern, wenn das Formular den echten Stand zeigt (sonst stünden die
+                    // Vorgaben im Formular und würden gespeichert); der Knopf ist bis dahin gesperrt.
+                    if (config !== null) void onSubmit(values)
                 }}>
                 <DialogContent dividers={true}>
                     <Stack spacing={3}>
