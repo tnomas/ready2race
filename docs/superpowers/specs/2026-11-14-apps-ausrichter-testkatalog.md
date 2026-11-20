@@ -209,6 +209,20 @@ zuweisbar). „vorher“ = B2-Jar auf 8141, „nachher“ = B3a-Jar auf 8141 (Mi
 | B3a-11 | Oberfläche: Konto nur an einer Veranstaltung öffnet ⚙ Kasse/Planung | Kataloge laden erst, wenn das Frontend `?event=` sendet (nach B3b, Spur A) | – | nicht gelaufen |
 | B3a-12 | Produktionsabzug: Messabfragen aus den Betriebshinweisen (Weitungen, Zuweisungen an Veranstaltungen mit organisationsweiten Rechten) | gezählt und dem Ausrichter genannt | – | nicht gelaufen |
 
+**Review B3a (20.11.2026)**, Konten `b3r-<job>@test.invalid` (Präfix `b3f0`, je Job nur an der DM 5eed0001 und an W2;
+`b3r-kasseb`/`b3r-leitungb` nur an „Review B1“ des Ausrichters B), Rechnung `b3f0…01a1` (Meldung der Zeitstrahl-
+Regatta), Bankverbindungen `b3f0…02a1` (A) und `b3f0…02b1` (B). Vorher/nachher-Messung: alle 273 Routen aus
+`RouteRights` je Job an W2 mit B2- und B3a-Jar (2457 Aufrufe je Lauf).
+
+| Fall | Schritte | Erwartung | Stand |
+|---|---|---|---|
+| B3a-13 | Kasse nur an DM: `PUT /invoice/<Rechnung der Zeitstrahl-Regatta>?event=DM` `{"paid":true}` | 404 (Kontext) | vorher **204, als bezahlt markiert**; nach `0a20fb9d` 404 (gegen 8141 belegt) |
+| B3a-14 | Kasse nur an „Review B1“ (Ausrichter B): `GET /bankAccount?event=<B1>` | nur Bankverbindungen von B | **liefert auch die von A** (Listen filtern erst ab B4) – offen, B4 |
+| B3a-15 | Vorher/nachher je Job an W2 | Verluste nur „nur beim Ausrichter“ der Wettkampfleitung; Weitungen nur die beschlossenen | 53 Verluste (alle Katalog-Schreiben der Leitung an W2), 27 Weitungen (Meldestelle richtet Meldungen ein, Schiedsrichter Prüfungsschweregrad, **Sprecher „Hinweis für alle“**, alle READ-EVENT-Jobs lesen Dokumentvorlagen-Listen) |
+| B3a-16 | Unabhängige Stichprobe: 57 Routen aus dem Plan (2.1–2.12, von Hand) × 9 Jobs an DM | wie Plan | 513 Aufrufe, 0 Abweichungen |
+| B3a-17 | Oberfläche Sprecher: Renntag › „Hinweis schalten“ | Knopf erst nach Umstellung der Oberfläche; Server lässt es zu (U BOARD), bis B3b dem Sprecher U BOARD nimmt | nicht gelaufen |
+| B3a-18 | Websocket `timing` mit einer Rolle nur U TIMING (eigene Rolle) | Handshake angenommen | nicht gelaufen |
+
 Automatisch belegt: `AppRightsMatrixTest` (11 Jobs nur an einer Veranstaltung × 256 Routen, 2816 Aufrufe, 0
 Abweichungen), `AppRightsMigrationTest`, `AccessTest`, `RouteSeparationTest` (461 Routen, 53 Ausnahmen). Bestehen
 bleiben die `b3a0`-Konten, W2 und ihre Sitzungen in `r2r_apps_b2`; W1 wurde im Fall B3a-04 „vorher“ gelöscht.

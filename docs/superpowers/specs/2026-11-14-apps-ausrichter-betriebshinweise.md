@@ -177,3 +177,19 @@ where h.event is not null and exists (
   (`UPDATE TEMPLATE`), die eines Wettkampfs Planung (`UPDATE COMPETITION`).
 - Die Oberfläche fragt weiter `updateEventGlobal` ab (Umstellung nach B3b, Spur A); für Admin und Wettkampfleitung
   ändert sich nichts. Eigene Rollen mit nur einem der neuen Rechte sehen Knöpfe erst nach der Umstellung.
+- **Weitungen der statischen Jobs (Review B3a, vorher/nachher gemessen):** Meldestelle richtet Meldungen ein
+  (Mail an Vereine samt Empfängerliste, Teilnahmebedingungen der Veranstaltung anlegen/löschen/QR-Pflicht,
+  Bedingungen bestätigen, Meldebericht-Vorlage der Veranstaltung); Kasse ordnet Bankverbindung, Kontakt und
+  Rechnungsvorlage der Veranstaltung zu; Schiedsrichter ändern den Prüfungsschweregrad; **Sprecher schalten den
+  „Hinweis für alle“** (`PUT /event/{id}/notice`, weil der Sprecher bis B3b noch `UPDATE BOARD` trägt).
+- **Rechnungen** löst die Kontextprüfung seit dem Review B3a auf die Veranstaltung ihrer Meldung auf. Vorher
+  markierte eine Kasse nur an Veranstaltung A1 mit `?event=A1` jede Rechnung einer anderen Veranstaltung desselben
+  Ausrichters als bezahlt. Den Rechnungs-Download eines Vereins (OWN) gibt es damit nur, solange die Veranstaltung
+  veröffentlicht ist.
+- **Offen bis B4:** Katalog-Listen filtern nicht nach Ausrichter. Wer an irgendeiner Veranstaltung READ TEMPLATE
+  oder Kasse hat, liest mit `?event=<seine>` die Bankverbindungen (IBAN), Kontakte und Vorlagen **aller** Ausrichter;
+  ebenso `GET /invoice` alle Rechnungen. Solange es nur einen Ausrichter gibt, ist das ohne Wirkung; vor dem
+  zweiten Ausrichter in Produktion muss B4 stehen.
+- Die zweite Messabfrage oben listet jede Wettkampfleitung an einer Veranstaltung (der Job trägt CREATE/DELETE
+  EVENT); ein Treffer heißt nur, dass das Konto Kataloge an der Veranstaltung nicht mehr schreibt, nicht, dass es
+  das je tat.
