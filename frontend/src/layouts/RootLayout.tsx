@@ -114,7 +114,9 @@ const RootLayoutFrame = () => {
     const showModeChip = Config.mode === 'development' || Config.mode === 'test'
 
     return (
-        <AppSettingsProvider eventId={user.loggedIn ? eventId : null}>
+        <AppSettingsProvider
+            eventId={user.loggedIn ? eventId : null}
+            place={`${location.pathname}?${String((location.search as {tab?: unknown}).tab ?? '')}`}>
             <FullWidthLayoutContext.Provider value={setFullWidth}>
                 <Box
                     sx={{

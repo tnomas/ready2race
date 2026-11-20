@@ -52,12 +52,28 @@ const navHeightOf = (box: HTMLElement | null): number =>
  */
 export const AppSettingsProvider = ({
     eventId,
+    place,
     children,
 }: {
     eventId: string | null
+    /**
+     * Der Ort laut Adresse (Pfad und Reiter). Die Fläche gehört zu dem Ort, an dem sie geöffnet
+     * wurde: Wechselt er (Browser-Zurück, Link), ist sie zu. Abgeleitet statt per Effekt, damit
+     * eine Seite, die nach dem Wechsel per `?settings=` öffnet, nicht gleich wieder geschlossen
+     * wird (Effekte der Seite laufen vor denen des Rahmens).
+     */
+    place: string
     children: ReactNode
 }) => {
-    const [request, setRequest] = useState<SettingsRequest | null>(null)
+    const [opened, setOpened] = useState<{request: SettingsRequest; place: string} | null>(null)
+    const placeRef = useRef(place)
+    placeRef.current = place
+    const request = opened !== null && opened.place === place ? opened.request : null
+    const setRequest = useCallback(
+        (next: SettingsRequest | null) =>
+            setOpened(next ? {request: next, place: placeRef.current} : null),
+        [],
+    )
     const [changedAt, setChangedAt] = useState(0)
     const [deviceTarget, setDeviceTarget] = useState<HTMLElement | null>(null)
     const [deviceCount, setDeviceCount] = useState(0)
@@ -70,7 +86,7 @@ export const AppSettingsProvider = ({
         if (shownEvent.current === eventId) return
         shownEvent.current = eventId
         setRequest(null)
-    }, [eventId])
+    }, [eventId, setRequest])
 
     const registerDevice = useCallback(() => {
         setDeviceCount(n => n + 1)
@@ -111,7 +127,7 @@ export const AppSettingsProvider = ({
     )
     const guardedRequest = useCallback(
         (next: SettingsRequest | null) => guarded(() => setRequest(next)),
-        [guarded],
+        [guarded, setRequest],
     )
 
     const value = useMemo<AppSettingsContextValue>(

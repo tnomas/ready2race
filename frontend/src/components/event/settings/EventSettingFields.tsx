@@ -3,7 +3,7 @@ import {Button, MenuItem, Stack, Switch, TextField} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {format, parseISO} from 'date-fns'
 import {getEvent} from '@api/sdk.gen.ts'
-import {EventDto} from '@api/types.gen.ts'
+import {ApiError, EventDto} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {ErrorState, LoadingState, SettingRow, SettingStatus} from '@components/ui'
 import {useAppSettings, useSettingsDraft} from '@components/appbar/appSettingsContext.ts'
@@ -64,7 +64,8 @@ export const EventSettingsProvider = ({
                 return true
             }
             setStatus(s => ({...s, [key]: 'error'}))
-            const httpStatus = (result.error as {status?: number} | undefined)?.status
+            // Fehlerrumpf des Servers (`ApiError`): der Status steckt in `status.value`.
+            const httpStatus = (result.error as Partial<ApiError> | undefined)?.status?.value
             feedback.error(
                 httpStatus === 403 ? t('settings.error.forbidden') : t('settings.error.save'),
             )
