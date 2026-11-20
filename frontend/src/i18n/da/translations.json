@@ -1410,7 +1410,7 @@
         "tabTitle": "Tidtagning",
         "inheritedHint": {
           "1": "Tidtagningssystem og filformater gælder for hele stævnet og vedligeholdes ",
-          "2": "i tidtagningens indstillinger (⚙)",
+          "2": "i kontrolpulten under Opsæt › Grundlag",
           "3": ". Her tildeles kun, hvad denne konkurrence tages tid med."
         },
         "incomplete": {

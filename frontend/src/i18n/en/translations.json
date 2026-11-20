@@ -1410,7 +1410,7 @@
         "tabTitle": "Timing",
         "inheritedHint": {
           "1": "The timing system and the file formats apply to the whole event and are maintained ",
-          "2": "in the timing app's settings (⚙)",
+          "2": "in the control desk under Set up › Basics",
           "3": ". Here you only assign what this competition is timed with."
         },
         "incomplete": {

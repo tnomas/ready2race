@@ -1410,7 +1410,7 @@
         "tabTitle": "Zeitnahme",
         "inheritedHint": {
           "1": "Zeitnahme-System und Dateiformate gelten für die ganze Veranstaltung und werden ",
-          "2": "im Zahnrad der Zeitnahme",
+          "2": "im Leitstand unter Einrichten › Grundlagen",
           "3": " gepflegt. Hier wird nur zugeordnet, womit dieser Wettkampf gestoppt wird."
         },
         "incomplete": {

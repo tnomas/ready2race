@@ -35,7 +35,7 @@ const CompetitionTimingConfig = () => {
                         <InlineLink
                             to={'/event/$eventId/timing/leitstand'}
                             params={{eventId}}
-                            search={{setup: 'profiles'}}>
+                            search={{setup: 'basics'}}>
                             <Trans i18nKey={'event.competition.timing.inheritedHint.2'} />
                         </InlineLink>
                         <Trans i18nKey={'event.competition.timing.inheritedHint.3'} />
