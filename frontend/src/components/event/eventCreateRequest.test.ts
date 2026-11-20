@@ -10,32 +10,15 @@ const form = {
 }
 
 describe('createEventRequest', () => {
-    // Der Server bindet CreateEventRequest mit Kotlin-Pflichtfeldern ohne Vorgabe; fehlt eines,
-    // antwortet er 400 („Failed to convert request body“), obwohl der generierte Typ es optional
-    // nennt. Genau das brach das Anlegen im knappen Dialog (A3a-Review).
-    it('schickt jedes Pflichtfeld des Servers mit', () => {
-        const request = createEventRequest(form)
-        for (const key of [
-            'name',
-            'published',
-            'challengeEvent',
-            'allowSelfSubmission',
-            'submissionNeedsVerification',
-            'allowParticipantSelfRegistration',
-            'showBreaksOnPublicBoards',
-            'publicResultsVisibility',
-            'allowCrossClubRegistration',
-        ] as const) {
-            expect(request[key], key).not.toBeUndefined()
-        }
-    })
-
-    it('legt unveröffentlicht und mit den zurückhaltenden Vorgaben an', () => {
+    // Seit B3b setzt der Server die Vorgaben selbst (CreateEventRequest: nur name und
+    // challengeEvent Pflicht); die Oberfläche schickt nur, was der Dialog abfragt.
+    it('schickt nur, was der Dialog abfragt', () => {
+        expect(Object.keys(createEventRequest(form)).sort()).toEqual(
+            ['challengeEvent', 'challengeResultType', 'description', 'location', 'name'].sort(),
+        )
         expect(createEventRequest(form)).toMatchObject({
-            published: false,
-            showBreaksOnPublicBoards: false,
-            publicResultsVisibility: 'FINISHED_ONLY',
-            allowCrossClubRegistration: false,
+            name: 'Förde-Sprint',
+            challengeEvent: false,
         })
     })
 

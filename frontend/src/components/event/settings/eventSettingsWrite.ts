@@ -1,53 +1,76 @@
-import {getEvent, updateEvent} from '@api/sdk.gen.ts'
-import {EventDto, UpdateEventRequest} from '@api/types.gen.ts'
-import {eventDtoToUpdateRequest} from '@components/event/eventUpdateRequest.ts'
+import {
+    updateEventCashSettings,
+    updateEventDisplaysSettings,
+    updateEventPlanningSettings,
+    updateEventRaceDaySettings,
+    updateEventRegistrationSettings,
+    updateEventResultsSettings,
+    updateEventSetup,
+} from '@api/sdk.gen.ts'
+import {EventDto} from '@api/types.gen.ts'
 import {createKeyedQueue} from './keyedQueue.ts'
+import {
+    EventSettingsBodies,
+    EventSettingsPatch,
+    EventSettingsSectionKey,
+    splitEventSettingsPatch,
+} from './eventSettingsSections.ts'
+
+export type {EventSettingsPatch} from './eventSettingsSections.ts'
 
 /**
- * Die EINE Stelle, über die Einstellungen der Veranstaltung geschrieben werden (ADR-0116).
+ * Die EINE Stelle, über die Einstellungen der Veranstaltung geschrieben werden (ADR-0116, ADR-0120).
  *
- * `PUT /event/{id}` kennt kein Teil-Update: Wer ein Feld ändert, schickt alle anderen mit. Bis
- * Stufe A3a trugen zwei Formulare („Veranstaltung bearbeiten" und „Einstellungen") die Werte des
- * jeweils anderen aus ihrem Ladestand mit — wer in einem Fenster speicherte, setzte still zurück,
- * was ein anderes Fenster inzwischen geändert hatte. Hier wird deshalb **vor jedem Schreiben frisch
- * gelesen** und nur das geänderte Feld ersetzt; Schreibvorgänge derselben Veranstaltung laufen
- * nacheinander, damit zwei schnelle Schalter sich nicht überholen.
- *
- * Stufe B3 teilt `PUT /event` in Abschnitte mit eigenem Recht; dann ändert sich nur diese Datei.
+ * Der Server nimmt sie in sieben Abschnitten an, je Abschnitt mit eigenem Recht (ADR-0119): die
+ * Meldestelle schreibt Meldungen, die Kasse die Kasse, „Veranstaltung einrichten" die Stammdaten.
+ * Der Patch wird nach `eventSettingsSections.ts` aufgeteilt; jeder Abschnitt bekommt nur seine
+ * geänderten Felder (Teil-Update), geleert wird über `clear`. Frisch lesen vor dem Schreiben ist
+ * damit nicht mehr nötig – niemand schickt Felder mit, die er nicht geändert hat. Schreibvorgänge
+ * derselben Veranstaltung laufen weiter nacheinander.
  */
 
-/** Die Felder, die Einstellungen ändern dürfen (alles am Update-Request). */
-export type EventSettingsPatch = Partial<UpdateEventRequest>
-
 export type EventSettingsApi = {
-    read: (eventId: string) => Promise<{data?: EventDto; error?: unknown}>
-    write: (eventId: string, body: UpdateEventRequest) => Promise<{error?: unknown}>
+    [S in EventSettingsSectionKey]: (
+        eventId: string,
+        body: EventSettingsBodies[S],
+    ) => Promise<{error?: unknown}>
 }
 
 export type EventSettingsResult =
-    | {ok: true; event: EventDto}
-    | {ok: false; stage: 'read' | 'write'; error: unknown}
+    | {ok: true}
+    | {ok: false; section: EventSettingsSectionKey; error: unknown}
 
 const defaultApi: EventSettingsApi = {
-    read: eventId => getEvent({path: {eventId}}),
-    write: (eventId, body) => updateEvent({path: {eventId}, body}),
+    setup: (eventId, body) => updateEventSetup({path: {eventId}, body}),
+    planning: (eventId, body) => updateEventPlanningSettings({path: {eventId}, body}),
+    registration: (eventId, body) => updateEventRegistrationSettings({path: {eventId}, body}),
+    raceDay: (eventId, body) => updateEventRaceDaySettings({path: {eventId}, body}),
+    results: (eventId, body) => updateEventResultsSettings({path: {eventId}, body}),
+    cash: (eventId, body) => updateEventCashSettings({path: {eventId}, body}),
+    displays: (eventId, body) => updateEventDisplaysSettings({path: {eventId}, body}),
 }
 
-/** Der Request aus dem frischen Stand und dem Patch — nur die Felder des Patch ändern sich. */
-export const applyEventSettingsPatch = (
-    fresh: EventDto,
-    patch: EventSettingsPatch,
-): UpdateEventRequest => ({...eventDtoToUpdateRequest(fresh), ...patch})
-
-/** Der Stand nach dem Schreiben, ohne erneuten Abruf: frisch gelesen plus Patch. */
-const mergedDto = (fresh: EventDto, patch: EventSettingsPatch): EventDto =>
-    ({...fresh, ...patch}) as EventDto
+/** Der Stand nach dem Schreiben, ohne erneuten Abruf: bisheriger Stand plus Patch. */
+export const applyEventSettingsPatch = (event: EventDto, patch: EventSettingsPatch): EventDto => {
+    const next: Record<string, unknown> = {...event}
+    for (const [field, value] of Object.entries(patch)) {
+        next[field] = value === '' || value === null ? undefined : value
+    }
+    return next as EventDto
+}
 
 const enqueue = createKeyedQueue()
 
+const send = <S extends EventSettingsSectionKey>(
+    api: EventSettingsApi,
+    section: S,
+    eventId: string,
+    body: EventSettingsBodies[S],
+) => api[section](eventId, body)
+
 /**
- * Schreibt die Felder des [patch] in die Veranstaltung: frisch lesen, Patch anwenden, schreiben.
- * Aufrufe für dieselbe Veranstaltung warten aufeinander.
+ * Schreibt die Felder des [patch] in ihre Abschnitte. Aufrufe für dieselbe Veranstaltung warten
+ * aufeinander; ein Fehler bricht ab und nennt den Abschnitt.
  */
 export function writeEventSettings(
     eventId: string,
@@ -55,10 +78,10 @@ export function writeEventSettings(
     api: EventSettingsApi = defaultApi,
 ): Promise<EventSettingsResult> {
     return enqueue(eventId, async (): Promise<EventSettingsResult> => {
-        const {data: fresh, error: readError} = await api.read(eventId)
-        if (readError || !fresh) return {ok: false, stage: 'read', error: readError}
-        const {error: writeError} = await api.write(eventId, applyEventSettingsPatch(fresh, patch))
-        if (writeError) return {ok: false, stage: 'write', error: writeError}
-        return {ok: true, event: mergedDto(fresh, patch)}
+        for (const write of splitEventSettingsPatch(patch)) {
+            const {error} = await send(api, write.section, eventId, write.body)
+            if (error) return {ok: false, section: write.section, error}
+        }
+        return {ok: true}
     })
 }

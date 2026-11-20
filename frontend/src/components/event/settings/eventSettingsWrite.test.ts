@@ -1,12 +1,13 @@
 import {describe, expect, it} from 'vitest'
-import {EventDto, UpdateEventRequest} from '@api/types.gen.ts'
+import {EventDto} from '@api/types.gen.ts'
 import {
     applyEventSettingsPatch,
     EventSettingsApi,
     writeEventSettings,
 } from './eventSettingsWrite.ts'
+import {EventSettingsSectionKey} from './eventSettingsSections.ts'
 
-const stale: EventDto = {
+const event: EventDto = {
     id: 'e1',
     name: 'DM Coastal',
     description: 'alt',
@@ -27,94 +28,85 @@ const stale: EventDto = {
     executionAutoRefreshSeconds: 5,
 }
 
-/** Ein Server im Speicher: liest den aktuellen Stand, schreibt den ganzen Request. */
-const fakeServer = (initial: EventDto) => {
-    let current = {...initial}
-    const writes: UpdateEventRequest[] = []
+type Call = {section: EventSettingsSectionKey; eventId: string; body: unknown}
+
+/** Ein Server im Speicher, der je Abschnitt mitschreibt und auf Wunsch einen Abschnitt verweigert. */
+const fakeApi = (forbidden: EventSettingsSectionKey[] = []) => {
+    const calls: Call[] = []
+    const handler =
+        (section: EventSettingsSectionKey) =>
+        async (eventId: string, body: unknown): Promise<{error?: unknown}> => {
+            calls.push({section, eventId, body})
+            return forbidden.includes(section) ? {error: {status: 403}} : {}
+        }
     const api: EventSettingsApi = {
-        read: async () => ({data: {...current}}),
-        write: async (_id, body) => {
-            writes.push(body)
-            current = {...current, ...body}
-            return {}
-        },
+        setup: handler('setup'),
+        planning: handler('planning'),
+        registration: handler('registration'),
+        raceDay: handler('raceDay'),
+        results: handler('results'),
+        cash: handler('cash'),
+        displays: handler('displays'),
     }
-    return {api, writes, current: () => current}
+    return {api, calls}
 }
 
-describe('applyEventSettingsPatch', () => {
-    it('ändert nur die Felder des Patch', () => {
-        const request = applyEventSettingsPatch(stale, {published: true})
-        expect(request.published).toBe(true)
-        expect(request.name).toBe('DM Coastal')
-        expect(request.chainProgressionMode).toBe('DEAKTIVIERT')
-        expect(request.executionAutoRefreshSeconds).toBe(5)
+describe('writeEventSettings', () => {
+    it('schreibt ein Feld über seinen Abschnitt, nur mit diesem Feld', async () => {
+        const {api, calls} = fakeApi()
+        const result = await writeEventSettings('e1', {invoicePrefix: 'CRF26'}, api)
+        expect(result).toEqual({ok: true})
+        expect(calls).toEqual([{section: 'cash', eventId: 'e1', body: {invoicePrefix: 'CRF26'}}])
     })
 
-    it('leert ein Feld, wenn der Patch es ausdrücklich auf undefined setzt', () => {
-        const request = applyEventSettingsPatch(stale, {description: undefined})
-        expect(request.description).toBeUndefined()
-        expect(request.location).toBe('Kiel')
+    it('leert über clear', async () => {
+        const {api, calls} = fakeApi()
+        await writeEventSettings('e1', {registrationAvailableTo: undefined}, api)
+        expect(calls[0]).toMatchObject({
+            section: 'registration',
+            body: {clear: ['registrationAvailableTo']},
+        })
+    })
+
+    it('Stammdaten gehen an setup', async () => {
+        const {api, calls} = fakeApi()
+        await writeEventSettings('e1', {published: true}, api)
+        expect(calls.map(c => c.section)).toEqual(['setup'])
+    })
+
+    it('meldet den verweigerten Abschnitt und schreibt danach nichts mehr', async () => {
+        const {api, calls} = fakeApi(['setup'])
+        const result = await writeEventSettings('e1', {name: 'X', invoicePrefix: 'Y'}, api)
+        expect(result).toEqual({ok: false, section: 'setup', error: {status: 403}})
+        expect(calls).toHaveLength(1)
+    })
+
+    it('ein Fehler hält die Warteschlange nicht an', async () => {
+        const {api, calls} = fakeApi(['setup'])
+        const first = writeEventSettings('e1', {published: true}, api)
+        const second = writeEventSettings('e1', {showBreaksOnPublicBoards: true}, api)
+        expect((await first).ok).toBe(false)
+        expect((await second).ok).toBe(true)
+        expect(calls.map(c => c.section)).toEqual(['setup', 'displays'])
+    })
+
+    it('ein leerer Patch schreibt nichts', async () => {
+        const {api, calls} = fakeApi()
+        expect(await writeEventSettings('e1', {}, api)).toEqual({ok: true})
+        expect(calls).toHaveLength(0)
     })
 })
 
-describe('writeEventSettings', () => {
-    it('liest vor dem Schreiben frisch: eine fremde Änderung bleibt stehen', async () => {
-        const server = fakeServer(stale)
-        // Ein anderes Fenster hat inzwischen die Automatik eingeschaltet.
-        await server.api.write('e1', {
-            ...applyEventSettingsPatch(stale, {chainProgressionMode: 'SCHIEDSRICHTER'}),
-        })
-        const result = await writeEventSettings('e1', {published: true}, server.api)
-        expect(result.ok).toBe(true)
-        expect(server.current().published).toBe(true)
-        expect(server.current().chainProgressionMode).toBe('SCHIEDSRICHTER')
+describe('applyEventSettingsPatch', () => {
+    it('ändert nur die Felder des Patch', () => {
+        const next = applyEventSettingsPatch(event, {published: true})
+        expect(next.published).toBe(true)
+        expect(next.name).toBe('DM Coastal')
+        expect(next.executionAutoRefreshSeconds).toBe(5)
     })
 
-    it('zwei schnelle Schreibvorgänge überschreiben sich nicht', async () => {
-        const server = fakeServer(stale)
-        await Promise.all([
-            writeEventSettings('e1', {published: true}, server.api),
-            writeEventSettings('e1', {showBreaksOnPublicBoards: true}, server.api),
-        ])
-        expect(server.current().published).toBe(true)
-        expect(server.current().showBreaksOnPublicBoards).toBe(true)
-        expect(server.writes).toHaveLength(2)
-    })
-
-    it('meldet Lesefehler ohne zu schreiben', async () => {
-        const server = fakeServer(stale)
-        const api: EventSettingsApi = {...server.api, read: async () => ({error: {status: 500}})}
-        const result = await writeEventSettings('e1', {published: true}, api)
-        expect(result).toEqual({ok: false, stage: 'read', error: {status: 500}})
-        expect(server.writes).toHaveLength(0)
-    })
-
-    it('meldet Schreibfehler und hält die Warteschlange nicht an', async () => {
-        const server = fakeServer(stale)
-        let fail = true
-        const api: EventSettingsApi = {
-            read: server.api.read,
-            write: async (id, body) => {
-                if (fail) {
-                    fail = false
-                    return {error: {status: 403}}
-                }
-                return server.api.write(id, body)
-            },
-        }
-        const first = writeEventSettings('e1', {published: true}, api)
-        const second = writeEventSettings('e1', {invoicePrefix: 'X'}, api)
-        expect((await first).ok).toBe(false)
-        expect((await second).ok).toBe(true)
-        expect(server.current().invoicePrefix).toBe('X')
-        expect(server.current().published).toBe(false)
-    })
-
-    it('liefert den Stand nach dem Schreiben', async () => {
-        const server = fakeServer(stale)
-        const result = await writeEventSettings('e1', {invoicePrefix: 'Z'}, server.api)
-        expect(result.ok && result.event.invoicePrefix).toBe('Z')
-        expect(result.ok && result.event.name).toBe('DM Coastal')
+    it('ein geleertes Feld fehlt danach', () => {
+        expect(applyEventSettingsPatch(event, {description: undefined}).description).toBeUndefined()
+        expect(applyEventSettingsPatch(event, {location: ''}).location).toBeUndefined()
     })
 })

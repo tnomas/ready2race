@@ -3,11 +3,12 @@ import {Button, MenuItem, Stack, Switch, TextField} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {format, parseISO} from 'date-fns'
 import {getEvent} from '@api/sdk.gen.ts'
-import {EventDto, UpdateEventRequest} from '@api/types.gen.ts'
+import {EventDto} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {ErrorState, LoadingState, SettingRow, SettingStatus} from '@components/ui'
 import {useAppSettings, useSettingsDraft} from '@components/appbar/appSettingsContext.ts'
-import {EventSettingsPatch, writeEventSettings} from './eventSettingsWrite.ts'
+import {applyEventSettingsPatch, writeEventSettings} from './eventSettingsWrite.ts'
+import {EventSettingsPatch} from './eventSettingsSections.ts'
 import {
     EditableContext,
     EventSettingsContext,
@@ -57,7 +58,7 @@ export const EventSettingsProvider = ({
             setStatus(s => ({...s, [key]: 'saving'}))
             const result = await writeEventSettings(eventId, patch)
             if (result.ok) {
-                setEvent(result.event)
+                setEvent(e => (e ? applyEventSettingsPatch(e, patch) : e))
                 setStatus(s => ({...s, [key]: 'saved'}))
                 notifyChanged()
                 return true
@@ -88,13 +89,13 @@ export const EventSettingsProvider = ({
 }
 
 type BooleanField = {
-    [K in keyof UpdateEventRequest]-?: NonNullable<UpdateEventRequest[K]> extends boolean
+    [K in keyof EventSettingsPatch]-?: NonNullable<EventSettingsPatch[K]> extends boolean
         ? K
         : never
-}[keyof UpdateEventRequest]
+}[keyof EventSettingsPatch]
 type StringField = {
-    [K in keyof UpdateEventRequest]-?: NonNullable<UpdateEventRequest[K]> extends string ? K : never
-}[keyof UpdateEventRequest]
+    [K in keyof EventSettingsPatch]-?: NonNullable<EventSettingsPatch[K]> extends string ? K : never
+}[keyof EventSettingsPatch]
 
 type RowText = {
     label: string

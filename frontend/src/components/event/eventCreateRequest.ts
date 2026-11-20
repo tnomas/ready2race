@@ -11,23 +11,14 @@ export type EventCreateForm = {
 }
 
 /**
- * Der Request zum Anlegen einer Veranstaltung. Der Server verlangt neben den Feldern des Dialogs
- * auch `showBreaksOnPublicBoards`, `publicResultsVisibility` und `allowCrossClubRegistration`
- * (Kotlin-Pflichtfelder ohne Vorgabe, im generierten Typ optional) — ohne sie antwortet er 400.
- * Gesetzt werden die zurückhaltenden Werte; geändert wird danach am Ort der Einstellung.
+ * Der Request zum Anlegen einer Veranstaltung: nur, was der Dialog abfragt. Die Vorgaben aller
+ * übrigen Einstellungen (unveröffentlicht, Pausen nicht auf Anzeigen, Ergebnisse erst beendeter
+ * Läufe, …) setzt der Server (ADR-0119); geändert wird danach am Ort der Einstellung.
  */
 export const createEventRequest = (form: EventCreateForm): CreateEventRequest => ({
     name: form.name,
     description: takeIfNotEmpty(form.description),
     location: takeIfNotEmpty(form.location),
-    // Unveröffentlicht anlegen; veröffentlicht wird in „Veranstaltung einrichten".
-    published: false,
     challengeEvent: form.challengeEvent,
     challengeResultType: form.challengeEvent ? form.challengeResultType : undefined,
-    allowSelfSubmission: false,
-    submissionNeedsVerification: false,
-    allowParticipantSelfRegistration: false,
-    showBreaksOnPublicBoards: false,
-    publicResultsVisibility: 'FINISHED_ONLY',
-    allowCrossClubRegistration: false,
 })
