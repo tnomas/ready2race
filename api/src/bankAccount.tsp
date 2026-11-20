@@ -20,6 +20,8 @@ model BankAccountDto {
 
 model AssignedBankAccountDto {
   assigned?: BankAccountDto;
+  /** Nur mit `event`: die Vorgabe des Ausrichters, die gilt, solange die Veranstaltung keine eigene Zuordnung hat. */
+  inherited?: BankAccountDto;
 }
 
 model BankAccountRequest {

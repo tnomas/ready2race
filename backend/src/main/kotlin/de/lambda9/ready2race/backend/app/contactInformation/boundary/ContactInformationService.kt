@@ -34,14 +34,19 @@ object ContactInformationService {
             !EventService.checkEventExisting(event)
         }
 
-        val record = !ContactInformationUsageRepo.getByEvent(event).orDie()
+        // Mit Veranstaltung ist der Ausrichter der Anfrage der der Veranstaltung (zentrale Prüfung).
+        val organizer = !OrganizerContext.ofRequest()
+        val default = !ContactInformationUsageRepo.getDefault(organizer).orDie()
+        val record = if (event != null) !ContactInformationUsageRepo.getByEvent(event).orDie() else default
         val assigned = record?.let { !ContactInformationRepo.get(it.contactInformation).orDie() }
-        val dto = assigned?.toDto()?.not()
+        // Mit Veranstaltung zusätzlich die Vorgabe des Ausrichters, die ohne eigene Zuordnung gilt (Review B3b).
+        val inherited = if (event != null) default?.let { !ContactInformationRepo.get(it.contactInformation).orDie() } else null
 
         KIO.ok(
             ApiResponse.Dto(
                 AssignedContactInformationDto(
-                    assigned = dto
+                    assigned = assigned?.toDto()?.not(),
+                    inherited = inherited?.toDto()?.not(),
                 )
             )
         )
@@ -62,7 +67,12 @@ object ContactInformationService {
             if (record.event == null) record.organizer = !OrganizerContext.ofRequest()
             !ContactInformationUsageRepo.upsert(record).orDie()
         } else {
-            !ContactInformationUsageRepo.deleteByEvent(request.event).orDie()
+            // Ohne Veranstaltung nur die Vorgabe des eigenen Ausrichters (früher: die aller Ausrichter).
+            if (request.event != null) {
+                !ContactInformationUsageRepo.deleteByEvent(request.event).orDie()
+            } else {
+                !ContactInformationUsageRepo.deleteDefault(!OrganizerContext.ofRequest()).orDie()
+            }
         }
 
         noData

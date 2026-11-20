@@ -63,7 +63,7 @@ class OrganizerOnWriteTest {
         assertEquals(FIRST_ORGANIZER, (!BankAccountRepo.get(account.id))!!.organizer)
 
         !BankAccountService.assignAccount(AssignBankAccountRequest(bankAccount = account.id, event = null), SYSTEM_USER)
-        assertEquals(FIRST_ORGANIZER, (!PayeeBankAccountRepo.getByEvent(null))!!.organizer)
+        assertEquals(FIRST_ORGANIZER, (!PayeeBankAccountRepo.getDefault(FIRST_ORGANIZER))!!.organizer)
 
         val event = !EventService.addEvent(CreateEventRequest.example, SYSTEM_USER)
         !BankAccountService.assignAccount(AssignBankAccountRequest(bankAccount = account.id, event = event.id), SYSTEM_USER)
@@ -71,7 +71,7 @@ class OrganizerOnWriteTest {
 
         // Ein zweites Setzen des Standards ersetzt ihn, statt eine zweite Zeile anzulegen.
         !BankAccountService.assignAccount(AssignBankAccountRequest(bankAccount = account.id, event = null), SYSTEM_USER)
-        assertEquals(FIRST_ORGANIZER, (!PayeeBankAccountRepo.getByEvent(null))!!.organizer)
+        assertEquals(FIRST_ORGANIZER, (!PayeeBankAccountRepo.getDefault(FIRST_ORGANIZER))!!.organizer)
     }
 
     @Test

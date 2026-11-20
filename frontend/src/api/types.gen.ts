@@ -145,10 +145,18 @@ export type AssignDocumentTemplateRequest = {
 
 export type AssignedBankAccountDto = {
     assigned?: BankAccountDto
+    /**
+     * Only with `event` - the organizer's default that applies while the event has no assignment of its own.
+     */
+    inherited?: BankAccountDto
 }
 
 export type AssignedContactInformationDto = {
     assigned?: ContactInformationDto
+    /**
+     * Only with `event` - the organizer's default that applies while the event has no assignment of its own.
+     */
+    inherited?: ContactInformationDto
 }
 
 export type AssignedEmailDto = {

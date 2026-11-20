@@ -30,11 +30,18 @@ object ContactInformationUsageRepo {
         }
     }
 
-    fun getByEvent(eventId: UUID?) =
-        CONTACT_INFORMATION_USAGE.selectOne { eventId?.let { EVENT.eq(it) } ?: EVENT.isNull }
+    fun getByEvent(eventId: UUID) =
+        CONTACT_INFORMATION_USAGE.selectOne { EVENT.eq(eventId) }
 
-    fun deleteByEvent(eventId: UUID?) =
-        CONTACT_INFORMATION_USAGE.delete { eventId?.let { EVENT.eq(it) } ?: EVENT.isNull }
+    /** Die Vorgabe des Ausrichters [organizerId] (Zeile ohne Veranstaltung, ADR-0113). */
+    fun getDefault(organizerId: UUID) =
+        CONTACT_INFORMATION_USAGE.selectOne { EVENT.isNull.and(ORGANIZER.eq(organizerId)) }
+
+    fun deleteByEvent(eventId: UUID) =
+        CONTACT_INFORMATION_USAGE.delete { EVENT.eq(eventId) }
+
+    fun deleteDefault(organizerId: UUID) =
+        CONTACT_INFORMATION_USAGE.delete { EVENT.isNull.and(ORGANIZER.eq(organizerId)) }
 
     fun create(record: ContactInformationUsageRecord) = CONTACT_INFORMATION_USAGE.insert(record)
 

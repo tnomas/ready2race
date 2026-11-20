@@ -35,14 +35,20 @@ object BankAccountService {
             !EventService.checkEventExisting(event)
         }
 
-        val payee = !PayeeBankAccountRepo.getByEvent(event).orDie()
+        // Mit Veranstaltung ist der Ausrichter der Anfrage der der Veranstaltung (zentrale Prüfung).
+        val organizer = !OrganizerContext.ofRequest()
+        val default = !PayeeBankAccountRepo.getDefault(organizer).orDie()
+        val payee = if (event != null) !PayeeBankAccountRepo.getByEvent(event).orDie() else default
         val assigned = payee?.let { !BankAccountRepo.get(it.bankAccount).orDie() }
-        val dto = assigned?.toDto()?.not()
+        // Mit Veranstaltung zusätzlich die Vorgabe des Ausrichters, die ohne eigene Zuordnung gilt (Review
+        // B3b): Ein Konto nur an der Veranstaltung darf die Vorgabe selbst nicht abrufen (Katalog).
+        val inherited = if (event != null) default?.let { !BankAccountRepo.get(it.bankAccount).orDie() } else null
 
         KIO.ok(
             ApiResponse.Dto(
                 AssignedBankAccountDto(
-                    assigned = dto
+                    assigned = assigned?.toDto()?.not(),
+                    inherited = inherited?.toDto()?.not(),
                 )
             )
         )
@@ -63,7 +69,12 @@ object BankAccountService {
             if (record.event == null) record.organizer = !OrganizerContext.ofRequest()
             !PayeeBankAccountRepo.upsert(record).orDie()
         } else {
-            !PayeeBankAccountRepo.deleteByEvent(request.event).orDie()
+            // Ohne Veranstaltung nur die Vorgabe des eigenen Ausrichters (früher: die aller Ausrichter).
+            if (request.event != null) {
+                !PayeeBankAccountRepo.deleteByEvent(request.event).orDie()
+            } else {
+                !PayeeBankAccountRepo.deleteDefault(!OrganizerContext.ofRequest()).orDie()
+            }
         }
 
         noData

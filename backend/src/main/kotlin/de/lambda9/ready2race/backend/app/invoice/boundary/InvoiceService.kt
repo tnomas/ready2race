@@ -220,7 +220,8 @@ object InvoiceService {
 
         val payeeBankAccount = !PayeeBankAccountRepo.getByEvent(eventId).orDie()
             .onNull {
-                PayeeBankAccountRepo.getByEvent(null).orDie()
+                // Die Vorgabe des Ausrichters der Veranstaltung - nie die eines anderen (Review B3b).
+                PayeeBankAccountRepo.getDefault(event.organizer!!).orDie()
             }
             .onNullFail { InvoiceError.MissingAssignedPayeeBankAccount }
 
@@ -228,7 +229,7 @@ object InvoiceService {
 
         val contactUsage = !ContactInformationUsageRepo.getByEvent(eventId).orDie()
             .onNull {
-                ContactInformationUsageRepo.getByEvent(null).orDie()
+                ContactInformationUsageRepo.getDefault(event.organizer!!).orDie()
             }
             .onNullFail { InvoiceError.MissingAssignedContactInformation }
 

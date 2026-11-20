@@ -32,9 +32,14 @@ object PayeeBankAccountRepo {
         }
     }
 
-    fun getByEvent(eventId: UUID?) = PAYEE_BANK_ACCOUNT.selectOne { eventId?.let { EVENT.eq(it) } ?: EVENT.isNull }
+    fun getByEvent(eventId: UUID) = PAYEE_BANK_ACCOUNT.selectOne { EVENT.eq(eventId) }
 
-    fun deleteByEvent(eventId: UUID?) = PAYEE_BANK_ACCOUNT.delete { eventId?.let { EVENT.eq(it) } ?: EVENT.isNull }
+    /** Die Vorgabe des Ausrichters [organizerId] (Zeile ohne Veranstaltung, ADR-0113). */
+    fun getDefault(organizerId: UUID) = PAYEE_BANK_ACCOUNT.selectOne { EVENT.isNull.and(ORGANIZER.eq(organizerId)) }
+
+    fun deleteByEvent(eventId: UUID) = PAYEE_BANK_ACCOUNT.delete { EVENT.eq(eventId) }
+
+    fun deleteDefault(organizerId: UUID) = PAYEE_BANK_ACCOUNT.delete { EVENT.isNull.and(ORGANIZER.eq(organizerId)) }
 
     fun create(record: PayeeBankAccountRecord) = PAYEE_BANK_ACCOUNT.insert(record)
 
