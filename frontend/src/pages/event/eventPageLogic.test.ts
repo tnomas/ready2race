@@ -61,7 +61,7 @@ describe('visibleResultActions', () => {
 
     test('Challenge: keine Ergebnis-Dokumente, Teilnahmeurkunden erst nach dem Ende', () => {
         const admin = {
-            checkPrivilege: checkOf(p('READ', 'EVENT'), p('UPDATE', 'EVENT')),
+            checkPrivilege: checkOf(p('READ', 'EVENT'), p('UPDATE', 'RESULT')),
             loggedIn: true,
         }
         expect(visibleResultActions(admin, challengeRunning)).toEqual(['publicResults'])
@@ -69,6 +69,14 @@ describe('visibleResultActions', () => {
             'publicResults',
             'sendParticipationCertificates',
         ])
+    })
+
+    test('Teilnahmeurkunden versenden verlangt UPDATE RESULT, nicht UPDATE EVENT', () => {
+        const eventOnly = {
+            checkPrivilege: checkOf(p('READ', 'EVENT'), p('UPDATE', 'EVENT')),
+            loggedIn: true,
+        }
+        expect(visibleResultActions(eventOnly, challengeDone)).toEqual(['publicResults'])
     })
 
     test('Verein bei beendeter Challenge: eigene Teilnahmeurkunden, nur mit Verein', () => {

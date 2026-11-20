@@ -39,7 +39,13 @@ const closed: CompetitionTabContext = {
 
 const admin = {
     loggedIn: true,
-    checkPrivilege: checkOf(p('UPDATE', 'EVENT'), p('READ', 'REGISTRATION'), p('READ', 'RESULT')),
+    checkPrivilege: checkOf(
+        p('UPDATE', 'COMPETITION'),
+        p('UPDATE', 'TIMING'),
+        p('UPDATE', 'EXECUTION'),
+        p('READ', 'REGISTRATION'),
+        p('READ', 'RESULT'),
+    ),
 }
 
 describe('visibleCompetitionTabs', () => {
@@ -87,9 +93,20 @@ describe('visibleCompetitionTabs', () => {
         ])
     })
 
-    test('UPDATE EVENT nur OWN reicht nicht für die Arbeitsreiter', () => {
-        const own = {loggedIn: true, checkPrivilege: checkOf(p('UPDATE', 'EVENT', 'OWN'))}
-        expect(visibleCompetitionTabs(own, closed)).toEqual(['general'])
+    test('UPDATE EVENT öffnet keinen Arbeitsreiter mehr (Rechte je App)', () => {
+        const event = {loggedIn: true, checkPrivilege: checkOf(p('UPDATE', 'EVENT'))}
+        expect(visibleCompetitionTabs(event, closed)).toEqual(['general'])
+    })
+
+    test('je Reiter das Recht seines Bereichs', () => {
+        const only = (resource: 'COMPETITION' | 'TIMING' | 'EXECUTION') =>
+            visibleCompetitionTabs(
+                {loggedIn: true, checkPrivilege: checkOf(p('UPDATE', resource))},
+                closed,
+            )
+        expect(only('COMPETITION')).toEqual(['general', 'setup'])
+        expect(only('TIMING')).toEqual(['general', 'timing'])
+        expect(only('EXECUTION')).toEqual(['general', 'execution'])
     })
 
     test('READ RESULT allein zeigt Platzierungen', () => {
@@ -155,9 +172,9 @@ describe('adjacentCompetitions', () => {
 })
 
 describe('canEditCompetition', () => {
-    test('UPDATE EVENT ab OWN wie in der Wettkampftabelle', () => {
-        expect(canEditCompetition(checkOf(p('UPDATE', 'EVENT', 'OWN')))).toBe(true)
-        expect(canEditCompetition(checkOf(p('UPDATE', 'EVENT')))).toBe(true)
+    test('UPDATE COMPETITION wie in der Wettkampftabelle; UPDATE EVENT reicht nicht', () => {
+        expect(canEditCompetition(checkOf(p('UPDATE', 'COMPETITION')))).toBe(true)
+        expect(canEditCompetition(checkOf(p('UPDATE', 'EVENT')))).toBe(false)
         expect(canEditCompetition(checkOf(p('READ', 'EVENT')))).toBe(false)
     })
 })

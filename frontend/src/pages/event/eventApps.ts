@@ -32,14 +32,19 @@ import {
     readLiveDashboardGlobal,
     readMaterialOwn,
     readRegistrationGlobal,
-    updateRegistrationGlobal,
     readStreamGlobal,
     readUserGlobal,
-    updateStreamGlobal,
     updateAppTimingGlobal,
+    updateBoardGlobal,
+    updateCompetitionGlobal,
     updateEventGlobal,
-    updateTimingGlobal,
+    updateExecutionGlobal,
+    updateInvoiceGlobal,
+    updateLiveDashboardGlobal,
+    updateRegistrationGlobal,
     updateResultGlobal,
+    updateStreamGlobal,
+    updateTimingGlobal,
 } from '@authorization/privileges.ts'
 import {scanRightsOf} from '@components/qrApp/appAccess.ts'
 import type {CrumbLink} from '@utils/navigation/breadcrumbs.ts'
@@ -58,11 +63,12 @@ import {isMaterialTab, MaterialTab} from '../material/materialDashboardLogic.ts'
  * Flotte). Welche App gerade offen ist, ergibt sich aus der Adresse (`locateInEvent`) — es gibt
  * kein zusätzliches App-Segment, alte Links auf Bereiche bleiben gültig.
  *
- * Sichtbarkeit (Stufe A1): aus den heutigen Privilegien, aber mit dem Recht, das den Job
- * kennzeichnet (BOARD, STREAM, LIVE_DASHBOARD, APP_TIMING, REGISTRATION, INVOICE) bzw. UPDATE
- * EVENT für die Wettkampfleitung — nicht mit dem Leserecht READ EVENT, das jeder Job trägt (sonst
- * sähe jeder jede App). Die Routen-Wächter sind unverändert; wer eine Seite per Adresse öffnen
- * durfte, darf es weiter. Der Schnitt der Rechte je App folgt in Stufe B3.
+ * Sichtbarkeit (ADR-0120): jeder Bereich mit dem Recht seiner App (ADR-0117) — Planung UPDATE
+ * COMPETITION, Renntag UPDATE EXECUTION, Ergebnisse UPDATE RESULT, Anzeigen UPDATE BOARD … —, nicht
+ * mit dem Leserecht READ EVENT, das jeder Job trägt (sonst sähe jeder jede App), und nicht mehr mit
+ * UPDATE EVENT: das richtet die Veranstaltung ein, nicht ihre Apps. Wer lesen darf, sieht einen
+ * Bereich lesend (`read`). Geprüft wird die flache Privilegienliste des Kontos; die Rechte je
+ * Veranstaltung aus `grants` folgen in Stufe C2.
  *
  * Aktivierung (Stufe C1): `isAppActive` ist die Stelle, an der die Auswahl der Veranstaltung
  * dazukommt; heute ist jede App aktiv.
@@ -168,7 +174,7 @@ export type EventArea = {
     visible: (access: EventAppAccess) => boolean
     /**
      * Wer den Bereich zusätzlich **lesend** sieht (ADR-0114): ohne Schreibknöpfe, ohne Zahnrad. Die
-     * Seiten prüfen ihre Schreibknöpfe weiter selbst (UPDATE EVENT).
+     * Seiten prüfen ihre Schreibknöpfe selbst, mit demselben Recht des Bereichs.
      */
     read?: (access: EventAppAccess) => boolean
     /**
@@ -191,8 +197,8 @@ export type EventAppId =
 
 /**
  * Ein Abschnitt in den Einstellungen einer App (Design 7.3). Sichtbar für wen den zugehörigen
- * Bereich bedient (`area`), ändern darf, wer `edit` erfüllt; alle anderen sehen die Werte ohne
- * Bedienelemente. Stufe B3 tauscht hier nur `edit` gegen das Recht der App.
+ * Bereich bedient (`area`), ändern darf, wer `edit` erfüllt (das Recht des Abschnitts, ADR-0119);
+ * alle anderen sehen die Werte ohne Bedienelemente und den Hinweis `readOnlyNoteKey`.
  */
 export type SettingsSectionId =
     | 'planning'
@@ -210,9 +216,23 @@ export type SettingsSection = {
     labelKey: `settings.sections.${SettingsSectionId}`
     area: EventAreaId
     edit: (access: EventAppAccess) => boolean
+    /** „Nur lesen – ändern darf …": wer den Abschnitt ändert. */
+    readOnlyNoteKey: `settings.section.readOnlyBy.${ReadOnlyBy}`
     /** Zusätzliche Bedingung zum Sehen (Anbieter einladen sieht nur, wer einladen darf). */
     see?: (access: EventAppAccess) => boolean
 }
+
+/** Wer einen Abschnitt ändert, für den Hinweis an alle, die ihn nur lesen. */
+export type ReadOnlyBy =
+    | 'competition'
+    | 'registration'
+    | 'execution'
+    | 'result'
+    | 'invoice'
+    | 'liveDashboard'
+    | 'board'
+    | 'provider'
+    | 'event'
 
 /**
  * Das Zahnrad der App (ADR-0116): eine Seitenfläche über dem Arbeitsbild mit den Abschnitten
@@ -253,8 +273,8 @@ const all =
     a =>
         rules.every(rule => rule(a))
 
-/** Wettkampfleitung: heute der Universalschlüssel UPDATE EVENT (Schnitt folgt in B3). */
-const manage = can(updateEventGlobal)
+/** Veranstaltung einrichten (Stammdaten, Veröffentlichung, Anbieter einladen): UPDATE EVENT. */
+const setupEvent = can(updateEventGlobal)
 /**
  * Vereinsvertretung: ein Konto mit Verein, das Meldungen nur im eigenen Umfang (OWN) liest. Wer
  * GLOBAL liest (Administration mit Verein), arbeitet im Regattabüro.
@@ -282,8 +302,16 @@ const section = (
     id: SettingsSectionId,
     areaId: EventAreaId,
     edit: Rule,
+    by: ReadOnlyBy,
     see?: Rule,
-): SettingsSection => ({id, labelKey: `settings.sections.${id}`, area: areaId, edit, see})
+): SettingsSection => ({
+    id,
+    labelKey: `settings.sections.${id}`,
+    area: areaId,
+    edit,
+    readOnlyNoteKey: `settings.section.readOnlyBy.${by}`,
+    see,
+})
 
 const app = (
     id: EventAppId,
@@ -310,10 +338,16 @@ export const EVENT_APPS: readonly EventApp[] = [
         'raceOffice',
         DeskOutlined,
         [
-            area('planning', EmojiEventsOutlined, tab('competitions'), manage, {
-                also: [{segment: 'competition'}, {segment: 'eventDay'}],
-                read: readsEvent,
-            }),
+            area(
+                'planning',
+                EmojiEventsOutlined,
+                tab('competitions'),
+                can(updateCompetitionGlobal),
+                {
+                    also: [{segment: 'competition'}, {segment: 'eventDay'}],
+                    read: readsEvent,
+                },
+            ),
             area(
                 'registrations',
                 AssignmentOutlined,
@@ -322,17 +356,15 @@ export const EVENT_APPS: readonly EventApp[] = [
                 {
                     views: ['registrations', 'participants'],
                     also: [{segment: 'registration'}, {segment: 'register'}],
-                    writes: any(can(updateRegistrationGlobal), manage),
+                    writes: can(updateRegistrationGlobal),
                 },
             ),
-            area('raceDay', CalendarMonthOutlined, tab('schedule'), manage, {read: readsEvent}),
-            area(
-                'results',
-                WorkspacePremiumOutlined,
-                tab('results'),
-                any(manage, can(updateResultGlobal)),
-                {read: readsEvent},
-            ),
+            area('raceDay', CalendarMonthOutlined, tab('schedule'), can(updateExecutionGlobal), {
+                read: readsEvent,
+            }),
+            area('results', WorkspacePremiumOutlined, tab('results'), can(updateResultGlobal), {
+                read: readsEvent,
+            }),
             area(
                 'cash',
                 ReceiptLongOutlined,
@@ -340,15 +372,20 @@ export const EVENT_APPS: readonly EventApp[] = [
                 any(can(readInvoiceGlobal), can(createInvoiceGlobal)),
             ),
         ],
-        // Je Bereich ein Abschnitt; geändert wird heute mit UPDATE EVENT (der Server verlangt es).
+        // Je Bereich ein Abschnitt mit dem Recht seines Abschnitts-Endpunkts (ADR-0119).
         {
             kind: 'sheet',
             sections: [
-                section('planning', 'planning', manage),
-                section('registrations', 'registrations', manage),
-                section('raceDay', 'raceDay', manage),
-                section('results', 'results', manage),
-                section('cash', 'cash', manage),
+                section('planning', 'planning', can(updateCompetitionGlobal), 'competition'),
+                section(
+                    'registrations',
+                    'registrations',
+                    can(updateRegistrationGlobal),
+                    'registration',
+                ),
+                section('raceDay', 'raceDay', can(updateExecutionGlobal), 'execution'),
+                section('results', 'results', can(updateResultGlobal), 'result'),
+                section('cash', 'cash', can(updateInvoiceGlobal), 'invoice'),
             ],
             device: 'raceDay',
         },
@@ -364,9 +401,15 @@ export const EVENT_APPS: readonly EventApp[] = [
                 can(readLiveDashboardGlobal),
             ),
         ],
-        // Prüfungsschweregrad je Wettkampf (der Server verlangt UPDATE EVENT); „Dieses Gerät"
-        // bringt das Dashboard selbst mit (Portal, siehe AppSettingsSheet).
-        {kind: 'sheet', sections: [section('checks', 'dashboard', manage)], device: 'dashboard'},
+        // Prüfungsschweregrad je Wettkampf (UPDATE LIVE_DASHBOARD); „Dieses Gerät" bringt das
+        // Dashboard selbst mit (Portal, siehe AppSettingsSheet).
+        {
+            kind: 'sheet',
+            sections: [
+                section('checks', 'dashboard', can(updateLiveDashboardGlobal), 'liveDashboard'),
+            ],
+            device: 'dashboard',
+        },
     ),
     app(
         'timing',
@@ -411,21 +454,28 @@ export const EVENT_APPS: readonly EventApp[] = [
         'boards',
         ConnectedTvOutlined,
         [
+            // Der Job Anzeigen bedient sie (UPDATE BOARD); der Sprecher liest sie (READ BOARD).
             area(
                 'boards',
                 ConnectedTvOutlined,
                 {kind: 'page', page: 'info'},
-                any(can(readBoardGlobal), manage),
+                can(updateBoardGlobal),
+                {
+                    read: can(readBoardGlobal),
+                },
             ),
         ],
-        {kind: 'sheet', sections: [section('displays', 'boards', manage)]},
+        {
+            kind: 'sheet',
+            sections: [section('displays', 'boards', can(updateBoardGlobal), 'board')],
+        },
     ),
     app('speaker', CampaignOutlined, [
         area(
             'speakerBoard',
             CampaignOutlined,
             {kind: 'workplace', workplace: 'speaker'},
-            any(can(readBoardGlobal), manage),
+            can(readBoardGlobal),
         ),
     ]),
     app(
@@ -436,7 +486,7 @@ export const EVENT_APPS: readonly EventApp[] = [
                 'director',
                 VideocamOutlined,
                 {kind: 'workplace', workplace: 'director'},
-                any(can(readStreamGlobal), manage),
+                can(readStreamGlobal),
                 {
                     also: [{segment: 'streamPanel'}],
                 },
@@ -495,12 +545,12 @@ export const EVENT_APPS: readonly EventApp[] = [
             ),
         ],
         // Angebote und „Vergabe geschlossen" (Schreibrecht des Anbieters prüft die Fläche);
-        // Anbieter einladen darf heute nur UPDATE EVENT.
+        // Anbieter einladen gehört zum Einrichten der Veranstaltung (UPDATE EVENT).
         {
             kind: 'sheet',
             sections: [
-                section('offers', 'requests', can(readMaterialOwn)),
-                section('providers', 'requests', manage, manage),
+                section('offers', 'requests', can(readMaterialOwn), 'provider'),
+                section('providers', 'requests', setupEvent, 'event', setupEvent),
             ],
         },
     ),

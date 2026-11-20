@@ -1532,18 +1532,17 @@
         },
         "reshuffle": "Alle hold har et nummer; genafslutning tildeler dem på ny, undtagen for hold i heats.",
         "success": "Tilmeldinger afsluttet: Hvert hold har et tilmeldingsnummer.",
-        "alignMaterialNumbers": "Tildel tilmeldingsnumre efter bådnumre",
         "material": {
           "openRequestsHint_one": "{{count}} materialeanmodning er endnu ikke afgjort. Afgør først, afslut derefter, ellers rammer nummerligheden kun tilfældigt.",
           "openRequestsHint_other": "{{count}} materialeanmodninger er endnu ikke afgjort. Afgør først, afslut derefter, ellers rammer nummerligheden kun tilfældigt.",
-          "numbersOn": "Lejede både får deres bådnummer som tilmeldingsnummer; nye runder bruger det som startnummer.",
-          "numbersOff": "Nye runder tildeler startnumre pr. heat fra 1.",
-          "existingMatches": "Eksisterende heats beholder deres startnumre. Tilpasning: slet en runde uden resultater og opret den igen.",
-          "providersError": "Arrangementets materialeudbydere kunne ikke indlæses. Afslutning er først mulig, når de er indlæst.",
-          "stateOn": "Startnummer = tilmeldingsnummer i nyoprettede runder.",
-          "stateOff": "Startnummer pr. heat efter seedningsposition."
+          "existingMatches": "Eksisterende heats beholder deres startnumre. Tilpasning: slet en runde uden resultater og opret den igen."
         },
-        "whereNumbers": "Der er tildelt tilmeldingsnumre pr. konkurrence. De står under fanen „Tilmeldinger“ i hver konkurrence („Tilmeldingsnr. n“ ved holdet) og i tilmeldingsresultatet (PDF, knappen ovenfor) og ordner seedningen i første runde."
+        "whereNumbers": "Der er tildelt tilmeldingsnumre pr. konkurrence. De står under fanen „Tilmeldinger“ i hver konkurrence („Tilmeldingsnr. n“ ved holdet) og i tilmeldingsresultatet (PDF, knappen ovenfor) og ordner seedningen i første runde.",
+        "rule": {
+          "on": "Regel: startnummer = tilmeldingsnummer. Lånebåde får deres bådnummer som tilmeldingsnummer; nye runder bruger det som startnummer.",
+          "off": "Regel: startnummer pr. løb efter seedningsposition. Tilmeldingsnumre tildeles fortløbende.",
+          "change": "Skift regel"
+        }
       }
     },
     "assign": {
@@ -5524,9 +5523,19 @@
       "providers": "Arrangementets udbydere"
     },
     "section": {
-      "readOnly": "Kun læsning – konkurrenceledelsen kan ændre det.",
-      "readOnlyProvider": "Kun læsning – udlejeren kan ændre det.",
-      "advanced": "Avanceret"
+      "readOnly": "Kun læsning – ændres af en anden rolle.",
+      "advanced": "Avanceret",
+      "readOnlyBy": {
+        "competition": "Kun læsning – ændres af den, der står for planlægningen (konkurrenceledelse).",
+        "registration": "Kun læsning – ændres af tilmeldingskontoret.",
+        "execution": "Kun læsning – ændres af den, der står for løbsdagen (konkurrenceledelse).",
+        "result": "Kun læsning – ændres af den, der står for resultaterne.",
+        "invoice": "Kun læsning – ændres af kassen.",
+        "liveDashboard": "Kun læsning – ændres af dommerne.",
+        "board": "Kun læsning – ændres af den, der står for skærmene.",
+        "provider": "Kun læsning – ændres af udbyderen.",
+        "event": "Kun læsning – ændres af den, der opretter arrangementet."
+      }
     },
     "row": {
       "affects": "Virker på",
@@ -5566,7 +5575,8 @@
       "boards": "Visninger",
       "participants": "Deltagere",
       "publicPage": "Offentlig side",
-      "eventList": "Arrangementsliste"
+      "eventList": "Arrangementsliste",
+      "finalize": "Fastlåsning af tilmeldinger"
     },
     "raceOffice": {
       "eventDays": {
@@ -5610,11 +5620,8 @@
       },
       "teamNumbers": {
         "label": "Startnummer = tilmeldingsnummer",
-        "effect": "Nyoprettede runder bruger tilmeldingsnummeret som startnummer.",
-        "more": "Reglen fastlægges ved afslutning af tilmeldingerne („Tildel tilmeldingsnumre efter bådnumre“); den ændres dér. Eksisterende heats beholder deres regel.",
-        "on": "til (tilmeldingsnummer)",
-        "off": "fra (seedningsposition)",
-        "jump": "Ændres ved afslutning af tilmeldingerne"
+        "effect": "Fastlåsningen giver lånebåde deres bådnummer som tilmeldingsnummer; nyoprettede runder bruger tilmeldingsnummeret som startnummer.",
+        "more": "Virker ved næste fastlåsning af tilmeldingerne og når nye runder oprettes. Eksisterende løb beholder deres startnumre; for at tilpasse: slet en runde uden resultater og opret den igen."
       },
       "requirements": {
         "label": "Deltagerbetingelser",

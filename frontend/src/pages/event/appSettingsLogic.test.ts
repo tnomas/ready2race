@@ -61,10 +61,25 @@ const registrationOffice = accessOf([
     p('READ', 'REGISTRATION'),
     p('UPDATE', 'REGISTRATION'),
 ])
-const finance = accessOf([p('READ', 'EVENT'), p('READ', 'INVOICE'), p('CREATE', 'INVOICE')])
-const judge = accessOf([p('READ', 'EVENT'), p('READ', 'LIVE_DASHBOARD')])
-const timekeeper = accessOf([p('READ', 'EVENT'), p('UPDATE', 'APP_TIMING')])
-const announcer = accessOf([p('READ', 'EVENT'), p('READ', 'BOARD'), p('UPDATE', 'BOARD')])
+// Die Jobs wie in backend/…/role/entity/Job.kt (Stand B3b, 20.11.2026).
+const finance = accessOf([
+    p('READ', 'EVENT'),
+    p('READ', 'REGISTRATION'),
+    p('READ', 'INVOICE'),
+    p('CREATE', 'INVOICE'),
+    p('UPDATE', 'INVOICE'),
+])
+const judge = accessOf([
+    p('READ', 'EVENT'),
+    p('READ', 'LIVE_DASHBOARD'),
+    p('UPDATE', 'LIVE_DASHBOARD'),
+])
+const judgeReading = accessOf([p('READ', 'EVENT'), p('READ', 'LIVE_DASHBOARD')])
+const timekeeper = accessOf([p('READ', 'EVENT'), p('UPDATE', 'APP_TIMING'), p('UPDATE', 'TIMING')])
+const announcer = accessOf([p('READ', 'EVENT'), p('READ', 'BOARD'), p('READ', 'RESULT')])
+const displays = accessOf([p('READ', 'EVENT'), p('READ', 'BOARD'), p('UPDATE', 'BOARD')])
+const executionOnly = accessOf([p('READ', 'EVENT'), p('UPDATE', 'EXECUTION')])
+const eventOnly = accessOf([p('READ', 'EVENT'), p('UPDATE', 'EVENT')])
 const provider = accessOf([p('READ', 'MATERIAL', 'OWN'), p('UPDATE', 'MATERIAL', 'OWN')])
 const readOnly = accessOf([p('READ', 'EVENT')])
 
@@ -89,23 +104,36 @@ describe('Abschnitte der Einstellungen je Rolle', () => {
         expect(deviceSettingsVisible(app('raceOffice'), admin)).toBe(true)
     })
 
-    test('Meldestelle sieht nur „Meldungen", ohne Bedienelemente', () => {
+    test('Meldestelle richtet „Meldungen" selbst ein (UPDATE REGISTRATION)', () => {
         expect(sectionIds('raceOffice', registrationOffice)).toEqual(['registrations'])
-        expect(editable('raceOffice', registrationOffice)).toEqual([])
+        expect(editable('raceOffice', registrationOffice)).toEqual(['registrations'])
         expect(deviceSettingsVisible(app('raceOffice'), registrationOffice)).toBe(false)
     })
 
-    test('Kasse sieht nur „Kasse", lesend', () => {
-        expect(sectionIds('raceOffice', finance)).toEqual(['cash'])
-        expect(editable('raceOffice', finance)).toEqual([])
+    test('Kasse richtet „Kasse" ein und liest „Meldungen"', () => {
+        expect(sectionIds('raceOffice', finance)).toEqual(['registrations', 'cash'])
+        expect(editable('raceOffice', finance)).toEqual(['cash'])
         expect(appSettingsVisible(app('raceOffice'), finance)).toBe(true)
     })
 
-    test('Schiedsrichter: Zahnrad mit „Dieses Gerät", Prüfungsschweregrad nur lesend', () => {
+    test('Renntag allein (UPDATE EXECUTION): Abschnitt Renntag und „Dieses Gerät"', () => {
+        expect(sectionIds('raceOffice', executionOnly)).toEqual(['raceDay'])
+        expect(editable('raceOffice', executionOnly)).toEqual(['raceDay'])
+        expect(deviceSettingsVisible(app('raceOffice'), executionOnly)).toBe(true)
+    })
+
+    test('UPDATE EVENT allein richtet die Veranstaltung ein, aber keine App', () => {
+        expect(appSettingsVisible(app('raceOffice'), eventOnly)).toBe(false)
+        expect(appSettingsVisible(app('boards'), eventOnly)).toBe(false)
+        expect(appSettingsVisible(app('referee'), eventOnly)).toBe(false)
+    })
+
+    test('Schiedsrichter richtet den Prüfungsschweregrad ein (UPDATE LIVE_DASHBOARD)', () => {
         expect(sectionIds('referee', judge)).toEqual(['checks'])
-        expect(editable('referee', judge)).toEqual([])
+        expect(editable('referee', judge)).toEqual(['checks'])
         expect(deviceSettingsVisible(app('referee'), judge)).toBe(true)
-        expect(appSettingsVisible(app('referee'), judge)).toBe(true)
+        expect(sectionIds('referee', judgeReading)).toEqual(['checks'])
+        expect(editable('referee', judgeReading)).toEqual([])
     })
 
     test('Lesesicht des Regattabüros hat kein Zahnrad', () => {
@@ -121,24 +149,28 @@ describe('Abschnitte der Einstellungen je Rolle', () => {
                 target: {kind: 'workplace', workplace: 'leitstand', setup: true},
             }),
         )
-        expect(appSettingsVisible(app('timing'), timekeeper)).toBe(false)
+        // Seit B3b trägt der Job Zeitnahme U TIMING: er richtet seine App selbst ein.
+        expect(appSettingsVisible(app('timing'), timekeeper)).toBe(true)
         expect(appSettingsVisible(app('timing'), admin)).toBe(true)
         expect(sectionIds('timing', admin)).toEqual([])
-        // Ab B3b trägt der Job Zeitnahme U TIMING: dann richtet er seine App selbst ein.
-        const timingLead = accessOf([
-            p('READ', 'EVENT'),
-            p('UPDATE', 'APP_TIMING'),
-            p('UPDATE', 'TIMING'),
-        ])
-        expect(appSettingsVisible(app('timing'), timingLead)).toBe(true)
-        // U EVENT allein öffnet die Einrichtung nicht mehr (der Server verlangt U TIMING).
-        const eventOnly = accessOf([p('READ', 'EVENT'), p('UPDATE', 'EVENT')])
+        const capturing = accessOf([p('READ', 'EVENT'), p('UPDATE', 'APP_TIMING')])
+        expect(appSettingsVisible(app('timing'), capturing)).toBe(false)
+        // U EVENT allein öffnet die Einrichtung nicht (der Server verlangt U TIMING).
         expect(appSettingsVisible(app('timing'), eventOnly)).toBe(false)
     })
 
-    test('Anzeigen: Sprecher sieht „Pausen auf Anzeigen" lesend', () => {
-        expect(sectionIds('boards', announcer)).toEqual(['displays'])
-        expect(editable('boards', announcer)).toEqual([])
+    test('Anzeigen richtet „Pausen auf Anzeigen" ein; der Sprecher hat dort kein Zahnrad', () => {
+        expect(sectionIds('boards', displays)).toEqual(['displays'])
+        expect(editable('boards', displays)).toEqual(['displays'])
+        expect(sectionIds('boards', announcer)).toEqual([])
+        expect(appSettingsVisible(app('boards'), announcer)).toBe(false)
+    })
+
+    test('jeder Abschnitt nennt, wer ihn ändert', () => {
+        for (const a of EVENT_APPS) {
+            if (a.settings?.kind !== 'sheet') continue
+            for (const s of a.settings.sections) expect(s.readOnlyNoteKey, s.id).toBeTruthy()
+        }
     })
 
     test('Materialvermietung: Anbieter sieht Angebote, Einladen nur mit UPDATE EVENT', () => {

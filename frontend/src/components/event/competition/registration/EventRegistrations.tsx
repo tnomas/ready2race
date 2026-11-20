@@ -9,7 +9,7 @@ import {EventDto, EventRegistrationViewDto} from '@api/types.gen.ts'
 import {eventRoute} from '@routes'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {readRegistrationGlobal, updateEventGlobal} from '@authorization/privileges.ts'
+import {readRegistrationGlobal, updateRegistrationGlobal} from '@authorization/privileges.ts'
 
 type Props = {
     registrationsFinalized: boolean
@@ -26,9 +26,10 @@ const EventRegistrations = (props: Props) => {
     // Seit der Bereich auch Vereinen mit Leserecht OWN offensteht (sie sehen nur ihre eigene
     // Meldung), zeigt er die Verwaltung nur denen, deren Abfragen das Backend auch beantwortet:
     // Meldeabschluss (missingTeamNumbers, registrationResult) braucht Meldungen lesen GLOBAL,
-    // die Rundmail (mailRecipients, mail) Veranstaltung bearbeiten GLOBAL.
-    const canFinalize = checkPrivilege(readRegistrationGlobal)
-    const canMail = checkPrivilege(updateEventGlobal)
+    // Fixieren und die Rundmail (mailRecipients, mail) Meldungen bearbeiten GLOBAL.
+    const canReadFinalization = checkPrivilege(readRegistrationGlobal)
+    const canWrite = checkPrivilege(updateRegistrationGlobal)
+    const canMail = canWrite
 
     const [mailDialogOpen, setMailDialogOpen] = useState(false)
 
@@ -39,10 +40,11 @@ const EventRegistrations = (props: Props) => {
 
     return (
         <Stack spacing={4}>
-            {canFinalize && !props.eventDto.challengeEvent && (
+            {canReadFinalization && !props.eventDto.challengeEvent && (
                 <FinalizeRegistrations
                     registrationsFinalized={props.registrationsFinalized}
                     teamNumbersAsStartNumbers={props.eventDto.teamNumbersAsStartNumbers}
+                    canFinalize={canWrite}
                     onFinalized={props.reloadEvent}
                 />
             )}

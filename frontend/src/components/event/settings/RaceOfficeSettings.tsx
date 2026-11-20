@@ -28,7 +28,8 @@ import {
 } from '@components/event/competition/excecution/autoRefresh.ts'
 import {useAppSettings, useSettingsDraft} from '@components/appbar/appSettingsContext.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateEventGlobal} from '@authorization/privileges.ts'
+import {readTemplateGlobal, updateTemplateGlobal} from '@authorization/privileges.ts'
+import {catalogQuery} from '@utils/catalogQuery.ts'
 import type {SettingsSectionId} from '../../../pages/event/eventApps.ts'
 import {EventInputSetting, EventSelectSetting, EventSwitchSetting} from './EventSettingFields.tsx'
 import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
@@ -88,38 +89,45 @@ type AffectKey =
     | 'startPage'
     | 'boards'
     | 'participants'
+    | 'finalize'
 
 /** Die Abschnitte des Regattabüros (Design 7.3), je Bereich einer. */
 export const RaceOfficeSection = ({
     section,
     editable,
+    readOnlyNote,
 }: {
     section: SettingsSectionId
     editable: boolean
+    readOnlyNote: string
 }): ReactNode => {
+    const ro: ReadOnly = {readOnly: !editable, readOnlyNote}
     switch (section) {
         case 'planning':
-            return <PlanningSection />
+            return <PlanningSection {...ro} />
         case 'registrations':
-            return <RegistrationsSection readOnly={!editable} />
+            return <RegistrationsSection {...ro} />
         case 'raceDay':
-            return <RaceDaySection />
+            return <RaceDaySection {...ro} />
         case 'results':
-            return <ResultsSection />
+            return <ResultsSection {...ro} />
         case 'cash':
-            return <CashSection readOnly={!editable} />
+            return <CashSection {...ro} />
         default:
             return null
     }
 }
 
-const PlanningSection = () => {
+/** Ob ein Abschnitt nur gelesen wird, und wer ihn ändert. */
+type ReadOnly = {readOnly: boolean; readOnlyNote: string}
+
+const PlanningSection = (ro: ReadOnly) => {
     const {t} = useTranslation()
     const row = useRowText()
     const {event} = useEventSettings()
     const days = useEntityAdministration<EventDayDto>(t('event.eventDay.eventDay'))
     return (
-        <SettingSection title={t('settings.sections.planning')}>
+        <SettingSection title={t('settings.sections.planning')} {...ro}>
             {!event.challengeEvent && (
                 <SettingRow {...row('eventDays', ['schedule', 'helperApp'], true)} stacked>
                     <EventDayTable {...days.table} />
@@ -138,7 +146,7 @@ const PlanningSection = () => {
     )
 }
 
-const RegistrationsSection = ({readOnly}: {readOnly: boolean}) => {
+const RegistrationsSection = (ro: ReadOnly) => {
     const {t} = useTranslation()
     const row = useRowText()
     const {event} = useEventSettings()
@@ -146,11 +154,10 @@ const RegistrationsSection = ({readOnly}: {readOnly: boolean}) => {
         t('participantRequirement.participantRequirements'),
         {entityCreate: false, entityUpdate: false},
     )
-    const {close} = useAppSettings()
     return (
         <SettingSection
             title={t('settings.sections.registrations')}
-            readOnly={readOnly}
+            {...ro}
             advanced={
                 event.challengeEvent ? (
                     <>
@@ -191,22 +198,10 @@ const RegistrationsSection = ({readOnly}: {readOnly: boolean}) => {
                 field={'allowCrossClubRegistration'}
                 {...row('crossClub', ['registrationForm'], true)}
             />
-            <SettingRow
-                {...row('teamNumbers', ['schedule', 'execution'], true)}
-                value={
-                    event.teamNumbersAsStartNumbers
-                        ? t('settings.raceOffice.teamNumbers.on')
-                        : t('settings.raceOffice.teamNumbers.off')
-                }
-                inherited={
-                    <TextLink
-                        to={'/event/$eventId'}
-                        params={{eventId: event.id}}
-                        search={{tab: 'registrations'}}
-                        onClick={close}>
-                        {t('settings.raceOffice.teamNumbers.jump')}
-                    </TextLink>
-                }
+            {/* Die Regel steht hier; die Fixierung der Meldungen wendet sie an (ADR-0119). */}
+            <EventSwitchSetting
+                field={'teamNumbersAsStartNumbers'}
+                {...row('teamNumbers', ['finalize', 'schedule', 'execution'], true)}
             />
             <SettingRow
                 {...row('requirements', ['participants', 'helperApp', 'dashboard'])}
@@ -217,13 +212,14 @@ const RegistrationsSection = ({readOnly}: {readOnly: boolean}) => {
     )
 }
 
-const RaceDaySection = () => {
+const RaceDaySection = (ro: ReadOnly) => {
     const {t} = useTranslation()
     const row = useRowText()
     const modes = ['SCHIEDSRICHTER', 'REGATTABUERO', 'DEAKTIVIERT'] as const
     return (
         <SettingSection
             title={t('settings.sections.raceDay')}
+            {...ro}
             advanced={
                 <>
                     <EventSwitchSetting
@@ -295,13 +291,13 @@ const RefreshSecondsSetting = () => {
     )
 }
 
-const ResultsSection = () => {
+const ResultsSection = (ro: ReadOnly) => {
     const {t} = useTranslation()
     const row = useRowText()
     const {event} = useEventSettings()
     const visibilities = ['FINISHED_ONLY', 'RESULTS_COMPLETE'] as const
     return (
-        <SettingSection title={t('settings.sections.results')}>
+        <SettingSection title={t('settings.sections.results')} {...ro}>
             <EventSelectSetting
                 field={'publicResultsVisibility'}
                 {...row('publicResults', ['publicResults', 'athleteBoard', 'boards'], true)}
@@ -332,11 +328,11 @@ const ResultsSection = () => {
     )
 }
 
-const CashSection = ({readOnly}: {readOnly: boolean}) => {
+const CashSection = (ro: ReadOnly) => {
     const {t} = useTranslation()
     const row = useRowText()
     return (
-        <SettingSection title={t('settings.sections.cash')} readOnly={readOnly}>
+        <SettingSection title={t('settings.sections.cash')} {...ro}>
             <EventInputSetting
                 field={'invoicePrefix'}
                 {...row('invoicePrefix', ['invoices'])}
@@ -366,12 +362,12 @@ const CashSection = ({readOnly}: {readOnly: boolean}) => {
     )
 }
 
-/** Nur wer die Vorlagen verwalten darf, bekommt den Weg dorthin (die Seite verlangt UPDATE EVENT). */
+/** Nur wer die Vorlagen verwalten darf, bekommt den Weg dorthin (die Seite verlangt UPDATE TEMPLATE). */
 const GlobalSettingsLink = () => {
     const {t} = useTranslation()
     const {close} = useAppSettings()
     const user = useUser()
-    if (!user.checkPrivilege(updateEventGlobal)) return null
+    if (!user.checkPrivilege(updateTemplateGlobal)) return null
     return (
         <TextLink to={'/config'} search={{tab: 'global-settings'}} onClick={close}>
             {t('settings.raceOffice.globalLink')}
@@ -393,18 +389,24 @@ type TemplateKind =
 const GlobalTemplates = ({kinds}: {kinds: TemplateKind[]}) => {
     const {t} = useTranslation()
     const user = useUser()
-    // Die Namen der Vorlagen liest nur, wer sie verwalten darf (UPDATE EVENT); die Kasse sieht die
-    // Abschnitte lesend und bekommt nur, ob eine eigene Vorlage zugewiesen ist.
-    const mayReadNames = user.checkPrivilege(updateEventGlobal)
-    const {data: docTypes} = useFetch(signal => getDocumentTemplateTypes({signal}))
-    const {data: docTemplates} = useFetch(signal => getDocumentTemplates({signal}), {
-        preCondition: () => mayReadNames,
-        deps: [mayReadNames],
+    const {event} = useEventSettings()
+    const query = catalogQuery(event.id)
+    // Die Namen der Vorlagen liest, wer die Kataloge lesen darf (READ TEMPLATE); sonst steht nur,
+    // ob eine eigene Vorlage zugewiesen ist. Mit `?event=` gilt die Zuordnung der Veranstaltung.
+    const mayReadNames = user.checkPrivilege(readTemplateGlobal)
+    const {data: docTypes} = useFetch(signal => getDocumentTemplateTypes({signal, query}), {
+        deps: [event.id],
     })
-    const {data: gapTypes} = useFetch(signal => getGapDocumentTemplateTypes({signal}))
-    const {data: gapTemplates} = useFetch(signal => getGapDocumentTemplates({signal}), {
+    const {data: docTemplates} = useFetch(signal => getDocumentTemplates({signal, query}), {
         preCondition: () => mayReadNames,
-        deps: [mayReadNames],
+        deps: [mayReadNames, event.id],
+    })
+    const {data: gapTypes} = useFetch(signal => getGapDocumentTemplateTypes({signal, query}), {
+        deps: [event.id],
+    })
+    const {data: gapTemplates} = useFetch(signal => getGapDocumentTemplates({signal, query}), {
+        preCondition: () => mayReadNames,
+        deps: [mayReadNames, event.id],
     })
     const nameOf = (kind: TemplateKind): string => {
         const gap = gapTypes?.find(x => x.type === kind)
@@ -442,14 +444,15 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
     const [stamp, setStamp] = useState(0)
 
     const isBank = kind === 'bankAccount'
-    const {data: accounts} = useFetch(signal => getBankAccounts({signal, query: {limit: 200}}), {
-        preCondition: () => isBank,
-        deps: [isBank],
-    })
-    const {data: contacts} = useFetch(signal => getContacts({signal, query: {limit: 200}}), {
-        preCondition: () => !isBank,
-        deps: [isBank],
-    })
+    const catalog = catalogQuery(event.id)
+    const {data: accounts} = useFetch(
+        signal => getBankAccounts({signal, query: {limit: 200, ...catalog}}),
+        {preCondition: () => isBank, deps: [isBank, event.id]},
+    )
+    const {data: contacts} = useFetch(
+        signal => getContacts({signal, query: {limit: 200, ...catalog}}),
+        {preCondition: () => !isBank, deps: [isBank, event.id]},
+    )
     const options = isBank
         ? accounts?.data.map(a => ({id: a.id, label: `${a.holder}, ${a.iban}`}))
         : contacts?.data.map(c => ({id: c.id, label: `${c.name}, ${c.email}`}))

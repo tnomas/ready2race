@@ -17,7 +17,7 @@ import type {EventAppId, SettingsSectionId} from '../../../pages/event/eventApps
 import {EventSettingsProvider, EventSwitchSetting, SettingsEditable} from './EventSettingFields.tsx'
 import {RaceOfficeDeviceSettings, RaceOfficeSection} from './RaceOfficeSettings.tsx'
 
-type SectionView = {id: SettingsSectionId; editable: boolean; anchor: string}
+type SectionView = {id: SettingsSectionId; editable: boolean; anchor: string; readOnlyNote: string}
 
 type Props = {
     eventId: string
@@ -63,13 +63,27 @@ const SectionBody = ({
         case 'raceDay':
         case 'results':
         case 'cash':
-            return <RaceOfficeSection section={section.id} editable={section.editable} />
+            return (
+                <RaceOfficeSection
+                    section={section.id}
+                    editable={section.editable}
+                    readOnlyNote={section.readOnlyNote}
+                />
+            )
         case 'checks':
-            return <ChecksSection eventId={eventId} editable={section.editable} />
+            return (
+                <ChecksSection
+                    eventId={eventId}
+                    editable={section.editable}
+                    readOnlyNote={section.readOnlyNote}
+                />
+            )
         case 'displays':
-            return <DisplaysSection readOnly={!section.editable} />
+            return (
+                <DisplaysSection readOnly={!section.editable} readOnlyNote={section.readOnlyNote} />
+            )
         case 'offers':
-            return <OffersSection eventId={eventId} />
+            return <OffersSection eventId={eventId} readOnlyNote={section.readOnlyNote} />
         case 'providers':
             return <ProvidersSection eventId={eventId} />
     }
@@ -90,23 +104,35 @@ const RaceOfficeDevice = () => {
     )
 }
 
-const ChecksSection = ({eventId, editable}: {eventId: string; editable: boolean}) => {
+const ChecksSection = ({
+    eventId,
+    editable,
+    readOnlyNote,
+}: {
+    eventId: string
+    editable: boolean
+    readOnlyNote: string
+}) => {
     const {t} = useTranslation()
     const {notifyChanged} = useAppSettings()
     return (
         <SettingSection
             title={t('settings.sections.checks')}
             description={t('settings.referee.checks.effect')}
-            readOnly={!editable}>
+            readOnly={!editable}
+            readOnlyNote={readOnlyNote}>
             <CheckSeverityPanel eventId={eventId} editable={editable} onSaved={notifyChanged} />
         </SettingSection>
     )
 }
 
-const DisplaysSection = ({readOnly}: {readOnly: boolean}) => {
+const DisplaysSection = ({readOnly, readOnlyNote}: {readOnly: boolean; readOnlyNote: string}) => {
     const {t} = useTranslation()
     return (
-        <SettingSection title={t('settings.sections.displays')} readOnly={readOnly}>
+        <SettingSection
+            title={t('settings.sections.displays')}
+            readOnly={readOnly}
+            readOnlyNote={readOnlyNote}>
             <EventSwitchSetting
                 field={'showBreaksOnPublicBoards'}
                 label={t('settings.boards.showBreaks.label')}
@@ -117,7 +143,7 @@ const DisplaysSection = ({readOnly}: {readOnly: boolean}) => {
     )
 }
 
-const OffersSection = ({eventId}: {eventId: string}) => {
+const OffersSection = ({eventId, readOnlyNote}: {eventId: string; readOnlyNote: string}) => {
     const {t} = useTranslation()
     const user = useUser()
     const location = useLocation()
@@ -135,7 +161,7 @@ const OffersSection = ({eventId}: {eventId: string}) => {
             title={t('settings.sections.offers')}
             description={t('settings.material.offers.effect')}
             readOnly={providerId !== undefined && !canWrite}
-            readOnlyNote={t('settings.section.readOnlyProvider')}>
+            readOnlyNote={readOnlyNote}>
             {providerId === undefined ? (
                 <Typography variant={'body2'} color={'text.secondary'} sx={{py: 2}}>
                     {t('settings.material.offers.noProvider')}

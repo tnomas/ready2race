@@ -51,7 +51,19 @@ const accessOf = (granted: Privilege[], extra: {clubId?: string} = {}): EventApp
             >((scope, g) => (scope === undefined || scopeLevel[g.scope] > scopeLevel[scope] ? g.scope : scope), undefined),
 })
 
-// Die Jobs wie in backend/…/role/entity/Job.kt (Stand 14.11.2026).
+// Die Jobs wie in backend/…/role/entity/Job.kt (Stand B3b, 20.11.2026).
+const APP_RIGHTS: Resource[] = [
+    'COMPETITION',
+    'REGISTRATION',
+    'EXECUTION',
+    'RESULT',
+    'INVOICE',
+    'LIVE_DASHBOARD',
+    'TIMING',
+    'BOARD',
+    'STREAM',
+    'TASK',
+]
 const RESOURCES: Resource[] = [
     'EVENT',
     'REGISTRATION',
@@ -65,6 +77,10 @@ const RESOURCES: Resource[] = [
     'MATERIAL',
     'ROLE',
     'TIMING',
+    'COMPETITION',
+    'EXECUTION',
+    'TASK',
+    'TEMPLATE',
 ]
 const admin = accessOf([
     ...RESOURCES.flatMap(r => [p('READ', r), p('UPDATE', r), p('CREATE', r)]),
@@ -87,8 +103,10 @@ const competitionManagement = accessOf([
     p('UPDATE', 'APP_TIMING'),
     p('UPDATE', 'APP_QR_MANAGEMENT'),
     p('READ', 'USER'),
-    // Seit B3a trägt jede Rolle mit U EVENT die Rechte je App (ADR-0117); hier das der Zeitnahme.
-    p('UPDATE', 'TIMING'),
+    // Seit B3a trägt die Wettkampfleitung alle Rechte je App (ADR-0117).
+    ...APP_RIGHTS.map(r => p('UPDATE', r)),
+    p('READ', 'TEMPLATE'),
+    p('UPDATE', 'TEMPLATE'),
 ])
 const registrationOffice = accessOf([
     p('READ', 'EVENT'),
@@ -99,6 +117,7 @@ const finance = accessOf([
     p('READ', 'EVENT'),
     p('CREATE', 'INVOICE'),
     p('READ', 'INVOICE'),
+    p('UPDATE', 'INVOICE'),
     p('READ', 'REGISTRATION'),
 ])
 const judge = accessOf([
@@ -107,8 +126,19 @@ const judge = accessOf([
     p('UPDATE', 'LIVE_DASHBOARD'),
     p('READ', 'RESULT'),
 ])
-const timekeeper = accessOf([p('READ', 'EVENT'), p('UPDATE', 'APP_TIMING')])
-const announcer = accessOf([p('READ', 'EVENT'), p('READ', 'BOARD'), p('UPDATE', 'BOARD')])
+const timekeeper = accessOf([p('READ', 'EVENT'), p('UPDATE', 'APP_TIMING'), p('UPDATE', 'TIMING')])
+const capturing = accessOf([p('READ', 'EVENT'), p('UPDATE', 'APP_TIMING')])
+const announcer = accessOf([p('READ', 'EVENT'), p('READ', 'BOARD'), p('READ', 'RESULT')])
+const displays = accessOf([p('READ', 'EVENT'), p('READ', 'BOARD'), p('UPDATE', 'BOARD')])
+const executionOnly = accessOf([p('READ', 'EVENT'), p('UPDATE', 'EXECUTION')])
+const competitionOnly = accessOf([p('READ', 'EVENT'), p('UPDATE', 'COMPETITION')])
+const eventOnly = accessOf([p('READ', 'EVENT'), p('UPDATE', 'EVENT')])
+const helperCoordination = accessOf([
+    p('READ', 'EVENT'),
+    p('UPDATE', 'TASK'),
+    p('READ', 'USER'),
+    p('UPDATE', 'APP_COMPETITION_CHECK'),
+])
 const streamDirector = accessOf([p('READ', 'EVENT'), p('READ', 'STREAM'), p('UPDATE', 'STREAM')])
 const helperCheckIn = accessOf([p('UPDATE', 'APP_COMPETITION_CHECK')])
 const materialProvider = accessOf([p('READ', 'MATERIAL', 'OWN'), p('UPDATE', 'MATERIAL', 'OWN')])
@@ -231,15 +261,21 @@ describe('App-Verzeichnis: wer sieht welche App', () => {
         expect(resolveEventTab('registrations', judge)).toBeNull()
     })
 
-    test('Job Zeitnahme sieht seine App (früher fehlte die Kachel ohne UPDATE EVENT)', () => {
+    test('Job Zeitnahme bedient Leitstand, Posten und Erfassung (UPDATE TIMING seit B3b)', () => {
         expect(appIds(timekeeper)).toEqual(['raceOffice', 'timing'])
-        expect(areaIds(timekeeper, 'timing')).toEqual(['stations', 'mobileCapture'])
+        expect(areaIds(timekeeper, 'timing')).toEqual(['leitstand', 'stations', 'mobileCapture'])
         expect(startPageRedirect(timekeeper)?.id).toBe('stations')
+        // Nur erfassen (Helfer-App): Posten und Erfassung, kein Leitstand.
+        expect(areaIds(capturing, 'timing')).toEqual(['stations', 'mobileCapture'])
     })
 
-    test('Sprecher sieht Anzeigen und Sprecher, Regie nur Livestream (plus Regattabüro lesend)', () => {
+    test('Sprecher liest Anzeigen und landet am Sprecher-Board; Anzeigen bedient die Anzeigen', () => {
         expect(appIds(announcer)).toEqual(['raceOffice', 'boards', 'speaker'])
-        expect(startPageRedirect(announcer)).toBeNull()
+        expect(readOnlyIds(announcer, 'boards')).toEqual(['boards'])
+        expect(startPageRedirect(announcer)?.id).toBe('speakerBoard')
+        expect(appIds(displays)).toEqual(['raceOffice', 'boards', 'speaker'])
+        expect(readOnlyIds(displays, 'boards')).toEqual([])
+        expect(startPageRedirect(displays)).toBeNull()
         expect(appIds(streamDirector)).toEqual(['raceOffice', 'livestream'])
         expect(startPageRedirect(streamDirector)?.id).toBe('director')
     })
@@ -261,6 +297,20 @@ describe('App-Verzeichnis: wer sieht welche App', () => {
 
     test('Wettkampfleitung hält Planung, Renntag und Ergebnisse schreibend', () => {
         expect(readOnlyIds(competitionManagement, 'raceOffice')).toEqual([])
+    })
+
+    test('je Bereich sein Recht: Renntag mit EXECUTION, Planung mit COMPETITION', () => {
+        expect(readOnlyIds(executionOnly, 'raceOffice')).toEqual(['planning', 'results'])
+        expect(startPageRedirect(executionOnly)?.id).toBe('raceDay')
+        expect(readOnlyIds(competitionOnly, 'raceOffice')).toEqual(['raceDay', 'results'])
+        expect(startPageRedirect(competitionOnly)?.id).toBe('planning')
+        // UPDATE EVENT allein bedient keinen Bereich mehr (es richtet die Veranstaltung ein).
+        expect(readOnlyIds(eventOnly, 'raceOffice')).toEqual(['planning', 'raceDay', 'results'])
+    })
+
+    test('Helfer-Koordination sieht Team und Helfer-App', () => {
+        expect(areaIds(helperCoordination, 'helpers')).toEqual(['team', 'helperApp'])
+        expect(startPageRedirect(helperCoordination)?.id).toBe('team')
     })
 
     test('Helfer ohne Verwaltungsrecht bleibt auf der Startseite (Helfer-App hat eigene Sitzung)', () => {
@@ -405,7 +455,8 @@ describe('App-Verzeichnis: Ziele', () => {
         expect(appPrimaryArea(byId(admin, 'raceOffice'), admin).id).toBe('raceDay')
         expect(appPrimaryArea(byId(finance, 'raceOffice'), finance).id).toBe('cash')
         expect(appPrimaryArea(byId(admin, 'timing'), admin).id).toBe('leitstand')
-        expect(appPrimaryArea(byId(timekeeper, 'timing'), timekeeper).id).toBe('stations')
+        expect(appPrimaryArea(byId(timekeeper, 'timing'), timekeeper).id).toBe('leitstand')
+        expect(appPrimaryArea(byId(capturing, 'timing'), capturing).id).toBe('stations')
         expect(appPrimaryArea(byId(admin, 'livestream'), admin).id).toBe('director')
     })
 

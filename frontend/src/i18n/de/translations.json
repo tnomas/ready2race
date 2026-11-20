@@ -1532,18 +1532,17 @@
         },
         "reshuffle": "Alle Teams haben eine Nummer; Refinalisieren vergibt sie neu, außer für Teams in Läufen.",
         "success": "Meldungen finalisiert: Jedes Team hat eine Meldungsnummer.",
-        "alignMaterialNumbers": "Meldungsnummern nach Bootsnummern vergeben",
         "material": {
           "openRequestsHint_one": "{{count}} Materialanfrage ist noch nicht entschieden. Erst entscheiden, dann fixieren, sonst greift die Nummerngleichheit nur zufällig.",
           "openRequestsHint_other": "{{count}} Materialanfragen sind noch nicht entschieden. Erst entscheiden, dann fixieren, sonst greift die Nummerngleichheit nur zufällig.",
-          "numbersOn": "Leihboote bekommen ihre Bootsnummer als Meldungsnummer; neue Runden nehmen sie als Startnummer.",
-          "numbersOff": "Neue Runden vergeben die Startnummer je Lauf ab 1.",
-          "existingMatches": "Bestehende Läufe behalten ihre Startnummern. Angleichen: Runde ohne Ergebnisse löschen und neu anlegen.",
-          "providersError": "Die Materialanbieter der Veranstaltung ließen sich nicht laden. Fixieren geht erst, wenn sie geladen sind.",
-          "stateOn": "Startnummer = Meldungsnummer in neu angelegten Runden.",
-          "stateOff": "Startnummer je Lauf nach Setzposition."
+          "existingMatches": "Bestehende Läufe behalten ihre Startnummern. Angleichen: Runde ohne Ergebnisse löschen und neu anlegen."
         },
-        "whereNumbers": "Vergeben wurden Meldungsnummern je Wettkampf. Sie stehen bei jedem Wettkampf im Reiter „Meldungen“ („Meldungsnr. n“ beim Team) und im Meldeergebnis (PDF, Knopf oben) und ordnen die Setzliste der ersten Runde."
+        "whereNumbers": "Vergeben wurden Meldungsnummern je Wettkampf. Sie stehen bei jedem Wettkampf im Reiter „Meldungen“ („Meldungsnr. n“ beim Team) und im Meldeergebnis (PDF, Knopf oben) und ordnen die Setzliste der ersten Runde.",
+        "rule": {
+          "on": "Regel: Startnummer = Meldungsnummer. Leihboote bekommen ihre Bootsnummer als Meldungsnummer; neue Runden nehmen sie als Startnummer.",
+          "off": "Regel: Startnummer je Lauf nach Setzposition. Meldungsnummern werden fortlaufend vergeben.",
+          "change": "Regel ändern"
+        }
       }
     },
     "assign": {
@@ -5524,9 +5523,19 @@
       "providers": "Anbieter der Veranstaltung"
     },
     "section": {
-      "readOnly": "Nur lesen – ändern darf die Wettkampfleitung.",
-      "readOnlyProvider": "Nur lesen – ändern darf der Anbieter.",
-      "advanced": "Erweitert"
+      "readOnly": "Nur lesen – ändern darf eine andere Rolle.",
+      "advanced": "Erweitert",
+      "readOnlyBy": {
+        "competition": "Nur lesen – ändern darf, wer die Planung bedient (Wettkampfleitung).",
+        "registration": "Nur lesen – ändern darf die Meldestelle.",
+        "execution": "Nur lesen – ändern darf, wer den Renntag bedient (Wettkampfleitung).",
+        "result": "Nur lesen – ändern darf, wer die Ergebnisse bedient.",
+        "invoice": "Nur lesen – ändern darf die Kasse.",
+        "liveDashboard": "Nur lesen – ändern dürfen die Schiedsrichter.",
+        "board": "Nur lesen – ändern darf, wer die Anzeigen bedient.",
+        "provider": "Nur lesen – ändern darf der Anbieter.",
+        "event": "Nur lesen – ändern darf, wer die Veranstaltung einrichtet."
+      }
     },
     "row": {
       "affects": "Wirkt auf",
@@ -5566,7 +5575,8 @@
       "boards": "Anzeigen",
       "participants": "Teilnehmende",
       "publicPage": "Öffentliche Seite",
-      "eventList": "Veranstaltungsliste"
+      "eventList": "Veranstaltungsliste",
+      "finalize": "Fixierung der Meldungen"
     },
     "raceOffice": {
       "eventDays": {
@@ -5610,11 +5620,8 @@
       },
       "teamNumbers": {
         "label": "Startnummer = Meldungsnummer",
-        "effect": "Neu angelegte Runden nehmen die Meldungsnummer als Startnummer.",
-        "more": "Die Regel legt die Fixierung der Meldungen fest („Meldungsnummern nach Bootsnummern vergeben“); dort wird sie geändert. Bestehende Läufe behalten ihre Regel.",
-        "on": "an (Meldungsnummer)",
-        "off": "aus (Setzposition)",
-        "jump": "Ändern bei der Fixierung der Meldungen"
+        "effect": "Die Fixierung vergibt Leihbooten ihre Bootsnummer als Meldungsnummer; neu angelegte Runden nehmen die Meldungsnummer als Startnummer.",
+        "more": "Wirkt bei der nächsten Fixierung der Meldungen und beim Anlegen neuer Runden. Bestehende Läufe behalten ihre Startnummern; angleichen: Runde ohne Ergebnisse löschen und neu anlegen."
       },
       "requirements": {
         "label": "Teilnahmebedingungen",

@@ -2,10 +2,11 @@ import type {Privilege} from '@api/types.gen.ts'
 import {
     readRegistrationGlobal,
     readResultGlobal,
-    updateEventGlobal,
+    updateCompetitionGlobal,
+    updateExecutionGlobal,
+    updateTimingGlobal,
 } from '@authorization/privileges.ts'
 import type {CompetitionTab} from '@components/event/competition/common.ts'
-import {canEditEvent} from './eventPageLogic.ts'
 
 /**
  * Reine Regeln der Wettkampfseite (`/event/$eventId/competition/$competitionId`): welche Reiter
@@ -81,7 +82,9 @@ export function visibleCompetitionTabs(
     context: CompetitionTabContext,
 ): CompetitionTab[] {
     const can = viewer.checkPrivilege
-    const mayManage = can(updateEventGlobal) && !context.challengeEvent
+    // Je Arbeitsreiter das Recht seines Bereichs (ADR-0117): Rundenstruktur ist Planung, Zeitnahme
+    // die Zeitnahme, Durchführung der Renntag. Challenges kennen keine Läufe.
+    const work = (privilege: Privilege) => can(privilege) && !context.challengeEvent
     const visible: Record<CompetitionTab, boolean> = {
         general: true,
         registrations:
@@ -90,9 +93,9 @@ export function visibleCompetitionTabs(
                 can(readRegistrationGlobal) ||
                 context.registrationState !== 'CLOSED'),
         teams: can(readRegistrationGlobal),
-        setup: mayManage,
-        timing: mayManage,
-        execution: mayManage,
+        setup: work(updateCompetitionGlobal),
+        timing: work(updateTimingGlobal),
+        execution: work(updateExecutionGlobal),
         places: can(readResultGlobal) && !context.challengeEvent,
     }
     return COMPETITION_PAGE_TABS.filter(tab => visible[tab])
@@ -134,9 +137,15 @@ export function adjacentCompetitions<T extends {id: string}>(
 
 /**
  * „Bearbeiten" im Seitenkopf: dasselbe Recht wie „Bearbeiten" in der Wettkampftabelle
- * (`EntityTable` mit `parentResource: 'EVENT'` prüft UPDATE EVENT ab OWN).
+ * (`EntityTable` mit `parentResource: 'COMPETITION'` prüft UPDATE COMPETITION ab OWN).
  */
-export const canEditCompetition = canEditEvent
+const updateCompetitionAnyScope: Privilege = {
+    action: 'UPDATE',
+    resource: 'COMPETITION',
+    scope: 'OWN',
+}
+export const canEditCompetition = (checkPrivilege: (privilege: Privilege) => boolean): boolean =>
+    checkPrivilege(updateCompetitionAnyScope)
 
 /** Kurzform für Breadcrumb und Leiste: „12 JM4x", ohne Kurznamen „12 Junioren-Vierer". */
 export const competitionCrumbLabel = (properties: {

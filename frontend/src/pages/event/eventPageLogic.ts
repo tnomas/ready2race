@@ -1,5 +1,5 @@
 import {EventDto, Privilege} from '@api/types.gen.ts'
-import {readClubOwn, readEventGlobal, updateEventGlobal} from '@authorization/privileges.ts'
+import {readClubOwn, readEventGlobal, updateResultGlobal} from '@authorization/privileges.ts'
 
 /**
  * Reine Regeln der Veranstaltungsseite (Kopf, Ergebnisse & Urkunden), getrennt von
@@ -33,7 +33,7 @@ export type ResultActionId =
     | 'awardCeremony'
     /** Siegerurkunden (Dialog) — Veranstaltung lesen; keine Challenge. */
     | 'awardCertificates'
-    /** Teilnahmeurkunden versenden — Veranstaltung ändern; Challenge beendet. */
+    /** Teilnahmeurkunden versenden — Ergebnisse bedienen (UPDATE RESULT); Challenge beendet. */
     | 'sendParticipationCertificates'
     /** Teilnahmeurkunden des eigenen Vereins (PDF/Word) — Verein lesen (OWN), Challenge beendet. */
     | 'downloadParticipationCertificates'
@@ -61,7 +61,7 @@ export function visibleResultActions(
     if (readEvent && !event.challengeEvent) {
         actions.push('resultList', 'awardCeremony', 'awardCertificates')
     }
-    if (can(updateEventGlobal) && challengeDone) actions.push('sendParticipationCertificates')
+    if (can(updateResultGlobal) && challengeDone) actions.push('sendParticipationCertificates')
     if (can(readClubOwn) && viewer.loggedIn && Boolean(viewer.clubId) && challengeDone) {
         actions.push('downloadParticipationCertificates')
     }

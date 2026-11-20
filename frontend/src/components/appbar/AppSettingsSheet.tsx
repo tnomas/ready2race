@@ -362,6 +362,7 @@ const AppSettingsSheet = ({
                                     id: s.id,
                                     editable: settingsSectionEditable(s, user),
                                     anchor: sectionAnchor(s.id),
+                                    readOnlyNote: t(s.readOnlyNoteKey),
                                 }))}
                             />
                         </Suspense>

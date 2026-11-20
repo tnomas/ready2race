@@ -1532,18 +1532,17 @@
         },
         "reshuffle": "All teams have a number; refinalizing reassigns them, except for teams in races.",
         "success": "Registrations finalized: every team has an entry number.",
-        "alignMaterialNumbers": "Assign entry numbers based on boat numbers",
         "material": {
           "openRequestsHint_one": "{{count}} material request is not decided yet. Decide first, then finalize, otherwise matching numbers only happen by chance.",
           "openRequestsHint_other": "{{count}} material requests are not decided yet. Decide first, then finalize, otherwise matching numbers only happen by chance.",
-          "numbersOn": "Rental boats get their boat number as entry number; new rounds use it as start number.",
-          "numbersOff": "New rounds assign start numbers per race from 1.",
-          "existingMatches": "Existing races keep their start numbers. To align: delete a round without results and create it again.",
-          "providersError": "The event’s material providers could not be loaded. Finalizing is possible once they are loaded.",
-          "stateOn": "Start number = entry number in newly created rounds.",
-          "stateOff": "Start number per race by seeding position."
+          "existingMatches": "Existing races keep their start numbers. To align: delete a round without results and create it again."
         },
-        "whereNumbers": "Entry numbers were assigned per competition. They are shown in each competition’s “Registrations” tab (“Entry no. n” next to the team) and in the registration result (PDF, button above), and they order the seeding of the first round."
+        "whereNumbers": "Entry numbers were assigned per competition. They are shown in each competition’s “Registrations” tab (“Entry no. n” next to the team) and in the registration result (PDF, button above), and they order the seeding of the first round.",
+        "rule": {
+          "on": "Rule: start number = registration number. Rental boats get their boat number as registration number; new rounds use it as start number.",
+          "off": "Rule: start number per race by seeding position. Registration numbers are assigned consecutively.",
+          "change": "Change rule"
+        }
       }
     },
     "assign": {
@@ -5524,9 +5523,19 @@
       "providers": "Providers of the event"
     },
     "section": {
-      "readOnly": "Read only – competition management can change this.",
-      "readOnlyProvider": "Read only – the provider can change this.",
-      "advanced": "Advanced"
+      "readOnly": "Read only – changed by another role.",
+      "advanced": "Advanced",
+      "readOnlyBy": {
+        "competition": "Read only – changed by whoever runs planning (competition management).",
+        "registration": "Read only – changed by the registration office.",
+        "execution": "Read only – changed by whoever runs race day (competition management).",
+        "result": "Read only – changed by whoever runs results.",
+        "invoice": "Read only – changed by the cash desk.",
+        "liveDashboard": "Read only – changed by the judges.",
+        "board": "Read only – changed by whoever runs the displays.",
+        "provider": "Read only – changed by the provider.",
+        "event": "Read only – changed by whoever sets up the event."
+      }
     },
     "row": {
       "affects": "Affects",
@@ -5566,7 +5575,8 @@
       "boards": "Displays",
       "participants": "Participants",
       "publicPage": "Public page",
-      "eventList": "Event list"
+      "eventList": "Event list",
+      "finalize": "Finalising registrations"
     },
     "raceOffice": {
       "eventDays": {
@@ -5609,12 +5619,9 @@
         "more": "The search starts at two characters. Master data stays with the home club; the entry is still made for the own club."
       },
       "teamNumbers": {
-        "label": "Start number = entry number",
-        "effect": "Newly created rounds use the entry number as start number.",
-        "more": "Finalizing the registrations sets this rule (“Assign entry numbers based on boat numbers”); change it there. Existing races keep their rule.",
-        "on": "on (entry number)",
-        "off": "off (seeding position)",
-        "jump": "Change when finalizing registrations"
+        "label": "Start number = registration number",
+        "effect": "Finalising gives rental boats their boat number as registration number; newly created rounds use the registration number as start number.",
+        "more": "Takes effect at the next finalisation of registrations and when new rounds are created. Existing races keep their start numbers; to align them, delete a round without results and create it again."
       },
       "requirements": {
         "label": "Participant requirements",
