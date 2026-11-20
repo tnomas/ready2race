@@ -36,10 +36,22 @@ const accessOf = (granted: Privilege[]): EventAppAccess => ({
         granted.find(g => g.action === action && g.resource === resource)?.scope,
 })
 
-const ALL: Resource[] = ['EVENT', 'REGISTRATION', 'INVOICE', 'RESULT', 'LIVE_DASHBOARD', 'BOARD']
+// Wie die Admin-Rolle seit B3a: U EVENT und alle Rechte je App (ADR-0117).
+const ALL: Resource[] = [
+    'EVENT',
+    'REGISTRATION',
+    'INVOICE',
+    'RESULT',
+    'LIVE_DASHBOARD',
+    'BOARD',
+    'STREAM',
+    'TIMING',
+    'COMPETITION',
+    'EXECUTION',
+    'TASK',
+]
 const admin = accessOf([
     ...ALL.flatMap(r => [p('READ', r), p('UPDATE', r), p('CREATE', r)]),
-    p('READ', 'STREAM'),
     p('READ', 'MATERIAL'),
     p('UPDATE', 'MATERIAL'),
     p('READ', 'USER'),
@@ -102,7 +114,7 @@ describe('Abschnitte der Einstellungen je Rolle', () => {
         expect(appSettingsVisible(app('raceOffice'), readOnly)).toBe(false)
     })
 
-    test('Zeitnahme richtet man im Leitstand ein (nur mit UPDATE EVENT)', () => {
+    test('Zeitnahme richtet man im Leitstand ein (Recht der App: UPDATE TIMING)', () => {
         expect(app('timing').settings).toEqual(
             expect.objectContaining({
                 kind: 'target',
@@ -112,6 +124,16 @@ describe('Abschnitte der Einstellungen je Rolle', () => {
         expect(appSettingsVisible(app('timing'), timekeeper)).toBe(false)
         expect(appSettingsVisible(app('timing'), admin)).toBe(true)
         expect(sectionIds('timing', admin)).toEqual([])
+        // Ab B3b trägt der Job Zeitnahme U TIMING: dann richtet er seine App selbst ein.
+        const timingLead = accessOf([
+            p('READ', 'EVENT'),
+            p('UPDATE', 'APP_TIMING'),
+            p('UPDATE', 'TIMING'),
+        ])
+        expect(appSettingsVisible(app('timing'), timingLead)).toBe(true)
+        // U EVENT allein öffnet die Einrichtung nicht mehr (der Server verlangt U TIMING).
+        const eventOnly = accessOf([p('READ', 'EVENT'), p('UPDATE', 'EVENT')])
+        expect(appSettingsVisible(app('timing'), eventOnly)).toBe(false)
     })
 
     test('Anzeigen: Sprecher sieht „Pausen auf Anzeigen" lesend', () => {
@@ -134,6 +156,10 @@ describe('Abschnitte der Einstellungen je Rolle', () => {
             }),
         )
         expect(appSettingsVisible(app('livestream'), admin)).toBe(true)
+        const director = accessOf([p('READ', 'EVENT'), p('READ', 'STREAM'), p('UPDATE', 'STREAM')])
+        expect(appSettingsVisible(app('livestream'), director)).toBe(true)
+        expect(appSettingsVisible(app('livestream'), readOnly)).toBe(false)
+        expect(appSettingsVisible(app('livestream'), accessOf([p('UPDATE', 'EVENT')]))).toBe(false)
     })
 
     test('?settings= einer App mit Arbeitsplatz führt dorthin, sonst in die Seitenfläche', () => {

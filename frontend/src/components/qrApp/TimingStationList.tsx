@@ -14,7 +14,7 @@ import {getTimingStations} from '@api/sdk.gen.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
-import {updateAppCompetitionCheckGlobal, updateEventGlobal} from '@authorization/privileges.ts'
+import {updateAppCompetitionCheckGlobal, updateTimingGlobal} from '@authorization/privileges.ts'
 import {EmptyState, ErrorState} from '@components/ui'
 import Throbber from '@components/Throbber.tsx'
 import AppEntryCard from './AppEntryCard.tsx'
@@ -64,7 +64,7 @@ const TimingStationList = ({heading}: Props) => {
     )
     const {capture, displays} = useMemo(() => splitStationEntries(data ?? []), [data])
 
-    const mayLeitstand = user.checkPrivilege(updateEventGlobal)
+    const mayLeitstand = user.checkPrivilege(updateTimingGlobal)
     const mayReferee = user.checkPrivilege(updateAppCompetitionCheckGlobal)
 
     const openStation = (station: TimingStationDto) => {

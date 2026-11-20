@@ -6,7 +6,7 @@ import {useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {getTimingTeams} from '@api/sdk.gen.ts'
-import {updateEventGlobal} from '@authorization/privileges.ts'
+import {updateTimingGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {TimingSequenceDto} from '@api/types.gen.ts'
 import {useFetch} from '@utils/hooks.ts'
@@ -40,7 +40,7 @@ const TABS: LeitstandTab[] = ['overview', 'times', 'results', 'devices']
  * **Ergebnisse** (per-team official times: compute, override/penalty/status, push into the results
  * flow) and **Geräte** (hardware device tokens).
  *
- * Gated on `updateEventGlobal` — unlike the station boards, which run on the broader
+ * Gated on `updateTimingGlobal` (the timing app's right, ADR-0117) — unlike the station boards, which run on the broader
  * `updateAppTimingGlobal` operator privilege. Everything here writes into the event's results.
  *
  * Live state comes from the same `useTimingBoardState` the station boards use, with `stationId = null`
@@ -73,7 +73,7 @@ const TimingLeitstandPage = ({eventId, onBack, setup}: TimingLeitstandPageProps)
     const navigate = useNavigate()
 
     useEffect(() => {
-        if (!user.checkPrivilege(updateEventGlobal)) {
+        if (!user.checkPrivilege(updateTimingGlobal)) {
             void navigate({to: '/app/forbidden'})
         }
     }, [user, navigate])

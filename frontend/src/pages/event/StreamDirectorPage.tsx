@@ -32,7 +32,7 @@ import {
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
-import {updateEventGlobal, updateStreamGlobal} from '@authorization/privileges.ts'
+import {updateStreamGlobal} from '@authorization/privileges.ts'
 import {useStreamSceneSocket} from '@components/event/stream/useStreamSceneSocket.ts'
 import {matchOptionLabel} from '@components/event/stream/panel/streamPanelMatchOptions.ts'
 import DirectorHeader from '@components/event/stream/director/DirectorHeader.tsx'
@@ -108,8 +108,7 @@ const StreamDirectorPage = ({eventId, setup: setupRequested, onSetupChange}: Pro
         startPageRedirect(user)?.id === 'director'
             ? undefined
             : () => void navigate(workplaceBackLink(eventId, 'director', user))
-    const canEdit =
-        user.checkPrivilege(updateStreamGlobal) || user.checkPrivilege(updateEventGlobal)
+    const canEdit = user.checkPrivilege(updateStreamGlobal)
     // Einrichten nur, wer ändern darf; eine Adresse mit `?setup` öffnet für alle anderen die Regie.
     const setup = canEdit && setupRequested
 

@@ -15,7 +15,7 @@ import {
 import {
     readEventGlobal,
     updateAppTimingGlobal,
-    updateEventGlobal,
+    updateTimingGlobal,
 } from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useFetch} from '@utils/hooks.ts'
@@ -103,7 +103,7 @@ const TimingStartDisplayPage = ({eventId, stationId}: TimingStartDisplayPageProp
         if (deviceSessionForEvent(eventId) !== null) return
         if (
             !user.checkPrivilege(updateAppTimingGlobal) &&
-            !user.checkPrivilege(updateEventGlobal) &&
+            !user.checkPrivilege(updateTimingGlobal) &&
             !user.checkPrivilege(readEventGlobal)
         ) {
             void navigate({to: '/app/forbidden'})
@@ -361,13 +361,13 @@ const TimingStartDisplayPage = ({eventId, stationId}: TimingStartDisplayPageProp
      * 26.08.2026; vorher standen dieselben Felder in den Zeitnahme-Einstellungen der
      * Veranstaltung, wo sie den Blick auf alles andere verstopften).
      *
-     * Es erscheint NUR für angemeldete Bediener mit Schreibrecht an der Veranstaltung: Der
+     * Es erscheint NUR für angemeldete Bediener mit Recht der App Zeitnahme: Der
      * Endpunkt dahinter (`PUT /timing-config`) nimmt ausschließlich eine Sitzung mit
-     * UPDATE.EVENT.GLOBAL an — ein Geräte-Token darf dort NICHT schreiben, anders als bei den
+     * UPDATE TIMING an (ADR-0117) — ein Geräte-Token darf dort NICHT schreiben, anders als bei den
      * lesenden Abrufen dieser Seite. Ein Zahnrad auf einem Anzeige-Gerät liefe also unweigerlich
      * in einen 401er; deshalb gibt es dort keins.
      */
-    const canEditDisplay = user.checkPrivilege(updateEventGlobal)
+    const canEditDisplay = user.checkPrivilege(updateTimingGlobal)
     const [settingsOpen, setSettingsOpen] = useState(false)
     const [gearVisible, setGearVisible] = useState(true)
     const hideGear = useMemo(
@@ -811,38 +811,39 @@ const TimingStartDisplayPage = ({eventId, stationId}: TimingStartDisplayPageProp
                             Zeitfahren mit dreißig Booten will niemand alle sehen. Geschnitten
                             wird beim Zeichnen und nicht in der Ableitung, damit `view.following`
                             weiterhin den vollständigen Rest beschreibt. */}
-                                        {display.followingCount > 0 && view.following.length > 0 && (
-                                            <Stack
-                                                spacing={1}
-                                                sx={{
-                                                    width: 1,
-                                                    maxWidth: 640,
-                                                    minHeight: 0,
-                                                    overflowY: 'auto',
-                                                }}>
-                                                <Typography
-                                                    variant="h6"
-                                                    color="text.secondary"
-                                                    textAlign="center"
-                                                    sx={listFont('h6')}>
-                                                    {t('timing.startDisplay.following')}
-                                                </Typography>
-                                                <Stack divider={<Divider />}>
-                                                    {view.following
-                                                        .slice(0, display.followingCount)
-                                                        .map(entry => (
-                                                            <Typography
-                                                                key={entry.id}
-                                                                variant="h5"
-                                                                noWrap
-                                                                textAlign="center"
-                                                                sx={[listFont('h5'), {py: 1}]}>
-                                                                {label(entry)}
-                                                            </Typography>
-                                                        ))}
+                                        {display.followingCount > 0 &&
+                                            view.following.length > 0 && (
+                                                <Stack
+                                                    spacing={1}
+                                                    sx={{
+                                                        width: 1,
+                                                        maxWidth: 640,
+                                                        minHeight: 0,
+                                                        overflowY: 'auto',
+                                                    }}>
+                                                    <Typography
+                                                        variant="h6"
+                                                        color="text.secondary"
+                                                        textAlign="center"
+                                                        sx={listFont('h6')}>
+                                                        {t('timing.startDisplay.following')}
+                                                    </Typography>
+                                                    <Stack divider={<Divider />}>
+                                                        {view.following
+                                                            .slice(0, display.followingCount)
+                                                            .map(entry => (
+                                                                <Typography
+                                                                    key={entry.id}
+                                                                    variant="h5"
+                                                                    noWrap
+                                                                    textAlign="center"
+                                                                    sx={[listFont('h5'), {py: 1}]}>
+                                                                    {label(entry)}
+                                                                </Typography>
+                                                            ))}
+                                                    </Stack>
                                                 </Stack>
-                                            </Stack>
-                                        )}
+                                            )}
                                     </>
                                 )}
                             </>

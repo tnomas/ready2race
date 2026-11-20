@@ -21,6 +21,7 @@ import {
     readUserGlobal,
     updateAppTimingGlobal,
     updateEventGlobal,
+    updateTimingGlobal,
     readLiveDashboardGlobal,
     readStreamGlobal,
 } from './authorization/privileges.ts'
@@ -646,8 +647,8 @@ export const eventTimingLeitstandRoute = createRoute({
         )
     }),
     beforeLoad: ({context, location}) => {
-        // Wie die Seite selbst: alles hier schreibt in die Ergebnisse der Veranstaltung.
-        checkAuth(context, location, updateEventGlobal)
+        // Wie die Seite selbst: das Recht der App Zeitnahme (UPDATE TIMING, ADR-0117).
+        checkAuth(context, location, updateTimingGlobal)
     },
 })
 
@@ -684,7 +685,7 @@ export const eventTimingStartDisplayRoute = createRoute({
         checkAuth(context, location)
         if (
             !context.checkPrivilege(updateAppTimingGlobal) &&
-            !context.checkPrivilege(updateEventGlobal) &&
+            !context.checkPrivilege(updateTimingGlobal) &&
             !context.checkPrivilege(readEventGlobal)
         ) {
             throw redirect({to: '/dashboard'})
@@ -724,7 +725,7 @@ export const eventTimingStationRoute = createRoute({
         checkAuth(context, location)
         if (
             !context.checkPrivilege(updateAppTimingGlobal) &&
-            !context.checkPrivilege(updateEventGlobal)
+            !context.checkPrivilege(updateTimingGlobal)
         ) {
             throw redirect({to: '/dashboard'})
         }
@@ -969,8 +970,9 @@ export const appTimingLeitstandRoute = createRoute({
         )
     }),
     beforeLoad: ({context}) => {
-        // Der Leitstand schreibt in die Ergebnisse der Veranstaltung — strenger als die Posten.
-        requireAppRight(context, user => user.checkPrivilege(updateEventGlobal))
+        // Der Leitstand schreibt in die Ergebnisse der Veranstaltung — strenger als die Posten:
+        // das Recht der App Zeitnahme (UPDATE TIMING, ADR-0117), wie der Server.
+        requireAppRight(context, user => user.checkPrivilege(updateTimingGlobal))
         requireAppEvent()
     },
 })

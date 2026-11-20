@@ -28,7 +28,7 @@ import {getLiveDashboardTeamDetail} from '@api/sdk.gen.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
-import {updateEventGlobal, updateLiveDashboardGlobal} from '@authorization/privileges.ts'
+import {updateLiveDashboardGlobal} from '@authorization/privileges.ts'
 import ParticipantTrackingDialog from '@components/event/participantTracking/ParticipantTrackingDialog.tsx'
 import {materialLabel} from '@components/material/materialLabel.ts'
 import {canSubmitNote, formatMinutes, severityChipColor} from './common.ts'
@@ -55,7 +55,14 @@ type Props = {
  * erst hier gebraucht. Geladen wird einmal beim Öffnen — Teilnahmebedingungen werden am Zelt
  * abgehakt und ändern sich während eines Laufs praktisch nicht.
  */
-const LiveDashboardTeamDialog = ({team, matchId, eventId, onClose, onAddNote, onDeleteNote}: Props) =>
+const LiveDashboardTeamDialog = ({
+    team,
+    matchId,
+    eventId,
+    onClose,
+    onAddNote,
+    onDeleteNote,
+}: Props) =>
     team === null || matchId === null ? null : (
         <TeamDialog
             team={team}
@@ -86,8 +93,7 @@ const TeamDialog = ({
     const user = useUser()
     // Dieselben zwei Rechte wie im Backend (siehe participantForEvent.kt): der manuelle Nachtrag
     // steht Schiedsrichtern und Admins offen.
-    const mayEditTracking =
-        user.checkPrivilege(updateLiveDashboardGlobal) || user.checkPrivilege(updateEventGlobal)
+    const mayEditTracking = user.checkPrivilege(updateLiveDashboardGlobal)
     const [tracked, setTracked] = useState<{id: string; name: string} | null>(null)
     const {confirmAction} = useConfirmation()
     const [noteText, setNoteText] = useState('')
@@ -110,7 +116,11 @@ const TeamDialog = ({
         }
     }
 
-    const {data: detail, pending, reload} = useFetch(
+    const {
+        data: detail,
+        pending,
+        reload,
+    } = useFetch(
         signal =>
             getLiveDashboardTeamDetail({
                 signal,
@@ -164,24 +174,24 @@ const TeamDialog = ({
 
     return (
         <>
-        {tracked !== null && (
-            <ParticipantTrackingDialog
-                open
-                onClose={() => setTracked(null)}
-                eventId={eventId}
-                participantId={tracked.id}
-                participantName={tracked.name}
-                onChanged={reload}
-            />
-        )}
-        <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-            {/*
+            {tracked !== null && (
+                <ParticipantTrackingDialog
+                    open
+                    onClose={() => setTracked(null)}
+                    eventId={eventId}
+                    participantId={tracked.id}
+                    participantName={tracked.name}
+                    onChanged={reload}
+                />
+            )}
+            <Dialog open onClose={onClose} fullWidth maxWidth="sm">
+                {/*
                 Startnummer und Mannschaftsname, nie die Kette: die stand hier in vollen Namen und
                 war auf dem Telefon fünf Zeilen Titeltext — unmittelbar darüber, wo sie gleich
                 darunter noch einmal steht.
             */}
-            <DialogTitle sx={{pr: 6}}>
-                {/*
+                <DialogTitle sx={{pr: 6}}>
+                    {/*
                     Der Mannschaftsname ist bei Vereinen mit mehreren Booten nur ein Zähler der
                     Form „#2" (Platzhalter aus CompetitionRegistrationService). Zusammen mit der
                     Startnummer davor stand dann „#1 — #2" im Titel und las sich wie „Lauf 1 bis 2"
@@ -189,49 +199,50 @@ const TeamDialog = ({
                     ausgeschrieben; ein echter Name bleibt, wie er ist. Die Startnummer bekommt ihr
                     Wort, damit die beiden Zahlen nicht mehr gleich aussehen.
                 */}
-                {[
-                    team.startNumber != null
-                        ? t('event.liveDashboard.team.startNumberLabel', {
-                              number: team.startNumber,
-                          })
-                        : null,
-                    team.teamName != null && /^#\d+$/.test(team.teamName)
-                        ? t('event.liveDashboard.team.boatLabel', {
-                              number: team.teamName.slice(1),
-                          })
-                        : team.teamName,
-                ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                <IconButton
-                    aria-label={t('common.close')}
-                    onClick={onClose} sx={{position: 'absolute', right: 8, top: 8}}>
-                    <CloseIcon />
-                </IconButton>
-            </DialogTitle>
-            <DialogContent>
-                <Stack spacing={2}>
-                    {/*
+                    {[
+                        team.startNumber != null
+                            ? t('event.liveDashboard.team.startNumberLabel', {
+                                  number: team.startNumber,
+                              })
+                            : null,
+                        team.teamName != null && /^#\d+$/.test(team.teamName)
+                            ? t('event.liveDashboard.team.boatLabel', {
+                                  number: team.teamName.slice(1),
+                              })
+                            : team.teamName,
+                    ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    <IconButton
+                        aria-label={t('common.close')}
+                        onClick={onClose}
+                        sx={{position: 'absolute', right: 8, top: 8}}>
+                        <CloseIcon />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Stack spacing={2}>
+                        {/*
                         Die volle Kette, nie die Kurzform: der Dialog ist die Stelle, an der
                         nachgesehen wird, welcher Verein genau gemeint ist. Sie steht in einer
                         eigenen Zeile und nicht mehr zwischen den Schildern — dort schob sie am
                         Telefon jedes Schild in eine eigene Zeile.
                     */}
-                    {team.clubsFull !== '' && (
-                        <Typography
-                            variant="body2"
-                            color="text.secondary"
-                            aria-label={t('event.liveDashboard.team.clubs')}>
-                            {team.clubsFull}
-                        </Typography>
-                    )}
-                    <Stack
-                        direction="row"
-                        spacing={1}
-                        alignItems="center"
-                        flexWrap="wrap"
-                        useFlexGap>
-                        {/*
+                        {team.clubsFull !== '' && (
+                            <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                aria-label={t('event.liveDashboard.team.clubs')}>
+                                {team.clubsFull}
+                            </Typography>
+                        )}
+                        <Stack
+                            direction="row"
+                            spacing={1}
+                            alignItems="center"
+                            flexWrap="wrap"
+                            useFlexGap>
+                            {/*
                             Die Team-Ampel hält Grün den Teilnahmebedingungen vor: Rechnung und
                             Arena können sie nur verschlechtern, nie bestätigen (siehe
                             `LiveDashboardLogic.invoiceSeverity`/`inArenaSeverity`), deshalb liefert
@@ -240,297 +251,302 @@ const TeamDialog = ({
                             "abgelegt um ...") - und die darf grün sein, wenn sie zutrifft. Nur wenn
                             sie NICHT zutrifft, zählt der eingestellte Schweregrad.
                         */}
-                        <Chip
-                            size="small"
-                            label={t(`event.liveDashboard.invoice.${team.invoiceState}`)}
-                            color={
-                                team.invoiceState === 'PAID'
-                                    ? 'success'
-                                    : severityChipColor[team.invoiceSeverity]
-                            }
-                        />
-                        {team.inArenaRequired && (
                             <Chip
                                 size="small"
+                                label={t(`event.liveDashboard.invoice.${team.invoiceState}`)}
                                 color={
-                                    team.inArenaAt
+                                    team.invoiceState === 'PAID'
                                         ? 'success'
-                                        : severityChipColor[team.inArenaSeverity]
-                                }
-                                label={
-                                    team.inArenaAt
-                                        ? t('event.liveDashboard.team.inArenaAt', {
-                                              time: format(
-                                                  new Date(team.inArenaAt),
-                                                  t('format.time'),
-                                              ),
-                                          })
-                                        : t('event.liveDashboard.team.notInArena')
+                                        : severityChipColor[team.invoiceSeverity]
                                 }
                             />
-                        )}
-                        {/*
+                            {team.inArenaRequired && (
+                                <Chip
+                                    size="small"
+                                    color={
+                                        team.inArenaAt
+                                            ? 'success'
+                                            : severityChipColor[team.inArenaSeverity]
+                                    }
+                                    label={
+                                        team.inArenaAt
+                                            ? t('event.liveDashboard.team.inArenaAt', {
+                                                  time: format(
+                                                      new Date(team.inArenaAt),
+                                                      t('format.time'),
+                                                  ),
+                                              })
+                                            : t('event.liveDashboard.team.notInArena')
+                                    }
+                                />
+                            )}
+                            {/*
                             Der Dialog zeigt genau ein Boot im Detail — hier gilt „always", nicht
                             nur bei Abweichung: „eigenes Boot" ist am Steg genauso eine Auskunft
                             wie eine Ausnahme (Spec Abschnitt 11, siehe materialLabel.ts).
                         */}
-                        {(() => {
-                            const materialInfo = materialLabel(team.material, 'always')
-                            if (materialInfo === null) return null
-                            return (
+                            {(() => {
+                                const materialInfo = materialLabel(team.material, 'always')
+                                if (materialInfo === null) return null
+                                return (
+                                    <Chip
+                                        size="small"
+                                        color={
+                                            materialInfo !== 'own' && materialInfo.deviates
+                                                ? 'warning'
+                                                : 'default'
+                                        }
+                                        label={
+                                            materialInfo === 'own'
+                                                ? t('event.liveDashboard.material.own')
+                                                : materialInfo.deviates
+                                                  ? `${materialInfo.text} · ${t('event.liveDashboard.material.deviates')}`
+                                                  : materialInfo.text
+                                        }
+                                    />
+                                )
+                            })()}
+                            {team.penaltySeconds != null && (
                                 <Chip
                                     size="small"
-                                    color={
-                                        materialInfo !== 'own' && materialInfo.deviates
-                                            ? 'warning'
-                                            : 'default'
-                                    }
+                                    color="warning"
                                     label={
-                                        materialInfo === 'own'
-                                            ? t('event.liveDashboard.material.own')
-                                            : materialInfo.deviates
-                                              ? `${materialInfo.text} · ${t('event.liveDashboard.material.deviates')}`
-                                              : materialInfo.text
+                                        t('event.competition.execution.results.penalty', {
+                                            seconds: team.penaltySeconds,
+                                        }) + (team.penaltyNote ? ` · ${team.penaltyNote}` : '')
                                     }
                                 />
-                            )
-                        })()}
-                        {team.penaltySeconds != null && (
-                            <Chip
-                                size="small"
-                                color="warning"
-                                label={
-                                    t('event.competition.execution.results.penalty', {
-                                        seconds: team.penaltySeconds,
-                                    }) + (team.penaltyNote ? ` · ${team.penaltyNote}` : '')
-                                }
-                            />
-                        )}
-                        {team.deregistered && (
-                            <Chip
-                                size="small"
-                                color="warning"
-                                label={t('event.liveDashboard.team.deregistered')}
-                            />
-                        )}
-                    </Stack>
-                    {/*
+                            )}
+                            {team.deregistered && (
+                                <Chip
+                                    size="small"
+                                    color="warning"
+                                    label={t('event.liveDashboard.team.deregistered')}
+                                />
+                            )}
+                        </Stack>
+                        {/*
                         Notizen zwischen Schiedsrichtern ("Boje berührt") - Kommunikation, keine
                         Wertung, deshalb ein eigener Abschnitt und kein Chip bei den Wertungen
                         oben. Die Liste kommt aus dem Sekunden-Poll (team.notes) und zieht nach
                         dem Anlegen/Löschen über den Dashboard-Reload nach; lesbar für alle mit
                         Dashboard-Zugriff, schreibbar nur mit Handler (actionsLocked-Muster).
                     */}
-                    <Box>
-                        <Typography variant="subtitle1" fontWeight={700}>
-                            {t('event.liveDashboard.notes.title')}
-                        </Typography>
-                        {notes.length === 0 ? (
-                            <Typography variant="body2" color="text.secondary">
-                                {t('event.liveDashboard.notes.empty')}
+                        <Box>
+                            <Typography variant="subtitle1" fontWeight={700}>
+                                {t('event.liveDashboard.notes.title')}
                             </Typography>
-                        ) : (
-                            <List dense disablePadding>
-                                {notes.map(note => (
-                                    <ListItem
-                                        key={note.id}
-                                        disableGutters
-                                        secondaryAction={
-                                            onDeleteNote && (
-                                                <IconButton
-                                                    edge="end"
-                                                    size="small"
-                                                    aria-label={t(
-                                                        'event.liveDashboard.notes.delete',
-                                                    )}
-                                                    onClick={() =>
-                                                        confirmAction(
-                                                            async () =>
-                                                                onDeleteNote(
-                                                                    matchId,
-                                                                    team.teamId,
-                                                                    note.id,
-                                                                ),
-                                                            {
-                                                                content: t(
-                                                                    'event.liveDashboard.notes.deleteConfirm',
-                                                                    {note: note.note},
-                                                                ),
-                                                                okText: t('common.delete'),
-                                                            },
-                                                        )
-                                                    }>
-                                                    <DeleteOutlineIcon fontSize="small" />
-                                                </IconButton>
-                                            )
-                                        }>
-                                        <ListItemText
-                                            primary={note.note}
-                                            secondary={t('event.liveDashboard.notes.byAt', {
-                                                author:
-                                                    note.author ??
-                                                    t('event.liveDashboard.notes.unknownAuthor'),
-                                                time: format(
-                                                    new Date(note.createdAt),
-                                                    t('format.datetime'),
-                                                ),
-                                            })}
-                                        />
-                                    </ListItem>
-                                ))}
-                            </List>
-                        )}
-                        {onAddNote && (
-                            <Stack
-                                direction="row"
-                                spacing={1}
-                                alignItems="flex-start"
-                                sx={{mt: 1}}>
-                                <TextField
-                                    fullWidth
-                                    size="small"
-                                    multiline
-                                    maxRows={3}
-                                    label={t('event.liveDashboard.notes.inputLabel')}
-                                    placeholder={t('event.liveDashboard.notes.placeholder')}
-                                    value={noteText}
-                                    onChange={e => setNoteText(e.target.value)}
-                                    disabled={noteSubmitting}
-                                />
-                                <Button
-                                    variant="outlined"
-                                    onClick={submitNote}
-                                    disabled={!canSubmitNote(noteText) || noteSubmitting}>
-                                    {t('event.liveDashboard.notes.add')}
-                                </Button>
-                            </Stack>
-                        )}
-                        <Divider sx={{mt: 1.5}} />
-                    </Box>
-                    {pending && detail === null && (
-                        <Box display="flex" justifyContent="center" py={2}>
-                            <CircularProgress />
-                        </Box>
-                    )}
-                    {detail?.participants.map(p => (
-                        <Box key={p.participantId}>
-                            <Stack
-                                direction="row"
-                                spacing={1}
-                                alignItems="center"
-                                flexWrap="wrap"
-                                useFlexGap>
-                                <Typography variant="subtitle1">
-                                    {p.firstName} {p.lastName}
-                                    {/* Jahrgang und Rolle hinter dem Namen - der Jahrgang gehört
-                                        zur Ansage (Wunsch von Lea, 10.08.2026). */}
-                                    {(p.year != null || p.namedRole) && (
-                                        <Typography component="span" variant="body2" color="text.secondary">
-                                            {' '}
-                                            ({[p.year, p.namedRole].filter(Boolean).join(', ')})
-                                        </Typography>
-                                    )}
-                                </Typography>
-                                {/*
-                                    Der Steg-Scan dieser Person. Der Chip oben sagt nur, ob das
-                                    ganze Boot draußen ist - an wem es hängt, steht erst hier, und
-                                    genau das braucht, wer den fehlenden Eintrag nachträgt.
-                                */}
-                                <Chip
-                                    size="small"
-                                    color={p.trackingStatus === 'ENTRY' ? 'success' : 'default'}
-                                    label={
-                                        p.trackingStatus == null
-                                            ? t('club.participant.tracking.manual.notTracked')
-                                            : t(
-                                                  `club.participant.tracking.${p.trackingStatus === 'ENTRY' ? 'in' : 'out'}`,
-                                              ) +
-                                              (p.trackingAt
-                                                  ? ` ${format(new Date(p.trackingAt), t('format.time'))}`
-                                                  : '')
-                                    }
-                                />
-                                {mayEditTracking && (
-                                    <IconButton
-                                        size="small"
-                                        aria-label={t('club.participant.tracking.manual.open')}
-                                        onClick={() =>
-                                            setTracked({
-                                                id: p.participantId,
-                                                name: `${p.firstName} ${p.lastName}`,
-                                            })
-                                        }>
-                                        <EditIcon fontSize="small" />
-                                    </IconButton>
-                                )}
-                            </Stack>
-                            {/*
-                                Der Verein JEDER Person, nicht der der Meldung: bei einem
-                                vereinsgemischten Boot ist genau das die Angabe, die der
-                                Schiedsrichter hier sucht.
-                            */}
-                            {p.clubName && (
+                            {notes.length === 0 ? (
                                 <Typography variant="body2" color="text.secondary">
-                                    {p.clubName}
-                                </Typography>
-                            )}
-                            {p.substitutedFor && (
-                                <Stack direction="row" spacing={0.5} alignItems="center">
-                                    <SwapHorizIcon sx={{fontSize: 20, color: 'info.dark'}} />
-                                    <Typography variant="body2" color="info.dark">
-                                        {t('event.liveDashboard.substitution.for', {
-                                            name: p.substitutedFor,
-                                        })}
-                                        {p.substitutionReason && ` · ${p.substitutionReason}`}
-                                    </Typography>
-                                </Stack>
-                            )}
-                            {p.requirements.length === 0 ? (
-                                <Typography variant="body2" color="text.secondary">
-                                    {t('event.liveDashboard.requirement.none')}
+                                    {t('event.liveDashboard.notes.empty')}
                                 </Typography>
                             ) : (
                                 <List dense disablePadding>
-                                    {p.requirements.map(r => (
-                                        <ListItem key={r.requirementId} disableGutters>
-                                            <ListItemIcon sx={{minWidth: 36}}>
-                                                <SeverityIcon severity={r.severity} size={24} />
-                                            </ListItemIcon>
+                                    {notes.map(note => (
+                                        <ListItem
+                                            key={note.id}
+                                            disableGutters
+                                            secondaryAction={
+                                                onDeleteNote && (
+                                                    <IconButton
+                                                        edge="end"
+                                                        size="small"
+                                                        aria-label={t(
+                                                            'event.liveDashboard.notes.delete',
+                                                        )}
+                                                        onClick={() =>
+                                                            confirmAction(
+                                                                async () =>
+                                                                    onDeleteNote(
+                                                                        matchId,
+                                                                        team.teamId,
+                                                                        note.id,
+                                                                    ),
+                                                                {
+                                                                    content: t(
+                                                                        'event.liveDashboard.notes.deleteConfirm',
+                                                                        {note: note.note},
+                                                                    ),
+                                                                    okText: t('common.delete'),
+                                                                },
+                                                            )
+                                                        }>
+                                                        <DeleteOutlineIcon fontSize="small" />
+                                                    </IconButton>
+                                                )
+                                            }>
                                             <ListItemText
-                                                primary={
-                                                    <Stack
-                                                        direction="row"
-                                                        spacing={1}
-                                                        alignItems="center">
-                                                        <span>{r.name}</span>
-                                                        {r.timeCheck &&
-                                                            r.timeCheck.status !== 'OK' && (
-                                                                <Chip
-                                                                    size="small"
-                                                                    color={
-                                                                        severityChipColor[
-                                                                            r.severity
-                                                                        ]
-                                                                    }
-                                                                    label={t(
-                                                                        `event.liveDashboard.timeCheck.${r.timeCheck.status}`,
-                                                                    )}
-                                                                />
-                                                            )}
-                                                    </Stack>
-                                                }
-                                                secondary={requirementSecondary(r)}
+                                                primary={note.note}
+                                                secondary={t('event.liveDashboard.notes.byAt', {
+                                                    author:
+                                                        note.author ??
+                                                        t(
+                                                            'event.liveDashboard.notes.unknownAuthor',
+                                                        ),
+                                                    time: format(
+                                                        new Date(note.createdAt),
+                                                        t('format.datetime'),
+                                                    ),
+                                                })}
                                             />
                                         </ListItem>
                                     ))}
                                 </List>
                             )}
-                            <Divider sx={{mt: 1}} />
+                            {onAddNote && (
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    alignItems="flex-start"
+                                    sx={{mt: 1}}>
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        multiline
+                                        maxRows={3}
+                                        label={t('event.liveDashboard.notes.inputLabel')}
+                                        placeholder={t('event.liveDashboard.notes.placeholder')}
+                                        value={noteText}
+                                        onChange={e => setNoteText(e.target.value)}
+                                        disabled={noteSubmitting}
+                                    />
+                                    <Button
+                                        variant="outlined"
+                                        onClick={submitNote}
+                                        disabled={!canSubmitNote(noteText) || noteSubmitting}>
+                                        {t('event.liveDashboard.notes.add')}
+                                    </Button>
+                                </Stack>
+                            )}
+                            <Divider sx={{mt: 1.5}} />
                         </Box>
-                    ))}
-                </Stack>
-            </DialogContent>
-        </Dialog>
+                        {pending && detail === null && (
+                            <Box display="flex" justifyContent="center" py={2}>
+                                <CircularProgress />
+                            </Box>
+                        )}
+                        {detail?.participants.map(p => (
+                            <Box key={p.participantId}>
+                                <Stack
+                                    direction="row"
+                                    spacing={1}
+                                    alignItems="center"
+                                    flexWrap="wrap"
+                                    useFlexGap>
+                                    <Typography variant="subtitle1">
+                                        {p.firstName} {p.lastName}
+                                        {/* Jahrgang und Rolle hinter dem Namen - der Jahrgang gehört
+                                        zur Ansage (Wunsch von Lea, 10.08.2026). */}
+                                        {(p.year != null || p.namedRole) && (
+                                            <Typography
+                                                component="span"
+                                                variant="body2"
+                                                color="text.secondary">
+                                                {' '}
+                                                ({[p.year, p.namedRole].filter(Boolean).join(', ')})
+                                            </Typography>
+                                        )}
+                                    </Typography>
+                                    {/*
+                                    Der Steg-Scan dieser Person. Der Chip oben sagt nur, ob das
+                                    ganze Boot draußen ist - an wem es hängt, steht erst hier, und
+                                    genau das braucht, wer den fehlenden Eintrag nachträgt.
+                                */}
+                                    <Chip
+                                        size="small"
+                                        color={p.trackingStatus === 'ENTRY' ? 'success' : 'default'}
+                                        label={
+                                            p.trackingStatus == null
+                                                ? t('club.participant.tracking.manual.notTracked')
+                                                : t(
+                                                      `club.participant.tracking.${p.trackingStatus === 'ENTRY' ? 'in' : 'out'}`,
+                                                  ) +
+                                                  (p.trackingAt
+                                                      ? ` ${format(new Date(p.trackingAt), t('format.time'))}`
+                                                      : '')
+                                        }
+                                    />
+                                    {mayEditTracking && (
+                                        <IconButton
+                                            size="small"
+                                            aria-label={t('club.participant.tracking.manual.open')}
+                                            onClick={() =>
+                                                setTracked({
+                                                    id: p.participantId,
+                                                    name: `${p.firstName} ${p.lastName}`,
+                                                })
+                                            }>
+                                            <EditIcon fontSize="small" />
+                                        </IconButton>
+                                    )}
+                                </Stack>
+                                {/*
+                                Der Verein JEDER Person, nicht der der Meldung: bei einem
+                                vereinsgemischten Boot ist genau das die Angabe, die der
+                                Schiedsrichter hier sucht.
+                            */}
+                                {p.clubName && (
+                                    <Typography variant="body2" color="text.secondary">
+                                        {p.clubName}
+                                    </Typography>
+                                )}
+                                {p.substitutedFor && (
+                                    <Stack direction="row" spacing={0.5} alignItems="center">
+                                        <SwapHorizIcon sx={{fontSize: 20, color: 'info.dark'}} />
+                                        <Typography variant="body2" color="info.dark">
+                                            {t('event.liveDashboard.substitution.for', {
+                                                name: p.substitutedFor,
+                                            })}
+                                            {p.substitutionReason && ` · ${p.substitutionReason}`}
+                                        </Typography>
+                                    </Stack>
+                                )}
+                                {p.requirements.length === 0 ? (
+                                    <Typography variant="body2" color="text.secondary">
+                                        {t('event.liveDashboard.requirement.none')}
+                                    </Typography>
+                                ) : (
+                                    <List dense disablePadding>
+                                        {p.requirements.map(r => (
+                                            <ListItem key={r.requirementId} disableGutters>
+                                                <ListItemIcon sx={{minWidth: 36}}>
+                                                    <SeverityIcon severity={r.severity} size={24} />
+                                                </ListItemIcon>
+                                                <ListItemText
+                                                    primary={
+                                                        <Stack
+                                                            direction="row"
+                                                            spacing={1}
+                                                            alignItems="center">
+                                                            <span>{r.name}</span>
+                                                            {r.timeCheck &&
+                                                                r.timeCheck.status !== 'OK' && (
+                                                                    <Chip
+                                                                        size="small"
+                                                                        color={
+                                                                            severityChipColor[
+                                                                                r.severity
+                                                                            ]
+                                                                        }
+                                                                        label={t(
+                                                                            `event.liveDashboard.timeCheck.${r.timeCheck.status}`,
+                                                                        )}
+                                                                    />
+                                                                )}
+                                                        </Stack>
+                                                    }
+                                                    secondary={requirementSecondary(r)}
+                                                />
+                                            </ListItem>
+                                        ))}
+                                    </List>
+                                )}
+                                <Divider sx={{mt: 1}} />
+                            </Box>
+                        ))}
+                    </Stack>
+                </DialogContent>
+            </Dialog>
         </>
     )
 }

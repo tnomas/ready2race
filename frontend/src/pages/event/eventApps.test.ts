@@ -64,6 +64,7 @@ const RESOURCES: Resource[] = [
     'CLUB',
     'MATERIAL',
     'ROLE',
+    'TIMING',
 ]
 const admin = accessOf([
     ...RESOURCES.flatMap(r => [p('READ', r), p('UPDATE', r), p('CREATE', r)]),
@@ -86,6 +87,8 @@ const competitionManagement = accessOf([
     p('UPDATE', 'APP_TIMING'),
     p('UPDATE', 'APP_QR_MANAGEMENT'),
     p('READ', 'USER'),
+    // Seit B3a trägt jede Rolle mit U EVENT die Rechte je App (ADR-0117); hier das der Zeitnahme.
+    p('UPDATE', 'TIMING'),
 ])
 const registrationOffice = accessOf([
     p('READ', 'EVENT'),

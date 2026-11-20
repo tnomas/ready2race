@@ -25,7 +25,9 @@ import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
 import AreaButton from '@components/event/apps/AreaButton.tsx'
 import {
     areaLink,
+    appSettingsVisible,
     areaViews,
+    EVENT_APPS,
     EventArea,
     EventTabKey,
     locateInEvent,
@@ -83,19 +85,32 @@ const EventPage = () => {
     const search = eventIndexRoute.useSearch()
     const appSettings = useAppSettings()
     const settingsRequest = parseSettingsParam(search.settings, search.pane)
-    // Wer nur eine App bedient, wird von der Startseite in sie weitergeleitet. Führt die Adresse
-    // ins Einrichten eines Arbeitsplatzes (`?settings=livestream|timing`), hat dieser Sprung
-    // Vorrang – sonst überholte die Weiterleitung ihn und landete im Arbeitsplatz ohne Einrichten.
-    const redirectArea =
-        activeTab === null && !(settingsRequest && settingsWorkplaceTarget(settingsRequest))
-            ? startPageRedirect(user)
+    // Zeitnahme und Livestream richtet man in ihrem Arbeitsplatz ein (ADR-0118):
+    // `?settings=timing|livestream` führt dorthin — aber nur, wer das Zahnrad der App sieht; alle
+    // anderen bleiben auf der Startseite (sonst endete der Sprung in einer Sperre oder einem
+    // Arbeitsplatz, den das App-Verzeichnis ihnen gar nicht zeigt).
+    const workplaceTarget = settingsRequest ? settingsWorkplaceTarget(settingsRequest) : null
+    const workplaceApp = EVENT_APPS.find(a => a.id === settingsRequest?.app)
+    const workplaceSetup =
+        workplaceTarget && workplaceApp && appSettingsVisible(workplaceApp, user)
+            ? workplaceTarget
             : null
+    // Wer nur eine App bedient, wird von der Startseite in sie weitergeleitet. Der Sprung ins
+    // Einrichten hat Vorrang – sonst überholte die Weiterleitung ihn.
+    const redirectArea = activeTab === null && !workplaceSetup ? startPageRedirect(user) : null
     useEffect(() => {
         if (!settingsRequest || !appSettings.available) return
-        // Zeitnahme und Livestream richtet man in ihrem Arbeitsplatz ein (ADR-0118).
-        const workplace = settingsWorkplaceTarget(settingsRequest)
-        if (workplace) {
-            void navigate({...areaLink(eventId, workplace), replace: true})
+        if (workplaceTarget) {
+            void navigate(
+                workplaceSetup
+                    ? {...areaLink(eventId, workplaceSetup), replace: true}
+                    : {
+                          to: '/event/$eventId',
+                          params: {eventId},
+                          search: {tab: search.tab, day: search.day},
+                          replace: true,
+                      },
+            )
             return
         }
         appSettings.open(settingsRequest)

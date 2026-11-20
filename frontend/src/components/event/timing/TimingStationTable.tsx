@@ -1,9 +1,4 @@
-import {
-    GridActionsCellItem,
-    GridColDef,
-    GridPaginationModel,
-    GridSortModel,
-} from '@mui/x-data-grid'
+import {GridActionsCellItem, GridColDef, GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import SmartDisplayOutlinedIcon from '@mui/icons-material/SmartDisplayOutlined'
 import QrCode2Icon from '@mui/icons-material/QrCode2'
@@ -19,6 +14,8 @@ import EntityTable from '@components/EntityTable.tsx'
 import {deleteTimingStation, getTimingStations} from '@api/sdk.gen.ts'
 import {RequestResult} from '@hey-api/client-fetch'
 import {useFeedback} from '@utils/hooks.ts'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {updateTimingGlobal} from '@authorization/privileges.ts'
 import TimingStationShareDialog from '@components/event/timing/TimingStationShareDialog.tsx'
 import {stationBoardUrl} from '@utils/timing/stationLink.ts'
 import StationBoardLink from '@components/timing/StationBoardLink.tsx'
@@ -40,6 +37,9 @@ const TimingStationTable = (props: BaseEntityTableProps<TimingStationDto>) => {
     const {eventId} = eventRoute.useParams()
 
     const [shareStation, setShareStation] = useState<TimingStationDto | null>(null)
+    // Teilen stellt ein Geräte-Token aus; der Server verlangt dafür das Recht der App Zeitnahme
+    // (UPDATE TIMING, ADR-0117). Wer nur Posten bedient (APP_TIMING), öffnet und kopiert.
+    const mayShare = useUser().checkPrivilege(updateTimingGlobal)
 
     // Direkte Wege vom Posten zur Arbeit am Renntag: Erfassung und (für START-Posten) der
     // Startbildschirm öffnen in neuem Fenster - am Renntag laufen sie auf eigenen Bildschirmen.
@@ -65,12 +65,14 @@ const TimingStationTable = (props: BaseEntityTableProps<TimingStationDto>) => {
                 showInMenu
             />
         ),
-        <GridActionsCellItem
-            icon={<QrCode2Icon />}
-            label={t('timing.station.share.action')}
-            onClick={() => setShareStation(station)}
-            showInMenu
-        />,
+        mayShare && (
+            <GridActionsCellItem
+                icon={<QrCode2Icon />}
+                label={t('timing.station.share.action')}
+                onClick={() => setShareStation(station)}
+                showInMenu
+            />
+        ),
     ]
 
     // getTimingStations has no GetError union in the generated client (it merges to `unknown`

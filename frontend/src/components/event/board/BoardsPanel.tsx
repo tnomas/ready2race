@@ -22,7 +22,7 @@ import {useTranslation} from 'react-i18next'
 import {useFeedback, useFetch} from '@utils/hooks'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateBoardGlobal, updateEventGlobal} from '@authorization/privileges.ts'
+import {updateBoardGlobal} from '@authorization/privileges.ts'
 import BaseDialog from '@components/BaseDialog'
 import {createBoard, deleteBoard, getBoards, updateBoard} from '@api/sdk.gen'
 import {BoardDto, BoardRequest} from '@api/types.gen'
@@ -46,8 +46,7 @@ const BoardsPanel = ({eventId}: BoardsPanelProps) => {
     // Lesen darf, wer die Seite erreicht (READ BOARD oder READ EVENT); schreiben nur, wer eines
     // der beiden Änderungsrechte hat. Ohne diese Prüfung stünden die Knöpfe auch für eine reine
     // Leserolle da und liefen beim Klick in den 403 des Servers.
-    const canEdit =
-        user.checkPrivilege(updateBoardGlobal) || user.checkPrivilege(updateEventGlobal)
+    const canEdit = user.checkPrivilege(updateBoardGlobal)
 
     const [reloadKey, setReloadKey] = useState(0)
     const [editorOpen, setEditorOpen] = useState(false)
@@ -61,8 +60,7 @@ const BoardsPanel = ({eventId}: BoardsPanelProps) => {
     // Die nackte Adresse der Anzeige, OHNE Token: Sie trägt nur, wo eine Sitzung mit READ
     // BOARD/READ EVENT im Browser liegt (also hier am Verwaltungsrechner). Für ein Gerät ohne
     // Anmeldung führt der Weg über „Link teilen" — deshalb steht der Knopf daneben.
-    const publicUrl = (board: BoardDto) =>
-        `${window.location.origin}/board/${eventId}/${board.id}`
+    const publicUrl = (board: BoardDto) => `${window.location.origin}/board/${eventId}/${board.id}`
 
     const layoutLabel = (board: BoardDto) =>
         t('event.boards.columnCount', {count: board.config.columns ?? 3})
@@ -228,7 +226,8 @@ const BoardsPanel = ({eventId}: BoardsPanelProps) => {
                                     </IconButton>
                                     <IconButton
                                         aria-label={t('common.delete')}
-                                        size="small" onClick={() => handleDelete(board)}>
+                                        size="small"
+                                        onClick={() => handleDelete(board)}>
                                         <DeleteIcon fontSize="small" />
                                     </IconButton>
                                 </>

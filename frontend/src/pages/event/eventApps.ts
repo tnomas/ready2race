@@ -38,6 +38,7 @@ import {
     updateStreamGlobal,
     updateAppTimingGlobal,
     updateEventGlobal,
+    updateTimingGlobal,
     updateResultGlobal,
 } from '@authorization/privileges.ts'
 import {scanRightsOf} from '@components/qrApp/appAccess.ts'
@@ -371,23 +372,24 @@ export const EVENT_APPS: readonly EventApp[] = [
         'timing',
         TimerOutlined,
         [
-            // Der Leitstand schreibt in die Ergebnisse — Route und Server verlangen UPDATE EVENT.
+            // Der Leitstand schreibt in die Ergebnisse — Route und Server verlangen das Recht der
+            // App, UPDATE TIMING (ADR-0117).
             area(
                 'leitstand',
                 MonitorHeartOutlined,
                 {kind: 'workplace', workplace: 'leitstand'},
-                manage,
+                can(updateTimingGlobal),
                 {
                     also: [{segment: 'timing'}],
                 },
             ),
-            // Posten lesen und ihre Erfassung öffnen geht mit APP_TIMING (Job Zeitnahme); Anlegen,
-            // Ändern und Teilen bleibt UPDATE EVENT (die Tabelle prüft das selbst).
+            // Posten lesen und ihre Erfassung öffnen geht mit APP_TIMING (Job Zeitnahme); Teilen
+            // (Geräte-Token) verlangt UPDATE TIMING, angelegt wird auf der Strecke im Leitstand.
             area(
                 'stations',
                 PlaceOutlined,
                 tab('stations'),
-                any(manage, can(updateAppTimingGlobal)),
+                any(can(updateTimingGlobal), can(updateAppTimingGlobal)),
             ),
             area(
                 'mobileCapture',
@@ -397,11 +399,12 @@ export const EVENT_APPS: readonly EventApp[] = [
             ),
         ],
         // Eingerichtet wird im Leitstand (ADR-0118): Strecke, Abläufe, Profile, Grundlagen. Wer den
-        // Leitstand bedient, richtet ein (Route und Server verlangen UPDATE EVENT).
+        // Leitstand bedient, richtet ein — Route und Server verlangen das Recht der App, UPDATE
+        // TIMING (ADR-0117).
         {
             kind: 'target',
             target: {kind: 'workplace', workplace: 'leitstand', setup: true},
-            visible: manage,
+            visible: can(updateTimingGlobal),
         },
     ),
     app(
@@ -444,7 +447,7 @@ export const EVENT_APPS: readonly EventApp[] = [
         {
             kind: 'target',
             target: {kind: 'workplace', workplace: 'director', setup: true},
-            visible: any(can(updateStreamGlobal), manage),
+            visible: can(updateStreamGlobal),
         },
     ),
     app('helpers', GroupsOutlined, [

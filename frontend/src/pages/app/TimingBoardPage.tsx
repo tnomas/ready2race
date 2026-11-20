@@ -26,7 +26,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {areaLink, resolveEventTab, startPageLink} from '../event/eventApps.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext'
-import {updateAppTimingGlobal, updateEventGlobal} from '@authorization/privileges.ts'
+import {updateAppTimingGlobal, updateTimingGlobal} from '@authorization/privileges.ts'
 import BoardHeader from '@components/timing/BoardHeader.tsx'
 import {deviceSessionForStation, readDeviceSession} from '@utils/timing/deviceSession.ts'
 import {warningTextColor} from '@utils/warningText.ts'
@@ -111,11 +111,12 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
     useEffect(() => {
         // Ein geteiltes Gerät hat keine Sitzung, sondern das Geräte-Token dieses Postens - dann
         // greift die Privilegien-Prüfung nicht (die Lese- und Erfassungswege authentifiziert der
-        // Server über das Token). updateEventGlobal zählt wie serverseitig ebenfalls.
+        // Server über das Token). Wer die Zeitnahme einrichtet (UPDATE TIMING), bedient sie auch —
+        // wie serverseitig.
         if (deviceSessionForStation(eventId, stationId) !== null) return
         if (
             !user.checkPrivilege(updateAppTimingGlobal) &&
-            !user.checkPrivilege(updateEventGlobal)
+            !user.checkPrivilege(updateTimingGlobal)
         ) {
             void navigate({to: '/app/forbidden'})
         }
