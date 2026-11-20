@@ -712,6 +712,24 @@ gleiche Entscheidung), Testkatalog Block B3b, Übergabe an Spur A (Abschnitt 8).
   das zweite durch und das erste nicht, fehlt die Route in der Tabelle (Ausgabe: fertige `Entry`-Zeile mit den
   einzeln ermittelten Rechten).
 
+### B3b – Abweichungen bei der Umsetzung (20.11.2026)
+
+- **Validierung:** Ein ungültiger Abschnitts-Rumpf (Feld gesetzt und in `clear`, leerer Präfix, Takt außerhalb der
+  Grenzen) antwortet wie jede Validierung **422**, nicht 400; 400 bleibt `challengeResultType` an einer
+  Veranstaltung ohne Challenge (`EventError`).
+- **`ClubFilter` statt geänderter Repo-Signaturen (Abschnitt 7):** Die Repos behalten `(scope, clubId)`; ihre
+  Bedingung baut `ClubFilter.of(scope, clubId).on(Spalte)` (eine Stelle, OWN ohne Verein = nichts). Nur
+  `SubstitutionRepo.getByEvent` nimmt den Filter direkt (die Ausgabe-App baute dort einen Schein-Scope).
+  `deniesClub`-artige Vergleiche in `CompetitionExecutionService` und `MaterialService` über `ClubFilter.admits`.
+  **Nicht umgestellt** (kein Vereinsvergleich, sondern Wahl der Abfrage bzw. des DTO-Zuschnitts nach Scope):
+  `CompetitionService`/`competition.kt` (Liste je Scope), `competitionRegistration.kt` (Meldungs-Eigenschaften),
+  `ParticipantService.hidesContactData` (Kontaktdaten des Zweitvereins), `EventRegistrationService.pageForEvent`
+  (verlangt den Verein schon). Die drei Kopien der Challenge-Prüfung bleiben (Folgestufe).
+- **`RouteRights`** bekam neben den 8 neuen Routen 46 bestehende Routen, die der Erzeuger in B3a nicht erfasst hatte
+  (Meldungen, Kasse, Schiedsrichter-Dashboard, Ausgabe-App; Rechte unverändert) – gefunden vom Vollständigkeitstest.
+- **Anbieter-Kandidaten** als `ListDto` ohne Seiten (Auswahlliste, Anbieter sind Plattform-Stammdaten in kleiner Zahl).
+- **AppRightsMatrixTest** prüft 14 Jobs; Rumpf-zuerst-Routen und Websockets weiterhin nicht.
+
 ### B3c – nach der Umstellung in Spur A
 
 `PUT E` und `UpdateEventRequest` entfernen, `alignMaterialNumbers` aus der Fixierung entfernen, Sperrklinke auf die

@@ -279,3 +279,26 @@ unverändertem Rumpf der Oberfläche (Zeitnahme-Konfiguration, Posten, Grafik, S
 | Regie | keine | 403 / 200 | bestanden |
 | nur an der Testveranstaltung (`a3-nur-dm`) | keine neuen; weiter 403 auf Kataloge ohne `?event=` (12 Routen, mit `?event=` alle 200) | 204 / 200 | offen (Frontend: `?event=` an Katalog-Abrufen) |
 | Helfer, nur READ EVENT, Vereinsvertretung | nicht erneut gegangen (Crawl abgebrochen bzw. Sitzung im Browser nicht angenommen) | 403 / 403 (Helfer, READ EVENT) | offen |
+
+## Block B3b – Abschnitte der Veranstaltung und Jobs je App (ADR-0119)
+
+Wegwerf-Datenbank `r2r_apps_b2`, Backend 8141 mit dem B3b-Jar (Migration V202611202210 beim Start), Veranstaltung
+W2 (`b3a0…00e2`). Konten `b3r-<job>@test.invalid` (Review B3a, je Job an DM und W2) und neu `b3b-nur-sprecher`,
+`b3b-nur-anzeigen` (Präfix `b3b0`, nur an W2, per SQL nach der Migration angelegt).
+
+| Fall | Schritte | Erwartung | Ergebnis (20.11.2026) |
+|---|---|---|---|
+| B3b-01 | Sprecher-Zuweisungen vor/nach der Migration zählen | jede Sprecher-Zuweisung hat Anzeigen im selben Kontext | 3 Zuweisungen (1 beim Ausrichter, 2 an Veranstaltungen) → je + Anzeigen, 0 Einladungen, 0 Kopien |
+| B3b-02 | `PUT /event/W2/notice`: Sprecher vor B3b / nur Sprecher / nur Anzeigen / migrierter Sprecher | 204 / 403 / 204 / 204 | 204 / 403 / 204 / 204 |
+| B3b-03 | Kasse bzw. Meldestelle: `PUT …/settings/cash` | 204 / 403 | 204 / 403 |
+| B3b-04 | Meldestelle bzw. Kasse: `PUT …/settings/registration` | 204 / 403 | 204 / 403 |
+| B3b-05 | Wettkampfleitung bzw. Zeitnahme: `PUT …/setup` | 204 / 403 | 204 / 403 |
+| B3b-06 | Anzeigen bzw. Sprecher: `PUT …/settings/displays` | 204 / 403 | 204 / 403 |
+| B3b-07 | Kasse: `invoicePrefix` setzen und zugleich leeren | 422 | 422 |
+| B3b-08 | `GET /event/W2` als Beobachter bzw. Kasse | ohne bzw. mit `invoicePrefix` | wie erwartet |
+| B3b-09 | `GET …/materialProvider/candidates` als Wettkampfleitung bzw. Kasse | 200 (Kennung, Name, eingeladen) / 403 | 200 / 403 |
+| B3b-10 | Zeitnahme: `PUT …/timing-profile/assignment` | 204 (vorher 403) | 204 |
+| B3b-11 | Oberfläche: ⚙ der Bereiche schreiben je Abschnitt (nach der Umstellung in Spur A) | nur das eigene Feld ändert sich, Rechte je Bereich | offen (Frontend nicht umgestellt) |
+| B3b-12 | Oberfläche: Fixieren ohne Schalter, Regel aus ⚙ Meldungen | bestehende Läufe unverändert, neue Runde nach Regel | offen |
+| B3b-13 | Rollenseite: Kopie eines Jobs, Leitung nimmt ein Privileg, Backend neu starten | Privileg bleibt weg | nur per `JobSeederTest` belegt |
+| B3b-14 | Produktionsabzug: Messabfrage aus den Betriebshinweisen B3b | gezählt, Sprecher-Konten benannt | offen |

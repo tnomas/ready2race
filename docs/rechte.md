@@ -93,8 +93,47 @@ Jede Rolle mit `UPDATE EVENT` bekommt alle Teilrechte (COMPETITION, EXECUTION, T
 UPDATE REGISTRATION/INVOICE/RESULT/LIVE_DASHBOARD/BOARD/STREAM), jede Rolle mit `READ EVENT` `READ TEMPLATE`.
 `Job.kt` trägt dasselbe (Wettkampfleitung alle Teilrechte, jeder Job mit READ EVENT auch READ TEMPLATE). Beleg:
 `AppRightsMigrationTest` (jede Route vorher erreichbar ⇒ nachher erreichbar, genaue Zusatzrechte, wiederholbar),
-`AppRightsMatrixTest` (je Job an einer Veranstaltung genau die Routen seiner Rechte). Neu gebündelt werden die Jobs
-in B3b.
+`AppRightsMatrixTest` (je Job an einer Veranstaltung genau die Routen seiner Rechte).
+
+## Abschnitte der Veranstaltung und Jobs (ADR-0119)
+
+| Abschnitt | Endpunkt | Recht | Felder |
+|---|---|---|---|
+| Einrichten | `PUT /event/{id}/setup` | UPDATE EVENT | name, description, location, published, challengeResultType (nur Challenge) |
+| Planung | `PUT /event/{id}/settings/planning` | UPDATE COMPETITION | mixedTeamTerm |
+| Meldungen | `PUT /event/{id}/settings/registration` | UPDATE REGISTRATION | Meldezeiträume, Selbstanmeldung, andere Vereine, Selbsteinreichung, Prüfung, Meldungsnummern-Regel |
+| Renntag | `PUT /event/{id}/settings/raceDay` | UPDATE EXECUTION | chainProgressionMode, autoCreateFollowingRounds, executionAutoRefresh(Seconds) |
+| Ergebnisse | `PUT /event/{id}/settings/results` | UPDATE RESULT | publicResultsVisibility |
+| Kasse | `PUT /event/{id}/settings/cash` | UPDATE INVOICE | invoicePrefix, paymentDueBy, latePaymentDueBy |
+| Anzeigen | `PUT /event/{id}/settings/displays` | UPDATE BOARD | showBreaksOnPublicBoards |
+
+Teil-Update: fehlend/`null` = unverändert, Leeren nur über `clear`. `invoicePrefix` und der Rechnungsstand stehen nur
+mit READ/UPDATE INVOICE in `GET /event…`. Anbieter einladen wählt aus `GET /event/{id}/materialProvider/candidates`
+(UPDATE EVENT).
+
+| Job | Ebene | Rechte |
+|---|---|---|
+| Leitung des Ausrichters (`…0013`) | Ausrichter | jedes volle Privileg außer Plattform |
+| Wettkampfleitung (`…0010`) | Ausrichter | alle Bereiche und Kataloge, Team, READ ROLE |
+| Meldestelle (`…0011`) | Ausrichter | READ EVENT/TEMPLATE, READ/UPDATE REGISTRATION, Ummeldungen, READ CLUB |
+| Kasse (`…0012`) | Ausrichter | READ EVENT/TEMPLATE, CREATE/READ/UPDATE INVOICE, READ REGISTRATION, READ CLUB |
+| Schiedsrichter (`…0020`) | Veranstaltung | READ EVENT/TEMPLATE, READ/UPDATE LIVE_DASHBOARD, READ RESULT |
+| Zeitnahme (`…0021`) | Veranstaltung | READ EVENT/TEMPLATE, **UPDATE TIMING**, UPDATE APP_TIMING |
+| Sprecher (`…0022`) | Veranstaltung | READ EVENT/TEMPLATE, **READ BOARD**, READ RESULT |
+| Anzeigen (`…0024`) | Veranstaltung | READ EVENT/TEMPLATE, READ/UPDATE BOARD, READ RESULT |
+| Regie (`…0023`) | Veranstaltung | READ EVENT/TEMPLATE, READ/UPDATE STREAM, READ RESULT |
+| Helfer-Koordination (`…0034`) | Veranstaltung | READ EVENT/TEMPLATE, UPDATE TASK, READ USER, READ/UPDATE STAFF, die vier APP_* |
+| Helfer (4 Jobs, `…0030–0033`) | Veranstaltung | je ein APP_* |
+
+**Kopien:** Der Start trägt einer Kopie nur nach, was neu im Job ist, seit sie ihn zuletzt gesehen hat (Grundlinie
+`role_job_baseline`); was die Leitung ihr nahm, bleibt weg; was der Job verliert, behält sie.
+
+### Umstieg (Migration V202611202210)
+
+Legt die Rollen `…0013`, `…0024`, `…0034` an (Privilegien sät der Start), gibt jeder Zuweisung und Einladung des
+Sprechers den Job Anzeigen im selben Kontext dazu und setzt die Grundlinie bestehender Kopien auf ihre statische Rolle
+(Stand B3a). Beim ersten Start danach verliert der statische Sprecher UPDATE BOARD, die Zeitnahme und ihre Kopien
+bekommen UPDATE TIMING. Beleg: `JobsRebundledMigrationTest`, `JobSeederTest`, `AppRightsMatrixTest` (14 Jobs).
 
 ## Vergaberegeln
 

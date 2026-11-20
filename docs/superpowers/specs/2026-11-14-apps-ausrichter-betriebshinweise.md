@@ -193,3 +193,46 @@ where h.event is not null and exists (
 - Die zweite Messabfrage oben listet jede Wettkampfleitung an einer Veranstaltung (der Job trägt CREATE/DELETE
   EVENT); ein Treffer heißt nur, dass das Konto Kataloge an der Veranstaltung nicht mehr schreibt, nicht, dass es
   das je tat.
+
+## B3b: Abschnitte der Veranstaltung und Jobs je App (ADR-0119)
+
+**Migration** `V202611202210__jobs_neu_gebuendelt.sql` (neue Tabelle `role_job_baseline`, Daten): legt die Rollen
+Leitung des Ausrichters (`…0013`), Anzeigen (`…0024`), Helfer-Koordination (`…0034`) an, gibt jeder Zuweisung und
+Einladung des Sprechers (`…0022`) den Job Anzeigen im selben Kontext dazu und setzt die Grundlinie bestehender
+Kopien von Jobs auf die Privilegien ihrer statischen Rolle. Wiederholbar (`on conflict do nothing`). Beim ersten
+Start danach: Der statische Sprecher verliert `UPDATE BOARD` (Boards einrichten und den „Hinweis für alle“ schalten
+jetzt Anzeigen, Renntag bzw. Wettkampfleitung), die Zeitnahme **und alle ihre Kopien** bekommen `UPDATE TIMING`
+(richten Leitstand, Posten, Typen, Profil ein). Kopien des Sprechers behalten `UPDATE BOARD`.
+
+**Vor dem Einspielen zählen – was die Migration anfasst:**
+
+```sql
+set search_path to ready2race, pg_catalog, public;
+select 'Zuweisungen Sprecher → +Anzeigen' as was, count(*) from app_user_has_role where role = '00000000-0000-0000-0000-000000000022'
+union all
+select 'Einladungen Sprecher → +Anzeigen', count(*) from app_user_invitation_has_role where role = '00000000-0000-0000-0000-000000000022'
+union all
+select 'Kopien von Jobs (Grundlinie)', count(*) from role where not static and job is not null
+union all
+select 'Kopien der Zeitnahme (+UPDATE TIMING)', count(*) from role where not static and job = 'TIMEKEEPER';
+```
+
+Gemessen gegen `r2r_apps_b2` vor der Migration (20.11.2026): 3 Sprecher-Zuweisungen (1 beim Ausrichter, 2 an
+Veranstaltungen), 0 Einladungen, 0 Kopien von Jobs. Rollback: Das alte Jar kennt
+`role_job_baseline` nicht (stört nicht), gibt dem statischen Sprecher `UPDATE BOARD` zurück und nimmt der statischen
+Zeitnahme `UPDATE TIMING` (Kopien behalten es); die zusätzlichen Anzeigen-Zuweisungen bleiben stehen (Rolle `…0024`
+ohne Privilegien unter dem alten Jar – wirkungslos, aber in der Teamliste sichtbar).
+
+**Geändertes Verhalten:**
+- `GET /event`, `GET /event/{id}`: `invoicePrefix`, `invoicesProduced`, `lateInvoicesProduced` nur noch mit READ oder
+  UPDATE INVOICE (vorher mit jedem vollen READ EVENT). Das alte `PUT /event/{id}` verlangt UPDATE INVOICE ohnehin,
+  ein Schreiber sieht den Präfix also immer.
+- `POST /event`: nur `name` und `challengeEvent` Pflicht, Schalter mit Vorgaben.
+- `POST /event/{id}/finalizeRegistrations` **ohne** `alignMaterialNumbers` nutzt die Regel der Veranstaltung und
+  schreibt sie nicht (vorher: fehlend = `false`, die Fixierung setzte die Regel zurück). Der heutige Fixieren-Dialog
+  sendet den Parameter; bis Spur A ihn entfernt, ändert sich in der Oberfläche nichts.
+- `DELETE /event/{id}/workshift/{id}` löscht jetzt (vorher 500, falscher Pfadparameter).
+- Kopien von Jobs: Der Start gibt einer Kopie nichts mehr zurück, was die Leitung ihr genommen hat. Eine Kopie ohne
+  Grundlinie (z. B. aus einem WebDAV-Import) bekommt beim nächsten Start einmal alle Job-Privilegien wie bisher.
+- Vereinsfilter (OWN) an einer Stelle (`ClubFilter`): Ein Konto mit OWN-Recht ohne Verein sieht in Listen nichts und
+  lädt keine Team-Ergebnisdokumente ohne Verein (vorher verglich jede Stelle selbst, teils gegen `club = null`).
