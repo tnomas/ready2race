@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.auth.entity.AccessScope
 import de.lambda9.ready2race.backend.app.auth.entity.Grant
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
+import de.lambda9.ready2race.backend.app.auth.entity.isOrganizerOnly
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -90,5 +91,42 @@ class AccessTest {
             grant(Privilege.UpdateEventGlobal, organizer = orgA),
         )
         assertEquals(setOf(orgA), grants.mapNotNull { it.bondOrganizer }.toSet())
+    }
+
+    @Test
+    fun `nur beim Ausrichter - welche Privilegien`() {
+        val organizerOnly = Privilege.entries.filter { it.isOrganizerOnly() }.toSet()
+        assertEquals(
+            setOf(
+                Privilege.CreateEventGlobal, Privilege.DeleteEventGlobal, Privilege.UpdateTemplateGlobal,
+                Privilege.CreateRoleGlobal, Privilege.UpdateRoleGlobal, Privilege.DeleteRoleGlobal,
+            ),
+            organizerOnly,
+        )
+    }
+
+    @Test
+    fun `Anlegen, Loeschen, Kataloge und Rollen schreiben wirken nie aus einer Zuweisung an einer Veranstaltung`() {
+        listOf(
+            Privilege.CreateEventGlobal, Privilege.DeleteEventGlobal, Privilege.UpdateTemplateGlobal,
+            Privilege.CreateRoleGlobal, Privilege.UpdateRoleGlobal, Privilege.DeleteRoleGlobal,
+        ).forEach { p ->
+            val atEvent = grant(p, event = eventA1, eventOrganizer = orgA)
+            assertFalse(Access.applies(atEvent, event(eventA1, orgA), null), "$p an der Veranstaltung")
+            assertFalse(Access.applies(atEvent, RequestContext.Organizer(orgA), null), "$p beim Ausrichter")
+
+            val atOrganizer = grant(p, organizer = orgA)
+            assertTrue(Access.applies(atOrganizer, event(eventA1, orgA), null), "$p beim Ausrichter, Kontext Veranstaltung")
+            assertTrue(Access.applies(atOrganizer, RequestContext.Organizer(orgA), null), "$p beim Ausrichter")
+            assertTrue(Access.applies(grant(p), event(eventA1, orgA), null), "$p plattformweit")
+        }
+        // Lesen und die Bereichsrechte wirken an der Veranstaltung weiter.
+        listOf(
+            Privilege.ReadTemplateGlobal, Privilege.ReadRoleGlobal, Privilege.UpdateEventGlobal,
+            Privilege.UpdateCompetitionGlobal, Privilege.UpdateExecutionGlobal, Privilege.UpdateTimingGlobal,
+            Privilege.UpdateTaskGlobal,
+        ).forEach { p ->
+            assertTrue(Access.applies(grant(p, event = eventA1, eventOrganizer = orgA), event(eventA1, orgA), null), "$p an der Veranstaltung")
+        }
     }
 }

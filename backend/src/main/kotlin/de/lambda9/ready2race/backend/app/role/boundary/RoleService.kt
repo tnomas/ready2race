@@ -19,6 +19,7 @@ import de.lambda9.ready2race.backend.calls.responses.ApiResponse.Companion.noDat
 import de.lambda9.ready2race.backend.database.MATERIAL_PROVIDER_ROLE
 import de.lambda9.ready2race.backend.database.ROLES_MANAGED_ELSEWHERE
 import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
+import de.lambda9.ready2race.backend.app.auth.entity.isOrganizerOnly
 import de.lambda9.ready2race.backend.app.auth.entity.isPlatformOnly
 import de.lambda9.ready2race.backend.database.SUPERADMIN_ROLE
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWithPrivilegesRecord
@@ -229,6 +230,12 @@ object RoleService {
         requester: AppUserWithPrivilegesRecord,
         roles: List<UUID>,
         targetUserId: UUID?,
+        /**
+         * Zuweisung an einer Veranstaltung: Privilegien, die nur beim Ausrichter wirken (ADR-0117),
+         * schweigen dort und zählen deshalb nicht zur Teilmengenregel - sonst könnte eine
+         * Wettkampfleitung an der Veranstaltung ihren eigenen Job dort nicht mehr vergeben.
+         */
+        atEvent: Boolean = false,
     ): App<ServiceError, Unit> = KIO.comprehension {
         !KIO.failOn(!requester.hasPrivilege(Privilege.UpdateStaffGlobal)) { AuthError.PrivilegeMissing }
         !KIO.failOn(targetUserId != null && targetUserId == requester.id) { RoleError.SelfAssignment }
@@ -244,7 +251,11 @@ object RoleService {
         val notFound = roles.filter { id -> found.none { it.id == id } }
         val privilegesByRole = !RoleHasPrivilegeRepo.getPrivilegeRecordsByRoles(found.map { it.id }).orDie()
         val notAssignable = found
-            .filter { role -> (privilegesByRole[role.id] ?: emptyList()).any { !requester.covers(it) } }
+            .filter { role ->
+                (privilegesByRole[role.id] ?: emptyList())
+                    .filterNot { atEvent && isOrganizerOnly(it.action!!, it.resource!!) }
+                    .any { !requester.covers(it) }
+            }
             .map { it.id }
 
         if (notFound.isNotEmpty() || notAssignable.isNotEmpty()) {
@@ -300,6 +311,6 @@ object RoleService {
         }.map { it.id }
         !KIO.failOn(misfits.isNotEmpty()) { RoleError.NotAssignableInContext(misfits) }
 
-        checkRules(requester, roles, targetUserId)
+        checkRules(requester, roles, targetUserId, atEvent = context is RequestContext.Event)
     }
 }

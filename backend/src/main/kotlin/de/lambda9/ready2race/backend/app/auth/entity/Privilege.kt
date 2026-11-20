@@ -35,6 +35,12 @@ sealed class Privilege(
         ROLE,
         STAFF,
         SYSTEM,
+        // Rechte je App (ADR-0117): Bereiche, die bis B3 nur an UPDATE EVENT hingen.
+        COMPETITION,
+        EXECUTION,
+        TIMING,
+        TASK,
+        TEMPLATE,
     }
 
     enum class Scope(val level: Int) {
@@ -138,6 +144,21 @@ sealed class Privilege(
     data object ReadMaterialGlobal : Privilege(Action.READ, Resource.MATERIAL, Scope.GLOBAL)
     data object UpdateMaterialOwn : Privilege(Action.UPDATE, Resource.MATERIAL, Scope.OWN)
     data object UpdateMaterialGlobal : Privilege(Action.UPDATE, Resource.MATERIAL, Scope.GLOBAL)
+
+    // Rechte je App (ADR-0117): Wer die Rolle einer App hat, bedient sie und richtet sie ein. Lesen
+    // bleibt READ EVENT (Lesesichten, ADR-0114); Helfer bedienen über die APP_*-Ressourcen.
+    /** Regattabüro · Planung: Wettkämpfe, Tage, Rundenstruktur, Wertungskategorien der Veranstaltung. */
+    data object UpdateCompetitionGlobal : Privilege(Action.UPDATE, Resource.COMPETITION, Scope.GLOBAL)
+    /** Regattabüro · Renntag: Zeitplan, Aufrufen, Läufe durchführen, Lauf-Ergebnisse, Folgerunden. */
+    data object UpdateExecutionGlobal : Privilege(Action.UPDATE, Resource.EXECUTION, Scope.GLOBAL)
+    /** Zeitnahme: Leitstand, Posten, Typen, Ton-Sätze, Profil, Konfiguration, Geräte-Token, offizielle Zeiten. */
+    data object UpdateTimingGlobal : Privilege(Action.UPDATE, Resource.TIMING, Scope.GLOBAL)
+    /** Helfer: Aufgaben und Schichten der Veranstaltung. */
+    data object UpdateTaskGlobal : Privilege(Action.UPDATE, Resource.TASK, Scope.GLOBAL)
+    /** Kataloge und Vorlagen des Ausrichters lesen. */
+    data object ReadTemplateGlobal : Privilege(Action.READ, Resource.TEMPLATE, Scope.GLOBAL)
+    /** Kataloge und Vorlagen des Ausrichters ändern - wirkt nur aus Zuweisungen beim Ausrichter (`isOrganizerOnly`). */
+    data object UpdateTemplateGlobal : Privilege(Action.UPDATE, Resource.TEMPLATE, Scope.GLOBAL)
 
     companion object {
         val entries get() = Privilege::class.sealedSubclasses.map { it.objectInstance!! }

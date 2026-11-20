@@ -43,6 +43,10 @@ data class Grant(
     val platformOnly: Boolean
         get() = isPlatformOnly(action, resource)
 
+    /** Wirkt nur beim Ausrichter oder plattformweit, nie aus einer Zuweisung an einer Veranstaltung (ADR-0117). */
+    val organizerOnly: Boolean
+        get() = isOrganizerOnly(action, resource)
+
     companion object {
         private val mapper = jacksonObjectMapper()
 

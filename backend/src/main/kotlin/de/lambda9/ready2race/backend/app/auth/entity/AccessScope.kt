@@ -37,6 +37,7 @@ val Privilege.Resource.level: ResourceLevel
         Privilege.Resource.SUBSTITUTION,
         Privilege.Resource.ROLE,
         Privilege.Resource.STAFF,
+        Privilege.Resource.TEMPLATE,
         -> ResourceLevel.ORGANIZER
 
         Privilege.Resource.APP_EVENT_REQUIREMENT,
@@ -48,6 +49,10 @@ val Privilege.Resource.level: ResourceLevel
         Privilege.Resource.LIVE_DASHBOARD,
         Privilege.Resource.BOARD,
         Privilege.Resource.STREAM,
+        Privilege.Resource.COMPETITION,
+        Privilege.Resource.EXECUTION,
+        Privilege.Resource.TIMING,
+        Privilege.Resource.TASK,
         -> ResourceLevel.EVENT
     }
 
@@ -66,3 +71,19 @@ fun isPlatformOnly(action: String, resource: String): Boolean {
 }
 
 fun Privilege.isPlatformOnly(): Boolean = isPlatformOnly(action.name, resource.name)
+
+/**
+ * Wirkt dieses Privileg nur aus Zuweisungen beim Ausrichter oder ohne Kontext, nie aus einer Zuweisung
+ * an einer Veranstaltung (ADR-0117)? Ja für Veranstaltungen anlegen und löschen und für jedes Schreiben
+ * auf Kataloge/Vorlagen und Rollen des Ausrichters. Grund: Der Kontext lässt sich mit `?event=X` an jede
+ * Route hängen; ohne die Regel schriebe ein Konto mit Rolle nur an X beim Ausrichter (`POST /fee?event=X`,
+ * `POST /role?event=X`, `POST /event?event=X`) oder löschte X (`DELETE /event/X`). Rollen mit solchen
+ * Privilegien bleiben an Veranstaltungen zuweisbar; die Privilegien schweigen dort.
+ */
+fun isOrganizerOnly(action: String, resource: String): Boolean = when (resource) {
+    Privilege.Resource.EVENT.name -> action == Privilege.Action.CREATE.name || action == Privilege.Action.DELETE.name
+    Privilege.Resource.TEMPLATE.name, Privilege.Resource.ROLE.name -> action != Privilege.Action.READ.name
+    else -> false
+}
+
+fun Privilege.isOrganizerOnly(): Boolean = isOrganizerOnly(action.name, resource.name)

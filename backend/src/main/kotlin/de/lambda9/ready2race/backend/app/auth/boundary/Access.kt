@@ -16,6 +16,8 @@ import java.util.UUID
  * - Eine Zuweisung ohne Kontext wirkt überall, eine beim Ausrichter in jeder Anfrage dieses
  *   Ausrichters, eine an einer Veranstaltung nur in Anfragen dieser Veranstaltung.
  * - Privilegien, die nur plattformweit wirken ([Grant.platformOnly]), zählen nur ohne Kontext.
+ * - Privilegien, die nur beim Ausrichter wirken ([Grant.organizerOnly]: Veranstaltung anlegen/löschen,
+ *   Kataloge und Rollen schreiben), zählen nie aus einer Zuweisung an einer Veranstaltung (ADR-0117).
  * - OWN (Verein, Anbieter, Selbst) an einer Veranstaltung setzt voraus, dass sie veröffentlicht ist
  *   (Vereinsressourcen) bzw. den Anbieter eingeladen hat (Material); gegen den Verein bzw. Anbieter des
  *   Objekts prüft weiter die Route (OWN-Helfer).
@@ -33,6 +35,7 @@ object Access {
 
     fun applies(grant: Grant, context: RequestContext, materialProvider: UUID?): Boolean {
         if (grant.platformOnly && grant.cap != AccessScope.GLOBAL) return false
+        if (grant.organizerOnly && grant.cap == AccessScope.EVENT) return false
 
         val inContext = when (grant.cap) {
             AccessScope.GLOBAL -> true

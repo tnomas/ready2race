@@ -490,7 +490,7 @@ object AppUserService {
                 assignment.organizer != null -> RequestContext.Organizer(assignment.organizer)
                 else -> RequestContext.Platform
             }
-            !RoleService.checkRules(Access.narrow(inviter, context), listOf(assignment.role), targetUserId)
+            !RoleService.checkRules(Access.narrow(inviter, context), listOf(assignment.role), targetUserId, atEvent = context is RequestContext.Event)
                 .mapError { AppUserError.InvitationNotFound }
         }
         KIO.unit
