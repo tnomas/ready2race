@@ -41,6 +41,7 @@ und steuert Helfer über eine QR-basierte App.
 | `frontend/src/theme/` | MUI-Theme und Geltungsbereiche (`AdminThemeScope`, `LegacyThemeScope`), Kontrasthilfen (`readableColor`) |
 | `frontend/src/pages/material/`, `frontend/src/components/material/` | Materialvermietung: Anbieter-Dashboard (Anfragen, Zuteilung, Schäden, Einstellungen), Flotte, Verwaltung; Entscheidungslogik in `*Logic.ts`/`materialNumbers.ts`/`materialWorkplace.ts` mit Tests |
 | `frontend/src/pages/event/eventApps.ts` | App-Verzeichnis der Veranstaltung (ADR-0112): Apps, Bereiche, Sichtbarkeit, Zahnrad, Rückwege; die Materialvermietung liegt unter `/event/$eventId/material` |
+| `frontend/src/components/timing/leitstand/setup/`, `frontend/src/components/event/stream/director/setup/` | Einrichten im Arbeitsplatz (ADR-0118): Leitstand › Strecke, Abläufe, Profile, Grundlagen; Regie › Szene und Grafiken mit Platz-Raster über der Vorschau; Schreibstellen `stationWrite.ts`, `streamSetupWrite.ts` |
 | `frontend/src/components/ui/` | gemeinsame Seitenbausteine (`PageHeader`, `EmptyState`, `ErrorState`, `LoadingState`, Link-Varianten), Import über `@components/ui` |
 | `frontend/src/pwa/` | Helfer-App als PWA unter `/app/` (eigener Service Worker) |
 | `frontend/src/demo/` | Sprecher-Board-Demo und Livestream-Grafik-Galerie ohne Backend |
@@ -268,12 +269,22 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   dazu“; der Satz sagt, was der Server tut (gegen den Code lesen, nicht gegen die alte Hilfe). Ein Abschnitt, den
   jemand nur liest, lädt nichts, was dessen Recht nicht trägt (sonst 403 beim Öffnen der Fläche). Neue Pflichtfelder
   im `CreateEventRequest` gehören in `components/event/eventCreateRequest.ts` (der generierte Typ nennt sie optional).
+- **Einrichten im Arbeitsplatz:** Zeitnahme und Livestream haben keine Seitenfläche; ihr ⚙ ist der Zustand
+  „Einrichten“ des Arbeitsplatzes (`/timing/leitstand?setup=course|flows|profiles|basics`, `/streamPanel?setup=scene`,
+  ADR-0118), `?settings=timing|livestream` führt nur dorthin, wer das Zahnrad sieht. Jede Änderung gilt sofort und
+  schreibt über eine Schreibstelle, die frisch liest, nur das Feld ersetzt und je Gegenstand nacheinander schreibt
+  (`keyedQueue`): `writeTimingConfig` (einziger Aufrufer von `updateEventTimingConfig`), `writeStation`,
+  `writeSceneGraphic`/`writeSceneSettings`. Bedienelemente sperren während des Speicherns nicht (ein gesperrtes
+  Element verschluckt den zweiten Klick). Felder mit „Übernehmen“ in der Seitenfläche melden ihren Entwurf über
+  `useSettingsDraft`; Schließen und Reiterwechsel fragen dann nach.
 - **Renntag** ist der Zeitplan mit dem Band „Jetzt“ (`components/event/schedule/raceDayBandLogic.ts`); den Hinweis
   für alle schaltet man dort („Hinweis schalten“, `?tab=schedule&notice=true`).
 - **Anfragen:** Absende-Handler laufen über `runRequest` (`utils/request.ts`), Netzfehler erkennt
   `isNetworkError` bzw. `isRequestNetworkError`, Downloads gehen über `utils/download.ts`
   (`runDownload`); die Sitzungsentscheidungen stehen in `contexts/user/sessionPolicy.ts` (ADR-0105).
   Katalog-Abrufe aus einer Veranstaltung tragen `?event=<id>` (ADR-0117), sonst 403 für Konten nur an ihr.
+  Knöpfe und Guards prüfen das Recht der App, das auch der Server verlangt (TIMING, STREAM, BOARD, LIVE_DASHBOARD …),
+  nicht UPDATE EVENT; bis zur Umstellung nach B3b tragen Planung, Renntag und Kataloge noch `updateEventGlobal`.
 - **Theme-Geltungsbereiche:** `AdminThemeScope` für die Verwaltung, `LegacyThemeScope` für Renntag-
   Arbeitsplätze (Schiedsrichter-Dashboard, Regie, `timing/*`), Mandanten-Theme für öffentliche Seiten und
   Helfer-App (ADR-0104). Je Lauf eine Primäraktion, Seltenes im flachen ⋮-Menü.
@@ -426,7 +437,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Aufrufen | setzt `activated_at`, der Lauf ist „In Vorbereitung“; „Aufruf zurücknehmen“ ist das Gegenstück. Die Wörter „aktivieren“, „Am Start“ und „Laufende Läufe“ gibt es nicht mehr |
 | Start erfassen | den Ist-Start eines Laufs festhalten |
 | Band „Jetzt“ | Kopf des Renntags: In Vorbereitung · Läuft · Klärung, Als Nächstes, Handgriffe (ADR-0114) |
-| Zahnrad der App (⚙) | die Einstellungen einer App als Seitenfläche über dem Arbeitsbild, Reiter „Für die Veranstaltung“ und „Dieses Gerät“ (ADR-0116) |
+| Zahnrad der App (⚙) | die Einstellungen einer App als Seitenfläche über dem Arbeitsbild, Reiter „Für die Veranstaltung“ und „Dieses Gerät“ (ADR-0116); bei Zeitnahme und Livestream stattdessen „Einrichten“ |
+| Einrichten (Leitstand, Regie) | Zustand des Arbeitsplatzes, in dem man die App am Gegenstand einstellt: Posten auf der Strecke, Abläufe als Band mit Tönen, Profile, Grundlagen bzw. Szene und Grafiken neben der Vorschau; jede Änderung gilt sofort (ADR-0118) |
 | Veranstaltung einrichten | Seite `/event/$eventId/setup`: Stammdaten und Veröffentlichung (später Apps, Team); ersetzt „Veranstaltung bearbeiten“ |
 | Dieses Gerät | geräte-lokale Einstellungen (`localStorage`), wirken nur in diesem Browser; im ⚙ der zweite Reiter |
 | Welle/Kette | Startgruppe im Zeitplan; Name `HH:MM \| Kennung Kurzname \| Rundenkürzel` |
