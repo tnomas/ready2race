@@ -302,6 +302,11 @@ W2 (`b3a0…00e2`). Konten `b3r-<job>@test.invalid` (Review B3a, je Job an DM un
 | B3b-12 | Oberfläche: Fixieren ohne Schalter, Regel aus ⚙ Meldungen | bestehende Läufe unverändert, neue Runde nach Regel | offen |
 | B3b-13 | Rollenseite: Kopie eines Jobs, Leitung nimmt ein Privileg, Backend neu starten | Privileg bleibt weg | nur per `JobSeederTest` belegt |
 | B3b-14 | Produktionsabzug: Messabfrage aus den Betriebshinweisen B3b | gezählt, Sprecher-Konten benannt | offen |
+| B3b-15 | Review: zweiter Ausrichter mit eigener Vorgabe-Bankverbindung; Rechnungen einer Veranstaltung des ersten Ausrichters ohne eigene Zuordnung erzeugen | Rechnung trägt die Vorgabe des ersten Ausrichters, kein 500 | nur `OrganizerDefaultsTest` (Lesen/Löschen/Rückfall), Erzeugung nicht geklickt |
+| B3b-16 | Review: Konto nur an der Veranstaltung (Kasse) öffnet ⚙ Kasse ohne eigene Zuordnung | zeigt die geerbte Vorgabe aus `inherited`, kein 403 | offen (Oberfläche nutzt `inherited` noch nicht) |
+| B3b-17 | Review: Vorgabe beim Ausrichter entfernen (`PUT /assignedBankAccount` mit `bankAccount: null`, ohne `event`) | nur die Vorgabe des eigenen Ausrichters weg | `OrganizerDefaultsTest` |
+| B3b-18 | Review: WebDAV-Import einer Kopie, der die Leitung ein Privileg genommen hatte; Backend neu starten | Privileg bleibt weg, Grundlinie gesetzt | nur `JobSeederTest` (Kopie ohne Grundlinie) |
+| B3b-19 | Review: `GET /event` als Kasse des zweiten Ausrichters | `invoicePrefix` nur an dessen Veranstaltungen | nur `EventInvoiceVisibilityTest` |
 
 ## Block A4 – Oberfläche auf Rechte je App und Abschnitte (ADR-0120)
 
