@@ -292,6 +292,7 @@ const TimingLeitstandPage = ({eventId, onBack, setup}: TimingLeitstandPageProps)
                         part={setupPart}
                         stations={stations}
                         refetchStations={refetch}
+                        stationsUnavailable={Boolean(stateError)}
                     />
                 )}
                 {!setupPart && tab === 'overview' && (

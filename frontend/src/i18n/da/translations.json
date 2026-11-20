@@ -1926,7 +1926,7 @@
         "toneSetInherit": "Arver ({{name}})",
         "toneSetInheritNone": "Arver stævnets standardsæt",
         "toneSetLoading": "Indlæses …",
-        "toneSetHelp": "Hvilke fire toner løb af denne type laver: startsekvens, mellemtone, tyvstart-sekvens og måltone. Uden et eget valg gælder stævnets standardsæt — en ændring i sættet når så alle typer, der arver det. Selve sættene plejes længere oppe på denne side.",
+        "toneSetHelp": "Hvilke fire toner løb af denne type laver: startsekvens, mellemtone, tyvstart-sekvens og måltone. Uden et eget valg gælder stævnets standardsæt — en ændring i sættet når så alle typer, der arver det. Selve sættene står ved siden af forløbene.",
         "boatKeys": {
           "title": "Tastebelægning på målposten",
           "primary": "Første række",
@@ -4358,7 +4358,8 @@
           "SPLIT": "Mellemtid {{n}}",
           "FINISH": "Mål {{n}}",
           "ANZEIGE": "Skærm {{n}}"
-        }
+        },
+        "unavailable": "Posterne kunne ikke indlæses; kontrolrummet prøver fortsat. Opsætningen er mulig, så snart de er der."
       },
       "flows": {
         "hint": "Hver tidtagningstype som forløb. Tryk på et trin for at høre, hvad der lyder der.",
@@ -4400,7 +4401,8 @@
           "startBoard": "Startboard",
           "files": "Eksport og import",
           "startDisplay": "Startskærm"
-        }
+        },
+        "loadError": "Tidtagningsindstillingerne kunne ikke indlæses."
       }
     }
   },

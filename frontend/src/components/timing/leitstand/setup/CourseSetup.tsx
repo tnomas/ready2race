@@ -39,6 +39,11 @@ type Props = {
     stations: TimingStationDto[]
     /** Lädt den Stand der Posten neu (nach jeder Änderung, der Kanal folgt ohnehin). */
     refetch: () => void
+    /**
+     * Der Stand der Posten ist (noch) nicht geladen: dann keine leere Bahn mit „+" zeigen — wer
+     * dort einen Start anlegte, legte ihn doppelt an.
+     */
+    unavailable: boolean
 }
 
 const ICON: Record<TimingStationType, typeof FlagOutlined> = {
@@ -57,7 +62,7 @@ const MARKER_MIN_WIDTH = 132
  * einen Wettkampf wählt, sieht die Bojen auf dessen Metern — gepflegt werden die Meter weiter am
  * Wettkampf (sie gehören ihm, nicht dem Posten).
  */
-const CourseSetup = ({eventId, stations, refetch}: Props) => {
+const CourseSetup = ({eventId, stations, refetch, unavailable}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const {confirmAction} = useConfirmation()
@@ -188,6 +193,17 @@ const CourseSetup = ({eventId, stations, refetch}: Props) => {
 
     const laneIndex = selected ? lane.findIndex(s => s.id === selected.id) : -1
 
+    if (unavailable) {
+        return (
+            <Typography
+                variant={'body2'}
+                color={'text.secondary'}
+                sx={{py: 4, textAlign: 'center'}}>
+                {t('timing.setup.course.unavailable')}
+            </Typography>
+        )
+    }
+
     return (
         <Stack spacing={2}>
             <Stack direction={{xs: 'column', sm: 'row'}} spacing={1.5} alignItems={{sm: 'center'}}>
@@ -200,6 +216,7 @@ const CourseSetup = ({eventId, stations, refetch}: Props) => {
                     label={t('timing.setup.course.distancesOf')}
                     value={competitionId}
                     onChange={e => setCompetitionId(e.target.value)}
+                    slotProps={{select: {displayEmpty: true}, inputLabel: {shrink: true}}}
                     sx={{minWidth: 240}}>
                     <MenuItem value={''}>{t('timing.setup.course.order')}</MenuItem>
                     {(competitions?.data ?? []).map(c => (
@@ -238,8 +255,7 @@ const CourseSetup = ({eventId, stations, refetch}: Props) => {
                         {lane.length === 0 && (
                             <Stack
                                 alignItems={'center'}
-                                justifyContent={'center'}
-                                sx={{position: 'absolute', inset: 0}}>
+                                sx={{position: 'absolute', left: 0, right: 0, top: 24}}>
                                 <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 1}}>
                                     {t('timing.setup.course.empty')}
                                 </Typography>

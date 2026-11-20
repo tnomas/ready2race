@@ -1926,7 +1926,7 @@
         "toneSetInherit": "Erbt ({{name}})",
         "toneSetInheritNone": "Erbt den Vorgabesatz der Veranstaltung",
         "toneSetLoading": "Wird geladen …",
-        "toneSetHelp": "Welche vier Töne Läufe dieses Typs machen: Startsequenz, Zwischenton, Fehlstart-Folge und Zielton. Ohne eigene Wahl gilt der Vorgabesatz der Veranstaltung — eine Änderung am Satz erreicht dann alle Typen, die ihn erben. Die Sätze selbst werden weiter oben auf dieser Seite gepflegt.",
+        "toneSetHelp": "Welche vier Töne Läufe dieses Typs machen: Startsequenz, Zwischenton, Fehlstart-Folge und Zielton. Ohne eigene Wahl gilt der Vorgabesatz der Veranstaltung — eine Änderung am Satz erreicht dann alle Typen, die ihn erben. Die Sätze selbst stehen neben den Abläufen.",
         "boatKeys": {
           "title": "Tastenbelegung am Zielposten",
           "primary": "Erste Reihe",
@@ -4358,7 +4358,8 @@
           "SPLIT": "Zwischenzeit {{n}}",
           "FINISH": "Ziel {{n}}",
           "ANZEIGE": "Anzeige {{n}}"
-        }
+        },
+        "unavailable": "Die Posten konnten nicht geladen werden; der Leitstand versucht es weiter. Eingerichtet wird, sobald sie da sind."
       },
       "flows": {
         "hint": "Jeder Zeitnahmetyp als Ablauf. Eine Station antippen, um zu hören, was dort klingt.",
@@ -4400,7 +4401,8 @@
           "startBoard": "Start-Board",
           "files": "Export und Import",
           "startDisplay": "Startbildschirm"
-        }
+        },
+        "loadError": "Die Zeitnahme-Einstellungen konnten nicht geladen werden."
       }
     }
   },

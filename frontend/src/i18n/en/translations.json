@@ -1926,7 +1926,7 @@
         "toneSetInherit": "Inherits ({{name}})",
         "toneSetInheritNone": "Inherits the event's default set",
         "toneSetLoading": "Loading …",
-        "toneSetHelp": "Which four tones matches of this mode make: start sequence, split tone, false-start sequence and finish tone. Without a choice of its own the event's default set applies — a change to that set then reaches every mode inheriting it. The sets themselves are maintained further up this page.",
+        "toneSetHelp": "Which four tones matches of this mode make: start sequence, split tone, false-start sequence and finish tone. Without a choice of its own the event's default set applies — a change to that set then reaches every mode inheriting it. The sets themselves are next to the sequences.",
         "boatKeys": {
           "title": "Finish station key layout",
           "primary": "First row",
@@ -4358,7 +4358,8 @@
           "SPLIT": "Split {{n}}",
           "FINISH": "Finish {{n}}",
           "ANZEIGE": "Display {{n}}"
-        }
+        },
+        "unavailable": "The stations could not be loaded; the control desk keeps trying. Setting up is possible once they are there."
       },
       "flows": {
         "hint": "Every timing type as a sequence. Tap a step to hear what sounds there.",
@@ -4400,7 +4401,8 @@
           "startBoard": "Start board",
           "files": "Export and import",
           "startDisplay": "Start display"
-        }
+        },
+        "loadError": "The timing settings could not be loaded."
       }
     }
   },

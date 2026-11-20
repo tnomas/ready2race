@@ -56,6 +56,7 @@ const BasicsSetup = ({eventId, onChanged}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const [config, setConfig] = useState<EventTimingConfigDto | null>(null)
+    const [loadFailed, setLoadFailed] = useState(false)
     const [status, setStatus] = useState<Partial<Record<keyof TimingConfigPatch, SettingStatus>>>(
         {},
     )
@@ -63,9 +64,11 @@ const BasicsSetup = ({eventId, onChanged}: Props) => {
     useFetch(signal => getEventTimingConfig({signal, path: {eventId}}), {
         deps: [eventId],
         onResponse: ({data, error}) => {
-            if (error) feedback.error(t('common.error.unexpected'))
-            else if (data) setConfig(data)
+            if (data) setConfig(data)
+            else if (error) setLoadFailed(true)
         },
+        // Ein Server, der 200 ohne Rumpf schickt, wirft beim Lesen — auch das ist „nicht geladen".
+        onPanic: () => setLoadFailed(true),
     })
 
     const save = async (field: keyof TimingConfigPatch, patch: TimingConfigPatch) => {
@@ -81,7 +84,13 @@ const BasicsSetup = ({eventId, onChanged}: Props) => {
         }
     }
 
-    if (config === null) return null
+    if (config === null) {
+        return loadFailed ? (
+            <Typography variant={'body2'} color={'error'} sx={{py: 4, textAlign: 'center'}}>
+                {t('timing.setup.basics.loadError')}
+            </Typography>
+        ) : null
+    }
     const system: SystemValue = config.timingSystem ?? 'NONE'
     const external = system === 'RACECLOCKER' || system === 'WEBSCORER'
 
