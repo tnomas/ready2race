@@ -25,6 +25,7 @@ import de.lambda9.ready2race.backend.app.material.control.MaterialTypeRepo
 import de.lambda9.ready2race.backend.app.material.control.toDto
 import de.lambda9.ready2race.backend.app.material.control.toRecord
 import de.lambda9.ready2race.backend.app.material.entity.EventMaterialProviderDto
+import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderCandidateDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialAssignmentsRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialCapacityLevel
 import de.lambda9.ready2race.backend.app.material.entity.MaterialDamageDto
@@ -381,6 +382,13 @@ object MaterialService {
     ): App<MaterialError, ApiResponse.ListDto<EventMaterialProviderDto>> = KIO.comprehension {
         !checkEventExisting(eventId)
         EventHasMaterialProviderRepo.listForEvent(eventId).orDie().map { ApiResponse.ListDto(it) }
+    }
+
+    fun getProviderCandidates(
+        eventId: UUID,
+    ): App<MaterialError, ApiResponse.ListDto<MaterialProviderCandidateDto>> = KIO.comprehension {
+        !checkEventExisting(eventId)
+        MaterialProviderRepo.candidatesForEvent(eventId).orDie().map { ApiResponse.ListDto(it) }
     }
 
     fun getProviderEvents(

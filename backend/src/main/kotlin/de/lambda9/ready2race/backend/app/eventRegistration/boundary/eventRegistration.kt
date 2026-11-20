@@ -162,7 +162,9 @@ fun Route.eventRegistration() {
             val user = !authenticate(Privilege.UpdateRegistrationGlobal)
             val eventId = !pathParam("eventId", uuid)
             val keepNumbers = !optionalQueryParam("keepNumbers", boolean).onNullDefault { true }
-            val alignMaterialNumbers = !optionalQueryParam("alignMaterialNumbers", boolean).onNullDefault { false }
+            // Fehlt der Parameter, gilt die Meldungsnummern-Regel der Veranstaltung (Abschnitt Meldungen) und
+            // die Fixierung bestätigt nur. Gesetzt schreibt er die Regel wie bisher (Übergang bis B3c).
+            val alignMaterialNumbers = !optionalQueryParam("alignMaterialNumbers", boolean)
             EventRegistrationService.finalizeRegistrations(user.id!!, eventId, keepNumbers, alignMaterialNumbers)
         }
     }

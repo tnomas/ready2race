@@ -15,7 +15,8 @@ import de.lambda9.ready2race.backend.app.auth.entity.Privilege.*
  * irgendeinem Scope" (GLOBAL deckt OWN). `bodyFirst`: die Route liest den Rumpf vor der Prüfung (mit `{}`
  * nicht prüfbar); `optional`: öffentliche Sicht ohne Recht.
  *
- * Aus dem Quelltext erzeugt (Stand B3a, vor/nach) und von Hand geprüft; Websockets prüft
+ * Aus dem Quelltext erzeugt (Stand B3a, vor/nach) und von Hand geprüft, ab B3b vollständig für alle Routen mit einem
+ * Recht der Veranstaltung oder einer App (`AppRightsMatrixTest` prüft das); Websockets prüft
  * `RouteSeparationTest`. Neue Routen mit diesen Rechten gehören hier hinein.
  */
 object RouteRights {
@@ -320,5 +321,62 @@ object RouteRights {
         Entry("PUT /ratingCategory/{ratingCategoryId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         Entry("PUT /startListConfig/{startListConfigId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         Entry("PUT /worktype/{workTypeId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
+        // B3b (ADR-0119): Abschnitte der Veranstaltung und Anbieter-Auswahl - neue Routen, vorher = nachher.
+        Entry("PUT /event/{eventId}/setup", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
+        Entry("PUT /event/{eventId}/settings/planning", listOf(UpdateCompetitionGlobal), listOf(UpdateCompetitionGlobal)),
+        Entry("PUT /event/{eventId}/settings/registration", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
+        Entry("PUT /event/{eventId}/settings/raceDay", listOf(UpdateExecutionGlobal), listOf(UpdateExecutionGlobal)),
+        Entry("PUT /event/{eventId}/settings/results", listOf(UpdateResultGlobal), listOf(UpdateResultGlobal)),
+        Entry("PUT /event/{eventId}/settings/cash", listOf(UpdateInvoiceGlobal), listOf(UpdateInvoiceGlobal)),
+        Entry("PUT /event/{eventId}/settings/displays", listOf(UpdateBoardGlobal), listOf(UpdateBoardGlobal)),
+        Entry("GET /event/{eventId}/materialProvider/candidates", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
+        // B3b: Vom Vollständigkeitstest gefunden (Review-Befund N3) - Routen mit App-Recht, die nie ein Recht
+        // der Veranstaltung trugen; Rechte unverändert seit vor B3a.
+        Entry("DELETE /app/{qrCodeId}", listOf(UpdateAppQrManagementGlobal), listOf(UpdateAppQrManagementGlobal)),
+        Entry("DELETE /event/{eventId}/competition/{competitionId}/competitionExecution/challenge/team-results/{competitionRegistrationId}", listOf(UpdateResultGlobal), listOf(UpdateResultGlobal)),
+        Entry("DELETE /event/{eventId}/competition/{competitionId}/competitionExecution/substitution/{substitutionId}", listOf(DeleteSubstitutionGlobal), listOf(DeleteSubstitutionGlobal)),
+        Entry("DELETE /event/{eventId}/competition/{competitionId}/competitionRegistration/{competitionRegistrationId}", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
+        Entry("DELETE /event/{eventId}/competition/{competitionId}/competitionRegistration/{competitionRegistrationId}/deregistration", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
+        Entry("DELETE /event/{eventId}/eventRegistration/{eventRegistrationId}", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
+        Entry("DELETE /event/{eventId}/liveDashboard/match/{matchId}/team/{teamId}/note/{noteId}", listOf(UpdateLiveDashboardGlobal), listOf(UpdateLiveDashboardGlobal)),
+        Entry("GET /app/qr-assignment/participants", listOf(UpdateAppQrManagementGlobal), listOf(UpdateAppQrManagementGlobal)),
+        Entry("GET /event/{eventId}/caterer-transactions", listOf(ReadInvoiceGlobal), listOf(ReadInvoiceGlobal)),
+        Entry("GET /event/{eventId}/competition/{competitionId}/competitionExecution/result-document/{resultDocumentId}", listOf(ReadResultGlobal), listOf(ReadResultGlobal)),
+        Entry("GET /event/{eventId}/competition/{competitionId}/competitionExecution/substitution/possibleSubIns/{participantId}", listOf(CreateSubstitutionGlobal), listOf(CreateSubstitutionGlobal)),
+        Entry("GET /event/{eventId}/competition/{competitionId}/competitionExecution/substitution/possibleSubOuts", listOf(CreateSubstitutionGlobal), listOf(CreateSubstitutionGlobal)),
+        Entry("GET /event/{eventId}/competition/{competitionId}/competitionRegistration", listOf(ReadRegistrationGlobal), listOf(ReadRegistrationGlobal)),
+        Entry("GET /event/{eventId}/competition/{competitionId}/competitionRegistration/teams", listOf(ReadRegistrationGlobal), listOf(ReadRegistrationGlobal)),
+        Entry("GET /event/{eventId}/eventRegistration", listOf(ReadRegistrationGlobal), listOf(ReadRegistrationGlobal)),
+        Entry("GET /event/{eventId}/eventRegistration/{eventRegistrationId}", listOf(ReadRegistrationGlobal), listOf(ReadRegistrationGlobal)),
+        Entry("GET /event/{eventId}/eventRegistration/{eventRegistrationId}/invoices", listOf(ReadInvoiceGlobal), listOf(ReadInvoiceGlobal)),
+        Entry("GET /event/{eventId}/invoices", listOf(ReadInvoiceGlobal), listOf(ReadInvoiceGlobal)),
+        Entry("GET /event/{eventId}/invoicingInfo", listOf(ReadInvoiceGlobal), listOf(ReadInvoiceGlobal)),
+        Entry("GET /event/{eventId}/liveDashboard", listOf(ReadLiveDashboardGlobal), listOf(ReadLiveDashboardGlobal)),
+        Entry("GET /event/{eventId}/liveDashboard/match/{matchId}/team/{teamId}", listOf(ReadLiveDashboardGlobal), listOf(ReadLiveDashboardGlobal)),
+        Entry("GET /event/{eventId}/missingTeamNumbers", listOf(ReadRegistrationGlobal), listOf(ReadRegistrationGlobal)),
+        Entry("GET /event/{eventId}/participant", listOf(ReadRegistrationGlobal), listOf(ReadRegistrationGlobal)),
+        Entry("GET /event/{eventId}/registrationResult", listOf(ReadRegistrationGlobal), listOf(ReadRegistrationGlobal)),
+        Entry("GET /event/{eventId}/stream/{sceneId}/courseImage", listOf(ReadEventGlobal, ReadStreamGlobal), listOf(ReadEventGlobal, ReadStreamGlobal)),
+        Entry("GET /event/{eventId}/stream/{sceneId}/view", listOf(ReadEventGlobal, ReadStreamGlobal), listOf(ReadEventGlobal, ReadStreamGlobal)),
+        Entry("GET /invoice", listOf(ReadInvoiceGlobal), listOf(ReadInvoiceGlobal)),
+        Entry("GET /invoice/{invoiceId}", listOf(ReadInvoiceGlobal), listOf(ReadInvoiceGlobal)),
+        Entry("GET /user", listOf(ReadUserGlobal, UpdateAppQrManagementGlobal), listOf(ReadUserGlobal, UpdateAppQrManagementGlobal)),
+        Entry("GET /user/event/{eventId}", listOf(UpdateAppQrManagementGlobal), listOf(UpdateAppQrManagementGlobal)),
+        Entry("POST /event/{eventId}/competition/{competitionId}/competitionExecution/challenge/team-results/{competitionRegistrationId}", listOf(UpdateResultGlobal), listOf(UpdateResultGlobal)),
+        Entry("POST /event/{eventId}/competition/{competitionId}/competitionExecution/substitution", listOf(CreateSubstitutionGlobal), listOf(CreateSubstitutionGlobal)),
+        Entry("POST /event/{eventId}/competition/{competitionId}/competitionRegistration", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
+        Entry("POST /event/{eventId}/competition/{competitionId}/competitionRegistration/{competitionRegistrationId}/deregistration", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
+        Entry("POST /event/{eventId}/finalizeRegistrations", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
+        Entry("POST /event/{eventId}/liveDashboard/match/{matchId}/team/{teamId}/note", listOf(UpdateLiveDashboardGlobal), listOf(UpdateLiveDashboardGlobal)),
+        Entry("POST /event/{eventId}/produceInvoices", listOf(CreateInvoiceGlobal), listOf(CreateInvoiceGlobal)),
+        Entry("POST /event/{eventId}/register", listOf(CreateRegistrationGlobal), listOf(CreateRegistrationGlobal)),
+        Entry("PUT /event/{eventId}/competition/{competitionId}/competitionExecution/challenge/team-results/{competitionRegistrationId}/verify", listOf(UpdateResultGlobal), listOf(UpdateResultGlobal)),
+        Entry("PUT /event/{eventId}/competition/{competitionId}/competitionRegistration/{competitionRegistrationId}", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
+        Entry("PUT /event/{eventId}/competitionRegistration/{competitionRegistrationId}/materialRequests", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
+        Entry("PUT /event/{eventId}/liveDashboard/match/{matchId}/activation", listOf(UpdateLiveDashboardGlobal), listOf(UpdateLiveDashboardGlobal)),
+        Entry("PUT /event/{eventId}/liveDashboard/match/{matchId}/finish", listOf(UpdateLiveDashboardGlobal), listOf(UpdateLiveDashboardGlobal)),
+        Entry("PUT /event/{eventId}/liveDashboard/match/{matchId}/start", listOf(UpdateLiveDashboardGlobal), listOf(UpdateLiveDashboardGlobal)),
+        Entry("PUT /event/{eventId}/participant/{participantId}/resendAccessToken", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
+        Entry("PUT /invoice/{invoiceId}", listOf(UpdateInvoiceGlobal), listOf(UpdateInvoiceGlobal)),
     )
 }

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.material.control
 
+import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderCandidateDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderSort
 import de.lambda9.ready2race.backend.database.delete
 import de.lambda9.ready2race.backend.database.exists
@@ -16,6 +17,7 @@ import de.lambda9.ready2race.backend.database.update
 import de.lambda9.ready2race.backend.pagination.PaginationParameters
 import de.lambda9.tailwind.jooq.JIO
 import de.lambda9.tailwind.jooq.Jooq
+import org.jooq.impl.DSL
 import java.util.UUID
 
 object MaterialProviderRepo {
@@ -39,6 +41,19 @@ object MaterialProviderRepo {
         NAME.eq(name).let { cond ->
             excludingId?.let { cond.and(ID.ne(it)) } ?: cond
         }
+    }
+
+    /** Alle Anbieter für die Einladen-Auswahl einer Veranstaltung, nach Name; `invited` je Veranstaltung. */
+    fun candidatesForEvent(eventId: UUID): JIO<List<MaterialProviderCandidateDto>> = Jooq.query {
+        val invited = DSL.exists(
+            DSL.selectOne().from(EVENT_HAS_MATERIAL_PROVIDER)
+                .where(EVENT_HAS_MATERIAL_PROVIDER.MATERIAL_PROVIDER.eq(MATERIAL_PROVIDER.ID))
+                .and(EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(eventId))
+        )
+        select(MATERIAL_PROVIDER.ID, MATERIAL_PROVIDER.NAME, invited)
+            .from(MATERIAL_PROVIDER)
+            .orderBy(MATERIAL_PROVIDER.NAME)
+            .fetch { MaterialProviderCandidateDto(it.value1()!!, it.value2()!!, it.value3()) }
     }
 
     /** Verhindert das Löschen eines Anbieters, der noch Stücke im Bestand hat. */

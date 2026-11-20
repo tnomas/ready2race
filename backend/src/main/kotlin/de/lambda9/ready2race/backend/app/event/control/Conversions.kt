@@ -58,7 +58,11 @@ fun CreateEventRequest.toRecord(userId: UUID): App<Nothing, EventRecord> =
         }
     )
 
-fun EventViewRecord.eventDto(scope: Privilege.Scope?, userClubId: UUID?): App<Nothing, EventDto> = KIO.ok(
+/**
+ * [invoiceAccess]: Präfix und Stand der Rechnungserzeugung gehören der Kasse (ADR-0119) und stehen nur
+ * mit READ oder UPDATE INVOICE (voll) in der Antwort.
+ */
+fun EventViewRecord.eventDto(scope: Privilege.Scope?, userClubId: UUID?, invoiceAccess: Boolean): App<Nothing, EventDto> = KIO.ok(
     EventDto(
         id = id!!,
         name = name!!,
@@ -68,10 +72,10 @@ fun EventViewRecord.eventDto(scope: Privilege.Scope?, userClubId: UUID?): App<No
         registrationAvailableTo = registrationAvailableTo,
         lateRegistrationAvailableTo = lateRegistrationAvailableTo,
         hasLateRegistrations = hasLateRegistrations!!,
-        invoicePrefix = invoicePrefix.takeIf { scope == Privilege.Scope.GLOBAL },
+        invoicePrefix = invoicePrefix.takeIf { invoiceAccess },
         published = published!!,
-        invoicesProduced = invoicesProduced.takeIf { scope == Privilege.Scope.GLOBAL },
-        lateInvoicesProduced = lateInvoicesProduced.takeIf { scope == Privilege.Scope.GLOBAL },
+        invoicesProduced = invoicesProduced.takeIf { invoiceAccess },
+        lateInvoicesProduced = lateInvoicesProduced.takeIf { invoiceAccess },
         paymentDueBy = paymentDueBy,
         latePaymentDueBy = latePaymentDueBy,
         registrationCount = when (scope) {

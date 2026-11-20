@@ -301,6 +301,16 @@ fun Route.eventMaterial() {
             }
         }
 
+        // Auswahl für „Anbieter einladen“ (ADR-0119): wer die Veranstaltung einrichtet, sieht alle Anbieter
+        // mit Kennung und Name - ohne das Plattform-Recht READ MATERIAL, das an einer Veranstaltung nie wirkt.
+        get("/candidates") {
+            call.respondComprehension {
+                !authenticate(Privilege.UpdateEventGlobal)
+                val eventId = !pathParam("eventId", uuid)
+                MaterialService.getProviderCandidates(eventId)
+            }
+        }
+
         route("/{providerId}") {
 
             put {

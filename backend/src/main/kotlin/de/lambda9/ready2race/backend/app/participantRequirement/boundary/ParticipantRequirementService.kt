@@ -69,6 +69,8 @@ object ParticipantRequirementService {
         namedParticipantId: UUID? = null,
         qrCodeRequired: Boolean = false
     ): App<ParticipantRequirementError, ApiResponse.NoData> = KIO.comprehension {
+        // Unbekannte Bedingung: 404 statt eines Fremdschlüssel-Defekts (500).
+        !ParticipantRequirementRepo.get(requirementId).orDie().onNullFail { ParticipantRequirementError.NotFound }
         val checkExists = !EventHasParticipantRequirementRepo.exists(eventId, requirementId, namedParticipantId).orDie()
         !KIO.failOn(checkExists) { ParticipantRequirementError.InUse }
 

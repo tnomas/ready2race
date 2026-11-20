@@ -291,7 +291,10 @@ fun Route.documentTemplate() {
         get {
             call.respondComprehension {
                 !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.ReadEventGlobal)
-                DocumentTemplateService.getTypes()
+                // Mit `event` die Zuordnung der Veranstaltung (ADR-0119); den Kontext hat die zentrale
+                // Prüfung schon aufgelöst. Ohne `event` die Vorgabe des Ausrichters.
+                val eventId = !optionalQueryParam("event", uuid)
+                DocumentTemplateService.getTypes(eventId)
             }
         }
         put("/{documentType}/assignTemplate") {

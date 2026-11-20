@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.auth
 
+import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.auth.entity.isOrganizerOnly
 import de.lambda9.ready2race.backend.app.auth.entity.isPlatformOnly
 import de.lambda9.ready2race.backend.app.role.entity.Job
@@ -11,6 +12,7 @@ import de.lambda9.ready2race.testing.TestApplicationComprehensionScope
 import de.lambda9.ready2race.testing.testApplicationComprehension
 import de.lambda9.tailwind.jooq.Jooq
 import io.ktor.client.request.*
+import org.jooq.DSLContext
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -118,6 +120,47 @@ class AppRightsMatrixTest {
         assertEquals(HttpStatusCode.OK, request(HttpMethod.Get, "/fee", registrationOffice).status, "Meldestelle beim Ausrichter")
     }
 
+    /**
+     * Vollständigkeit von [RouteRights] (Review-Befund N3, ADR-0119): Für jede Route außerhalb der Tabelle
+     * kommt ein Konto mit allen Rechten der Veranstaltungs- und App-Ressourcen genau dann durch, wenn auch ein
+     * Konto ohne Rechte durchkommt. Sonst verlangt die Route ein solches Recht und fehlt in der Tabelle; die
+     * Meldung nennt die einzeln ermittelten Rechte als fertige Zeile. Grenze: Routen, die den Rumpf vor der
+     * Prüfung lesen, antworten mit `{}` beiden Konten gleich (400) und fallen hier nicht auf.
+     */
+    @Test
+    fun `jede Route mit einem Recht der Veranstaltung oder einer App steht in RouteRights`() = testApplicationComprehension {
+        var routes: Set<String> = emptySet()
+        extendApplication {
+            routes = plugin(RoutingRoot).getAllRoutes().mapNotNull { routeKey(it.toString()) }.toSet()
+        }
+        client.get("/api/health")
+        !seedEvents()
+
+        val monitored = Privilege.entries.filter { it.scope == Privilege.Scope.GLOBAL && it.resource in appResources }
+        val none = !session(null)
+        val all = !sessionWith(monitored)
+        val single: Map<Privilege, String> = monitored.associateWith { p -> !sessionWith(listOf(p)) }
+
+        val listed = RouteRights.entries.map { it.route }.toSet()
+        val missing = mutableListOf<String>()
+        // Abmelden beendet die Sitzung der Prüfkonten; es verlangt kein Recht.
+        val candidates = (routes - listed).filterNot { it.endsWith(" /login") }.sorted()
+        candidates.forEach { route ->
+            val withAll = call(route, all).status
+            val withNone = call(route, none).status
+            if (withAll.passes() && !withNone.passes()) {
+                val needs = single.filter { (_, session) -> call(route, session).status.passes() }.keys
+                val rights = needs.joinToString(", ") { it.toString() }.ifEmpty { "ALL? (kein Einzelrecht genügt)" }
+                missing += "Entry(\"$route\", listOf($rights), listOf($rights)),"
+            }
+        }
+        // Gegenprobe: Die Prüfkonten waren bis zuletzt angemeldet (sonst wäre jede Antwort 401 und nichts fiele auf).
+        val probe = request(HttpMethod.Get, "/event/$eventE/invoices", all).status
+        assertTrue(probe.passes(), "Prüfkonto angemeldet: $probe")
+        println("RouteRights-Vollständigkeit: ${candidates.size} Routen außerhalb der Tabelle geprüft, ${missing.size} fehlen")
+        if (missing.isNotEmpty()) fail("In RouteRights fehlen (${missing.size}):\n" + missing.joinToString("\n"))
+    }
+
     @Test
     fun `UPDATE EVENT steht nur noch an den Stellen, die die Veranstaltung einrichten`() {
         val main = File("src/main/kotlin")
@@ -126,12 +169,13 @@ class AppRightsMatrixTest {
             .filterValues { it > 0 }
         assertEquals(
             mapOf(
-                // Veranstaltung einrichten: Dokumente, Anbieter einladen/ausladen; Kataloge lesen (Dokumenttypen).
+                // Veranstaltung einrichten: Abschnitt Einrichten, Dokumente, Anbieter einladen/ausladen und ihre
+                // Auswahl; Kataloge lesen (Dokumenttypen).
                 "eventDocument/boundary/eventDocument.kt" to 3,
-                "material/boundary/material.kt" to 2,
+                "material/boundary/material.kt" to 3,
                 "eventDocumentType/boundary/eventDocumentType.kt" to 1,
                 // Übergang bis B3c: altes PUT /event/{id} mit allen Abschnittsrechten.
-                "event/boundary/event.kt" to 1,
+                "event/boundary/event.kt" to 2,
                 "auth/entity/Privilege.kt" to 1,
                 "role/entity/Job.kt" to 1,
             ),
@@ -140,6 +184,30 @@ class AppRightsMatrixTest {
     }
 
     // ---------------------------------------------------------------------------------------------
+
+    private val appResources = setOf(
+        Privilege.Resource.EVENT, Privilege.Resource.COMPETITION, Privilege.Resource.REGISTRATION,
+        Privilege.Resource.SUBSTITUTION, Privilege.Resource.EXECUTION, Privilege.Resource.RESULT,
+        Privilege.Resource.INVOICE, Privilege.Resource.LIVE_DASHBOARD, Privilege.Resource.TIMING,
+        Privilege.Resource.BOARD, Privilege.Resource.STREAM, Privilege.Resource.TASK, Privilege.Resource.TEMPLATE,
+        Privilege.Resource.APP_TIMING, Privilege.Resource.APP_EVENT_REQUIREMENT, Privilege.Resource.APP_QR_MANAGEMENT,
+        Privilege.Resource.APP_COMPETITION_CHECK, Privilege.Resource.APP_CATERER,
+    )
+
+    private fun HttpStatusCode.passes() = this != HttpStatusCode.Unauthorized && this != HttpStatusCode.Forbidden
+
+    /** Konto mit einer eigenen Rolle aus genau [privileges] beim ersten Ausrichter. */
+    private fun sessionWith(privileges: Collection<Privilege>) = Jooq.query {
+        val role = UUID.randomUUID()
+        execute("insert into role (id, name, static, organizer, level, created_at, updated_at) values (?, 'Prüfrolle', false, ?, 'ORGANIZER', now(), now())", role, FIRST_ORGANIZER)
+        privileges.forEach { p ->
+            execute(
+                "insert into role_has_privilege (role, privilege) select ?, id from privilege where action = ? and resource = ? and scope = ?",
+                role, p.action.name, p.resource.name, p.scope.name,
+            )
+        }
+        createSession(role, FIRST_ORGANIZER, null)
+    }
 
     private fun routeKey(node: String): String? {
         val method = Regex("""\(method:([A-Z]+)\)""").find(node)?.groupValues?.get(1) ?: return null
@@ -179,16 +247,18 @@ class AppRightsMatrixTest {
     }
 
     /** Konto mit [role] im gegebenen Kontext; liefert den Kopf `X-Api-Session`. */
-    private fun session(role: UUID, organizer: UUID? = null, event: UUID? = null) = Jooq.query {
+    private fun session(role: UUID?, organizer: UUID? = null, event: UUID? = null) = Jooq.query { createSession(role, organizer, event) }
+
+    private fun DSLContext.createSession(role: UUID?, organizer: UUID?, event: UUID?): String {
         val user = UUID.randomUUID()
         execute(
             "insert into app_user (id, email, password, firstname, lastname, language, created_at, updated_at) values (?, ?, 'x', 'Job', 'Konto', 'de', now(), now())",
             user, "$user@example.org",
         )
         execute("insert into app_user_has_role (app_user, role) values (?, ?)", user, USER_ROLE)
-        execute("insert into app_user_has_role (app_user, role, organizer, event) values (?, ?, ?, ?)", user, role, organizer, event)
+        if (role != null) execute("insert into app_user_has_role (app_user, role, organizer, event) values (?, ?, ?, ?)", user, role, organizer, event)
         val token = user.toString().replace("-", "").take(30)
         execute("insert into app_user_session (token, app_user, expires_at, created_at) values (?, ?, now() + interval '1 day', now())", token, user)
-        """{"token":"$token"}"""
+        return """{"token":"$token"}"""
     }
 }

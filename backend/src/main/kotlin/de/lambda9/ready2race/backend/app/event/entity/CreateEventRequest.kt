@@ -10,27 +10,32 @@ import de.lambda9.ready2race.backend.validation.validators.Validator.Companion.n
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+/**
+ * Anlegen einer Veranstaltung. Pflicht sind nur `name` und `challengeEvent` (bei Challenge zusätzlich
+ * `challengeResultType`); alles andere hat Kotlin-Vorgaben, damit ein knapper Anlege-Dialog nicht an
+ * Schaltern scheitert, die erst die Abschnitte der Veranstaltung einstellen (ADR-0119).
+ */
 data class CreateEventRequest(
     val name: String,
-    val description: String?,
-    val location: String?,
-    val registrationAvailableFrom: LocalDateTime?,
-    val registrationAvailableTo: LocalDateTime?,
-    val lateRegistrationAvailableTo: LocalDateTime?,
-    val invoicePrefix: String?,
-    val published: Boolean,
-    val paymentDueBy: LocalDate?,
-    val latePaymentDueBy: LocalDate?,
-    val mixedTeamTerm: String?,
     val challengeEvent: Boolean,
-    val challengeResultType: MatchResultType?,
-    val allowSelfSubmission: Boolean,
-    val submissionNeedsVerification: Boolean,
-    val allowParticipantSelfRegistration: Boolean,
+    val description: String? = null,
+    val location: String? = null,
+    val registrationAvailableFrom: LocalDateTime? = null,
+    val registrationAvailableTo: LocalDateTime? = null,
+    val lateRegistrationAvailableTo: LocalDateTime? = null,
+    val invoicePrefix: String? = null,
+    val published: Boolean = false,
+    val paymentDueBy: LocalDate? = null,
+    val latePaymentDueBy: LocalDate? = null,
+    val mixedTeamTerm: String? = null,
+    val challengeResultType: MatchResultType? = null,
+    val allowSelfSubmission: Boolean = false,
+    val submissionNeedsVerification: Boolean = false,
+    val allowParticipantSelfRegistration: Boolean = false,
     /** Zeigt Pausen/Programmpunkte aus dem Zeitplan auch auf Kiosk und Athleten-Anzeige. */
-    val showBreaksOnPublicBoards: Boolean,
+    val showBreaksOnPublicBoards: Boolean = false,
     /** Ab welchem Zustand ein Lauf als Ergebnis auf den öffentlichen Ansichten erscheint. */
-    val publicResultsVisibility: PublicResultsVisibility,
+    val publicResultsVisibility: PublicResultsVisibility = PublicResultsVisibility.FINISHED_ONLY,
     /**
      * Duerfen Meldende Personen anderer Vereine suchen und melden?
      *
@@ -39,7 +44,7 @@ data class CreateEventRequest(
      * beim Melden entfaellt. Die Stammdaten bleiben in jedem Fall beim Stammverein; siehe
      * Migration V202608142000.
      */
-    val allowCrossClubRegistration: Boolean,
+    val allowCrossClubRegistration: Boolean = false,
 
     // chainProgressionMode, autoCreateFollowingRounds, executionAutoRefresh und
     // executionAutoRefreshSeconds fehlen bewusst: Sie leben erst im Einstellungen-Tab einer

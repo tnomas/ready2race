@@ -1128,21 +1128,24 @@ object EventRegistrationService {
         userId: UUID,
         eventId: UUID,
         keepNumbers: Boolean,
-        alignMaterialNumbers: Boolean,
+        alignMaterialNumbers: Boolean?,
     ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
 
-        !EventService.checkEventExisting(eventId)
+        val event = !EventRepo.get(eventId).orDie().onNullFail { EventError.NotFound }
+        // Ohne Parameter gilt die Regel der Veranstaltung (ADR-0119); mit Parameter schreibt die
+        // Fixierung sie wie bisher (Übergang für den alten Fixieren-Dialog, entfällt in B3c).
+        val align = alignMaterialNumbers ?: (event.teamNumbersAsStartNumbers == true)
 
         val registrations = !CompetitionRegistrationRepo.allForEvent(eventId).orDie()
 
         // Nur geladen, wenn wirklich gebraucht - sonst unnötiger Join über Materialanfragen.
-        val boatNumbers = if (alignMaterialNumbers) {
+        val boatNumbers = if (align) {
             !MaterialService.boatNumbersForRegistrations(eventId)
         } else {
             emptyMap()
         }
         // Meldungen mit Grundzuteilung behalten die Nummer ihres Boots (RB-04).
-        val assignedNumbers = if (alignMaterialNumbers) {
+        val assignedNumbers = if (align) {
             !MaterialService.baseAssignmentNumbers(eventId)
         } else {
             emptyMap()
@@ -1171,7 +1174,7 @@ object EventRegistrationService {
                 record.update()
             }
 
-            if (alignMaterialNumbers) {
+            if (align) {
                 // Spec Abschnitt 8: Startnummer soll der Bootsnummer des Mietboots entsprechen.
                 // TeamNumberAlignment bekommt die tatsächliche Menge fester Nummern statt nur des
                 // höchsten Werts - es muss jede einzelne belegte Nummer meiden können.
@@ -1199,13 +1202,12 @@ object EventRegistrationService {
         }
 
         // Der Schalter bleibt an der Veranstaltung stehen, weil die Rundenanlage erst später läuft:
-        // Mit ihm übernimmt sie die Meldungsnummer als Startnummer (ADR-0111). Jede Fixierung
-        // schreibt ihn, auch ohne Schalter - die letzte Fixierung bestimmt, wie künftige Läufe
-        // nummeriert werden. Bestehende Läufe bleiben unverändert.
-        val event = !EventRepo.get(eventId).orDie().onNullFail { EventError.NotFound }
-        if (event.teamNumbersAsStartNumbers != alignMaterialNumbers) {
+        // Mit ihm übernimmt sie die Meldungsnummer als Startnummer (ADR-0111). Nur eine Fixierung mit
+        // Parameter schreibt ihn (Übergang); ohne bestätigt sie die Regel aus dem Abschnitt Meldungen.
+        // Bestehende Läufe bleiben unverändert.
+        if (alignMaterialNumbers != null && event.teamNumbersAsStartNumbers != align) {
             !EventRepo.update(event) {
-                teamNumbersAsStartNumbers = alignMaterialNumbers
+                teamNumbersAsStartNumbers = align
                 updatedBy = userId
                 updatedAt = LocalDateTime.now()
             }.orDie()

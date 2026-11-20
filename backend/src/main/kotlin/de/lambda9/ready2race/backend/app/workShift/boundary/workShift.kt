@@ -52,9 +52,10 @@ fun Route.workShift() {
             delete {
                 call.respondComprehension {
                     !authenticate(Privilege.UpdateTaskGlobal)
-                    val workTypeId = !pathParam("workTypeId", uuid)
+                    // Früher las die Route den nicht vorhandenen Parameter `workTypeId` (500 statt Löschen).
+                    val workshiftId = !pathParam("workshiftId", uuid)
 
-                    WorkShiftService.deleteWorkShift(workTypeId)
+                    WorkShiftService.deleteWorkShift(workshiftId)
                 }
             }
         }

@@ -7,6 +7,7 @@ import de.lambda9.ready2race.backend.app.event.control.*
 import de.lambda9.ready2race.backend.app.event.entity.*
 import de.lambda9.ready2race.backend.app.eventInfo.boundary.EventChangeMarker
 import de.lambda9.ready2race.backend.app.eventRegistration.entity.OpenForRegistrationType
+import de.lambda9.ready2race.backend.calls.requests.hasPrivilege
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse.Companion.noData
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWithPrivilegesRecord
@@ -19,6 +20,10 @@ import java.time.LocalDateTime
 import java.util.*
 
 object EventService {
+
+    /** Präfix und Rechnungsstand der Veranstaltung sieht nur die Kasse (ADR-0119). */
+    private fun invoiceAccess(user: AppUserWithPrivilegesRecord?): Boolean =
+        user != null && (user.hasPrivilege(Privilege.ReadInvoiceGlobal) || user.hasPrivilege(Privilege.UpdateInvoiceGlobal))
 
     fun addEvent(
         request: CreateEventRequest,
@@ -39,7 +44,7 @@ object EventService {
         val total = !EventRepo.count(params.search, scope).orDie()
         val page = !EventRepo.page(params, scope).orDie()
 
-        page.traverse { it.eventDto(scope, user?.club) }.map {
+        page.traverse { it.eventDto(scope, user?.club, invoiceAccess(user)) }.map {
             ApiResponse.Page(
                 data = it,
                 pagination = params.toPagination(total)
@@ -67,7 +72,7 @@ object EventService {
         user: AppUserWithPrivilegesRecord?
     ): App<EventError, ApiResponse.Dto<EventDto>> = KIO.comprehension {
         val event = !EventRepo.getScoped(id, scope).orDie().onNullFail { EventError.NotFound }
-        event.eventDto(scope, user?.club).map { ApiResponse.Dto(it) }
+        event.eventDto(scope, user?.club, invoiceAccess(user)).map { ApiResponse.Dto(it) }
     }
 
     // challenge_event can not be updated - this would have too many consequences for an event

@@ -11,7 +11,7 @@ import de.lambda9.ready2race.backend.app.timingConfig.boundary.eventTimingConfig
 import de.lambda9.ready2race.backend.app.timingProfile.boundary.timingProfile
 import de.lambda9.ready2race.backend.app.competition.boundary.competition
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
-import de.lambda9.ready2race.backend.app.event.entity.EventPublicViewSort
+import de.lambda9.ready2race.backend.app.event.entity.*
 import de.lambda9.ready2race.backend.app.event.entity.CreateEventRequest
 import de.lambda9.ready2race.backend.app.event.entity.EventViewSort
 import de.lambda9.ready2race.backend.app.event.entity.UpdateEventRequest
@@ -166,6 +166,67 @@ fun Route.event() {
 
                     val body = !receiveKIO(UpdateEventRequest.example)
                     EventService.updateEvent(body, user.id!!, id)
+                }
+            }
+
+            // Abschnitte der Veranstaltung (ADR-0119): je Bereich ein Teil-Update mit dem Recht des Bereichs.
+            put("/setup") {
+                call.respondComprehension {
+                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val id = !pathParam("eventId", uuid)
+                    val body = !receiveKIO(EventSetupRequest.example)
+                    EventSettingsService.updateSetup(id, user.id!!, body)
+                }
+            }
+
+            route("/settings") {
+                put("/planning") {
+                    call.respondComprehension {
+                        val user = !authenticate(Privilege.UpdateCompetitionGlobal)
+                        val id = !pathParam("eventId", uuid)
+                        val body = !receiveKIO(EventPlanningSettingsRequest.example)
+                        EventSettingsService.updatePlanning(id, user.id!!, body)
+                    }
+                }
+                put("/registration") {
+                    call.respondComprehension {
+                        val user = !authenticate(Privilege.UpdateRegistrationGlobal)
+                        val id = !pathParam("eventId", uuid)
+                        val body = !receiveKIO(EventRegistrationSettingsRequest.example)
+                        EventSettingsService.updateRegistration(id, user.id!!, body)
+                    }
+                }
+                put("/raceDay") {
+                    call.respondComprehension {
+                        val user = !authenticate(Privilege.UpdateExecutionGlobal)
+                        val id = !pathParam("eventId", uuid)
+                        val body = !receiveKIO(EventRaceDaySettingsRequest.example)
+                        EventSettingsService.updateRaceDay(id, user.id!!, body)
+                    }
+                }
+                put("/results") {
+                    call.respondComprehension {
+                        val user = !authenticate(Privilege.UpdateResultGlobal)
+                        val id = !pathParam("eventId", uuid)
+                        val body = !receiveKIO(EventResultsSettingsRequest.example)
+                        EventSettingsService.updateResults(id, user.id!!, body)
+                    }
+                }
+                put("/cash") {
+                    call.respondComprehension {
+                        val user = !authenticate(Privilege.UpdateInvoiceGlobal)
+                        val id = !pathParam("eventId", uuid)
+                        val body = !receiveKIO(EventCashSettingsRequest.example)
+                        EventSettingsService.updateCash(id, user.id!!, body)
+                    }
+                }
+                put("/displays") {
+                    call.respondComprehension {
+                        val user = !authenticate(Privilege.UpdateBoardGlobal)
+                        val id = !pathParam("eventId", uuid)
+                        val body = !receiveKIO(EventDisplaysSettingsRequest.example)
+                        EventSettingsService.updateDisplays(id, user.id!!, body)
+                    }
                 }
             }
 
