@@ -212,3 +212,34 @@ zuweisbar). „vorher“ = B2-Jar auf 8141, „nachher“ = B3a-Jar auf 8141 (Mi
 Automatisch belegt: `AppRightsMatrixTest` (11 Jobs nur an einer Veranstaltung × 256 Routen, 2816 Aufrufe, 0
 Abweichungen), `AppRightsMigrationTest`, `AccessTest`, `RouteSeparationTest` (461 Routen, 53 Ausnahmen). Bestehen
 bleiben die `b3a0`-Konten, W2 und ihre Sitzungen in `r2r_apps_b2`; W1 wurde im Fall B3a-04 „vorher“ gelöscht.
+
+## Block A3b – Einrichten im Arbeitsbild (ADR-0118)
+
+Stand 20.11.2026. **Fast alles offen:** Das Vorschau-Backend 8139 lief aus einer Jar-Datei, die am 20.11. aus dem
+Scratchpad gelöscht wurde; seitdem liefern lazy geladene Pfade Fehler (`GET /login` 200 ohne Rumpf,
+`GET …/stream` 500 mit `NoSuchFileException …/api-vorschau.jar`, `timing-config` 200 ohne Rumpf, Anlegen eines
+Zeitnahmetyps 500). Gesehen wurde nur, was ohne diese Pfade rendert (Anmeldung per Browser-Startskript).
+
+| Nr. | Schritt | Erwartung | Stand |
+|---|---|---|---|
+| A3b-1 | Regie (Konto Regie) mit `?setup=scene` | Kopf ohne Zurück-Pfeil (nur Livestream), „+“ für neue Szene, Knopf „Fertig“ (orange) | gesehen 20.11. (1400 px); Szenenliste nicht, da `GET …/stream` 500 |
+| A3b-2 | Regie: „Einrichten“ → Band „jede Änderung gilt sofort“; Platz-Raster über dem Programmbild; Grafik in der Vorschau anwählen, leuchtenden Platz anklicken | Grafik steht am neuen Platz, ist an; Bühne zeigt es sofort | offen |
+| A3b-3 | Regie: Grafik in der Liste aufklappen, Größe/Platz/Sekunden/Material/Bild ändern | je Änderung ein `PUT …/graphics` mit genau dieser Grafik; andere Grafiken unverändert | offen |
+| A3b-4 | Regie: Szene „+“, umbenennen (Enter), Chroma + Farbe, Sicherheitsabstand, Link teilen, löschen | sofort gespeichert; Löschen fragt; danach nächste Szene gewählt | offen |
+| A3b-5 | Regie ohne Szenen (Schreibrecht) | „Erste Szene anlegen“ legt „Szene 1“ an und öffnet Einrichten | offen |
+| A3b-6 | `/event/…/streamScenes` (alter Link), `?settings=livestream` | landen in `/streamPanel?setup=scene` | offen (Vitest: Ziel) |
+| A3b-7 | Leitstand (Wettkampfleitung) „Einrichten“ | Leiste orange, Reiter Strecke · Abläufe · Profile · Grundlagen, Raster im Hintergrund, „Fertig“ | gesehen 20.11. (1400 px) |
+| A3b-8 | Strecke: Bojen Start/Zwischenzeit/Ziel, Anzeigen darunter; „+“ zwischen zwei Bojen | neuer Posten „Zwischenzeit n“ an der Stelle, gewählt; ohne freie Zahl Bahn in Zehnern neu nummeriert | offen (Posten luden nicht) |
+| A3b-9 | Strecke: Posten umbenennen, Art, Betriebsart, gespiegelter Start, früher/später, Gerät verbinden, löschen (mit Zeiten: Hinweis) | sofort gespeichert; Boards folgen | offen |
+| A3b-10 | Strecke: Wettkampf wählen | Bojen auf dessen Metern, ohne Meter blass „nicht auf dieser Strecke“, Link „Meter am Wettkampf ändern“ | offen |
+| A3b-11 | Strecke, wenn Posten nicht laden | Hinweis statt leerer Bahn mit „+“ | nach Befund 20.11. gebaut (`5240463c`), nicht erneut gesehen |
+| A3b-12 | Abläufe: Typ mit Startsequenz und Fehlstart | Band Countdown → Start → Zwischenzeit → Ziel + Fehlstart; ▶ spielt die Töne der Stelle; „Ton je Boot“ spielt die Leiter | offen (Typ anlegen scheiterte mit 500) |
+| A3b-13 | Abläufe: Ton-Satz ändern | Bänder zeigen die neuen Töne ohne Neuladen | offen |
+| A3b-14 | Grundlagen: System wechseln, Genauigkeit, Stempel, Rennen, Abruf (Takte unter „Erweitert“), Dateiformate | je Zeile sofort; Wechsel auf INTERN leert Dateiformate und Abruf | offen (Konfiguration lud nicht) |
+| A3b-15 | Startbildschirm ⚙ speichern, dann im Leitstand Genauigkeit ändern (zwei Fenster) | keine Änderung geht verloren (frisch lesen) | offen (Vitest belegt das Muster) |
+| A3b-16 | Profile-Link aus Wettkampf › Zeitnahme und „Zeitnahme nicht einsatzbereit“ in der Durchführung | Leitstand › Einrichten › Profile bzw. Grundlagen | offen |
+| A3b-17 | Bereich „Posten“ (Konto Zeitnahme) | nur öffnen/teilen/kopieren, kein Anlegen/Ändern/Löschen; Leitung sieht „Strecke öffnen“ | offen |
+| A3b-18 | ⚙ Regattabüro: Datumsfeld ändern, ohne „Übernehmen“ schließen (Kreuz, Escape, Hintergrund) und Reiter „Dieses Gerät“ | Rückfrage „Verwerfen / Weiter bearbeiten“; Weiter bearbeiten lässt den Entwurf stehen | offen |
+| A3b-19 | ⚙ Renntag „Erweitert“ aufklappen | Linie über „Erweitert“, aufgeklappt getönte Fläche mit Linie links, Trennlinien zwischen den Zeilen | offen |
+| A3b-20 | Planung (Wettkampfleitung) | Hinweis „Tage einrichten“ über der Wettkampfliste öffnet ⚙ Planung | offen |
+| A3b-21 | 375 px: Regie-Kopf (Reiter in eigener Zeile), Strecke (seitlich scrollbar), Abläufe (Band scrollbar) | kein Querscrollen der Seite | offen (Versuch scheiterte an der Anmeldung) |
