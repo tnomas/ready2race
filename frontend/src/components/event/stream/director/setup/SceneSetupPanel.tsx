@@ -9,6 +9,7 @@ import {parseBoundedInt} from '../../boundedInt'
 
 type Props = {
     scene: StreamSceneDto
+    /** Sperrt nur das Löschen; Felder schreiben über die Schlange (`streamSetupWrite.ts`). */
     busy: boolean
     onSave: (patch: Partial<StreamSceneRequest>) => void
     onShare: () => void
@@ -27,7 +28,6 @@ const SceneSetupPanel = ({scene, busy, onSave, onShare, onDelete}: Props) => {
             <DraftField
                 label={t('event.stream.scenes.name')}
                 stored={scene.name}
-                disabled={busy}
                 valid={v => v.trim() !== ''}
                 error={t('event.stream.scenes.validation.name')}
                 onCommit={v => onSave({name: v.trim()})}
@@ -37,7 +37,6 @@ const SceneSetupPanel = ({scene, busy, onSave, onShare, onDelete}: Props) => {
                     exclusive
                     size={'small'}
                     value={scene.background}
-                    disabled={busy}
                     aria-label={t('event.stream.scenes.background.label')}
                     onChange={(_, value: StreamBackground | null) =>
                         value &&
@@ -61,7 +60,6 @@ const SceneSetupPanel = ({scene, busy, onSave, onShare, onDelete}: Props) => {
                         // Der Farbwähler meldet jede Bewegung; gespeichert wird beim Schließen.
                         defaultValue={scene.chromaColor ?? '#00FF00'}
                         key={scene.chromaColor ?? ''}
-                        disabled={busy}
                         onBlur={e =>
                             HEX_COLOR_REGEX.test(e.target.value) &&
                             e.target.value !== scene.chromaColor &&
@@ -74,7 +72,6 @@ const SceneSetupPanel = ({scene, busy, onSave, onShare, onDelete}: Props) => {
                     label={t('event.stream.scenes.safeAreaPercent')}
                     type={'number'}
                     stored={String(scene.safeAreaPercent)}
-                    disabled={busy}
                     valid={v => parseBoundedInt(v, 0, 100) !== null}
                     error={t('event.stream.scenes.validation.safeAreaPercent')}
                     onCommit={v => onSave({safeAreaPercent: parseBoundedInt(v, 0, 100)!})}
@@ -108,7 +105,6 @@ const SceneSetupPanel = ({scene, busy, onSave, onShare, onDelete}: Props) => {
 const DraftField = ({
     label,
     stored,
-    disabled,
     valid,
     error,
     onCommit,
@@ -117,7 +113,6 @@ const DraftField = ({
 }: {
     label: string
     stored: string
-    disabled: boolean
     valid: (value: string) => boolean
     error: string
     onCommit: (value: string) => void
@@ -141,7 +136,6 @@ const DraftField = ({
             type={type}
             label={label}
             value={draft}
-            disabled={disabled}
             error={dirty && !ok}
             helperText={dirty && !ok ? error : undefined}
             onChange={e => setDraft(e.target.value)}

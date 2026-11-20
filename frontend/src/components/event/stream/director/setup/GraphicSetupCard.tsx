@@ -26,7 +26,7 @@ import {
 import {classifyCourseImageDocuments} from '../../courseImageDocuments'
 import {parseBoundedInt} from '../../boundedInt'
 import {DIRECTOR_COLORS} from '../directorTheme'
-import {updatedGraphic} from './streamSetupLogic'
+import {GraphicPatch} from './streamSetupWrite'
 
 /** Grenzen der Zahlenfelder — dieselben, die der Server an `StreamGraphicSettings` prüft. */
 const BOUNDS = {
@@ -38,19 +38,22 @@ type NumberField = keyof typeof BOUNDS
 type Props = {
     eventId: string
     graphic: StreamSceneGraphicDto
-    busy: boolean
-    /** Speichert genau diese Grafik (die Szene behält alle anderen). */
-    onChange: (next: StreamSceneGraphicDto) => void
+    /**
+     * Speichert die geänderten Felder genau dieser Grafik; die Schreibstelle liest frisch und
+     * schreibt nacheinander (`streamSetupWrite.ts`), deshalb sperrt die Karte während des
+     * Speicherns nichts — ein zweiter schneller Klick geht weder verloren noch setzt er den
+     * ersten zurück.
+     */
+    onChange: (patch: GraphicPatch) => void
 }
 
 /**
  * Eine Grafik einstellen, während man sie in der Vorschau sieht (ADR-0118). Jede Änderung gilt
  * sofort — Schalter, Platz und Größe beim Antippen, Zahlen beim Verlassen des Felds oder mit Enter.
  */
-const GraphicSetupCard = ({eventId, graphic, busy, onChange}: Props) => {
+const GraphicSetupCard = ({eventId, graphic, onChange}: Props) => {
     const {t} = useTranslation()
-    const save = (patch: Parameters<typeof updatedGraphic>[1]) =>
-        onChange(updatedGraphic(graphic, patch))
+    const save = onChange
 
     // Nur die Bild-Grafik braucht die Dokumente; `getDocuments` verlangt READ EVENT, eine reine
     // Stream-Rolle bekommt 403 — das zeigt die Karte ausdrücklich an statt einer leeren Auswahl.
@@ -72,7 +75,6 @@ const GraphicSetupCard = ({eventId, graphic, busy, onChange}: Props) => {
                     control={
                         <Switch
                             checked={graphic.enabled}
-                            disabled={busy}
                             onChange={(_, enabled) => save({enabled})}
                         />
                     }
@@ -95,7 +97,6 @@ const GraphicSetupCard = ({eventId, graphic, busy, onChange}: Props) => {
                             label={t(`event.stream.scenes.placement.${placement}`)}
                             color={graphic.placement === placement ? 'primary' : 'default'}
                             variant={graphic.placement === placement ? 'filled' : 'outlined'}
-                            disabled={busy}
                             onClick={() => save({placement})}
                             sx={{cursor: 'pointer'}}
                         />
@@ -115,7 +116,6 @@ const GraphicSetupCard = ({eventId, graphic, busy, onChange}: Props) => {
                     exclusive
                     size={'small'}
                     value={graphic.size}
-                    disabled={busy}
                     onChange={(_, value: StreamGraphicSize | null) => value && save({size: value})}>
                     <ToggleButton value={'COMPACT'} sx={{cursor: 'pointer'}}>
                         {t('event.stream.scenes.graphicDialog.size.COMPACT')}
@@ -135,7 +135,6 @@ const GraphicSetupCard = ({eventId, graphic, busy, onChange}: Props) => {
                             key={field}
                             field={field}
                             value={graphic.settings[field] ?? null}
-                            disabled={busy}
                             onCommit={value => save({settings: {[field]: value}})}
                         />
                     ))}
@@ -145,7 +144,6 @@ const GraphicSetupCard = ({eventId, graphic, busy, onChange}: Props) => {
                             <Switch
                                 size={'small'}
                                 checked={graphic.settings.showMaterial === true}
-                                disabled={busy}
                                 onChange={(_, showMaterial) => save({settings: {showMaterial}})}
                             />
                         }
@@ -161,7 +159,6 @@ const GraphicSetupCard = ({eventId, graphic, busy, onChange}: Props) => {
                         size={'small'}
                         label={t('event.stream.scenes.graphicDialog.image')}
                         value={graphic.settings.imageDocument ?? ''}
-                        disabled={busy}
                         onChange={e =>
                             save({
                                 settings: {
@@ -211,12 +208,10 @@ const GraphicSetupCard = ({eventId, graphic, busy, onChange}: Props) => {
 const NumberSetting = ({
     field,
     value,
-    disabled,
     onCommit,
 }: {
     field: NumberField
     value: number | null
-    disabled: boolean
     onCommit: (value: number) => void
 }) => {
     const {t} = useTranslation()
@@ -244,7 +239,6 @@ const NumberSetting = ({
                         : t('event.stream.scenes.graphicDialog.listLength')
                 }
                 value={draft}
-                disabled={disabled}
                 error={dirty && parsed === null}
                 helperText={
                     dirty && parsed === null

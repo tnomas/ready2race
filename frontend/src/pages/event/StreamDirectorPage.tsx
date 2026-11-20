@@ -22,15 +22,11 @@ import {
     getStreamPickerMatches,
     getStreamSceneView,
     getStreamScenes,
-    updateStreamScene,
-    updateStreamSceneGraphics,
 } from '@api/sdk.gen.ts'
 import {
     StreamGraphicType,
     StreamPickerMatchDto,
     StreamSceneDto,
-    StreamSceneGraphicDto,
-    StreamSceneRequest,
     StreamSceneViewDto,
 } from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
@@ -61,8 +57,15 @@ import {
     nextSceneName,
     placeGraphic,
     sceneGraphics,
-    sceneRequest,
 } from '@components/event/stream/director/setup/streamSetupLogic.ts'
+import {
+    GraphicPatch,
+    ScenePatch,
+    StreamSetupResult,
+    writeSceneGraphic,
+    writeSceneSettings,
+} from '@components/event/stream/director/setup/streamSetupWrite.ts'
+import {isRequestNetworkError} from '@utils/request.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {startPageRedirect, workplaceBackLink} from './eventApps.ts'
 
@@ -376,44 +379,37 @@ const DirectorScene = ({
     const [shareOpen, setShareOpen] = useState(false)
 
     // --- Einrichten (ADR-0118) -----------------------------------------------------------------
-    // Jede Änderung gilt sofort: eine Grafik wird einzeln geschrieben (der Endpunkt nimmt
-    // Teilmengen und lässt die übrigen Grafiken der Szene stehen), die Szene als Ganzes.
+    // Jede Änderung gilt sofort: genau eine Grafik bzw. die Szene, frisch gelesen und je Szene
+    // nacheinander geschrieben (`streamSetupWrite.ts`) — zwei schnelle Klicks oder ein zweites
+    // Fenster setzen einander nicht zurück.
     const graphics = sceneGraphics(scene)
     const [selectedType, setSelectedType] = useState<StreamGraphicType | null>(
         () => graphics.find(g => g.enabled)?.type ?? graphics[0]?.type ?? null,
     )
-    const [saving, setSaving] = useState(false)
-    const afterSave = () => {
+    const [deleting, setDeleting] = useState(false)
+    const afterWrite = (result: StreamSetupResult) => {
+        if (!result.ok) {
+            feedback.error(
+                isRequestNetworkError(result.error)
+                    ? t('common.error.network')
+                    : (extractErrorReason(result.error) ?? t('common.error.unexpected')),
+            )
+        }
+        // Auch nach einem Fehler nachladen: die Anzeige soll den Stand des Servers zeigen.
         initial.reload()
         onScenesChanged()
     }
-    const writeSetup = async (call: () => Promise<{error?: unknown}>) => {
-        setSaving(true)
-        try {
-            const {error} = await call()
-            if (error) {
-                feedback.error(extractErrorReason(error) ?? t('common.error.unexpected'))
-                return
-            }
-            afterSave()
-        } catch {
-            feedback.error(t('common.error.network'))
-        } finally {
-            setSaving(false)
-        }
-    }
-    const saveGraphic = (next: StreamSceneGraphicDto) =>
-        void writeSetup(() =>
-            updateStreamSceneGraphics({path: {eventId, sceneId}, body: {graphics: [next]}}),
-        )
-    const saveScene = (patch: Partial<StreamSceneRequest>) =>
-        void writeSetup(() =>
-            updateStreamScene({path: {eventId, sceneId}, body: sceneRequest(scene, patch)}),
-        )
+    const saveGraphic = (type: StreamGraphicType, patch: GraphicPatch) =>
+        void writeSceneGraphic(eventId, sceneId, type, patch).then(afterWrite)
+    const saveScene = (patch: ScenePatch) =>
+        void writeSceneSettings(eventId, sceneId, patch).then(afterWrite)
     const removeScene = () =>
         confirmAction(
             async () => {
-                const {error} = await deleteStreamScene({path: {eventId, sceneId}})
+                setDeleting(true)
+                const {error} = await deleteStreamScene({path: {eventId, sceneId}}).finally(() =>
+                    setDeleting(false),
+                )
                 if (error) {
                     feedback.error(t('common.error.unexpected'))
                     return
@@ -501,10 +497,11 @@ const DirectorScene = ({
                                                 const current = graphics.find(
                                                     g => g.type === selectedType,
                                                 )
-                                                const next = current
-                                                    ? placeGraphic(current, placement)
-                                                    : null
-                                                if (next) saveGraphic(next)
+                                                if (current && placeGraphic(current, placement))
+                                                    saveGraphic(current.type, {
+                                                        placement,
+                                                        enabled: true,
+                                                    })
                                             }}
                                         />
                                     )}
@@ -579,7 +576,7 @@ const DirectorScene = ({
                             {setup ? (
                                 <SceneSetupPanel
                                     scene={scene}
-                                    busy={saving}
+                                    busy={deleting}
                                     onSave={saveScene}
                                     onShare={() => setShareOpen(true)}
                                     onDelete={removeScene}
@@ -666,8 +663,7 @@ const DirectorScene = ({
                                             <GraphicSetupCard
                                                 eventId={eventId}
                                                 graphic={graphic}
-                                                busy={saving}
-                                                onChange={saveGraphic}
+                                                onChange={patch => saveGraphic(graphic.type, patch)}
                                             />
                                         </Box>
                                     </Collapse>
