@@ -8,7 +8,9 @@ import de.lambda9.ready2race.backend.app.auth.control.PrivilegeRepo
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.email.entity.EmailLanguage
+import de.lambda9.ready2race.backend.app.role.boundary.JobSeeder
 import de.lambda9.ready2race.backend.app.role.boundary.RoleService
+import de.lambda9.ready2race.backend.app.role.control.RoleJobBaselineRepo
 import de.lambda9.ready2race.backend.app.role.control.RoleHasPrivilegeRepo
 import de.lambda9.ready2race.backend.app.role.control.RoleRepo
 import de.lambda9.ready2race.backend.app.role.entity.Job
@@ -149,6 +151,14 @@ class RoleAssignmentRulesTest {
         assertEquals(Job.Timekeeper.key, record.job)
         assertEquals("EVENT", record.level)
         assertTrue(!record.static)
+
+        // Review B3b: Anlegen über den Dienst setzt die Grundlinie auf den heutigen Job - der nächste Start
+        // trägt der Kopie nichts nach, was beim Anlegen bewusst weggelassen wurde.
+        val jobIds = Job.Timekeeper.privileges.map { p -> all.first { it.action == p.action.name && it.resource == p.resource.name && it.scope == p.scope.name }.id }.toSet()
+        assertEquals(jobIds, !RoleJobBaselineRepo.get(created.id))
+        !JobSeeder.sync(now)
+        !JobSeeder.sync(now)
+        assertEquals(setOf(timing), (!RoleHasPrivilegeRepo.getPrivilegesByRole(created.id)).toSet())
     }
 
     @Test

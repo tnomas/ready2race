@@ -78,12 +78,15 @@ class JobSeederTest {
             )
         )
         val deviation = privilegeId(all, Privilege.UpdateBoardGlobal)
-        !RoleHasPrivilegeRepo.create(listOf(RoleHasPrivilegeRecord(role = copyId, privilege = deviation)))
+        val jobPrivileges = Job.Timekeeper.privileges.map { privilegeId(all, it) }.toSet()
+        val timing = privilegeId(all, Privilege.UpdateTimingGlobal)
+        // Die Kopie kennt den Job ohne UPDATE TIMING und trägt zusätzlich UPDATE BOARD.
+        !RoleJobBaselineRepo.set(copyId, jobPrivileges - timing)
+        !RoleHasPrivilegeRepo.create((jobPrivileges - timing + deviation).map { RoleHasPrivilegeRecord(role = copyId, privilege = it) })
 
         !JobSeeder.sync(now)
 
         val after = (!RoleHasPrivilegeRepo.getPrivilegesByRole(copyId)).toSet()
-        val jobPrivileges = Job.Timekeeper.privileges.map { privilegeId(all, it) }.toSet()
         assertEquals(jobPrivileges + deviation, after)
     }
 
@@ -118,17 +121,31 @@ class JobSeederTest {
         assertEquals(job, !RoleJobBaselineRepo.get(copyId), "Grundlinie folgt dem Job")
     }
 
-    /** Eine Kopie ohne Grundlinie (etwa aus einem Import) bekommt einmal alles, danach gilt die Grundlinie. */
+    /**
+     * Review B3b: Eine Kopie ohne Grundlinie (WebDAV-Import, per SQL angelegt) bekommt nichts nachgetragen -
+     * sonst gäbe ein Import zurück, was die Leitung der Kopie im Quellsystem genommen hatte. Sie lernt den
+     * heutigen Job als Grundlinie; erst was danach neu in den Job kommt, wird ihr nachgetragen.
+     */
     @Test
-    fun copyWithoutBaselineGetsTheJobOnceThenKeepsWithdrawals() = testComprehension {
+    fun copyWithoutBaselineKeepsItsPrivilegesAndLearnsTheJob() = testComprehension {
         val all = !PrivilegeRepo.all()
         val copyId = !copyOf(Job.Judge)
-        !JobSeeder.sync(now)
         val job = Job.Judge.privileges.map { privilegeId(all, it) }.toSet()
-        assertEquals(job, (!RoleHasPrivilegeRepo.getPrivilegesByRole(copyId)).toSet())
-
         val withdrawn = privilegeId(all, Privilege.UpdateLiveDashboardGlobal)
-        !RoleHasPrivilegeRepo.delete(copyId, listOf(withdrawn))
+        !RoleHasPrivilegeRepo.create((job - withdrawn).map { RoleHasPrivilegeRecord(role = copyId, privilege = it) })
+
+        !JobSeeder.sync(now)
+        assertEquals(job - withdrawn, (!RoleHasPrivilegeRepo.getPrivilegesByRole(copyId)).toSet(), "nichts zurückgegeben")
+        assertEquals(job, !RoleJobBaselineRepo.get(copyId), "Grundlinie = heutiger Job")
+
+        // Zweiter Start: unverändert.
+        !JobSeeder.sync(now)
+        assertEquals(job - withdrawn, (!RoleHasPrivilegeRepo.getPrivilegesByRole(copyId)).toSet())
+
+        // Kommt später etwas neu in den Job (hier: die Grundlinie kennt READ RESULT noch nicht), wird nur das nachgetragen.
+        val newInJob = privilegeId(all, Privilege.ReadResultGlobal)
+        !RoleJobBaselineRepo.set(copyId, job - newInJob)
+        !RoleHasPrivilegeRepo.delete(copyId, listOf(newInJob))
         !JobSeeder.sync(now)
         assertEquals(job - withdrawn, (!RoleHasPrivilegeRepo.getPrivilegesByRole(copyId)).toSet())
     }
