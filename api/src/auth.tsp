@@ -12,6 +12,19 @@ enum Action {
   DELETE;
 }
 
+/**
+ * Ressourcen der Privilegien. Rechte je App (ADR-0117):
+ * - Die Rolle einer App (UPDATE auf COMPETITION, EXECUTION, TIMING, TASK, REGISTRATION, INVOICE, RESULT,
+ *   LIVE_DASHBOARD, BOARD, STREAM) bedient die App und richtet sie ein; Lesen der Veranstaltung bleibt READ EVENT,
+ *   Helfer bedienen über die APP_*-Ressourcen.
+ * - "Nur beim Ausrichter": CREATE/DELETE EVENT und jedes Schreiben auf TEMPLATE und ROLE wirken nie aus einer
+ *   Zuweisung an einer Veranstaltung - auch nicht, wenn die Anfrage mit `?event=` im Kontext der Veranstaltung läuft.
+ * - Die Katalog-Lesungen (`GET /fee`, `/namedParticipant`, `/competitionCategory`, `/pace-reference`,
+ *   `/competitionTemplate…`, `/competitionSetupTemplate…`, `/participantRequirement`, `/eventDocumentType`,
+ *   `/startListConfig`, `/matchResultImportConfig`, `/worktype`, `/bankAccount`, `/contact`, `/gapDocumentTemplate…`,
+ *   `/documentTemplate…`, `…Type`) nehmen die optionale Query `event`: Ein Konto mit Rolle nur an der Veranstaltung
+ *   liest dann mit READ TEMPLATE oder dem Recht seines Bereichs.
+ */
 enum Resource {
   USER;
   EVENT;
@@ -31,6 +44,20 @@ enum Resource {
   STREAM;
   ADMINISTRATION;
   MATERIAL;
+  ROLE;
+  STAFF;
+  SYSTEM;
+  // Rechte je App (ADR-0117): Wer die Rolle einer App hat, bedient sie und richtet sie ein.
+  /** Regattabüro · Planung: Wettkämpfe, Tage, Rundenstruktur, Wertungskategorien der Veranstaltung. */
+  COMPETITION;
+  /** Regattabüro · Renntag: Zeitplan, Aufrufen, Läufe durchführen, Lauf-Ergebnisse, Folgerunden. */
+  EXECUTION;
+  /** Zeitnahme: Leitstand, Posten, Typen, Ton-Sätze, Profil, Konfiguration, Geräte-Token, offizielle Zeiten. */
+  TIMING;
+  /** Helfer: Aufgaben und Schichten der Veranstaltung. */
+  TASK;
+  /** Kataloge und Vorlagen des Ausrichters. Schreiben wirkt nur aus Zuweisungen beim Ausrichter. */
+  TEMPLATE;
 }
 
 enum Scope {

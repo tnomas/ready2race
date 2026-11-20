@@ -3725,6 +3725,11 @@ export type Pagination = {
 export type ParameterassignmentId = string
 
 /**
+ * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+ */
+export type ParametercatalogEvent = string
+
+/**
  * Captcha challenge id
  */
 export type Parameterchallenge = string
@@ -4414,6 +4419,11 @@ export type Resource =
     | 'ROLE'
     | 'STAFF'
     | 'SYSTEM'
+    | 'COMPETITION'
+    | 'EXECUTION'
+    | 'TIMING'
+    | 'TASK'
+    | 'TEMPLATE'
 
 export type ResultChallengeClubDto = {
     id: string
@@ -7711,6 +7721,10 @@ export type AddCompetitionTemplateError = BadRequestError | ApiError | Unprocess
 export type GetCompetitionTemplatesData = {
     query?: {
         /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+        /**
          * Page size for pagination
          */
         limit?: number
@@ -7739,6 +7753,12 @@ export type GetCompetitionTemplatesError = BadRequestError | ApiError | Unproces
 export type GetCompetitionTemplateData = {
     path: {
         competitionTemplateId: string
+    }
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
     }
 }
 
@@ -7774,6 +7794,15 @@ export type AddCompetitionCategoryData = {
 export type AddCompetitionCategoryResponse = string
 
 export type AddCompetitionCategoryError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type GetCompetitionCategoriesData = {
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
+}
 
 export type GetCompetitionCategoriesResponse = {
     data: Array<CompetitionCategoryDto>
@@ -7820,6 +7849,15 @@ export type AddNamedParticipantData = {
 export type AddNamedParticipantResponse = string
 
 export type AddNamedParticipantError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type GetNamedParticipantsData = {
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
+}
 
 export type GetNamedParticipantsResponse = {
     data: Array<NamedParticipantDto>
@@ -8450,6 +8488,10 @@ export type AddFeeError = BadRequestError | ApiError | UnprocessableEntityError
 export type GetFeesData = {
     query?: {
         /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+        /**
          * Page size for pagination
          */
         limit?: number
@@ -8964,6 +9006,10 @@ export type AddDocumentTypeError = BadRequestError | ApiError | UnprocessableEnt
 export type GetDocumentTypesData = {
     query?: {
         /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+        /**
          * Page size for pagination
          */
         limit?: number
@@ -9392,6 +9438,15 @@ export type AddParticipantRequirementResponse = string
 
 export type AddParticipantRequirementError = BadRequestError | ApiError | UnprocessableEntityError
 
+export type GetParticipantRequirementsData = {
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
+}
+
 export type GetParticipantRequirementsResponse = {
     data: Array<ParticipantRequirementDto>
     pagination: Pagination
@@ -9409,6 +9464,10 @@ export type AddCompetitionSetupTemplateError = BadRequestError | ApiError | Unpr
 
 export type GetCompetitionSetupTemplatesData = {
     query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
         /**
          * Page size for pagination
          */
@@ -9442,6 +9501,12 @@ export type GetCompetitionSetupTemplateData = {
     path: {
         competitionSetupTemplateId: string
     }
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
 }
 
 export type GetCompetitionSetupTemplateResponse = CompetitionSetupTemplateDto
@@ -9472,12 +9537,25 @@ export type DeleteCompetitionSetupTemplateResponse = void
 
 export type DeleteCompetitionSetupTemplateError = BadRequestError | ApiError
 
+export type GetCompetitionSetupTemplateOverviewData = {
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
+}
+
 export type GetCompetitionSetupTemplateOverviewResponse = Array<CompetitionSetupTemplateOverviewDto>
 
 export type GetCompetitionSetupTemplateOverviewError = ApiError
 
 export type GetGapDocumentTemplatesData = {
     query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
         /**
          * Page size for pagination
          */
@@ -9569,6 +9647,12 @@ export type DownloadGapDocumentTemplateOriginalData = {
     path: {
         gapDocumentTemplateId: string
     }
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
 }
 
 export type DownloadGapDocumentTemplateOriginalResponse = Blob | File
@@ -9578,6 +9662,12 @@ export type DownloadGapDocumentTemplateOriginalError = BadRequestError | ApiErro
 export type DownloadGapDocumentTemplateSampleData = {
     path: {
         gapDocumentTemplateId: string
+    }
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
     }
 }
 
@@ -9589,6 +9679,12 @@ export type ExportGapDocumentTemplateData = {
     path: {
         gapDocumentTemplateId: string
     }
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
 }
 
 export type ExportGapDocumentTemplateResponse = Blob | File
@@ -9599,11 +9695,26 @@ export type GetGapDocumentTemplateFontData = {
     path: {
         gapDocumentTemplateId: string
     }
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
 }
 
 export type GetGapDocumentTemplateFontResponse = Blob | File
 
 export type GetGapDocumentTemplateFontError = ApiError
+
+export type GetGapDocumentTemplateTypesData = {
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
+}
 
 export type GetGapDocumentTemplateTypesResponse = Array<GapDocumentTypeDto>
 
@@ -9622,6 +9733,10 @@ export type AssignGapDocumentTemplateError = BadRequestError | ApiError | Unproc
 
 export type GetDocumentTemplatesData = {
     query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
         /**
          * Page size for pagination
          */
@@ -9686,12 +9801,25 @@ export type DownloadDocumentTemplateSampleData = {
     }
     query: {
         documentType: DocumentType
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
     }
 }
 
 export type DownloadDocumentTemplateSampleResponse = Blob | File
 
 export type DownloadDocumentTemplateSampleError = BadRequestError | ApiError
+
+export type GetDocumentTemplateTypesData = {
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
+}
 
 export type GetDocumentTemplateTypesResponse = Array<DocumentTypeDto>
 
@@ -9788,6 +9916,10 @@ export type GetOpenTasksForUserError = BadRequestError | ApiError | Unprocessabl
 
 export type GetBankAccountsData = {
     query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
         /**
          * Page size for pagination
          */
@@ -9966,6 +10098,10 @@ export type ProduceInvoicesForEventRegistrationsError = BadRequestError | ApiErr
 export type GetContactsData = {
     query?: {
         /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+        /**
          * Page size for pagination
          */
         limit?: number
@@ -10045,6 +10181,15 @@ export type AddWorkTypeData = {
 export type AddWorkTypeResponse = string
 
 export type AddWorkTypeError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type GetWorkTypesData = {
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
+}
 
 export type GetWorkTypesResponse = {
     data: Array<WorkTypeDto>
@@ -10211,6 +10356,10 @@ export type AddStartListConfigError = BadRequestError | ApiError | Unprocessable
 export type GetStartListConfigsData = {
     query?: {
         /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+        /**
          * Page size for pagination
          */
         limit?: number
@@ -10267,6 +10416,10 @@ export type AddPaceReferenceError = BadRequestError | ApiError | UnprocessableEn
 
 export type GetPaceReferencesData = {
     query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
         /**
          * Page size for pagination
          */
@@ -11079,6 +11232,10 @@ export type AddMatchResultImportConfigError = BadRequestError | ApiError | Unpro
 
 export type GetMatchResultImportConfigsData = {
     query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
         /**
          * Page size for pagination
          */

@@ -356,6 +356,7 @@ import type {
     AddCompetitionCategoryData,
     AddCompetitionCategoryError,
     AddCompetitionCategoryResponse,
+    GetCompetitionCategoriesData,
     GetCompetitionCategoriesError,
     GetCompetitionCategoriesResponse,
     UpdateCompetitionCategoryData,
@@ -370,6 +371,7 @@ import type {
     AddNamedParticipantData,
     AddNamedParticipantError,
     AddNamedParticipantResponse,
+    GetNamedParticipantsData,
     GetNamedParticipantsError,
     GetNamedParticipantsResponse,
     UpdateNamedParticipantData,
@@ -709,6 +711,7 @@ import type {
     AddParticipantRequirementData,
     AddParticipantRequirementError,
     AddParticipantRequirementResponse,
+    GetParticipantRequirementsData,
     GetParticipantRequirementsError,
     GetParticipantRequirementsResponse,
     AddCompetitionSetupTemplateData,
@@ -726,6 +729,7 @@ import type {
     DeleteCompetitionSetupTemplateData,
     DeleteCompetitionSetupTemplateError,
     DeleteCompetitionSetupTemplateResponse,
+    GetCompetitionSetupTemplateOverviewData,
     GetCompetitionSetupTemplateOverviewError,
     GetCompetitionSetupTemplateOverviewResponse,
     GetGapDocumentTemplatesData,
@@ -755,6 +759,7 @@ import type {
     GetGapDocumentTemplateFontData,
     GetGapDocumentTemplateFontError,
     GetGapDocumentTemplateFontResponse,
+    GetGapDocumentTemplateTypesData,
     GetGapDocumentTemplateTypesError,
     GetGapDocumentTemplateTypesResponse,
     AssignGapDocumentTemplateData,
@@ -775,6 +780,7 @@ import type {
     DownloadDocumentTemplateSampleData,
     DownloadDocumentTemplateSampleError,
     DownloadDocumentTemplateSampleResponse,
+    GetDocumentTemplateTypesData,
     GetDocumentTemplateTypesError,
     GetDocumentTemplateTypesResponse,
     AssignDocumentTemplateData,
@@ -855,6 +861,7 @@ import type {
     AddWorkTypeData,
     AddWorkTypeError,
     AddWorkTypeResponse,
+    GetWorkTypesData,
     GetWorkTypesError,
     GetWorkTypesResponse,
     UpdateWorkTypeData,
@@ -2893,7 +2900,7 @@ export const addCompetitionCategory = <ThrowOnError extends boolean = false>(
 }
 
 export const getCompetitionCategories = <ThrowOnError extends boolean = false>(
-    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+    options?: OptionsLegacyParser<GetCompetitionCategoriesData, ThrowOnError>,
 ) => {
     return (options?.client ?? client).get<
         GetCompetitionCategoriesResponse,
@@ -2958,7 +2965,7 @@ export const addNamedParticipant = <ThrowOnError extends boolean = false>(
 }
 
 export const getNamedParticipants = <ThrowOnError extends boolean = false>(
-    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+    options?: OptionsLegacyParser<GetNamedParticipantsData, ThrowOnError>,
 ) => {
     return (options?.client ?? client).get<
         GetNamedParticipantsResponse,
@@ -4542,7 +4549,7 @@ export const addParticipantRequirement = <ThrowOnError extends boolean = false>(
 }
 
 export const getParticipantRequirements = <ThrowOnError extends boolean = false>(
-    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+    options?: OptionsLegacyParser<GetParticipantRequirementsData, ThrowOnError>,
 ) => {
     return (options?.client ?? client).get<
         GetParticipantRequirementsResponse,
@@ -4620,7 +4627,7 @@ export const deleteCompetitionSetupTemplate = <ThrowOnError extends boolean = fa
 }
 
 export const getCompetitionSetupTemplateOverview = <ThrowOnError extends boolean = false>(
-    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+    options?: OptionsLegacyParser<GetCompetitionSetupTemplateOverviewData, ThrowOnError>,
 ) => {
     return (options?.client ?? client).get<
         GetCompetitionSetupTemplateOverviewResponse,
@@ -4765,7 +4772,7 @@ export const getGapDocumentTemplateFont = <ThrowOnError extends boolean = false>
 }
 
 export const getGapDocumentTemplateTypes = <ThrowOnError extends boolean = false>(
-    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+    options?: OptionsLegacyParser<GetGapDocumentTemplateTypesData, ThrowOnError>,
 ) => {
     return (options?.client ?? client).get<
         GetGapDocumentTemplateTypesResponse,
@@ -4861,7 +4868,7 @@ export const downloadDocumentTemplateSample = <ThrowOnError extends boolean = fa
 }
 
 export const getDocumentTemplateTypes = <ThrowOnError extends boolean = false>(
-    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+    options?: OptionsLegacyParser<GetDocumentTemplateTypesData, ThrowOnError>,
 ) => {
     return (options?.client ?? client).get<
         GetDocumentTemplateTypesResponse,
@@ -5180,7 +5187,7 @@ export const addWorkType = <ThrowOnError extends boolean = false>(
 }
 
 export const getWorkTypes = <ThrowOnError extends boolean = false>(
-    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+    options?: OptionsLegacyParser<GetWorkTypesData, ThrowOnError>,
 ) => {
     return (options?.client ?? client).get<GetWorkTypesResponse, GetWorkTypesError, ThrowOnError>({
         ...options,

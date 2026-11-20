@@ -237,3 +237,24 @@ export const updateStaffGlobal: Privilege = {action: 'UPDATE', resource: 'STAFF'
 
 // Die Sperre nach oben: nur der Superadmin trägt es.
 export const updateSystemGlobal: Privilege = {action: 'UPDATE', resource: 'SYSTEM', scope: 'GLOBAL'}
+
+// Rechte je App (ADR-0117): Die Rolle einer App bedient sie und richtet sie ein. Die Oberfläche stellt
+// ihre Prüfungen erst nach B3b um; bis dahin tragen Admin und Wettkampfleitung alle Teilrechte.
+export const updateCompetitionGlobal: Privilege = {
+    action: 'UPDATE',
+    resource: 'COMPETITION',
+    scope: 'GLOBAL',
+}
+export const updateExecutionGlobal: Privilege = {
+    action: 'UPDATE',
+    resource: 'EXECUTION',
+    scope: 'GLOBAL',
+}
+export const updateTimingGlobal: Privilege = {action: 'UPDATE', resource: 'TIMING', scope: 'GLOBAL'}
+export const updateTaskGlobal: Privilege = {action: 'UPDATE', resource: 'TASK', scope: 'GLOBAL'}
+export const readTemplateGlobal: Privilege = {action: 'READ', resource: 'TEMPLATE', scope: 'GLOBAL'}
+export const updateTemplateGlobal: Privilege = {
+    action: 'UPDATE',
+    resource: 'TEMPLATE',
+    scope: 'GLOBAL',
+}

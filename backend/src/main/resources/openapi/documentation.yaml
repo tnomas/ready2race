@@ -3108,6 +3108,7 @@ paths:
     get:
       operationId: getCompetitionTemplates
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -3150,6 +3151,8 @@ paths:
           format: uuid
     get:
       operationId: getCompetitionTemplate
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: CompetitionTemplate successfully retrieved
@@ -3229,6 +3232,8 @@ paths:
           $ref: '#/components/responses/500'
     get:
       operationId: getCompetitionCategories
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: CompetitionCategory list successfully retrieved
@@ -3353,6 +3358,8 @@ paths:
           $ref: '#/components/responses/500'
     get:
       operationId: getNamedParticipants
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: NamedParticipant list successfully retrieved
@@ -4651,6 +4658,7 @@ paths:
     get:
       operationId: getFees
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -5765,6 +5773,7 @@ paths:
     get:
       operationId: getDocumentTypes
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -6580,6 +6589,8 @@ paths:
           $ref: '#/components/responses/500'
     get:
       operationId: getParticipantRequirements
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: ParticipantRequirement list successfully retrieved
@@ -6633,6 +6644,7 @@ paths:
     get:
       operationId: getCompetitionSetupTemplates
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -6675,6 +6687,8 @@ paths:
           format: uuid
     get:
       operationId: getCompetitionSetupTemplate
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: CompetitionSetupTemplate successfully retrieved
@@ -6733,6 +6747,8 @@ paths:
   /competitionSetupTemplate/overview:
     get:
       operationId: getCompetitionSetupTemplateOverview
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: CompetitionSetupTemplateOverview successfully retrieved
@@ -6754,6 +6770,7 @@ paths:
     get:
       operationId: getGapDocumentTemplates
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -6920,6 +6937,8 @@ paths:
           $ref: '#/components/responses/500'
     get:
       operationId: downloadGapDocumentTemplateOriginal
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           $ref: '#/components/responses/file'
@@ -6943,6 +6962,8 @@ paths:
           format: uuid
     get:
       operationId: downloadGapDocumentTemplateSample
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           $ref: '#/components/responses/file'
@@ -6966,6 +6987,8 @@ paths:
           format: uuid
     get:
       operationId: exportGapDocumentTemplate
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: Template package successfully created
@@ -6992,6 +7015,8 @@ paths:
           format: uuid
     get:
       operationId: getGapDocumentTemplateFont
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: Font successfully retrieved
@@ -7012,6 +7037,8 @@ paths:
   /gapDocumentTemplateType:
     get:
       operationId: getGapDocumentTemplateTypes
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: Gap document types successfully retrieved
@@ -7067,6 +7094,7 @@ paths:
     get:
       operationId: getDocumentTemplates
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -7195,6 +7223,8 @@ paths:
           $ref: '#/components/schemas/DocumentType'
     get:
       operationId: downloadDocumentTemplateSample
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           $ref: '#/components/responses/file'
@@ -7211,6 +7241,8 @@ paths:
   /documentTemplateType:
     get:
       operationId: getDocumentTemplateTypes
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: Document types successfully retrieved
@@ -7412,6 +7444,7 @@ paths:
   /bankAccount:
     get:
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -7757,6 +7790,7 @@ paths:
   /contact:
     get:
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -7935,6 +7969,8 @@ paths:
           $ref: '#/components/responses/500'
     get:
       operationId: getWorkTypes
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         200:
           description: WorkType list successfully retrieved
@@ -8327,6 +8363,7 @@ paths:
           $ref: '#/components/responses/500'
     get:
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -8435,6 +8472,7 @@ paths:
           $ref: '#/components/responses/500'
     get:
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -10325,6 +10363,7 @@ paths:
           $ref: '#/components/responses/500'
     get:
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'
@@ -13120,6 +13159,19 @@ components:
 
   parameters:
 
+    # Kataloge des Ausrichters im Kontext einer Veranstaltung (ADR-0117)
+
+    catalogEvent:
+      name: event
+      in: query
+      description: >-
+        Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit
+        Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+      required: false
+      schema:
+        type: string
+        format: uuid
+
     # query
 
     limit:
@@ -13370,6 +13422,11 @@ components:
         - ROLE
         - STAFF
         - SYSTEM
+        - COMPETITION
+        - EXECUTION
+        - TIMING
+        - TASK
+        - TEMPLATE
 
     Scope:
       type: string
