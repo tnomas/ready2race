@@ -150,7 +150,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Station …) prüft die Route selbst mit `requireInContext` (Pfad trägt den Kontext) bzw. `authenticateIn` (Kontext
   nur im Rumpf, z. B. `eventId`); der Abnahmetest sendet nur `{}` und sieht solche Lücken nicht – je Route mit
   Rumpf-Kennung einen Fall im Rumpf-Block des Tests ergänzen. OWN-Vergleiche (Verein, Anbieter, Konto) laufen über
-  `app/auth/boundary/OwnAccess.kt`.
+  `app/auth/boundary/OwnAccess.kt`; der Vereinsfilter von Listen nur über `ClubFilter` (`auth/control`, OWN ohne Verein
+  sieht nichts).
 - **Antworten:** `ApiResponse.NoData | Dto<T> | ETagged<T> | ListDto<T> | Page<T,S> | File | Created`.
   `ETagged` für sekündlich gepollte Endpunkte (304 via `If-None-Match`). Listen **immer** paginieren.
 - **Fehler:** je Domäne `sealed interface XyzError : ServiceError` mit `respond(): ApiError`;
@@ -178,12 +179,24 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   `AppRightsMatrixTest`). **Kataloge im Veranstaltungskontext:** Ein Konto nur an einer Veranstaltung liest Kataloge
   mit `?event=<id>` (READ TEMPLATE oder das Recht seines Bereichs); Listen filtern erst ab B4 nach Ausrichter.
   Jede Route mit einem App-Recht steht in `testing/RouteRights.kt` (vorher/nachher); der Matrixtest prüft je Job
-  an einer Veranstaltung genau diese Tabelle – eine fehlende Zeile prüft niemand.
+  an einer Veranstaltung genau diese Tabelle, ein Vollständigkeitstest meldet neue Routen ohne Zeile. Routen, die den
+  Rumpf vor der Prüfung lesen, sieht er nicht: von Hand mit `bodyFirst = true` eintragen.
+- **Abschnitte der Veranstaltung (ADR-0119):** Einstellungen der Veranstaltung schreiben `PUT /event/{id}/setup`
+  (UPDATE EVENT) bzw. `…/settings/{planning,registration,raceDay,results,cash,displays}` mit dem Recht ihres Bereichs
+  (`EventSettingsService`): Teil-Update, fehlend/`null` = unverändert, Leeren nur über `clear`, beides zugleich 422,
+  fremde Felder 400. Ein neues Feld der Veranstaltung gehört in genau einen Abschnitt. `invoicePrefix` und der
+  Rechnungsstand stehen nur mit READ/UPDATE INVOICE in `GET /event…`. Die Fixierung ohne `alignMaterialNumbers` folgt
+  der Meldungsnummern-Regel aus dem Abschnitt Meldungen und schreibt sie nicht.
+- **Vorgaben des Ausrichters** (Bankverbindung, Kontakt ohne Veranstaltung) liest, löscht und erbt jede Stelle nur für
+  den eigenen Ausrichter (`getDefault(organizer)`); `GET /assignedBankAccount|assignedContact?event=` liefert die
+  geerbte Vorgabe als `inherited`.
 - **Privilegien:** `app/auth/entity/Privilege.kt` (`Action × Resource × Scope OWN/GLOBAL`). Ein neues
   Privileg braucht den Enum-Wert in `documentation.yaml` und `api/src/auth.tsp`, die Konstante in
   `frontend/src/authorization/privileges.ts`, i18n `privilege.resource.*` und, wenn es eine neue Ressource ist, ihre
   Ebene in `Resource.level`. Gesät wird es beim Start (`initializeDatabase`); die Admin-Rolle bekommt es dort
-  automatisch, Jobs über `Job.kt`. **Bestandsrollen** (eigene Rollen) bekommen es nur per Migration: Privileg-Zeile
+  automatisch, Jobs über `Job.kt`. Kopien eines Jobs trägt der Start nur nach, was neu im Job ist (Grundlinie
+  `role_job_baseline`, ADR-0119); eine Kopie ohne Grundlinie (Import) bekommt nichts, nur die Grundlinie.
+  **Bestandsrollen** (eigene Rollen) bekommen es nur per Migration: Privileg-Zeile
   selbst anlegen (`on conflict (action, resource, scope) do nothing`), dann `role_has_privilege` – Muster
   `V202611202100`. Was die Migration statischen Rollen gibt, muss auch in `Job.kt` stehen, sonst nimmt
   `JobSeeder.syncExact` es beim nächsten Start wieder (Kopien eines Jobs bekommen fehlende Job-Privilegien bei jedem
@@ -265,7 +278,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   ⚙ der App (Seitenfläche `AppSettingsSheet`, Abschnitte im App-Verzeichnis, Adresse
   `?settings=<app>[.<abschnitt>][&pane=device]` auf der Veranstaltungsseite); jede Einstellung der Veranstaltung
   schreibt über `writeEventSettings` (`components/event/settings/eventSettingsWrite.ts`), nie direkt `updateEvent`
-  (ADR-0116). Zeilen aus `SettingRow`/`SettingSection` (`@components/ui`): ein Satz Wirkung, „Wirkt auf“, „Mehr
+  (ADR-0116): je Abschnitt ein `PUT` mit nur den geänderten Feldern und `clear`, ohne frisches Lesen; welches Feld in
+  welchen Abschnitt gehört und welches Recht er verlangt, steht in `eventSettingsSections.ts`. Zeilen aus `SettingRow`/`SettingSection` (`@components/ui`): ein Satz Wirkung, „Wirkt auf“, „Mehr
   dazu“; der Satz sagt, was der Server tut (gegen den Code lesen, nicht gegen die alte Hilfe). Ein Abschnitt, den
   jemand nur liest, lädt nichts, was dessen Recht nicht trägt (sonst 403 beim Öffnen der Fläche). Neue Pflichtfelder
   im `CreateEventRequest` gehören in `components/event/eventCreateRequest.ts` (der generierte Typ nennt sie optional).
@@ -282,9 +296,10 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 - **Anfragen:** Absende-Handler laufen über `runRequest` (`utils/request.ts`), Netzfehler erkennt
   `isNetworkError` bzw. `isRequestNetworkError`, Downloads gehen über `utils/download.ts`
   (`runDownload`); die Sitzungsentscheidungen stehen in `contexts/user/sessionPolicy.ts` (ADR-0105).
-  Katalog-Abrufe aus einer Veranstaltung tragen `?event=<id>` (ADR-0117), sonst 403 für Konten nur an ihr.
-  Knöpfe und Guards prüfen das Recht der App, das auch der Server verlangt (TIMING, STREAM, BOARD, LIVE_DASHBOARD …),
-  nicht UPDATE EVENT; bis zur Umstellung nach B3b tragen Planung, Renntag und Kataloge noch `updateEventGlobal`.
+  Katalog-Abrufe aus einer Veranstaltung über `catalogQuery(eventId)` (`?event=<id>`, ADR-0117), sonst 403 für Konten
+  nur an ihr. Schreibknöpfe, `visible`/`writes` und Abschnitte prüfen das Recht der App, das auch der Server verlangt
+  (ADR-0120), nicht UPDATE EVENT; UPDATE EVENT nur noch für Veranstaltung einrichten, Dokumente, Anbieter einladen.
+  `EntityTable`: `parentResource` schreibt, `readResource` liest.
 - **Theme-Geltungsbereiche:** `AdminThemeScope` für die Verwaltung, `LegacyThemeScope` für Renntag-
   Arbeitsplätze (Schiedsrichter-Dashboard, Regie, `timing/*`), Mandanten-Theme für öffentliche Seiten und
   Helfer-App (ADR-0104). Je Lauf eine Primäraktion, Seltenes im flachen ⋮-Menü.
@@ -431,6 +446,9 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Zuweisung / Geltungsbereich | Konto + Rolle, plattformweit, beim Ausrichter oder an einer Veranstaltung; wirksamer Bereich = Minimum aus Privileg und Kontext: eigener (OWN) · Veranstaltung · Ausrichter · Plattform (ADR-0115) |
 | Betreiber | Konto mit plattformweiter Rolle mit Plattform-Rechten (Admin, Superadmin); arbeitet in jeder Veranstaltung |
 | Team | die Zuweisungen einer Veranstaltung bzw. eines Ausrichters (`/…/staff`) |
+| Job / Kopie | Job = statische Rolle aus `Job.kt` (u. a. Leitung des Ausrichters `…0013`: jedes volle Nicht-Plattform-Recht; Anzeigen `…0024`: Boards, Pausen, Hinweis für alle; Helfer-Koordination `…0034`: Aufgaben, Schichten, Team, Helfer-Apps; Sprecher nur lesend); Kopie = eigene Rolle eines Ausrichters mit Job-Schlüssel, Grundlinie in `role_job_baseline` (ADR-0119) |
+| Abschnitt der Veranstaltung | Teil der Einstellungen mit eigenem Endpunkt und dem Recht seines Bereichs: Einrichten, Planung, Meldungen, Renntag, Ergebnisse, Kasse, Anzeigen (ADR-0119) |
+| Vorgabe des Ausrichters | Bankverbindung bzw. Kontakt ohne Veranstaltung; gilt, solange die Veranstaltung keine eigene Zuordnung hat (`inherited`) |
 | Wettkampf (`competition`) | ein Rennen der Ausschreibung (z. B. „12 JM4x"); `identifier` = **Kennung** (Rennnummer), `short_name` = **Kurzname/Kürzel** |
 | Setup (`competitionSetup`) | Rundenstruktur eines Wettkampfs (Vorlauf, Hoffnungslauf, Finale), auch als Vorlage |
 | Lauf (`competition_match`) | ein Start innerhalb einer Runde; Zustände u. a. „in Vorbereitung" (`activated_at`), „läuft", „Klärung", beendet |
