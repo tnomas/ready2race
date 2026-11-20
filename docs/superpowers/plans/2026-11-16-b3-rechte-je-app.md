@@ -9,7 +9,7 @@ Recht; erst danach werden die Jobs neu gebündelt.
 **Spec:** Design `2026-11-14-apps-einstellungen-ausrichter-design.md` 2.4, 3.3, 5.4, 6.2, 6.3, 7.3, 7.4, 10–12;
 Rechtekonzept `2026-09-07-rechtekonzept-design.md` §4, §6, Anhang A; ADR-0111, ADR-0114, ADR-0115, ADR-0116;
 `docs/rechte.md`. **ADR:** 0117 „Rechte je App“ (mit B3a). **Migrationen:** `V202611202100__rechte_je_app.sql`
-(B3a; ursprünglich als `V202611161000` geplant), `V202611161100__jobs_neu_gebuendelt.sql` (B3b). Vor dem Anlegen `ls backend/src/main/resources/db/migration |
+(B3a; ursprünglich als `V202611161000` geplant), `V202611202210__jobs_neu_gebuendelt.sql` (B3b; ursprünglich `V202611161100`). Vor dem Anlegen `ls backend/src/main/resources/db/migration |
 tail` prüfen; ist eine Nummer belegt, die nächste freie nehmen und im Bericht nennen. Kein Abbau-Schritt: keine Spalte
 fällt weg, `UPDATE EVENT` bleibt als Recht bestehen.
 
@@ -684,11 +684,33 @@ Block B3a. `clean test` + HttpIT.
 Parameter). Tests mit Stempel am Lauf.
 **B3. Anlegen-Vertrag, `invoicePrefix`, `documentTemplateType?event=`, `materialProvider/candidates`.** Tests.
 **B4. Jobs neu gebündelt** (Abschnitt 3): `Job.kt`, `database/static.kt` (`ORGANIZER_MANAGEMENT_ROLE …0013`,
-`DISPLAYS_ROLE …0024`, `HELPER_COORDINATION_ROLE …0034`), `V202611161100__jobs_neu_gebuendelt.sql` (Rollenzeilen +
+`DISPLAYS_ROLE …0024`, `HELPER_COORDINATION_ROLE …0034`), `V202611202210__jobs_neu_gebuendelt.sql` (Rollenzeilen +
 Sprecher→Anzeigen-Zuweisungen und -Einladungen). `AppRightsMatrixTest` auf 14 Jobs, Migrationstest B3b.
 **B5. OWN** (Abschnitt 7): `OwnAccess.clubFilter`, die 22 umgestellten Stellen; bestehende OWN-Tests grün.
 **B6. Vertrag und Doku** — yaml/tsp/generate, `docs/rechte.md` (Jobs), ADR-0117 Nachtrag „Konsequenzen“ (kein neues ADR:
 gleiche Entscheidung), Testkatalog Block B3b, Übergabe an Spur A (Abschnitt 8). `clean test` + HttpIT.
+
+### B3b – Festlegungen vor dem Bau (20.11.2026)
+
+- **Migrationsnummer** `V202611202210__jobs_neu_gebuendelt.sql` statt `V202611161100` (läge vor B3a
+  `V202611202100`; Erstellzeit nach B3a).
+- **Kopien von Jobs (Review-Befund N4):** Der Start trägt einer Kopie nur noch Privilegien nach, die **neu im Job**
+  sind, seit die Kopie ihn zuletzt gesehen hat – nie etwas, das die Leitung ihr genommen hat. Gemerkt wird das je
+  Kopie in einer Tabelle `role_job_baseline (role, privilege)` („diese Job-Privilegien kennt die Kopie schon“).
+  Anlegen einer Kopie schreibt die Grundlinie = Job zu diesem Zeitpunkt; der Start ergänzt `job − Grundlinie` und
+  setzt die Grundlinie auf den Job. Was der Job verliert (Sprecher: U BOARD), behält die Kopie (Abweichung, die
+  Rollenseite zeigt sie). Die Migration setzt die Grundlinie bestehender Kopien auf die Privilegien ihrer statischen
+  Rolle (Stand B3a) – so bekommen Kopien beim ersten Start genau das in B3b Neue (Zeitnahme: U TIMING). Verworfen:
+  Kopien gar nichts mehr nachtragen (Kopie der Zeitnahme richtete nie ein), Abweichungen als Negativliste speichern
+  (zweite Wahrheit neben `role_has_privilege`).
+- **READ TEMPLATE bleibt** an allen Jobs mit READ EVENT (Abweichung von Abschnitt 3): Ohne Oberflächenprüfung ist
+  nicht belegt, dass keine Seite der Bereichs-Jobs einen Katalog außerhalb ihres Bereichsrechts liest (z. B.
+  Meldestelle › Wettkampfklassen); Lesen der Kataloge hatten sie vor B3a mit READ EVENT. Die neuen Jobs Anzeigen und
+  Helfer-Koordination tragen es ebenso (Regel aus B3a: wer READ EVENT trägt, liest Kataloge).
+- **Vollständigkeit von `RouteRights` (Review-Befund N3):** Ein Test vergleicht je Route außerhalb der Tabelle ein
+  Konto ohne Rechte mit einem Konto mit allen Rechten der Veranstaltungs- und App-Ressourcen (beim Ausrichter); kommt
+  das zweite durch und das erste nicht, fehlt die Route in der Tabelle (Ausgabe: fertige `Entry`-Zeile mit den
+  einzeln ermittelten Rechten).
 
 ### B3c – nach der Umstellung in Spur A
 
