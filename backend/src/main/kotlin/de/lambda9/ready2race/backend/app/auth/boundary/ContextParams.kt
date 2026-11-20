@@ -135,7 +135,16 @@ object ContextParams {
         organizer("ratingCategory", "rating_category"),
         organizer("startListConfigId", "startlist_export_config"),
         organizer("workTypeId", "work_type"),
-        organizer("invoiceId", "invoice"),
+        // Eine Rechnung zu einer Meldung gehört deren Veranstaltung, sonst ihrem Ausrichter. Nur über den
+        // Ausrichter aufgelöst, öffnete `?event=<eigene>` die Rechnungen jeder anderen Veranstaltung
+        // desselben Ausrichters für eine Kasse nur an einer Veranstaltung (Review B3a).
+        Param(
+            "invoiceId", Kind.EVENT_OR_ORGANIZER,
+            """select er.event, i.organizer from invoice i
+               left join event_registration_invoice eri on eri.invoice = i.id
+               left join event_registration er on er.id = eri.event_registration
+               where i.id = ?""",
+        ),
         // Job-Rollen haben keinen Ausrichter (Plattform), eigene Rollen ihren.
         organizer("roleId", "role"),
         // Eine Einladung hat genau einen Kontext (oder keinen).
