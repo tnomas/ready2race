@@ -23,16 +23,17 @@ import {
     deleteTimingStation,
     getCompetitions,
     getCompetitionTimingStations,
-    updateTimingStation,
 } from '@api/sdk.gen.ts'
 import {TimingStationDto, TimingStationRequest, TimingStationType} from '@api/types.gen.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {armedGateApplies} from '@utils/timing/armed.ts'
+import {isRequestNetworkError, networkError} from '@utils/request.ts'
 import {TextLink} from '@components/ui'
 import TimingStationShareDialog from '@components/event/timing/TimingStationShareDialog.tsx'
 import {courseLayout, CourseMarker, laneTypeAt, planInsert, planSwap} from './courseLayout.ts'
-import StationEditor, {stationRequest} from './StationEditor.tsx'
+import StationEditor from './StationEditor.tsx'
+import {writeStation} from './stationWrite.ts'
 
 type Props = {
     eventId: string
@@ -92,20 +93,28 @@ const CourseSetup = ({eventId, stations, refetch, unavailable}: Props) => {
     const [busy, setBusy] = useState(false)
     const [sharing, setSharing] = useState<TimingStationDto | null>(null)
 
-    /** Führt Schreibaufrufe nacheinander aus; beim ersten Fehler Schluss. */
+    const failed = (error: unknown) =>
+        feedback.error(
+            isRequestNetworkError(error) ? t('common.error.network') : t('common.error.unexpected'),
+        )
+
+    /**
+     * Anlegen, Verschieben, Löschen: Schritte nacheinander, beim ersten Fehler Schluss. Die
+     * Reihenfolge wird aus dem Ladestand geplant, deshalb ist die Strecke solange gesperrt.
+     */
     const run = async (calls: (() => Promise<{error?: unknown; data?: unknown}>)[]) => {
         setBusy(true)
         try {
             for (const call of calls) {
                 const {error} = await call()
                 if (error) {
-                    feedback.error(t('common.error.unexpected'))
+                    failed(error)
                     return false
                 }
             }
             return true
-        } catch {
-            feedback.error(t('common.error.network'))
+        } catch (e) {
+            failed(networkError(e))
             return false
         } finally {
             setBusy(false)
@@ -113,14 +122,19 @@ const CourseSetup = ({eventId, stations, refetch, unavailable}: Props) => {
         }
     }
 
-    const put = (station: TimingStationDto, patch: Partial<TimingStationRequest>) => () =>
-        updateTimingStation({
-            path: {eventId, stationId: station.id},
-            body: stationRequest(station, patch),
-        }) as Promise<{error?: unknown}>
+    // Felder eines Postens: frisch gelesen und je Veranstaltung nacheinander geschrieben
+    // (`stationWrite.ts`) — ohne Sperre, ein schneller zweiter Klick geht nicht verloren.
+    const put = (station: TimingStationDto, patch: Partial<TimingStationRequest>) => async () => {
+        const result = await writeStation(eventId, station.id, patch)
+        return result.ok ? {} : {error: result.error}
+    }
 
     const save = (patch: Partial<TimingStationRequest>) =>
-        selected && void run([put(selected, patch)])
+        selected &&
+        void writeStation(eventId, selected.id, patch).then(result => {
+            if (!result.ok) failed(result.error)
+            refetch()
+        })
 
     const insertAt = async (index: number, type?: TimingStationType, linkedStation?: string) => {
         const kind = type ?? laneTypeAt(index, lane.length)

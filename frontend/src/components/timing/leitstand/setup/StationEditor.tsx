@@ -27,23 +27,6 @@ import {stationBoardUrl} from '@utils/timing/stationLink.ts'
 
 const TYPES: TimingStationType[] = ['START', 'SPLIT', 'FINISH', 'ANZEIGE']
 
-/** Der Request eines Postens nach einer Änderung (der Server ersetzt alle Felder). */
-export const stationRequest = (
-    station: TimingStationDto,
-    patch: Partial<TimingStationRequest>,
-): TimingStationRequest => {
-    const merged: TimingStationRequest = {
-        name: station.name,
-        type: station.type,
-        sorting: station.sorting,
-        linkedStation: station.linkedStation ?? null,
-        captureMode: station.captureMode,
-        ...patch,
-    }
-    // Nur ANZEIGE spiegelt einen Start; sonst wird die Verknüpfung verworfen.
-    return {...merged, linkedStation: merged.type === 'ANZEIGE' ? merged.linkedStation : null}
-}
-
 type Props = {
     eventId: string
     station: TimingStationDto
@@ -100,7 +83,8 @@ const StationEditor = ({
                     onChange={e => setName(e.target.value)}
                     onBlur={commitName}
                     onKeyDown={e => {
-                        if (e.key === 'Enter') commitName()
+                        // Enter verlässt das Feld; gespeichert wird einmal, beim Verlassen.
+                        if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
                         if (e.key === 'Escape') setName(station.name)
                     }}
                     sx={{flex: 1, minWidth: 0}}
