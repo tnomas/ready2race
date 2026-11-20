@@ -302,3 +302,31 @@ W2 (`b3a0…00e2`). Konten `b3r-<job>@test.invalid` (Review B3a, je Job an DM un
 | B3b-12 | Oberfläche: Fixieren ohne Schalter, Regel aus ⚙ Meldungen | bestehende Läufe unverändert, neue Runde nach Regel | offen |
 | B3b-13 | Rollenseite: Kopie eines Jobs, Leitung nimmt ein Privileg, Backend neu starten | Privileg bleibt weg | nur per `JobSeederTest` belegt |
 | B3b-14 | Produktionsabzug: Messabfrage aus den Betriebshinweisen B3b | gezählt, Sprecher-Konten benannt | offen |
+
+## Block A4 – Oberfläche auf Rechte je App und Abschnitte (ADR-0120)
+
+Vorschau 5179 → Backend 8139 (Jar Stand B3b, `r2r_apps_ausrichter`), Veranstaltung DM (`5eed0001-…-0001`). Je Konto
+eigene Origin `http://<name>.localhost:5179`, Sitzung per `localStorage`; Gang über Startseite, alle Reiter,
+Unterseiten, Arbeitsplätze und Zahnräder per `history.pushState` + `popstate`, ein `fetch`-Wrapper sammelt jede Antwort
+≥ 400 von 8139. Schreibhandlungen über die Oberfläche bzw. das Modul `eventSettingsWrite.ts` der laufenden App.
+
+| Fall | Schritte | Erwartung | Ergebnis (20.11.2026) |
+|---|---|---|---|
+| A4-01 | Admin: Gang über alle Orte | keine 403 | nur `404 invoicingInfo` (vorbestehend, Sicht ohne Rechnungen) |
+| A4-02 | Wettkampfleitung: Gang; Planung, Renntag, Ergebnisse, Anzeigen, Stammdaten schreiben | 204 je Abschnitt | keine 403; `mixedTeamTerm` setzen/leeren, `chainProgressionMode`, `publicResultsVisibility`, `showBreaksOnPublicBoards`, `published` je ok (Werte zurückgestellt) |
+| A4-03 | Meldestelle: Landung, ⚙ Meldungen, Meldeschluss ändern, Kasse/Stammdaten schreiben | Landung Meldungen; ⚙ bedienbar; 204 / 403 / 403 | belegt; registration 204, cash 403, setup 403 |
+| A4-04 | Meldestelle 375 px: Fixieren-Block, „Regel ändern“, Schalter „Startnummer = Meldungsnummer“ aus/an | Regel als Hinweis, Link öffnet ⚙ Meldungen, zwei `PUT …/settings/registration` 204 | belegt (Screenshot), Regel wieder an |
+| A4-05 | Kasse: Landung, ⚙, Präfix setzen/leeren, Meldungen schreiben | Landung Kasse; ⚙ Meldungen lesend („ändern darf die Meldestelle“), Kasse bedienbar; 204/204/403 | belegt |
+| A4-06 | Kasse: Meldungen-Reiter | Meldeergebnis ja, kein Fixieren/Refinalisieren/Rundmail | im Code; Knopf nicht im Bild gesehen |
+| A4-07 | Schiedsrichter: Landung, ⚙ Prüfungen speichern | Landung Dashboard; „Prüfungen speichern“ sichtbar, `PUT checkSeverity` 204 | belegt |
+| A4-08 | Zeitnahme: Landung, Leitstand und alle vier Einrichten-Teile | Landung Posten; keine 403 | belegt |
+| A4-09 | Sprecher (mit Anzeigen aus der Migration): Gang | keine 403; „Hinweis schalten“, „Board anlegen“ (U BOARD) | belegt |
+| A4-10 | Regie, Helfer, nur READ EVENT, Vereinsvertretung, Materialanbieter: Gang | keine 403 | belegt; Vereinsvertretung ohne die früheren 403 (`namedParticipant/event`, `invoicingInfo`) |
+| A4-11 | Konto nur an der DM (Wettkampfleitung): Gang inkl. ⚙ Meldungen/Kasse/Ergebnisse | Kataloge mit `?event=` 200 | belegt; verbleibend `403 /assignedBankAccount`, `/assignedContact` ohne `event` (Vorgabe des Ausrichters, Spur B) |
+| A4-12 | Admin: ⚙ Materialvermietung › Anbieter der Veranstaltung | `GET …/materialProvider/candidates` 200, Auswahl ohne eingeladene | belegt (200; Einladen nicht geklickt) |
+| A4-13 | Wettkampfleitung: ⚙ Regattabüro öffnen, Browser-Zurück | Fläche zu | belegt (`MuiModal-hidden`) |
+| A4-14 | Leitstand › Grundlagen 1440 px / „Fertig“ 375 px | zwei Spalten / nur Symbol | belegt (Screenshots) |
+| A4-15 | Regie › Einrichten: Karte einer Grafik | kein doppelter Titel | belegt; Platz-Chip schaltet ein: nur im Code |
+| A4-16 | Fixieren/Refinalisieren klicken (ohne `alignMaterialNumbers`) | Regel der Veranstaltung angewandt | offen (verändert Meldungsnummern der Testdaten) |
+| A4-17 | Eigene Rolle mit nur UPDATE EXECUTION / nur UPDATE COMPETITION | Renntag bzw. Planung bedienbar, Rest lesend | nur Vitest (`eventApps.test.ts`), kein Konto |
+| A4-18 | Rollenseite: neue Jobs | „Anzeigen“ mit Namen | Seite 1 belegt; „Leitung des Ausrichters“, „Helfer-Koordination“ auf Seite 2 nicht angesehen |
