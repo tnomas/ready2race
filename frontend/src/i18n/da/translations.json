@@ -3349,11 +3349,11 @@
     },
     "TIMEKEEPER": {
       "name": "Tidtagning",
-      "description": "Stations, sequences and timing connection."
+      "description": "Betjene og opsætte tidtagning: poster, sekvenser, typer og integration."
     },
     "ANNOUNCER": {
       "name": "Speaker",
-      "description": "Boards and announcer dashboard."
+      "description": "Læse speaker-dashboard og skærme."
     },
     "STREAM_DIRECTOR": {
       "name": "Regi",
@@ -3374,6 +3374,18 @@
     "HELPER_CATERING": {
       "name": "Hjælper: forplejning",
       "description": "Serve catering."
+    },
+    "ORGANIZER_MANAGEMENT": {
+      "name": "Arrangørens ledelse",
+      "description": "Alt hos arrangøren: oprette og slette arrangementer, alle apps, kataloger, egne roller og team."
+    },
+    "DISPLAYS": {
+      "name": "Skærme",
+      "description": "Opsætte skærme, pauser på skærme og meddelelsen til alle."
+    },
+    "HELPER_COORDINATION": {
+      "name": "Hjælperkoordinering",
+      "description": "Opgaver, vagter og hjælperteamet til arrangementet."
     },
     "MATERIAL_PROVIDER": {
       "name": "Materieludlejer",

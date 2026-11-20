@@ -546,6 +546,12 @@ interface MaterialProviderEventRoutes {
 }
 
 // Einladung, Freigabe und Angebote je Veranstaltung - eingehängt unter /event/{eventId}.
+model MaterialProviderCandidateDto {
+  id: uuid;
+  name: string;
+  invited: boolean;
+}
+
 @route("/event/{eventId}/materialProvider")
 @tag("Material")
 interface EventMaterialRoutes {
@@ -556,8 +562,17 @@ interface EventMaterialRoutes {
     @path eventId: string, // UUID
   ): EventMaterialProviderDto[];
 
-  // Anbieter zur Veranstaltung einladen (idempotent). Braucht UPDATE EVENT GLOBAL und
-  // READ MATERIAL GLOBAL (wer einlädt, muss die Anbieter lesen dürfen); sonst 403.
+  // Auswahl für „Anbieter einladen“ (ADR-0119): alle Anbieter mit Kennung, Name und ob schon eingeladen.
+  // Braucht UPDATE EVENT, nicht das Plattform-Recht READ MATERIAL.
+  @get
+  @route("/candidates")
+  @operationId("")
+  getEventMaterialProviderCandidates(
+    @path eventId: string, // UUID
+  ): MaterialProviderCandidateDto[];
+
+  // Anbieter zur Veranstaltung einladen (idempotent). Braucht UPDATE EVENT GLOBAL (seit B3a ohne READ
+  // MATERIAL, das an einer Veranstaltung nie wirkt; ADR-0117).
   @put
   @route("/{providerId}")
   @operationId("")

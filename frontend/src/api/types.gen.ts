@@ -1527,6 +1527,9 @@ export type ContactInformationRequest = {
     email: string
 }
 
+/**
+ * Pflicht sind nur `name` und `challengeEvent` (bei Challenge zusätzlich `challengeResultType`); alle Schalter haben Vorgaben (aus bzw. FINISHED_ONLY), ADR-0119.
+ */
 export type CreateEventRequest = {
     name: string
     description?: string
@@ -1535,15 +1538,15 @@ export type CreateEventRequest = {
     registrationAvailableTo?: string
     lateRegistrationAvailableTo?: string
     invoicePrefix?: string
-    published: boolean
+    published?: boolean
     paymentDueBy?: string
     latePaymentDueBy?: string
     mixedTeamTerm?: string
     challengeEvent: boolean
     challengeResultType?: MatchResultType
-    allowSelfSubmission: boolean
-    submissionNeedsVerification: boolean
-    allowParticipantSelfRegistration: boolean
+    allowSelfSubmission?: boolean
+    submissionNeedsVerification?: boolean
+    allowParticipantSelfRegistration?: boolean
     /**
      * Shows breaks/schedule placeholders from the timeline on the kiosk and athlete board too
      */
@@ -1823,6 +1826,13 @@ export type ErrorCode =
     | 'MATERIAL_DUPLICATE_ASSIGNMENT'
     | 'CALLBACK_URL_NOT_ALLOWED'
 
+export type EventCashSettingsRequest = {
+    invoicePrefix?: string
+    paymentDueBy?: string
+    latePaymentDueBy?: string
+    clear?: Array<'invoicePrefix' | 'paymentDueBy' | 'latePaymentDueBy'>
+}
+
 export type EventDayDto = {
     id: string
     event: string
@@ -1843,6 +1853,10 @@ export type EventDayRequest = {
      * Start of on-site work on this day (accreditation, requirement checks, check-in/out). May precede the day itself, since accreditation often opens the evening before. Empty means the day counts from 00:00.
      */
     operationsStart?: string
+}
+
+export type EventDisplaysSettingsRequest = {
+    showBreaksOnPublicBoards?: boolean
 }
 
 export type EventDocumentDto = {
@@ -2006,6 +2020,11 @@ export type EventParticipantRequirementDto = {
     qrCodeRequired: boolean
 }
 
+export type EventPlanningSettingsRequest = {
+    mixedTeamTerm?: string
+    clear?: Array<'mixedTeamTerm'>
+}
+
 export type EventPublicDto = {
     id: string
     name: string
@@ -2023,6 +2042,13 @@ export type EventPublicDto = {
     allowSelfSubmission: boolean
     submissionNeedsVerification: boolean
     allowParticipantSelfRegistration: boolean
+}
+
+export type EventRaceDaySettingsRequest = {
+    chainProgressionMode?: ChainProgressionMode
+    autoCreateFollowingRounds?: boolean
+    executionAutoRefresh?: boolean
+    executionAutoRefreshSeconds?: number
 }
 
 export type EventRegistrationCompetitionDto = {
@@ -2138,6 +2164,23 @@ export type EventRegistrationParticipantUpsertDto = {
     competitionsSingle?: Array<CompetitionRegistrationSingleUpsertDto>
 }
 
+export type EventRegistrationSettingsRequest = {
+    registrationAvailableFrom?: string
+    registrationAvailableTo?: string
+    lateRegistrationAvailableTo?: string
+    allowParticipantSelfRegistration?: boolean
+    allowCrossClubRegistration?: boolean
+    allowSelfSubmission?: boolean
+    submissionNeedsVerification?: boolean
+    /**
+     * Meldungsnummern-Regel: die nächste Rundenanlage übernimmt die Meldungsnummer als Startnummer; bestehende Läufe bleiben unverändert (ADR-0111)
+     */
+    teamNumbersAsStartNumbers?: boolean
+    clear?: Array<
+        'registrationAvailableFrom' | 'registrationAvailableTo' | 'lateRegistrationAvailableTo'
+    >
+}
+
 export type EventRegistrationTemplateDto = {
     info: EventRegistrationInfoDto
     upsertableRegistration: EventRegistrationUpsertDto
@@ -2165,6 +2208,10 @@ export type EventRegistrationViewDto = {
     eventDocumentsOfficiallyAccepted: boolean
     regularFees: string
     lateFees: string
+}
+
+export type EventResultsSettingsRequest = {
+    publicResultsVisibility?: PublicResultsVisibility
 }
 
 export type EventScheduleDto = {
@@ -2227,6 +2274,15 @@ export type EventScheduleSlotDto = {
 }
 
 export type EventScheduleSlotState = 'FREE' | 'WAITING' | 'LINKED' | 'OBSOLETE' | 'SKIPPED'
+
+export type EventSetupRequest = {
+    name?: string
+    description?: string
+    location?: string
+    published?: boolean
+    challengeResultType?: MatchResultType
+    clear?: Array<'description' | 'location'>
+}
 
 /**
  * Format of the bulk start list export: ZIP packs one CSV per competition (what Webscorer needs, one race per competition), CSV writes one big file sorted by start time (what RaceClocker needs, one race carrying all waves), PDF concatenates the per-match start list PDFs sorted by start time (notice board / registration report style; rendered with the event's assigned START_LIST template, or the built-in layout when none is assigned).
@@ -3368,6 +3424,12 @@ export type MaterialOverviewRequestDto = {
     clubName: string
     clubContactEmail?: string
     assignments: Array<MaterialAssignmentDto>
+}
+
+export type MaterialProviderCandidateDto = {
+    id: string
+    name: string
+    invited: boolean
 }
 
 export type MaterialProviderDto = {
@@ -6662,6 +6724,86 @@ export type DeleteEventResponse = void
 
 export type DeleteEventError = BadRequestError | ApiError
 
+export type UpdateEventSetupData = {
+    body: EventSetupRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type UpdateEventSetupResponse = void
+
+export type UpdateEventSetupError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type UpdateEventPlanningSettingsData = {
+    body: EventPlanningSettingsRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type UpdateEventPlanningSettingsResponse = void
+
+export type UpdateEventPlanningSettingsError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type UpdateEventRegistrationSettingsData = {
+    body: EventRegistrationSettingsRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type UpdateEventRegistrationSettingsResponse = void
+
+export type UpdateEventRegistrationSettingsError =
+    | BadRequestError
+    | ApiError
+    | UnprocessableEntityError
+
+export type UpdateEventRaceDaySettingsData = {
+    body: EventRaceDaySettingsRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type UpdateEventRaceDaySettingsResponse = void
+
+export type UpdateEventRaceDaySettingsError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type UpdateEventResultsSettingsData = {
+    body: EventResultsSettingsRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type UpdateEventResultsSettingsResponse = void
+
+export type UpdateEventResultsSettingsError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type UpdateEventCashSettingsData = {
+    body: EventCashSettingsRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type UpdateEventCashSettingsResponse = void
+
+export type UpdateEventCashSettingsError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type UpdateEventDisplaysSettingsData = {
+    body: EventDisplaysSettingsRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type UpdateEventDisplaysSettingsResponse = void
+
+export type UpdateEventDisplaysSettingsError = BadRequestError | ApiError | UnprocessableEntityError
+
 export type GetEventInvoicesData = {
     path: {
         eventId: string
@@ -7787,6 +7929,36 @@ export type DeleteCompetitionTemplateResponse = void
 
 export type DeleteCompetitionTemplateError = BadRequestError | ApiError
 
+export type UpdateCompetitionTemplateSetupData = {
+    body: CompetitionSetupDto
+    path: {
+        competitionTemplateId: string
+    }
+}
+
+export type UpdateCompetitionTemplateSetupResponse = void
+
+export type UpdateCompetitionTemplateSetupError =
+    | BadRequestError
+    | ApiError
+    | UnprocessableEntityError
+
+export type GetCompetitionTemplateSetupData = {
+    path: {
+        competitionTemplateId: string
+    }
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
+}
+
+export type GetCompetitionTemplateSetupResponse = CompetitionSetupDto
+
+export type GetCompetitionTemplateSetupError = BadRequestError | ApiError
+
 export type AddCompetitionCategoryData = {
     body: CompetitionCategoryRequest
 }
@@ -8431,7 +8603,7 @@ export type FinalizeRegistrationsData = {
     }
     query?: {
         /**
-         * Whether team numbers should match the rented boat's number where possible. The value is stored on the event (EventDto.teamNumbersAsStartNumbers) by every finalization: when set, every later round creation uses the team number as the start number in each race. Round creation stamps the rule on every race it creates; the RaceClocker sync decides by that stamp (no list positions written into races created with the rule), so existing races are not changed by a later finalization.
+         * Whether team numbers should match the rented boat's number where possible. Optional since B3b (ADR-0119): without it, the finalization uses the rule of the event (set in PUT /event/{eventId}/settings/registration) and does not write it. With it, the value is stored on the event (EventDto.teamNumbersAsStartNumbers) as before (transition until B3c): when set, every later round creation uses the team number as the start number in each race. Round creation stamps the rule on every race it creates; the RaceClocker sync decides by that stamp (no list positions written into races created with the rule), so existing races are not changed by a later finalization.
          */
         alignMaterialNumbers?: boolean
         /**
@@ -8547,6 +8719,16 @@ export type GetEventMaterialProvidersData = {
 export type GetEventMaterialProvidersResponse = Array<EventMaterialProviderDto>
 
 export type GetEventMaterialProvidersError = BadRequestError | ApiError
+
+export type GetEventMaterialProviderCandidatesData = {
+    path: {
+        eventId: string
+    }
+}
+
+export type GetEventMaterialProviderCandidatesResponse = Array<MaterialProviderCandidateDto>
+
+export type GetEventMaterialProviderCandidatesError = BadRequestError | ApiError
 
 export type InviteMaterialProviderData = {
     path: {

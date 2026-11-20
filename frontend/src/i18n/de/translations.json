@@ -3349,11 +3349,11 @@
     },
     "TIMEKEEPER": {
       "name": "Zeitnahme",
-      "description": "Posten, Sequenzen und Zeitnahme-Anbindung."
+      "description": "Zeitnahme bedienen und einrichten: Posten, Sequenzen, Typen und Anbindung."
     },
     "ANNOUNCER": {
       "name": "Sprecher",
-      "description": "Anzeigetafeln und Sprecher-Dashboard."
+      "description": "Sprecher-Dashboard und Anzeigetafeln lesen."
     },
     "STREAM_DIRECTOR": {
       "name": "Regie",
@@ -3374,6 +3374,18 @@
     "HELPER_CATERING": {
       "name": "Helfer: Verpflegung",
       "description": "Verpflegung ausgeben."
+    },
+    "ORGANIZER_MANAGEMENT": {
+      "name": "Leitung des Ausrichters",
+      "description": "Alles beim Ausrichter: Veranstaltungen anlegen und löschen, alle Apps, Kataloge, eigene Rollen und Team."
+    },
+    "DISPLAYS": {
+      "name": "Anzeigen",
+      "description": "Anzeigetafeln einrichten, Pausen auf Anzeigen und den Hinweis für alle."
+    },
+    "HELPER_COORDINATION": {
+      "name": "Helfer-Koordination",
+      "description": "Aufgaben, Schichten und Helfer-Team der Veranstaltung."
     },
     "MATERIAL_PROVIDER": {
       "name": "Materialanbieter",

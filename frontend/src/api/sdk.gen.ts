@@ -125,6 +125,27 @@ import type {
     DeleteEventData,
     DeleteEventError,
     DeleteEventResponse,
+    UpdateEventSetupData,
+    UpdateEventSetupError,
+    UpdateEventSetupResponse,
+    UpdateEventPlanningSettingsData,
+    UpdateEventPlanningSettingsError,
+    UpdateEventPlanningSettingsResponse,
+    UpdateEventRegistrationSettingsData,
+    UpdateEventRegistrationSettingsError,
+    UpdateEventRegistrationSettingsResponse,
+    UpdateEventRaceDaySettingsData,
+    UpdateEventRaceDaySettingsError,
+    UpdateEventRaceDaySettingsResponse,
+    UpdateEventResultsSettingsData,
+    UpdateEventResultsSettingsError,
+    UpdateEventResultsSettingsResponse,
+    UpdateEventCashSettingsData,
+    UpdateEventCashSettingsError,
+    UpdateEventCashSettingsResponse,
+    UpdateEventDisplaysSettingsData,
+    UpdateEventDisplaysSettingsError,
+    UpdateEventDisplaysSettingsResponse,
     GetEventInvoicesData,
     GetEventInvoicesError,
     GetEventInvoicesResponse,
@@ -353,6 +374,12 @@ import type {
     DeleteCompetitionTemplateData,
     DeleteCompetitionTemplateError,
     DeleteCompetitionTemplateResponse,
+    UpdateCompetitionTemplateSetupData,
+    UpdateCompetitionTemplateSetupError,
+    UpdateCompetitionTemplateSetupResponse,
+    GetCompetitionTemplateSetupData,
+    GetCompetitionTemplateSetupError,
+    GetCompetitionTemplateSetupResponse,
     AddCompetitionCategoryData,
     AddCompetitionCategoryError,
     AddCompetitionCategoryResponse,
@@ -525,6 +552,9 @@ import type {
     GetEventMaterialProvidersData,
     GetEventMaterialProvidersError,
     GetEventMaterialProvidersResponse,
+    GetEventMaterialProviderCandidatesData,
+    GetEventMaterialProviderCandidatesError,
+    GetEventMaterialProviderCandidatesResponse,
     InviteMaterialProviderData,
     InviteMaterialProviderError,
     InviteMaterialProviderResponse,
@@ -1834,6 +1864,10 @@ export const getEvent = <ThrowOnError extends boolean = false>(
     })
 }
 
+/**
+ * @deprecated
+ * Übergang bis B3c: schreibt alle Abschnitte auf einmal und verlangt deshalb alle Abschnittsrechte (UPDATE EVENT, COMPETITION, REGISTRATION, EXECUTION, RESULT, INVOICE, BOARD). Neue Aufrufer nutzen `PUT /event/{eventId}/setup` und `PUT /event/{eventId}/settings/...` (ADR-0119).
+ */
 export const updateEvent = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<UpdateEventData, ThrowOnError>,
 ) => {
@@ -1849,6 +1883,118 @@ export const deleteEvent = <ThrowOnError extends boolean = false>(
     return (options?.client ?? client).delete<DeleteEventResponse, DeleteEventError, ThrowOnError>({
         ...options,
         url: '/event/{eventId}',
+    })
+}
+
+/**
+ * Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE EVENT. Einrichten: Stammdaten und Veröffentlichung (name, description, location, published, challengeResultType nur bei Challenge-Veranstaltungen). Teil-Update: ein fehlendes oder null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+ */
+export const updateEventSetup = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateEventSetupData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateEventSetupResponse,
+        UpdateEventSetupError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/setup',
+    })
+}
+
+/**
+ * Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE COMPETITION. Planung: Begriff gemischter Teams. Teil-Update: ein fehlendes oder null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+ */
+export const updateEventPlanningSettings = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateEventPlanningSettingsData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateEventPlanningSettingsResponse,
+        UpdateEventPlanningSettingsError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/settings/planning',
+    })
+}
+
+/**
+ * Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE REGISTRATION. Meldungen: Meldezeiträume, Selbstanmeldung, andere Vereine, Selbsteinreichung und die Meldungsnummern-Regel. Die Regel ändert nur die Veranstaltung; bestehende Läufe behalten ihren Stempel (ADR-0111), wirksam wird sie bei der nächsten Rundenanlage. Teil-Update: ein fehlendes oder null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+ */
+export const updateEventRegistrationSettings = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateEventRegistrationSettingsData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateEventRegistrationSettingsResponse,
+        UpdateEventRegistrationSettingsError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/settings/registration',
+    })
+}
+
+/**
+ * Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE EXECUTION. Renntag: Kette, Folgerunden-Automatik, Selbstaktualisierung der Durchführung. Teil-Update: ein fehlendes oder null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+ */
+export const updateEventRaceDaySettings = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateEventRaceDaySettingsData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateEventRaceDaySettingsResponse,
+        UpdateEventRaceDaySettingsError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/settings/raceDay',
+    })
+}
+
+/**
+ * Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE RESULT. Ergebnisse: ab wann Ergebnisse öffentlich erscheinen. Teil-Update: ein fehlendes oder null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+ */
+export const updateEventResultsSettings = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateEventResultsSettingsData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateEventResultsSettingsResponse,
+        UpdateEventResultsSettingsError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/settings/results',
+    })
+}
+
+/**
+ * Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE INVOICE. Kasse: Rechnungspräfix und Zahlungsziele. Teil-Update: ein fehlendes oder null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+ */
+export const updateEventCashSettings = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateEventCashSettingsData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateEventCashSettingsResponse,
+        UpdateEventCashSettingsError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/settings/cash',
+    })
+}
+
+/**
+ * Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE BOARD. Anzeigen: Pausen auf öffentlichen Anzeigen. Teil-Update: ein fehlendes oder null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+ */
+export const updateEventDisplaysSettings = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateEventDisplaysSettingsData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateEventDisplaysSettingsResponse,
+        UpdateEventDisplaysSettingsError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/settings/displays',
     })
 }
 
@@ -2886,6 +3032,38 @@ export const deleteCompetitionTemplate = <ThrowOnError extends boolean = false>(
     })
 }
 
+/**
+ * Rundenstruktur der Wettkampf-Vorlage (Katalog des Ausrichters, UPDATE TEMPLATE).
+ */
+export const updateCompetitionTemplateSetup = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateCompetitionTemplateSetupData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateCompetitionTemplateSetupResponse,
+        UpdateCompetitionTemplateSetupError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/competitionTemplate/{competitionTemplateId}/competitionSetup',
+    })
+}
+
+/**
+ * Rundenstruktur der Wettkampf-Vorlage; liest mit READ TEMPLATE oder UPDATE COMPETITION (aus einer Veranstaltung mit `event`).
+ */
+export const getCompetitionTemplateSetup = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetCompetitionTemplateSetupData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetCompetitionTemplateSetupResponse,
+        GetCompetitionTemplateSetupError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/competitionTemplate/{competitionTemplateId}/competitionSetup',
+    })
+}
+
 export const addCompetitionCategory = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<AddCompetitionCategoryData, ThrowOnError>,
 ) => {
@@ -3621,6 +3799,22 @@ export const getEventMaterialProviders = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/event/{eventId}/materialProvider',
+    })
+}
+
+/**
+ * Auswahl für „Anbieter einladen“ (ADR-0119): alle Anbieter mit Kennung und Name und ob sie schon eingeladen sind. Braucht UPDATE EVENT, nicht das Plattform-Recht READ MATERIAL.
+ */
+export const getEventMaterialProviderCandidates = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetEventMaterialProviderCandidatesData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetEventMaterialProviderCandidatesResponse,
+        GetEventMaterialProviderCandidatesError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/candidates',
     })
 }
 
@@ -4867,6 +5061,9 @@ export const downloadDocumentTemplateSample = <ThrowOnError extends boolean = fa
     })
 }
 
+/**
+ * Ohne `event` die Vorgaben des Ausrichters, mit `event` die Zuordnung dieser Veranstaltung (ADR-0119).
+ */
 export const getDocumentTemplateTypes = <ThrowOnError extends boolean = false>(
     options?: OptionsLegacyParser<GetDocumentTemplateTypesData, ThrowOnError>,
 ) => {

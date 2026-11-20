@@ -1022,6 +1022,11 @@ paths:
           $ref: '#/components/responses/500'
     put:
       operationId: updateEvent
+      deprecated: true
+      description: >-
+        Übergang bis B3c: schreibt alle Abschnitte auf einmal und verlangt deshalb alle Abschnittsrechte
+        (UPDATE EVENT, COMPETITION, REGISTRATION, EXECUTION, RESULT, INVOICE, BOARD). Neue Aufrufer nutzen
+        `PUT /event/{eventId}/setup` und `PUT /event/{eventId}/settings/...` (ADR-0119).
       requestBody:
         required: true
         content:
@@ -1056,6 +1061,216 @@ paths:
           $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/setup:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    put:
+      operationId: updateEventSetup
+      description: >-
+        Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE EVENT. Einrichten: Stammdaten und Veröffentlichung (name, description, location, published, challengeResultType nur bei Challenge-Veranstaltungen). Teil-Update: ein fehlendes oder
+        null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in
+        `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventSetupRequest'
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/settings/planning:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    put:
+      operationId: updateEventPlanningSettings
+      description: >-
+        Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE COMPETITION. Planung: Begriff gemischter Teams. Teil-Update: ein fehlendes oder
+        null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in
+        `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventPlanningSettingsRequest'
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/settings/registration:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    put:
+      operationId: updateEventRegistrationSettings
+      description: >-
+        Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE REGISTRATION. Meldungen: Meldezeiträume, Selbstanmeldung, andere Vereine, Selbsteinreichung und die Meldungsnummern-Regel. Die Regel ändert nur die Veranstaltung; bestehende Läufe behalten ihren Stempel (ADR-0111), wirksam wird sie bei der nächsten Rundenanlage. Teil-Update: ein fehlendes oder
+        null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in
+        `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventRegistrationSettingsRequest'
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/settings/raceDay:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    put:
+      operationId: updateEventRaceDaySettings
+      description: >-
+        Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE EXECUTION. Renntag: Kette, Folgerunden-Automatik, Selbstaktualisierung der Durchführung. Teil-Update: ein fehlendes oder
+        null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in
+        `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventRaceDaySettingsRequest'
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/settings/results:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    put:
+      operationId: updateEventResultsSettings
+      description: >-
+        Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE RESULT. Ergebnisse: ab wann Ergebnisse öffentlich erscheinen. Teil-Update: ein fehlendes oder
+        null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in
+        `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventResultsSettingsRequest'
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/settings/cash:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    put:
+      operationId: updateEventCashSettings
+      description: >-
+        Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE INVOICE. Kasse: Rechnungspräfix und Zahlungsziele. Teil-Update: ein fehlendes oder
+        null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in
+        `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCashSettingsRequest'
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/settings/displays:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    put:
+      operationId: updateEventDisplaysSettings
+      description: >-
+        Abschnitt der Veranstaltung (ADR-0119), Recht UPDATE BOARD. Anzeigen: Pausen auf öffentlichen Anzeigen. Teil-Update: ein fehlendes oder
+        null-Feld bleibt unverändert; nullbare Felder leert nur `clear`. Ein Feld gesetzt und zugleich in
+        `clear` ergibt 422. Schreibt nur die Spalten dieses Abschnitts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventDisplaysSettingsRequest'
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        422:
+          $ref: '#/components/responses/422'
         500:
           $ref: '#/components/responses/500'
   /event/{eventId}/invoices:
@@ -3208,6 +3423,60 @@ paths:
           $ref: '#/components/responses/404'
         500:
           $ref: '#/components/responses/500'
+  /competitionTemplate/{competitionTemplateId}/competitionSetup:
+    parameters:
+      - name: competitionTemplateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: updateCompetitionTemplateSetup
+      description: Rundenstruktur der Wettkampf-Vorlage (Katalog des Ausrichters, UPDATE TEMPLATE).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompetitionSetupDto'
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+    get:
+      operationId: getCompetitionTemplateSetup
+      description: Rundenstruktur der Wettkampf-Vorlage; liest mit READ TEMPLATE oder UPDATE COMPETITION (aus einer Veranstaltung mit `event`).
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
+      responses:
+        200:
+          description: CompetitionSetup successfully retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompetitionSetupDto'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
   /competitionCategory:
     post:
       operationId: addCompetitionCategory
@@ -4557,8 +4826,10 @@ paths:
       - in: query
         name: alignMaterialNumbers
         description: >-
-          Whether team numbers should match the rented boat's number where possible. The value is
-          stored on the event (EventDto.teamNumbersAsStartNumbers) by every finalization: when set,
+          Whether team numbers should match the rented boat's number where possible. Optional since
+          B3b (ADR-0119): without it, the finalization uses the rule of the event (set in
+          PUT /event/{eventId}/settings/registration) and does not write it. With it, the value is
+          stored on the event (EventDto.teamNumbersAsStartNumbers) as before (transition until B3c): when set,
           every later round creation uses the team number as the start number in each race. Round
           creation stamps the rule on every race it creates; the RaceClocker sync decides by that
           stamp (no list positions written into races created with the rule), so existing races are
@@ -4754,6 +5025,33 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/EventMaterialProviderDto'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/materialProvider/candidates:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    get:
+      operationId: getEventMaterialProviderCandidates
+      description: >-
+        Auswahl für „Anbieter einladen“ (ADR-0119): alle Anbieter mit Kennung und Name und ob sie schon
+        eingeladen sind. Braucht UPDATE EVENT, nicht das Plattform-Recht READ MATERIAL.
+      responses:
+        200:
+          description: Anbieter zur Auswahl
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MaterialProviderCandidateDto'
         400:
           $ref: '#/components/responses/400'
         401:
@@ -7241,6 +7539,8 @@ paths:
   /documentTemplateType:
     get:
       operationId: getDocumentTemplateTypes
+      description: >-
+        Ohne `event` die Vorgaben des Ausrichters, mit `event` die Zuordnung dieser Veranstaltung (ADR-0119).
       parameters:
         - $ref: '#/components/parameters/catalogEvent'
       responses:
@@ -14787,13 +15087,12 @@ components:
 
     CreateEventRequest:
       type: object
+      description: >-
+        Pflicht sind nur `name` und `challengeEvent` (bei Challenge zusätzlich `challengeResultType`); alle
+        Schalter haben Vorgaben (aus bzw. FINISHED_ONLY), ADR-0119.
       required:
         - name
-        - published
         - challengeEvent
-        - allowSelfSubmission
-        - submissionNeedsVerification
-        - allowParticipantSelfRegistration
       properties:
         name:
           type: string
@@ -14841,6 +15140,114 @@ components:
         publicResultsVisibility:
           $ref: '#/components/schemas/PublicResultsVisibility'
 
+    EventSetupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        published:
+          type: boolean
+        challengeResultType:
+          $ref: '#/components/schemas/MatchResultType'
+        clear:
+          type: array
+          items:
+            type: string
+            enum: [description, location]
+    EventPlanningSettingsRequest:
+      type: object
+      properties:
+        mixedTeamTerm:
+          type: string
+        clear:
+          type: array
+          items:
+            type: string
+            enum: [mixedTeamTerm]
+    EventRegistrationSettingsRequest:
+      type: object
+      properties:
+        registrationAvailableFrom:
+          type: string
+          format: date-time
+        registrationAvailableTo:
+          type: string
+          format: date-time
+        lateRegistrationAvailableTo:
+          type: string
+          format: date-time
+        allowParticipantSelfRegistration:
+          type: boolean
+        allowCrossClubRegistration:
+          type: boolean
+        allowSelfSubmission:
+          type: boolean
+        submissionNeedsVerification:
+          type: boolean
+        teamNumbersAsStartNumbers:
+          type: boolean
+          description: "Meldungsnummern-Regel: die nächste Rundenanlage übernimmt die Meldungsnummer als Startnummer; bestehende Läufe bleiben unverändert (ADR-0111)"
+        clear:
+          type: array
+          items:
+            type: string
+            enum: [registrationAvailableFrom, registrationAvailableTo, lateRegistrationAvailableTo]
+    EventRaceDaySettingsRequest:
+      type: object
+      properties:
+        chainProgressionMode:
+          $ref: '#/components/schemas/ChainProgressionMode'
+        autoCreateFollowingRounds:
+          type: boolean
+        executionAutoRefresh:
+          type: boolean
+        executionAutoRefreshSeconds:
+          type: integer
+          format: int32
+    EventResultsSettingsRequest:
+      type: object
+      properties:
+        publicResultsVisibility:
+          $ref: '#/components/schemas/PublicResultsVisibility'
+    EventCashSettingsRequest:
+      type: object
+      properties:
+        invoicePrefix:
+          type: string
+        paymentDueBy:
+          type: string
+          format: date
+        latePaymentDueBy:
+          type: string
+          format: date
+        clear:
+          type: array
+          items:
+            type: string
+            enum: [invoicePrefix, paymentDueBy, latePaymentDueBy]
+    EventDisplaysSettingsRequest:
+      type: object
+      properties:
+        showBreaksOnPublicBoards:
+          type: boolean
+    MaterialProviderCandidateDto:
+      type: object
+      required:
+        - id
+        - name
+        - invited
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        invited:
+          type: boolean
     UpdateEventRequest:
       type: object
       required:

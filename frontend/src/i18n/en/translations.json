@@ -3349,11 +3349,11 @@
     },
     "TIMEKEEPER": {
       "name": "Timekeeper",
-      "description": "Stations, sequences and timing connection."
+      "description": "Operate and set up timing: stations, sequences, types and integration."
     },
     "ANNOUNCER": {
       "name": "Announcer",
-      "description": "Boards and announcer dashboard."
+      "description": "Read the announcer dashboard and display boards."
     },
     "STREAM_DIRECTOR": {
       "name": "Stream director",
@@ -3374,6 +3374,18 @@
     "HELPER_CATERING": {
       "name": "Helper: catering",
       "description": "Serve catering."
+    },
+    "ORGANIZER_MANAGEMENT": {
+      "name": "Organizer management",
+      "description": "Everything at the organizer: create and delete events, all apps, catalogues, custom roles and team."
+    },
+    "DISPLAYS": {
+      "name": "Displays",
+      "description": "Set up display boards, breaks on displays and the notice for everyone."
+    },
+    "HELPER_COORDINATION": {
+      "name": "Helper coordination",
+      "description": "Tasks, shifts and the helper team of the event."
     },
     "MATERIAL_PROVIDER": {
       "name": "Equipment provider",
