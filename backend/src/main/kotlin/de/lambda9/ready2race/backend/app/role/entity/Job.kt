@@ -10,9 +10,9 @@ import java.util.UUID
  * Beim Start werden Jobs als statische Rollen gesät und synchronisiert; eigene Rollen entstehen
  * als Kopie eines Jobs und tragen dessen Schlüssel.
  *
- * Die Privilegien sind der Stand vor dem Ressourcen-Schnitt (Schritt 2 des Rechtekonzepts):
- * Bis dahin tragen operative Jobs die heutigen breiten Rechte, damit sie ab sofort vergeben
- * und nachgetragen werden können. Anzeigename und Beschreibung übersetzt das Frontend über
+ * Stand B3a (ADR-0117): Die Jobs tragen genau, was die Migration V202611202100 Bestandsrollen gibt
+ * (UPDATE EVENT ⇒ alle Teilrechte, READ EVENT ⇒ READ TEMPLATE) - sonst nähme `JobSeeder.syncExact`
+ * es den statischen Rollen beim Start wieder weg. Neu gebündelt werden die Jobs in B3b. Anzeigename und Beschreibung übersetzt das Frontend über
  * `job.<key>.name` und `job.<key>.description`; `defaultName` ist nur der Datenbankname.
  */
 sealed class Job(
@@ -77,9 +77,12 @@ sealed class Job(
         "COMPETITION_MANAGEMENT", COMPETITION_MANAGEMENT_ROLE, RoleLevel.ORGANIZER, "Competition management",
         listOf(
             CreateEventGlobal, ReadEventGlobal, UpdateEventGlobal, DeleteEventGlobal,
+            // Alle Teilrechte von UPDATE EVENT (ADR-0117, Migration V202611202100).
+            UpdateCompetitionGlobal, UpdateExecutionGlobal, UpdateTimingGlobal, UpdateTaskGlobal,
+            ReadTemplateGlobal, UpdateTemplateGlobal,
             ReadRegistrationGlobal, UpdateRegistrationGlobal,
             CreateSubstitutionGlobal, DeleteSubstitutionGlobal,
-            ReadInvoiceGlobal,
+            ReadInvoiceGlobal, UpdateInvoiceGlobal,
             ReadClubGlobal,
             ReadResultGlobal, UpdateResultGlobal,
             ReadLiveDashboardGlobal, UpdateLiveDashboardGlobal,
@@ -96,7 +99,7 @@ sealed class Job(
     data object RegistrationOffice : Job(
         "REGISTRATION_OFFICE", REGISTRATION_OFFICE_ROLE, RoleLevel.ORGANIZER, "Registration office",
         listOf(
-            ReadEventGlobal,
+            ReadEventGlobal, ReadTemplateGlobal,
             ReadRegistrationGlobal, UpdateRegistrationGlobal,
             CreateSubstitutionGlobal, DeleteSubstitutionGlobal,
             ReadClubGlobal,
@@ -106,7 +109,7 @@ sealed class Job(
     data object Finance : Job(
         "FINANCE", FINANCE_ROLE, RoleLevel.ORGANIZER, "Finance",
         listOf(
-            ReadEventGlobal,
+            ReadEventGlobal, ReadTemplateGlobal,
             CreateInvoiceGlobal, ReadInvoiceGlobal, UpdateInvoiceGlobal,
             ReadRegistrationGlobal,
             ReadClubGlobal,
@@ -115,22 +118,22 @@ sealed class Job(
 
     data object Judge : Job(
         "JUDGE", JUDGE_ROLE, RoleLevel.EVENT, "Judge",
-        listOf(ReadEventGlobal, ReadLiveDashboardGlobal, UpdateLiveDashboardGlobal, ReadResultGlobal),
+        listOf(ReadEventGlobal, ReadTemplateGlobal, ReadLiveDashboardGlobal, UpdateLiveDashboardGlobal, ReadResultGlobal),
     )
 
     data object Timekeeper : Job(
         "TIMEKEEPER", TIMEKEEPER_ROLE, RoleLevel.EVENT, "Timekeeper",
-        listOf(ReadEventGlobal, UpdateAppTimingGlobal),
+        listOf(ReadEventGlobal, ReadTemplateGlobal, UpdateAppTimingGlobal),
     )
 
     data object Announcer : Job(
         "ANNOUNCER", ANNOUNCER_ROLE, RoleLevel.EVENT, "Announcer",
-        listOf(ReadEventGlobal, ReadBoardGlobal, UpdateBoardGlobal, ReadResultGlobal),
+        listOf(ReadEventGlobal, ReadTemplateGlobal, ReadBoardGlobal, UpdateBoardGlobal, ReadResultGlobal),
     )
 
     data object StreamDirector : Job(
         "STREAM_DIRECTOR", STREAM_DIRECTOR_ROLE, RoleLevel.EVENT, "Stream director",
-        listOf(ReadEventGlobal, ReadStreamGlobal, UpdateStreamGlobal, ReadResultGlobal),
+        listOf(ReadEventGlobal, ReadTemplateGlobal, ReadStreamGlobal, UpdateStreamGlobal, ReadResultGlobal),
     )
 
     data object HelperRequirements : Job(

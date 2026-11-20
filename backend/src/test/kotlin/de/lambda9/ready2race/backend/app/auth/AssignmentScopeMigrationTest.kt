@@ -45,7 +45,9 @@ class AssignmentScopeMigrationTest {
             val users = connect(postgres).use { seedLegacyState(it) }
             val before = connect(postgres).use { conn -> users.associateWith { flatPrivileges(conn, it) } }
 
-            flyway(postgres).load().migrate()
+            // Nur bis B2: Spätere Stufen (B3a: Rechte je App) geben Rollen bewusst Rechte dazu, die
+            // flache Liste bliebe sonst nicht gleich. Deren Bestand prüft AppRightsMigrationTest.
+            flyway(postgres).target("202611142310").load().migrate()
 
             connect(postgres).use { conn ->
                 val event = RequestContext.Event(eventId, FIRST_ORGANIZER, published = true, invitedProviders = setOf(providerId))
