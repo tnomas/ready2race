@@ -71,7 +71,6 @@ const EventPage = () => {
 
     const activeTab = resolveEventTab(tab, user)
     const apps = useMemo(() => visibleEventApps(user), [user])
-    const redirectArea = activeTab === null ? startPageRedirect(user) : null
 
     const {data, error, reload} = useFetch(signal => getEvent({signal, path: {eventId}}), {
         deps: [eventId],
@@ -84,6 +83,13 @@ const EventPage = () => {
     const search = eventIndexRoute.useSearch()
     const appSettings = useAppSettings()
     const settingsRequest = parseSettingsParam(search.settings, search.pane)
+    // Wer nur eine App bedient, wird von der Startseite in sie weitergeleitet. Führt die Adresse
+    // ins Einrichten eines Arbeitsplatzes (`?settings=livestream|timing`), hat dieser Sprung
+    // Vorrang – sonst überholte die Weiterleitung ihn und landete im Arbeitsplatz ohne Einrichten.
+    const redirectArea =
+        activeTab === null && !(settingsRequest && settingsWorkplaceTarget(settingsRequest))
+            ? startPageRedirect(user)
+            : null
     useEffect(() => {
         if (!settingsRequest || !appSettings.available) return
         // Zeitnahme und Livestream richtet man in ihrem Arbeitsplatz ein (ADR-0118).
