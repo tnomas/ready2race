@@ -25,6 +25,14 @@ object EventService {
     private fun invoiceAccess(user: AppUserWithPrivilegesRecord?): Boolean =
         user != null && (user.hasPrivilege(Privilege.ReadInvoiceGlobal) || user.hasPrivilege(Privilege.UpdateInvoiceGlobal))
 
+    /**
+     * Das Kasse-Recht gilt im geprüften Kontext. In der Liste ist das der Ausrichter der Anfrage; bis B4 enthält
+     * sie aber auch Veranstaltungen anderer Ausrichter - deren Präfix und Rechnungsstand bleiben verborgen
+     * (Review B3b). Ohne Ausrichter im Kontext (Plattform) gilt das Recht überall.
+     */
+    internal fun invoiceVisible(user: AppUserWithPrivilegesRecord?, eventOrganizer: UUID?, contextOrganizer: UUID?): Boolean =
+        invoiceAccess(user) && (contextOrganizer == null || eventOrganizer == contextOrganizer)
+
     fun addEvent(
         request: CreateEventRequest,
         userId: UUID,
@@ -44,7 +52,8 @@ object EventService {
         val total = !EventRepo.count(params.search, scope).orDie()
         val page = !EventRepo.page(params, scope).orDie()
 
-        page.traverse { it.eventDto(scope, user?.club, invoiceAccess(user)) }.map {
+        val contextOrganizer = (!OrganizerContext.requestContext())?.organizerId
+        page.traverse { it.eventDto(scope, user?.club, invoiceVisible(user, it.organizer, contextOrganizer)) }.map {
             ApiResponse.Page(
                 data = it,
                 pagination = params.toPagination(total)
