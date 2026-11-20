@@ -231,24 +231,25 @@ class MaterialHttpIT {
     }
 
     /**
-     * Einladen braucht UPDATE EVENT GLOBAL **und** READ MATERIAL GLOBAL - die Oberfläche bietet die
-     * Auswahl ohne Leserecht gar nicht an, die API darf es auch nicht durchlassen. Ausladen bleibt
-     * mit UPDATE EVENT GLOBAL allein möglich.
+     * Einladen und Ausladen brauchen seit B3a (ADR-0117) nur UPDATE EVENT: Anbieter einladen ist eine
+     * Entscheidung über die Veranstaltung. Das frühere Zusatzrecht READ MATERIAL GLOBAL ist ein
+     * Plattform-Recht und wirkte beim Ausrichter oder an einer Veranstaltung nie. Ohne UPDATE EVENT
+     * bleibt beides verschlossen.
      */
     @Test
-    fun invitingAProviderNeedsReadMaterialGlobalToo() = testApplicationComprehension {
+    fun invitingAProviderNeedsUpdateEvent() = testApplicationComprehension {
         val seeded = seedOpenTeamEvent()
         val userId = !createTestUser()
         val providerId = (!MaterialService.addProvider(provider("Einladung"), userId) as ApiResponse.Created).id
         val path = "/api/event/${seeded.eventId}/materialProvider/$providerId"
 
-        val organizerOnly = loginWith(listOf(Privilege.UpdateEventGlobal))
-        val refused = client.put(path) { header("X-Api-Session", organizerOnly) }
+        val reader = loginWith(listOf(Privilege.ReadEventGlobal, Privilege.ReadMaterialGlobal))
+        val refused = client.put(path) { header("X-Api-Session", reader) }
         assertEquals(HttpStatusCode.Forbidden, refused.status, refused.bodyAsText())
         assertTrue(!(!EventHasMaterialProviderRepo.exists(seeded.eventId, providerId)))
 
-        val organizerWithRead = loginWith(listOf(Privilege.UpdateEventGlobal, Privilege.ReadMaterialGlobal))
-        val invited = client.put(path) { header("X-Api-Session", organizerWithRead) }
+        val organizerOnly = loginWith(listOf(Privilege.UpdateEventGlobal))
+        val invited = client.put(path) { header("X-Api-Session", organizerOnly) }
         assertEquals(HttpStatusCode.NoContent, invited.status, invited.bodyAsText())
         assertTrue(!EventHasMaterialProviderRepo.exists(seeded.eventId, providerId))
 

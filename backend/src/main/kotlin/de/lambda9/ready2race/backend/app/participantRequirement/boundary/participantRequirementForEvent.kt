@@ -35,7 +35,7 @@ fun Route.participantRequirementForEvent() {
         post {
             call.respondComprehension {
                 // Anmeldung vor dem Lesen des Körpers (siehe receiveUploads).
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateRegistrationGlobal)
                 val eventId = !pathParam("eventId", uuid)
 
                 val multiPartData = call.receiveMultipart()
@@ -147,7 +147,7 @@ fun Route.participantRequirementForEvent() {
             // dieser Weg hier löscht alle nicht mitgeschickten Bestätigungen.
             post {
                 call.respondComprehension {
-                    val user = !authenticateAny(Privilege.UpdateEventGlobal, Privilege.UpdateAppEventRequirementGlobal)
+                    val user = !authenticateAny(Privilege.UpdateRegistrationGlobal, Privilege.UpdateAppEventRequirementGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(ParticipantRequirementCheckForEventUpsertDto.example)
                     // Wettkampf, Bedingung und Teilnehmertyp im Rumpf gehören zum Kontext (ADR-0115).
@@ -160,7 +160,7 @@ fun Route.participantRequirementForEvent() {
             route("/participant") {
                 post {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateEventGlobal, Privilege.UpdateAppEventRequirementGlobal)
+                        val user = !authenticateAny(Privilege.UpdateRegistrationGlobal, Privilege.UpdateAppEventRequirementGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val body = !receiveKIO(ParticipantRequirementApproveForParticipantDto.example)
                         !requireInContext("competitionId" to body.competitionId, "requirementId" to body.requirementId, "namedParticipantId" to body.namedParticipantId)
@@ -174,7 +174,7 @@ fun Route.participantRequirementForEvent() {
 
             get {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateRegistrationGlobal)
                     val participantRequirementId = !pathParam("participantRequirementId", uuid)
                     val eventId = !pathParam("eventId", uuid)
                     ParticipantRequirementService.activateRequirementForEvent(
@@ -187,7 +187,7 @@ fun Route.participantRequirementForEvent() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateRegistrationGlobal)
                     val participantRequirementId = !pathParam("participantRequirementId", uuid)
                     val eventId = !pathParam("eventId", uuid)
                     ParticipantRequirementService.removeRequirementForEvent(participantRequirementId, eventId)
@@ -198,7 +198,7 @@ fun Route.participantRequirementForEvent() {
         route("/namedParticipant/{namedParticipantId}") {
             post {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateRegistrationGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val namedParticipantId = !pathParam("namedParticipantId", uuid)
                     val body = !receiveKIO(AssignRequirementToNamedParticipantDto.example)
@@ -216,7 +216,7 @@ fun Route.participantRequirementForEvent() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateRegistrationGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val namedParticipantId = !pathParam("namedParticipantId", uuid)
                     val body = !receiveKIO(AssignRequirementToNamedParticipantDto.example)
@@ -232,7 +232,7 @@ fun Route.participantRequirementForEvent() {
         route("/qrCode") {
             put {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateRegistrationGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(UpdateQrCodeRequirementDto.example)
                     ParticipantRequirementService.updateQrCodeRequirement(

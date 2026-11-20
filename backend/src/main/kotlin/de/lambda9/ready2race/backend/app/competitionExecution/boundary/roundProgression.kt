@@ -26,7 +26,7 @@ fun Route.roundProgression() {
         }
         put {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateExecutionGlobal)
                 val competitionId = !pathParam("competitionId", uuid)
 
                 val body = !receiveKIO(RoundProgressionConfigRequest.example)

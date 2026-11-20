@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.workType.boundary
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.workType.entity.WorkTypeSort
 import de.lambda9.ready2race.backend.app.workType.entity.WorkTypeUpsertDto
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -16,7 +17,7 @@ fun Route.workType() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateTaskGlobal)
                 val params = !pagination<WorkTypeSort>()
                 WorkTypeService.page(params)
             }
@@ -24,7 +25,7 @@ fun Route.workType() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
                 val body = !receiveKIO(WorkTypeUpsertDto.example)
                 WorkTypeService.addWorkType(body, user.id!!)
             }
@@ -33,7 +34,7 @@ fun Route.workType() {
         route("/{workTypeId}") {
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val workTypeId = !pathParam("workTypeId", uuid)
                     val body = !receiveKIO(WorkTypeUpsertDto.example)
                     WorkTypeService.updateWorkType(workTypeId, body, user.id!!)
@@ -42,7 +43,7 @@ fun Route.workType() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val workTypeId = !pathParam("workTypeId", uuid)
                     WorkTypeService.deleteWorkType(workTypeId)
                 }

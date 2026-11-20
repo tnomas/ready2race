@@ -25,7 +25,7 @@ fun Route.competition() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateCompetitionGlobal)
                 val eventId = !pathParam("eventId", uuid)
 
                 val body = !receiveKIO(CompetitionPropertiesRequest.example)
@@ -91,7 +91,7 @@ fun Route.competition() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateCompetitionGlobal)
                     val competitionId = !pathParam("competitionId", uuid)
                     val eventId = !pathParam("eventId", uuid)
 
@@ -104,7 +104,7 @@ fun Route.competition() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateCompetitionGlobal)
                     val competitionId = !pathParam("competitionId", uuid)
                     CompetitionService.deleteCompetition(competitionId)
                 }
@@ -112,7 +112,7 @@ fun Route.competition() {
 
             put("/days") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateCompetitionGlobal)
                     val competitionId = !pathParam("competitionId", uuid)
 
                     val body = !receiveKIO(AssignDaysToCompetitionRequest.example)

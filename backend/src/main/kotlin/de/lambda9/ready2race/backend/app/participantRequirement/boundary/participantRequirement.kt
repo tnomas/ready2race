@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.participantRequirement.boundary
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.participantRequirement.entity.ParticipantRequirementSort
 import de.lambda9.ready2race.backend.app.participantRequirement.entity.ParticipantRequirementUpsertDto
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -15,7 +16,7 @@ fun Route.participantRequirement() {
     route("/participantRequirement") {
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val body = !receiveKIO(ParticipantRequirementUpsertDto.example)
                 ParticipantRequirementService.addParticipantRequirement(body, user.id!!)
@@ -24,7 +25,7 @@ fun Route.participantRequirement() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateRegistrationGlobal)
                 val params = !pagination<ParticipantRequirementSort>()
                 ParticipantRequirementService.page(params)
             }
@@ -33,7 +34,7 @@ fun Route.participantRequirement() {
         route("/{participantRequirementId}") {
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val participantRequirementId = !pathParam("participantRequirementId", uuid)
 
                     val body = !receiveKIO(ParticipantRequirementUpsertDto.example)
@@ -47,7 +48,7 @@ fun Route.participantRequirement() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val participantRequirementId = !pathParam("participantRequirementId", uuid)
                     ParticipantRequirementService.deleteParticipantRequirement(participantRequirementId)
                 }

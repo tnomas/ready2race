@@ -12,7 +12,7 @@ fun Route.competitionSetupTemplate() {
     route("/competitionSetupTemplate") {
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val body = !receiveKIO(CompetitionSetupTemplateRequest.example)
                 CompetitionSetupTemplateService.add(body, user.id!!)
@@ -21,7 +21,7 @@ fun Route.competitionSetupTemplate() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateCompetitionGlobal)
                 val params = !pagination<CompetitionSetupTemplateSort>()
                 CompetitionSetupTemplateService.page(params)
             }
@@ -30,7 +30,7 @@ fun Route.competitionSetupTemplate() {
         route("/{competitionSetupTemplateId}") {
             get {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateCompetitionGlobal)
                     val id = !pathParam("competitionSetupTemplateId", uuid)
                     CompetitionSetupTemplateService.getById(id)
                 }
@@ -38,7 +38,7 @@ fun Route.competitionSetupTemplate() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("competitionSetupTemplateId", uuid)
 
                     val body = !receiveKIO(CompetitionSetupTemplateRequest.example)
@@ -48,7 +48,7 @@ fun Route.competitionSetupTemplate() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("competitionSetupTemplateId", uuid)
                     CompetitionSetupTemplateService.delete(id)
                 }
@@ -58,7 +58,7 @@ fun Route.competitionSetupTemplate() {
         route("/overview") {
             get {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateCompetitionGlobal)
 
                     CompetitionSetupTemplateService.getOverview()
                 }

@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.competitionProperties.entity.Competitio
 import de.lambda9.ready2race.backend.app.competitionProperties.boundary.contextObjects
 import de.lambda9.ready2race.backend.app.competitionSetup.boundary.competitionSetup
 import de.lambda9.ready2race.backend.app.competitionTemplate.entity.CompetitionTemplateWithPropertiesSort
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -18,7 +19,7 @@ fun Route.competitionTemplate() {
     route("/competitionTemplate") {
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val body = !receiveKIO(CompetitionPropertiesRequest.example)
                 // Objekte im Rumpf gehören zum Kontext der Anfrage (ADR-0115).
@@ -28,7 +29,7 @@ fun Route.competitionTemplate() {
         }
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateCompetitionGlobal)
                 val params = !pagination<CompetitionTemplateWithPropertiesSort>()
 
                 CompetitionTemplateService.page(params)
@@ -38,14 +39,14 @@ fun Route.competitionTemplate() {
         route("/{competitionTemplateId}") {
             get {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateCompetitionGlobal)
                     val competitionTemplateId = !pathParam("competitionTemplateId", uuid)
                     CompetitionTemplateService.getCompetitionTemplateWithProperties(competitionTemplateId)
                 }
             }
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val competitionTemplateId = !pathParam("competitionTemplateId", uuid)
 
                     val body = !receiveKIO(CompetitionPropertiesRequest.example)
@@ -56,7 +57,7 @@ fun Route.competitionTemplate() {
             }
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val competitionTemplateId = !pathParam("competitionTemplateId", uuid)
                     CompetitionTemplateService.deleteCompetitionTemplate(competitionTemplateId)
                 }

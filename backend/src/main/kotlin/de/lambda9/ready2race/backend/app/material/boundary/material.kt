@@ -305,9 +305,11 @@ fun Route.eventMaterial() {
 
             put {
                 call.respondComprehension {
-                    // Einladen braucht beide Rechte: die Veranstaltung ändern und die Anbieter lesen
-                    // (die Auswahl stammt aus der Anbieterliste). Ausladen bleibt Veranstalter-Sache.
-                    val user = !authenticateAll(Privilege.UpdateEventGlobal, Privilege.ReadMaterialGlobal)
+                    // Anbieter einladen ist eine Entscheidung über die Veranstaltung wie das Team
+                    // (ADR-0117): UPDATE EVENT. Das frühere Zusatzrecht READ MATERIAL ist ein
+                    // Plattform-Recht und wirkte an einer Veranstaltung nie; die Auswahl liefert ab B3b
+                    // eine eigene Kandidatenliste. Ausladen ebenso.
+                    val user = !authenticate(Privilege.UpdateEventGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val providerId = !pathParam("providerId", uuid)
                     MaterialService.inviteProvider(eventId, providerId, user.id!!)

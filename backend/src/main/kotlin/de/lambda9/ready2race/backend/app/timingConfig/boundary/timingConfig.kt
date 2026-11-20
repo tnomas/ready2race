@@ -23,7 +23,7 @@ fun Route.eventTimingConfig() {
         }
         put {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTimingGlobal)
                 val eventId = !pathParam("eventId", uuid)
 
                 val body = !receiveKIO(EventTimingConfigRequest.example)

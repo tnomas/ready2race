@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.eventDocumentType.boundary
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.eventDocumentType.entity.EventDocumentTypeRequest
 import de.lambda9.ready2race.backend.app.eventDocumentType.entity.EventDocumentTypeSort
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -16,7 +17,7 @@ fun Route.eventDocumentType() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val body = !receiveKIO(EventDocumentTypeRequest.example)
                 EventDocumentTypeService.addDocumentType(body, user.id!!)
@@ -25,7 +26,7 @@ fun Route.eventDocumentType() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateEventGlobal)
                 val params = !pagination<EventDocumentTypeSort>()
                 EventDocumentTypeService.page(params)
             }
@@ -35,7 +36,7 @@ fun Route.eventDocumentType() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("eventDocumentTypeId", uuid)
 
                     val body = !receiveKIO(EventDocumentTypeRequest.example)
@@ -45,7 +46,7 @@ fun Route.eventDocumentType() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("eventDocumentTypeId", uuid)
                     EventDocumentTypeService.deleteDocumentType(id)
                 }

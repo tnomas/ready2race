@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.startListConfig.boundary
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.startListConfig.entity.StartListConfigRequest
 import de.lambda9.ready2race.backend.app.startListConfig.entity.StartListConfigSort
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -21,7 +22,7 @@ fun Route.startListConfig() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val body = !receiveKIO(StartListConfigRequest.example)
                 StartListConfigService.addConfig(body, user.id!!)
@@ -30,7 +31,7 @@ fun Route.startListConfig() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateTimingGlobal, Privilege.UpdateExecutionGlobal)
                 val params = !pagination<StartListConfigSort>()
                 StartListConfigService.page(params)
             }
@@ -40,7 +41,7 @@ fun Route.startListConfig() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("startListConfigId", uuid)
 
                     val body = !receiveKIO(StartListConfigRequest.example)
@@ -50,7 +51,7 @@ fun Route.startListConfig() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("startListConfigId", uuid)
                     StartListConfigService.deleteConfig(id)
                 }

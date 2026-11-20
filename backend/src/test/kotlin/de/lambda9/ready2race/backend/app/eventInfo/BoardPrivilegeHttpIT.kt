@@ -211,11 +211,12 @@ class BoardPrivilegeHttpIT {
     }
 
     /**
-     * Die Gegenprobe für den Bestand: die alten Event-Rechte, kein Board-Recht - und die
-     * Verwaltungsmaske funktioniert unverändert.
+     * Seit B3a (ADR-0117) ist UPDATE EVENT kein zweiter Schlüssel für die Boards mehr: Lesen geht
+     * weiter mit READ EVENT, Ändern nur mit UPDATE BOARD. Bestandsrollen mit UPDATE EVENT verlieren
+     * nichts - die Migration V202611202100 gibt ihnen UPDATE BOARD (AppRightsMigrationTest).
      */
     @Test
-    fun theOldEventPrivilegeStillSaves() = testApplicationComprehension {
+    fun theOldEventPrivilegeAloneNoLongerSaves() = testApplicationComprehension {
         val seeded = seedClubChain()
         val password = "einPasswortFuerDenTest"
         val session = login(
@@ -226,7 +227,14 @@ class BoardPrivilegeHttpIT {
         val list = client.get(boardsBase(seeded)) { header("X-Api-Session", session) }
         assertEquals(HttpStatusCode.OK, list.status, list.bodyAsText())
 
-        createBoard(seeded, session)
+        val refused = client.post(boardsBase(seeded)) {
+            header("X-Api-Session", session)
+            contentType(ContentType.Application.Json)
+            setBody(boardBody)
+        }
+        assertEquals(HttpStatusCode.Forbidden, refused.status, refused.bodyAsText())
+
+        createBoard(seeded, login(seedUser(password, listOf(Privilege.ReadEventGlobal, Privilege.UpdateBoardGlobal)), password))
     }
 
     /** Ein Konto ohne beide Rechte kommt an keinen der beiden Wege heran. */

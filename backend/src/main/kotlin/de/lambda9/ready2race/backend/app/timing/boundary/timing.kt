@@ -47,7 +47,7 @@ fun Route.timing() {
                 if (deviceToken != null && call.sessions.get<UserSession>()?.token == null) {
                     !TimingDeviceTokenService.validateForEvent(deviceToken, eventId)
                 } else {
-                    !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal, Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal, Privilege.ReadEventGlobal)
                 }
                 TimingService.getState(eventId)
             }
@@ -65,7 +65,7 @@ fun Route.timing() {
                     if (deviceToken != null && call.sessions.get<UserSession>()?.token == null) {
                         !TimingDeviceTokenService.validateForEvent(deviceToken, eventId)
                     } else {
-                        !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal, Privilege.ReadEventGlobal)
+                        !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal, Privilege.ReadEventGlobal)
                     }
                     // Der Posten schneidet seine eigene Liste zu (siehe getMatches); ohne
                     // Parameter - Leitstand, Startbildschirm - bleibt sie vollstaendig.
@@ -80,7 +80,7 @@ fun Route.timing() {
             // Nutzersitzung — Geräte-Tokens nehmen keine Ergebnisse zurück.
             post("/{matchId}/retractAttempt") {
                 call.respondComprehension {
-                    val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                    val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val matchId = !pathParam("matchId", uuid)
                     TimingService.retractMatchAttempt(matchId, eventId, user.id!!)
@@ -94,7 +94,7 @@ fun Route.timing() {
             // Geräte-Token. Abgelehnt, wenn der Zeitnahmetyp der Partie den Rückruf abschaltet.
             post("/{matchId}/falseStart") {
                 call.respondComprehension {
-                    val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                    val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val matchId = !pathParam("matchId", uuid)
                     TimingService.falseStart(matchId, eventId, user.id!!)
@@ -109,7 +109,7 @@ fun Route.timing() {
                 if (deviceToken != null && call.sessions.get<UserSession>()?.token == null) {
                     !TimingDeviceTokenService.validateForEvent(deviceToken, eventId)
                 } else {
-                    !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal, Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal, Privilege.ReadEventGlobal)
                 }
                 TimingService.getTeams(eventId)
             }
@@ -123,7 +123,7 @@ fun Route.timing() {
 
             post {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(TimingModeRequest.example)
                     TimingModeService.addMode(body, user.id!!, eventId)
@@ -132,7 +132,7 @@ fun Route.timing() {
 
             get {
                 call.respondComprehension {
-                    !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal, Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal, Privilege.ReadEventGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     TimingModeService.getModes(eventId)
                 }
@@ -142,7 +142,7 @@ fun Route.timing() {
 
                 put {
                     call.respondComprehension {
-                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val user = !authenticate(Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val modeId = !pathParam("modeId", uuid)
                         val body = !receiveKIO(TimingModeRequest.example)
@@ -152,7 +152,7 @@ fun Route.timing() {
 
                 delete {
                     call.respondComprehension {
-                        !authenticate(Privilege.UpdateEventGlobal)
+                        !authenticate(Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val modeId = !pathParam("modeId", uuid)
                         TimingModeService.deleteMode(modeId, eventId)
@@ -170,7 +170,7 @@ fun Route.timing() {
 
             post {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(TimingToneSetRequest.example)
                     TimingToneSetService.addToneSet(body, user.id!!, eventId)
@@ -179,7 +179,7 @@ fun Route.timing() {
 
             get {
                 call.respondComprehension {
-                    !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal, Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal, Privilege.ReadEventGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     TimingToneSetService.getToneSets(eventId)
                 }
@@ -189,7 +189,7 @@ fun Route.timing() {
 
                 put {
                     call.respondComprehension {
-                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val user = !authenticate(Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val toneSetId = !pathParam("toneSetId", uuid)
                         val body = !receiveKIO(TimingToneSetRequest.example)
@@ -199,7 +199,7 @@ fun Route.timing() {
 
                 delete {
                     call.respondComprehension {
-                        !authenticate(Privilege.UpdateEventGlobal)
+                        !authenticate(Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val toneSetId = !pathParam("toneSetId", uuid)
                         TimingToneSetService.deleteToneSet(toneSetId, eventId)
@@ -212,7 +212,7 @@ fun Route.timing() {
 
             post {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(TimingStationRequest.example)
                     TimingService.addStation(body, user.id!!, eventId)
@@ -226,7 +226,7 @@ fun Route.timing() {
                     if (deviceToken != null && call.sessions.get<UserSession>()?.token == null) {
                         !TimingDeviceTokenService.validateForEvent(deviceToken, eventId)
                     } else {
-                        !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal, Privilege.ReadEventGlobal)
+                        !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal, Privilege.ReadEventGlobal)
                     }
                     TimingService.getStations(eventId)
                 }
@@ -240,7 +240,7 @@ fun Route.timing() {
                 // POST trotz Wiederholbarkeit: der erste Aufruf stellt ein Credential aus.
                 post("/share-link") {
                     call.respondComprehension {
-                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val user = !authenticate(Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val stationId = !pathParam("stationId", uuid)
                         TimingDeviceTokenService.shareLink(eventId, stationId, user.id!!)
@@ -249,7 +249,7 @@ fun Route.timing() {
 
                 put {
                     call.respondComprehension {
-                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val user = !authenticate(Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val stationId = !pathParam("stationId", uuid)
                         val body = !receiveKIO(TimingStationRequest.example)
@@ -259,7 +259,7 @@ fun Route.timing() {
 
                 delete {
                     call.respondComprehension {
-                        !authenticate(Privilege.UpdateEventGlobal)
+                        !authenticate(Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val stationId = !pathParam("stationId", uuid)
                         TimingService.deleteStation(stationId, eventId)
@@ -295,7 +295,7 @@ fun Route.timing() {
                             val body = !receiveKIO(TimingStationArmedRequest.example)
                             TimingService.setStationArmedByDevice(token, stationId, eventId, body.armed)
                         } else {
-                            !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                            !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                             val body = !receiveKIO(TimingStationArmedRequest.example)
                             TimingService.setStationArmed(stationId, eventId, body.armed)
                         }
@@ -311,7 +311,7 @@ fun Route.timing() {
             // touched by this endpoint - retracting first is the deliberate step that allows it.
             delete("/retracted") {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val stationId = !optionalQueryParam("station", uuid)
                     TimingOfficialTimeService.deleteRetractedMarks(eventId, stationId)
@@ -335,7 +335,7 @@ fun Route.timing() {
                         !TimingDeviceTokenService.validate(deviceToken, eventId, body.station)
                         TimingService.createHardwareTimeMark(body, eventId)
                     } else {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val body = !receiveKIO(CreateTimeMarkRequest.example)
                         // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
                         !requireInContext("stationId" to body.station)
@@ -348,7 +348,7 @@ fun Route.timing() {
 
                 put("/retract") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val timeMarkId = !pathParam("timeMarkId", uuid)
                         TimingService.retractTimeMark(timeMarkId, eventId, user.id!!)
@@ -361,7 +361,7 @@ fun Route.timing() {
                 // stellen folglich auch keine wieder her.
                 put("/reactivate") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val timeMarkId = !pathParam("timeMarkId", uuid)
                         TimingService.reactivateTimeMark(timeMarkId, eventId, user.id!!)
@@ -385,7 +385,7 @@ fun Route.timing() {
                             val token = !TimingDeviceTokenService.validateForEvent(deviceToken, eventId)
                             TimingService.assignTimeMarkByDevice(body, token, timeMarkId, eventId)
                         } else {
-                            val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                            val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                             val body = !receiveKIO(AssignTimeMarkRequest.example)
                             TimingService.assignTimeMark(body, user.id!!, timeMarkId, eventId)
                         }
@@ -398,7 +398,7 @@ fun Route.timing() {
 
             post {
                 call.respondComprehension {
-                    val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                    val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(CreateSequenceRequest.example)
                     // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
@@ -416,7 +416,7 @@ fun Route.timing() {
                     } else {
                         !authenticateAny(
                             Privilege.UpdateAppTimingGlobal,
-                            Privilege.UpdateEventGlobal,
+                            Privilege.UpdateTimingGlobal,
                             Privilege.ReadEventGlobal,
                         )
                     }
@@ -429,7 +429,7 @@ fun Route.timing() {
 
                 post("/start") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val sequenceId = !pathParam("sequenceId", uuid)
                         TimingSequenceService.startSequence(sequenceId, user.id!!, eventId)
@@ -438,7 +438,7 @@ fun Route.timing() {
 
                 post("/abort") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val sequenceId = !pathParam("sequenceId", uuid)
                         TimingSequenceService.abortSequence(sequenceId, user.id!!, eventId)
@@ -450,7 +450,7 @@ fun Route.timing() {
                 // ist derselbe Eingriff in dieselbe laufende Sequenz, nur schonender.
                 post("/pause") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val sequenceId = !pathParam("sequenceId", uuid)
                         TimingSequenceService.pauseSequence(sequenceId, user.id!!, eventId)
@@ -459,7 +459,7 @@ fun Route.timing() {
 
                 post("/resume") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val sequenceId = !pathParam("sequenceId", uuid)
                         TimingSequenceService.resumeSequence(sequenceId, user.id!!, eventId)
@@ -468,7 +468,7 @@ fun Route.timing() {
 
                 post("/rewind") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val sequenceId = !pathParam("sequenceId", uuid)
                         TimingSequenceService.rewindSequence(sequenceId, user.id!!, eventId)
@@ -477,7 +477,7 @@ fun Route.timing() {
 
                 post("/entries/{entryId}/skip") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal)
+                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val entryId = !pathParam("entryId", uuid)
                         TimingSequenceService.skipEntry(entryId, user.id!!, eventId)
@@ -500,7 +500,7 @@ fun Route.timing() {
                     if (deviceToken != null && call.sessions.get<UserSession>()?.token == null) {
                         !TimingDeviceTokenService.validateForEvent(deviceToken, eventId)
                     } else {
-                        !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal, Privilege.ReadEventGlobal)
+                        !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal, Privilege.ReadEventGlobal)
                     }
                     TimingOfficialTimeService.getSettings(eventId)
                 }
@@ -514,7 +514,7 @@ fun Route.timing() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(TimingAutoApplyRequest.example)
                     TimingOfficialTimeService.setAutoApply(eventId, body, user.id!!)
@@ -535,7 +535,7 @@ fun Route.timing() {
                     if (deviceToken != null && call.sessions.get<UserSession>()?.token == null) {
                         !TimingDeviceTokenService.validateForEvent(deviceToken, eventId)
                     } else {
-                        !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateEventGlobal, Privilege.ReadEventGlobal)
+                        !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal, Privilege.ReadEventGlobal)
                     }
                     TimingOfficialTimeService.getForEvent(eventId)
                 }
@@ -543,7 +543,7 @@ fun Route.timing() {
 
             post("/compute") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(ComputeOfficialTimesRequest.example)
                     TimingOfficialTimeService.computeOfficialTimes(eventId, user.id!!, body.teams)
@@ -552,7 +552,7 @@ fun Route.timing() {
 
             put("/{competitionMatchTeamId}") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val teamId = !pathParam("competitionMatchTeamId", uuid)
                     val body = !receiveKIO(OfficialTimeOverrideRequest.example)
@@ -562,7 +562,7 @@ fun Route.timing() {
 
             post("/push") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(PushOfficialTimesRequest.example)
                     TimingOfficialTimeService.pushOfficialTimes(eventId, body, user.id!!)
@@ -574,7 +574,7 @@ fun Route.timing() {
 
             get {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     TimingDeviceTokenService.list(eventId)
                 }
@@ -582,7 +582,7 @@ fun Route.timing() {
 
             post {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(TimingDeviceTokenRequest.example)
                     // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
@@ -599,7 +599,7 @@ fun Route.timing() {
             delete("/{tokenId}") {
                 call.respondComprehension {
                     val user = !authenticateAny(
-                        Privilege.UpdateEventGlobal,
+                        Privilege.UpdateTimingGlobal,
                         Privilege.UpdateStreamGlobal,
                         Privilege.UpdateBoardGlobal,
                     )
@@ -608,7 +608,7 @@ fun Route.timing() {
                     TimingDeviceTokenService.revoke(
                         eventId,
                         tokenId,
-                        hasEventPrivilege = user.hasPrivilege(Privilege.UpdateEventGlobal),
+                        hasTimingPrivilege = user.hasPrivilege(Privilege.UpdateTimingGlobal),
                         hasStreamPrivilege = user.hasPrivilege(Privilege.UpdateStreamGlobal),
                         hasBoardPrivilege = user.hasPrivilege(Privilege.UpdateBoardGlobal),
                     )
@@ -640,7 +640,7 @@ fun Route.competitionTimingStations() {
         // und speichert einmal - nicht je Zeile.
         put {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTimingGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val competitionId = !pathParam("competitionId", uuid)
 

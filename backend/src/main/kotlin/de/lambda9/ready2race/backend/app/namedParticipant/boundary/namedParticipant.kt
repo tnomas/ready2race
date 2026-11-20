@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.namedParticipant.boundary
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.namedParticipant.entity.NamedParticipantRequest
 import de.lambda9.ready2race.backend.app.namedParticipant.entity.NamedParticipantSort
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -15,7 +16,7 @@ fun Route.namedParticipant() {
     route("/namedParticipant") {
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val body = !receiveKIO(NamedParticipantRequest.example)
                 NamedParticipantService.addNamedParticipant(body, user.id!!)
@@ -24,7 +25,7 @@ fun Route.namedParticipant() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateCompetitionGlobal, Privilege.UpdateRegistrationGlobal)
                 val params = !pagination<NamedParticipantSort>()
                 NamedParticipantService.page(params)
             }
@@ -33,7 +34,7 @@ fun Route.namedParticipant() {
         route("/{namedParticipantId}"){
             put{
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val namedParticipantId = !pathParam("namedParticipantId", uuid)
 
                     val body = !receiveKIO(NamedParticipantRequest.example)
@@ -43,7 +44,7 @@ fun Route.namedParticipant() {
 
             delete{
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val namedParticipantId = !pathParam("namedParticipantId", uuid)
                     NamedParticipantService.deleteNamedParticipant(namedParticipantId)
                 }
@@ -54,7 +55,7 @@ fun Route.namedParticipant() {
         route("/event/{eventId}") {
             get {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadEventGlobal)
+                    !authenticate(Privilege.Action.READ, Privilege.Resource.EVENT)
                     val eventId = !pathParam("eventId", uuid)
                     NamedParticipantService.getNamedParticipantsForEvent(eventId)
                 }

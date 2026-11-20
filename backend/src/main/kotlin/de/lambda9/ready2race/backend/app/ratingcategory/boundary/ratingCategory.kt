@@ -29,7 +29,7 @@ fun Route.ratingCategory() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
                 val body = !receiveKIO(RatingCategoryRequest.example)
                 RatingCategoryService.addCategory(body, user.id!!)
             }
@@ -39,7 +39,7 @@ fun Route.ratingCategory() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("ratingCategoryId", uuid)
                     val body = !receiveKIO(RatingCategoryRequest.example)
                     RatingCategoryService.updateCategory(id, body, user.id!!)
@@ -48,7 +48,7 @@ fun Route.ratingCategory() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("ratingCategoryId", uuid)
                     RatingCategoryService.deleteCategory(id)
                 }

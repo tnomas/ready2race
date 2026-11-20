@@ -239,6 +239,9 @@ class RolePrivilegeHttpIT {
                     Privilege.UpdateStaffGlobal,
                     Privilege.UpdateAppTimingGlobal,
                     Privilege.ReadEventGlobal,
+                    // Seit B3a trägt jeder Job mit READ EVENT auch READ TEMPLATE (die Migration gibt es
+                    // jeder Rolle mit READ EVENT).
+                    Privilege.ReadTemplateGlobal,
                 )
             ),
             password,
@@ -247,7 +250,7 @@ class RolePrivilegeHttpIT {
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         val body = response.bodyAsText()
 
-        // Zeitnahme darf er vergeben (READ EVENT + UPDATE APP_TIMING deckt den Job), Superadmin nicht.
+        // Zeitnahme darf er vergeben (READ EVENT + READ TEMPLATE + UPDATE APP_TIMING deckt den Job), Superadmin nicht.
         assertEquals(true, assignableOf(body, "TIMEKEEPER"), body)
         assertEquals(false, assignableOf(body, "SUPERADMIN"), body)
     }
@@ -273,6 +276,9 @@ class RolePrivilegeHttpIT {
                     Privilege.UpdateStaffGlobal,
                     Privilege.UpdateAppTimingGlobal,
                     Privilege.ReadEventGlobal,
+                    // Seit B3a trägt jeder Job mit READ EVENT auch READ TEMPLATE (die Migration gibt es
+                    // jeder Rolle mit READ EVENT).
+                    Privilege.ReadTemplateGlobal,
                 )
             ),
             password,

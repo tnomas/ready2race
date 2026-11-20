@@ -161,7 +161,7 @@ fun Route.event() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticateAll(Privilege.UpdateEventGlobal, Privilege.UpdateCompetitionGlobal, Privilege.UpdateRegistrationGlobal, Privilege.UpdateExecutionGlobal, Privilege.UpdateResultGlobal, Privilege.UpdateInvoiceGlobal, Privilege.UpdateBoardGlobal)
                     val id = !pathParam("eventId", uuid)
 
                     val body = !receiveKIO(UpdateEventRequest.example)
@@ -189,7 +189,7 @@ fun Route.event() {
             route("/ratingCategories") {
                 post {
                     call.respondComprehension {
-                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val user = !authenticate(Privilege.UpdateCompetitionGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val body = !receiveKIO(RatingCategoriesToEventRequest.example)
                         // Wertungskategorien eines fremden Ausrichters: 404 (ADR-0115).
@@ -207,7 +207,7 @@ fun Route.event() {
                 }
                 put("/order") {
                     call.respondComprehension {
-                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val user = !authenticate(Privilege.UpdateCompetitionGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val body = !receiveKIO(RatingCategoryOrderRequest.example)
 
@@ -217,7 +217,7 @@ fun Route.event() {
                 route("/{ratingCategoryId}") {
                     delete {
                         call.respondComprehension {
-                            !authenticate(Privilege.UpdateEventGlobal)
+                            !authenticate(Privilege.UpdateCompetitionGlobal)
                             val eventId = !pathParam("eventId", uuid)
                             val ratingCategoryId = !pathParam("ratingCategoryId", uuid)
 

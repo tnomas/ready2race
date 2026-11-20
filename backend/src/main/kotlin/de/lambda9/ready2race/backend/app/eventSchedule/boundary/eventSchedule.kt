@@ -103,7 +103,7 @@ fun Route.eventSchedule() {
         }
         post("/slot") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateExecutionGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val body = !receiveKIO(UpsertScheduleSlotRequest.example)
 
@@ -112,7 +112,7 @@ fun Route.eventSchedule() {
         }
         put("/slot/{slotId}") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateExecutionGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val slotId = !pathParam("slotId", uuid)
                 val body = !receiveKIO(UpsertScheduleSlotRequest.example)
@@ -122,7 +122,7 @@ fun Route.eventSchedule() {
         }
         delete("/slot/{slotId}") {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateExecutionGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val slotId = !pathParam("slotId", uuid)
 
@@ -131,7 +131,7 @@ fun Route.eventSchedule() {
         }
         put("/slot/{slotId}/skip") {
             call.respondComprehension {
-                val user = !authenticateAny(Privilege.UpdateEventGlobal, Privilege.UpdateLiveDashboardGlobal)
+                val user = !authenticateAny(Privilege.UpdateExecutionGlobal, Privilege.UpdateLiveDashboardGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val slotId = !pathParam("slotId", uuid)
 
@@ -139,19 +139,19 @@ fun Route.eventSchedule() {
                     eventId, slotId, skipped = true, userId = user.id!!,
                     // Programmpunkte absagen bleibt der Orga vorbehalten - Schiedsrichter
                     // (nur UPDATE LIVE_DASHBOARD) sagen ausschließlich Läufe ab.
-                    maySkipFreeSlots = user.hasPrivilege(Privilege.UpdateEventGlobal),
+                    maySkipFreeSlots = user.hasPrivilege(Privilege.UpdateExecutionGlobal),
                 )
             }
         }
         put("/slot/{slotId}/unskip") {
             call.respondComprehension {
-                val user = !authenticateAny(Privilege.UpdateEventGlobal, Privilege.UpdateLiveDashboardGlobal)
+                val user = !authenticateAny(Privilege.UpdateExecutionGlobal, Privilege.UpdateLiveDashboardGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val slotId = !pathParam("slotId", uuid)
 
                 EventScheduleService.setSlotSkipped(
                     eventId, slotId, skipped = false, userId = user.id!!,
-                    maySkipFreeSlots = user.hasPrivilege(Privilege.UpdateEventGlobal),
+                    maySkipFreeSlots = user.hasPrivilege(Privilege.UpdateExecutionGlobal),
                 )
             }
         }
@@ -160,7 +160,7 @@ fun Route.eventSchedule() {
         // gesperrt). Der Slot muss LINKED sein.
         put("/slot/{slotId}/finish") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateExecutionGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val slotId = !pathParam("slotId", uuid)
                 val openResults = !optionalQueryParam("openResults", enum<OpenResultHandling>())
@@ -170,7 +170,7 @@ fun Route.eventSchedule() {
         }
         put("/slot/{slotId}/activate") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateExecutionGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val slotId = !pathParam("slotId", uuid)
 
@@ -179,7 +179,7 @@ fun Route.eventSchedule() {
         }
         put("/round/{setupRoundId}/skip") {
             call.respondComprehension {
-                val user = !authenticateAny(Privilege.UpdateEventGlobal, Privilege.UpdateLiveDashboardGlobal)
+                val user = !authenticateAny(Privilege.UpdateExecutionGlobal, Privilege.UpdateLiveDashboardGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val setupRoundId = !pathParam("setupRoundId", uuid)
 
@@ -191,7 +191,7 @@ fun Route.eventSchedule() {
         // Regattabüro um - dieselbe Grenze wie bei /shift.
         post("/slot/{slotId}/advance") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateExecutionGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val slotId = !pathParam("slotId", uuid)
                 val body = !receiveKIO(AdvanceScheduleRequest.example)
@@ -201,7 +201,7 @@ fun Route.eventSchedule() {
         }
         post("/shift") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateExecutionGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val body = !receiveKIO(ShiftScheduleRequest.example)
 
@@ -210,7 +210,7 @@ fun Route.eventSchedule() {
         }
         get("/import/template") {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateExecutionGlobal)
                 val eventId = !pathParam("eventId", uuid)
 
                 EventScheduleService.scheduleImportTemplate(eventId)
@@ -218,7 +218,7 @@ fun Route.eventSchedule() {
         }
         post("/import") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateExecutionGlobal)
                 val eventId = !pathParam("eventId", uuid)
 
                 val multiPartData = receiveMultipart()

@@ -396,7 +396,7 @@ private suspend fun DefaultWebSocketServerSession.timingSocket(env: JEnv) {
         token,
         listOf("eventId" to eventId.toString()),
         Privilege.UpdateAppTimingGlobal,
-        Privilege.UpdateEventGlobal,
+        Privilege.UpdateTimingGlobal,
         Privilege.ReadEventGlobal,
     ).unsafeRunSync(env).fold(
         onSuccess = { true },

@@ -22,7 +22,7 @@ fun Route.raceClockerRace() {
         }
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTimingGlobal)
                 val eventId = !pathParam("eventId", uuid)
 
                 val body = !receiveKIO(RaceClockerRaceRequest.example)
@@ -32,7 +32,7 @@ fun Route.raceClockerRace() {
         route("/{raceId}") {
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val raceId = !pathParam("raceId", uuid)
 
@@ -42,7 +42,7 @@ fun Route.raceClockerRace() {
             }
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val raceId = !pathParam("raceId", uuid)
 

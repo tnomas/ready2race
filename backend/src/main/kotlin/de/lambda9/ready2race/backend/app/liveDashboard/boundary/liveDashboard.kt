@@ -127,14 +127,14 @@ fun Route.liveDashboard() {
         //
         // authenticateAny statt authenticate: Dieselbe Handlung gibt es auf zwei Oberflächen mit
         // zwei verschiedenen Rechten - Dashboard (UpdateLiveDashboardGlobal) und
-        // Durchführungsseite (UpdateEventGlobal). Ein eigenes Privileg wäre der dritte Schlüssel
+        // Durchführungsseite (UpdateExecutionGlobal, bis B3a UPDATE EVENT). Ein eigenes Privileg wäre der dritte Schlüssel
         // für dieselbe Tür.
         route("/match/{matchId}/clarification") {
             put {
                 call.respondComprehension {
                     val user = !authenticateAny(
                         Privilege.UpdateLiveDashboardGlobal,
-                        Privilege.UpdateEventGlobal,
+                        Privilege.UpdateExecutionGlobal,
                     )
                     val eventId = !pathParam("eventId", uuid)
                     val matchId = !pathParam("matchId", uuid)
@@ -148,7 +148,7 @@ fun Route.liveDashboard() {
                 call.respondComprehension {
                     val user = !authenticateAny(
                         Privilege.UpdateLiveDashboardGlobal,
-                        Privilege.UpdateEventGlobal,
+                        Privilege.UpdateExecutionGlobal,
                     )
                     val eventId = !pathParam("eventId", uuid)
                     val matchId = !pathParam("matchId", uuid)
@@ -173,7 +173,7 @@ fun Route.liveDashboard() {
 
         put {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateLiveDashboardGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val body = !receiveKIO(UpdateCheckSeverityRequest.example)
                 // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).

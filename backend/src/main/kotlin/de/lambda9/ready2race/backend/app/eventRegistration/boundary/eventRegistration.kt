@@ -64,7 +64,7 @@ fun Route.eventRegistration() {
 
         get("/mailRecipients") {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateRegistrationGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 RegistrationMailService.getRecipients(eventId)
             }
@@ -72,7 +72,7 @@ fun Route.eventRegistration() {
 
         post("/mail") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateRegistrationGlobal)
                 val eventId = !pathParam("eventId", uuid)
 
                 // Anhänge und Rumpf kommen gemeinsam als Multipart herein - wie beim

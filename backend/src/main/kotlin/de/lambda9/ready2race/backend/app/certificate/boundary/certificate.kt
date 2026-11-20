@@ -18,7 +18,7 @@ fun Route.certificate() {
 
         post("/sendToParticipants") {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateResultGlobal)
 
                 val eventId = !pathParam("eventId", uuid)
 

@@ -25,7 +25,7 @@ fun Route.workShift() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTaskGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val body = !receiveKIO(WorkShiftUpsertDto.example)
                 // Arbeitsart eines fremden Ausrichters: 404 (ADR-0115).
@@ -38,7 +38,7 @@ fun Route.workShift() {
         route("/{workshiftId}") {
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTaskGlobal)
                     val workshiftId = !pathParam("workshiftId", uuid)
                     val body = !receiveKIO(WorkShiftUpsertDto.example)
                     !requireInContext("workTypeId" to body.workType)
@@ -51,7 +51,7 @@ fun Route.workShift() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTaskGlobal)
                     val workTypeId = !pathParam("workTypeId", uuid)
 
                     WorkShiftService.deleteWorkShift(workTypeId)

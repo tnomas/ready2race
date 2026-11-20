@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.event.boundary
 
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.event.entity.UpdateEventNoticeRequest
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
@@ -19,7 +20,7 @@ fun Route.eventNotice() {
     route("/notice") {
         put {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticateAny(Privilege.UpdateExecutionGlobal, Privilege.UpdateBoardGlobal)
                 val eventId = !pathParam("eventId", uuid)
 
                 val body = !receiveKIO(UpdateEventNoticeRequest.example)

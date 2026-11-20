@@ -269,7 +269,7 @@ class TimingDeviceTokenServiceTest {
         !TimingDeviceTokenService.revoke(
             eventId,
             board.deviceTokenId,
-            hasEventPrivilege = false,
+            hasTimingPrivilege = false,
             hasStreamPrivilege = false,
             hasBoardPrivilege = true,
         )
@@ -289,7 +289,7 @@ class TimingDeviceTokenServiceTest {
             TimingDeviceTokenService.revoke(
                 eventId,
                 station.deviceToken.id,
-                hasEventPrivilege = false,
+                hasTimingPrivilege = false,
                 hasStreamPrivilege = false,
                 hasBoardPrivilege = true,
             )
@@ -313,7 +313,7 @@ class TimingDeviceTokenServiceTest {
             TimingDeviceTokenService.revoke(
                 eventId,
                 scene.deviceTokenId,
-                hasEventPrivilege = false,
+                hasTimingPrivilege = false,
                 hasStreamPrivilege = false,
                 hasBoardPrivilege = true,
             )
@@ -333,7 +333,7 @@ class TimingDeviceTokenServiceTest {
             TimingDeviceTokenService.revoke(
                 eventId,
                 board.deviceTokenId,
-                hasEventPrivilege = false,
+                hasTimingPrivilege = false,
                 hasStreamPrivilege = true,
                 hasBoardPrivilege = false,
             )
@@ -352,7 +352,7 @@ class TimingDeviceTokenServiceTest {
         !TimingDeviceTokenService.revoke(
             eventId,
             board.deviceTokenId,
-            hasEventPrivilege = true,
+            hasTimingPrivilege = true,
             hasStreamPrivilege = false,
             hasBoardPrivilege = false,
         )

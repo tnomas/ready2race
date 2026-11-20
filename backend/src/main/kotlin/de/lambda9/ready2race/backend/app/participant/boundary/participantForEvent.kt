@@ -71,7 +71,7 @@ fun Route.participantForEvent() {
                     call.respondComprehension {
                         !authenticateAny(
                             Privilege.UpdateLiveDashboardGlobal,
-                            Privilege.UpdateEventGlobal,
+                            Privilege.UpdateExecutionGlobal,
                         )
                         val participantId = !pathParam("participantId", uuid)
                         val eventId = !pathParam("eventId", uuid)
@@ -84,7 +84,7 @@ fun Route.participantForEvent() {
                     call.respondComprehension {
                         val user = !authenticateAny(
                             Privilege.UpdateLiveDashboardGlobal,
-                            Privilege.UpdateEventGlobal,
+                            Privilege.UpdateExecutionGlobal,
                         )
                         val participantId = !pathParam("participantId", uuid)
                         val eventId = !pathParam("eventId", uuid)
@@ -103,7 +103,7 @@ fun Route.participantForEvent() {
                     call.respondComprehension {
                         val user = !authenticateAny(
                             Privilege.UpdateLiveDashboardGlobal,
-                            Privilege.UpdateEventGlobal,
+                            Privilege.UpdateExecutionGlobal,
                         )
                         val participantId = !pathParam("participantId", uuid)
                         val eventId = !pathParam("eventId", uuid)

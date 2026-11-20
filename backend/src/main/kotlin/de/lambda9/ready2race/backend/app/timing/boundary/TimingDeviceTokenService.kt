@@ -304,9 +304,9 @@ object TimingDeviceTokenService {
      * device once existed (and which marks it produced).
      *
      * Die drei Flags bilden die Rollen ab, die diese Route erreichen dürfen
-     * (`authenticateAny(UpdateEventGlobal, UpdateStreamGlobal, UpdateBoardGlobal)` im Boundary):
-     * UPDATE EVENT widerruft jedes Token der Veranstaltung, wie schon immer. Eine reine
-     * Stream-Rolle (UPDATE STREAM ohne UPDATE EVENT) - der Fall, den `StreamSceneShareDialog`
+     * (`authenticateAny(UpdateTimingGlobal, UpdateStreamGlobal, UpdateBoardGlobal)` im Boundary):
+     * UPDATE TIMING (bis B3a: UPDATE EVENT) widerruft jedes Token der Veranstaltung. Eine reine
+     * Stream-Rolle (UPDATE STREAM ohne UPDATE TIMING) - der Fall, den `StreamSceneShareDialog`
      * bedient - darf dagegen NUR Szenen-Tokens widerrufen, eine reine Board-Rolle (UPDATE BOARD,
      * der Teilen-Dialog der Board-Verwaltung) NUR Board-Tokens. Ohne diese Grenzen öffnete jedes
      * der beiden Rechte nebenbei den Widerruf von Posten-Tokens, die es nichts angehen.
@@ -315,16 +315,16 @@ object TimingDeviceTokenService {
         eventId: UUID,
         tokenId: UUID,
         // Defaults decken die bisherigen Aufrufer (Tests, die direkt widerrufen statt über die
-        // Route) ab: ohne Angabe gilt UPDATE EVENT. Bevor es die Board-Rolle gab, kannte die
-        // Signatur nur dieses eine Flag, und `hasEventPrivilege = false` hieß „reine
+        // Route) ab: ohne Angabe gilt UPDATE TIMING. Bevor es die Board-Rolle gab, kannte die
+        // Signatur nur dieses eine Flag, und `hasTimingPrivilege = false` hieß „reine
         // Stream-Rolle" - der Default von [hasStreamPrivilege] hält diese Bedeutung fest.
-        hasEventPrivilege: Boolean = true,
-        hasStreamPrivilege: Boolean = !hasEventPrivilege,
+        hasTimingPrivilege: Boolean = true,
+        hasStreamPrivilege: Boolean = !hasTimingPrivilege,
         hasBoardPrivilege: Boolean = false,
     ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
         val record = !TimingDeviceTokenRepo.get(tokenId).orDie().onNullFail { TimingError.DeviceTokenNotFound }
         !KIO.failOn(record.event != eventId) { TimingError.EventMismatch }
-        val allowed = hasEventPrivilege
+        val allowed = hasTimingPrivilege
             || (hasStreamPrivilege && record.streamScene != null)
             || (hasBoardPrivilege && record.board != null)
         !KIO.failOn(!allowed) { AuthError.PrivilegeMissing }

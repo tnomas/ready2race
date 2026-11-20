@@ -24,7 +24,7 @@ fun Route.timingProfile() {
         }
         put("/assignment") {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTimingGlobal)
                 val eventId = !pathParam("eventId", uuid)
 
                 val body = !receiveKIO(TimingProfileAssignmentRequest.example)
@@ -37,7 +37,7 @@ fun Route.timingProfile() {
         // ganze Veranstaltung, mit competition nur dessen Runden und Partien.
         delete("/assignments") {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateTimingGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val competitionId = !optionalQueryParam("competition", uuid)
 

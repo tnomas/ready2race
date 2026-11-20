@@ -27,7 +27,7 @@ fun Route.eventExportBundle() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateResultGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val body = !receiveKIO(AddEventExportBundleItemRequest.example)
                 EventExportBundleService.addDocument(eventId, body, user.id!!)
@@ -38,7 +38,7 @@ fun Route.eventExportBundle() {
         route("/order") {
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateResultGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val body = !receiveKIO(EventExportBundleOrderRequest.example)
                     EventExportBundleService.reorder(eventId, body, user.id!!)
@@ -49,7 +49,7 @@ fun Route.eventExportBundle() {
         route("/{itemId}") {
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateResultGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val itemId = !pathParam("itemId", uuid)
                     EventExportBundleService.removeItem(eventId, itemId)

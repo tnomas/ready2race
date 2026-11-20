@@ -4,6 +4,7 @@ import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.bankAccount.entity.AssignBankAccountRequest
 import de.lambda9.ready2race.backend.app.bankAccount.entity.BankAccountRequest
 import de.lambda9.ready2race.backend.app.bankAccount.entity.BankAccountSort
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.authenticateIn
 import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
@@ -24,7 +25,7 @@ fun Route.bankAccount() {
     route("/assignedBankAccount") {
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateInvoiceGlobal, Privilege.ReadInvoiceGlobal)
                 val event = !optionalQueryParam("event", uuid)
                 BankAccountService.getAssigned(event)
             }
@@ -32,8 +33,11 @@ fun Route.bankAccount() {
         put {
             call.respondComprehension {
                 val payload = !receiveKIO(AssignBankAccountRequest.example)
-                // Veranstaltung und Bankverbindung stehen im Rumpf: dort prüfen (ADR-0115).
-                val user = !authenticateIn(Privilege.UpdateEventGlobal, "event" to payload.event, "bankAccountId" to payload.bankAccount)
+                // Veranstaltung und Bankverbindung stehen im Rumpf: dort prüfen (ADR-0115). Mit
+                // Veranstaltung ist es die Kasse der Veranstaltung, ohne die Vorgabe des Ausrichters
+                // (Katalog, nur beim Ausrichter; ADR-0117).
+                val privilege = if (payload.event != null) Privilege.UpdateInvoiceGlobal else Privilege.UpdateTemplateGlobal
+                val user = !authenticateIn(privilege, "event" to payload.event, "bankAccountId" to payload.bankAccount)
                 BankAccountService.assignAccount(payload, user.id!!)
             }
         }
@@ -43,7 +47,7 @@ fun Route.bankAccount() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
                 val payload = !receiveKIO(BankAccountRequest.example)
                 BankAccountService.addAccount(payload, user.id!!)
             }
@@ -51,7 +55,7 @@ fun Route.bankAccount() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateInvoiceGlobal, Privilege.ReadInvoiceGlobal)
                 val params = !pagination<BankAccountSort>()
                 BankAccountService.page(params)
             }
@@ -61,7 +65,7 @@ fun Route.bankAccount() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("bankAccountId", uuid)
                     val payload = !receiveKIO(BankAccountRequest.example)
                     BankAccountService.updateAccount(id, payload, user.id!!)
@@ -70,7 +74,7 @@ fun Route.bankAccount() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("bankAccountId", uuid)
                     BankAccountService.deleteAccount(id)
                 }

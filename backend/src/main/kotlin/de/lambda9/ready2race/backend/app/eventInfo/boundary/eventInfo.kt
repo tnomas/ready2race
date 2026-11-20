@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.eventInfo.entity.*
 import de.lambda9.ready2race.backend.app.timing.boundary.TIMING_DEVICE_TOKEN_HEADER
 import de.lambda9.ready2race.backend.app.timing.boundary.TimingDeviceTokenService
+import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -203,7 +204,7 @@ fun Route.eventInfo() {
 
         post {
             call.respondComprehension {
-                val user = !authenticateAny(Privilege.UpdateBoardGlobal, Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateBoardGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val request = !receiveKIO(BoardRequest.example)
 
@@ -213,7 +214,7 @@ fun Route.eventInfo() {
 
         put("/{boardId}") {
             call.respondComprehension {
-                val user = !authenticateAny(Privilege.UpdateBoardGlobal, Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateBoardGlobal)
                 val boardId = !pathParam("boardId", uuid)
                 val request = !receiveKIO(BoardRequest.example)
 
@@ -223,7 +224,7 @@ fun Route.eventInfo() {
 
         delete("/{boardId}") {
             call.respondComprehension {
-                val user = !authenticateAny(Privilege.UpdateBoardGlobal, Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateBoardGlobal)
                 val boardId = !pathParam("boardId", uuid)
 
                 BoardService.deleteBoard(boardId)
@@ -238,7 +239,7 @@ fun Route.eventInfo() {
         // einen Bildschirm hängen.
         post("/{boardId}/share-link") {
             call.respondComprehension {
-                val user = !authenticateAny(Privilege.UpdateBoardGlobal, Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateBoardGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val boardId = !pathParam("boardId", uuid)
 

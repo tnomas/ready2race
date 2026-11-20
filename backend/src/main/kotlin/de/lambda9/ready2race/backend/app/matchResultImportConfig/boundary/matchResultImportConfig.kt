@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.matchResultImportConfig.entity.MatchRes
 import de.lambda9.ready2race.backend.app.matchResultImportConfig.entity.MatchResultImportConfigSort
 import de.lambda9.ready2race.backend.app.startListConfig.entity.StartListConfigRequest
 import de.lambda9.ready2race.backend.app.startListConfig.entity.StartListConfigSort
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -23,7 +24,7 @@ fun Route.matchResultImportConfig() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val body = !receiveKIO(MatchResultImportConfigRequest.example)
                 MatchResultImportConfigService.addConfig(body, user.id!!)
@@ -32,7 +33,7 @@ fun Route.matchResultImportConfig() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateTimingGlobal, Privilege.UpdateExecutionGlobal)
                 val params = !pagination<MatchResultImportConfigSort>()
                 MatchResultImportConfigService.page(params)
             }
@@ -42,7 +43,7 @@ fun Route.matchResultImportConfig() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("matchResultImportConfigId", uuid)
 
                     val body = !receiveKIO(MatchResultImportConfigRequest.example)
@@ -52,7 +53,7 @@ fun Route.matchResultImportConfig() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("matchResultImportConfigId", uuid)
                     MatchResultImportConfigService.deleteConfig(id)
                 }

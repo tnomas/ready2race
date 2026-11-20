@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.paceReference.boundary
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.paceReference.entity.PaceReferenceRequest
 import de.lambda9.ready2race.backend.app.paceReference.entity.PaceReferenceSort
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -21,7 +22,7 @@ fun Route.paceReference() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val body = !receiveKIO(PaceReferenceRequest.example)
                 PaceReferenceService.addPaceReference(body, user.id!!)
@@ -30,7 +31,7 @@ fun Route.paceReference() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateCompetitionGlobal, Privilege.UpdateTimingGlobal)
                 val params = !pagination<PaceReferenceSort>()
                 PaceReferenceService.page(params)
             }
@@ -40,7 +41,7 @@ fun Route.paceReference() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("paceReferenceId", uuid)
 
                     val body = !receiveKIO(PaceReferenceRequest.example)
@@ -50,7 +51,7 @@ fun Route.paceReference() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("paceReferenceId", uuid)
                     PaceReferenceService.deletePaceReference(id)
                 }

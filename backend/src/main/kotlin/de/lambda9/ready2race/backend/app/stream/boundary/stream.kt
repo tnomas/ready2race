@@ -10,6 +10,7 @@ import de.lambda9.ready2race.backend.app.stream.entity.StreamSceneGraphicsReques
 import de.lambda9.ready2race.backend.app.stream.entity.StreamSceneRequest
 import de.lambda9.ready2race.backend.app.timing.boundary.TIMING_DEVICE_TOKEN_HEADER
 import de.lambda9.ready2race.backend.app.timing.boundary.TimingDeviceTokenService
+import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.queryParam
@@ -52,7 +53,7 @@ fun Route.stream() {
 
         post {
             call.respondComprehension {
-                !authenticateAny(Privilege.UpdateStreamGlobal, Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateStreamGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val request = !receiveKIO(StreamSceneRequest.example)
 
@@ -75,7 +76,7 @@ fun Route.stream() {
 
         put("/{sceneId}") {
             call.respondComprehension {
-                !authenticateAny(Privilege.UpdateStreamGlobal, Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateStreamGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val sceneId = !pathParam("sceneId", uuid)
                 val request = !receiveKIO(StreamSceneRequest.example)
@@ -86,7 +87,7 @@ fun Route.stream() {
 
         delete("/{sceneId}") {
             call.respondComprehension {
-                !authenticateAny(Privilege.UpdateStreamGlobal, Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateStreamGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val sceneId = !pathParam("sceneId", uuid)
 
@@ -96,7 +97,7 @@ fun Route.stream() {
 
         put("/{sceneId}/graphics") {
             call.respondComprehension {
-                !authenticateAny(Privilege.UpdateStreamGlobal, Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateStreamGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val sceneId = !pathParam("sceneId", uuid)
                 val request = !receiveKIO(StreamSceneGraphicsRequest.example)
@@ -109,7 +110,7 @@ fun Route.stream() {
         // statt Inflation, erst nach einem Widerruf stellt der nächste Klick ein frisches aus.
         post("/{sceneId}/shareLink") {
             call.respondComprehension {
-                val user = !authenticateAny(Privilege.UpdateStreamGlobal, Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateStreamGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val sceneId = !pathParam("sceneId", uuid)
 
@@ -119,7 +120,7 @@ fun Route.stream() {
 
         put("/{sceneId}/override/{graphicType}") {
             call.respondComprehension {
-                !authenticateAny(Privilege.UpdateStreamGlobal, Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateStreamGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val sceneId = !pathParam("sceneId", uuid)
                 val graphicType = !pathParam("graphicType", enum<StreamGraphicType>())
@@ -133,7 +134,7 @@ fun Route.stream() {
 
         delete("/{sceneId}/override/{graphicType}") {
             call.respondComprehension {
-                !authenticateAny(Privilege.UpdateStreamGlobal, Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateStreamGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val sceneId = !pathParam("sceneId", uuid)
                 val graphicType = !pathParam("graphicType", enum<StreamGraphicType>())
@@ -144,7 +145,7 @@ fun Route.stream() {
 
         put("/{sceneId}/trialMode") {
             call.respondComprehension {
-                !authenticateAny(Privilege.UpdateStreamGlobal, Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateStreamGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val sceneId = !pathParam("sceneId", uuid)
                 val trialMode = !queryParam("trialMode") { it.toBoolean() }
@@ -155,7 +156,7 @@ fun Route.stream() {
 
         put("/{sceneId}/trialPhase") {
             call.respondComprehension {
-                !authenticateAny(Privilege.UpdateStreamGlobal, Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateStreamGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val sceneId = !pathParam("sceneId", uuid)
                 val phase = !queryParam("phase", enum<StreamTrialPhase>())

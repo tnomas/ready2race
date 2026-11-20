@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.competitionCategory.boundary
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.competitionCategory.entity.CompetitionCategoryRequest
 import de.lambda9.ready2race.backend.app.competitionCategory.entity.CompetitionCategorySort
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -15,7 +16,7 @@ fun Route.competitionCategory() {
     route("/competitionCategory") {
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val body = !receiveKIO(CompetitionCategoryRequest.example)
                 CompetitionCategoryService.addCompetitionCategory(body, user.id!!)
@@ -24,7 +25,7 @@ fun Route.competitionCategory() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateCompetitionGlobal)
                 val params = !pagination<CompetitionCategorySort>()
                 CompetitionCategoryService.page(params)
             }
@@ -33,7 +34,7 @@ fun Route.competitionCategory() {
         route("/{competitionCategoryId}") {
             put{
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val competitionCategoryId = !pathParam("competitionCategoryId", uuid)
 
                     val body = !receiveKIO(CompetitionCategoryRequest.example)
@@ -43,7 +44,7 @@ fun Route.competitionCategory() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val competitionCategoryId = !pathParam("competitionCategoryId",uuid)
                     CompetitionCategoryService.deleteCompetitionCategory(competitionCategoryId)
                 }

@@ -4,6 +4,7 @@ import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.contactInformation.entity.AssignContactInformationRequest
 import de.lambda9.ready2race.backend.app.contactInformation.entity.ContactInformationRequest
 import de.lambda9.ready2race.backend.app.contactInformation.entity.ContactInformationSort
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.authenticateIn
 import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
@@ -25,7 +26,7 @@ fun Route.contactInformation() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateInvoiceGlobal, Privilege.ReadInvoiceGlobal)
                 val event = !optionalQueryParam("event", uuid)
                 ContactInformationService.getAssigned(event)
             }
@@ -35,7 +36,9 @@ fun Route.contactInformation() {
             call.respondComprehension {
                 val payload = !receiveKIO(AssignContactInformationRequest.example)
                 // Veranstaltung und Kontakt stehen im Rumpf: dort prüfen (ADR-0115).
-                val user = !authenticateIn(Privilege.UpdateEventGlobal, "event" to payload.event, "contactId" to payload.contact)
+                // Mit Veranstaltung die Kasse der Veranstaltung, ohne die Vorgabe des Ausrichters (ADR-0117).
+                val privilege = if (payload.event != null) Privilege.UpdateInvoiceGlobal else Privilege.UpdateTemplateGlobal
+                val user = !authenticateIn(privilege, "event" to payload.event, "contactId" to payload.contact)
                 ContactInformationService.assignContact(payload, user.id!!)
             }
         }
@@ -46,7 +49,7 @@ fun Route.contactInformation() {
 
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
                 val payload = !receiveKIO(ContactInformationRequest.example)
                 ContactInformationService.addContact(payload, user.id!!)
             }
@@ -54,7 +57,7 @@ fun Route.contactInformation() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateInvoiceGlobal, Privilege.ReadInvoiceGlobal)
                 val params = !pagination<ContactInformationSort>()
                 ContactInformationService.page(params)
             }
@@ -64,7 +67,7 @@ fun Route.contactInformation() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("contactId", uuid)
                     val payload = !receiveKIO(ContactInformationRequest.example)
                     ContactInformationService.updateContact(id, payload, user.id!!)
@@ -73,7 +76,7 @@ fun Route.contactInformation() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("contactId", uuid)
                     ContactInformationService.deleteContact(id)
                 }

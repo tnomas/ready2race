@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.fee.boundary
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.fee.entity.FeeRequest
 import de.lambda9.ready2race.backend.app.fee.entity.FeeSort
+import de.lambda9.ready2race.backend.calls.requests.authenticateAny
 import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
@@ -15,7 +16,7 @@ fun Route.fee() {
     route("/fee") {
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val user = !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val body = !receiveKIO(FeeRequest.example)
                 FeeService.addFee(body, user.id!!)
@@ -24,7 +25,7 @@ fun Route.fee() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateCompetitionGlobal, Privilege.UpdateRegistrationGlobal, Privilege.UpdateInvoiceGlobal)
                 val params = !pagination<FeeSort>()
                 FeeService.page(params)
             }
@@ -33,7 +34,7 @@ fun Route.fee() {
         route("/{feeId}"){
             put{
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     val feeId = !pathParam("feeId", uuid)
 
                     val body = !receiveKIO(FeeRequest.example)
@@ -43,7 +44,7 @@ fun Route.fee() {
 
             delete{
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val feeId = !pathParam("feeId", uuid)
                     FeeService.deleteFee(feeId)
                 }

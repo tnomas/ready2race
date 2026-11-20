@@ -125,7 +125,7 @@ fun Route.documentTemplate() {
     route("/gapDocumentTemplate") {
         get {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateResultGlobal)
                 val params = !pagination<GapDocumentTemplateViewSort>()
                 GapDocumentTemplateService.page(params)
             }
@@ -133,7 +133,7 @@ fun Route.documentTemplate() {
 
         post {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateTemplateGlobal)
 
                 val multiPartData = call.receiveMultipart()
                 val parsed = readGapDocumentTemplateMultipart(multiPartData, acceptTemplateFile = true)
@@ -147,7 +147,7 @@ fun Route.documentTemplate() {
 
         post("/import") {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateTemplateGlobal)
 
                 // Der Typ aus dem Manifest ist nur eine Behauptung der Datei - wer importiert,
                 // darf ihn überstimmen (Wunsch vom 10.08.2026: beim Import anwählbar machen).
@@ -163,7 +163,7 @@ fun Route.documentTemplate() {
         route("/{gapDocumentTemplateId}") {
             put {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("gapDocumentTemplateId", uuid)
 
                     val multiPartData = call.receiveMultipart()
@@ -177,7 +177,7 @@ fun Route.documentTemplate() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("gapDocumentTemplateId", uuid)
                     GapDocumentTemplateService.deleteTemplate(id)
                 }
@@ -185,7 +185,7 @@ fun Route.documentTemplate() {
 
             get {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateResultGlobal)
                     val id = !pathParam("gapDocumentTemplateId", uuid)
                     GapDocumentTemplateService.download(id)
                 }
@@ -193,7 +193,7 @@ fun Route.documentTemplate() {
 
             get("/preview") {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateResultGlobal)
                     val id = !pathParam("gapDocumentTemplateId", uuid)
                     GapDocumentTemplateService.getPreview(id)
                 }
@@ -201,7 +201,7 @@ fun Route.documentTemplate() {
 
             get("/export") {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateResultGlobal)
                     val id = !pathParam("gapDocumentTemplateId", uuid)
                     GapDocumentTemplateService.exportTemplate(id)
                 }
@@ -209,7 +209,7 @@ fun Route.documentTemplate() {
 
             get("/font") {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateResultGlobal)
                     val id = !pathParam("gapDocumentTemplateId", uuid)
                     GapDocumentTemplateService.downloadFont(id)
                 }
@@ -220,7 +220,7 @@ fun Route.documentTemplate() {
     route("/gapDocumentTemplateType") {
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.ReadEventGlobal)
                 GapDocumentTemplateService.getTypes()
             }
         }
@@ -229,7 +229,7 @@ fun Route.documentTemplate() {
                 val docType = !pathParam("documentType", enum<GapDocumentType>())
                 val body = !receiveKIO(AssignGapDocumentTemplateRequest.example)
                 // Die Vorlage steht im Rumpf: Sie muss dem Ausrichter der Anfrage gehören (ADR-0115).
-                !authenticateIn(Privilege.UpdateEventGlobal, "gapDocumentTemplateId" to body.template)
+                !authenticateIn(Privilege.UpdateTemplateGlobal, "gapDocumentTemplateId" to body.template)
                 GapDocumentTemplateService.assignTemplate(docType, body)
             }
         }
@@ -238,7 +238,7 @@ fun Route.documentTemplate() {
     route("/documentTemplate") {
         get {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateInvoiceGlobal, Privilege.UpdateRegistrationGlobal, Privilege.UpdateExecutionGlobal)
                 val params = !pagination<DocumentTemplateSort>()
                 DocumentTemplateService.page(params)
             }
@@ -247,7 +247,7 @@ fun Route.documentTemplate() {
         post {
             call.respondComprehension {
                 // Anmeldung vor dem Lesen des Körpers, siehe receiveUploads.
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateTemplateGlobal)
                 val upload = !receiveUploads(maxFiles = 1)
                 val file = !KIO.failOnNull(upload.files.firstOrNull()) { RequestError.File.Missing }
                 !KIO.failOn(!checkValidPdf(file.bytes)) { RequestError.File.UnsupportedType }
@@ -261,7 +261,7 @@ fun Route.documentTemplate() {
 
             put {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("documentTemplateId", uuid)
                     val payload = !receiveKIO(DocumentTemplateRequest.example)
                     DocumentTemplateService.updateTemplate(id, payload)
@@ -270,7 +270,7 @@ fun Route.documentTemplate() {
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateEventGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     val id = !pathParam("documentTemplateId", uuid)
                     DocumentTemplateService.deleteTemplate(id)
                 }
@@ -278,7 +278,7 @@ fun Route.documentTemplate() {
 
             get("/preview") {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadEventGlobal)
+                    !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.UpdateInvoiceGlobal, Privilege.UpdateRegistrationGlobal, Privilege.UpdateExecutionGlobal)
                     val id = !pathParam("documentTemplateId", uuid)
                     val type = !queryParam("documentType", enum<DocumentType>())
                     DocumentTemplateService.getPreview(id, type)
@@ -290,7 +290,7 @@ fun Route.documentTemplate() {
     route("/documentTemplateType") {
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                !authenticateAny(Privilege.ReadTemplateGlobal, Privilege.ReadEventGlobal)
                 DocumentTemplateService.getTypes()
             }
         }
@@ -299,7 +299,15 @@ fun Route.documentTemplate() {
                 val docType = !pathParam("documentType") { DocumentType.valueOf(it) }
                 val body = !receiveKIO(AssignDocumentTemplateRequest.example)
                 // Veranstaltung und Vorlage stehen im Rumpf: dort prüfen (ADR-0115).
-                !authenticateIn(Privilege.UpdateEventGlobal, "event" to body.event, "documentTemplateId" to body.template)
+                // Mit Veranstaltung schreibt der Bereich, dem das Dokument gehört (Rechnung = Kasse,
+                // Meldebericht = Meldungen, Startliste = Renntag); ohne die Vorgabe des Ausrichters
+                // (Katalog, nur beim Ausrichter; ADR-0117).
+                val privilege = if (body.event == null) Privilege.UpdateTemplateGlobal else when (docType) {
+                    DocumentType.INVOICE -> Privilege.UpdateInvoiceGlobal
+                    DocumentType.REGISTRATION_REPORT -> Privilege.UpdateRegistrationGlobal
+                    DocumentType.START_LIST -> Privilege.UpdateExecutionGlobal
+                }
+                !authenticateIn(privilege, "event" to body.event, "documentTemplateId" to body.template)
                 DocumentTemplateService.assignTemplate(docType, body)
             }
         }

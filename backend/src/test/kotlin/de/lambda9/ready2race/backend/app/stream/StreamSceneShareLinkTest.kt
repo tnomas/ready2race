@@ -181,7 +181,7 @@ class StreamSceneShareLinkTest {
     //
     // `StreamSceneShareDialog` bietet den Widerruf jeder Nutzerin mit UPDATE STREAM an, nicht
     // nur UPDATE EVENT (timing.kt: `authenticateAny(UpdateEventGlobal, UpdateStreamGlobal)`).
-    // `hasEventPrivilege` im Service bildet ab, ob die Route das volle Recht gesehen hat - `false`
+    // `hasTimingPrivilege` im Service bildet ab, ob die Route das volle Recht gesehen hat - `false`
     // steht hier für eine reine Streamer-Rolle. Der Zuschnitt ist derselbe wie bei den
     // Validierungsfunktionen oben: die eigene Szene ja, ein Posten- oder Board-Token nie.
 
@@ -191,7 +191,7 @@ class StreamSceneShareLinkTest {
         val sceneId = (!StreamSceneService.createScene(eventId, sceneRequest("Rennen"))).dto.id
         val link = (!StreamSceneService.createShareLink(eventId, sceneId, userId)).dto
 
-        !TimingDeviceTokenService.revoke(eventId, link.deviceTokenId, hasEventPrivilege = false)
+        !TimingDeviceTokenService.revoke(eventId, link.deviceTokenId, hasTimingPrivilege = false)
 
         assertKIOFails(TimingError.DeviceTokenInvalid) {
             TimingDeviceTokenService.validateForStreamScene(link.token, eventId, sceneId)
@@ -205,7 +205,7 @@ class StreamSceneShareLinkTest {
         val station = (!TimingDeviceTokenService.shareLink(eventId, stationId, userId)).dto
 
         assertKIOFails(AuthError.PrivilegeMissing) {
-            TimingDeviceTokenService.revoke(eventId, station.deviceToken.id, hasEventPrivilege = false)
+            TimingDeviceTokenService.revoke(eventId, station.deviceToken.id, hasTimingPrivilege = false)
         }
         // Unverändert gültig - der abgelehnte Versuch darf das Token nicht angekratzt haben.
         assertKIOSucceeds {
@@ -229,7 +229,7 @@ class StreamSceneShareLinkTest {
         val board = (!TimingDeviceTokenService.shareLinkForBoard(eventId, boardId, userId)).dto
 
         assertKIOFails(AuthError.PrivilegeMissing) {
-            TimingDeviceTokenService.revoke(eventId, board.deviceTokenId, hasEventPrivilege = false)
+            TimingDeviceTokenService.revoke(eventId, board.deviceTokenId, hasTimingPrivilege = false)
         }
     }
 

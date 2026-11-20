@@ -36,7 +36,7 @@ fun Route.competitionExecution() {
         }
         delete {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateEventGlobal)
+                !authenticate(Privilege.UpdateExecutionGlobal)
                 val eventId = !pathParam("eventId", uuid)
                 val competitionId = !pathParam("competitionId", uuid)
 
@@ -46,7 +46,7 @@ fun Route.competitionExecution() {
         route("/createNextRound") {
             post {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateExecutionGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val competitionId = !pathParam("competitionId", uuid)
 
@@ -74,7 +74,7 @@ fun Route.competitionExecution() {
             route("/data") {
                 put {
                     call.respondComprehension {
-                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val user = !authenticate(Privilege.UpdateExecutionGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val competitionMatchId = !pathParam("competitionMatchId", uuid)
 
@@ -91,7 +91,7 @@ fun Route.competitionExecution() {
             route("/activation") {
                 put {
                     call.respondComprehension {
-                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val user = !authenticate(Privilege.UpdateExecutionGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val competitionMatchId = !pathParam("competitionMatchId", uuid)
 
@@ -111,7 +111,7 @@ fun Route.competitionExecution() {
             // Ist-Start aus dem Büro — dasselbe „Läuft" wie im Schiedsrichter-Dashboard.
             put("/mark-started") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateExecutionGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val competitionMatchId = !pathParam("competitionMatchId", uuid)
 
@@ -126,7 +126,7 @@ fun Route.competitionExecution() {
             // Freilos "muss gefahren werden" — nur an einem Freilos-Lauf, siehe Service-KDoc.
             put("/bye-must-race") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateExecutionGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val competitionId = !pathParam("competitionId", uuid)
                     val competitionMatchId = !pathParam("competitionMatchId", uuid)
@@ -147,7 +147,7 @@ fun Route.competitionExecution() {
             // das im REGATTABUERO-Modus sperrt. Siehe Service-KDoc.
             put("/finish") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateExecutionGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val competitionMatchId = !pathParam("competitionMatchId", uuid)
                     val openResults = !optionalQueryParam("openResults", enum<OpenResultHandling>())
@@ -164,7 +164,7 @@ fun Route.competitionExecution() {
             // Beenden zurücknehmen — nur in der jüngsten Runde, siehe Service-KDoc.
             put("/reopen") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateExecutionGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val competitionId = !pathParam("competitionId", uuid)
                     val competitionMatchId = !pathParam("competitionMatchId", uuid)
@@ -181,7 +181,7 @@ fun Route.competitionExecution() {
             // (siehe Service-KDoc). Nur solange die Folgerunde keine erzeugten Läufe hat.
             put("/reset") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateExecutionGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val competitionId = !pathParam("competitionId", uuid)
                     val competitionMatchId = !pathParam("competitionMatchId", uuid)
@@ -197,7 +197,7 @@ fun Route.competitionExecution() {
             route("/results") {
                 put {
                     call.respondComprehension {
-                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val user = !authenticate(Privilege.UpdateExecutionGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val competitionId = !pathParam("competitionId", uuid)
                         val competitionMatchId = !pathParam("competitionMatchId", uuid)
@@ -216,7 +216,7 @@ fun Route.competitionExecution() {
 
             put("/results-file") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticate(Privilege.UpdateExecutionGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val competitionId = !pathParam("competitionId", uuid)
                     val competitionMatchId = !pathParam("competitionMatchId", uuid)
@@ -268,7 +268,7 @@ fun Route.competitionExecution() {
             // einspielen, wenn am Steg das Netz fehlt. Eigener Parser fürs „Results"-Blatt.
             put("/results-file/raceclocker") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticateAny(Privilege.UpdateExecutionGlobal, Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val competitionId = !pathParam("competitionId", uuid)
                     val competitionMatchId = !pathParam("competitionMatchId", uuid)
@@ -316,7 +316,7 @@ fun Route.competitionExecution() {
 
             post("/results/from-raceclocker") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticateAny(Privilege.UpdateExecutionGlobal, Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val competitionId = !pathParam("competitionId", uuid)
                     val competitionMatchId = !pathParam("competitionMatchId", uuid)
@@ -332,7 +332,7 @@ fun Route.competitionExecution() {
 
             post("/results/raceclocker/resume") {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateEventGlobal)
+                    val user = !authenticateAny(Privilege.UpdateExecutionGlobal, Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val competitionId = !pathParam("competitionId", uuid)
                     val competitionMatchId = !pathParam("competitionMatchId", uuid)
