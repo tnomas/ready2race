@@ -101,7 +101,6 @@ const EventSetupPage = lazyPage(() => import('./pages/event/EventSetupPage.tsx')
 const CompetitionPage = lazyPage(() => import('./pages/event/CompetitionPage.tsx'))
 const EventDayPage = lazyPage(() => import('./pages/event/EventDayPage.tsx'))
 const EventInfoPage = lazyPage(() => import('./pages/event/EventInfoPage.tsx'))
-const EventStreamScenesPage = lazyPage(() => import('./pages/event/EventStreamScenesPage.tsx'))
 const AthleteBoardPage = lazyPage(() => import('./pages/event/AthleteBoardPage.tsx'))
 const BoardDisplayPage = lazyPage(() => import('./pages/event/BoardDisplayPage.tsx'))
 const StreamScenePage = lazyPage(() => import('./pages/event/StreamScenePage.tsx'))
@@ -482,20 +481,18 @@ export const eventInfoRoute = createRoute({
     component: EventInfoPage,
 })
 
-// Die Szenen-VERWALTUNG des Livestreams — bis zum 31.08.2026 wohnte sie mit den Boards zusammen
-// auf `eventInfoRoute`, jetzt getrennt (siehe EventStreamScenesPage). Dieselbe Rechte-Tür wie
-// das Kontroll-Panel darunter: READ STREAM ODER READ EVENT, von Hand geprüft, weil `checkAuth`
-// nur ein einzelnes Privileg kennt. Zum Nicht-Konflikt mit der öffentlichen Bühnen-Route
-// (`event/$eventId/stream/$sceneId`) siehe den Kommentar an `eventStreamPanelRoute`.
+// Die frühere Szenen-Verwaltung (`streamScenes`) gibt es nicht mehr: Szenen und Grafiken richtet
+// man in der Regie ein (ADR-0118). Alte Links führen dorthin, gleich in den Einrichten-Zustand.
 export const eventStreamScenesRoute = createRoute({
     getParentRoute: () => eventRoute,
     path: 'streamScenes',
-    component: EventStreamScenesPage,
-    beforeLoad: ({context, location}) => {
-        checkAuth(context, location)
-        if (!context.checkPrivilege(readStreamGlobal) && !context.checkPrivilege(readEventGlobal)) {
-            throw redirect({to: '/dashboard'})
-        }
+    beforeLoad: ({params}) => {
+        throw redirect({
+            to: '/event/$eventId/streamPanel',
+            params: {eventId: params.eventId},
+            search: {setup: 'scene'},
+            replace: true,
+        })
     },
 })
 
@@ -526,7 +523,7 @@ export const eventLiveDashboardRoute = createRoute({
 })
 
 // Das Regie-Board des Livestreams (seit 02.09.2026 ein Vollbild-Arbeitsplatz statt des alten
-// Kontroll-Panels, Adresse unverändert). Wie `eventStreamScenesRoute` braucht es
+// Kontroll-Panels, Adresse unverändert). Es braucht
 // eines der beiden Leserechte, READ STREAM ODER READ EVENT — `checkAuth` kennt nur ein einzelnes
 // Privileg, deshalb hier von Hand wie bei `eventTimingStartDisplayRoute`. Diese Route liegt
 // bewusst unter `eventRoute` (angemeldete Veranstaltungsverwaltung) und trägt NUR das Segment
@@ -539,9 +536,28 @@ export const eventStreamPanelRoute = createRoute({
     path: 'streamPanel',
     // Regie-Arbeitsplatz im Vollbild: dezenter Hinweis statt Fehlerbox, Kreisel beim Laden bleibt.
     errorComponent: DisplayRouteError,
+    // `?setup=scene`: die Regie im Einrichten-Zustand (Zahnrad der App, ADR-0118).
+    validateSearch: ({setup}: {setup?: string} & SearchSchemaInput): {setup?: 'scene'} => ({
+        setup: setup === 'scene' ? 'scene' : undefined,
+    }),
     component: withPreload(StreamDirectorPage, function EventStreamPanel() {
         const {eventId} = eventRoute.useParams()
-        return <StreamDirectorPage eventId={eventId} />
+        const {setup} = eventStreamPanelRoute.useSearch()
+        const navigate = useNavigate()
+        return (
+            <StreamDirectorPage
+                eventId={eventId}
+                setup={setup === 'scene'}
+                onSetupChange={on =>
+                    void navigate({
+                        to: '/event/$eventId/streamPanel',
+                        params: {eventId},
+                        search: {setup: on ? 'scene' : undefined},
+                        replace: true,
+                    })
+                }
+            />
+        )
     }),
     beforeLoad: ({context, location}) => {
         checkAuth(context, location)
@@ -995,7 +1011,7 @@ export const invoicesRoute = createRoute({
 })
 
 // Materialvermietung: eine READ MATERIAL in irgendeinem Scope (OWN oder GLOBAL) reicht zum
-// Betreten, wie bei `eventStreamScenesRoute` von Hand geprüft, da `checkAuth` nur ein einzelnes
+// Betreten, wie bei `eventStreamPanelRoute` von Hand geprüft, da `checkAuth` nur ein einzelnes
 // Privileg kennt. Unter `mainLayoutRoute` (nicht `rootRoute`), damit Kopfleiste und Seitenleiste
 // erhalten bleiben.
 export const materialRoute = createRoute({

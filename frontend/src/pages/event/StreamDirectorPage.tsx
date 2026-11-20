@@ -1,18 +1,38 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
-import {Box, Button, CssBaseline, Stack, ThemeProvider, Typography, useTheme} from '@mui/material'
+import {
+    Box,
+    Button,
+    ButtonBase,
+    Collapse,
+    CssBaseline,
+    Stack,
+    ThemeProvider,
+    Typography,
+    useTheme,
+} from '@mui/material'
+import AddIcon from '@mui/icons-material/Add'
 import LinkIcon from '@mui/icons-material/Link'
-import TuneIcon from '@mui/icons-material/Tune'
-import ViewCarouselOutlinedIcon from '@mui/icons-material/ViewCarouselOutlined'
 import {useTranslation} from 'react-i18next'
 import {format} from 'date-fns'
 import {useNavigate} from '@tanstack/react-router'
 import {
+    createStreamScene,
+    deleteStreamScene,
     getEvent,
     getStreamPickerMatches,
     getStreamSceneView,
     getStreamScenes,
+    updateStreamScene,
+    updateStreamSceneGraphics,
 } from '@api/sdk.gen.ts'
-import {StreamPickerMatchDto, StreamSceneDto, StreamSceneViewDto} from '@api/types.gen.ts'
+import {
+    StreamGraphicType,
+    StreamPickerMatchDto,
+    StreamSceneDto,
+    StreamSceneGraphicDto,
+    StreamSceneRequest,
+    StreamSceneViewDto,
+} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
@@ -30,15 +50,28 @@ import {sceneViewErrorKey} from '@components/event/stream/director/directorError
 import {graphicFeed} from '@components/event/stream/director/graphicFeed.ts'
 import {useTrialControls} from '@components/event/stream/director/useTrialControls.ts'
 import {newerSceneView} from '@components/event/stream/streamScenePush.ts'
-import StreamGraphicConfigDialog from '@components/event/stream/StreamGraphicConfigDialog.tsx'
 import StreamSceneShareDialog from '@components/event/stream/StreamSceneShareDialog.tsx'
 import {STREAM_GRAPHIC_TYPES} from '@components/event/stream/streamGraphicCatalog.ts'
+import {extractErrorReason} from '@components/event/stream/streamApiError.ts'
 import {STREAM_PRELOAD_FONT_FACES} from '@components/event/stream/graphics/design/streamTheme.ts'
+import GraphicSetupCard from '@components/event/stream/director/setup/GraphicSetupCard.tsx'
+import PlacementMap from '@components/event/stream/director/setup/PlacementMap.tsx'
+import SceneSetupPanel from '@components/event/stream/director/setup/SceneSetupPanel.tsx'
+import {
+    nextSceneName,
+    placeGraphic,
+    sceneGraphics,
+    sceneRequest,
+} from '@components/event/stream/director/setup/streamSetupLogic.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
-import {ButtonLink} from '@components/ui'
-import {workplaceBackLink} from './eventApps.ts'
+import {startPageRedirect, workplaceBackLink} from './eventApps.ts'
 
-type Props = {eventId: string}
+type Props = {
+    eventId: string
+    /** Einrichten-Zustand (ADR-0118), aus der Adresse `?setup=scene`. */
+    setup: boolean
+    onSetupChange: (setup: boolean) => void
+}
 
 /**
  * Sicherheitstakt für die Lauf-Liste, ZUSÄTZLICH zum sofortigen Nachladen bei Kanal-Reconnect
@@ -57,17 +90,25 @@ const CLOCK_TICK_MS = 1_000
  * Abonniert denselben Kanal wie die Bühne (`useStreamSceneSocket`): Das Board zeigt per
  * Konstruktion genau den Stand, den Wirecast gerade bekommt, nie einen eigenen Zwischenstand.
  */
-const StreamDirectorPage = ({eventId}: Props) => {
+const StreamDirectorPage = ({eventId, setup: setupRequested, onSetupChange}: Props) => {
     const {t} = useTranslation()
+    const feedback = useFeedback()
     useDocumentTitle(t('event.stream.director.title'))
     const baseTheme = useTheme()
     const theme = useMemo(() => directorTheme(baseTheme), [baseTheme])
     const navigate = useNavigate()
     const user = useUser()
-    // Zurück in die App Livestream (Szenen), siehe `workplaceBackLink` (ADR-0112).
-    const goBack = () => void navigate(workplaceBackLink(eventId, 'director', user))
+    // Die Regie ist der einzige Bereich der App Livestream. Zurück führt auf die Startseite der
+    // Veranstaltung — außer für Personen mit nur dieser App: Die Startseite schickte sie gleich
+    // wieder her, der Pfeil entfällt (wie beim Schiedsrichter-Dashboard).
+    const goBack =
+        startPageRedirect(user)?.id === 'director'
+            ? undefined
+            : () => void navigate(workplaceBackLink(eventId, 'director', user))
     const canEdit =
         user.checkPrivilege(updateStreamGlobal) || user.checkPrivilege(updateEventGlobal)
+    // Einrichten nur, wer ändern darf; eine Adresse mit `?setup` öffnet für alle anderen die Regie.
+    const setup = canEdit && setupRequested
 
     const {data: event} = useFetch(signal => getEvent({signal, path: {eventId}}), {deps: [eventId]})
     const [scenesReload, setScenesReload] = useState(0)
@@ -82,6 +123,41 @@ const StreamDirectorPage = ({eventId}: Props) => {
         if (sceneId === null && scenes && scenes.length > 0) setSceneId(scenes[0].id)
     }, [scenes, sceneId])
     const scene = scenes?.find(s => s.id === sceneId) ?? null
+
+    // Neue Szene: sofort mit freiem Namen anlegen, wählen und einrichten (kein Formular vorweg).
+    const [creating, setCreating] = useState(false)
+    const addScene = async () => {
+        setCreating(true)
+        try {
+            const {data, error} = await createStreamScene({
+                path: {eventId},
+                body: {
+                    name: nextSceneName(t('event.stream.setup.sceneBase'), scenes ?? []),
+                    background: 'TRANSPARENT',
+                    safeAreaPercent: 0,
+                },
+            })
+            if (error || !data) {
+                feedback.error(extractErrorReason(error) ?? t('common.error.unexpected'))
+                return
+            }
+            setSceneId(data.id)
+            setScenesReload(n => n + 1)
+            onSetupChange(true)
+        } catch {
+            feedback.error(t('common.error.network'))
+        } finally {
+            setCreating(false)
+        }
+    }
+    const setupControls = canEdit
+        ? {
+              active: setup,
+              onToggle: () => onSetupChange(!setup),
+              onAddScene: () => void addScene(),
+              busy: creating,
+          }
+        : undefined
 
     const [fullscreen, setFullscreen] = useState(false)
     useEffect(() => {
@@ -121,10 +197,16 @@ const StreamDirectorPage = ({eventId}: Props) => {
                         scenes={scenes ?? []}
                         eventName={event?.name ?? null}
                         canEdit={canEdit}
+                        setup={setup}
+                        setupControls={setupControls}
                         fullscreen={fullscreen}
                         onToggleFullscreen={toggleFullscreen}
                         onSelectScene={setSceneId}
                         onScenesChanged={() => setScenesReload(n => n + 1)}
+                        onSceneDeleted={() => {
+                            setSceneId(scenes?.find(s => s.id !== sceneId)?.id ?? null)
+                            setScenesReload(n => n + 1)
+                        }}
                         onBack={goBack}
                     />
                 ) : (
@@ -138,19 +220,23 @@ const StreamDirectorPage = ({eventId}: Props) => {
                             fullscreen={fullscreen}
                             onToggleFullscreen={toggleFullscreen}
                             onBack={goBack}
+                            setup={setupControls}
                         />
                         {scenes && scenes.length === 0 && (
                             <Stack alignItems="center" spacing={2} sx={{p: 6}}>
                                 <Typography color="text.secondary">
                                     {t('event.stream.scenes.none')}
                                 </Typography>
-                                <ButtonLink
-                                    to="/event/$eventId/streamScenes"
-                                    params={{eventId}}
-                                    variant="outlined"
-                                    startIcon={<ViewCarouselOutlinedIcon />}>
-                                    {t('event.stream.director.manageScenes')}
-                                </ButtonLink>
+                                {canEdit && (
+                                    <Button
+                                        variant="contained"
+                                        startIcon={<AddIcon />}
+                                        disabled={creating}
+                                        onClick={() => void addScene()}
+                                        sx={{cursor: 'pointer'}}>
+                                        {t('event.stream.setup.firstScene')}
+                                    </Button>
+                                )}
                             </Stack>
                         )}
                     </>
@@ -166,11 +252,14 @@ type SceneProps = {
     scenes: StreamSceneDto[]
     eventName: string | null
     canEdit: boolean
+    setup: boolean
+    setupControls: React.ComponentProps<typeof DirectorHeader>['setup']
     fullscreen: boolean
     onToggleFullscreen: () => void
     onSelectScene: (sceneId: string) => void
     onScenesChanged: () => void
-    onBack: () => void
+    onSceneDeleted: () => void
+    onBack?: () => void
 }
 
 /**
@@ -184,13 +273,17 @@ const DirectorScene = ({
     scenes,
     eventName,
     canEdit,
+    setup,
+    setupControls,
     fullscreen,
     onToggleFullscreen,
     onSelectScene,
     onScenesChanged,
+    onSceneDeleted,
     onBack,
 }: SceneProps) => {
     const {t} = useTranslation()
+    const theme = useTheme()
     const feedback = useFeedback()
     const {confirmAction} = useConfirmation()
     const sceneId = scene.id
@@ -280,8 +373,61 @@ const DirectorScene = ({
             ),
     })
 
-    const [configOpen, setConfigOpen] = useState(false)
     const [shareOpen, setShareOpen] = useState(false)
+
+    // --- Einrichten (ADR-0118) -----------------------------------------------------------------
+    // Jede Änderung gilt sofort: eine Grafik wird einzeln geschrieben (der Endpunkt nimmt
+    // Teilmengen und lässt die übrigen Grafiken der Szene stehen), die Szene als Ganzes.
+    const graphics = sceneGraphics(scene)
+    const [selectedType, setSelectedType] = useState<StreamGraphicType | null>(
+        () => graphics.find(g => g.enabled)?.type ?? graphics[0]?.type ?? null,
+    )
+    const [saving, setSaving] = useState(false)
+    const afterSave = () => {
+        initial.reload()
+        onScenesChanged()
+    }
+    const writeSetup = async (call: () => Promise<{error?: unknown}>) => {
+        setSaving(true)
+        try {
+            const {error} = await call()
+            if (error) {
+                feedback.error(extractErrorReason(error) ?? t('common.error.unexpected'))
+                return
+            }
+            afterSave()
+        } catch {
+            feedback.error(t('common.error.network'))
+        } finally {
+            setSaving(false)
+        }
+    }
+    const saveGraphic = (next: StreamSceneGraphicDto) =>
+        void writeSetup(() =>
+            updateStreamSceneGraphics({path: {eventId, sceneId}, body: {graphics: [next]}}),
+        )
+    const saveScene = (patch: Partial<StreamSceneRequest>) =>
+        void writeSetup(() =>
+            updateStreamScene({path: {eventId, sceneId}, body: sceneRequest(scene, patch)}),
+        )
+    const removeScene = () =>
+        confirmAction(
+            async () => {
+                const {error} = await deleteStreamScene({path: {eventId, sceneId}})
+                if (error) {
+                    feedback.error(t('common.error.unexpected'))
+                    return
+                }
+                feedback.success(t('event.stream.scenes.deleted'))
+                onSceneDeleted()
+            },
+            {
+                title: t('common.confirmDelete'),
+                content: t('event.stream.scenes.confirmDelete', {name: scene.name}),
+                okText: t('common.delete'),
+                destructive: true,
+            },
+        )
 
     const inactiveTypes = STREAM_GRAPHIC_TYPES.filter(
         type => !scene.graphics.some(graphic => graphic.type === type && graphic.enabled),
@@ -304,7 +450,27 @@ const DirectorScene = ({
                 fullscreen={fullscreen}
                 onToggleFullscreen={onToggleFullscreen}
                 onBack={onBack}
+                setup={setupControls}
             />
+
+            {setup && (
+                <Box
+                    role={'status'}
+                    sx={{
+                        px: 2,
+                        py: 0.75,
+                        flexShrink: 0,
+                        borderBottom: `1px solid ${DIRECTOR_COLORS.border}`,
+                        borderLeft: `4px solid ${DIRECTOR_COLORS.noFeed}`,
+                        backgroundColor: 'rgba(245, 179, 66, 0.08)',
+                    }}>
+                    <Typography
+                        variant="body2"
+                        sx={{color: DIRECTOR_COLORS.noFeed, fontWeight: 700}}>
+                        {t('event.stream.setup.banner')}
+                    </Typography>
+                </Box>
+            )}
 
             <Box
                 sx={{
@@ -324,7 +490,25 @@ const DirectorScene = ({
                         hint={t('event.stream.director.programHint')}>
                         {view ? (
                             <>
-                                <StreamPreview view={view} clockOffsetMs={clockOffsetMs} />
+                                <Box sx={{position: 'relative'}}>
+                                    <StreamPreview view={view} clockOffsetMs={clockOffsetMs} />
+                                    {setup && (
+                                        <PlacementMap
+                                            graphics={graphics}
+                                            selected={selectedType}
+                                            onSelect={setSelectedType}
+                                            onPlace={placement => {
+                                                const current = graphics.find(
+                                                    g => g.type === selectedType,
+                                                )
+                                                const next = current
+                                                    ? placeGraphic(current, placement)
+                                                    : null
+                                                if (next) saveGraphic(next)
+                                            }}
+                                        />
+                                    )}
+                                </Box>
                                 <Stack
                                     direction="row"
                                     spacing={0.75}
@@ -392,96 +576,160 @@ const DirectorScene = ({
                         </Section>
 
                         <Section title={t('event.stream.director.scene')}>
-                            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                                {canEdit && (
-                                    <Button
-                                        variant="outlined"
-                                        startIcon={<TuneIcon />}
-                                        onClick={() => setConfigOpen(true)}>
-                                        {t('event.stream.scenes.configureGraphics')}
-                                    </Button>
-                                )}
-                                {canEdit && (
-                                    <Button
-                                        variant="outlined"
-                                        startIcon={<LinkIcon />}
-                                        onClick={() => setShareOpen(true)}>
-                                        {t('event.stream.director.shareLink')}
-                                    </Button>
-                                )}
-                                <ButtonLink
-                                    to="/event/$eventId/streamScenes"
-                                    params={{eventId}}
-                                    variant="text"
-                                    startIcon={<ViewCarouselOutlinedIcon />}>
-                                    {t('event.stream.director.manageScenes')}
-                                </ButtonLink>
-                            </Stack>
+                            {setup ? (
+                                <SceneSetupPanel
+                                    scene={scene}
+                                    busy={saving}
+                                    onSave={saveScene}
+                                    onShare={() => setShareOpen(true)}
+                                    onDelete={removeScene}
+                                />
+                            ) : (
+                                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                                    {canEdit && (
+                                        <Button
+                                            variant="outlined"
+                                            startIcon={<LinkIcon />}
+                                            onClick={() => setShareOpen(true)}>
+                                            {t('event.stream.director.shareLink')}
+                                        </Button>
+                                    )}
+                                    {!canEdit && (
+                                        <Typography variant="caption" color="text.secondary">
+                                            {scene.name}
+                                        </Typography>
+                                    )}
+                                </Stack>
+                            )}
                         </Section>
                     </Stack>
                 </Stack>
 
-                {/* Rechte Spalte: Grafiken */}
-                <Stack spacing={1.5} sx={{minHeight: 0, overflowY: {md: 'auto'}, pr: {md: 0.5}}}>
-                    {view && view.graphics.length === 0 && (
-                        <Typography color="text.secondary" sx={{p: 2}}>
-                            {t('event.stream.panel.noGraphics')}
+                {/* Rechte Spalte: Grafiken — im Einrichten alle acht zum Einstellen, sonst die
+                    eingeschalteten mit ihren Regie-Schaltern. */}
+                {setup ? (
+                    <Stack spacing={1} sx={{minHeight: 0, overflowY: {md: 'auto'}, pr: {md: 0.5}}}>
+                        <Typography variant="caption" color="text.secondary" sx={{px: 0.5}}>
+                            {t('event.stream.setup.graphicsHint')}
                         </Typography>
-                    )}
-                    {view && view.graphics.length > 0 && (
-                        <Box
-                            sx={{
-                                display: 'grid',
-                                gap: 1.5,
-                                gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-                            }}>
-                            {view.graphics.map(graphic => (
-                                <DirectorGraphicCard
+                        {graphics.map(graphic => {
+                            const open = graphic.type === selectedType
+                            return (
+                                <Box
                                     key={graphic.type}
-                                    eventId={eventId}
-                                    view={view}
-                                    graphic={graphic}
-                                    matchOptions={matchOptions}
-                                    clockOffsetMs={clockOffsetMs}
-                                    canEdit={canEdit}
-                                />
-                            ))}
-                        </Box>
-                    )}
-                    {inactiveTypes.length > 0 && (
-                        <Section
-                            title={t('event.stream.director.inactive')}
-                            hint={t('event.stream.director.inactiveHint')}>
-                            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
-                                {inactiveTypes.map(type => (
-                                    <Typography
-                                        key={type}
-                                        variant="caption"
+                                    sx={{
+                                        borderRadius: 1.5,
+                                        border: `1px solid ${open ? theme.palette.primary.main : DIRECTOR_COLORS.border}`,
+                                        backgroundColor: open
+                                            ? DIRECTOR_COLORS.raised
+                                            : DIRECTOR_COLORS.paper,
+                                    }}>
+                                    <ButtonBase
+                                        onClick={() => setSelectedType(open ? null : graphic.type)}
+                                        aria-expanded={open}
                                         sx={{
-                                            px: 1,
-                                            py: 0.5,
-                                            borderRadius: 0.5,
-                                            border: `1px dashed ${DIRECTOR_COLORS.border}`,
-                                            color: 'text.secondary',
+                                            width: '100%',
+                                            justifyContent: 'flex-start',
+                                            gap: 1.5,
+                                            px: 1.5,
+                                            py: 1.25,
+                                            cursor: 'pointer',
+                                            borderRadius: 1.5,
                                         }}>
-                                        {t(`event.stream.scenes.type.${type}`)}
-                                    </Typography>
+                                        <Box
+                                            aria-hidden
+                                            sx={{
+                                                width: 10,
+                                                height: 10,
+                                                borderRadius: '50%',
+                                                flexShrink: 0,
+                                                backgroundColor: graphic.enabled
+                                                    ? DIRECTOR_COLORS.ready
+                                                    : 'transparent',
+                                                border: `2px solid ${graphic.enabled ? DIRECTOR_COLORS.ready : DIRECTOR_COLORS.off}`,
+                                            }}
+                                        />
+                                        <Typography
+                                            sx={{fontWeight: 700, flex: 1, textAlign: 'left'}}>
+                                            {t(`event.stream.scenes.type.${graphic.type}`)}
+                                        </Typography>
+                                        <Typography variant="caption" color="text.secondary">
+                                            {graphic.enabled
+                                                ? t(
+                                                      `event.stream.scenes.placement.${graphic.placement}`,
+                                                  )
+                                                : t('event.stream.setup.disabled')}
+                                        </Typography>
+                                    </ButtonBase>
+                                    <Collapse in={open} unmountOnExit>
+                                        <Box sx={{px: 1.5, pb: 1.5}}>
+                                            <GraphicSetupCard
+                                                eventId={eventId}
+                                                graphic={graphic}
+                                                busy={saving}
+                                                onChange={saveGraphic}
+                                            />
+                                        </Box>
+                                    </Collapse>
+                                </Box>
+                            )
+                        })}
+                    </Stack>
+                ) : (
+                    <Stack
+                        spacing={1.5}
+                        sx={{minHeight: 0, overflowY: {md: 'auto'}, pr: {md: 0.5}}}>
+                        {view && view.graphics.length === 0 && (
+                            <Typography color="text.secondary" sx={{p: 2}}>
+                                {t('event.stream.panel.noGraphics')}
+                            </Typography>
+                        )}
+                        {view && view.graphics.length > 0 && (
+                            <Box
+                                sx={{
+                                    display: 'grid',
+                                    gap: 1.5,
+                                    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                                }}>
+                                {view.graphics.map(graphic => (
+                                    <DirectorGraphicCard
+                                        key={graphic.type}
+                                        eventId={eventId}
+                                        view={view}
+                                        graphic={graphic}
+                                        matchOptions={matchOptions}
+                                        clockOffsetMs={clockOffsetMs}
+                                        canEdit={canEdit}
+                                    />
                                 ))}
-                            </Stack>
-                        </Section>
-                    )}
-                </Stack>
+                            </Box>
+                        )}
+                        {inactiveTypes.length > 0 && (
+                            <Section
+                                title={t('event.stream.director.inactive')}
+                                hint={t('event.stream.director.inactiveHint')}>
+                                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                                    {inactiveTypes.map(type => (
+                                        <Typography
+                                            key={type}
+                                            variant="caption"
+                                            sx={{
+                                                px: 1,
+                                                py: 0.5,
+                                                borderRadius: 0.5,
+                                                border: `1px dashed ${DIRECTOR_COLORS.border}`,
+                                                color: 'text.secondary',
+                                            }}>
+                                            {t(`event.stream.scenes.type.${type}`)}
+                                        </Typography>
+                                    ))}
+                                </Stack>
+                            </Section>
+                        )}
+                    </Stack>
+                )}
             </Box>
 
-            {canEdit && (
-                <StreamGraphicConfigDialog
-                    open={configOpen}
-                    onClose={() => setConfigOpen(false)}
-                    eventId={eventId}
-                    scene={scene}
-                    onSaved={onScenesChanged}
-                />
-            )}
             {canEdit && (
                 <StreamSceneShareDialog
                     open={shareOpen}

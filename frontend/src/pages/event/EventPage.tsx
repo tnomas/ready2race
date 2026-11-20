@@ -34,7 +34,7 @@ import {
     visibleEventApps,
 } from './eventApps.ts'
 import EventStartPage, {EventDetails, RegisterButton} from './EventStartPage.tsx'
-import {parseSettingsParam} from './appSettingsLogic.ts'
+import {parseSettingsParam, settingsWorkplaceTarget} from './appSettingsLogic.ts'
 import {useAppSettings, useAppSettingsChanged} from '@components/appbar/appSettingsContext.ts'
 
 // Bereiche mit schweren Abhängigkeiten (Zeitplan mit Drag-and-drop, Schichtplan-Kalender,
@@ -86,6 +86,12 @@ const EventPage = () => {
     const settingsRequest = parseSettingsParam(search.settings, search.pane)
     useEffect(() => {
         if (!settingsRequest || !appSettings.available) return
+        // Zeitnahme und Livestream richtet man in ihrem Arbeitsplatz ein (ADR-0118).
+        const workplace = settingsWorkplaceTarget(settingsRequest)
+        if (workplace) {
+            void navigate({...areaLink(eventId, workplace), replace: true})
+            return
+        }
         appSettings.open(settingsRequest)
         void navigate({
             to: '/event/$eventId',

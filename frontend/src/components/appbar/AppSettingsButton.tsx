@@ -19,8 +19,8 @@ type Props = {
 
 /**
  * „⚙" der geöffneten App (Design 5.2, ADR-0116): öffnet ihre Einstellungen als Seitenfläche über
- * dem Arbeitsbild. Es gibt keinen zweiten Weg dorthin. Livestream springt bis A3b auf die
- * Szenen-Verwaltung.
+ * dem Arbeitsbild. Es gibt keinen zweiten Weg dorthin. Zeitnahme und Livestream führen in ihren
+ * Arbeitsplatz im Zustand „Einrichten" (Leitstand, Regie; ADR-0118).
  */
 const AppSettingsButton = ({eventId, place}: Props) => {
     const {t} = useTranslation()
@@ -32,7 +32,7 @@ const AppSettingsButton = ({eventId, place}: Props) => {
     const label = t('apps.frame.appSettings', {app: t(place.app.nameKey)})
 
     if (settings.kind === 'target') {
-        const active = place.area === null
+        const active = place.area === null && settings.target.kind !== 'workplace'
         return (
             <Tooltip title={label}>
                 <IconButtonLink

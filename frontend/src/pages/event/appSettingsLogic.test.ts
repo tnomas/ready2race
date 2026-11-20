@@ -10,7 +10,12 @@ import {
     visibleEventApps,
     visibleSettingsSections,
 } from './eventApps.ts'
-import {legacySettingsTarget, parseSettingsParam, settingsParam} from './appSettingsLogic.ts'
+import {
+    legacySettingsTarget,
+    parseSettingsParam,
+    settingsParam,
+    settingsWorkplaceTarget,
+} from './appSettingsLogic.ts'
 
 const p = (action: Action, resource: Resource, scope: Scope = 'GLOBAL'): Privilege => ({
     action,
@@ -97,9 +102,16 @@ describe('Abschnitte der Einstellungen je Rolle', () => {
         expect(appSettingsVisible(app('raceOffice'), readOnly)).toBe(false)
     })
 
-    test('Zeitnahme-Konfiguration nur mit dem Leitstand (UPDATE EVENT)', () => {
+    test('Zeitnahme richtet man im Leitstand ein (nur mit UPDATE EVENT)', () => {
+        expect(app('timing').settings).toEqual(
+            expect.objectContaining({
+                kind: 'target',
+                target: {kind: 'workplace', workplace: 'leitstand', setup: true},
+            }),
+        )
         expect(appSettingsVisible(app('timing'), timekeeper)).toBe(false)
-        expect(sectionIds('timing', admin)).toEqual(['timing'])
+        expect(appSettingsVisible(app('timing'), admin)).toBe(true)
+        expect(sectionIds('timing', admin)).toEqual([])
     })
 
     test('Anzeigen: Sprecher sieht „Pausen auf Anzeigen" lesend', () => {
@@ -114,9 +126,24 @@ describe('Abschnitte der Einstellungen je Rolle', () => {
         expect(editable('material', admin)).toEqual(['offers', 'providers'])
     })
 
-    test('Livestream springt (bis A3b) auf die Szenen-Verwaltung', () => {
-        expect(app('livestream').settings?.kind).toBe('target')
+    test('Livestream richtet man in der Regie ein; Lesende sehen kein Zahnrad', () => {
+        expect(app('livestream').settings).toEqual(
+            expect.objectContaining({
+                kind: 'target',
+                target: {kind: 'workplace', workplace: 'director', setup: true},
+            }),
+        )
         expect(appSettingsVisible(app('livestream'), admin)).toBe(true)
+    })
+
+    test('?settings= einer App mit Arbeitsplatz führt dorthin, sonst in die Seitenfläche', () => {
+        expect(settingsWorkplaceTarget({app: 'timing'})).toEqual({
+            kind: 'workplace',
+            workplace: 'leitstand',
+            setup: true,
+        })
+        expect(settingsWorkplaceTarget({app: 'livestream'})?.kind).toBe('workplace')
+        expect(settingsWorkplaceTarget({app: 'raceOffice', section: 'raceDay'})).toBeNull()
     })
 
     test('Sprecher und Helfer haben kein Zahnrad im Rahmen', () => {

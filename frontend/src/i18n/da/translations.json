@@ -2773,16 +2773,9 @@
         "paused": "Pause"
       },
       "scenes": {
-        "title": "Scener",
         "none": "Endnu ingen scener oprettet",
-        "create": "Opret scene",
-        "edit": "Rediger scene",
-        "saved": "Scene gemt",
         "deleted": "Scene slettet",
         "confirmDelete": "Vil du virkelig slette scenen „{{name}}“? Scenevisningen og et eventuelt delt link viser derefter intet mere.",
-        "open": "Vis",
-        "copyUrl": "Kopiér URL",
-        "urlCopied": "URL kopieret",
         "name": "Navn",
         "background": {
           "label": "Baggrund",
@@ -2794,21 +2787,13 @@
         "safeAreaPercentHint": "Kant hele vejen rundt, som ingen grafik overskrider — til sendeteknikkens billedudsnit.",
         "validation": {
           "name": "Navnet må ikke være tomt",
-          "safeAreaPercent": "Skal ligge mellem 0 og 100",
-          "chromaColor": "Hex-farve påkrævet (f.eks. #00FF00), så længe baggrunden er chroma key"
+          "safeAreaPercent": "Skal ligge mellem 0 og 100"
         },
-        "graphicsCount": "{{enabled}}/{{total}} grafikker aktive",
-        "configureGraphics": "Konfigurer grafikker",
         "trialMode": {
-          "label": "Prøvetilstand",
-          "active": "Prøvetilstand aktiv",
           "hint": "Fodrer scenen med et simuleret demoløb uden at røre rigtige data.",
-          "on": "Prøvetilstand slået til",
-          "off": "Prøvetilstand slået fra",
           "error": "Prøvetilstanden kunne ikke skiftes."
         },
         "share": {
-          "action": "Del link",
           "title": "Del scenen „{{name}}“",
           "description": "Linket bærer denne scenes enhedsadgang: En Wirecast-/OBS-kilde behøver ingen login. Samme scene giver altid samme link — indtil det trækkes tilbage her.",
           "copy": "Kopiér link",
@@ -2828,7 +2813,6 @@
           }
         },
         "graphicDialog": {
-          "title": "Grafikker – {{name}}",
           "enabled": "Aktiv",
           "placement": "Placering",
           "size": {
@@ -2845,7 +2829,6 @@
           "imageForbidden": "For at vælge et billede kræves læseret til stævnet (READ EVENT) — med ren stream-ret forbliver valget tomt. Grafikken kan alligevel aktiveres; den viser så foreløbig intet billede.",
           "imageEmpty": "Endnu ingen dokumenter — upload først et billede via stævnets dokumenter.",
           "imageLoadError": "Dokumenterne kunne ikke indlæses.",
-          "saved": "Grafikker gemt",
           "showMaterial": "Vis altid materiel"
         },
         "type": {
@@ -2878,9 +2861,8 @@
         "nothingOnAir": "Ingen grafik på skærmen lige nu.",
         "scene": "Scene",
         "shareLink": "Link til Wirecast",
-        "manageScenes": "Administrér scener",
         "inactive": "Ikke aktive grafikker",
-        "inactiveHint": "Slå til under „Konfigurer grafikker“",
+        "inactiveHint": "Slå til via „Opsæt“",
         "forceHint": "Uden indhold viser tvunget visning intet.",
         "sceneGone": "Denne scene findes ikke længere — den er slettet eller hører til et andet stævne.",
         "health": {
@@ -2951,7 +2933,6 @@
       },
       "panel": {
         "title": "Kontrolpanel",
-        "open": "Åbn regi",
         "sceneSelect": "Scene",
         "noGraphics": "Denne scene har endnu ingen aktiveret grafik.",
         "health": {
@@ -2987,6 +2968,21 @@
       },
       "material": {
         "own": "egen båd"
+      },
+      "setup": {
+        "start": "Opsæt",
+        "done": "Færdig",
+        "addScene": "Ny scene",
+        "firstScene": "Opret første scene",
+        "sceneBase": "Scene",
+        "banner": "Opsætning: hver ændring gælder straks på scenen. For at kontrollere uden publikum: slå prøvetilstand til.",
+        "graphicsHint": "Vælg en grafik – her eller i forhåndsvisningen – og indstil den. Et klik på et fremhævet felt i forhåndsvisningen flytter den dertil.",
+        "enabled": "Til",
+        "disabled": "Fra",
+        "placementHint": "Eller klik på et fremhævet felt i forhåndsvisningen.",
+        "placeHere": "Flyt {{graphic}} til „{{placement}}“",
+        "placeHereShort": "hertil",
+        "deleteScene": "Slet scene"
       }
     },
     "material": {
@@ -3425,7 +3421,12 @@
       "ROLE": "Roller",
       "STAFF": "Rolletildeling",
       "SYSTEM": "Installation",
-      "MATERIAL": "Materieludlejning"
+      "MATERIAL": "Materieludlejning",
+      "COMPETITION": "Planlægning",
+      "EXECUTION": "Løbsdag",
+      "TIMING": "Tidtagning",
+      "TASK": "Hjælperopgaver",
+      "TEMPLATE": "Kataloger og skabeloner"
     }
   },
   "configuration": {
@@ -5335,7 +5336,6 @@
       "boards": "Boards",
       "speakerBoard": "Speaker-board",
       "director": "Regi",
-      "scenes": "Scener",
       "team": "Team & vagter",
       "helperApp": "Hjælper-app",
       "requests": "Forespørgsler",

@@ -238,7 +238,7 @@ describe('App-Verzeichnis: wer sieht welche App', () => {
         expect(appIds(announcer)).toEqual(['raceOffice', 'boards', 'speaker'])
         expect(startPageRedirect(announcer)).toBeNull()
         expect(appIds(streamDirector)).toEqual(['raceOffice', 'livestream'])
-        expect(startPageRedirect(streamDirector)?.id).toBe('scenes')
+        expect(startPageRedirect(streamDirector)?.id).toBe('director')
     })
 
     test('nur READ EVENT: lesendes Regattabüro, Einstieg im Renntag, ohne Zahnrad', () => {
@@ -337,7 +337,6 @@ describe('App-Verzeichnis: Ortung aus der Adresse', () => {
         ['register', 'raceOffice', 'registrations'],
         ['liveDashboard', 'referee', 'dashboard'],
         ['info', 'boards', 'boards'],
-        ['streamScenes', 'livestream', 'scenes'],
         ['streamPanel', 'livestream', 'director'],
     ])('Unterseite %s gehört zu %s › %s', (segment, appId, areaId) => {
         expect(locateInEvent({segment, tab: null}, admin)).toMatchObject({
@@ -410,8 +409,26 @@ describe('App-Verzeichnis: Ziele', () => {
     test('Einstieg einer App bevorzugt einen Bereich im Rahmen', () => {
         const timing = visibleEventApps(admin).find(a => a.id === 'timing')!
         expect(appEntryArea(timing, admin).id).toBe('stations')
+        // Livestream hat nur die Regie (Arbeitsplatz): die Szenen richtet man dort ein.
         const livestream = visibleEventApps(admin).find(a => a.id === 'livestream')!
-        expect(appEntryArea(livestream, admin).id).toBe('scenes')
+        expect(appEntryArea(livestream, admin).id).toBe('director')
+    })
+
+    test('Einrichten-Zustand der Arbeitsplätze in der Adresse', () => {
+        expect(areaLink('e1', {kind: 'workplace', workplace: 'leitstand', setup: true})).toEqual({
+            to: '/event/$eventId/timing/leitstand',
+            params: {eventId: 'e1'},
+            search: {setup: 'course'},
+        })
+        expect(areaLink('e1', {kind: 'workplace', workplace: 'director', setup: true})).toEqual({
+            to: '/event/$eventId/streamPanel',
+            params: {eventId: 'e1'},
+            search: {setup: 'scene'},
+        })
+        expect(areaLink('e1', {kind: 'workplace', workplace: 'director'})).toEqual({
+            to: '/event/$eventId/streamPanel',
+            params: {eventId: 'e1'},
+        })
     })
 
     test('Links der Bereiche', () => {
@@ -456,9 +473,8 @@ describe('App-Verzeichnis: Ziele', () => {
             params: {eventId: 'e2'},
             search: {tab: 'competitions'},
         })
-        const scenes = locateInEvent({segment: 'streamScenes', tab: null}, admin)
-        expect(scenes?.area?.id).toBe('scenes')
-        expect(switchEventLink('e2', {app: scenes!.app, area: null})).toEqual({
+        const stations = locateInEvent({segment: null, tab: 'stations'}, admin)
+        expect(switchEventLink('e2', {app: stations!.app, area: null})).toEqual({
             to: '/event/$eventId',
             params: {eventId: 'e2'},
         })
@@ -474,7 +490,11 @@ describe('App-Verzeichnis: Ziele', () => {
             params: {eventId: 'e1'},
             search: {tab: 'stations'},
         })
-        expect(workplaceBackLink('e1', 'director', admin).to).toBe('/event/$eventId/streamScenes')
+        // Die Regie hat keinen Bereich im Rahmen mehr: zurück auf die Startseite.
+        expect(workplaceBackLink('e1', 'director', admin)).toEqual({
+            to: '/event/$eventId',
+            params: {eventId: 'e1'},
+        })
         expect(workplaceBackLink('e1', 'speaker', admin)).toEqual({
             to: '/event/$eventId',
             params: {eventId: 'e1'},

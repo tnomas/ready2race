@@ -2773,16 +2773,9 @@
         "paused": "Pause"
       },
       "scenes": {
-        "title": "Szenen",
         "none": "Noch keine Szenen angelegt",
-        "create": "Szene anlegen",
-        "edit": "Szene bearbeiten",
-        "saved": "Szene gespeichert",
         "deleted": "Szene gelöscht",
         "confirmDelete": "Szene „{{name}}“ wirklich löschen? Die Bühne und ein etwaiger geteilter Link zeigen danach nichts mehr.",
-        "open": "Anzeigen",
-        "copyUrl": "URL kopieren",
-        "urlCopied": "URL kopiert",
         "name": "Name",
         "background": {
           "label": "Hintergrund",
@@ -2794,21 +2787,13 @@
         "safeAreaPercentHint": "Rand rundum, den keine Grafik überschreitet — für den Bildausschnitt der Sendetechnik.",
         "validation": {
           "name": "Name darf nicht leer sein",
-          "safeAreaPercent": "Muss zwischen 0 und 100 liegen",
-          "chromaColor": "Hex-Farbe nötig (z. B. #00FF00), solange der Hintergrund Chroma-Key ist"
+          "safeAreaPercent": "Muss zwischen 0 und 100 liegen"
         },
-        "graphicsCount": "{{enabled}}/{{total}} Grafiken aktiv",
-        "configureGraphics": "Grafiken konfigurieren",
         "trialMode": {
-          "label": "Testmodus",
-          "active": "Testmodus aktiv",
           "hint": "Speist die Szene mit einem simulierten Demo-Rennen, ohne echte Daten zu berühren.",
-          "on": "Testmodus eingeschaltet",
-          "off": "Testmodus ausgeschaltet",
           "error": "Testmodus konnte nicht umgeschaltet werden."
         },
         "share": {
-          "action": "Link teilen",
           "title": "Szene „{{name}}“ teilen",
           "description": "Der Link trägt den Geräte-Zugang dieser Szene: Eine Wirecast-/OBS-Quelle braucht keine Anmeldung. Dieselbe Szene liefert immer denselben Link — bis er hier zurückgezogen wird.",
           "copy": "Link kopieren",
@@ -2828,7 +2813,6 @@
           }
         },
         "graphicDialog": {
-          "title": "Grafiken – {{name}}",
           "enabled": "Aktiv",
           "placement": "Platz",
           "size": {
@@ -2845,7 +2829,6 @@
           "imageForbidden": "Zum Auswählen eines Bildes wird ein Veranstaltungs-Leserecht (READ EVENT) benötigt — mit reinem Stream-Recht bleibt die Auswahl leer. Aktivieren lässt sich die Grafik trotzdem, sie zeigt dann vorerst kein Bild.",
           "imageEmpty": "Noch keine Dokumente hinterlegt — zuerst ein Bild über die Dokumente der Veranstaltung hochladen.",
           "imageLoadError": "Dokumente konnten nicht geladen werden.",
-          "saved": "Grafiken gespeichert",
           "showMaterial": "Material immer zeigen"
         },
         "type": {
@@ -2878,9 +2861,8 @@
         "nothingOnAir": "Gerade keine Grafik auf Sendung.",
         "scene": "Szene",
         "shareLink": "Link für Wirecast",
-        "manageScenes": "Szenen verwalten",
         "inactive": "Nicht aktive Grafiken",
-        "inactiveHint": "Über „Grafiken konfigurieren“ einschalten",
+        "inactiveHint": "Über „Einrichten“ einschalten",
         "forceHint": "Ohne Inhalt blendet Erzwingen nichts ein.",
         "sceneGone": "Diese Szene gibt es nicht mehr — sie wurde gelöscht oder gehört zu einer anderen Veranstaltung.",
         "health": {
@@ -2951,7 +2933,6 @@
       },
       "panel": {
         "title": "Kontroll-Panel",
-        "open": "Regie öffnen",
         "sceneSelect": "Szene",
         "noGraphics": "Diese Szene hat noch keine aktivierte Grafik.",
         "health": {
@@ -2987,6 +2968,21 @@
       },
       "material": {
         "own": "eigenes Boot"
+      },
+      "setup": {
+        "start": "Einrichten",
+        "done": "Fertig",
+        "addScene": "Neue Szene",
+        "firstScene": "Erste Szene anlegen",
+        "sceneBase": "Szene",
+        "banner": "Einrichten: Jede Änderung gilt sofort auf der Bühne. Ohne Publikum prüfen: Probemodus einschalten.",
+        "graphicsHint": "Grafik anwählen – hier oder in der Vorschau – und einstellen. Ein Klick auf einen leuchtenden Platz in der Vorschau stellt sie dorthin.",
+        "enabled": "An",
+        "disabled": "Aus",
+        "placementHint": "Oder in der Vorschau auf einen leuchtenden Platz klicken.",
+        "placeHere": "{{graphic}} nach „{{placement}}“ stellen",
+        "placeHereShort": "hierher",
+        "deleteScene": "Szene löschen"
       }
     },
     "material": {
@@ -3425,7 +3421,12 @@
       "ROLE": "Rollen",
       "STAFF": "Rollenvergabe",
       "SYSTEM": "Installation",
-      "MATERIAL": "Materialvermietung"
+      "MATERIAL": "Materialvermietung",
+      "COMPETITION": "Planung",
+      "EXECUTION": "Renntag",
+      "TIMING": "Zeitnahme",
+      "TASK": "Helfer-Aufgaben",
+      "TEMPLATE": "Kataloge und Vorlagen"
     }
   },
   "configuration": {
@@ -5335,7 +5336,6 @@
       "boards": "Boards",
       "speakerBoard": "Sprecher-Board",
       "director": "Regie",
-      "scenes": "Szenen",
       "team": "Team & Schichten",
       "helperApp": "Helfer-App",
       "requests": "Anfragen",

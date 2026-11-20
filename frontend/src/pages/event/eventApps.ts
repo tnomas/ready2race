@@ -35,6 +35,7 @@ import {
     updateRegistrationGlobal,
     readStreamGlobal,
     readUserGlobal,
+    updateStreamGlobal,
     updateAppTimingGlobal,
     updateEventGlobal,
     updateResultGlobal,
@@ -88,7 +89,7 @@ export const isEventTabKey = (value: unknown): value is EventTabKey =>
     typeof value === 'string' && (EVENT_TAB_KEYS as readonly string[]).includes(value)
 
 /** Unterseiten im Rahmen der Veranstaltung (`/event/$eventId/<seite>`). */
-export type EventPageSegment = 'liveDashboard' | 'info' | 'streamScenes' | 'material'
+export type EventPageSegment = 'liveDashboard' | 'info' | 'material'
 
 /** Vollbild-Arbeitsplätze: im selben Fenster, eigener Kopf mit Rückweg in ihre App. */
 export type EventWorkplace = 'leitstand' | 'director' | 'speaker'
@@ -99,7 +100,8 @@ export type EventExternal = 'helperApp' | 'mobileCapture' | 'fleet'
 export type AreaTarget =
     | {kind: 'tab'; tab: EventTabKey}
     | {kind: 'page'; page: EventPageSegment; materialTab?: MaterialTab}
-    | {kind: 'workplace'; workplace: EventWorkplace}
+    /** `setup`: der Arbeitsplatz im Zustand „Einrichten" (Zahnrad der App, ADR-0118). */
+    | {kind: 'workplace'; workplace: EventWorkplace; setup?: true}
     | {kind: 'external'; external: EventExternal}
 
 /** Wo man sich laut Adresse in einer Veranstaltung befindet. */
@@ -137,7 +139,6 @@ export type EventAreaId =
     | 'boards'
     | 'speakerBoard'
     | 'director'
-    | 'scenes'
     | 'team'
     | 'helperApp'
     | 'requests'
@@ -216,7 +217,8 @@ export type SettingsSection = {
 /**
  * Das Zahnrad der App (ADR-0116): eine Seitenfläche über dem Arbeitsbild mit den Abschnitten
  * „Für die Veranstaltung" und — wenn `device` gesetzt — Einstellungen „Dieses Gerät", sichtbar
- * für wen den Bereich `device` bedient. Oder (bis A3b) ein Sprung auf eine eigene Seite.
+ * für wen den Bereich `device` bedient. Oder (ADR-0118) der Arbeitsplatz der App im Zustand
+ * „Einrichten": Zeitnahme und Livestream richtet man ein, wo man die Wirkung sieht.
  */
 export type AppSettings =
     | {
@@ -395,9 +397,13 @@ export const EVENT_APPS: readonly EventApp[] = [
                 can(updateAppTimingGlobal),
             ),
         ],
-        // Die heutige Zeitnahme-Konfiguration unverändert in der Seitenfläche (A3b gestaltet sie
-        // im Leitstand neu); sichtbar wie der Leitstand, denn sie hat keine Lesesicht.
-        {kind: 'sheet', sections: [section('timing', 'leitstand', manage)]},
+        // Eingerichtet wird im Leitstand (ADR-0118): Strecke, Abläufe, Profile, Grundlagen. Wer den
+        // Leitstand bedient, richtet ein (Route und Server verlangen UPDATE EVENT).
+        {
+            kind: 'target',
+            target: {kind: 'workplace', workplace: 'leitstand', setup: true},
+            visible: manage,
+        },
     ),
     app(
         'boards',
@@ -433,19 +439,13 @@ export const EVENT_APPS: readonly EventApp[] = [
                     also: [{segment: 'streamPanel'}],
                 },
             ),
-            area(
-                'scenes',
-                LiveTvOutlined,
-                {kind: 'page', page: 'streamScenes'},
-                any(can(readStreamGlobal), manage),
-            ),
         ],
-        // Bis A3b die heutige Szenen-Verwaltung; der Bereich „Szenen" bleibt bis dahin die
-        // Heimat der Regie im Rahmen (Rückweg aus der Regie).
+        // Szenen und Grafiken richtet man in der Regie ein, neben der laufenden Vorschau
+        // (ADR-0118); die eigene Szenen-Verwaltung gibt es nicht mehr.
         {
             kind: 'target',
-            target: {kind: 'page', page: 'streamScenes'},
-            visible: any(can(readStreamGlobal), manage),
+            target: {kind: 'workplace', workplace: 'director', setup: true},
+            visible: any(can(updateStreamGlobal), manage),
         },
     ),
     app('helpers', GroupsOutlined, [
@@ -701,7 +701,7 @@ const PRIMARY_ORDER: Record<EventAppId, readonly EventAreaId[]> = {
     timing: ['leitstand', 'stations', 'mobileCapture'],
     boards: ['boards'],
     speaker: ['speakerBoard'],
-    livestream: ['director', 'scenes'],
+    livestream: ['director'],
     helpers: ['team', 'helperApp'],
     material: ['requests', 'assignment', 'damages', 'fleet'],
     club: [
@@ -759,8 +759,6 @@ export function areaLink(eventId: string, target: AreaTarget, carry: AreaCarry =
                     return {to: '/event/$eventId/liveDashboard', params: {eventId}}
                 case 'info':
                     return {to: '/event/$eventId/info', params: {eventId}}
-                case 'streamScenes':
-                    return {to: '/event/$eventId/streamScenes', params: {eventId}}
                 case 'material':
                     return {
                         to: '/event/$eventId/material',
@@ -772,9 +770,17 @@ export function areaLink(eventId: string, target: AreaTarget, carry: AreaCarry =
         case 'workplace':
             switch (target.workplace) {
                 case 'leitstand':
-                    return {to: '/event/$eventId/timing/leitstand', params: {eventId}}
+                    return {
+                        to: '/event/$eventId/timing/leitstand',
+                        params: {eventId},
+                        ...(target.setup ? {search: {setup: 'course'}} : {}),
+                    }
                 case 'director':
-                    return {to: '/event/$eventId/streamPanel', params: {eventId}}
+                    return {
+                        to: '/event/$eventId/streamPanel',
+                        params: {eventId},
+                        ...(target.setup ? {search: {setup: 'scene'}} : {}),
+                    }
                 case 'speaker':
                     return {to: '/speaker/event/$eventId', params: {eventId}}
             }

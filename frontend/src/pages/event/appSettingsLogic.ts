@@ -1,4 +1,4 @@
-import {EVENT_APPS, EventAppId, EventTabKey, SettingsSectionId} from './eventApps.ts'
+import {AreaTarget, EVENT_APPS, EventAppId, EventTabKey, SettingsSectionId} from './eventApps.ts'
 
 /**
  * Adressen der Einstellungen (ADR-0116). Die Seitenfläche einer App öffnet man über ihr Zahnrad
@@ -68,3 +68,12 @@ export function legacySettingsTarget(hash: string | null | undefined): LegacySet
 
 /** Sprungziel eines Abschnitts in der Seitenfläche. */
 export const sectionAnchor = (section: SettingsSectionId) => `app-settings-${section}`
+
+/**
+ * Richtet die App im Arbeitsplatz ein statt in der Seitenfläche (Zeitnahme, Livestream; ADR-0118),
+ * führt `?settings=<app>` dorthin: das Ziel ihres Zahnrads. Sonst `null` (Seitenfläche).
+ */
+export function settingsWorkplaceTarget(request: SettingsRequest): AreaTarget | null {
+    const s = EVENT_APPS.find(a => a.id === request.app)?.settings
+    return s?.kind === 'target' ? s.target : null
+}

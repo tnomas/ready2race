@@ -1,7 +1,7 @@
 /**
  * Ablage der Szenen-Geräte-Tokens auf Bühnen-Geräten.
  *
- * „Link teilen" in der Szenen-Verwaltung erzeugt einen Link auf die Bühnen-Route mit dem
+ * „Link teilen" an der Szene (Regie › Einrichten) erzeugt einen Link auf die Bühnen-Route mit dem
  * Geräte-Token im Fragment (`/event/{eventId}/stream/{sceneId}#token=…`; ältere Links `?token=…`). Beim ersten
  * Aufruf übernimmt die Route das Token hierher und entfernt es aus der Adresszeile
  * (replace-Redirect), damit es nicht in Verlauf und Screenshots hängen bleibt. Ab dann

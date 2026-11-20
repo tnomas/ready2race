@@ -2773,16 +2773,9 @@
         "paused": "Paused"
       },
       "scenes": {
-        "title": "Scenes",
         "none": "No scenes created yet",
-        "create": "Create scene",
-        "edit": "Edit scene",
-        "saved": "Scene saved",
         "deleted": "Scene deleted",
         "confirmDelete": "Really delete scene “{{name}}”? The stage and any shared link will show nothing afterwards.",
-        "open": "Open",
-        "copyUrl": "Copy URL",
-        "urlCopied": "URL copied",
         "name": "Name",
         "background": {
           "label": "Background",
@@ -2794,21 +2787,13 @@
         "safeAreaPercentHint": "Margin all around that no graphic crosses — for the broadcast crop.",
         "validation": {
           "name": "Name must not be blank",
-          "safeAreaPercent": "Must be between 0 and 100",
-          "chromaColor": "A hex color is required (e.g. #00FF00) while the background is chroma key"
+          "safeAreaPercent": "Must be between 0 and 100"
         },
-        "graphicsCount": "{{enabled}}/{{total}} graphics enabled",
-        "configureGraphics": "Configure graphics",
         "trialMode": {
-          "label": "Trial mode",
-          "active": "Trial mode active",
           "hint": "Feeds the scene with a simulated demo race, without touching real data.",
-          "on": "Trial mode turned on",
-          "off": "Trial mode turned off",
           "error": "Trial mode could not be toggled."
         },
         "share": {
-          "action": "Share link",
           "title": "Share scene “{{name}}”",
           "description": "The link carries this scene's device access: a Wirecast/OBS source needs no login. The same scene always returns the same link — until it is revoked here.",
           "copy": "Copy link",
@@ -2828,7 +2813,6 @@
           }
         },
         "graphicDialog": {
-          "title": "Graphics – {{name}}",
           "enabled": "Enabled",
           "placement": "Placement",
           "size": {
@@ -2845,7 +2829,6 @@
           "imageForbidden": "Selecting an image requires an event read privilege (READ EVENT) — with a stream-only role the picker stays empty. The graphic can still be enabled, it just shows no image for now.",
           "imageEmpty": "No documents uploaded yet — upload an image through the event's documents first.",
           "imageLoadError": "Documents could not be loaded.",
-          "saved": "Graphics saved",
           "showMaterial": "Always show material"
         },
         "type": {
@@ -2878,9 +2861,8 @@
         "nothingOnAir": "No graphic on air right now.",
         "scene": "Scene",
         "shareLink": "Link for Wirecast",
-        "manageScenes": "Manage scenes",
         "inactive": "Inactive graphics",
-        "inactiveHint": "Enable them under “Configure graphics”",
+        "inactiveHint": "Switch on via “Set up”",
         "forceHint": "Forcing on shows nothing without content.",
         "sceneGone": "This scene no longer exists — it was deleted or belongs to another event.",
         "health": {
@@ -2951,7 +2933,6 @@
       },
       "panel": {
         "title": "Control panel",
-        "open": "Open director",
         "sceneSelect": "Scene",
         "noGraphics": "This scene has no enabled graphic yet.",
         "health": {
@@ -2987,6 +2968,21 @@
       },
       "material": {
         "own": "own boat"
+      },
+      "setup": {
+        "start": "Set up",
+        "done": "Done",
+        "addScene": "New scene",
+        "firstScene": "Create first scene",
+        "sceneBase": "Scene",
+        "banner": "Setting up: every change applies to the stage immediately. To check without an audience, switch on trial mode.",
+        "graphicsHint": "Select a graphic – here or in the preview – and adjust it. Clicking a highlighted spot in the preview moves it there.",
+        "enabled": "On",
+        "disabled": "Off",
+        "placementHint": "Or click a highlighted spot in the preview.",
+        "placeHere": "Move {{graphic}} to “{{placement}}”",
+        "placeHereShort": "here",
+        "deleteScene": "Delete scene"
       }
     },
     "material": {
@@ -3425,7 +3421,12 @@
       "ROLE": "Roles",
       "STAFF": "Role assignment",
       "SYSTEM": "Installation",
-      "MATERIAL": "Equipment rental"
+      "MATERIAL": "Equipment rental",
+      "COMPETITION": "Planning",
+      "EXECUTION": "Race day",
+      "TIMING": "Timing",
+      "TASK": "Helper tasks",
+      "TEMPLATE": "Catalogs and templates"
     }
   },
   "configuration": {
@@ -5335,7 +5336,6 @@
       "boards": "Boards",
       "speakerBoard": "Announcer board",
       "director": "Direction",
-      "scenes": "Scenes",
       "team": "Team & shifts",
       "helperApp": "Helper app",
       "requests": "Requests",

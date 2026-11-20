@@ -33,7 +33,7 @@ export type StreamSceneShareDialogProps = {
  * „Link teilen" für eine Stream-Szene — wortgleiches Verfahren zu `BoardShareDialog`: der Klick
  * ruft sofort den Share-Link-Endpunkt und zeigt Link plus QR-Code, ohne Ausstellungs-Formular.
  * Das ist der Weg für Wirecast/OBS-Quellen, die sich nicht anmelden können; ein Verwaltungsplatz
- * mit Sitzung öffnet die Szene stattdessen direkt über die nackte URL (siehe `StreamScenesPanel`).
+ * mit Sitzung öffnet die Szene stattdessen direkt über die nackte URL.
  *
  * Wiederholbar: dieselbe Szene liefert denselben Link (und dieselbe `deviceTokenId`), solange ihr
  * Token nicht widerrufen ist. Widerrufen läuft über dieselbe Route wie bei Board- und

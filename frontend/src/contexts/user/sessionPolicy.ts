@@ -49,7 +49,7 @@ const stripBasepath = (pathname: string, basepath: string): string => {
  * per Geräte-Token ohne jede Sitzung. Sie dürfen weder auf die Startseite springen noch auf der
  * Panikseite hängen bleiben.
  *
- * `streamPanel` und `streamScenes` (Regie und Verwaltung) gehören nicht dazu, nur die Bühne
+ * `streamPanel` (Regie, auch beim Einrichten) gehört nicht dazu, nur die Bühne
  * `/event/$eventId/stream/$sceneId`.
  */
 export const isDisplayPath = (pathname: string, basepath: string = '/'): boolean => {
