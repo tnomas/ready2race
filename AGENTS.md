@@ -164,10 +164,29 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   `/event/{eventId}/staff`, `/organizer/{organizerId}/staff`; STAFF und Teilmengenregel gelten im Bereich, in dem man
   sie hält (`RoleService.checkAssignableIn`). Die Sitzung bringt die Zuweisungen mit (`grants` an
   `app_user_with_privileges`); `GET /login` liefert `privileges` (Vereinigung) und `grants`.
+- **Nur beim Ausrichter (ADR-0117):** CREATE/DELETE EVENT und jedes Schreiben auf TEMPLATE und ROLE wirken nie aus
+  einer Zuweisung an einer Veranstaltung (`isOrganizerOnly` in `AccessScope.kt`, geprüft in `Access.applies`), auch
+  nicht mit `?event=` in der Query. Bei einer Vergabe an einer Veranstaltung zählen diese Privilegien nicht zur
+  Teilmengenregel (`checkRules(atEvent)`). Ein Objekt eines Ausrichters, das eigentlich einer Veranstaltung gehört
+  (etwa die Rechnung einer Meldung), löst `ContextParams` auf die Veranstaltung auf, sonst öffnet `?event=<eigene>`
+  es für Konten nur an einer Veranstaltung.
+- **Rechte je App (ADR-0117):** Routen prüfen das Recht ihres Bereichs, nicht UPDATE EVENT: COMPETITION (Planung),
+  REGISTRATION, EXECUTION (Renntag), RESULT, INVOICE (Kasse), LIVE_DASHBOARD, TIMING, BOARD, STREAM, TASK (Helfer);
+  Kataloge und Vorlagen des Ausrichters TEMPLATE (R/U). Lesen der Veranstaltung bleibt READ EVENT, Helfer bedienen
+  über APP_*. UPDATE EVENT heißt nur noch „Veranstaltung einrichten“ (Dokumente, Anbieter einladen; Sperrklinke im
+  `AppRightsMatrixTest`). **Kataloge im Veranstaltungskontext:** Ein Konto nur an einer Veranstaltung liest Kataloge
+  mit `?event=<id>` (READ TEMPLATE oder das Recht seines Bereichs); Listen filtern erst ab B4 nach Ausrichter.
+  Jede Route mit einem App-Recht steht in `testing/RouteRights.kt` (vorher/nachher); der Matrixtest prüft je Job
+  an einer Veranstaltung genau diese Tabelle – eine fehlende Zeile prüft niemand.
 - **Privilegien:** `app/auth/entity/Privilege.kt` (`Action × Resource × Scope OWN/GLOBAL`). Ein neues
-  Privileg braucht **keine Migration** (`initializeDatabase` sät beim Start), aber den Enum-Wert in
-  `documentation.yaml` und die Konstante in `frontend/src/authorization/privileges.ts`. Neue Privilegien
-  bekommt zunächst nur die Admin-Rolle.
+  Privileg braucht den Enum-Wert in `documentation.yaml` und `api/src/auth.tsp`, die Konstante in
+  `frontend/src/authorization/privileges.ts`, i18n `privilege.resource.*` und, wenn es eine neue Ressource ist, ihre
+  Ebene in `Resource.level`. Gesät wird es beim Start (`initializeDatabase`); die Admin-Rolle bekommt es dort
+  automatisch, Jobs über `Job.kt`. **Bestandsrollen** (eigene Rollen) bekommen es nur per Migration: Privileg-Zeile
+  selbst anlegen (`on conflict (action, resource, scope) do nothing`), dann `role_has_privilege` – Muster
+  `V202611202100`. Was die Migration statischen Rollen gibt, muss auch in `Job.kt` stehen, sonst nimmt
+  `JobSeeder.syncExact` es beim nächsten Start wieder (Kopien eines Jobs bekommen fehlende Job-Privilegien bei jedem
+  Start nachgetragen).
 - **Ausrichter einer Anfrage:** genau eine Stelle, `OrganizerContext.ofRequest()` (`app/organizer/boundary/`).
   Wer einen Katalogeintrag, eine Vorlage, einen Standard (Bankkonto/Kontakt ohne Veranstaltung, Vorlagen-Zuordnung,
   Mailvorlage), eine eigene Rolle oder eine Veranstaltung anlegt, setzt `organizer` von dort; was an einer
@@ -254,6 +273,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 - **Anfragen:** Absende-Handler laufen über `runRequest` (`utils/request.ts`), Netzfehler erkennt
   `isNetworkError` bzw. `isRequestNetworkError`, Downloads gehen über `utils/download.ts`
   (`runDownload`); die Sitzungsentscheidungen stehen in `contexts/user/sessionPolicy.ts` (ADR-0105).
+  Katalog-Abrufe aus einer Veranstaltung tragen `?event=<id>` (ADR-0117), sonst 403 für Konten nur an ihr.
 - **Theme-Geltungsbereiche:** `AdminThemeScope` für die Verwaltung, `LegacyThemeScope` für Renntag-
   Arbeitsplätze (Schiedsrichter-Dashboard, Regie, `timing/*`), Mandanten-Theme für öffentliche Seiten und
   Helfer-App (ADR-0104). Je Lauf eine Primäraktion, Seltenes im flachen ⋮-Menü.
