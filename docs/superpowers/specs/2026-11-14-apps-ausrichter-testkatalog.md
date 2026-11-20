@@ -229,31 +229,53 @@ bleiben die `b3a0`-Konten, W2 und ihre Sitzungen in `r2r_apps_b2`; W1 wurde im F
 
 ## Block A3b – Einrichten im Arbeitsbild (ADR-0118)
 
-Stand 20.11.2026. **Fast alles offen:** Das Vorschau-Backend 8139 lief aus einer Jar-Datei, die am 20.11. aus dem
-Scratchpad gelöscht wurde; seitdem liefern lazy geladene Pfade Fehler (`GET /login` 200 ohne Rumpf,
-`GET …/stream` 500 mit `NoSuchFileException …/api-vorschau.jar`, `timing-config` 200 ohne Rumpf, Anlegen eines
-Zeitnahmetyps 500). Gesehen wurde nur, was ohne diese Pfade rendert (Anmeldung per Browser-Startskript).
+Stand 20.11.2026 nach dem Review: Vorschau 5179 gegen 8139 (B3a-Stand, `r2r_apps_ausrichter`), Konten Admin, Regie,
+Wettkampfleitung, Zeitnahme; jede Schreibaktion per API bzw. Neuladen gegengeprüft. Testdaten (Szene „Review
+Wegwerf“, vier Posten, Zeitnahmetyp, Ton-Satz) wieder entfernt; Konfiguration und Startliste zurückgestellt (die
+Grafik „Uhr“ der Szene „Materialtest“ steht jetzt als Zeile „aus“). Töne nicht gehört (▶ angeklickt, kein Ton prüfbar).
 
 | Nr. | Schritt | Erwartung | Stand |
 |---|---|---|---|
-| A3b-1 | Regie (Konto Regie) mit `?setup=scene` | Kopf ohne Zurück-Pfeil (nur Livestream), „+“ für neue Szene, Knopf „Fertig“ (orange) | gesehen 20.11. (1400 px); Szenenliste nicht, da `GET …/stream` 500 |
-| A3b-2 | Regie: „Einrichten“ → Band „jede Änderung gilt sofort“; Platz-Raster über dem Programmbild; Grafik in der Vorschau anwählen, leuchtenden Platz anklicken | Grafik steht am neuen Platz, ist an; Bühne zeigt es sofort | offen |
-| A3b-3 | Regie: Grafik in der Liste aufklappen, Größe/Platz/Sekunden/Material/Bild ändern | je Änderung ein `PUT …/graphics` mit genau dieser Grafik; andere Grafiken unverändert | offen |
-| A3b-4 | Regie: Szene „+“, umbenennen (Enter), Chroma + Farbe, Sicherheitsabstand, Link teilen, löschen | sofort gespeichert; Löschen fragt; danach nächste Szene gewählt | offen |
-| A3b-5 | Regie ohne Szenen (Schreibrecht) | „Erste Szene anlegen“ legt „Szene 1“ an und öffnet Einrichten | offen |
-| A3b-6 | `/event/…/streamScenes` (alter Link), `?settings=livestream` | landen in `/streamPanel?setup=scene` | offen (Vitest: Ziel) |
-| A3b-7 | Leitstand (Wettkampfleitung) „Einrichten“ | Leiste orange, Reiter Strecke · Abläufe · Profile · Grundlagen, Raster im Hintergrund, „Fertig“ | gesehen 20.11. (1400 px) |
-| A3b-8 | Strecke: Bojen Start/Zwischenzeit/Ziel, Anzeigen darunter; „+“ zwischen zwei Bojen | neuer Posten „Zwischenzeit n“ an der Stelle, gewählt; ohne freie Zahl Bahn in Zehnern neu nummeriert | offen (Posten luden nicht) |
-| A3b-9 | Strecke: Posten umbenennen, Art, Betriebsart, gespiegelter Start, früher/später, Gerät verbinden, löschen (mit Zeiten: Hinweis) | sofort gespeichert; Boards folgen | offen |
-| A3b-10 | Strecke: Wettkampf wählen | Bojen auf dessen Metern, ohne Meter blass „nicht auf dieser Strecke“, Link „Meter am Wettkampf ändern“ | offen |
-| A3b-11 | Strecke, wenn Posten nicht laden | Hinweis statt leerer Bahn mit „+“ | nach Befund 20.11. gebaut (`5240463c`), nicht erneut gesehen |
-| A3b-12 | Abläufe: Typ mit Startsequenz und Fehlstart | Band Countdown → Start → Zwischenzeit → Ziel + Fehlstart; ▶ spielt die Töne der Stelle; „Ton je Boot“ spielt die Leiter | offen (Typ anlegen scheiterte mit 500) |
-| A3b-13 | Abläufe: Ton-Satz ändern | Bänder zeigen die neuen Töne ohne Neuladen | offen |
-| A3b-14 | Grundlagen: System wechseln, Genauigkeit, Stempel, Rennen, Abruf (Takte unter „Erweitert“), Dateiformate | je Zeile sofort; Wechsel auf INTERN leert Dateiformate und Abruf | offen (Konfiguration lud nicht) |
-| A3b-15 | Startbildschirm ⚙ speichern, dann im Leitstand Genauigkeit ändern (zwei Fenster) | keine Änderung geht verloren (frisch lesen) | offen (Vitest belegt das Muster) |
-| A3b-16 | Profile-Link aus Wettkampf › Zeitnahme und „Zeitnahme nicht einsatzbereit“ in der Durchführung | Leitstand › Einrichten › Profile bzw. Grundlagen | offen |
-| A3b-17 | Bereich „Posten“ (Konto Zeitnahme) | nur öffnen/teilen/kopieren, kein Anlegen/Ändern/Löschen; Leitung sieht „Strecke öffnen“ | offen |
-| A3b-18 | ⚙ Regattabüro: Datumsfeld ändern, ohne „Übernehmen“ schließen (Kreuz, Escape, Hintergrund) und Reiter „Dieses Gerät“ | Rückfrage „Verwerfen / Weiter bearbeiten“; Weiter bearbeiten lässt den Entwurf stehen | offen |
-| A3b-19 | ⚙ Renntag „Erweitert“ aufklappen | Linie über „Erweitert“, aufgeklappt getönte Fläche mit Linie links, Trennlinien zwischen den Zeilen | offen |
-| A3b-20 | Planung (Wettkampfleitung) | Hinweis „Tage einrichten“ über der Wettkampfliste öffnet ⚙ Planung | offen |
-| A3b-21 | 375 px: Regie-Kopf (Reiter in eigener Zeile), Strecke (seitlich scrollbar), Abläufe (Band scrollbar) | kein Querscrollen der Seite | offen (Versuch scheiterte an der Anmeldung) |
+| A3b-1 | Regie (Konto Regie) mit `?setup=scene` | Kopf ohne Zurück-Pfeil (nur Livestream), „+“ für neue Szene, Knopf „Fertig“ (orange) | belegt 20.11. (Regie, 1024 px) |
+| A3b-2 | Regie: „Einrichten“ → Band „jede Änderung gilt sofort“; Platz-Raster über dem Programmbild; Grafik in der Vorschau anwählen, leuchtenden Platz anklicken | Grafik steht am neuen Platz, ist an; Bühne zeigt es sofort | belegt 20.11. (Admin: Uhr oben rechts, ein `PUT …/graphics` nur mit CLOCK) |
+| A3b-3 | Regie: Grafik in der Liste aufklappen, Größe/Platz/Sekunden/Material/Bild ändern | je Änderung ein `PUT …/graphics` mit genau dieser Grafik; andere Grafiken unverändert | belegt 20.11. nach Korrektur `f95ce393` (Dauer und gleich danach „Kompakt“: vorher ging der zweite Klick verloren); alle acht Karten geöffnet; Bild-Auswahl nicht (keine Dokumente) |
+| A3b-4 | Regie: Szene „+“, umbenennen (Enter), Chroma + Farbe, Sicherheitsabstand, Link teilen, löschen | sofort gespeichert; Löschen fragt; danach nächste Szene gewählt | belegt 20.11. bis auf „Link teilen“ und Farbwähler (nur Chroma-Vorgabe) |
+| A3b-5 | Regie ohne Szenen (Schreibrecht) | „Erste Szene anlegen“ legt „Szene 1“ an und öffnet Einrichten | offen (die Testveranstaltung hat eine Szene, die nicht gelöscht werden sollte) |
+| A3b-6 | `/event/…/streamScenes` (alter Link), `?settings=livestream` | landen in `/streamPanel?setup=scene` | belegt 20.11. (Regie); `?settings=livestream` erst nach Korrektur `bb2715d6` (die Weiterleitung der Startseite überholte den Sprung); Konten ohne Zahnrad bleiben auf der Startseite (`fa0eea51`) |
+| A3b-7 | Leitstand (Wettkampfleitung) „Einrichten“ | Leiste orange, Reiter Strecke · Abläufe · Profile · Grundlagen, Raster im Hintergrund, „Fertig“ | belegt 20.11. (Admin, Leitung) |
+| A3b-8 | Strecke: Bojen Start/Zwischenzeit/Ziel, Anzeigen darunter; „+“ zwischen zwei Bojen | neuer Posten „Zwischenzeit n“ an der Stelle, gewählt; ohne freie Zahl Bahn in Zehnern neu nummeriert | belegt 20.11. (leere Strecke → Start, Ziel, Zwischenzeit dazwischen mit Reihenfolge 15, Anzeige 21); Neu-Nummerieren nicht ausgelöst |
+| A3b-9 | Strecke: Posten umbenennen, Art, Betriebsart, gespiegelter Start, früher/später, Gerät verbinden, löschen (mit Zeiten: Hinweis) | sofort gespeichert; Boards folgen | Umbenennen und Betriebsart belegt 20.11. nach Korrektur `020a8f94` (Name, gleich danach Betriebsart: vorher verschluckt, Enter schrieb doppelt); Art, Spiegel, Verschieben, Gerät, Löschen mit Zeiten offen |
+| A3b-10 | Strecke: Wettkampf wählen | Bojen auf dessen Metern, ohne Meter blass „nicht auf dieser Strecke“, Link „Meter am Wettkampf ändern“ | belegt 20.11. (ohne Meter; Link auf `…/competition/…?tab=timing`) |
+| A3b-11 | Strecke, wenn Posten nicht laden | Hinweis statt leerer Bahn mit „+“ | offen (Fehlerfall nicht herstellbar ohne Backend-Eingriff) |
+| A3b-12 | Abläufe: Typ mit Startsequenz und Fehlstart | Band Countdown → Start → Zwischenzeit → Ziel + Fehlstart; ▶ spielt die Töne der Stelle; „Ton je Boot“ spielt die Leiter | Band belegt 20.11.; Töne nicht gehört |
+| A3b-13 | Abläufe: Ton-Satz ändern | Bänder zeigen die neuen Töne ohne Neuladen | belegt 20.11. (neuer Vorgabesatz mit „Ton je Boot“: Zwischenzeit/Ziel zeigen sofort die Leiter) |
+| A3b-14 | Grundlagen: System wechseln, Genauigkeit, Stempel, Rennen, Abruf (Takte unter „Erweitert“), Dateiformate | je Zeile sofort; Wechsel auf INTERN leert Dateiformate und Abruf | belegt 20.11. (Stempel und Genauigkeit direkt nacheinander: beide auf dem Server; RaceClocker + Abruf an → „Erweitert“ erscheint; zurück auf INTERN → `autoPull` false) |
+| A3b-15 | Startbildschirm ⚙ speichern, dann im Leitstand Genauigkeit ändern (zwei Fenster) | keine Änderung geht verloren (frisch lesen) | zwei schnelle Änderungen in einem Fenster belegt (A3b-14); zwei Fenster nur per Vitest |
+| A3b-16 | Profile-Link aus Wettkampf › Zeitnahme und „Zeitnahme nicht einsatzbereit“ in der Durchführung | Leitstand › Einrichten › Profile bzw. Grundlagen | Wettkampf belegt 20.11.; Hinweis „System und Dateiformate“ zeigte auf Profile, korrigiert auf Grundlagen (`db0b3acc`); Durchführung nur im Code |
+| A3b-17 | Bereich „Posten“ (Konto Zeitnahme) | nur öffnen/kopieren; Teilen nur mit UPDATE TIMING; kein Anlegen/Ändern/Löschen | belegt 20.11. nach `fa0eea51` (vorher „Teilen“ sichtbar, Server 403) |
+| A3b-18 | ⚙ Regattabüro: Datumsfeld ändern, ohne „Übernehmen“ schließen (Kreuz, Escape, Hintergrund) und Reiter „Dieses Gerät“ | Rückfrage „Verwerfen / Weiter bearbeiten“; Weiter bearbeiten lässt den Entwurf stehen | belegt 20.11. (Kreuz, Reiterwechsel, Verwerfen schließt); Escape/Hintergrund nur im Code (gleicher `onClose`) |
+| A3b-19 | ⚙ Renntag „Erweitert“ aufklappen | Linie über „Erweitert“, aufgeklappt getönte Fläche mit Linie links, Trennlinien zwischen den Zeilen | belegt 20.11. |
+| A3b-20 | Planung (Wettkampfleitung) | Hinweis „Tage einrichten“ über der Wettkampfliste öffnet ⚙ Planung | belegt 20.11. (Admin) |
+| A3b-21 | 375 px: Regie-Kopf (Reiter in eigener Zeile), Strecke (seitlich scrollbar), Abläufe (Band scrollbar) | kein Querscrollen der Seite | belegt 20.11. (`scrollWidth` 375 in Regie und allen vier Reitern); Regie überlagerte Grafikliste und Probemodus, korrigiert `dc088fd4` |
+| A3b-22 | Einrichten-Zugang je Recht | Zahnrad/Leitstand nur mit UPDATE TIMING, Regie-Einrichten nur mit UPDATE STREAM; `?settings=timing` ohne Recht bleibt auf der Startseite | belegt 20.11. (Zeitnahme: kein Leitstand, `?settings=timing|livestream` → Posten; Regie: Einrichten; Leitung, Admin: beides) |
+| A3b-23 | Tastatur | Reiter, Plätze, Karten per Tab und Enter bedienbar | offen (im Pane nicht prüfbar) |
+
+## Block Zusammenspiel A/B – Oberfläche gegen das Rechte-Backend B3a (20.11.2026)
+
+Vorschau 5179 gegen 8139 (B3a, Migration `V202611202100` angewandt). Je Konto eigene Origin, 29 Adressen (Startseite,
+alle Reiter, Arbeitsplätze, Leitstand mit allen vier Einrichten-Reitern, Regie mit `?setup`, „Veranstaltung
+einrichten“, `?settings=` jeder App), Statuscodes ≥ 400 und sichtbare Fehlermeldungen. Schreibrechte per API mit
+unverändertem Rumpf der Oberfläche (Zeitnahme-Konfiguration, Posten, Grafik, Szene).
+
+| Konto | Neue 403/404 gegen A3a | Schreiben Zeitnahme / Regie | Ergebnis |
+|---|---|---|---|
+| Admin | keine (`invoicingInfo` 404 vorbestehend) | 204 / 200 | bestanden |
+| Wettkampfleitung | keine (`invoicingInfo` 404 vorbestehend) | 204 / 200 | bestanden |
+| Meldestelle | keine | 403 / 403 | bestanden |
+| Kasse | keine (`invoicingInfo` 404 vorbestehend) | 403 / 403 | bestanden |
+| Schiedsrichter | keine | 403 / 403 | bestanden |
+| Zeitnahme | keine; „Teilen“ der Posten führte in 403 → ausgeblendet (`fa0eea51`) | 403 / 403 (U TIMING erst mit B3b) | bestanden |
+| Sprecher | keine | 403 / 403 | bestanden |
+| Regie | keine | 403 / 200 | bestanden |
+| nur an der Testveranstaltung (`a3-nur-dm`) | keine neuen; weiter 403 auf Kataloge ohne `?event=` (12 Routen, mit `?event=` alle 200) | 204 / 200 | offen (Frontend: `?event=` an Katalog-Abrufen) |
+| Helfer, nur READ EVENT, Vereinsvertretung | nicht erneut gegangen (Crawl abgebrochen bzw. Sitzung im Browser nicht angenommen) | 403 / 403 (Helfer, READ EVENT) | offen |
