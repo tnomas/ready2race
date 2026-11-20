@@ -1139,9 +1139,9 @@ const CompetitionExecution = ({autoRefresh, focusMatchId, onDataChanged, ...scop
                         zeigen, wo das Format wirklich steht. Absolut statt relativ: eingebettet
                         im Zeitplan-Tab gibt es kein `from`, das hier passen würde. */}
                     <InlineLink
-                        to={'/event/$eventId'}
+                        to={'/event/$eventId/timing/leitstand'}
                         params={{eventId}}
-                        search={{tab: 'stations', settings: 'timing'}}>
+                        search={{setup: 'basics'}}>
                         <Trans i18nKey={'event.competition.timing.incomplete.link'} />
                     </InlineLink>
                 </Alert>

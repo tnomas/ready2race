@@ -1778,8 +1778,6 @@
       "jump": "Set notice for everyone"
     },
     "timing": {
-      "title": "Timing",
-      "hint": "Applies to every competition of this event: one timing system and one set of file formats. What the individual competitions, rounds and matches are timed with is assigned in the timing profile tree below.",
       "system": "Timing system",
       "systems": {
         "none": "not set",
@@ -1787,7 +1785,7 @@
         "webscorer": "Webscorer",
         "intern": "Internal timing"
       },
-      "raceclockerHint": "RaceClocker races belong to the event, not to a single competition. Create each race once here — for example “Long course” and “Short course” — and use the timing profile tree below to assign which competition, round or match runs in which race.",
+      "raceclockerHint": "RaceClocker races belong to the event, not to the competition. Create each race once — e.g. “Long distance” and “Short distance” —; which competition, round or match runs in which race is set under “Profiles”.",
       "autoPull": {
         "enabled": "Pull results automatically",
         "hint": "While a match is running, the server pulls its results at the fast interval. Upcoming matches are watched at the slow interval to detect their start; finished matches are not polled at all.",
@@ -1803,9 +1801,8 @@
         "2": "in the configuration",
         "3": " and apply to all events."
       },
-      "saved": "Timing defaults saved",
       "invalid": "The timing defaults could not be saved.",
-      "internHint": "Internal timing runs entirely inside this app: stations capture time marks, start sequences pace the starts, the control room computes the results. Create the timing modes here and assign them in the timing profile tree below.",
+      "internHint": "Internal timing runs entirely in this app: stations capture time marks, start sequences pace the starts, the control desk computes the results. Timing types are under “Sequences”, their assignment to competitions under “Profiles”.",
       "precision": {
         "label": "Precision of official times",
         "hint": "Raw times are still stored to the millisecond; this setting controls what is published as the official time on a race and shown in the app (truncated, never rounded up). Tenths match the accuracy of hand timing. Finer levels are only meaningful with timing hardware — hand-tapped times include human reaction time.",
@@ -1887,8 +1884,6 @@
         }
       },
       "modes": {
-        "title": "Timing modes",
-        "hint": "The templates the start stations derive their start sequences from — for example \"Time trial 30s\" (individual starts every 30 seconds) or \"Wave\" (all boats of a race together). They are assigned in the timing profile tree below.",
         "none": "No timing modes created yet.",
         "add": "Add timing mode",
         "edit": "Edit timing mode",
@@ -1908,7 +1903,6 @@
         "describe": {
           "interval": "interval {{seconds}} s",
           "manualStart": "manual start",
-          "leadIn": "lead-in {{seconds}} s",
           "noStartSequence": "not started by the app"
         },
         "saved": "Timing mode saved",
@@ -1951,7 +1945,7 @@
         "capturesLaps": "Records lap times",
         "none": "No race created yet.",
         "deleteConfirm": "Really delete “{{name}}”?",
-        "deleteBlocked": "“{{name}}” is still assigned to at least one level and was not deleted — remove the assignment in the timing profile tree below and try again.",
+        "deleteBlocked": "“{{name}}” is still assigned to at least one level and was not deleted — remove the assignment under “Profiles” and try again.",
         "nameTaken": "A race with this name already exists.",
         "urlTaken": "A race with this results URL already exists.",
         "invalidUrl": "The URL must be on raceclocker.com.",
@@ -1999,14 +1993,12 @@
         "reset": "Assignments removed"
       },
       "manualCapture": {
-        "title": "Manual capture at the start station",
         "label": "Show the manual capture button on the start board",
         "hint": "Hidden by default: otherwise the start board shows two green areas stacked on top of each other — the big sequence start button and the manual capture button below it, both green, both labelled \"Start\". On the water that is an open mix-up, and an accidental capture writes a start mark nobody asked for. Turn it on if you start without a start sequence."
       },
       "startDisplay": {
         "title": "Start display",
         "hint": "The athlete screen at the start: what is shown for each boat and how large. A 27\" screen on the pontoon needs different type sizes than a tablet in the boat, and one regatta calls out start numbers while the next calls out boat names. Changes reach every connected screen immediately — no reload needed.",
-        "moved": "What the start display shows is set on the screen itself: the gear in the bottom right corner opens the same switches and sizes. Whoever flips them there sees the effect behind the dialog immediately. They are still stored here on the event and apply to every connected screen.",
         "open": "Display settings",
         "saved": "Display settings saved",
         "showPosition": "Running number in front of the boat",
@@ -3847,8 +3839,6 @@
       "name": "Name",
       "type": "Type",
       "sorting": "Sorting",
-      "add": "Add station",
-      "edit": "Edit station",
       "types": {
         "START": "Start",
         "SPLIT": "Split",
@@ -4334,6 +4324,84 @@
     },
     "marks": {
       "noMatchGroup": "No match"
+    },
+    "setup": {
+      "title": "Set up timing",
+      "start": "Set up",
+      "done": "Done",
+      "part": {
+        "course": "Course",
+        "flows": "Sequences",
+        "profiles": "Profiles",
+        "basics": "Basics"
+      },
+      "course": {
+        "hint": "The stations on the course: tap to adjust, “+” inserts a new one at that spot. Every change applies immediately.",
+        "distancesOf": "Show distances for",
+        "order": "Order (all competitions)",
+        "empty": "No station yet. Use “+” to create the start.",
+        "add": "Insert {{type}} here",
+        "displays": "Displays:",
+        "addDisplay": "Display",
+        "mirrors": "shows {{name}}",
+        "meters": "{{meters}} m",
+        "notOnCourse": "not on this course",
+        "metersHint": "The metres belong to the competition – the same station stands elsewhere on the long course than on the sprint.",
+        "metersLink": "Change metres at the competition",
+        "select": "Tap a station to adjust it.",
+        "moveEarlier": "Earlier",
+        "moveLater": "Later",
+        "device": "Connect device",
+        "deleteConfirm": "Delete station “{{name}}”? Device links of this station become invalid.",
+        "newName": {
+          "START": "Start {{n}}",
+          "SPLIT": "Split {{n}}",
+          "FINISH": "Finish {{n}}",
+          "ANZEIGE": "Display {{n}}"
+        }
+      },
+      "flows": {
+        "hint": "Every timing type as a sequence. Tap a step to hear what sounds there.",
+        "step": {
+          "countdown": "Countdown",
+          "start": "Start",
+          "split": "Split",
+          "finish": "Finish",
+          "falseStart": "False start"
+        },
+        "leadIn": "{{seconds}} s lead-in",
+        "perBoat": "tone per boat",
+        "tones_one": "{{count}} tone",
+        "tones_other": "{{count}} tones",
+        "silent": "silent",
+        "listen": "Listen to {{step}}"
+      },
+      "basics": {
+        "title": "Basics",
+        "description": "What applies to all competitions and has no place on the course.",
+        "system": "What the event is timed with; it decides which profiles exist.",
+        "precision": "To which digit official times are truncated; raw times stay millisecond-accurate.",
+        "manualCapture": "Shows a stamp in the start board for starts without a sequence.",
+        "races": "The RaceClocker races results are fetched from.",
+        "autoPull": "The server fetches the results of running races itself.",
+        "intervalActive": "How often the server polls while a race is running.",
+        "intervalUpcoming": "How often the server polls for an upcoming race.",
+        "watchBefore": "From when before the planned start a race is watched.",
+        "watchAfter": "Until when after the planned start a race is watched.",
+        "startlist": "The format in which the start list is exported for the timing system.",
+        "resultImport": "The format in which results of the timing system are read.",
+        "startDisplay": "What the start display shows for each boat and how large; set on the display itself (⚙).",
+        "startDisplayOwn": "own setting",
+        "startDisplayDefault": "default",
+        "affects": {
+          "profiles": "Profiles",
+          "boards": "Station boards",
+          "results": "Results",
+          "startBoard": "Start board",
+          "files": "Export and import",
+          "startDisplay": "Start display"
+        }
+      }
     }
   },
   "caterer": {
@@ -5408,7 +5476,9 @@
       }
     },
     "stations": {
-      "hint": "Create stations, open their capture or share them to a device by link."
+      "hint": "Open a station's capture or share it to a device by link.",
+      "setupHint": "Create and adjust stations: in the control desk under Set up › Course.",
+      "setupLink": "Open course"
     }
   },
   "settings": {
@@ -5436,7 +5506,6 @@
       "cash": "Finance",
       "checks": "Checks",
       "displays": "Displays",
-      "timing": "Timing",
       "offers": "Offers and allocation",
       "providers": "Providers of the event"
     },
@@ -5651,10 +5720,6 @@
         "label": "Show breaks on displays",
         "effect": "Breaks and programme items from the schedule also appear on public displays."
       }
-    },
-    "timing": {
-      "stationsHint": "Stations are created in the Timing app.",
-      "stationsLink": "Go to stations"
     },
     "material": {
       "offers": {

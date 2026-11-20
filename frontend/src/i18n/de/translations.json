@@ -1778,8 +1778,6 @@
       "jump": "Hinweis für alle schalten"
     },
     "timing": {
-      "title": "Zeitnahme",
-      "hint": "Gilt für alle Wettkämpfe dieser Veranstaltung: ein Zeitnahme-System und ein Satz Dateiformate. Womit die einzelnen Wettkämpfe, Runden und Partien gestoppt werden, wird darunter im Zeitnahmeprofil-Baum zugeordnet.",
       "system": "Zeitnahme-System",
       "systems": {
         "none": "nicht gesetzt",
@@ -1787,7 +1785,7 @@
         "webscorer": "Webscorer",
         "intern": "Interne Zeitnahme"
       },
-      "raceclockerHint": "RaceClocker-Rennen gehören zur Veranstaltung, nicht zum Wettkampf. Legen Sie hier jedes Rennen einmal an — etwa „Langstrecke“ und „Kurzstrecke“ — und ordnen Sie im Zeitnahmeprofil-Baum darunter zu, welcher Wettkampf, welche Runde oder welche Partie in welchem Rennen gefahren wird.",
+      "raceclockerHint": "RaceClocker-Rennen gehören zur Veranstaltung, nicht zum Wettkampf. Jedes Rennen wird einmal angelegt — etwa „Langstrecke“ und „Kurzstrecke“ —; welcher Wettkampf, welche Runde oder welche Partie in welchem Rennen gefahren wird, steht unter „Profile“.",
       "autoPull": {
         "enabled": "Ergebnisse automatisch abrufen",
         "hint": "Läuft ein Lauf, holt der Server die Ergebnisse im schnellen Takt. Bevorstehende Läufe werden im langsamen Takt beobachtet, um ihren Start zu erkennen; beendete Läufe gar nicht.",
@@ -1803,9 +1801,8 @@
         "2": "in der Konfiguration",
         "3": " angelegt und gelten für alle Veranstaltungen."
       },
-      "saved": "Zeitnahme-Voreinstellung gespeichert",
       "invalid": "Die Zeitnahme-Voreinstellung konnte nicht gespeichert werden.",
-      "internHint": "Die interne Zeitnahme läuft komplett in dieser App: Posten erfassen Zeitmarken, Startsequenzen takten die Starts, der Leitstand rechnet die Ergebnisse. Legen Sie hier die Zeitnahmetypen an und ordnen Sie sie im Zeitnahmeprofil-Baum darunter zu.",
+      "internHint": "Die interne Zeitnahme läuft komplett in dieser App: Posten erfassen Zeitmarken, Startsequenzen takten die Starts, der Leitstand rechnet die Ergebnisse. Die Zeitnahmetypen stehen unter „Abläufe“, ihre Zuordnung zu den Wettkämpfen unter „Profile“.",
       "precision": {
         "label": "Genauigkeit der offiziellen Zeiten",
         "hint": "Rohzeiten werden weiterhin millisekundengenau gespeichert; die Einstellung bestimmt, was als offizielle Zeit am Lauf steht und angezeigt wird (abgeschnitten, nie aufgerundet). Zehntel entspricht der Genauigkeit von Handzeitnahme. Feinere Stufen sind erst mit Zeitnahme-Hardware aussagekräftig — von Hand getippte Zeiten enthalten menschliche Reaktionszeit.",
@@ -1887,8 +1884,6 @@
         }
       },
       "modes": {
-        "title": "Zeitnahmetypen",
-        "hint": "Die Vorlagen, nach denen die Startposten ihre Startsequenzen erzeugen — zum Beispiel „Timetrial 30s“ (Einzelstart alle 30 Sekunden) oder „Welle“ (alle Boote eines Laufs zusammen). Zugeordnet werden sie im Zeitnahmeprofil-Baum darunter.",
         "none": "Noch keine Zeitnahmetypen angelegt.",
         "add": "Zeitnahmetyp anlegen",
         "edit": "Zeitnahmetyp bearbeiten",
@@ -1908,7 +1903,6 @@
         "describe": {
           "interval": "Intervall {{seconds}} s",
           "manualStart": "Start von Hand",
-          "leadIn": "Vorlauf {{seconds}} s",
           "noStartSequence": "Kein Start durch die App"
         },
         "saved": "Zeitnahmetyp gespeichert",
@@ -1951,7 +1945,7 @@
         "capturesLaps": "Erfasst Rundenzeiten",
         "none": "Noch kein Rennen angelegt.",
         "deleteConfirm": "„{{name}}“ wirklich löschen?",
-        "deleteBlocked": "„{{name}}“ ist noch mindestens einer Ebene zugewiesen und wurde nicht gelöscht — entferne die Zuordnung im Zeitnahmeprofil-Baum darunter und versuche es erneut.",
+        "deleteBlocked": "„{{name}}“ ist noch mindestens einer Ebene zugewiesen und wurde nicht gelöscht — entferne die Zuordnung unter „Profile“ und versuche es erneut.",
         "nameTaken": "Es gibt schon ein Rennen mit diesem Namen.",
         "urlTaken": "Es gibt schon ein Rennen mit dieser Adresse.",
         "invalidUrl": "Die Adresse muss auf raceclocker.com liegen.",
@@ -1999,14 +1993,12 @@
         "reset": "Zuordnungen entfernt"
       },
       "manualCapture": {
-        "title": "Manueller Stempel am Startposten",
         "label": "Manuellen Stempel im Start-Board einblenden",
         "hint": "Standardmäßig verborgen: Sonst stehen im Start-Board zwei grüne Flächen untereinander — der große Sequenz-Startknopf und darunter der manuelle Stempel, beide grün, beide „Start\". Am Wasser ist das eine Verwechslungsfalle, und ein versehentlicher Stempel setzt eine Startmarke, die niemand bestellt hat. Einblenden, wenn spontan ohne Startsequenz gestartet wird."
       },
       "startDisplay": {
         "title": "Startbildschirm",
         "hint": "Die Athleten-Anzeige am Start: Was zu jedem Boot angezeigt wird und wie groß. Ein 27-Zöller am Steg trägt andere Schriftgrößen als ein Tablet im Boot, und die eine Regatta ruft Startnummern aus, die nächste Bootsnamen. Änderungen erreichen jeden angeschlossenen Bildschirm sofort — ohne Neuladen.",
-        "moved": "Was der Startbildschirm anzeigt, wird auf dem Bildschirm selbst eingestellt: Das Zahnrad unten rechts in der Ecke öffnet dieselben Schalter und Größen. Wer sie dort umlegt, sieht dahinter sofort, was er tut. Gespeichert werden sie weiterhin hier an der Veranstaltung und gelten für jeden angeschlossenen Bildschirm.",
         "open": "Anzeige-Einstellungen",
         "saved": "Anzeige-Einstellungen gespeichert",
         "showPosition": "Laufende Nummer vor dem Boot",
@@ -3847,8 +3839,6 @@
       "name": "Name",
       "type": "Typ",
       "sorting": "Reihenfolge",
-      "add": "Posten hinzufügen",
-      "edit": "Posten bearbeiten",
       "types": {
         "START": "Start",
         "SPLIT": "Zwischenzeit",
@@ -4334,6 +4324,84 @@
     },
     "marks": {
       "noMatchGroup": "Ohne Partie"
+    },
+    "setup": {
+      "title": "Zeitnahme einrichten",
+      "start": "Einrichten",
+      "done": "Fertig",
+      "part": {
+        "course": "Strecke",
+        "flows": "Abläufe",
+        "profiles": "Profile",
+        "basics": "Grundlagen"
+      },
+      "course": {
+        "hint": "Die Posten auf der Strecke: antippen zum Einstellen, „+“ setzt an dieser Stelle einen neuen ein. Jede Änderung gilt sofort.",
+        "distancesOf": "Abstände zeigen für",
+        "order": "Reihenfolge (alle Wettkämpfe)",
+        "empty": "Noch kein Posten. Mit „+“ den Start anlegen.",
+        "add": "{{type}} hier einsetzen",
+        "displays": "Anzeigen:",
+        "addDisplay": "Anzeige",
+        "mirrors": "zeigt {{name}}",
+        "meters": "{{meters}} m",
+        "notOnCourse": "nicht auf dieser Strecke",
+        "metersHint": "Die Meter gehören dem Wettkampf – derselbe Posten steht für die Langstrecke anders als für den Sprint.",
+        "metersLink": "Meter am Wettkampf ändern",
+        "select": "Einen Posten antippen, um ihn einzustellen.",
+        "moveEarlier": "Früher",
+        "moveLater": "Später",
+        "device": "Gerät verbinden",
+        "deleteConfirm": "Posten „{{name}}“ löschen? Geräte-Links dieses Postens werden ungültig.",
+        "newName": {
+          "START": "Start {{n}}",
+          "SPLIT": "Zwischenzeit {{n}}",
+          "FINISH": "Ziel {{n}}",
+          "ANZEIGE": "Anzeige {{n}}"
+        }
+      },
+      "flows": {
+        "hint": "Jeder Zeitnahmetyp als Ablauf. Eine Station antippen, um zu hören, was dort klingt.",
+        "step": {
+          "countdown": "Countdown",
+          "start": "Start",
+          "split": "Zwischenzeit",
+          "finish": "Ziel",
+          "falseStart": "Fehlstart"
+        },
+        "leadIn": "{{seconds}} s Vorlauf",
+        "perBoat": "Ton je Boot",
+        "tones_one": "{{count}} Ton",
+        "tones_other": "{{count}} Töne",
+        "silent": "still",
+        "listen": "{{step}} anhören"
+      },
+      "basics": {
+        "title": "Grundlagen",
+        "description": "Was für alle Wettkämpfe gilt und keinen Ort auf der Strecke hat.",
+        "system": "Womit die Veranstaltung gestoppt wird; davon hängt ab, welche Profile es gibt.",
+        "precision": "Auf welche Stelle die offiziellen Zeiten abgeschnitten werden; Rohzeiten bleiben millisekundengenau.",
+        "manualCapture": "Zeigt im Start-Board einen Stempel für Starts ohne Sequenz.",
+        "races": "Die Rennen bei RaceClocker, aus denen Ergebnisse geholt werden.",
+        "autoPull": "Der Server holt die Ergebnisse laufender Läufe selbst ab.",
+        "intervalActive": "Wie oft der Server bei einem laufenden Lauf abfragt.",
+        "intervalUpcoming": "Wie oft der Server bei einem bevorstehenden Lauf abfragt.",
+        "watchBefore": "Ab wann vor der geplanten Startzeit ein Lauf beobachtet wird.",
+        "watchAfter": "Bis wann nach der geplanten Startzeit ein Lauf beobachtet wird.",
+        "startlist": "In welchem Format die Startliste für das Zeitnahme-System exportiert wird.",
+        "resultImport": "In welchem Format Ergebnisse des Zeitnahme-Systems eingelesen werden.",
+        "startDisplay": "Was der Startbildschirm zu jedem Boot zeigt und wie groß; eingestellt am Bildschirm selbst (⚙).",
+        "startDisplayOwn": "eigene Einstellung",
+        "startDisplayDefault": "Vorgabe",
+        "affects": {
+          "profiles": "Profile",
+          "boards": "Posten-Boards",
+          "results": "Ergebnisse",
+          "startBoard": "Start-Board",
+          "files": "Export und Import",
+          "startDisplay": "Startbildschirm"
+        }
+      }
     }
   },
   "caterer": {
@@ -5408,7 +5476,9 @@
       }
     },
     "stations": {
-      "hint": "Posten anlegen, ihre Erfassung öffnen oder per Link auf ein Gerät teilen."
+      "hint": "Die Erfassung eines Postens öffnen oder per Link auf ein Gerät teilen.",
+      "setupHint": "Posten anlegen und einstellen: im Leitstand unter Einrichten › Strecke.",
+      "setupLink": "Strecke öffnen"
     }
   },
   "settings": {
@@ -5436,7 +5506,6 @@
       "cash": "Kasse",
       "checks": "Prüfungen",
       "displays": "Anzeigen",
-      "timing": "Zeitnahme",
       "offers": "Angebote und Vergabe",
       "providers": "Anbieter der Veranstaltung"
     },
@@ -5651,10 +5720,6 @@
         "label": "Pausen auf Anzeigen zeigen",
         "effect": "Pausen und Programmpunkte aus dem Zeitplan erscheinen auch auf öffentlichen Anzeigen."
       }
-    },
-    "timing": {
-      "stationsHint": "Posten legt man in der App Zeitnahme an.",
-      "stationsLink": "Zu den Posten"
     },
     "material": {
       "offers": {

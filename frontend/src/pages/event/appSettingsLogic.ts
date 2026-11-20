@@ -41,11 +41,13 @@ export const settingsParam = (request: SettingsRequest): string =>
 
 /**
  * Wohin die alten Adressen des Bereichs „Einstellungen" (`?tab=settings#<anker>`) führen: auf das
- * Arbeitsbild, über dem die zuständige Seitenfläche aufgeht, oder auf „Veranstaltung einrichten"
- * (Dokumente). Ohne oder mit unbekanntem Anker: das Zahnrad des Regattabüros über dem Renntag.
+ * Arbeitsbild, über dem die zuständige Seitenfläche aufgeht, auf „Veranstaltung einrichten"
+ * (Dokumente) oder in den Leitstand (Zeitnahme). Ohne oder mit unbekanntem Anker: das Zahnrad des Regattabüros über dem Renntag.
  */
 export type LegacySettingsTarget =
     | {kind: 'setup'}
+    /** Zeitnahme: Leitstand › Einrichten › Grundlagen (ADR-0118). */
+    | {kind: 'timingSetup'}
     | {kind: 'sheet'; tab?: EventTabKey; settings: string}
 
 export function legacySettingsTarget(hash: string | null | undefined): LegacySettingsTarget {
@@ -56,7 +58,7 @@ export function legacySettingsTarget(hash: string | null | undefined): LegacySet
         case 'requirements':
             return {kind: 'sheet', tab: 'registrations', settings: 'raceOffice.registrations'}
         case 'timing':
-            return {kind: 'sheet', tab: 'stations', settings: 'timing'}
+            return {kind: 'timingSetup'}
         case 'documents':
             return {kind: 'setup'}
         case 'material':

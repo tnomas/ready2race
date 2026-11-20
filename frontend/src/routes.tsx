@@ -47,6 +47,7 @@ import {readRememberedEvent} from './components/qrApp/appMemory.ts'
 import {browserStore, readLastEvent} from './utils/navigation/lastEvent.ts'
 import {startPageRedirect, workplaceBackLink} from './pages/event/eventApps.ts'
 import {legacySettingsTarget} from './pages/event/appSettingsLogic.ts'
+import {parseLeitstandSetup} from './components/timing/leitstand/setup/leitstandSetup.ts'
 import {updateEventAnyScope} from './pages/event/eventPageLogic.ts'
 import {scanRightsOf} from './components/qrApp/appAccess.ts'
 import {parseResultsTabSearch} from './pages/results/resultsTab.ts'
@@ -412,6 +413,15 @@ export const eventIndexRoute = createRoute({
         // einrichten" (ADR-0116).
         if (rawTab === 'settings') {
             const target = legacySettingsTarget(location.hash)
+            if (target.kind === 'timingSetup') {
+                throw redirect({
+                    to: '/event/$eventId/timing/leitstand',
+                    params: {eventId: params.eventId},
+                    search: {setup: 'basics'},
+                    hash: '',
+                    replace: true,
+                })
+            }
             throw target.kind === 'setup'
                 ? redirect({
                       to: '/event/$eventId/setup',
@@ -607,8 +617,14 @@ export const eventTimingRoute = createRoute({
 export const eventTimingLeitstandRoute = createRoute({
     getParentRoute: () => eventTimingRoute,
     path: 'leitstand',
+    // `?setup=course|flows|profiles|basics`: der Leitstand im Einrichten-Zustand (Zahnrad der App
+    // Zeitnahme, ADR-0118).
+    validateSearch: ({setup}: {setup?: string} & SearchSchemaInput) => ({
+        setup: parseLeitstandSetup(setup),
+    }),
     component: withPreload(TimingLeitstandPage, function EventTimingLeitstand() {
         const {eventId} = eventRoute.useParams()
+        const {setup} = eventTimingLeitstandRoute.useSearch()
         const navigate = useNavigate()
         const user = useUser()
         // Zurück in die App Zeitnahme (Posten), siehe `workplaceBackLink`.
@@ -616,6 +632,16 @@ export const eventTimingLeitstandRoute = createRoute({
             <TimingLeitstandPage
                 eventId={eventId}
                 onBack={() => void navigate(workplaceBackLink(eventId, 'leitstand', user))}
+                setup={{
+                    part: setup,
+                    onChange: part =>
+                        void navigate({
+                            to: '/event/$eventId/timing/leitstand',
+                            params: {eventId},
+                            search: {setup: part},
+                            replace: true,
+                        }),
+                }}
             />
         )
     }),

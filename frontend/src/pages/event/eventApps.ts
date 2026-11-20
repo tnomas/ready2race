@@ -201,7 +201,6 @@ export type SettingsSectionId =
     | 'cash'
     | 'checks'
     | 'displays'
-    | 'timing'
     | 'offers'
     | 'providers'
 

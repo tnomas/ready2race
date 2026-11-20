@@ -1778,8 +1778,6 @@
       "jump": "Sæt meddelelse til alle"
     },
     "timing": {
-      "title": "Tidtagning",
-      "hint": "Gælder for alle konkurrencer i dette arrangement: ét tidtagningssystem og ét sæt filformater. Hvad de enkelte konkurrencer, runder og heats tages tid med, tildeles nedenfor i tidtagningsprofil-træet.",
       "system": "Tidtagningssystem",
       "systems": {
         "none": "ikke angivet",
@@ -1787,7 +1785,7 @@
         "webscorer": "Webscorer",
         "intern": "Intern tidtagning"
       },
-      "raceclockerHint": "RaceClocker-løb hører til stævnet, ikke til den enkelte konkurrence. Opret hvert løb én gang her — for eksempel „Langdistance“ og „Kortdistance“ — og tildel i tidtagningsprofil-træet nedenfor, hvilken konkurrence, runde eller hvilket heat der kører i hvilket løb.",
+      "raceclockerHint": "RaceClocker-løb hører til arrangementet, ikke til konkurrencen. Hvert løb oprettes én gang — fx „Langdistance“ og „Kortdistance“ —; hvilken konkurrence, runde eller kamp der køres i hvilket løb, angives under „Profiler“.",
       "autoPull": {
         "enabled": "Hent resultater automatisk",
         "hint": "Når et heat er i gang, henter serveren resultaterne i det hurtige interval. Kommende heats overvåges i det langsomme interval for at opdage deres start; afsluttede heats hentes ikke.",
@@ -1803,9 +1801,8 @@
         "2": "i konfigurationen",
         "3": " og gælder for alle arrangementer."
       },
-      "saved": "Tidtagningsstandard gemt",
       "invalid": "Tidtagningsstandarden kunne ikke gemmes.",
-      "internHint": "Den interne tidtagning kører helt inde i denne app: poster registrerer tidsmærker, startsekvenser styrer starterne, kontrolrummet beregner resultaterne. Opret tidtagningstyperne her og tildel dem i tidtagningsprofil-træet nedenfor.",
+      "internHint": "Den interne tidtagning kører helt i denne app: poster registrerer tidsmærker, startsekvenser styrer starterne, kontrolrummet beregner resultaterne. Tidtagningstyperne står under „Forløb“, deres tildeling til konkurrencerne under „Profiler“.",
       "precision": {
         "label": "Nøjagtighed for officielle tider",
         "hint": "Råtider gemmes fortsat med millisekunder; indstillingen bestemmer, hvad der offentliggøres som officiel tid på et løb og vises i appen (afkortet, aldrig rundet op). Tiendedele svarer til nøjagtigheden af håndtidtagning. Finere trin giver først mening med tidtagningshardware — håndtastede tider indeholder menneskelig reaktionstid.",
@@ -1887,8 +1884,6 @@
         }
       },
       "modes": {
-        "title": "Tidtagningstyper",
-        "hint": "Skabelonerne, som startposterne afleder deres startsekvenser fra — for eksempel \"Enkeltstart 30s\" (enkeltstart hvert 30. sekund) eller \"Bølge\" (alle både i et løb sammen). De tildeles i tidtagningsprofil-træet nedenfor.",
         "none": "Endnu ingen tidtagningstyper oprettet.",
         "add": "Opret tidtagningstype",
         "edit": "Rediger tidtagningstype",
@@ -1908,7 +1903,6 @@
         "describe": {
           "interval": "interval {{seconds}} s",
           "manualStart": "manuel start",
-          "leadIn": "nedtælling {{seconds}} s",
           "noStartSequence": "startes ikke af appen"
         },
         "saved": "Tidtagningstype gemt",
@@ -1951,7 +1945,7 @@
         "capturesLaps": "Registrerer omgangstider",
         "none": "Endnu intet løb oprettet.",
         "deleteConfirm": "Vil du virkelig slette „{{name}}“?",
-        "deleteBlocked": "„{{name}}“ er stadig tildelt mindst ét niveau og blev ikke slettet — fjern tildelingen i tidtagningsprofil-træet nedenfor og prøv igen.",
+        "deleteBlocked": "„{{name}}“ er stadig tildelt mindst ét niveau og blev ikke slettet — fjern tildelingen under „Profiler“ og prøv igen.",
         "nameTaken": "Der findes allerede et løb med dette navn.",
         "urlTaken": "Der findes allerede et løb med denne adresse.",
         "invalidUrl": "Adressen skal ligge på raceclocker.com.",
@@ -1999,14 +1993,12 @@
         "reset": "Tildelinger fjernet"
       },
       "manualCapture": {
-        "title": "Manuel registrering ved startposten",
         "label": "Vis den manuelle registreringsknap på start-boardet",
         "hint": "Skjult som standard: ellers står der to grønne flader over hinanden på start-boardet — den store sekvens-startknap og den manuelle registreringsknap nedenunder, begge grønne, begge med teksten „Start\". På vandet er det en oplagt forveksling, og et utilsigtet tryk sætter et startmærke, ingen har bedt om. Slå den til, hvis der startes uden startsekvens."
       },
       "startDisplay": {
         "title": "Startskærm",
         "hint": "Atletskærmen ved starten: hvad der vises for hver båd, og hvor stort. En 27\" skærm på broen kræver andre skriftstørrelser end en tablet i båden, og ét stævne råber startnumre op, mens det næste råber bådnavne op. Ændringer når hver tilsluttet skærm med det samme — uden genindlæsning.",
-        "moved": "Hvad startskærmen viser, indstilles på skærmen selv: tandhjulet nederst til højre åbner de samme kontakter og størrelser. Den, der ændrer dem der, ser virkningen bag dialogen med det samme. De gemmes fortsat her på arrangementet og gælder for hver tilsluttet skærm.",
         "open": "Visningsindstillinger",
         "saved": "Visningsindstillinger gemt",
         "showPosition": "Løbenummer foran båden",
@@ -3847,8 +3839,6 @@
       "name": "Navn",
       "type": "Type",
       "sorting": "Sortering",
-      "add": "Tilføj post",
-      "edit": "Rediger post",
       "types": {
         "START": "Start",
         "SPLIT": "Mellemtid",
@@ -4334,6 +4324,84 @@
     },
     "marks": {
       "noMatchGroup": "Uden løb"
+    },
+    "setup": {
+      "title": "Opsæt tidtagning",
+      "start": "Opsæt",
+      "done": "Færdig",
+      "part": {
+        "course": "Bane",
+        "flows": "Forløb",
+        "profiles": "Profiler",
+        "basics": "Grundlag"
+      },
+      "course": {
+        "hint": "Posterne på banen: tryk for at indstille, „+“ indsætter en ny på dette sted. Hver ændring gælder straks.",
+        "distancesOf": "Vis afstande for",
+        "order": "Rækkefølge (alle konkurrencer)",
+        "empty": "Endnu ingen post. Opret starten med „+“.",
+        "add": "Indsæt {{type}} her",
+        "displays": "Skærme:",
+        "addDisplay": "Skærm",
+        "mirrors": "viser {{name}}",
+        "meters": "{{meters}} m",
+        "notOnCourse": "ikke på denne bane",
+        "metersHint": "Meterne tilhører konkurrencen – den samme post står et andet sted på langdistancen end på sprinten.",
+        "metersLink": "Ændr meter ved konkurrencen",
+        "select": "Tryk på en post for at indstille den.",
+        "moveEarlier": "Tidligere",
+        "moveLater": "Senere",
+        "device": "Forbind enhed",
+        "deleteConfirm": "Slet posten „{{name}}“? Enhedslinks til denne post bliver ugyldige.",
+        "newName": {
+          "START": "Start {{n}}",
+          "SPLIT": "Mellemtid {{n}}",
+          "FINISH": "Mål {{n}}",
+          "ANZEIGE": "Skærm {{n}}"
+        }
+      },
+      "flows": {
+        "hint": "Hver tidtagningstype som forløb. Tryk på et trin for at høre, hvad der lyder der.",
+        "step": {
+          "countdown": "Nedtælling",
+          "start": "Start",
+          "split": "Mellemtid",
+          "finish": "Mål",
+          "falseStart": "Tyvstart"
+        },
+        "leadIn": "{{seconds}} s forløb",
+        "perBoat": "tone pr. båd",
+        "tones_one": "{{count}} tone",
+        "tones_other": "{{count}} toner",
+        "silent": "stille",
+        "listen": "Lyt til {{step}}"
+      },
+      "basics": {
+        "title": "Grundlag",
+        "description": "Hvad der gælder for alle konkurrencer og ikke har et sted på banen.",
+        "system": "Hvad arrangementet tages tid med; det afgør, hvilke profiler der findes.",
+        "precision": "Til hvilket ciffer de officielle tider afkortes; råtider forbliver millisekundpræcise.",
+        "manualCapture": "Viser et stempel i startboardet til starter uden sekvens.",
+        "races": "Løbene hos RaceClocker, som resultater hentes fra.",
+        "autoPull": "Serveren henter selv resultaterne af igangværende løb.",
+        "intervalActive": "Hvor ofte serveren spørger, mens et løb kører.",
+        "intervalUpcoming": "Hvor ofte serveren spørger ved et kommende løb.",
+        "watchBefore": "Fra hvornår før den planlagte start et løb overvåges.",
+        "watchAfter": "Til hvornår efter den planlagte start et løb overvåges.",
+        "startlist": "I hvilket format startlisten eksporteres til tidtagningssystemet.",
+        "resultImport": "I hvilket format resultater fra tidtagningssystemet indlæses.",
+        "startDisplay": "Hvad startskærmen viser for hver båd og hvor stort; indstilles på selve skærmen (⚙).",
+        "startDisplayOwn": "egen indstilling",
+        "startDisplayDefault": "standard",
+        "affects": {
+          "profiles": "Profiler",
+          "boards": "Post-boards",
+          "results": "Resultater",
+          "startBoard": "Startboard",
+          "files": "Eksport og import",
+          "startDisplay": "Startskærm"
+        }
+      }
     }
   },
   "caterer": {
@@ -5408,7 +5476,9 @@
       }
     },
     "stations": {
-      "hint": "Opret poster, åbn deres registrering eller del dem til en enhed via link."
+      "hint": "Åbn en posts registrering eller del den til en enhed via link.",
+      "setupHint": "Opret og indstil poster: i kontrolrummet under Opsæt › Bane.",
+      "setupLink": "Åbn bane"
     }
   },
   "settings": {
@@ -5436,7 +5506,6 @@
       "cash": "Kasse",
       "checks": "Kontroller",
       "displays": "Visninger",
-      "timing": "Tidtagning",
       "offers": "Tilbud og tildeling",
       "providers": "Arrangementets udbydere"
     },
@@ -5651,10 +5720,6 @@
         "label": "Vis pauser på visninger",
         "effect": "Pauser og programpunkter fra tidsplanen vises også på offentlige visninger."
       }
-    },
-    "timing": {
-      "stationsHint": "Poster oprettes i appen Tidtagning.",
-      "stationsLink": "Til posterne"
     },
     "material": {
       "offers": {

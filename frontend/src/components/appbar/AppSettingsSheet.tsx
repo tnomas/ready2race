@@ -31,14 +31,13 @@ import {
 import {AppSettingsContext, AppSettingsContextValue} from './appSettingsContext.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 
-// Die Inhalte laden erst beim Öffnen (die Zeitnahme-Konfiguration ist groß).
+// Die Inhalte laden erst beim Öffnen.
 const AppSettingsContent = lazy(() =>
     loadChunk(() => import('@components/event/settings/AppSettingsContent.tsx')),
 )
 
 /** Breite der Fläche: genug für Tabellen, schmal genug, dass das Arbeitsbild sichtbar bleibt. */
 const SHEET_WIDTH = 640
-const SHEET_WIDTH_WIDE = 880
 /**
  * Die Sprungleiste klebt oben in der Fläche; Sprungziele landen darunter. Auf dem Telefon bricht
  * sie in zwei Zeilen um — gemessen wird deshalb die echte Höhe, der Wert hier ist nur der Rückfall.
@@ -186,7 +185,6 @@ const AppSettingsSheet = ({
             : sections.length === 0
               ? 'device'
               : 'event'
-    const wide = request?.app === 'timing'
 
     // Zum angefragten Abschnitt springen, sobald er da ist (Inhalte laden nach).
     useEffect(() => {
@@ -252,9 +250,7 @@ const AppSettingsSheet = ({
             PaperProps={{
                 'aria-labelledby': 'app-settings-title',
                 sx: {
-                    width: phone
-                        ? '100%'
-                        : `min(${wide ? SHEET_WIDTH_WIDE : SHEET_WIDTH}px, 100vw)`,
+                    width: phone ? '100%' : `min(${SHEET_WIDTH}px, 100vw)`,
                     height: phone ? '92dvh' : '100%',
                     borderTopLeftRadius: phone ? 12 : 0,
                     borderTopRightRadius: phone ? 12 : 0,

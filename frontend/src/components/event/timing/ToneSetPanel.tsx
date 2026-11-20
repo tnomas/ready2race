@@ -10,6 +10,8 @@ import ToneSetDialog from './ToneSetDialog.tsx'
 
 export type ToneSetPanelProps = {
     eventId: string
+    /** Nach jeder Änderung: die Abläufe daneben zeigen die aufgelösten Töne neu (ADR-0118). */
+    onChanged?: () => void
 }
 
 /**
@@ -17,7 +19,7 @@ export type ToneSetPanelProps = {
  * „Leise für die Halle"), aus denen die Zeitnahmetypen wählen; wer nicht wählt, erbt den
  * Vorgabesatz.
  *
- * Gleiche Bauform wie die Nachbarn auf derselben Seite ([TimingModePanel], die
+ * Gleiche Bauform wie die Nachbarn (die Abläufe im Leitstand › Einrichten, die
  * RaceClocker-Rennen): Liste plus Dialog, eigene Endpunkte, eigenes Neuladen, bewusst außerhalb
  * des Speichern-Formulars. Und bewusst NICHT ausgeklappt — vor dem 26.08.2026 standen hier drei
  * Ton-Editoren dauerhaft offen; ein Abschnitt tritt an ihre Stelle.
@@ -29,13 +31,16 @@ export type ToneSetPanelProps = {
  * - Der Vorgabesatz geht nur als LETZTER — deshalb ist sein Löschen gesperrt, solange es andere
  *   Sätze gibt, mit dem Grund als Tooltip statt als Fehlermeldung hinterher.
  */
-const ToneSetPanel = ({eventId}: ToneSetPanelProps) => {
+const ToneSetPanel = ({eventId, onChanged}: ToneSetPanelProps) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const {confirmAction} = useConfirmation()
 
     const [reloaded, setReloaded] = useState(0)
-    const reload = () => setReloaded(Date.now())
+    const reload = () => {
+        setReloaded(Date.now())
+        onChanged?.()
+    }
     const [dialogOpen, setDialogOpen] = useState(false)
     const [editedSet, setEditedSet] = useState<TimingToneSetDto | undefined>(undefined)
 
@@ -151,11 +156,7 @@ const ToneSetPanel = ({eventId}: ToneSetPanelProps) => {
                     // Töne zurück.
                     const deleteBlocked = toneSet.isDefault && sets.length > 1
                     return (
-                        <Stack
-                            key={toneSet.id}
-                            direction={'row'}
-                            spacing={1}
-                            alignItems={'center'}>
+                        <Stack key={toneSet.id} direction={'row'} spacing={1} alignItems={'center'}>
                             <Box sx={{flexGrow: 1, minWidth: 0}}>
                                 <Stack
                                     direction={'row'}

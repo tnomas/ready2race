@@ -18,7 +18,7 @@ import {
     forgetsLastEvent,
     readLastEvent,
 } from '@utils/navigation/lastEvent.ts'
-import {ErrorState, LoadingState, PageHeader} from '@components/ui'
+import {ErrorState, LoadingState, PageHeader, TextLink} from '@components/ui'
 import CompetitionsAndEventDays from '@components/event/CompetitionsAndEventDays.tsx'
 import EventNoticeDialog from '@components/eventNotice/EventNoticeDialog.tsx'
 import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
@@ -294,6 +294,20 @@ const EventAreaPage = ({
                         <Typography variant={'body2'} color={'text.secondary'}>
                             {t('apps.stations.hint')}
                         </Typography>
+                        {/* Angelegt und eingestellt wird auf der Strecke im Leitstand (ADR-0118). */}
+                        {user.checkPrivilege(updateEventGlobal) && (
+                            <Typography variant={'body2'} color={'text.secondary'}>
+                                {t('apps.stations.setupHint')}{' '}
+                                <TextLink
+                                    {...areaLink(eventId, {
+                                        kind: 'workplace',
+                                        workplace: 'leitstand',
+                                        setup: true,
+                                    })}>
+                                    {t('apps.stations.setupLink')}
+                                </TextLink>
+                            </Typography>
+                        )}
                     </Card>
                 )
         }

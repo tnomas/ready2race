@@ -361,9 +361,9 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
                         profile: label(tree.ownProfile) ?? t('event.timing.profiles.unset'),
                     })}{' '}
                     <InlineLink
-                        to={'/event/$eventId'}
+                        to={'/event/$eventId/timing/leitstand'}
                         params={{eventId}}
-                        search={{tab: 'stations', settings: 'timing'}}>
+                        search={{setup: 'profiles'}}>
                         <Trans i18nKey={'event.timing.profiles.fromEventLink'} />
                     </InlineLink>
                 </Typography>

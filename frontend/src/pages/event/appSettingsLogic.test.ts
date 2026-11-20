@@ -182,11 +182,7 @@ describe('alte Adressen ?tab=settings#…', () => {
             tab: 'competitions',
             settings: 'raceOffice.planning',
         })
-        expect(legacySettingsTarget('#event-settings-timing')).toEqual({
-            kind: 'sheet',
-            tab: 'stations',
-            settings: 'timing',
-        })
+        expect(legacySettingsTarget('#event-settings-timing')).toEqual({kind: 'timingSetup'})
         expect(legacySettingsTarget('#requirements')).toMatchObject({
             settings: 'raceOffice.registrations',
         })
@@ -206,13 +202,7 @@ describe('alte Adressen ?tab=settings#…', () => {
     })
 
     test('jedes Ziel ist eine gültige Adresse der Fläche', () => {
-        for (const hash of [
-            'rating-categories',
-            'execution',
-            'timing',
-            'requirements',
-            'material',
-        ]) {
+        for (const hash of ['rating-categories', 'execution', 'requirements', 'material']) {
             const target = legacySettingsTarget(hash)
             expect(target.kind === 'sheet' && parseSettingsParam(target.settings)).toBeTruthy()
         }

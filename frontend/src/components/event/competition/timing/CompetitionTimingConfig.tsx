@@ -33,9 +33,9 @@ const CompetitionTimingConfig = () => {
                     <Typography variant={'body2'} color={'text.secondary'}>
                         <Trans i18nKey={'event.competition.timing.inheritedHint.1'} />
                         <InlineLink
-                            to={'/event/$eventId'}
+                            to={'/event/$eventId/timing/leitstand'}
                             params={{eventId}}
-                            search={{tab: 'stations', settings: 'timing'}}>
+                            search={{setup: 'profiles'}}>
                             <Trans i18nKey={'event.competition.timing.inheritedHint.2'} />
                         </InlineLink>
                         <Trans i18nKey={'event.competition.timing.inheritedHint.3'} />

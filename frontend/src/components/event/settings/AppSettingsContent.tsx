@@ -3,10 +3,9 @@ import {useTranslation} from 'react-i18next'
 import {useLocation} from '@tanstack/react-router'
 import {readMaterialGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {SettingSection, TextLink} from '@components/ui'
+import {SettingSection} from '@components/ui'
 import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
 import CheckSeverityPanel from '@components/event/liveDashboard/CheckSeverityPanel.tsx'
-import EventTimingConfig from '@components/event/timing/EventTimingConfig.tsx'
 import EventMaterialProvidersCard from '@components/event/material/EventMaterialProvidersCard.tsx'
 import MaterialSettingsPanel from '@components/material/MaterialSettingsPanel.tsx'
 import {useMaterialOverview} from '@components/material/useMaterialOverview.ts'
@@ -69,8 +68,6 @@ const SectionBody = ({
             return <ChecksSection eventId={eventId} editable={section.editable} />
         case 'displays':
             return <DisplaysSection readOnly={!section.editable} />
-        case 'timing':
-            return <TimingSection eventId={eventId} />
         case 'offers':
             return <OffersSection eventId={eventId} />
         case 'providers':
@@ -117,27 +114,6 @@ const DisplaysSection = ({readOnly}: {readOnly: boolean}) => {
                 affects={[t('settings.affects.athleteBoard'), t('settings.affects.boards')]}
             />
         </SettingSection>
-    )
-}
-
-/** Bis A3b unverändert die bisherige Zeitnahme-Konfiguration (Design 7.5). */
-const TimingSection = ({eventId}: {eventId: string}) => {
-    const {t} = useTranslation()
-    const {close} = useAppSettings()
-    return (
-        <Box>
-            <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 2}}>
-                {t('settings.timing.stationsHint')}{' '}
-                <TextLink
-                    to={'/event/$eventId'}
-                    params={{eventId}}
-                    search={{tab: 'stations'}}
-                    onClick={close}>
-                    {t('settings.timing.stationsLink')}
-                </TextLink>
-            </Typography>
-            <EventTimingConfig />
-        </Box>
     )
 }
 

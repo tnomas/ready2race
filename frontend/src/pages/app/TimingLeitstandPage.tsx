@@ -1,5 +1,7 @@
-import {Alert, Box, IconButton, Stack, Tab, Tabs, Tooltip} from '@mui/material'
+import {Alert, Box, Button, IconButton, Stack, Tab, Tabs, Tooltip} from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import CheckIcon from '@mui/icons-material/Check'
+import TuneIcon from '@mui/icons-material/Tune'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
@@ -19,6 +21,11 @@ import {useStationSequences} from '@components/timing/leitstand/useStationSequen
 import {useTimingSettings} from '@utils/timing/useTimingSettings.ts'
 import {useServerClock} from '@utils/timing/useServerClock.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
+import LeitstandSetup from '@components/timing/leitstand/setup/LeitstandSetup.tsx'
+import {
+    LEITSTAND_SETUP_PARTS,
+    LeitstandSetupPart,
+} from '@components/timing/leitstand/setup/leitstandSetup.ts'
 
 type LeitstandTab = 'overview' | 'times' | 'results' | 'devices'
 
@@ -49,9 +56,18 @@ export type TimingLeitstandPageProps = {
     eventId: string
     /** Wohin der Zurück-Pfeil führt - je nach Mount die App-Postenwahl oder der Betrieb-Reiter. */
     onBack: () => void
+    /**
+     * Einrichten (ADR-0118): Strecke, Abläufe, Profile, Grundlagen — der Leitstand ist der Ort, an
+     * dem die Zeitnahme eingerichtet wird. Nur unter der Veranstaltung (`?setup=`), nicht im
+     * App-Mount unter `/app/timing`.
+     */
+    setup?: {
+        part: LeitstandSetupPart | undefined
+        onChange: (part: LeitstandSetupPart | undefined) => void
+    }
 }
 
-const TimingLeitstandPage = ({eventId, onBack}: TimingLeitstandPageProps) => {
+const TimingLeitstandPage = ({eventId, onBack, setup}: TimingLeitstandPageProps) => {
     const {t} = useTranslation()
     const user = useUser()
     const navigate = useNavigate()
@@ -69,6 +85,7 @@ const TimingLeitstandPage = ({eventId, onBack}: TimingLeitstandPageProps) => {
     // Die Übersicht ist die Standardansicht: Posten-Streifen plus die zuletzt aktiven Läufe -
     // die Detail-Reiter (Zeiten, Ergebnisse, Geräte) bleiben dahinter bestehen.
     const [tab, setTab] = useState<LeitstandTab>('overview')
+    const setupPart = setup?.part
 
     const clock = useServerClock()
     const officialTimesState = useOfficialTimes(eventId)
@@ -196,25 +213,88 @@ const TimingLeitstandPage = ({eventId, onBack}: TimingLeitstandPageProps) => {
                 direction="row"
                 alignItems="center"
                 spacing={1}
-                sx={{flexShrink: 0, borderBottom: 1, borderColor: 'divider', px: 1}}>
+                sx={{
+                    flexShrink: 0,
+                    borderBottom: 1,
+                    borderColor: setupPart ? 'warning.main' : 'divider',
+                    px: 1,
+                    // Einrichten ist ein anderer Zustand desselben Bildschirms: die Leiste färbt sich.
+                    bgcolor: setupPart ? 'rgba(245, 179, 66, 0.12)' : undefined,
+                }}>
                 <Tooltip title={t('common.back')}>
                     <IconButton aria-label={t('common.back')} onClick={onBack}>
                         <ArrowBackIcon />
                     </IconButton>
                 </Tooltip>
-                <Tabs
-                    value={tab}
-                    onChange={(_, value: LeitstandTab) => setTab(value)}
-                    variant="scrollable"
-                    allowScrollButtonsMobile>
-                    {TABS.map(value => (
-                        <Tab key={value} value={value} label={t(`timing.leitstand.tab.${value}`)} />
-                    ))}
-                </Tabs>
+                {setupPart ? (
+                    <Tabs
+                        value={setupPart}
+                        onChange={(_, value: LeitstandSetupPart) => setup?.onChange(value)}
+                        variant="scrollable"
+                        allowScrollButtonsMobile
+                        aria-label={t('timing.setup.title')}
+                        sx={{flex: 1, minWidth: 0}}>
+                        {LEITSTAND_SETUP_PARTS.map(value => (
+                            <Tab
+                                key={value}
+                                value={value}
+                                label={t(`timing.setup.part.${value}`)}
+                            />
+                        ))}
+                    </Tabs>
+                ) : (
+                    <Tabs
+                        value={tab}
+                        onChange={(_, value: LeitstandTab) => setTab(value)}
+                        variant="scrollable"
+                        allowScrollButtonsMobile
+                        sx={{flex: 1, minWidth: 0}}>
+                        {TABS.map(value => (
+                            <Tab
+                                key={value}
+                                value={value}
+                                label={t(`timing.leitstand.tab.${value}`)}
+                            />
+                        ))}
+                    </Tabs>
+                )}
+                {setup && (
+                    <Button
+                        onClick={() => setup.onChange(setupPart ? undefined : 'course')}
+                        variant={setupPart ? 'contained' : 'outlined'}
+                        color={setupPart ? 'warning' : 'inherit'}
+                        startIcon={setupPart ? <CheckIcon /> : <TuneIcon />}
+                        aria-pressed={setupPart !== undefined}
+                        sx={{flexShrink: 0, minHeight: 40, cursor: 'pointer'}}>
+                        {setupPart ? t('timing.setup.done') : t('timing.setup.start')}
+                    </Button>
+                )}
             </Stack>
 
-            <Box sx={{flexGrow: 1, minHeight: 0, overflowY: 'auto', p: 2}}>
-                {tab === 'overview' && (
+            <Box
+                sx={{
+                    flexGrow: 1,
+                    minHeight: 0,
+                    overflowY: 'auto',
+                    p: 2,
+                    // Bauplan-Raster im Einrichten (ADR-0118).
+                    ...(setupPart
+                        ? {
+                              backgroundImage:
+                                  'radial-gradient(rgba(0,0,0,0.07) 1px, transparent 1px)',
+                              backgroundSize: '16px 16px',
+                          }
+                        : {}),
+                }}>
+                {setupPart && (
+                    <LeitstandSetup
+                        eventId={eventId}
+                        part={setupPart}
+                        stations={stations}
+                        refetchStations={refetch}
+                    />
+                )}
+                {!setupPart && tab === 'overview' && (
                     <LeitstandOverviewTab
                         eventId={eventId}
                         stations={stations}
@@ -229,7 +309,7 @@ const TimingLeitstandPage = ({eventId, onBack}: TimingLeitstandPageProps) => {
                         applySettingsChanged={applySettingsChanged}
                     />
                 )}
-                {tab === 'times' && (
+                {!setupPart && tab === 'times' && (
                     <LeitstandMarksTab
                         eventId={eventId}
                         marks={marks}
@@ -239,7 +319,7 @@ const TimingLeitstandPage = ({eventId, onBack}: TimingLeitstandPageProps) => {
                         refetch={refetch}
                     />
                 )}
-                {tab === 'results' && (
+                {!setupPart && tab === 'results' && (
                     <LeitstandResultsTab
                         eventId={eventId}
                         teams={teams}
@@ -249,7 +329,9 @@ const TimingLeitstandPage = ({eventId, onBack}: TimingLeitstandPageProps) => {
                         precision={settingsState.settings.precision}
                     />
                 )}
-                {tab === 'devices' && <LeitstandDevicesTab eventId={eventId} stations={stations} />}
+                {!setupPart && tab === 'devices' && (
+                    <LeitstandDevicesTab eventId={eventId} stations={stations} />
+                )}
             </Box>
         </Box>
     )
