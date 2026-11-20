@@ -55,7 +55,8 @@ const EventDayTable = (props: BaseEntityTableProps<EventDayDto>) => {
     return (
         <EntityTable
             {...props}
-            parentResource={'EVENT'}
+            parentResource={'COMPETITION'}
+            readResource={'EVENT'}
             publicRead={true}
             initialPagination={initialPagination}
             pageSizeOptions={pageSizeOptions}

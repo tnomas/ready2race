@@ -37,7 +37,7 @@ import {Box, Stack, Typography, useMediaQuery, useTheme} from '@mui/material'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {
     readRegistrationGlobal,
-    updateEventGlobal,
+    updateExecutionGlobal,
     updateLiveDashboardGlobal,
     updateRegistrationGlobal,
 } from '@authorization/privileges.ts'
@@ -77,12 +77,12 @@ const ParticipantForEventTable = ({eventData, ...props}: Props) => {
     const [editDialogOpen, setEditDialogOpen] = useState(false)
     const [editQrParticipant, setEditQrParticipant] = useState<ParticipantForEventDto | null>(null)
     // Der Ausnahmeweg neben dem Scanner - siehe ParticipantTrackingDialog. Dieselben zwei Rechte
-    // wie im Backend (participantForEvent.kt): Admin und Schiedsrichter, auch ohne Meldungsrecht.
+    // wie im Backend (participantForEvent.kt): Schiedsrichter und Renntag, auch ohne Meldungsrecht.
     const [trackingParticipant, setTrackingParticipant] = useState<ParticipantForEventDto | null>(
         null,
     )
     const mayEditTracking =
-        user.checkPrivilege(updateLiveDashboardGlobal) || user.checkPrivilege(updateEventGlobal)
+        user.checkPrivilege(updateLiveDashboardGlobal) || user.checkPrivilege(updateExecutionGlobal)
 
     const eventId = eventData.id
 
@@ -633,7 +633,7 @@ const ParticipantForEventTable = ({eventData, ...props}: Props) => {
             <EntityTable
                 {...props}
                 customTableActions={
-                    user.checkPrivilege(updateEventGlobal) && (
+                    user.checkPrivilege(updateRegistrationGlobal) && (
                         <SplitButton
                             main={{
                                 icon: <VerifiedUser />,

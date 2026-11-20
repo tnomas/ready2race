@@ -25,7 +25,7 @@ import {
 import {EventExportBundleItemDto} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateEventGlobal} from '@authorization/privileges.ts'
+import {updateResultGlobal} from '@authorization/privileges.ts'
 import {isPdfName, MoveDirection, reorderedItemIds} from './exportBundle.ts'
 
 type Props = {
@@ -59,7 +59,7 @@ const ExportBundleCard = ({eventId, lastRequested, embedded = false}: Props) => 
     const feedback = useFeedback()
     const user = useUser()
 
-    const mayUpdate = user.checkPrivilege(updateEventGlobal)
+    const mayUpdate = user.checkPrivilege(updateResultGlobal)
 
     const [reloadCounter, setReloadCounter] = useState(0)
     const [documentToAdd, setDocumentToAdd] = useState(NONE)

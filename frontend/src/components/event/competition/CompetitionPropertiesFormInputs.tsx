@@ -23,19 +23,23 @@ import FormInputSwitch from '@components/form/input/FormInputSwitch.tsx'
 import {groupBy} from '@utils/helpers.ts'
 import {FormInputCheckbox} from '@components/form/input/FormInputCheckbox.tsx'
 import FormInputDateTime from '@components/form/input/FormInputDateTime.tsx'
+import {catalogQuery} from '@utils/catalogQuery.ts'
 
 type Props = {
     formContext: UseFormReturn<CompetitionForm>
     hideCompetitionSetupTemplate?: boolean
     isChallengeEvent: boolean
+    /** Aus einer Veranstaltung heraus: Kataloge mit `?event=` lesen (ADR-0117). */
+    eventId?: string
 }
 
 export const CompetitionPropertiesFormInputs = (props: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
+    const query = catalogQuery(props.eventId)
 
     const {data: namedParticipantsData, pending: namedParticipantsPending} = useFetch(
-        signal => getNamedParticipants({signal}),
+        signal => getNamedParticipants({signal, query}),
         {
             onResponse: ({error}) => {
                 if (error) {
@@ -55,7 +59,7 @@ export const CompetitionPropertiesFormInputs = (props: Props) => {
             label: dto.name,
         })) ?? []
 
-    const {data: feesData, pending: feesPending} = useFetch(signal => getFees({signal}), {
+    const {data: feesData, pending: feesPending} = useFetch(signal => getFees({signal, query}), {
         onResponse: ({error}) => {
             if (error) {
                 feedback.error(
@@ -95,7 +99,7 @@ export const CompetitionPropertiesFormInputs = (props: Props) => {
         })) ?? []
 
     const {data: categoriesData, pending: categoriesPending} = useFetch(
-        signal => getCompetitionCategories({signal}),
+        signal => getCompetitionCategories({signal, query}),
         {
             onResponse: ({error}) => {
                 if (error) {
@@ -115,7 +119,7 @@ export const CompetitionPropertiesFormInputs = (props: Props) => {
         })) ?? []
 
     const {data: paceReferencesData, pending: paceReferencesPending} = useFetch(
-        signal => getPaceReferences({signal}),
+        signal => getPaceReferences({signal, query}),
         {
             onResponse: ({error}) => {
                 if (error) {
@@ -135,7 +139,7 @@ export const CompetitionPropertiesFormInputs = (props: Props) => {
         })) ?? []
 
     const {data: competitionSetupTemplatesData, pending: competitionSetupTemplatesPending} =
-        useFetch(signal => getCompetitionSetupTemplateOverview({signal}), {
+        useFetch(signal => getCompetitionSetupTemplateOverview({signal, query}), {
             onResponse: ({error}) => {
                 if (error) {
                     feedback.error(

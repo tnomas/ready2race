@@ -8,7 +8,7 @@ import {useTranslation} from 'react-i18next'
 import {format} from 'date-fns'
 import {getEventMatches} from '@api/sdk.gen.ts'
 import {ChainProgressionMode, EventScheduleDto} from '@api/types.gen.ts'
-import {readLiveDashboardGlobal, updateEventGlobal} from '@authorization/privileges.ts'
+import {readLiveDashboardGlobal, updateExecutionGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {TextLink} from '@components/ui'
@@ -61,7 +61,7 @@ const automaticKey = (mode: ChainProgressionMode) =>
 const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now}: Props) => {
     const {t} = useTranslation()
     const user = useUser()
-    const canCall = user.checkPrivilege(updateEventGlobal)
+    const canCall = user.checkPrivilege(updateExecutionGlobal)
     const canDashboard = user.checkPrivilege(readLiveDashboardGlobal)
     const [unplannedOpen, setUnplannedOpen] = useState(false)
 

@@ -134,11 +134,18 @@ type ExtendedEntityTableProps<
         | {
               resource: Resource
               parentResource?: never
+              readResource?: never
               publicRead?: boolean
           }
         | {
               resource?: never
+              /** Schreiben (anlegen, ändern, löschen) mit UPDATE auf diesem Recht. */
               parentResource: Resource
+              /**
+               * Lesen mit READ auf diesem Recht, wenn es vom Schreibrecht abweicht: Bereichsrechte
+               * wie COMPETITION oder TIMING kennen nur UPDATE, gelesen wird mit READ EVENT.
+               */
+              readResource?: Resource
               publicRead?: boolean
           }
     )
@@ -157,6 +164,7 @@ const EntityTable = <
 >({
     resource,
     parentResource,
+    readResource,
     publicRead = false,
     ...props
 }: EntityTableProps<Entity, GetError, DeleteError>) => {
@@ -183,7 +191,7 @@ const EntityTable = <
                 read:
                     user.checkPrivilege({
                         action: 'READ',
-                        resource: parentResource,
+                        resource: readResource ?? parentResource,
                         scope: 'OWN',
                     }) || publicRead,
                 update: rest,

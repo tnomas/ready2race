@@ -17,7 +17,8 @@ import {CompetitionPropertiesFormInputs} from './CompetitionPropertiesFormInputs
 import {CompetitionDto} from '@api/types.gen.ts'
 import {addCompetition, getCompetitionTemplates, updateCompetition} from '@api/sdk.gen.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {createEventGlobal} from '@authorization/privileges.ts'
+import {updateCompetitionGlobal} from '@authorization/privileges.ts'
+import {catalogQuery} from '@utils/catalogQuery.ts'
 import SelectionMenu from '@components/SelectionMenu.tsx'
 
 const CompetitionDialog = ({
@@ -47,10 +48,10 @@ const CompetitionDialog = ({
     }
 
     const {data: templatesData, pending: templatesPending} = useFetch(
-        signal => getCompetitionTemplates({signal}),
+        signal => getCompetitionTemplates({signal, query: catalogQuery(eventId)}),
         {
             preCondition: () =>
-                user.checkPrivilege(createEventGlobal) && props.entity === undefined,
+                user.checkPrivilege(updateCompetitionGlobal) && props.entity === undefined,
             onResponse: ({error}) => {
                 if (error) {
                     feedback.error(
@@ -122,6 +123,7 @@ const CompetitionDialog = ({
                     formContext={formContext}
                     hideCompetitionSetupTemplate={props.entity !== undefined || isChallengeEvent}
                     isChallengeEvent={isChallengeEvent}
+                    eventId={eventId}
                 />
             </Stack>
         </EntityDialog>

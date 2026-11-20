@@ -1,4 +1,5 @@
 import EntityDialog from '@components/EntityDialog.tsx'
+import {catalogQuery} from '@utils/catalogQuery.ts'
 import {AutocompleteOption, BaseEntityDialogProps} from '@utils/types.ts'
 import {EventDocumentDto, EventDocumentRequest, EventDocumentTypeDto} from '@api/types.gen.ts'
 import {useFieldArray, useForm, useFormContext} from 'react-hook-form-mui'
@@ -123,7 +124,9 @@ const DocumentDialog = (props: BaseEntityDialogProps<EventDocumentDto>) => {
         formContext.reset(props.entity ? mapEntityToForm(props.entity) : defaultValues)
     }, [props.entity])
 
-    const {data, pending} = useFetch(signal => getDocumentTypes({signal}))
+    const {data, pending} = useFetch(signal =>
+        getDocumentTypes({signal, query: catalogQuery(eventId)}),
+    )
 
     const typeOptions: AutocompleteOption[] = data?.data.map(dto => typeDtoToOption(dto)) ?? []
 

@@ -12,7 +12,7 @@ import {Box, Chip, MenuItem, Select, Switch} from '@mui/material'
 import {GridActionsCellItem} from '@mui/x-data-grid'
 import {History} from '@mui/icons-material'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateEventGlobal, updateLiveDashboardGlobal} from '@authorization/privileges.ts'
+import {updateExecutionGlobal, updateLiveDashboardGlobal} from '@authorization/privileges.ts'
 import FormInputLabel from '@components/form/input/FormInputLabel.tsx'
 import ParticipantTrackingDialog from './ParticipantTrackingDialog.tsx'
 
@@ -32,7 +32,7 @@ const ParticipantTrackingLogTable = (props: BaseEntityTableProps<ParticipantTrac
     const user = useUser()
     // Dieselben zwei Rechte wie im Backend (siehe participantForEvent.kt).
     const mayEditTracking =
-        user.checkPrivilege(updateLiveDashboardGlobal) || user.checkPrivilege(updateEventGlobal)
+        user.checkPrivilege(updateLiveDashboardGlobal) || user.checkPrivilege(updateExecutionGlobal)
     const [tracked, setTracked] = useState<ParticipantTrackingDto | null>(null)
 
     // Die beiden Filter über der Tabelle. Ihre Kombination ist der Sicherheits-Anwendungsfall

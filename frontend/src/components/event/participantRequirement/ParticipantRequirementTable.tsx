@@ -70,7 +70,7 @@ const ParticipantRequirementTable = (props: BaseEntityTableProps<ParticipantRequ
     return (
         <EntityTable
             {...props}
-            parentResource={'EVENT'}
+            parentResource={'TEMPLATE'}
             initialPagination={initialPagination}
             pageSizeOptions={pageSizeOptions}
             initialSort={initialSort}

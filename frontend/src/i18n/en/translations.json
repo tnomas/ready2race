@@ -5491,7 +5491,8 @@
     "stations": {
       "hint": "Open a station's capture or share it to a device by link.",
       "setupHint": "Create and adjust stations: in the control desk under Set up › Course.",
-      "setupLink": "Open course"
+      "setupLink": "Open course",
+      "hintOpen": "Open the capture of a station."
     }
   },
   "settings": {

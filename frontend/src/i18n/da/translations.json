@@ -5491,7 +5491,8 @@
     "stations": {
       "hint": "Åbn en posts registrering eller del den til en enhed via link.",
       "setupHint": "Opret og indstil poster: i kontrolrummet under Opsæt › Bane.",
-      "setupLink": "Åbn bane"
+      "setupLink": "Åbn bane",
+      "hintOpen": "Åbn registreringen for en post."
     }
   },
   "settings": {

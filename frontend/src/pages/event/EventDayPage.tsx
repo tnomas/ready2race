@@ -7,7 +7,7 @@ import {ErrorState, LoadingState, PageHeader} from '@components/ui'
 import {buildEventTrail} from '@utils/navigation/breadcrumbs.ts'
 import {useEventAreaCrumb} from '../event/useEventPlace.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateEventGlobal} from '@authorization/privileges.ts'
+import {updateCompetitionGlobal} from '@authorization/privileges.ts'
 import EventDayDialog from '@components/event/eventDay/EventDayDialog.tsx'
 import {EventDayDto} from '@api/types.gen.ts'
 import {useEventName} from './useEventName.ts'
@@ -114,7 +114,7 @@ const EventDayPage = () => {
             })}
             actions={
                 eventDayData &&
-                user.checkPrivilege(updateEventGlobal) && (
+                user.checkPrivilege(updateCompetitionGlobal) && (
                     <Button
                         variant={'outlined'}
                         onClick={() => eventDayAdministration.table.openDialog(eventDayData)}

@@ -45,7 +45,7 @@ const RatingCategoryTable = (props: BaseEntityTableProps<RatingCategoryDto>) => 
     return (
         <EntityTable
             {...props}
-            parentResource={'EVENT'}
+            parentResource={'TEMPLATE'}
             initialPagination={initialPagination}
             pageSizeOptions={pageSizeOptions}
             initialSort={initialSort}

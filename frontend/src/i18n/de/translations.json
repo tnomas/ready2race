@@ -5491,7 +5491,8 @@
     "stations": {
       "hint": "Die Erfassung eines Postens öffnen oder per Link auf ein Gerät teilen.",
       "setupHint": "Posten anlegen und einstellen: im Leitstand unter Einrichten › Strecke.",
-      "setupLink": "Strecke öffnen"
+      "setupLink": "Strecke öffnen",
+      "hintOpen": "Die Erfassung eines Postens öffnen."
     }
   },
   "settings": {

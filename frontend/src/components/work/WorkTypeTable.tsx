@@ -80,7 +80,7 @@ const WorkTypeTable = (props: BaseEntityTableProps<WorkTypeDto>) => {
     return (
         <EntityTable
             {...props}
-            parentResource={'EVENT'}
+            parentResource={'TEMPLATE'}
             initialPagination={initialPagination}
             pageSizeOptions={pageSizeOptions}
             initialSort={initialSort}

@@ -67,7 +67,7 @@ const ContactInformationTable = (props: BaseEntityTableProps<ContactInformationD
             columns={columns}
             dataRequest={dataRequest}
             deleteRequest={deleteRequest}
-            parentResource={'EVENT'}
+            parentResource={'TEMPLATE'}
         />
     )
 }

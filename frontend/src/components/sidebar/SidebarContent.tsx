@@ -31,7 +31,7 @@ import {
     readMaterialOwn,
     readRoleGlobal,
     readUserGlobal,
-    updateEventGlobal,
+    updateTemplateGlobal,
 } from '@authorization/privileges.ts'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
@@ -65,7 +65,7 @@ const SidebarContent = ({...props}: Props) => {
         [
             readUserGlobal,
             readRoleGlobal,
-            updateEventGlobal,
+            updateTemplateGlobal,
             readMaterialGlobal,
             readAdministrationConfigGlobal,
         ].some(privilege => user.checkPrivilege(privilege))
@@ -216,7 +216,7 @@ const SidebarContent = ({...props}: Props) => {
                             <SidebarItem
                                 text={t('navigation.titles.config')}
                                 icon={<Settings />}
-                                privilege={updateEventGlobal}
+                                privilege={updateTemplateGlobal}
                                 to={'/config'}
                             />
                             <SidebarItem

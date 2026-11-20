@@ -1,7 +1,7 @@
 import {Tooltip} from '@mui/material'
 import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
 import {useTranslation} from 'react-i18next'
-import {updateEventGlobal} from '@authorization/privileges.ts'
+import {updateBoardGlobal, updateExecutionGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {ButtonLink, IconButtonLink} from '@components/ui'
 
@@ -21,7 +21,10 @@ const NoticeJumpLink = ({
 }) => {
     const {t} = useTranslation()
     const user = useUser()
-    if (!user.checkPrivilege(updateEventGlobal)) return null
+    // Den Hinweis schaltet der Renntag oder wer die Anzeigen bedient (wie der Server).
+    if (!user.checkPrivilege(updateExecutionGlobal) && !user.checkPrivilege(updateBoardGlobal)) {
+        return null
+    }
     const link = {
         to: '/event/$eventId',
         params: {eventId},

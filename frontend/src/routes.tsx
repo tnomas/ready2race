@@ -20,7 +20,7 @@ import {
     readRoleGlobal,
     readUserGlobal,
     updateAppTimingGlobal,
-    updateEventGlobal,
+    updateTemplateGlobal,
     updateTimingGlobal,
     readLiveDashboardGlobal,
     readStreamGlobal,
@@ -368,7 +368,7 @@ export const configurationIndexRoute = createRoute({
     path: '/',
     component: ConfigurationPage,
     beforeLoad: ({context, location}) => {
-        checkAuth(context, location, updateEventGlobal)
+        checkAuth(context, location, updateTemplateGlobal)
     },
     validateSearch: validateConfigurationSearch,
 })

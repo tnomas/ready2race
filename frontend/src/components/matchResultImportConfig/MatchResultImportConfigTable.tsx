@@ -41,7 +41,7 @@ const MatchResultImportConfigTable = (props: BaseEntityTableProps<MatchResultImp
     return (
         <EntityTable
             {...props}
-            parentResource={'EVENT'}
+            parentResource={'TEMPLATE'}
             initialPagination={initialPagination}
             pageSizeOptions={pageSizeOptions}
             initialSort={initialSort}

@@ -18,7 +18,7 @@ import {useState} from 'react'
 import {SubmitButton} from '@components/form/SubmitButton.tsx'
 import {assignCompetitionsToEventDay, assignDaysToCompetition} from '@api/sdk.gen.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateEventGlobal} from '@authorization/privileges.ts'
+import {updateCompetitionGlobal} from '@authorization/privileges.ts'
 import {Link} from '@tanstack/react-router'
 import InputIcon from '@mui/icons-material/Input'
 import BaseDialog from '@components/BaseDialog.tsx'
@@ -108,7 +108,7 @@ const CompetitionAndDayAssignment = ({competitionsToDay, ...props}: Props) => {
                     ? t('event.eventDay.assignedCompetitions')
                     : t('event.competition.assignedDays')}
             </Typography>
-            {user.checkPrivilege(updateEventGlobal) && (
+            {user.checkPrivilege(updateCompetitionGlobal) && (
                 <Button onClick={openDialog} variant="outlined" sx={{mt: 1, mb: 2}}>
                     {t('common.edit')}
                 </Button>

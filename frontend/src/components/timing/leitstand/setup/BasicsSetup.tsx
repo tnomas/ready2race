@@ -1,4 +1,5 @@
 import {ReactNode, useEffect, useState} from 'react'
+import {catalogQuery} from '@utils/catalogQuery.ts'
 import {
     Box,
     Button,
@@ -256,6 +257,7 @@ const BasicsSetup = ({eventId, onChanged}: Props) => {
                 )}
                 {external && (
                     <FormatRow
+                        eventId={eventId}
                         kind={'startlist'}
                         value={config.startlistConfig ?? null}
                         status={status.startlistConfig}
@@ -264,6 +266,7 @@ const BasicsSetup = ({eventId, onChanged}: Props) => {
                 )}
                 {external && (
                     <FormatRow
+                        eventId={eventId}
                         kind={'resultImport'}
                         value={config.resultImportConfig ?? null}
                         status={status.resultImportConfig}
@@ -289,24 +292,27 @@ const BasicsSetup = ({eventId, onChanged}: Props) => {
 
 /** Dateiformat für Startlisten-Export bzw. Ergebnis-Import (Fremdsysteme). */
 const FormatRow = ({
+    eventId,
     kind,
     value,
     status,
     onChange,
 }: {
+    eventId: string
     kind: 'startlist' | 'resultImport'
     value: string | null
     status?: SettingStatus
     onChange: (value: string | null) => void
 }) => {
     const {t} = useTranslation()
-    const {data: startlists} = useFetch(signal => getStartListConfigs({signal}), {
+    const query = catalogQuery(eventId)
+    const {data: startlists} = useFetch(signal => getStartListConfigs({signal, query}), {
         preCondition: () => kind === 'startlist',
-        deps: [kind],
+        deps: [kind, eventId],
     })
-    const {data: imports} = useFetch(signal => getMatchResultImportConfigs({signal}), {
+    const {data: imports} = useFetch(signal => getMatchResultImportConfigs({signal, query}), {
         preCondition: () => kind === 'resultImport',
-        deps: [kind],
+        deps: [kind, eventId],
     })
     const options = ((kind === 'startlist' ? startlists?.data : imports?.data) ?? []).map(o => ({
         id: o.id,

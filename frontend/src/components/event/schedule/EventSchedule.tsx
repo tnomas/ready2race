@@ -54,7 +54,7 @@ import {stretchedPollMs} from '@utils/eventChange/eventChangePush.ts'
 import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateEventGlobal} from '@authorization/privileges.ts'
+import {updateExecutionGlobal} from '@authorization/privileges.ts'
 import Throbber from '@components/Throbber.tsx'
 import {
     advanceOffer,
@@ -179,7 +179,7 @@ const EventSchedule = ({event}: Props) => {
     const {eventId} = eventRoute.useParams()
     const theme = useTheme()
 
-    const canEdit = user.checkPrivilege(updateEventGlobal)
+    const canEdit = user.checkPrivilege(updateExecutionGlobal)
 
     const [lastRequested, setLastRequested] = useState(Date.now())
     const reload = () => setLastRequested(Date.now())

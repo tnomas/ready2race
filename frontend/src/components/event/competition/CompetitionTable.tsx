@@ -71,7 +71,8 @@ const CompetitionTable = (props: BaseEntityTableProps<CompetitionDto>) => {
     return (
         <EntityTable
             {...props}
-            parentResource={'EVENT'}
+            parentResource={'COMPETITION'}
+            readResource={'EVENT'}
             publicRead={true}
             initialPagination={initialPagination}
             pageSizeOptions={pageSizeOptions}

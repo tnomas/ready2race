@@ -55,7 +55,7 @@ const CompetitionCategoryTable = (props: BaseEntityTableProps<CompetitionCategor
     return (
         <EntityTable
             {...props}
-            parentResource={'EVENT'}
+            parentResource={'TEMPLATE'}
             initialPagination={initialPagination}
             pageSizeOptions={pageSizeOptions}
             initialSort={initialSort}

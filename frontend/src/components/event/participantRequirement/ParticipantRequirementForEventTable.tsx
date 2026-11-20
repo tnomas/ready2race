@@ -1,4 +1,5 @@
 import {GridActionsCellItem, GridColDef, GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
+import {catalogQuery} from '@utils/catalogQuery.ts'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {
     activateParticipantRequirementForEvent,
@@ -60,7 +61,7 @@ const ParticipantRequirementForEventTable = (
     const {data: namedParticipants} = useFetch(signal =>
         getNamedParticipants({
             signal,
-            query: {},
+            query: catalogQuery(eventId),
         }),
     )
 
@@ -319,7 +320,8 @@ const ParticipantRequirementForEventTable = (
             <EntityTable
                 {...props}
                 customEntityActions={customEntityActions}
-                parentResource={'EVENT'}
+                parentResource={'REGISTRATION'}
+                readResource={'EVENT'}
                 initialPagination={initialPagination}
                 pageSizeOptions={pageSizeOptions}
                 initialSort={initialSort}

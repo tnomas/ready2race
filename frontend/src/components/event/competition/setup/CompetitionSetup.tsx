@@ -14,6 +14,7 @@ import CompetitionSetupContainersWrapper from '@components/event/competition/set
 import AddRoundButton from './AddRoundButton'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {getCompetitionSetupTemplates} from '@api/sdk.gen.ts'
+import {catalogQuery} from '@utils/catalogQuery.ts'
 import {useTranslation} from 'react-i18next'
 import {CompetitionSetupTemplateDto} from '@api/types.gen.ts'
 import SelectionMenu from '@components/SelectionMenu.tsx'
@@ -24,6 +25,8 @@ type Props = {
     handleSubmit?: (formData: CompetitionSetupForm) => Promise<void> // if needsContainersWrapper === true
     submitting?: boolean // if needsContainersWrapper === true
     treeHelperPortalContainer?: RefObject<HTMLDivElement> // needsContainersWrapper === false
+    /** Aus einer Veranstaltung heraus: Ablauf-Vorlagen mit `?event=` lesen (ADR-0117). */
+    eventId?: string
 }
 const CompetitionSetup = ({formContext, ...props}: Props) => {
     const {t} = useTranslation()
@@ -121,17 +124,20 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
     // This allows the Tournament Tree Generator Form to exist outside the CompetitionSetup Form while being rendered inside
     const ownTreeHelperPortalContainer = useRef<HTMLDivElement>(null)
 
-    const {data: templatesData} = useFetch(signal => getCompetitionSetupTemplates({signal}), {
-        onResponse: ({error}) => {
-            if (error) {
-                feedback.error(
-                    t('common.load.error.multiple.short', {
-                        entity: t('event.competition.setup.template.templates'),
-                    }),
-                )
-            }
+    const {data: templatesData} = useFetch(
+        signal => getCompetitionSetupTemplates({signal, query: catalogQuery(props.eventId)}),
+        {
+            onResponse: ({error}) => {
+                if (error) {
+                    feedback.error(
+                        t('common.load.error.multiple.short', {
+                            entity: t('event.competition.setup.template.templates'),
+                        }),
+                    )
+                }
+            },
         },
-    })
+    )
 
     const watchTemplateFields = formContext.watch(['name', 'description'])
 

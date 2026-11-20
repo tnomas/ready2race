@@ -33,7 +33,8 @@ import {WorkShiftWithAssignedUsersDto, WorkTypeDto} from '@api/types.gen.ts'
 import InlineLink from '@components/InlineLink.tsx'
 import {Add, CheckCircleOutlined, FilterAlt} from '@mui/icons-material'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {createEventGlobal} from '@authorization/privileges.ts'
+import {updateTaskGlobal} from '@authorization/privileges.ts'
+import {catalogQuery} from '@utils/catalogQuery.ts'
 
 const DragAndDropCalendar = withDragAndDrop<WorkShiftWithAssignedUsersDto, WorkTypeDto>(
     Calendar<WorkShiftWithAssignedUsersDto, WorkTypeDto>,
@@ -96,13 +97,16 @@ export const Shiftplan = () => {
         t('work.shift.shift'),
     )
 
-    const {data: workTypes} = useFetch(signal => getWorkTypes({signal}), {
-        onResponse: ({error}) => {
-            if (error) {
-                feedback.error(t('common.load.error.single', {entity: t('work.type.types')}))
-            }
+    const {data: workTypes} = useFetch(
+        signal => getWorkTypes({signal, query: catalogQuery(eventId)}),
+        {
+            onResponse: ({error}) => {
+                if (error) {
+                    feedback.error(t('common.load.error.single', {entity: t('work.type.types')}))
+                }
+            },
         },
-    })
+    )
 
     const {data: shiftsData} = useFetch(signal => getWorkShifts({signal, path: {eventId}}), {
         onResponse: ({error}) => {
@@ -130,7 +134,7 @@ export const Shiftplan = () => {
         )
     }, [workTypes])
 
-    const userCanEdit = useMemo(() => user.checkPrivilege(createEventGlobal), [user])
+    const userCanEdit = useMemo(() => user.checkPrivilege(updateTaskGlobal), [user])
 
     const filteredResources = useMemo(
         () => workTypes?.data?.filter(r => activeResources[r.id]) || [],

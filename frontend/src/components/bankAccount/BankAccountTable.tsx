@@ -63,7 +63,7 @@ const BankAccountTable = (props: BaseEntityTableProps<BankAccountDto>) => {
             columns={columns}
             dataRequest={dataRequest}
             deleteRequest={deleteRequest}
-            parentResource={'EVENT'}
+            parentResource={'TEMPLATE'}
         />
     )
 }

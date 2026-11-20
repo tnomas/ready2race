@@ -15,7 +15,8 @@ import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import FormInputAutocomplete from '@components/form/input/FormInputAutocomplete.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {createEventGlobal} from '@authorization/privileges.ts'
+import {updateTaskGlobal} from '@authorization/privileges.ts'
+import {catalogQuery} from '@utils/catalogQuery.ts'
 
 const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>) => {
     const {t} = useTranslation()
@@ -23,15 +24,18 @@ const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>
     const {eventId} = eventIndexRoute.useParams()
     const user = useUser()
 
-    const userCanEdit = useMemo(() => user.checkPrivilege(createEventGlobal), [user])
+    const userCanEdit = useMemo(() => user.checkPrivilege(updateTaskGlobal), [user])
 
-    const {data: workTypes} = useFetch(signal => getWorkTypes({signal}), {
-        onResponse: ({error}) => {
-            if (error) {
-                feedback.error(t('common.load.error.single', {entity: t('work.type.types')}))
-            }
+    const {data: workTypes} = useFetch(
+        signal => getWorkTypes({signal, query: catalogQuery(eventId)}),
+        {
+            onResponse: ({error}) => {
+                if (error) {
+                    feedback.error(t('common.load.error.single', {entity: t('work.type.types')}))
+                }
+            },
         },
-    })
+    )
 
     const addAction = (formData: WorkShiftUpsertDto) =>
         addWorkShift({

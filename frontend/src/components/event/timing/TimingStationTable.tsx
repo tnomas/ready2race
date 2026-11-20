@@ -170,7 +170,8 @@ const TimingStationTable = (props: BaseEntityTableProps<TimingStationDto>) => {
         <>
             <EntityTable
                 {...props}
-                parentResource={'EVENT'}
+                parentResource={'TIMING'}
+                readResource={'EVENT'}
                 initialPagination={initialPagination}
                 pageSizeOptions={pageSizeOptions}
                 initialSort={initialSort}

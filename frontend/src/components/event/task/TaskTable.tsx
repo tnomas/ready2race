@@ -76,7 +76,8 @@ const TaskTable = (props: BaseEntityTableProps<TaskDto>) => {
         <>
             <EntityTable
                 {...props}
-                parentResource={'EVENT'}
+                parentResource={'TASK'}
+                readResource={'EVENT'}
                 initialPagination={initialPagination}
                 pageSizeOptions={pageSizeOptions}
                 initialSort={initialSort}

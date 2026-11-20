@@ -21,10 +21,10 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
-import {readMaterialGlobal, updateEventGlobal} from '@authorization/privileges.ts'
+import {updateEventGlobal} from '@authorization/privileges.ts'
 import {
+    getEventMaterialProviderCandidates,
     getEventMaterialProviders,
-    getMaterialProviders,
     inviteMaterialProvider,
     uninviteMaterialProvider,
 } from '@api/sdk.gen.ts'
@@ -39,7 +39,8 @@ type Props = {
  * Einstellungen): eingeladene Anbieter mit Zählern für offene Anfragen und offene Schäden,
  * einladen und ausladen. Details sieht der Veranstalter bewusst nicht – die Arbeit macht der
  * Anbieter in seinem Dashboard. Laden braucht READ EVENT GLOBAL (wie der Bereich selbst),
- * ein-/ausladen UPDATE EVENT GLOBAL, die Anbieterliste zum Einladen READ MATERIAL GLOBAL.
+ * ein-/ausladen UPDATE EVENT GLOBAL; die Auswahl zum Einladen kommt aus den Kandidaten der
+ * Veranstaltung (ADR-0119) und verlangt kein Recht auf die Anbieter-Verwaltung der Plattform.
  */
 const EventMaterialProvidersCard = ({eventId}: Props) => {
     const {t} = useTranslation()
@@ -47,7 +48,7 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
     const feedback = useFeedback()
     const {confirmAction} = useConfirmation()
     const mayManage = user.checkPrivilege(updateEventGlobal)
-    const mayInvite = mayManage && user.checkPrivilege(readMaterialGlobal)
+    const mayInvite = mayManage
 
     const [selectedProviderId, setSelectedProviderId] = useState('')
     const [busy, setBusy] = useState(false)
@@ -62,7 +63,7 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
     })
 
     const {data: allProviders, pending: allProvidersPending} = useFetch(
-        signal => getMaterialProviders({signal, query: {limit: 200}}),
+        signal => getEventMaterialProviderCandidates({signal, path: {eventId}}),
         {
             preCondition: () => mayInvite,
             onResponse: ({error}) => {
@@ -74,12 +75,11 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
                     )
                 }
             },
-            deps: [mayInvite],
+            deps: [mayInvite, eventId, invited],
         },
     )
 
-    const invitedIds = new Set((invited ?? []).map(p => p.materialProvider))
-    const availableProviders = (allProviders?.data ?? []).filter(p => !invitedIds.has(p.id))
+    const availableProviders = (allProviders ?? []).filter(p => !p.invited)
 
     const handleInvite = async () => {
         if (!selectedProviderId || busy) {

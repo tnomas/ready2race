@@ -47,7 +47,7 @@ const CompetitionTemplateTable = (props: BaseEntityTableProps<CompetitionTemplat
     return (
         <EntityTable
             {...props}
-            parentResource={'EVENT'}
+            parentResource={'TEMPLATE'}
             initialPagination={initialPagination}
             pageSizeOptions={pageSizeOptions}
             initialSort={initialSort}

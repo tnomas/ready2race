@@ -104,8 +104,12 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
         ),
     }
 
-    const {data, reload: reloadInvoicingInfo} = useFetch(signal =>
-        getEventInvoicingInfo({signal, path: {eventId: event.id}}),
+    // Summen der Veranstaltung nur mit READ INVOICE GLOBAL; die Vereinsvertretung (OWN) sieht
+    // ihre eigenen Rechnungen in der Tabelle.
+    const mayReadTotals = checkPrivilege(readInvoiceGlobal)
+    const {data, reload: reloadInvoicingInfo} = useFetch(
+        signal => getEventInvoicingInfo({signal, path: {eventId: event.id}}),
+        {preCondition: () => mayReadTotals, deps: [event.id, mayReadTotals]},
     )
 
     return (

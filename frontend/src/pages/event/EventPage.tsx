@@ -6,7 +6,11 @@ import {useNavigate} from '@tanstack/react-router'
 import {eventIndexRoute, eventRoute} from '@routes'
 import {getEvent, getEventDays, getRegistrationsForEvent} from '@api/sdk.gen.ts'
 import {EventDto} from '@api/types.gen.ts'
-import {updateEventGlobal} from '@authorization/privileges.ts'
+import {
+    updateBoardGlobal,
+    updateExecutionGlobal,
+    updateTimingGlobal,
+} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {getRegistrationState} from '@utils/helpers.ts'
@@ -240,15 +244,18 @@ const EventAreaPage = ({
 
     const title = area ? t(area.labelKey) : ''
 
-    const canManage = user.checkPrivilege(updateEventGlobal)
+    // Den Hinweis für alle schaltet der Renntag oder wer die Anzeigen bedient (wie der Server).
+    const canSetNotice =
+        user.checkPrivilege(updateExecutionGlobal) || user.checkPrivilege(updateBoardGlobal)
+    const canShareStations = user.checkPrivilege(updateTimingGlobal)
     const registrationOpen = getRegistrationState(event) !== 'CLOSED'
 
     const actions: ReactNode = (() => {
         switch (tab) {
             // Der Hinweis für alle ist eine Handlung am Renntag, keine Einstellung (Design 7.3);
-            // der Server verlangt UPDATE EVENT, die Lesesicht sieht nur den geschalteten Hinweis.
+            // die Lesesicht sieht nur den geschalteten Hinweis.
             case 'schedule':
-                return canManage ? (
+                return canSetNotice ? (
                     <Button
                         variant={'outlined'}
                         startIcon={<CampaignOutlined />}
@@ -313,10 +320,12 @@ const EventAreaPage = ({
                     <Card sx={{p: 2, display: 'flex', flexDirection: 'column', gap: 1}}>
                         <TimingStationPanel />
                         <Typography variant={'body2'} color={'text.secondary'}>
-                            {t('apps.stations.hint')}
+                            {canShareStations
+                                ? t('apps.stations.hint')
+                                : t('apps.stations.hintOpen')}
                         </Typography>
                         {/* Angelegt und eingestellt wird auf der Strecke im Leitstand (ADR-0118). */}
-                        {user.checkPrivilege(updateEventGlobal) && (
+                        {canShareStations && (
                             <Typography variant={'body2'} color={'text.secondary'}>
                                 {t('apps.stations.setupHint')}{' '}
                                 <TextLink
@@ -363,7 +372,7 @@ const EventAreaPage = ({
             <Box component={'section'} aria-label={title}>
                 <Suspense fallback={<LoadingState />}>{panel}</Suspense>
             </Box>
-            {tab === 'schedule' && canManage && (
+            {tab === 'schedule' && canSetNotice && (
                 <EventNoticeDialog
                     open={noticeOpen || noticeRequested === true}
                     onClose={closeNotice}

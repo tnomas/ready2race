@@ -56,7 +56,7 @@ const DocumentTemplateTable = (props: BaseEntityTableProps<DocumentTemplateDto>)
         <>
             <EntityTable
                 {...props}
-                parentResource={'EVENT'}
+                parentResource={'TEMPLATE'}
                 initialPagination={initialPagination}
                 pageSizeOptions={pageSizeOptions}
                 initialSort={initialSort}

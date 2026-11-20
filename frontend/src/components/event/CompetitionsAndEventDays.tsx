@@ -1,5 +1,9 @@
 import CompetitionTable from '@components/event/competition/CompetitionTable.tsx'
-import {readEventGlobal, updateEventGlobal} from '@authorization/privileges.ts'
+import {
+    readEventGlobal,
+    updateCompetitionGlobal,
+    updateTemplateGlobal,
+} from '@authorization/privileges.ts'
 import InlineLink from '@components/InlineLink.tsx'
 import CompetitionDialog from '@components/event/competition/CompetitionDialog.tsx'
 import EventDayTable from '@components/event/eventDay/EventDayTable.tsx'
@@ -32,7 +36,9 @@ const CompetitionsAndEventDays = (props: Props) => {
     // Die Tage liegen nur im ⚙ Planung (ADR-0116); wer sie ändern darf, bekommt hier den Weg
     // dorthin, statt sie suchen zu müssen (ADR-0118).
     const daysInSettings =
-        !props.isChallengeEvent && user.checkPrivilege(updateEventGlobal) && appSettings.available
+        !props.isChallengeEvent &&
+        user.checkPrivilege(updateCompetitionGlobal) &&
+        appSettings.available
 
     return (
         <Stack spacing={2}>
@@ -68,7 +74,7 @@ const CompetitionsAndEventDays = (props: Props) => {
                 {...competitionAdministrationProps.table}
                 title={t('event.competition.competitions')}
                 hints={[
-                    ...(user.checkPrivilege(updateEventGlobal)
+                    ...(user.checkPrivilege(updateTemplateGlobal)
                         ? [
                               <>
                                   {t('event.competition.tableHint.templates.part1')}
@@ -106,11 +112,11 @@ const CompetitionsAndEventDays = (props: Props) => {
             {/* Ergebnisliste und Siegerehrungsbogen standen bis zum 13.11.2026 hier unter der
                 Wettkampftabelle; sie liegen jetzt im Bereich „Ergebnisse & Urkunden"
                 (pages/event/tabs/ResultsTab.tsx), mit denselben Bedingungen. */}
-            {/* Tage richtet ein, wer UPDATE EVENT hat – im ⚙ des Regattabüros, Abschnitt Planung
-                (ADR-0116). Hier sehen sie nur noch Lesende. */}
+            {/* Tage richtet ein, wer die Planung bedient (UPDATE COMPETITION) – im ⚙ des
+                Regattabüros, Abschnitt Planung (ADR-0116). Hier sehen sie nur noch Lesende. */}
             {!props.isChallengeEvent &&
                 user.checkPrivilege(readEventGlobal) &&
-                !user.checkPrivilege(updateEventGlobal) && (
+                !user.checkPrivilege(updateCompetitionGlobal) && (
                     <>
                         <EventDayTable
                             {...eventDayAdministrationProps.table}

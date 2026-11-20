@@ -53,7 +53,7 @@ const PaceReferenceTable = (props: BaseEntityTableProps<PaceReferenceDto>) => {
     return (
         <EntityTable
             {...props}
-            parentResource={'EVENT'}
+            parentResource={'TEMPLATE'}
             initialPagination={initialPagination}
             pageSizeOptions={pageSizeOptions}
             initialSort={initialSort}

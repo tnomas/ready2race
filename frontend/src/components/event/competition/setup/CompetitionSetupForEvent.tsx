@@ -64,6 +64,7 @@ const CompetitionSetupForEvent = () => {
 
     return (
         <CompetitionSetup
+            eventId={eventId}
             formContext={formContext}
             handleFormSubmission={true}
             handleSubmit={handleSubmit}
