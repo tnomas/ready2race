@@ -378,5 +378,10 @@ object RouteRights {
         Entry("PUT /event/{eventId}/liveDashboard/match/{matchId}/start", listOf(UpdateLiveDashboardGlobal), listOf(UpdateLiveDashboardGlobal)),
         Entry("PUT /event/{eventId}/participant/{participantId}/resendAccessToken", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
         Entry("PUT /invoice/{invoiceId}", listOf(UpdateInvoiceGlobal), listOf(UpdateInvoiceGlobal)),
+        // Review B3b: Rumpf-zuerst-Routen mit App-Recht, die der Vollständigkeitstest nicht sehen kann (mit `{}`
+        // antworten sie jedem Konto 400). Von Hand geprüft: Veranstaltung aus dem Rumpf über `authenticateIn`.
+        Entry("PUT /app/appuser", listOf(UpdateAppQrManagementGlobal), listOf(UpdateAppQrManagementGlobal), bodyFirst = true),
+        Entry("PUT /app/participant", listOf(UpdateAppQrManagementGlobal), listOf(UpdateAppQrManagementGlobal), bodyFirst = true),
+        Entry("POST /caterer/transactions", listOf(UpdateAppCatererGlobal), listOf(UpdateAppCatererGlobal), bodyFirst = true),
     )
 }
