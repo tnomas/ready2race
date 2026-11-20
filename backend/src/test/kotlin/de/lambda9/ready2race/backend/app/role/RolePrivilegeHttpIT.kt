@@ -242,6 +242,8 @@ class RolePrivilegeHttpIT {
                     // Seit B3a trägt jeder Job mit READ EVENT auch READ TEMPLATE (die Migration gibt es
                     // jeder Rolle mit READ EVENT).
                     Privilege.ReadTemplateGlobal,
+                    // Seit B3b richtet die Zeitnahme ihre App ein (ADR-0119).
+                    Privilege.UpdateTimingGlobal,
                 )
             ),
             password,
@@ -279,6 +281,8 @@ class RolePrivilegeHttpIT {
                     // Seit B3a trägt jeder Job mit READ EVENT auch READ TEMPLATE (die Migration gibt es
                     // jeder Rolle mit READ EVENT).
                     Privilege.ReadTemplateGlobal,
+                    // Seit B3b richtet die Zeitnahme ihre App ein (ADR-0119).
+                    Privilege.UpdateTimingGlobal,
                 )
             ),
             password,
