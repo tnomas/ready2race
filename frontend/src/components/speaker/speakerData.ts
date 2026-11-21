@@ -18,6 +18,15 @@ export type SpeakerParticipant = {
     externalClubName?: string | null
 }
 
+/**
+ * Die Vereinszeile eines Boots am Sprecherplatz: die Vereinskette der Crew (`clubsFull`), nur ohne
+ * sie der Verein aus `clubName`. Bis zum 21.11.2026 stand der meldende Verein vorn und ein
+ * vereinsgemischtes Boot hieß nur „Kieler Ruderverein“ (Befund R-34) – der meldende Verein wird
+ * nirgends angezeigt.
+ */
+export const speakerClubLine = (team: Pick<SpeakerTeam, 'clubName' | 'clubsFull'>): string | null =>
+    team.clubsFull || team.clubName || null
+
 export type SpeakerTeam = {
     teamId: string
     teamName?: string | null

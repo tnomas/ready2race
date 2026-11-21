@@ -22,6 +22,7 @@ import {
     SpeakerMatch,
     SpeakerStatus,
     statusColorOf,
+    speakerClubLine,
 } from './speakerData.ts'
 import {useSpeakerSettings} from './speakerSettings.ts'
 import SpeakerPanel from './SpeakerPanel.tsx'
@@ -107,7 +108,7 @@ const SpeakerProgramPanel = ({
         if (winners.length === 0) return null
         return winners
             .map(winner => {
-                const name = winner.clubName ?? winner.clubsFull ?? winner.teamName ?? ''
+                const name = speakerClubLine(winner) ?? winner.teamName ?? ''
                 const category = winner.ratingCategory ? ` (${winner.ratingCategory})` : ''
                 return `${medalEmoji(1)} ${name}${category}${winner.timeString ? ` · ${winner.timeString}` : ''}`
             })
@@ -193,7 +194,12 @@ const SpeakerProgramPanel = ({
                     }}
                 />
                 {view === 'program' && (
-                    <Stack direction={'row'} spacing={0.5} flexWrap={'wrap'} useFlexGap sx={{mt: 1}}>
+                    <Stack
+                        direction={'row'}
+                        spacing={0.5}
+                        flexWrap={'wrap'}
+                        useFlexGap
+                        sx={{mt: 1}}>
                         {(['UPCOMING', 'RUNNING', 'FINISHED'] as const).map(status => {
                             const count = matches.filter(match => match.status === status).length
                             return (

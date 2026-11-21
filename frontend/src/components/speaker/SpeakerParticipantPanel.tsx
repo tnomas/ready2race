@@ -10,6 +10,7 @@ import {
     SpeakerBadges,
     SpeakerMatch,
     turnaroundMinutes,
+    speakerClubLine,
 } from './speakerData.ts'
 import {useSpeakerSettings} from './speakerSettings.ts'
 import SpeakerPanel from './SpeakerPanel.tsx'
@@ -48,7 +49,7 @@ const SpeakerParticipantPanel = ({participantId, badges, now, onClose, onSelectM
     const clubs = [
         ...new Set(
             starts
-                .map(start => start.team.clubName ?? start.team.clubsFull)
+                .map(start => speakerClubLine(start.team))
                 .filter((club): club is string => !!club),
         ),
     ]
@@ -118,7 +119,8 @@ const SpeakerParticipantPanel = ({participantId, badges, now, onClose, onSelectM
                 )}
                 <Box sx={{mt: 1}}>
                     {starts.map((start, index) => {
-                        const gap = index > 0 ? turnaroundMinutes(starts[index - 1], start) : undefined
+                        const gap =
+                            index > 0 ? turnaroundMinutes(starts[index - 1], start) : undefined
                         const tightGap = gap != undefined && gap <= settings.turnaroundMinutes
                         const result = startResult(start, t('speaker.match.failed'))
                         const color = matchDisplayColor(colors, start.match)
@@ -129,7 +131,8 @@ const SpeakerParticipantPanel = ({participantId, badges, now, onClose, onSelectM
                                         variant={'caption'}
                                         fontWeight={'bold'}
                                         sx={{color: colors.now, display: 'block', pl: 1}}>
-                                        ⚡ {t('speaker.participant.tightTurnaround', {minutes: gap})}
+                                        ⚡{' '}
+                                        {t('speaker.participant.tightTurnaround', {minutes: gap})}
                                     </Typography>
                                 )}
                                 <Box

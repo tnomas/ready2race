@@ -8,6 +8,7 @@ import {splitRunningEntries} from '@utils/timing/sequenceDisplay.ts'
 import {useSpeakerSettings} from './speakerSettings.ts'
 import {SpeakerTiming, TimingTeamRef} from './speakerTiming.ts'
 import SpeakerPanel from './SpeakerPanel.tsx'
+import {speakerClubLine} from './speakerData.ts'
 
 type Props = {
     timing: SpeakerTiming
@@ -20,7 +21,7 @@ const teamLabel = (ref: TimingTeamRef | undefined, fallback: string): string => 
     if (!ref) return fallback
     return [
         ref.team.startNumber != undefined ? `#${ref.team.startNumber}` : null,
-        ref.team.clubName ?? ref.team.teamName ?? null,
+        speakerClubLine(ref.team) ?? ref.team.teamName ?? null,
     ]
         .filter(Boolean)
         .join(' ')
@@ -60,8 +61,14 @@ const SpeakerTimingPanel = ({timing, matchLabelOf, onSelectMatch}: Props) => {
                       : t('speaker.timing.connecting')
             }
             settings={
-                <Stack direction={'row'} alignItems={'center'} justifyContent={'space-between'} spacing={2}>
-                    <Typography variant={'body2'}>{t('speaker.panelSettings.tickerLimit')}</Typography>
+                <Stack
+                    direction={'row'}
+                    alignItems={'center'}
+                    justifyContent={'space-between'}
+                    spacing={2}>
+                    <Typography variant={'body2'}>
+                        {t('speaker.panelSettings.tickerLimit')}
+                    </Typography>
                     <Select
                         size={'small'}
                         value={settings.timingTickerLimit}
@@ -144,7 +151,9 @@ const SpeakerTimingPanel = ({timing, matchLabelOf, onSelectMatch}: Props) => {
                             {t('speaker.timing.sequences')}
                         </Typography>
                         {activeSequences.length === 0 ? (
-                            <Typography variant={'body2'} sx={{color: colors.textSecondary, mt: 0.5}}>
+                            <Typography
+                                variant={'body2'}
+                                sx={{color: colors.textSecondary, mt: 0.5}}>
                                 {t('speaker.timing.noSequence')}
                             </Typography>
                         ) : (
@@ -253,7 +262,9 @@ const SpeakerTimingPanel = ({timing, matchLabelOf, onSelectMatch}: Props) => {
                             {t('speaker.timing.finishTicker')}
                         </Typography>
                         {timing.finishTicker.length === 0 ? (
-                            <Typography variant={'body2'} sx={{color: colors.textSecondary, mt: 0.5}}>
+                            <Typography
+                                variant={'body2'}
+                                sx={{color: colors.textSecondary, mt: 0.5}}>
                                 {t('speaker.timing.noFinishes')}
                             </Typography>
                         ) : (
@@ -293,8 +304,8 @@ const SpeakerTimingPanel = ({timing, matchLabelOf, onSelectMatch}: Props) => {
                                         }}>
                                         {entry.ref
                                             ? `${teamLabel(entry.ref, '')}${
-                                                  entry.ref.match.competitionShortName ??
-                                                  entry.ref.match.competitionName
+                                                  (entry.ref.match.competitionShortName ??
+                                                  entry.ref.match.competitionName)
                                                       ? ` · ${entry.ref.match.competitionShortName ?? entry.ref.match.competitionName}`
                                                       : ''
                                               }`

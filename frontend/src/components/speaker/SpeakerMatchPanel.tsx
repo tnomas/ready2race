@@ -27,6 +27,7 @@ import {
     SpeakerBadges,
     SpeakerMatch,
     SpeakerTeam,
+    speakerClubLine,
 } from './speakerData.ts'
 import {useSpeakerSettings} from './speakerSettings.ts'
 import {sequenceOfMatch, SpeakerTiming} from './speakerTiming.ts'
@@ -52,7 +53,9 @@ const sortTeams = (teams: SpeakerTeam[], finished: boolean): SpeakerTeam[] =>
             if (aPlace != undefined) return -1
             if (bPlace != undefined) return 1
         }
-        return (a.startNumber ?? Number.MAX_SAFE_INTEGER) - (b.startNumber ?? Number.MAX_SAFE_INTEGER)
+        return (
+            (a.startNumber ?? Number.MAX_SAFE_INTEGER) - (b.startNumber ?? Number.MAX_SAFE_INTEGER)
+        )
     })
 
 /**
@@ -72,11 +75,13 @@ const SequenceStrip = ({
     const startedCount = sequence.entries.filter(entry => entry.status === 'STARTED').length
     const countedTotal = sequence.entries.filter(entry => entry.status !== 'SKIPPED').length
     const nextRef =
-        split.next !== undefined ? timing.index.byTeam.get(split.next.competitionMatchTeam) : undefined
+        split.next !== undefined
+            ? timing.index.byTeam.get(split.next.competitionMatchTeam)
+            : undefined
     const nextLabel = nextRef
         ? [
               nextRef.team.startNumber != undefined ? `#${nextRef.team.startNumber}` : null,
-              nextRef.team.clubName ?? nextRef.team.teamName ?? null,
+              speakerClubLine(nextRef.team) ?? nextRef.team.teamName ?? null,
           ]
               .filter(Boolean)
               .join(' ')
@@ -119,7 +124,11 @@ const SequenceStrip = ({
                             overdueLabel={t('speaker.timing.startNow')}
                             // Die Töne gehören dem Startbereich — das Sprecher-Board zählt stumm mit.
                             tonePlan={[]}
-                            sx={{fontSize: '1.4rem', color: colors.running, '&[data-overdue="true"]': {fontSize: '1.4rem'}}}
+                            sx={{
+                                fontSize: '1.4rem',
+                                color: colors.running,
+                                '&[data-overdue="true"]': {fontSize: '1.4rem'},
+                            }}
                         />
                     </Stack>
                 )}
@@ -234,10 +243,10 @@ const SpeakerMatchPanel = ({
                                   : match.preparing
                                     ? t('speaker.status.PREPARING')
                                     : match.status === 'RUNNING'
-                                    ? `● ${t('speaker.status.RUNNING')}`
-                                    : match.status === 'FINISHED'
-                                      ? `✓ ${t('speaker.status.FINISHED')}`
-                                      : t('speaker.status.UPCOMING')
+                                      ? `● ${t('speaker.status.RUNNING')}`
+                                      : match.status === 'FINISHED'
+                                        ? `✓ ${t('speaker.status.FINISHED')}`
+                                        : t('speaker.status.UPCOMING')
                         }
                         sx={{
                             bgcolor: `${matchDisplayColor(colors, match)}22`,
@@ -261,7 +270,9 @@ const SpeakerMatchPanel = ({
             headerExtra={headerExtra}
             settings={
                 <Stack direction={'row'} alignItems={'center'} justifyContent={'space-between'}>
-                    <Typography variant={'body2'}>{t('speaker.panelSettings.showYears')}</Typography>
+                    <Typography variant={'body2'}>
+                        {t('speaker.panelSettings.showYears')}
+                    </Typography>
                     <Switch
                         size={'small'}
                         checked={settings.matchShowYears}
@@ -282,7 +293,10 @@ const SpeakerMatchPanel = ({
                         alignItems: 'center',
                         gap: 1,
                     }}>
-                    <Typography variant={'body2'} fontWeight={'bold'} sx={{color: colors.now, flex: 1}}>
+                    <Typography
+                        variant={'body2'}
+                        fontWeight={'bold'}
+                        sx={{color: colors.now, flex: 1}}>
                         ⚠ {t('speaker.timing.falseStart')}
                     </Typography>
                     <IconButton
@@ -356,7 +370,7 @@ const SpeakerMatchPanel = ({
                                 </TableCell>
                                 <TableCell sx={bodyCellSx}>
                                     <Typography fontWeight={'bold'} variant={'body2'}>
-                                        {team.clubName ?? team.clubsFull ?? ''}
+                                        {speakerClubLine(team) ?? ''}
                                     </Typography>
                                     {team.teamName && (
                                         <Typography
@@ -418,7 +432,9 @@ const SpeakerMatchPanel = ({
                                 </TableCell>
                                 <TableCell sx={bodyCellSx}>
                                     {team.participants.map(participant => (
-                                        <Typography key={participant.participantId} variant={'body2'}>
+                                        <Typography
+                                            key={participant.participantId}
+                                            variant={'body2'}>
                                             <Typography
                                                 component={'span'}
                                                 variant={'body2'}
@@ -474,7 +490,9 @@ const SpeakerMatchPanel = ({
                                                 🏁 {t('speaker.timing.finished')}
                                             </Typography>
                                         ) : live?.started ? (
-                                            <Typography variant={'body2'} sx={{color: colors.running}}>
+                                            <Typography
+                                                variant={'body2'}
+                                                sx={{color: colors.running}}>
                                                 ▶ {t('speaker.timing.started')}
                                             </Typography>
                                         ) : (
