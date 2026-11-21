@@ -157,6 +157,19 @@ export const sortByPlaces = <
         ),
     )
 
+/**
+ * Reihenfolge einer Startliste: nach Startnummer, abgemeldete Boote ans Ende. Ein abgemeldetes Boot
+ * steht mit, aber ohne Platz und hinter allen Startern (Entscheidung vom 21.11.2026).
+ */
+export const compareStartNumberDeregisteredLast = (
+    a: {startNumber?: number | null; deregistered?: boolean},
+    b: {startNumber?: number | null; deregistered?: boolean},
+) =>
+    coalesceZero(
+        compareBool(a.deregistered ?? false, b.deregistered ?? false, true),
+        compareNullsHigh(a.startNumber, b.startNumber),
+    )
+
 export const isFromUnion = <A extends string>(s: string | undefined, u: readonly A[]): s is A =>
     u.includes(s as A)
 

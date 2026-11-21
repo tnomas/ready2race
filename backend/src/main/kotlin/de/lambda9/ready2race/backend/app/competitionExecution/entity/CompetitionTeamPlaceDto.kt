@@ -11,8 +11,11 @@ data class CompetitionTeamPlaceDto(
     val clubName: String,
     val actualClubName: String?,
     val namedParticipants: List<CompetitionTeamNamedParticipantDto>,
-    /** Der wettkampfweite Platz aus der Rundenlogik. Er trägt weiterhin die Urkunde. */
-    val place: Int,
+    /**
+     * Der wettkampfweite Platz aus der Rundenlogik. Er trägt weiterhin die Urkunde. `null` für ein
+     * abgemeldetes Boot: es steht mit, aber ohne Platzzahl am Ende.
+     */
+    val place: Int?,
     /** Die Wertungskategorie der Mannschaft, `null` ohne Zuordnung. */
     val ratingCategory: RatingCategoryRef?,
     /**

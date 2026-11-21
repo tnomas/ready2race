@@ -543,7 +543,11 @@ object CompetitionExecutionService {
             ).orDie().map { rows -> rows.associate { it.competitionMatchTeam!! to it.toMaterialForTeamDto() } }
 
             sortedRounds.filter { it.matches.isNotEmpty() }.traverse { round ->
-                round.copy(matches = round.matches.map { match -> match.copy(teams = match.teams.filter { !it.out }) })
+                // Abgemeldete Boote stehen mit (Entscheidung vom 21.11.2026), `out`-Platzhalter ohne
+                // Abmeldung nicht - dieselbe Regel wie CompetitionDeregistrationRepo.listedInMatch.
+                round.copy(matches = round.matches.map { match ->
+                    match.copy(teams = match.teams.filter { it.listedInMatch })
+                })
                     .toCompetitionRoundDto(lastScanByParticipant, byeByMatch, materialByMatchTeam)
             }.map {
                 ApiResponse.ETagged(
@@ -739,11 +743,15 @@ object CompetitionExecutionService {
             updatedAt = LocalDateTime.now()
         }.orDie()
 
-        if (expectedTeams.size != request.teams.size) {
+        // Die Durchführung listet abgemeldete `out`-Zeilen mit; die Oberfläche schickt sie also
+        // mit. Ihre Startnummer vergibt weiter der Server hinter den fahrenden Booten.
+        val outRegistrations = outTeams.map { it.competitionRegistration }.toSet()
+        val requestTeams = request.teams.filter { it.registrationId !in outRegistrations }
+        if (expectedTeams.size != requestTeams.size) {
             return@comprehension KIO.fail(CompetitionExecutionError.TeamsNotMatching)
         }
         expectedTeams.forEach { tr ->
-            if (request.teams.filter { it.registrationId == tr.competitionRegistration }.size != 1)
+            if (requestTeams.filter { it.registrationId == tr.competitionRegistration }.size != 1)
                 return@comprehension KIO.fail(CompetitionExecutionError.TeamsNotMatching)
         }
 
@@ -753,7 +761,7 @@ object CompetitionExecutionService {
             }.orDie()
         }
 
-        val highestStartNumber = request.teams.maxOfOrNull { it.startNumber } ?: 0
+        val highestStartNumber = requestTeams.maxOfOrNull { it.startNumber } ?: 0
         val outStartNumbers =
             outTeams.sortedBy { it.startNumber }.mapIndexed { index, team -> team.id to index + highestStartNumber + 1 }
                 .toMap()
@@ -764,7 +772,7 @@ object CompetitionExecutionService {
                     if (team.out!!) {
                         outStartNumbers[team.id]!!
                     } else {
-                        request.teams.find { it.registrationId == team.competitionRegistration }!!.startNumber // Can be guaranteed by previous checks
+                        requestTeams.find { it.registrationId == team.competitionRegistration }!!.startNumber // Can be guaranteed by previous checks
                     }
                 updatedBy = userId
                 updatedAt = LocalDateTime.now()
@@ -2496,7 +2504,15 @@ object CompetitionExecutionService {
                 // Anzeige gruppiert die flache Liste danach wieder auf.
                 placesByRatingCategory(places)
                     .flatMap { it.entries.map { entry -> entry.item } }
-                    .traverse { it.team.toCompetitionTeamPlaceDto(it.place, it.categoryPlace, it.matchName) }
+                    // Abgemeldet: keine Platzzahl (Entscheidung vom 21.11.2026). Der rechnerische
+                    // Platz bleibt intern für die Reihung der übrigen.
+                    .traverse {
+                        it.team.toCompetitionTeamPlaceDto(
+                            place = it.place.takeUnless { _ -> it.team.deregistered },
+                            categoryPlace = it.categoryPlace,
+                            matchName = it.matchName,
+                        )
+                    }
             }.map {
                 ApiResponse.ListDto(
                     it
@@ -3445,7 +3461,7 @@ object CompetitionExecutionService {
                     column("Veranstaltungsende") { competitionData.eventDateRange.second.format(DateTimeFormatter.ISO_LOCAL_DATE) }
                 }
                 column("Wettkampf") { competitionData.competitionName }
-                column("Platz") { place.toString()}
+                column("Platz") { if (team.deregistered) "abgemeldet" else place.toString() }
                 // Die Spalte steht nur, wenn es je Lauf gewertete Plätze gibt - sonst trüge sie
                 // in jeder Zeile dasselbe Nichts.
                 if (teamsData.any { it.matchName != null }) {

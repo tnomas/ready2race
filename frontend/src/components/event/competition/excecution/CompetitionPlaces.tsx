@@ -165,7 +165,12 @@ const CompetitionPlaces = () => {
                                             <Box>
                                                 <Typography
                                                     variant={team.categoryPlace ? 'h5' : 'body1'}>
-                                                    {team.categoryPlace ?? '-'}
+                                                    {team.categoryPlace ??
+                                                        (team.deregistered
+                                                            ? t(
+                                                                  'event.competition.registration.deregister.deregistered',
+                                                              )
+                                                            : '-')}
                                                 </Typography>
                                                 {/* Bei Wertung je Partie gehoert die Partie zum Platz:
                                         ohne sie stuenden mehrere Erste ohne Herkunft nebeneinander. */}

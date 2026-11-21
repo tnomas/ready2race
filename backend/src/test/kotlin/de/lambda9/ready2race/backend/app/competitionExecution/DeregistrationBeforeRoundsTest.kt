@@ -42,16 +42,19 @@ class DeregistrationBeforeRoundsTest {
             .single { it.competitionRegistration == withdrawn.registrationId }
         assertTrue(viewTeam.deregistered, "Sicht der Runde: abgemeldet")
 
-        // Öffentliche Live-Sicht (anstehend und laufend): kein Starter.
+        // Öffentliche Live-Sicht (anstehend und laufend): mit, aber als abgemeldet ausgewiesen
+        // (Entscheidung vom 21.11.2026, DeregisteredBoatListedTest) – kein Starter.
         val upcoming = !CompetitionMatchTeamRepo.getTeamsForUpcomingMatch(seeded.setupMatchId)
-        assertFalse(
-            upcoming.any { it[COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION] == withdrawn.registrationId },
-            "anstehender Lauf ohne das abgemeldete Boot",
+        assertTrue(
+            upcoming.filter { it[COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION] == withdrawn.registrationId }
+                .all { it.get("deregistered", Boolean::class.java) },
+            "anstehender Lauf: abgemeldetes Boot nur als abgemeldet",
         )
         val running = !CompetitionMatchTeamRepo.getTeamForRunningMatch(seeded.setupMatchId)
-        assertFalse(
-            running.any { it[COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION] == withdrawn.registrationId },
-            "laufender Lauf ohne das abgemeldete Boot",
+        assertTrue(
+            running.filter { it[COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION] == withdrawn.registrationId }
+                .all { it.get("deregistered", Boolean::class.java) },
+            "laufender Lauf: abgemeldetes Boot nur als abgemeldet",
         )
 
         // Posten: Startliste und Erfassungsziele ohne das Boot - dann zählt auch „x/n im Ziel“ richtig.

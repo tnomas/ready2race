@@ -52,7 +52,8 @@ model CompetitionTeamPlaceDto {
   clubId: string; // UUID
   clubName: string;
   namedParticipants: CompetitionTeamNamedParticipantDto[];
-  place: int32;
+  /** Competition-wide place. Null for a deregistered team: listed, marked as deregistered, without a place, at the end. */
+  place: int32 | null;
   /** Name of the match the place was scored in. Only set when the round scores places separately per match. */
   matchName?: string;
   deregistered: boolean;

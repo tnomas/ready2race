@@ -25,6 +25,26 @@ object CompetitionDeregistrationRepo {
         COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.isNull
             .or(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(round))
 
+    /**
+     * Wie [appliesToRound], dazu jede nicht fahrende Zeile (`out`) einer abgemeldeten Meldung: Ein
+     * Boot, das in Runde n abgemeldet wurde und als `out` in eine Folgerunde getragen wird, ist dort
+     * weiter „abgemeldet“ – die Abmeldung gilt **ab** ihrer Runde (Entscheidung vom 21.11.2026).
+     * Die Abfragen, die `out`-Zeilen ohnehin ausschließen (Posten, Dashboard, Zeitplan), brauchen
+     * den Zusatz nicht und bleiben bei [appliesToRound]; die View
+     * `competition_match_team_with_registration` schreibt dieselbe Bedingung aus.
+     */
+    fun appliesToRow(round: Field<UUID?>, out: Field<Boolean?>): Condition =
+        appliesToRound(round).or(out.isTrue)
+
+    /**
+     * Ob ein Lauf-Team in einer Liste der Boote des Laufs steht: jede fahrende Zeile und jede
+     * abgemeldete (Entscheidung vom 21.11.2026: „bekommt keine Platzzahl, aber taucht mit auf“).
+     * Nicht gelistet bleiben nur `out`-Platzhalter ohne Abmeldung (aus einer Vorrunde mitgeführte
+     * ausgeschiedene Boote). Setzt den Join der Abmeldung über [appliesToRow] voraus.
+     */
+    fun listedInMatch(out: Field<Boolean?>): Condition =
+        out.isFalse.or(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.isNotNull)
+
     fun create(record: CompetitionDeregistrationRecord) = COMPETITION_DEREGISTRATION.insert(record)
 
     fun get(competitionRegistrationId: UUID) =

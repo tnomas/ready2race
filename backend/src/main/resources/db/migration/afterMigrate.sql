@@ -1005,11 +1005,13 @@ from competition_match_team cmt
          left join competition_registration cr on cr.id = cmt.competition_registration
          left join club c on c.id = cr.club
          left join registered_competition_team_participant rctp on cr.id = rctp.team_id
-         -- Abmeldung trifft die Runde: in ihr erklärt oder ohne Runde (vor der Rundenanlage, gilt
-         -- für den ganzen Wettkampf). Dieselbe Regel wie CompetitionDeregistrationRepo.appliesToRound.
+         -- Abmeldung trifft die Zeile: in ihrer Runde erklärt, ohne Runde (vor der Rundenanlage, gilt
+         -- für den ganzen Wettkampf) oder die Zeile ist ein `out`-Platzhalter einer abgemeldeten
+         -- Meldung (gilt ab ihrer Runde). Dieselbe Regel wie CompetitionDeregistrationRepo.appliesToRow.
          left join competition_deregistration cd
                    on cr.id = cd.competition_registration
-                       and (cd.competition_setup_round is null or cd.competition_setup_round = csm.competition_setup_round)
+                       and (cd.competition_setup_round is null or cd.competition_setup_round = csm.competition_setup_round
+                           or cmt.out)
          left join rating_category rc on cr.rating_category = rc.id
          left join timecode tc on cmt.timecode = tc.id
          left join event_registration er on cr.event_registration = er.id

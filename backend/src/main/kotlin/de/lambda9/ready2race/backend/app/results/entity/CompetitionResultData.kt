@@ -38,6 +38,8 @@ data class EventResultData(
         val place: Int?,
         /** Die Partie, in der der Platz gefahren wurde - nur bei Wertung je Partie gesetzt. */
         val matchName: String?,
+        /** Abgemeldet: steht ohne Platz am Ende seines Abschnitts, gekennzeichnet. */
+        val deregistered: Boolean = false,
         /** Die gefahrene Zeit; enthält eine etwaige Zeitstrafe bereits. Null ohne Zeit oder DNF/DSQ. */
         val time: String?,
         /** „Zeitstrafe +10 s (Frühstart)" - als Hinweis neben der Zeit, null ohne Strafe. */

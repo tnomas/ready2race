@@ -627,7 +627,8 @@ object EventInfoService {
                     penaltySeconds = first[COMPETITION_MATCH_TEAM.PENALTY_SECONDS],
                     penaltyNote = first[COMPETITION_MATCH_TEAM.PENALTY_NOTE],
                     deregistered = first.get("deregistered", Boolean::class.java),
-                    deregisteredReason = first.get("deregistration_reason", String::class.java),
+                    // Der Grund bleibt in den Verwaltungssichten (Entscheidung vom 21.11.2026).
+                    deregisteredReason = null,
                     participants = lineup.map { (p, _) ->
                         ParticipantInfo(
                             participantId = p.id,
@@ -719,7 +720,8 @@ object EventInfoService {
                     clubsShort = clubs.short.ifEmpty { null },
                     clubsFull = clubs.full.ifEmpty { null },
                     deregistered = first.get("deregistered", Boolean::class.java) == true,
-                    deregistrationReason = first.get("deregistration_reason", String::class.java),
+                    // Der Grund bleibt in den Verwaltungssichten (Entscheidung vom 21.11.2026).
+                    deregistrationReason = null,
                     participants = lineup.map { (p, worn) ->
                         UpcomingMatchParticipantInfo(
                             participantId = p.id,
@@ -773,7 +775,8 @@ object EventInfoService {
                     failed = first[COMPETITION_MATCH_TEAM.FAILED] == true,
                     failedReason = first[COMPETITION_MATCH_TEAM.FAILED_REASON],
                     deregistered = first.get("deregistered", Boolean::class.java) == true,
-                    deregistrationReason = first.get("deregistration_reason", String::class.java),
+                    // Der Grund bleibt in den Verwaltungssichten (Entscheidung vom 21.11.2026).
+                    deregistrationReason = null,
                     participants = lineup.map { (p, worn) ->
                         UpcomingMatchParticipantInfo(
                             participantId = p.id,

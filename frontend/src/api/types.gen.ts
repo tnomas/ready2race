@@ -1462,9 +1462,9 @@ export type CompetitionTeamPlaceDto = {
     actualClubName?: string
     namedParticipants: Array<CompetitionTeamNamedParticipantDto>
     /**
-     * the competition-wide place from the round logic; still the one printed on the certificate
+     * the competition-wide place from the round logic; still the one printed on the certificate. Null for a deregistered team: it is listed, marked as deregistered, without a place, at the end
      */
-    place: number
+    place?: number | null
     /**
      * the rating category of this team; null when it has none
      */

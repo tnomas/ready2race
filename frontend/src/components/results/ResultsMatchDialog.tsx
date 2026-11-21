@@ -19,7 +19,7 @@ import BaseDialog from '@components/BaseDialog.tsx'
 import {useTranslation} from 'react-i18next'
 import {ResultsMatchInfo} from '@components/results/ResultsMatchCard.tsx'
 
-import {sortByPlaces, compareNullsHigh, teamDetailLine} from '@utils/helpers.ts'
+import {sortByPlaces, compareStartNumberDeregisteredLast, teamDetailLine} from '@utils/helpers.ts'
 import {groupByRatingCategory, hasRatingCategories} from '@utils/ratingCategorySections.ts'
 import {failedLabel} from '@utils/matchResultStatus.ts'
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined'
@@ -46,7 +46,7 @@ const ResultsMatchDialog = <M extends ResultsMatchInfo>({
     // nicht am Stück gruppieren lässt.
     const sortedTeams: ResultsMatchInfo['teams'][number][] = match
         ? 'executionOrder' in match
-            ? match.teams.slice().sort((a, b) => compareNullsHigh(a.startNumber, b.startNumber))
+            ? match.teams.slice().sort(compareStartNumberDeregisteredLast)
             : sortByPlaces(match.teams)
         : []
 

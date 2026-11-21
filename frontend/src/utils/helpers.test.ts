@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {shuffle, teamDetailLine} from './helpers'
+import {compareStartNumberDeregisteredLast, shuffle, teamDetailLine} from './helpers'
 
 describe('shuffle', () => {
     it('liefert ein Array mit allen Elementen und verändert die Eingabe nicht', () => {
@@ -23,5 +23,18 @@ describe('teamDetailLine', () => {
         expect(teamDetailLine('Meldungsnr. 3', 'Kiel 2')).toBe('Meldungsnr. 3 | Kiel 2')
         expect(teamDetailLine('Meldungsnr. 3', null)).toBe('Meldungsnr. 3')
         expect(teamDetailLine(undefined, ' ')).toBe('')
+    })
+})
+
+describe('compareStartNumberDeregisteredLast', () => {
+    it('ordnet nach Startnummer und stellt abgemeldete Boote ans Ende', () => {
+        const teams = [
+            {startNumber: 1, deregistered: true},
+            {startNumber: 3, deregistered: false},
+            {startNumber: 2, deregistered: false},
+        ]
+        expect([...teams].sort(compareStartNumberDeregisteredLast).map(t => t.startNumber)).toEqual([
+            2, 3, 1,
+        ])
     })
 })

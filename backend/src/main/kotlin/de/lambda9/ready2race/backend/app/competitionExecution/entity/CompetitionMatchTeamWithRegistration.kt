@@ -42,7 +42,13 @@ data class CompetitionMatchTeamWithRegistration(
      * Fällen die Fahrzeit seit dem gemessenen Start.
      */
     val laps: List<MatchTeamLap> = emptyList(),
-)
+) {
+    /**
+     * Ob die Zeile in einer Liste der Boote des Laufs steht: jede fahrende und jede abgemeldete
+     * (Entscheidung vom 21.11.2026) – dieselbe Regel wie `CompetitionDeregistrationRepo.listedInMatch`.
+     */
+    val listedInMatch: Boolean get() = !out || deregistered
+}
 
 /**
  * Eine Zwischenzeit: Beschriftung und kumulierte Fahrzeit in Millisekunden. Die Beschriftung ist

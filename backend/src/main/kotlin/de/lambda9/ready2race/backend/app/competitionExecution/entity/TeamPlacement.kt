@@ -34,6 +34,8 @@ data class TeamPlacement(
          */
         val ordering: Comparator<TeamPlacement> =
             compareBy(
+                // Abgemeldete ohne Platzzahl ans Ende (Entscheidung vom 21.11.2026).
+                { it.team.deregistered },
                 { it.matchWeighting ?: Int.MAX_VALUE },
                 { it.place },
                 { it.timeMillis ?: Long.MAX_VALUE },

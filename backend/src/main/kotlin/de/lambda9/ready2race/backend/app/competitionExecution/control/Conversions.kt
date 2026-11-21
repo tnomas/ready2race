@@ -370,7 +370,7 @@ fun CompetitionSetupRoundWithMatchesRecord.toCompetitionSetupRoundWithMatches() 
 
 
 fun CompetitionMatchTeamWithRegistration.toCompetitionTeamPlaceDto(
-    place: Int,
+    place: Int?,
     categoryPlace: Int?,
     matchName: String? = null,
 ) = KIO.ok(

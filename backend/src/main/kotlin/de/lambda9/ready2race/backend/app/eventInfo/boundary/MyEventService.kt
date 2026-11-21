@@ -375,7 +375,8 @@ object MyEventService {
             failed = first[COMPETITION_MATCH_TEAM.FAILED] == true,
             failedReason = first[COMPETITION_MATCH_TEAM.FAILED_REASON],
             deregistered = first.get("deregistered", Boolean::class.java) == true,
-            deregisteredReason = first.get("deregistration_reason", String::class.java),
+            // Der Grund bleibt in den Verwaltungssichten (Entscheidung vom 21.11.2026).
+            deregisteredReason = null,
             material = first.get("material_label", String::class.java)?.let {
                 MaterialForTeamDto(
                     number = first.get("material_number", Int::class.java),

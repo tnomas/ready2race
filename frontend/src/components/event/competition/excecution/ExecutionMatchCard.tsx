@@ -22,7 +22,7 @@ import {
     matchStatusChip,
 } from '@components/event/match/matchStatusChip.ts'
 import {failedLabel} from '@utils/matchResultStatus.ts'
-import {teamDetailLine} from '@utils/helpers.ts'
+import {compareStartNumberDeregisteredLast, teamDetailLine} from '@utils/helpers.ts'
 import {statusTextColor} from '../../../../theme/themeColors.ts'
 import {ExecutionTimingSystem} from './matchResultOptions.ts'
 import {raceClockerPollStatus} from './raceClockerPollStatus.ts'
@@ -286,8 +286,8 @@ const MatchTeamsTable = ({
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {match.teams
-                        .sort((a, b) => a.startNumber - b.startNumber)
+                    {[...match.teams]
+                        .sort(compareStartNumberDeregisteredLast)
                         .map(team => (
                             <TableRow key={team.registrationId}>
                                 <TableCell width="15%">{team.startNumber}</TableCell>

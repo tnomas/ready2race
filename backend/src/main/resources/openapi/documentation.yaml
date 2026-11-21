@@ -18603,7 +18603,6 @@ components:
         - clubId
         - clubName
         - namedParticipants
-        - place
         - deregistered
         - excluded
       properties:
@@ -18627,7 +18626,8 @@ components:
             $ref: '#/components/schemas/CompetitionTeamNamedParticipantDto'
         place:
           type: integer
-          description: "the competition-wide place from the round logic; still the one printed on the certificate"
+          nullable: true
+          description: "the competition-wide place from the round logic; still the one printed on the certificate. Null for a deregistered team: it is listed, marked as deregistered, without a place, at the end"
         ratingCategory:
           allOf:
             - $ref: '#/components/schemas/RatingCategoryRefDto'

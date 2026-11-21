@@ -146,7 +146,7 @@ object CompetitionMatchTeamRepo {
                 .leftJoin(COMPETITION_DEREGISTRATION)
                 .on(
                     COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION)
-                        .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
+                        .and(CompetitionDeregistrationRepo.appliesToRow(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND, COMPETITION_MATCH_TEAM.OUT))
                 )
                 .leftJoin(EVENT_REGISTRATION).on(EVENT_REGISTRATION.ID.eq(COMPETITION_REGISTRATION.EVENT_REGISTRATION))
                 .leftJoin(EVENT).on(EVENT_REGISTRATION.EVENT.eq(EVENT.ID))
@@ -162,7 +162,9 @@ object CompetitionMatchTeamRepo {
                 .leftJoin(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM)
                 .on(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.COMPETITION_MATCH_TEAM.eq(COMPETITION_MATCH_TEAM.ID))
                 .where(COMPETITION_MATCH_TEAM.COMPETITION_MATCH.eq(matchId))
-                .and(COMPETITION_MATCH_TEAM.OUT.isTrue.not())
+                // Abgemeldete Boote stehen mit (ohne Platz, am Ende), `out`-Platzhalter ohne
+                // Abmeldung nicht (CompetitionDeregistrationRepo.listedInMatch).
+                .and(CompetitionDeregistrationRepo.listedInMatch(COMPETITION_MATCH_TEAM.OUT))
                 .orderBy(
                     COMPETITION_MATCH_TEAM.PLACE.asc(),
                     // Innerhalb einer Mannschaft: eine feste Reihenfolge der Crew. Ohne sie gibt
@@ -224,18 +226,20 @@ object CompetitionMatchTeamRepo {
                 .leftJoin(COMPETITION_DEREGISTRATION)
                 .on(
                     COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION)
-                        .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
+                        .and(CompetitionDeregistrationRepo.appliesToRow(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND, COMPETITION_MATCH_TEAM.OUT))
                 )
                 .leftJoin(EVENT_REGISTRATION).on(EVENT_REGISTRATION.ID.eq(COMPETITION_REGISTRATION.EVENT_REGISTRATION))
                 .leftJoin(EVENT).on(EVENT_REGISTRATION.EVENT.eq(EVENT.ID))
                 .leftJoin(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM)
                 .on(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.COMPETITION_MATCH_TEAM.eq(COMPETITION_MATCH_TEAM.ID))
                 .where(COMPETITION_MATCH_TEAM.COMPETITION_MATCH.eq(matchId))
-                // Nicht fahrende Zeilen (`out`: vor der Rundenanlage abgemeldet bzw. aus einer
-                // Vorrunde als Platzhalter mitgeführt) sind keine Starter - wie in der Durchführung
-                // und im Ergebnis (getTeamsForMatchResult).
-                .and(COMPETITION_MATCH_TEAM.OUT.isTrue.not())
+                // Abgemeldete Boote stehen als abgemeldet mit, `out`-Platzhalter ohne Abmeldung
+                // nicht - wie in der Durchführung und im Ergebnis (listedInMatch). Starter sind
+                // sie nicht: Posten und Sequenz lesen TimingMatchRepo/TimingTeamRepo.
+                .and(CompetitionDeregistrationRepo.listedInMatch(COMPETITION_MATCH_TEAM.OUT))
                 .orderBy(
+                    // Abgemeldete ans Ende.
+                    DSL.field(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.isNotNull).asc(),
                     COMPETITION_MATCH_TEAM.START_NUMBER.asc().nullsLast(),
                     COMPETITION_REGISTRATION.NAME.asc().nullsLast(),
                     // Innerhalb einer Mannschaft: eine feste Reihenfolge der Crew. Ohne sie gibt
@@ -308,7 +312,7 @@ object CompetitionMatchTeamRepo {
                 .leftJoin(COMPETITION_DEREGISTRATION)
                 .on(
                     COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION)
-                        .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
+                        .and(CompetitionDeregistrationRepo.appliesToRow(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND, COMPETITION_MATCH_TEAM.OUT))
                 )
                 .leftJoin(EVENT_REGISTRATION).on(EVENT_REGISTRATION.ID.eq(COMPETITION_REGISTRATION.EVENT_REGISTRATION))
                 .leftJoin(EVENT).on(EVENT_REGISTRATION.EVENT.eq(EVENT.ID))
@@ -316,11 +320,13 @@ object CompetitionMatchTeamRepo {
                 .leftJoin(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM)
                 .on(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.COMPETITION_MATCH_TEAM.eq(COMPETITION_MATCH_TEAM.ID))
                 .where(COMPETITION_MATCH_TEAM.COMPETITION_MATCH.eq(matchId))
-                // Nicht fahrende Zeilen (`out`: vor der Rundenanlage abgemeldet bzw. aus einer
-                // Vorrunde als Platzhalter mitgeführt) sind keine Starter - wie in der Durchführung
-                // und im Ergebnis (getTeamsForMatchResult).
-                .and(COMPETITION_MATCH_TEAM.OUT.isTrue.not())
+                // Abgemeldete Boote stehen als abgemeldet mit, `out`-Platzhalter ohne Abmeldung
+                // nicht - wie in der Durchführung und im Ergebnis (listedInMatch). Starter sind
+                // sie nicht: Posten und Sequenz lesen TimingMatchRepo/TimingTeamRepo.
+                .and(CompetitionDeregistrationRepo.listedInMatch(COMPETITION_MATCH_TEAM.OUT))
                 .orderBy(
+                    // Abgemeldete ans Ende.
+                    DSL.field(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.isNotNull).asc(),
                     COMPETITION_MATCH_TEAM.START_NUMBER.asc().nullsLast(),
                     COMPETITION_REGISTRATION.NAME.asc().nullsLast(),
                     // Innerhalb einer Mannschaft: eine feste Reihenfolge der Crew. Ohne sie gibt

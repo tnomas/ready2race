@@ -357,6 +357,7 @@ object ResultsService {
                                 EventResultData.TeamResultData(
                                     place = entry.item.categoryPlace,
                                     matchName = entry.item.matchName,
+                                    deregistered = team.deregistered,
                                     // Ohne Wertung keine Zeit: bei DNF/DSQ stünde sonst eine
                                     // Zeit neben dem "-", die aussieht wie ein Ergebnis.
                                     time = team.timeString.takeIf { !team.failed },
@@ -583,6 +584,12 @@ object ResultsService {
                                         // Die Mannschaft bleibt in der Liste, damit niemand sie
                                         // für vergessen hält.
                                         team.place?.toString() ?: "-"
+                                    }
+                                    if (team.deregistered) {
+                                        text(
+                                            fontSize = 9f,
+                                            centered = true,
+                                        ) { "abgemeldet" }
                                     }
                                     team.matchName?.let {
                                         text(
