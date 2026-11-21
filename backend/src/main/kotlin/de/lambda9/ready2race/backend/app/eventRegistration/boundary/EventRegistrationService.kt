@@ -10,6 +10,7 @@ import de.lambda9.ready2race.backend.app.club.control.ClubRepo
 import de.lambda9.ready2race.backend.app.competition.control.CompetitionRepo
 import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchTeamRepo
 import de.lambda9.ready2race.backend.app.competitionRegistration.boundary.CompetitionRegistrationService
+import de.lambda9.ready2race.backend.app.competitionDeregistration.control.CompetitionDeregistrationRepo
 import de.lambda9.ready2race.backend.app.competitionRegistration.control.CompetitionRegistrationNamedParticipantRepo
 import de.lambda9.ready2race.backend.app.competitionRegistration.control.CompetitionRegistrationOptionalFeeRepo
 import de.lambda9.ready2race.backend.app.competitionRegistration.control.CompetitionRegistrationRepo
@@ -1239,40 +1240,67 @@ object EventRegistrationService {
         noData
     }
 
+    /**
+     * Das Meldeergebnis wird bei jedem Abruf neu gebaut (R-20): Ummeldungen, Abmeldungen und
+     * Nachmeldungen nach der Fixierung gehören hinein, und das Dokument nennt seinen Stand. Die
+     * bei der Fixierung abgelegte Fassung bleibt als Nachweis liegen (WebDAV-Export) und sagt
+     * hier nur noch, dass und wann fixiert wurde.
+     */
     fun downloadResult(
         eventId: UUID,
     ): App<ServiceError, ApiResponse.File> = KIO.comprehension {
         !EventService.checkEventExisting(eventId)
 
-        EventRegistrationReportRepo.getDownload(eventId).orDie()
-            .onNullFail { EventRegistrationError.RegistrationsNotFinalized }.map {
-                ApiResponse.File(
-                    name = it.name!!,
-                    bytes = it.data!!,
-                )
-            }
+        val report = !EventRegistrationReportRepo.get(eventId).orDie()
+            .onNullFail { EventRegistrationError.RegistrationsNotFinalized }
+
+        val (name, bytes) = !buildResultDocument(eventId, finalizedAt = report.createdAt)
+        ok(ApiResponse.File(name = name, bytes = bytes))
+    }
+
+    /**
+     * Daten und PDF des Meldeergebnisses im aktuellen Stand: alle Meldungen mit Meldungsnummer,
+     * Nachmeldungen gekennzeichnet (die Fixierung nummeriert sie mit, und der Hinweis der
+     * Oberfläche verweist für die Nummern auf dieses Dokument), Abmeldungen gekennzeichnet statt
+     * weggelassen (die Nummer bleibt belegt).
+     */
+    private fun buildResultDocument(
+        eventId: UUID,
+        finalizedAt: LocalDateTime?,
+    ): App<EventRegistrationError, Pair<String, ByteArray>> = KIO.comprehension {
+        val result = !EventRegistrationRepo.getRegistrationResult(eventId).orDie()
+            .onNullFail { EventRegistrationError.EventNotFound }
+
+        val teamIds = result.competitions!!.flatMap { c -> c!!.teams!!.mapNotNull { it?.id } }
+        val deregistered = (!CompetitionDeregistrationRepo.getByRegistrations(teamIds).orDie())
+            .mapNotNull { it.competitionRegistration }
+            .toSet()
+
+        val pdfTemplate = !DocumentTemplateRepo.getAssigned(DocumentType.REGISTRATION_REPORT, eventId).orDie()
+            .andThenNotNull { it.toPdfTemplate() }
+
+        val now = LocalDateTime.now()
+        val filename = "registration_result_${result.eventName!!.replace(" ", "-")}_${
+            now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+        }.pdf"
+
+        val bytes = buildPdf(
+            data = EventRegistrationResultData.fromPersisted(
+                result,
+                deregisteredIds = deregistered,
+                asOf = now,
+                finalizedAt = finalizedAt ?: now,
+            ),
+            template = pdfTemplate,
+        )
+        ok(filename to bytes)
     }
 
     private fun generateResultDocument(
         eventId: UUID,
     ): App<EventRegistrationError, Pair<String, ByteArray>> = KIO.comprehension {
 
-        val result = !EventRegistrationRepo.getRegistrationResult(eventId).orDie()
-            .onNullFail { EventRegistrationError.EventNotFound }
-
-        val pdfTemplate = !DocumentTemplateRepo.getAssigned(DocumentType.REGISTRATION_REPORT, eventId).orDie()
-            .andThenNotNull { it.toPdfTemplate() }
-
-        val filename = "registration_result_${result.eventName!!.replace(" ", "-")}_${
-            LocalDateTime.now().format(
-                DateTimeFormatter.ISO_LOCAL_DATE_TIME
-            )
-        }.pdf"
-
-        val bytes = buildPdf(
-            data = EventRegistrationResultData.fromPersisted(result) { it.isLate == false },
-            template = pdfTemplate,
-        )
+        val (filename, bytes) = !buildResultDocument(eventId, finalizedAt = null)
 
         val documentRecord = EventRegistrationReportRecord(
             event = eventId,
@@ -1288,6 +1316,24 @@ object EventRegistrationService {
 
         ok(filename to bytes)
     }
+
+    private val resultTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+
+    /** „Stand / As of …“ samt Zeitpunkt der Fixierung; `null` ohne Zeitangaben (Vorlagenvorschau). */
+    fun resultStandLine(data: EventRegistrationResultData): String? {
+        val asOf = data.asOf ?: return null
+        val finalized = data.finalizedAt?.let {
+            " · fixiert / finalized ${it.format(resultTimeFormat)}"
+        } ?: ""
+        return "Stand / As of ${asOf.format(resultTimeFormat)}$finalized"
+    }
+
+    /** Kennzeichen eines Boots im Meldeergebnis: Nachmeldung, Abmeldung (zweisprachig). */
+    fun resultTeamMarks(team: EventRegistrationResultData.TeamRegistrationData): String? =
+        listOfNotNull(
+            "Nachmeldung / late entry".takeIf { team.isLate },
+            "ABGEMELDET / WITHDRAWN".takeIf { team.deregistered },
+        ).takeIf { it.isNotEmpty() }?.joinToString(" · ")
 
     fun buildPdf(
         data: EventRegistrationResultData,
@@ -1345,6 +1391,13 @@ object EventRegistrationService {
                                 }
                             }
                         }
+                        // Stand des Dokuments (R-20): ohne ihn ist ein Ausdruck vom Vortag nicht
+                        // von einem nach der letzten Ummeldung zu unterscheiden.
+                        resultStandLine(data)?.let { stand ->
+                            text(
+                                fontSize = 8f,
+                            ) { stand }
+                        }
                     }
 
                     if (competition.teams.isEmpty()) {
@@ -1379,15 +1432,35 @@ object EventRegistrationService {
                                         }
                                     }
 
-                                    categoryTeams.groupBy { it.clubId }.forEach { (_, clubTeams) ->
-                                        clubTeams.sortedWith(lexiNumberComp { it.name }).forEach { team ->
+                                    // In der Reihenfolge der Meldungsnummern (R-20); ohne Nummer wie
+                                    // bisher je meldendem Verein nach Teamname.
+                                    categoryTeams.sortedWith(
+                                        compareBy<EventRegistrationResultData.TeamRegistrationData> { it.teamNumber ?: Int.MAX_VALUE }
+                                            .thenBy { it.clubName }
+                                            .then(lexiNumberComp { it.name })
+                                    ).forEach { team ->
                                             block(
                                                 padding = Padding(0f, 0f, 0f, 7.5f)
                                             ) {
 
+                                                team.teamNumber?.let { number ->
+                                                    text(
+                                                        fontStyle = FontStyle.BOLD,
+                                                    ) { "Meldungsnr. $number / " }
+                                                    text(
+                                                        newLine = false,
+                                                    ) { "Entry no. $number   " }
+                                                }
                                                 text(
-                                                    fontStyle = FontStyle.BOLD
+                                                    fontStyle = FontStyle.BOLD,
+                                                    newLine = team.teamNumber == null,
                                                 ) { team.actualClubName?: team.clubName }
+                                                resultTeamMarks(team)?.let { marks ->
+                                                    text(
+                                                        fontStyle = FontStyle.BOLD,
+                                                        fontSize = 9f,
+                                                    ) { marks }
+                                                }
                                                 block (
                                                     padding = Padding(left = 5f)
                                                 ) {
@@ -1413,11 +1486,11 @@ object EventRegistrationService {
                                                     padding = Padding(5f, 0f, 0f, 0f),
                                                     withBorder = true,
                                                 ) {
-                                                    column(0.15f)
+                                                    column(0.2f)
                                                     column(0.05f)
-                                                    column(0.2f)
-                                                    column(0.2f)
-                                                    column(0.1f)
+                                                    column(0.18f)
+                                                    column(0.18f)
+                                                    column(0.09f)
                                                     column(0.3f)
 
                                                     team.participants
@@ -1452,7 +1525,6 @@ object EventRegistrationService {
                                                         }
                                                 }
                                             }
-                                        }
                                     }
 
                                 }

@@ -13,6 +13,8 @@ object EventRegistrationReportRepo {
 
     fun create(record: EventRegistrationReportRecord) = EVENT_REGISTRATION_REPORT.insertReturning(record) { EVENT }
 
+    fun get(eventId: UUID) = EVENT_REGISTRATION_REPORT.selectOne { EVENT.eq(eventId) }
+
     fun getDownload(eventId: UUID) = EVENT_REGISTRATION_REPORT_DOWNLOAD.selectOne { EVENT.eq(eventId) }
 
     fun getDownloads(eventIds: List<UUID>) = EVENT_REGISTRATION_REPORT_DOWNLOAD.select { EVENT.`in`(eventIds) }
