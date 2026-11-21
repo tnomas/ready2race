@@ -83,6 +83,9 @@ const ResultsMatchCard = <M extends ResultsMatchInfo>({
         kleine Zustandsmarker genau diesen einen Platz.
     */
     const provisional = 'clarification' in match && match.clarification === true
+    // Beendet, aber noch nicht freigegeben (ADR-0122): ohne Werte, deshalb nicht zum Öffnen.
+    const pending = 'resultPending' in match && match.resultPending === true
+    const inactive = disabled || pending
 
     const roundLine = [match.roundName, matchName].filter(Boolean).join(' · ')
 
@@ -155,6 +158,11 @@ const ResultsMatchCard = <M extends ResultsMatchInfo>({
                     <StatusChip chip={secondaryChip ?? null} />
                     <StatusChip
                         chip={
+                            pending ? {labelKey: 'results.resultPending', color: 'default'} : null
+                        }
+                    />
+                    <StatusChip
+                        chip={
                             provisional
                                 ? {
                                       labelKey: 'event.match.status.provisional',
@@ -164,7 +172,7 @@ const ResultsMatchCard = <M extends ResultsMatchInfo>({
                         }
                     />
                 </Box>
-                {!disabled && (
+                {!inactive && (
                     <ChevronRight
                         aria-hidden
                         sx={{color: 'text.secondary', alignSelf: 'center', flexShrink: 0}}
@@ -176,7 +184,7 @@ const ResultsMatchCard = <M extends ResultsMatchInfo>({
 
     return (
         <Card sx={{flex: 1, width: 1, ...(disabled && {opacity: 0.6})}} key={match.matchId}>
-            {disabled ? (
+            {inactive ? (
                 content
             ) : (
                 <CardActionArea onClick={() => selectMatch(match)} sx={{cursor: 'pointer'}}>

@@ -4570,7 +4570,8 @@
       "running": "I gang",
       "finished": "Afsluttet",
       "upcoming": "Kommende"
-    }
+    },
+    "resultPending": "Resultat følger"
   },
   "webDAV": {
     "infoText": {
@@ -5700,7 +5701,7 @@
       "resultsRelease": {
         "label": "Frigiv resultater",
         "effect": "Resultatet af et afsluttet heat bliver først offentligt, når nogen fra resultatområdet frigiver det under gennemførelsen.",
-        "more": "Indtil da viser resultatsiden, skærme og stream-grafik ikke heatet som resultat; arbejdspladser ser det med noten „ikke frigivet“. Enhver rettelse efter frigivelsen trækker den tilbage. Næste runde venter ikke på frigivelsen."
+        "more": "Indtil da står løbet på resultatsiden og i „Min begivenhed“ som „resultat følger“ uden placeringer og tider; skærme og stream-grafik viser det ikke som resultat, placeringer og resultat-PDF udelader konkurrencen. Arbejdspladser med læseadgang til resultater (afvikling, speaker) ser alt. Løb, der allerede er afsluttet, når indstillingen slås til, forbliver offentlige. Enhver rettelse efter frigivelsen tilbagekalder den. Næste runde venter ikke på frigivelsen."
       },
       "publicResults": {
         "label": "Vis resultater offentligt fra",

@@ -147,7 +147,14 @@ const SpeakerBoardPage = () => {
         error: resultsError,
         reload: reloadResults,
     } = useFetch(
-        signal => getLatestMatchResults({signal, path: {eventId}, query: {limit: FETCH_LIMIT}}),
+        // Der Sprecher sieht Ergebnisse auch vor ihrer Freigabe (ADR-0122); der Server gibt sie nur
+        // mit READ RESULT GLOBAL heraus.
+        signal =>
+            getLatestMatchResults({
+                signal,
+                path: {eventId},
+                query: {limit: FETCH_LIMIT, includeUnreleased: true},
+            }),
         {deps: [eventId, reloadInterval], autoReloadInterval: reloadInterval},
     )
 

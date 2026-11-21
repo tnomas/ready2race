@@ -4570,7 +4570,8 @@
       "running": "Running",
       "finished": "Finished",
       "upcoming": "Upcoming"
-    }
+    },
+    "resultPending": "Result to follow"
   },
   "webDAV": {
     "infoText": {
@@ -5700,7 +5701,7 @@
       "resultsRelease": {
         "label": "Release results",
         "effect": "The result of a finished race only becomes public once someone from the results area releases it on the execution page.",
-        "more": "Until then the results page, displays and stream graphics do not show the race as a result; workplaces see it marked “not released”. Any correction after the release withdraws it. The next round does not wait for the release."
+        "more": "Until then the match appears on the results page and in “My Event” as “result to follow”, without places and times; displays and stream graphics do not show it as a result, placings and the results PDF leave the competition out. Workplaces with read access to results (execution, speaker) see everything. Matches already finished when the setting is switched on stay public. Any correction after the release revokes it. The next round does not wait for the release."
       },
       "publicResults": {
         "label": "Show results publicly from",

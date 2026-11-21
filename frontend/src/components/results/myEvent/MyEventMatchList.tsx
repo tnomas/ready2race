@@ -448,7 +448,7 @@ export const MyEventResultList = ({results, eventId, showDays}: MyEventResultLis
                         <Typography
                             sx={{fontWeight: 600, textAlign: 'right'}}
                             color={
-                                result.failed || result.deregistered
+                                result.failed || result.deregistered || result.resultPending
                                     ? 'text.secondary'
                                     : 'text.primary'
                             }>
@@ -459,9 +459,11 @@ export const MyEventResultList = ({results, eventId, showDays}: MyEventResultLis
                                   ]
                                       .filter(Boolean)
                                       .join(' · ')
-                                : result.failed
-                                  ? (result.failedReason ?? t('event.info.athleteBoard.failed'))
-                                  : (result.timeString ?? '')}
+                                : result.resultPending
+                                  ? t('results.resultPending')
+                                  : result.failed
+                                    ? (result.failedReason ?? t('event.info.athleteBoard.failed'))
+                                    : (result.timeString ?? '')}
                         </Typography>
                         {!result.deregistered && (
                             <AthleteBoardPenaltyNote

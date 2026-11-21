@@ -4570,7 +4570,8 @@
       "running": "Läuft",
       "finished": "Beendet",
       "upcoming": "Anstehend"
-    }
+    },
+    "resultPending": "Ergebnis folgt"
   },
   "webDAV": {
     "infoText": {
@@ -5700,7 +5701,7 @@
       "resultsRelease": {
         "label": "Ergebnisse freigeben",
         "effect": "Das Ergebnis eines beendeten Laufs wird erst öffentlich, wenn jemand aus dem Bereich Ergebnisse es in der Durchführung freigibt.",
-        "more": "Bis dahin zeigen Ergebnisseite, Anzeigen und Stream-Grafiken den Lauf nicht als Ergebnis; Arbeitsplätze sehen es mit dem Vermerk „nicht freigegeben“. Jede Korrektur nach der Freigabe nimmt sie zurück. Die nächste Runde wartet nicht auf die Freigabe."
+        "more": "Bis dahin steht der Lauf auf Ergebnisseite und in „Mein Event“ als „Ergebnis folgt“ ohne Plätze und Zeiten; Anzeigen und Stream-Grafiken zeigen ihn nicht als Ergebnis, Platzierungen und Ergebnis-PDF lassen den Wettkampf weg. Arbeitsplätze mit Leserecht auf Ergebnisse (Durchführung, Sprecher) sehen alles. Beim Einschalten bleiben schon beendete Läufe öffentlich. Jede Korrektur nach der Freigabe nimmt sie zurück. Die nächste Runde wartet nicht auf die Freigabe."
       },
       "publicResults": {
         "label": "Ergebnisse öffentlich ab",
