@@ -459,7 +459,9 @@ object InvoiceService {
         type: RegistrationInvoiceType,
     ): ByteArray {
         val totalAmount = data.positions.sumOf { pos -> pos.unitPrice * pos.quantity }
-        val totalAmountFormatted = DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.GERMANY)).format(totalAmount)
+        // Beträge deutsch mit Komma (Befund R-40): Einzelpreise wie die Gesamtsumme.
+        val money = DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.GERMANY))
+        val totalAmountFormatted = money.format(totalAmount)
         val doc = document(template) {
             page {
                 table {
@@ -532,10 +534,12 @@ object InvoiceService {
                 ) {
                     text { "Sehr geehrte Damen und Herren," }
                     text { "" }
-                    text { "vielen Dank für die $subject zu ${data.eventName}." }
+                    // Endet der Name der Veranstaltung mit einem Punkt („… 21.11.“), keinen zweiten
+                    // dahinter (Befund R-40).
+                    text { "vielen Dank für die $subject zu ${data.eventName.removeSuffix(".")}." }
                     text { "" }
-                    text { "Für die $subject wird ein Gesamtbetrag von $totalAmountFormatted€ fällig." }
-                    text { "Wir bitten um Überweisung des entsprechenden Betrags auf das nachfolgende Konto bis zum ${data.paymentDueBy.hr()}. Eine Aufschlüsselung der einzelnen Position finden Sie weiter unten." }
+                    text { "Für die $subject wird ein Gesamtbetrag von $totalAmountFormatted € fällig." }
+                    text { "Wir bitten um Überweisung des entsprechenden Betrags auf das nachfolgende Konto bis zum ${data.paymentDueBy.hr()}. Eine Aufschlüsselung der einzelnen Positionen finden Sie weiter unten." }
                     text { "" }
                     text { "" }
 
@@ -619,7 +623,7 @@ object InvoiceService {
                                 text { "Pos." }
                             }
                             cell {
-                                text { "Item" }
+                                text { "Leistung" }
                             }
                             cell {
                                 text { "Beschreibung" }
@@ -648,10 +652,22 @@ object InvoiceService {
                                     text { position.quantity.toString() }
                                 }
                                 cell {
-                                    text { position.unitPrice.toString() }
+                                    text { "${money.format(position.unitPrice)} €" }
                                 }
                             }
 
+                        }
+
+                        // Gesamtsumme unter den Positionen (Befund R-40) - derselbe Betrag wie im
+                        // Anschreiben oben.
+                        row(
+                            color = Color(230, 230, 230)
+                        ) {
+                            cell { text { "" } }
+                            cell { text(fontStyle = FontStyle.BOLD) { "Gesamt" } }
+                            cell { text { "" } }
+                            cell { text { "" } }
+                            cell { text(fontStyle = FontStyle.BOLD) { "$totalAmountFormatted €" } }
                         }
                     }
                 }
