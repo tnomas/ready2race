@@ -14,6 +14,7 @@ import {groupMarksByMatch} from '@utils/timing/markGrouping.ts'
 import {touchTargetSx} from '@utils/touch.ts'
 import {matchTitle} from '@components/timing/matchDisplay.tsx'
 import AssignTeamDialog from '@components/timing/AssignTeamDialog.tsx'
+import {boatName} from '@utils/timing/teamLabel.ts'
 
 /** Shortened form of a team id used when a mark is assigned to a team not present in `teams` (e.g. a
  * team that was deleted after the assignment was made). */
@@ -23,8 +24,7 @@ function shortenTeamId(id: string): string {
 
 function teamDisplayLabel(team: TimingTeamDto): string {
     const start = team.startNumber !== undefined ? `#${team.startNumber}` : '#–'
-    const name = team.teamName ?? team.clubName ?? ''
-    return [start, name].filter(part => part.length > 0).join(' ')
+    return [start, boatName(team)].filter(part => part.length > 0).join(' · ')
 }
 
 function formatMarkTime(ms: number): string {
@@ -68,7 +68,14 @@ export type MarkListProps = {
  * `sequenceMapRef`/`nextSequenceRef` are reset whenever `eventId`/`stationId` changes, so switching
  * event or station starts a fresh sequence instead of carrying over the previous board's numbers.
  */
-const MarkList = ({eventId, stationId, marks, teams, teamsLoading = false, matches}: MarkListProps) => {
+const MarkList = ({
+    eventId,
+    stationId,
+    marks,
+    teams,
+    teamsLoading = false,
+    matches,
+}: MarkListProps) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const [retracting, setRetracting] = useState<Set<string>>(new Set())
@@ -87,20 +94,23 @@ const MarkList = ({eventId, stationId, marks, teams, teamsLoading = false, match
         [teams],
     )
 
-    const handleAssign = useCallback((markId: string, competitionMatchTeam: string | null) => {
-        setLocalAssignments(prev => {
-            // If the new value equals the mark's real assignedTeam, delete the overlay entry
-            // so the map doesn't grow unbounded with redundant entries (especially on rollback).
-            const mark = marks.find(m => m.id === markId)
-            const realTeam = mark?.assignedTeam ?? null
-            if (realTeam === competitionMatchTeam) {
-                const next = new Map(prev)
-                next.delete(markId)
-                return next
-            }
-            return new Map(prev).set(markId, competitionMatchTeam)
-        })
-    }, [marks])
+    const handleAssign = useCallback(
+        (markId: string, competitionMatchTeam: string | null) => {
+            setLocalAssignments(prev => {
+                // If the new value equals the mark's real assignedTeam, delete the overlay entry
+                // so the map doesn't grow unbounded with redundant entries (especially on rollback).
+                const mark = marks.find(m => m.id === markId)
+                const realTeam = mark?.assignedTeam ?? null
+                if (realTeam === competitionMatchTeam) {
+                    const next = new Map(prev)
+                    next.delete(markId)
+                    return next
+                }
+                return new Map(prev).set(markId, competitionMatchTeam)
+            })
+        },
+        [marks],
+    )
 
     // Once a mark's real `assignedTeam` matches the optimistic overlay, the overlay is redundant —
     // drop it so the map doesn't grow unbounded over a long session (mirrors the `retracting` cleanup
@@ -213,121 +223,116 @@ const MarkList = ({eventId, stationId, marks, teams, teamsLoading = false, match
     const rawAssignDialogMark = marks.find(m => m.id === assignDialogMarkId)
     const assignDialogMark =
         rawAssignDialogMark !== undefined && localAssignments.has(rawAssignDialogMark.id)
-            ? {...rawAssignDialogMark, assignedTeam: localAssignments.get(rawAssignDialogMark.id) ?? undefined}
+            ? {
+                  ...rawAssignDialogMark,
+                  assignedTeam: localAssignments.get(rawAssignDialogMark.id) ?? undefined,
+              }
             : rawAssignDialogMark
 
     const renderMark = (mark: BoardMark) => {
-                const isRetracted = mark.status === 'RETRACTED' || retracting.has(mark.id)
-                // `failed` disqualifies a mark just as `pending` does: in both cases the server has no
-                // record of it, so retracting or assigning it could only 404. The mark is still queued
-                // for submission — these actions become available once it is actually saved.
-                const isOnServer = !mark.pending && !mark.failed
-                const canUndo = mark.status === 'ACTIVE' && isOnServer && !retracting.has(mark.id)
+        const isRetracted = mark.status === 'RETRACTED' || retracting.has(mark.id)
+        // `failed` disqualifies a mark just as `pending` does: in both cases the server has no
+        // record of it, so retracting or assigning it could only 404. The mark is still queued
+        // for submission — these actions become available once it is actually saved.
+        const isOnServer = !mark.pending && !mark.failed
+        const canUndo = mark.status === 'ACTIVE' && isOnServer && !retracting.has(mark.id)
 
-                let icon
-                if (mark.pending) {
-                    icon = <CircularProgress size={20} />
-                } else if (mark.failed) {
-                    icon = <WarningIcon color="error" fontSize="small" />
-                } else if (isRetracted) {
-                    icon = <BlockIcon color="disabled" fontSize="small" />
-                } else {
-                    icon = <CheckCircleIcon color="success" fontSize="small" />
-                }
+        let icon
+        if (mark.pending) {
+            icon = <CircularProgress size={20} />
+        } else if (mark.failed) {
+            icon = <WarningIcon color="error" fontSize="small" />
+        } else if (isRetracted) {
+            icon = <BlockIcon color="disabled" fontSize="small" />
+        } else {
+            icon = <CheckCircleIcon color="success" fontSize="small" />
+        }
 
-                return (
-                    <Stack
-                        key={mark.id}
-                        direction="row"
-                        alignItems="center"
-                        spacing={2}
-                        sx={{py: 0.75}}>
-                        <Typography
-                            variant="body2"
-                            sx={{width: 32, flexShrink: 0, color: 'text.secondary'}}>
-                            #{sequenceById.get(mark.id)}
-                        </Typography>
-                        {icon}
-                        <Typography
-                            variant="body1"
-                            sx={{
-                                fontFamily: 'monospace',
-                                fontVariantNumeric: 'tabular-nums',
-                                textDecoration: isRetracted ? 'line-through' : 'none',
-                                color: isRetracted ? 'text.disabled' : 'text.primary',
-                            }}>
-                            {formatMarkTime(mark.timestampMillis)}
-                        </Typography>
-                        {mark.pending && (
-                            <Typography variant="caption" color="text.secondary">
-                                {t('timing.board.mark.pending')}
-                            </Typography>
-                        )}
-                        {mark.failed && (
-                            <Typography variant="caption" color="error">
-                                {t('timing.board.mark.failed')}
-                            </Typography>
-                        )}
-                        <Box sx={{flexGrow: 1}} />
-                        {mark.status === 'ACTIVE' && isOnServer &&
-                            (() => {
-                                const effectiveTeamId = localAssignments.has(mark.id)
-                                    ? localAssignments.get(mark.id)!
-                                    : (mark.assignedTeam ?? null)
+        return (
+            <Stack key={mark.id} direction="row" alignItems="center" spacing={2} sx={{py: 0.75}}>
+                <Typography
+                    variant="body2"
+                    sx={{width: 32, flexShrink: 0, color: 'text.secondary'}}>
+                    #{sequenceById.get(mark.id)}
+                </Typography>
+                {icon}
+                <Typography
+                    variant="body1"
+                    sx={{
+                        fontFamily: 'monospace',
+                        fontVariantNumeric: 'tabular-nums',
+                        textDecoration: isRetracted ? 'line-through' : 'none',
+                        color: isRetracted ? 'text.disabled' : 'text.primary',
+                    }}>
+                    {formatMarkTime(mark.timestampMillis)}
+                </Typography>
+                {mark.pending && (
+                    <Typography variant="caption" color="text.secondary">
+                        {t('timing.board.mark.pending')}
+                    </Typography>
+                )}
+                {mark.failed && (
+                    <Typography variant="caption" color="error">
+                        {t('timing.board.mark.failed')}
+                    </Typography>
+                )}
+                <Box sx={{flexGrow: 1}} />
+                {mark.status === 'ACTIVE' &&
+                    isOnServer &&
+                    (() => {
+                        const effectiveTeamId = localAssignments.has(mark.id)
+                            ? localAssignments.get(mark.id)!
+                            : (mark.assignedTeam ?? null)
 
-                                if (effectiveTeamId === null) {
-                                    return (
-                                        <Button
-                                            size="small"
-                                            variant="outlined"
-                                            sx={touchTargetSx}
-                                            onClick={() => setAssignDialogMarkId(mark.id)}>
-                                            {t('timing.assign.assign')}
-                                        </Button>
-                                    )
-                                }
-
-                                const team = teamById.get(effectiveTeamId)
-                                const label = team
-                                    ? teamDisplayLabel(team)
-                                    : shortenTeamId(effectiveTeamId)
-
-                                return (
-                                    <Stack direction="row" alignItems="center" spacing={0.5}>
-                                        <Typography variant="body2">{label}</Typography>
-                                        <Tooltip title={t('timing.assign.edit')}>
-                                            <IconButton
-                                                size="small"
-                                                aria-label={t('timing.assign.edit')}
-                                                sx={touchTargetSx}
-                                                onClick={() => setAssignDialogMarkId(mark.id)}>
-                                                <EditIcon fontSize="small" />
-                                            </IconButton>
-                                        </Tooltip>
-                                    </Stack>
-                                )
-                            })()}
-                        {canUndo && (
-                            <Tooltip title={t('timing.board.mark.undo')}>
-                                <IconButton
+                        if (effectiveTeamId === null) {
+                            return (
+                                <Button
                                     size="small"
-                                    aria-label={t('timing.board.mark.undo')}
+                                    variant="outlined"
                                     sx={touchTargetSx}
-                                    onClick={() => handleUndo(mark)}>
-                                    <UndoIcon fontSize="small" />
-                                </IconButton>
-                            </Tooltip>
-                        )}
-                    </Stack>
-                )
+                                    onClick={() => setAssignDialogMarkId(mark.id)}>
+                                    {t('timing.assign.assign')}
+                                </Button>
+                            )
+                        }
+
+                        const team = teamById.get(effectiveTeamId)
+                        const label = team ? teamDisplayLabel(team) : shortenTeamId(effectiveTeamId)
+
+                        return (
+                            <Stack direction="row" alignItems="center" spacing={0.5}>
+                                <Typography variant="body2">{label}</Typography>
+                                <Tooltip title={t('timing.assign.edit')}>
+                                    <IconButton
+                                        size="small"
+                                        aria-label={t('timing.assign.edit')}
+                                        sx={touchTargetSx}
+                                        onClick={() => setAssignDialogMarkId(mark.id)}>
+                                        <EditIcon fontSize="small" />
+                                    </IconButton>
+                                </Tooltip>
+                            </Stack>
+                        )
+                    })()}
+                {canUndo && (
+                    <Tooltip title={t('timing.board.mark.undo')}>
+                        <IconButton
+                            size="small"
+                            aria-label={t('timing.board.mark.undo')}
+                            sx={touchTargetSx}
+                            onClick={() => handleUndo(mark)}>
+                            <UndoIcon fontSize="small" />
+                        </IconButton>
+                    </Tooltip>
+                )}
+            </Stack>
+        )
     }
 
     return (
         <Stack sx={{width: 1}} spacing={grouped ? 1.5 : 0}>
             {groups.map(group => (
-                <Stack
-                    key={group.match?.competitionSetupMatch ?? 'ohne-partie'}
-                    sx={{width: 1}}>
+                <Stack key={group.match?.competitionSetupMatch ?? 'ohne-partie'} sx={{width: 1}}>
                     {grouped && (
                         <Typography
                             variant="overline"

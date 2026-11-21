@@ -1364,6 +1364,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                                     precision={settings.precision}
                                     captureMode={captureMode}
                                     armed={armed}
+                                    teams={teams}
                                 />
                                 {isPhone && (
                                     <Box sx={{flex: '0 0 18%', minHeight: 96, display: 'flex'}}>

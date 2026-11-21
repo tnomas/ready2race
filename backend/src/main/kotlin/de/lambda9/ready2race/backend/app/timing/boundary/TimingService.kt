@@ -1,5 +1,10 @@
 package de.lambda9.ready2race.backend.app.timing.boundary
 
+import de.lambda9.ready2race.backend.app.auth.control.ClubFilter
+import de.lambda9.ready2race.backend.app.club.boundary.ClubComposition
+import de.lambda9.ready2race.backend.app.club.boundary.ClubShortNameSettings
+import de.lambda9.ready2race.backend.app.competitionExecution.boundary.MatchLineup
+import de.lambda9.ready2race.backend.app.substitution.control.SubstitutionRepo
 import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchRepo
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
@@ -762,25 +767,30 @@ object TimingService {
         eventId: UUID,
     ): App<ServiceError, ApiResponse> = KIO.comprehension {
         val records = !TimingTeamRepo.getByEvent(eventId).orDie()
+        // Ummeldungen der ganzen Veranstaltung, je (Runde, Meldung) - die Posten zeigen die Crew,
+        // die startet, und deren Vereinskette (Befunde R-24, R-27).
+        val substitutions = (!SubstitutionRepo.getByEvent(eventId, ClubFilter.All).orDie())
+            .groupBy { it.competitionSetupRoundId to it.competitionRegistrationId }
+        val clubShortNames = !ClubShortNameSettings.load()
 
         val teams = records.groupBy { it[COMPETITION_MATCH_TEAM.ID] }
             .mapNotNull { (teamId, groupedRecords) ->
                 if (teamId == null) return@mapNotNull null
                 val first = groupedRecords.first()
+                val registrationId = first[COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION]
+                val roundId = first.get(CompetitionMatchTeamRepo.SETUP_ROUND_ID, UUID::class.java)
+                val lineup = registrationId?.let {
+                    MatchLineup.of(it, groupedRecords, substitutions[roundId to it].orEmpty())
+                }.orEmpty()
+                // Angezeigt wird die Vereinskette der Crew, nicht der meldende Verein (Glossar);
+                // ohne Crew-Verein bleibt der meldende als Rückfall.
+                val clubChain = ClubComposition.of(lineup.map { it.wornClubName }, clubShortNames).short
                 TimingTeamDto(
                     competitionMatchTeam = teamId,
                     startNumber = first[COMPETITION_MATCH_TEAM.START_NUMBER],
                     teamName = first.get("team_name", String::class.java),
-                    clubName = first.get("club_name", String::class.java),
-                    participantNames = groupedRecords.mapNotNull { record ->
-                        val firstname = record[PARTICIPANT.FIRSTNAME]
-                        val lastname = record[PARTICIPANT.LASTNAME]
-                        if (firstname == null && lastname == null) {
-                            null
-                        } else {
-                            listOfNotNull(firstname, lastname).joinToString(" ")
-                        }
-                    },
+                    clubName = clubChain.ifEmpty { first.get("club_name", String::class.java) },
+                    participantNames = lineup.map { (p, _) -> "${p.firstName} ${p.lastName}".trim() },
                     competitionName = first.get("competition_name", String::class.java),
                     matchName = first.get("match_name", String::class.java),
                     matchPhase = TimingMatchPhase.of(

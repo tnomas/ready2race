@@ -80,7 +80,9 @@ describe('startDisplayLabel', () => {
             team(),
             'fallback',
         )
-        expect(label).toBe('#7 · Boot Nord')
+        // Die Standard-Beschriftung der Posten: Personen (Zweier) und Vereinskette statt des
+        // Meldungsnamens (Befund R-27).
+        expect(label).toBe('#7 · Ilka B. / Jonas K. · Hochschulrudern Flensburg')
     })
 
     test('unbekanntes Team: die Kennung, mit laufender Nummer wenn eingeschaltet', () => {

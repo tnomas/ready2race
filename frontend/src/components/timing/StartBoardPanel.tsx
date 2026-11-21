@@ -173,7 +173,10 @@ const StartBoardPanel = ({
                         {[...focusedMatch.teams]
                             .sort((a, b) => a.startNumber - b.startNumber)
                             .map(team =>
-                                `#${team.startNumber} ${team.teamName ?? team.clubName ?? ''}`.trim(),
+                                teamLabel(
+                                    teamsById.get(team.competitionMatchTeam),
+                                    `#${team.startNumber}`,
+                                ),
                             )
                             .join(' · ')}
                     </Typography>

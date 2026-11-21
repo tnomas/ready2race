@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.timing.control
 
+import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchTeamRepo
 import de.lambda9.ready2race.backend.database.generated.tables.references.*
 import de.lambda9.tailwind.jooq.Jooq
 import java.util.UUID
@@ -9,6 +10,8 @@ import java.util.UUID
 // mirroring the flat-row + group-in-Kotlin style used by CompetitionMatchTeamRepo/EventInfoService
 // (one row per participant, grouped by competitionMatchTeam id in TimingService.getTeams).
 object TimingTeamRepo {
+
+    private val PARTICIPANT_CLUB = CLUB.`as`("participant_club")
 
     fun getByEvent(eventId: UUID) = Jooq.query {
         select(
@@ -20,8 +23,21 @@ object TimingTeamRepo {
             COMPETITION_SETUP_MATCH.NAME.`as`("match_name"),
             COMPETITION_MATCH.ACTIVATED_AT,
             COMPETITION_MATCH.FINISHED_AT,
+            // Die Crew-Spalten, aus denen MatchLineup die startende Aufstellung und die
+            // Vereinskette ableitet (Befund R-27: die Posten zeigten nur „#1 #3“).
+            COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION,
+            PARTICIPANT.ID.`as`("participant_id"),
             PARTICIPANT.FIRSTNAME,
             PARTICIPANT.LASTNAME,
+            PARTICIPANT.YEAR,
+            PARTICIPANT.GENDER,
+            PARTICIPANT.EXTERNAL,
+            PARTICIPANT.EXTERNAL_CLUB_NAME,
+            PARTICIPANT_CLUB.NAME.`as`(CompetitionMatchTeamRepo.PARTICIPANT_CLUB_NAME),
+            NAMED_PARTICIPANT.ID.`as`(CompetitionMatchTeamRepo.NAMED_PARTICIPANT_ID),
+            NAMED_PARTICIPANT.NAME.`as`("named_role"),
+            COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND.`as`(CompetitionMatchTeamRepo.SETUP_ROUND_ID),
+            COMPETITION_REGISTRATION.CLUB.`as`(CompetitionMatchTeamRepo.REGISTERING_CLUB_ID),
         )
             .from(COMPETITION_MATCH_TEAM)
             .join(COMPETITION_SETUP_MATCH)
@@ -41,6 +57,9 @@ object TimingTeamRepo {
             .leftJoin(COMPETITION_REGISTRATION_NAMED_PARTICIPANT)
             .on(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.COMPETITION_REGISTRATION.eq(COMPETITION_REGISTRATION.ID))
             .leftJoin(PARTICIPANT).on(PARTICIPANT.ID.eq(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.PARTICIPANT))
+            .leftJoin(PARTICIPANT_CLUB).on(PARTICIPANT_CLUB.ID.eq(PARTICIPANT.CLUB))
+            .leftJoin(NAMED_PARTICIPANT)
+            .on(NAMED_PARTICIPANT.ID.eq(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.NAMED_PARTICIPANT))
             .where(COMPETITION.EVENT.eq(eventId))
             // A bye is never raced (V202608121300 materializes the name for exactly this kind of
             // check), so its team is no capture or assignment target - unless it must race.

@@ -1,4 +1,5 @@
 import {TimingPrecision, TimingTeamDto} from '@api/types.gen.ts'
+import {teamLabel as sharedTeamLabel} from '@utils/timing/teamLabel.ts'
 
 /*
  * Genauigkeits-Grenze der Anzeige (Zeitnahme-Einstellung `precision` der Veranstaltung):
@@ -71,8 +72,7 @@ function formatWithDigits(millis: number, digits: number): string {
     const totalMinutes = Math.floor(totalSeconds / 60)
     const minutes = totalMinutes % 60
     const hours = Math.floor(totalMinutes / 60)
-    const msPart =
-        digits > 0 ? `.${String(ms).padStart(3, '0').slice(0, digits)}` : ''
+    const msPart = digits > 0 ? `.${String(ms).padStart(3, '0').slice(0, digits)}` : ''
     if (hours > 0) {
         return `${sign}${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}${msPart}`
     }
@@ -86,10 +86,7 @@ function formatWithDigits(millis: number, digits: number): string {
  */
 export function formatSeconds(millis: number): string {
     const seconds = millis / 1000
-    return seconds
-        .toFixed(3)
-        .replace(/0+$/, '')
-        .replace(/\.$/, '')
+    return seconds.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')
 }
 
 /**
@@ -106,19 +103,15 @@ export function parseSecondsToMillis(input: string): number | null {
     return Math.round(value * 1000)
 }
 
-/** `#12 · Team Name`, falling back through club name and participants to the raw id. */
+/** `#12 · Ida Sörensen · Kieler RV` (dieselbe Beschriftung wie an den Posten), sonst die gekürzte id. */
 export function teamLabel(team: TimingTeamDto | undefined, fallbackId: string): string {
-    if (team === undefined) return fallbackId.slice(0, 8)
-    const bits: string[] = []
-    if (team.startNumber !== undefined) bits.push(`#${team.startNumber}`)
-    if (team.teamName) bits.push(team.teamName)
-    else if (team.clubName) bits.push(team.clubName)
-    else if (team.participantNames.length > 0) bits.push(team.participantNames.join(' / '))
-    return bits.length > 0 ? bits.join(' · ') : fallbackId.slice(0, 8)
+    return sharedTeamLabel(team, fallbackId.slice(0, 8))
 }
 
 /** `Wettkampf · Lauf` for the secondary line of a result row. */
 export function teamContextLabel(team: TimingTeamDto | undefined): string {
     if (team === undefined) return ''
-    return [team.competitionName, team.matchName].filter((part): part is string => !!part).join(' · ')
+    return [team.competitionName, team.matchName]
+        .filter((part): part is string => !!part)
+        .join(' · ')
 }

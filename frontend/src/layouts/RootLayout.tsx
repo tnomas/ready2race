@@ -291,7 +291,9 @@ const RootLayoutFrame = () => {
                                 ) : (
                                     <Outlet />
                                 )}
-                                {!user.loggedIn && (
+                                {/* Kein „Anmelden / registrieren“ unter einem Arbeitsplatz im Vollbild: der
+                                    geteilte Posten läuft per Geräte-Link ohne Konto (Befund R-27). */}
+                                {!user.loggedIn && !isFullscreenWorkplace && (
                                     <Stack
                                         mt={3}
                                         spacing={{xs: 1, sm: 2}}

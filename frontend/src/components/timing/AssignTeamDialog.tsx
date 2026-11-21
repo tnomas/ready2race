@@ -16,6 +16,7 @@ import {ApiError, AssignTimeMarkRequest, TimingTeamDto} from '@api/types.gen.ts'
 import {RequestResult} from '@hey-api/client-fetch'
 import {useFeedback} from '@utils/hooks.ts'
 import {BoardMark} from '@components/timing/useTimingBoardState.ts'
+import {boatName} from '@utils/timing/teamLabel.ts'
 
 export type AssignTeamDialogProps = {
     open: boolean
@@ -35,14 +36,13 @@ export type AssignTeamDialogProps = {
 
 function teamPrimaryLabel(team: TimingTeamDto): string {
     const start = team.startNumber !== undefined ? `#${team.startNumber}` : '#–'
-    const name = team.teamName ?? team.clubName ?? ''
-    const participants = team.participantNames.join(', ')
-    const head = [start, name].filter(part => part.length > 0).join(' ')
-    return participants.length > 0 ? `${head} — ${participants}` : head
+    return [start, boatName(team)].filter(part => part.length > 0).join(' · ')
 }
 
 function teamSecondaryLabel(team: TimingTeamDto): string {
-    return [team.competitionName, team.matchName].filter((part): part is string => !!part).join(' · ')
+    return [team.competitionName, team.matchName]
+        .filter((part): part is string => !!part)
+        .join(' · ')
 }
 
 /** Lowercased haystack of every field an operator might search by: start number and all names. */
@@ -138,7 +138,9 @@ const AssignTeamDialog = ({
                         return (
                             <li key={key} {...optionProps}>
                                 <Stack sx={{py: 0.25}}>
-                                    <Typography variant="body2">{teamPrimaryLabel(option)}</Typography>
+                                    <Typography variant="body2">
+                                        {teamPrimaryLabel(option)}
+                                    </Typography>
                                     {secondary.length > 0 && (
                                         <Typography variant="caption" color="text.secondary">
                                             {secondary}
@@ -149,7 +151,12 @@ const AssignTeamDialog = ({
                         )
                     }}
                     renderInput={params => (
-                        <TextField {...params} autoFocus label={t('timing.assign.searchLabel')} sx={{mt: 1}} />
+                        <TextField
+                            {...params}
+                            autoFocus
+                            label={t('timing.assign.searchLabel')}
+                            sx={{mt: 1}}
+                        />
                     )}
                     sx={{mt: 1}}
                 />

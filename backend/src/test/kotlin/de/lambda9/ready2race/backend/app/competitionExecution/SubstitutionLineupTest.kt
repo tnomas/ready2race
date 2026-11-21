@@ -6,6 +6,9 @@ import de.lambda9.ready2race.backend.app.competitionExecution.RaceDayFixture.see
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
 import de.lambda9.ready2race.backend.app.competitionSetup.boundary.CompetitionSetupService
 import de.lambda9.ready2race.backend.app.eventInfo.boundary.EventInfoService
+import de.lambda9.ready2race.backend.app.timing.boundary.TimingService
+import de.lambda9.ready2race.backend.app.timing.entity.TimingTeamDto
+import de.lambda9.ready2race.backend.calls.responses.ApiResponse
 import de.lambda9.ready2race.backend.database.SYSTEM_USER
 import de.lambda9.ready2race.backend.database.generated.tables.records.ClubRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.SubstitutionRecord
@@ -74,6 +77,13 @@ class SubstitutionLineupTest {
             .rounds.flatMap { it.matches }.flatMap { it.teams }
             .single { it.registrationId == seeded.boats[1].registrationId }
         assertEquals(seeded.boats[1].clubName, untouched.actualClubName, "Vereinsboot: der eigene Verein")
+
+        // Posten der Zeitnahme (R-27): Crew nach der Ummeldung und Vereinskette statt meldendem Verein.
+        @Suppress("UNCHECKED_CAST")
+        val timingTeams = ((!TimingService.getTeams(seeded.eventId)) as ApiResponse.ListDto<TimingTeamDto>).data
+        val timingTeam = timingTeams.single { it.teamName == "#1" }
+        assertEquals(listOf("Hauke Rathjen"), timingTeam.participantNames, "Posten: Crew")
+        assertEquals("Gastverein", timingTeam.clubName, "Posten: Vereinskette")
 
         // Öffentliche Live-Sicht: laufender Lauf.
         !Jooq.query {

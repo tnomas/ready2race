@@ -9,13 +9,14 @@ import {
     Typography,
 } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {
     OfficialTimeDto,
     TimingCaptureMode,
     TimingMatchDto,
     TimingPrecision,
+    TimingTeamDto,
 } from '@api/types.gen.ts'
 import {useFeedback} from '@utils/hooks.ts'
 import {BoardMark} from '@components/timing/useTimingBoardState.ts'
@@ -35,6 +36,7 @@ import {warningTextColor} from '@utils/warningText.ts'
 import {ModeChip, ProgressChip, matchTitle} from '@components/timing/matchDisplay.tsx'
 import {useTouchOnly} from '@utils/touch.ts'
 import {captureAllowed} from '@utils/timing/armed.ts'
+import {boatName} from '@utils/timing/teamLabel.ts'
 
 /** Uhrzeit einer Marke mit Zehntel — dieselbe Präzision wie in der Markenliste darunter. */
 function formatMarkTime(ms: number): string {
@@ -70,6 +72,8 @@ export type MatchCaptureViewProps = {
     captureMode: TimingCaptureMode
     /** Der Scharf-Zustand, wie ihn das Board gerade für gültig hält (siehe `armed.ts`). */
     armed: boolean
+    /** Die Teams mit Crew und Vereinskette (`/timing/teams`) – für die Beschriftung der Boote. */
+    teams: TimingTeamDto[]
 }
 
 /** Das Ziel eines Boots-Tipps: id plus „an diesem Posten schon fertig". */
@@ -114,8 +118,13 @@ const MatchCaptureView = ({
     precision,
     captureMode,
     armed,
+    teams,
 }: MatchCaptureViewProps) => {
     const {t} = useTranslation()
+    const teamsById = useMemo(
+        () => new Map(teams.map(team => [team.competitionMatchTeam, team])),
+        [teams],
+    )
     const feedback = useFeedback()
     // Reine Touch-Geräte haben gar keine Tastatur: die Tasten-Hinweise an den Booten und die
     // Tastatur-Sätze im Hilfetext entfallen dort — die Tasten-Listener bleiben (schaden nie).
@@ -400,7 +409,13 @@ const MatchCaptureView = ({
                                             textOverflow: 'ellipsis',
                                             whiteSpace: 'nowrap',
                                         }}>
-                                        {team.teamName ?? team.clubName ?? ''}
+                                        {boatName(
+                                            teamsById.get(team.competitionMatchTeam) ?? {
+                                                teamName: team.teamName ?? undefined,
+                                                clubName: team.clubName ?? undefined,
+                                                participantNames: [],
+                                            },
+                                        )}
                                     </Typography>
                                     {officialLabel !== undefined && (
                                         <Typography
