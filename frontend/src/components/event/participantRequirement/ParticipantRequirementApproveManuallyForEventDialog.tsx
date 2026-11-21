@@ -4,7 +4,7 @@ import {Alert, MenuItem, Stack, TextField} from '@mui/material'
 import {
     approveParticipantRequirementsForEvent,
     getEventScanScope,
-    getParticipantsForEventInApp,
+    getParticipantsForEvent,
 } from '@api/sdk.gen.ts'
 import {useForm} from 'react-hook-form-mui'
 import {useCallback, useEffect, useMemo, useState} from 'react'
@@ -112,9 +112,12 @@ const ParticipantRequirementApproveManuallyForEventDialog = ({targets, ...props}
         })
     }
 
+    // Liste über READ REGISTRATION wie die Tabelle darunter: Die Meldestelle hakt hier ab
+    // (Speichern verlangt UPDATE REGISTRATION oder das Helfer-Recht), die App-Route
+    // `/participant-app` verlangt dagegen nur das Helfer-Recht und endete für sie in 403.
     const {data: participantsData, pending: participantsPending} = useFetch(
         signal =>
-            getParticipantsForEventInApp({
+            getParticipantsForEvent({
                 signal,
                 path: {eventId},
                 query: {
