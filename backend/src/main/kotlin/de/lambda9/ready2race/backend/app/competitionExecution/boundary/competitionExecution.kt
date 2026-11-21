@@ -177,6 +177,29 @@ fun Route.competitionExecution() {
                     )
                 }
             }
+            // Ergebnis freigeben / Freigabe zurücknehmen (ADR-0122) — Recht des Bereichs Ergebnisse.
+            route("/release") {
+                put {
+                    call.respondComprehension {
+                        val user = !authenticate(Privilege.UpdateResultGlobal)
+                        val eventId = !pathParam("eventId", uuid)
+                        val competitionId = !pathParam("competitionId", uuid)
+                        val competitionMatchId = !pathParam("competitionMatchId", uuid)
+
+                        ResultReleaseService.release(eventId, competitionId, competitionMatchId, user.id!!)
+                    }
+                }
+                delete {
+                    call.respondComprehension {
+                        !authenticate(Privilege.UpdateResultGlobal)
+                        val eventId = !pathParam("eventId", uuid)
+                        val competitionId = !pathParam("competitionId", uuid)
+                        val competitionMatchId = !pathParam("competitionMatchId", uuid)
+
+                        ResultReleaseService.revoke(eventId, competitionId, competitionMatchId)
+                    }
+                }
+            }
             // Lauf zurücksetzen — Ausführungszustand leeren, Aufstellung und UUIDs behalten
             // (siehe Service-KDoc). Nur solange die Folgerunde keine erzeugten Läufe hat.
             put("/reset") {

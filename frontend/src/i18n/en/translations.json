@@ -1157,6 +1157,15 @@
           "error": "An error has occurred when deleting the round",
           "success": "Round successfully deleted"
         },
+        "release": {
+          "release": "Release result",
+          "revoke": "Withdraw release",
+          "pending": "Result not released",
+          "released": "Result released",
+          "releasedSuccess": "Result released – it is public now",
+          "revokedSuccess": "Release withdrawn – the result is no longer public",
+          "error": "The release could not be changed"
+        },
         "resetMatch": {
           "action": "Reset race",
           "confirmation": {
@@ -5687,6 +5696,11 @@
         "label": "Refresh interval",
         "effect": "How often the execution page fetches, 5 to 60 seconds.",
         "value": "every {{count}} seconds"
+      },
+      "resultsRelease": {
+        "label": "Release results",
+        "effect": "The result of a finished race only becomes public once someone from the results area releases it on the execution page.",
+        "more": "Until then the results page, displays and stream graphics do not show the race as a result; workplaces see it marked “not released”. Any correction after the release withdraws it. The next round does not wait for the release."
       },
       "publicResults": {
         "label": "Show results publicly from",

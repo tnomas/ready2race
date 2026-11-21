@@ -19,8 +19,10 @@ import {
     deleteCurrentCompetitionExecutionRound,
     finishMatchFromExecution,
     markMatchStartedFromExecution,
+    releaseMatchResult,
     reopenMatch,
     resetMatch,
+    revokeMatchResultRelease,
     setMatchClarification,
     skipScheduleRound,
     updateMatchByeMustRace,
@@ -47,6 +49,7 @@ import ClarificationDialog from '@components/event/liveDashboard/ClarificationDi
 import {liveDashboardErrorKey} from '@components/event/liveDashboard/liveDashboardError.ts'
 import {SectionHeader} from '@components/ui'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
+import {resultReleaseState} from './resultRelease.ts'
 import ExecutionMatchCard, {MatchCardAction} from './ExecutionMatchCard.tsx'
 import ExecutionByeTable from './ExecutionByeTable.tsx'
 import ExecutionMoreMenu, {ExecutionMoreMenuItem} from './ExecutionMoreMenu.tsx'
@@ -85,6 +88,10 @@ type Props = CompetitionScopeProps & {
      * anderem der Knopf „Automatik wieder aufnehmen".
      */
     timingSystem: ExecutionTimingSystem
+    /** Ergebnis-Freigabe der Veranstaltung (ADR-0122); fehlt bei einem älteren Server. */
+    resultsRequireRelease?: boolean
+    /** UPDATE RESULT: „Ergebnis freigeben“ und „Freigabe zurücknehmen“. */
+    canRelease: boolean
 }
 
 /** Kompakte Akkordeon-Kopfzeile: Titel plus Zähler, ohne die volle Höhe eines Abschnitts. */
@@ -111,6 +118,8 @@ const CompetitionExecutionRound = ({
     handleDownloadStartListCSV,
     handleDownloadRoundStartList,
     timingSystem,
+    resultsRequireRelease,
+    canRelease,
     ...props
 }: Props) => {
     const {t} = useTranslation()
@@ -379,6 +388,28 @@ const CompetitionExecutionRound = ({
         }
     }
 
+    /** Ergebnis freigeben bzw. Freigabe zurücknehmen (ADR-0122); jede Mutation lädt neu. */
+    const handleRelease = async (match: CompetitionMatchDto, release: boolean) => {
+        const path = {eventId, competitionId, competitionMatchId: match.id}
+        const {error} = await send(() =>
+            release ? releaseMatchResult({path}) : revokeMatchResultRelease({path}),
+        )
+        if (isRequestNetworkError(error)) {
+            networkFeedback()
+        } else if (error) {
+            feedback.error(t('event.competition.execution.release.error'))
+        } else {
+            feedback.success(
+                t(
+                    release
+                        ? 'event.competition.execution.release.releasedSuccess'
+                        : 'event.competition.execution.release.revokedSuccess',
+                ),
+            )
+            props.reloadRoundDto()
+        }
+    }
+
     /**
      * Freilos "muss gefahren werden": Der Lauf wird operativ zum echten Rennen (Startliste,
      * Zeitnahme, Beenden), das Weiterkommen bleibt Freilos-Semantik - Server-KDoc
@@ -470,6 +501,12 @@ const CompetitionExecutionRound = ({
                     break
                 case 'reopen':
                     void handleReopen(match)
+                    break
+                case 'releaseResult':
+                    void handleRelease(match, true)
+                    break
+                case 'revokeRelease':
+                    void handleRelease(match, false)
                     break
                 case 'reset':
                     handleResetMatch(match)
@@ -608,6 +645,8 @@ const CompetitionExecutionRound = ({
                             isCurrentRound={isCurrentRound}
                             canExecute={canExecute}
                             timingSystem={timingSystem}
+                            releaseState={resultReleaseState(match, resultsRequireRelease)}
+                            canRelease={canRelease}
                             submitting={submitting}
                             highlighted={highlightedMatchId === match.id}
                             smallScreenLayout={smallScreenLayout}

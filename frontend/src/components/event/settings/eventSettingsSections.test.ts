@@ -15,7 +15,7 @@ describe('EVENT_SETTINGS_SECTIONS', () => {
                 seen.set(field, key)
             }
         }
-        expect(seen.size).toBe(23)
+        expect(seen.size).toBe(24)
     })
 
     it('leerbar ist nur, was der Abschnitt kennt', () => {
@@ -50,6 +50,7 @@ describe('eventSettingSectionOf', () => {
         ['chainProgressionMode', 'raceDay'],
         ['executionAutoRefreshSeconds', 'raceDay'],
         ['publicResultsVisibility', 'results'],
+        ['resultsRequireRelease', 'results'],
         ['invoicePrefix', 'cash'],
         ['showBreaksOnPublicBoards', 'displays'],
     ])('%s → %s', (field, section) => {

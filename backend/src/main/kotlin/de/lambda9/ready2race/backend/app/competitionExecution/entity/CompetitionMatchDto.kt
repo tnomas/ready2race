@@ -40,4 +40,10 @@ data class CompetitionMatchDto(
      * fährt in dieser Aufstellung.
      */
     val pairingsRecalculatedAt: LocalDateTime?,
+    /**
+     * Wann das Ergebnis freigegeben wurde (ADR-0122). Nur mit dem Schalter der Veranstaltung
+     * `resultsRequireRelease` von Bedeutung: dann ist ein beendeter Lauf ohne Freigabe öffentlich
+     * „beendet, Ergebnis folgt“, und die Arbeitsplätze vermerken „nicht freigegeben“.
+     */
+    val resultReleasedAt: LocalDateTime? = null,
 )

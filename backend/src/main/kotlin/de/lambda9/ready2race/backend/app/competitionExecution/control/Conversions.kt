@@ -174,6 +174,7 @@ fun CompetitionSetupRoundWithMatches.toCompetitionRoundDto(
                         raceClockerPolledAt = match.first.raceClockerPolledAt,
                         raceClockerPollError = match.first.raceClockerPollError,
                         raceClockerAutoPausedAt = match.first.raceClockerAutoPausedAt,
+                        resultReleasedAt = match.first.resultReleasedAt,
                         // Die Sichtbarkeitsregel steht gemeinsam mit dem Schiedsrichter-Dashboard
                         // (LiveDashboardService) in AutoRoundProgressionLogic.visibleRecalculationNotice,
                         // damit sie nicht in zwei Oberflächen auseinanderlaufen kann.
@@ -276,6 +277,7 @@ fun CompetitionSetupRoundWithMatchesRecord.toCompetitionSetupRoundWithMatches() 
                 raceClockerPollError = match.raceclockerPollError,
                 raceClockerAutoPausedAt = match.raceclockerAutoPausedAt,
                 pairingsRecalculatedAt = match.pairingsRecalculatedAt,
+                resultReleasedAt = match.resultReleasedAt,
                 clarificationSince = match.clarificationSince,
                 clarificationReason = match.clarificationReason,
                 byeMustRace = match.byeMustRace ?: false,

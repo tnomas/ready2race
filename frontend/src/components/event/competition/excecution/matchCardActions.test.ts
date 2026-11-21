@@ -183,3 +183,33 @@ describe('matchCardActions', () => {
         expect(isDestructiveMoreAction('reopen')).toBe(false)
     })
 })
+
+describe('matchCardActions – Ergebnis-Freigabe (ADR-0122)', () => {
+    const finished = match('FINISHED', {finishedAt: '2026-11-21T03:00:00'})
+
+    it('bietet Freigeben bzw. Zurücknehmen nur mit Recht und Zustand an', () => {
+        expect(
+            matchCardActions(finished, {...current, releaseState: 'PENDING', canRelease: true}).more,
+        ).toContain('releaseResult')
+        expect(
+            matchCardActions(finished, {...current, releaseState: 'RELEASED', canRelease: true})
+                .more,
+        ).toContain('revokeRelease')
+        expect(
+            matchCardActions(finished, {...current, releaseState: 'PENDING', canRelease: false})
+                .more,
+        ).not.toContain('releaseResult')
+        expect(matchCardActions(finished, current).more).not.toContain('releaseResult')
+    })
+
+    it('auch ohne UPDATE EXECUTION, wenn das Recht des Bereichs Ergebnisse da ist', () => {
+        expect(
+            matchCardActions(finished, {
+                ...current,
+                canExecute: false,
+                releaseState: 'PENDING',
+                canRelease: true,
+            }).more,
+        ).toEqual(['startListPdf', 'startListCsv', 'releaseResult'])
+    })
+})

@@ -49,6 +49,7 @@ const useRowText = () => {
 }
 
 type RaceOfficeSettingKey =
+    | 'resultsRelease'
     | 'eventDays'
     | 'ratingCategories'
     | 'mixedTeamTerm'
@@ -306,6 +307,11 @@ const ResultsSection = (ro: ReadOnly) => {
                     value: v,
                     label: t(`settings.raceOffice.publicResults.options.${v}`),
                 }))}
+            />
+            {/* Freigabe-Schritt optional (ADR-0122); Vorgabe aus. */}
+            <EventSwitchSetting
+                field={'resultsRequireRelease'}
+                {...row('resultsRelease', ['publicResults', 'boards', 'execution'], true)}
             />
             <SettingRow
                 {...row('templates', ['certificates'])}

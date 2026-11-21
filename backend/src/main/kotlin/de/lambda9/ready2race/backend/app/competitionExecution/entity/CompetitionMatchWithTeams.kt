@@ -5,6 +5,8 @@ import java.util.UUID
 
 data class CompetitionMatchWithTeams(
     val competitionSetupMatch: UUID,
+    /** Wann das Ergebnis freigegeben wurde (ADR-0122); null ohne Freigabe. */
+    val resultReleasedAt: LocalDateTime? = null,
     /** Geplanter Start aus dem Zeitplan. */
     val startTime: LocalDateTime?,
     /** Wann der Lauf an den Start gerufen wurde - null, solange ihn niemand aktiviert hat. */

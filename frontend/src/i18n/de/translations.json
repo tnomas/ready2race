@@ -1157,6 +1157,15 @@
           "error": "Beim Löschen der Runde ist ein Fehler aufgetreten",
           "success": "Runde erfolgreich gelöscht"
         },
+        "release": {
+          "release": "Ergebnis freigeben",
+          "revoke": "Freigabe zurücknehmen",
+          "pending": "Ergebnis nicht freigegeben",
+          "released": "Ergebnis freigegeben",
+          "releasedSuccess": "Ergebnis freigegeben – es ist jetzt öffentlich",
+          "revokedSuccess": "Freigabe zurückgenommen – das Ergebnis ist nicht mehr öffentlich",
+          "error": "Die Freigabe konnte nicht geändert werden"
+        },
         "resetMatch": {
           "action": "Lauf zurücksetzen",
           "confirmation": {
@@ -5687,6 +5696,11 @@
         "label": "Takt der Aktualisierung",
         "effect": "Wie oft die Durchführungsseite nachholt, 5 bis 60 Sekunden.",
         "value": "alle {{count}} Sekunden"
+      },
+      "resultsRelease": {
+        "label": "Ergebnisse freigeben",
+        "effect": "Das Ergebnis eines beendeten Laufs wird erst öffentlich, wenn jemand aus dem Bereich Ergebnisse es in der Durchführung freigibt.",
+        "more": "Bis dahin zeigen Ergebnisseite, Anzeigen und Stream-Grafiken den Lauf nicht als Ergebnis; Arbeitsplätze sehen es mit dem Vermerk „nicht freigegeben“. Jede Korrektur nach der Freigabe nimmt sie zurück. Die nächste Runde wartet nicht auf die Freigabe."
       },
       "publicResults": {
         "label": "Ergebnisse öffentlich ab",

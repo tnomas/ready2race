@@ -57,6 +57,20 @@ object CompetitionMatchRepo {
 
     fun delete(ids: List<UUID>) = COMPETITION_MATCH.delete { COMPETITION_SETUP_MATCH.`in`(ids) }
 
+    /**
+     * Nimmt die Ergebnis-Freigabe zurück (ADR-0122): Jede Korrektur des Ergebnisses nach der
+     * Freigabe – neue Zeiten oder Plätze, Beenden zurücknehmen, Zurücksetzen – macht das
+     * veröffentlichte Ergebnis ungültig. Liefert, ob eine Freigabe bestand.
+     */
+    fun revokeResultRelease(id: UUID): JIO<Boolean> = Jooq.query {
+        update(COMPETITION_MATCH)
+            .setNull(COMPETITION_MATCH.RESULT_RELEASED_AT)
+            .setNull(COMPETITION_MATCH.RESULT_RELEASED_BY)
+            .where(COMPETITION_MATCH.COMPETITION_SETUP_MATCH.eq(id))
+            .and(COMPETITION_MATCH.RESULT_RELEASED_AT.isNotNull)
+            .execute() > 0
+    }
+
     /** Setzt den Vermerk "Paarung neu berechnet" auf die angegebenen Läufe. */
     fun markPairingsRecalculated(setupMatchIds: List<UUID>, at: LocalDateTime) =
         COMPETITION_MATCH.updateMany(
@@ -274,6 +288,8 @@ object CompetitionMatchRepo {
             .leftJoin(COMPETITION_VIEW).on(COMPETITION_VIEW.ID.eq(COMPETITION.ID))
             .where(COMPETITION.EVENT.eq(eventId))
             .and(publiclyVisible)
+            // Mit Freigabe-Schalter erst nach „Ergebnis freigeben“ (ADR-0122).
+            .and(ResultRelease.publiclyReleased(eventId))
             .and(
                 field(
                     select(count())

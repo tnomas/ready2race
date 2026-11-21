@@ -18,6 +18,8 @@ model EventDto {
   teamNumbersAsStartNumbers: boolean;
   // Ausrichter der Veranstaltung: Kontext der Zuweisungen beim Ausrichter (ADR-0115).
   organizerId?: string; // UUID, immer gesendet; optional nur für bestehende Clients
+  // Ergebnisse erst nach „Ergebnis freigeben“ öffentlich (ADR-0122); Vorgabe aus.
+  resultsRequireRelease?: boolean;
 }
 
 // Anlegen: Pflicht sind nur name und challengeEvent (bei Challenge challengeResultType); alle Schalter
@@ -70,6 +72,7 @@ model EventRaceDaySettingsRequest { // UPDATE EXECUTION
 }
 model EventResultsSettingsRequest { // UPDATE RESULT
   publicResultsVisibility?: string;
+  resultsRequireRelease?: boolean; // ADR-0122
 }
 model EventCashSettingsRequest { // UPDATE INVOICE
   invoicePrefix?: string;

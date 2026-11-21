@@ -33,6 +33,8 @@ model CompetitionMatchDto {
   startTime?: utcDateTime;
   startTimeOffset?: int64; // seconds
   currentlyRunning: boolean;
+  // When the result was released (ADR-0122); null without release.
+  resultReleasedAt?: utcDateTime | null;
 }
 
 model CompetitionMatchTeamDto {
@@ -159,6 +161,27 @@ interface CompetitionExecutionRoutes {
     @query eventId: string, // UUID - from pathParam
     @query competitionId: string, // UUID - from pathParam
     @body request: UpdateCompetitionMatchResultRequest,
+  ): void;
+
+  // Release the result of a finished match (ADR-0122). Only matters with the event setting
+  // resultsRequireRelease: public results, boards and stream graphics show the match only after the
+  // release; workplaces see the result anyway, marked "not released". Stores who and when. Any
+  // result correction afterwards (manual, file, timing) takes the release back. UPDATE RESULT.
+  @put
+  @route("/{competitionMatchId}/release")
+  releaseMatchResult(
+    @path competitionMatchId: string, // UUID
+    @query eventId: string, // UUID - from pathParam
+    @query competitionId: string, // UUID - from pathParam
+  ): void;
+
+  // Take back the release (ADR-0122). UPDATE RESULT.
+  @delete
+  @route("/{competitionMatchId}/release")
+  revokeMatchResultRelease(
+    @path competitionMatchId: string, // UUID
+    @query eventId: string, // UUID - from pathParam
+    @query competitionId: string, // UUID - from pathParam
   ): void;
 
   // Upload match result file

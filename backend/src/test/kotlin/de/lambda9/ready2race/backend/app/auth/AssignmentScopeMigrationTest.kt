@@ -28,6 +28,9 @@ import kotlin.test.assertTrue
  */
 class AssignmentScopeMigrationTest {
 
+    /** Migrationen nach B2, die nur Spalten anlegen, die afterMigrate.sql liest (ADR-0122). */
+    private val LATER_COLUMNS_READ_BY_VIEWS = listOf("V202611210752__ergebnis_freigabe.sql")
+
     private val eventId = UUID.randomUUID()
     private val clubId = UUID.randomUUID()
     private val providerId = UUID.randomUUID()
@@ -47,6 +50,16 @@ class AssignmentScopeMigrationTest {
 
             // Nur bis B2: Spätere Stufen (B3a: Rechte je App) geben Rollen bewusst Rechte dazu, die
             // flache Liste bliebe sonst nicht gleich. Deren Bestand prüft AppRightsMigrationTest.
+            flyway(postgres).target("202611142310").skipDefaultCallbacks(true).load().migrate()
+            // afterMigrate.sql beschreibt die Views von heute und liest Spalten späterer Migrationen.
+            // Die schema-erweiternden davon (nur neue Spalten, keine Rechte) vorziehen, dann die Views
+            // anlegen - die Rechte bleiben auf dem Stand B2.
+            connect(postgres).use { conn ->
+                LATER_COLUMNS_READ_BY_VIEWS.forEach { file ->
+                    val sql = javaClass.getResource("/db/migration/$file")!!.readText()
+                    conn.createStatement().use { it.execute("set search_path to ready2race; $sql") }
+                }
+            }
             flyway(postgres).target("202611142310").load().migrate()
 
             connect(postgres).use { conn ->

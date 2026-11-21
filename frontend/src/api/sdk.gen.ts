@@ -251,6 +251,12 @@ import type {
     ReopenMatchData,
     ReopenMatchError,
     ReopenMatchResponse,
+    ReleaseMatchResultData,
+    ReleaseMatchResultError,
+    ReleaseMatchResultResponse,
+    RevokeMatchResultReleaseData,
+    RevokeMatchResultReleaseError,
+    RevokeMatchResultReleaseResponse,
     ResetMatchData,
     ResetMatchError,
     ResetMatchResponse,
@@ -2455,6 +2461,38 @@ export const reopenMatch = <ThrowOnError extends boolean = false>(
     return (options?.client ?? client).put<ReopenMatchResponse, ReopenMatchError, ThrowOnError>({
         ...options,
         url: '/event/{eventId}/competition/{competitionId}/competitionExecution/{competitionMatchId}/reopen',
+    })
+}
+
+/**
+ * Releases the result of a finished match (ADR-0122). Only matters when the event has resultsRequireRelease: public results, boards and stream graphics show the match only after the release. Stores who released it and when. Requires UPDATE RESULT.
+ */
+export const releaseMatchResult = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ReleaseMatchResultData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        ReleaseMatchResultResponse,
+        ReleaseMatchResultError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/competition/{competitionId}/competitionExecution/{competitionMatchId}/release',
+    })
+}
+
+/**
+ * Takes back the release of a match result (ADR-0122). Any result correction after the release does this automatically. Requires UPDATE RESULT.
+ */
+export const revokeMatchResultRelease = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<RevokeMatchResultReleaseData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        RevokeMatchResultReleaseResponse,
+        RevokeMatchResultReleaseError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/competition/{competitionId}/competitionExecution/{competitionMatchId}/release',
     })
 }
 

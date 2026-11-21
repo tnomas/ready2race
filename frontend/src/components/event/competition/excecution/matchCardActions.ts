@@ -1,6 +1,7 @@
 import {CompetitionMatchDto} from '@api/types.gen.ts'
 import {callActionsOffered} from '@components/event/match/matchCall.ts'
 import {ExecutionTimingSystem, MatchResultOption, matchResultOptions} from './matchResultOptions.ts'
+import {ResultReleaseState, resultReleaseAction} from './resultRelease.ts'
 
 /** Aktionen, die als Knopf direkt auf der Lauf-Karte stehen. */
 export type MatchCardButton =
@@ -21,6 +22,8 @@ export type MatchMoreAction =
     | 'startListCsv'
     | 'setClarification'
     | 'reopen'
+    | 'releaseResult'
+    | 'revokeRelease'
     | 'reset'
 
 export type MatchCardActions = {
@@ -42,6 +45,10 @@ export type MatchCardContext = {
      * Fehlt der Wert, gilt `true`.
      */
     canExecute?: boolean
+    /** Freigabe-Zustand des Ergebnisses (ADR-0122, `resultReleaseState`); fehlt = keiner. */
+    releaseState?: ResultReleaseState
+    /** UPDATE RESULT – Freigeben und Zurücknehmen. Fehlt der Wert, gilt `false`. */
+    canRelease?: boolean
 }
 
 const hasPlaces = (match: CompetitionMatchDto): boolean =>
@@ -74,9 +81,22 @@ const resultImportActions: Partial<Record<MatchResultOption, MatchMoreAction>> =
  */
 export const matchCardActions = (
     match: CompetitionMatchDto,
-    {isCurrentRound, timingSystem, canExecute = true}: MatchCardContext,
+    {
+        isCurrentRound,
+        timingSystem,
+        canExecute = true,
+        releaseState = 'NONE',
+        canRelease = false,
+    }: MatchCardContext,
 ): MatchCardActions => {
-    if (!canExecute) return {primary: null, buttons: [], more: ['startListPdf', 'startListCsv']}
+    // Freigabe hat ihr eigenes Recht (UPDATE RESULT) und hängt nicht an UPDATE EXECUTION.
+    const release = resultReleaseAction(releaseState, canRelease)
+    if (!canExecute)
+        return {
+            primary: null,
+            buttons: [],
+            more: ['startListPdf', 'startListCsv', ...(release ? [release] : [])],
+        }
     const state = match.status.state
     const finished = match.finishedAt != null
     const activated = match.activatedAt != null
@@ -120,6 +140,9 @@ export const matchCardActions = (
         (state === 'RUNNING' || state === 'PREPARING' || state === 'AWAITING_FINISH')
     ) {
         more.push('setClarification')
+    }
+    if (release) {
+        more.push(release)
     }
     if (finished && isCurrentRound) {
         more.push('reopen')

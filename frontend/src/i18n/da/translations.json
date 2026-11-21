@@ -1157,6 +1157,15 @@
           "error": "Der opstod en fejl ved sletning af runden",
           "success": "Runden blev slettet"
         },
+        "release": {
+          "release": "Frigiv resultat",
+          "revoke": "Træk frigivelse tilbage",
+          "pending": "Resultat ikke frigivet",
+          "released": "Resultat frigivet",
+          "releasedSuccess": "Resultat frigivet – det er nu offentligt",
+          "revokedSuccess": "Frigivelse trukket tilbage – resultatet er ikke længere offentligt",
+          "error": "Frigivelsen kunne ikke ændres"
+        },
         "resetMatch": {
           "action": "Nulstil løb",
           "confirmation": {
@@ -5687,6 +5696,11 @@
         "label": "Opdateringsinterval",
         "effect": "Hvor ofte gennemførelsessiden henter, 5 til 60 sekunder.",
         "value": "hvert {{count}}. sekund"
+      },
+      "resultsRelease": {
+        "label": "Frigiv resultater",
+        "effect": "Resultatet af et afsluttet heat bliver først offentligt, når nogen fra resultatområdet frigiver det under gennemførelsen.",
+        "more": "Indtil da viser resultatsiden, skærme og stream-grafik ikke heatet som resultat; arbejdspladser ser det med noten „ikke frigivet“. Enhver rettelse efter frigivelsen trækker den tilbage. Næste runde venter ikke på frigivelsen."
       },
       "publicResults": {
         "label": "Vis resultater offentligt fra",

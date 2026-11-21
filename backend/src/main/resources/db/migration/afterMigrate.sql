@@ -692,6 +692,7 @@ select e.id,
        e.auto_create_following_rounds,
        e.show_breaks_on_public_boards,
        e.public_results_visibility,
+       e.results_require_release,
        e.execution_auto_refresh,
        e.execution_auto_refresh_seconds,
        e.cross_club_registration,
@@ -1038,6 +1039,8 @@ select cm.competition_setup_match,
        cm.raceclocker_poll_error,
        cm.raceclocker_auto_paused_at,
        cm.pairings_recalculated_at,
+       -- Ergebnis-Freigabe (ADR-0122), funktional abhängig vom Primärschlüssel.
+       cm.result_released_at,
        -- Klärung (V202608171200): funktional abhängig vom Primärschlüssel
        -- cm.competition_setup_match, deshalb ohne eigenen group-by-Eintrag zulässig - wie
        -- bye_must_race darüber. Die Durchführungsseite leitet daraus denselben Lauf-Zustand ab
@@ -1458,6 +1461,9 @@ where exists(select 1
                       join competition_setup_round csr on csm.competition_setup_round = csr.id
                       join competition_setup cs on csr.competition_setup = cs.competition_properties
              where cs.competition_properties = cp.id
+               -- Freigabe (ADR-0122): mit Schalter erst nach „Ergebnis freigeben“. Dieselbe Regel wie
+               -- ResultRelease.publiclyReleased (CompetitionMatchRepo.getMatchResults).
+               and (not e.results_require_release or cm.result_released_at is not null)
                and (cm.finished_at is not null
                  or (e.public_results_visibility = 'RESULTS_COMPLETE'
                      and not exists (select 1

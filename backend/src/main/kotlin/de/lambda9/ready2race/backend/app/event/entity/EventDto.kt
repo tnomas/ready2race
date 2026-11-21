@@ -42,6 +42,8 @@ data class EventDto(
     val showBreaksOnPublicBoards: Boolean,
     /** Ab welchem Zustand ein Lauf als Ergebnis auf den öffentlichen Ansichten erscheint. */
     val publicResultsVisibility: PublicResultsVisibility,
+    /** Ergebnisse erst nach „Ergebnis freigeben“ öffentlich (ADR-0122). */
+    val resultsRequireRelease: Boolean = false,
     /**
      * Duerfen Meldende Personen anderer Vereine suchen und melden?
      *

@@ -73,7 +73,7 @@ import CompetitionExecutionRound from '@components/event/competition/excecution/
 import {executionMatchDomId} from '@components/event/competition/excecution/executionMatchDomId.ts'
 import RoundProgressionSetting from '@components/event/competition/excecution/RoundProgressionSetting.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateExecutionGlobal} from '@authorization/privileges.ts'
+import {updateExecutionGlobal, updateResultGlobal} from '@authorization/privileges.ts'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import BaseDialog from '@components/BaseDialog.tsx'
 import MatchResultUploadDialog from '@components/event/competition/excecution/MatchResultUploadDialog.tsx'
@@ -145,9 +145,17 @@ type Props = CompetitionScopeProps & {
      * Wettkampf-Seite bleibt das Prop leer — keine Verhaltensänderung.
      */
     onDataChanged?: () => void
+    /** Ergebnis-Freigabe der Veranstaltung (ADR-0122); fehlt bei einem älteren Server. */
+    resultsRequireRelease?: boolean
 }
 
-const CompetitionExecution = ({autoRefresh, focusMatchId, onDataChanged, ...scope}: Props) => {
+const CompetitionExecution = ({
+    autoRefresh,
+    focusMatchId,
+    onDataChanged,
+    resultsRequireRelease,
+    ...scope
+}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const theme = useTheme()
@@ -1225,6 +1233,8 @@ const CompetitionExecution = ({autoRefresh, focusMatchId, onDataChanged, ...scop
                 {sortedRounds.map((round, roundIndex) => (
                     <CompetitionExecutionRound
                         key={round.setupRoundId}
+                        resultsRequireRelease={resultsRequireRelease}
+                        canRelease={user.checkPrivilege(updateResultGlobal)}
                         eventId={eventId}
                         competitionId={competitionId}
                         highlightedMatchId={highlightedMatchId}

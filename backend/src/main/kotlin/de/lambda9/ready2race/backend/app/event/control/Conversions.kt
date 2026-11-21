@@ -97,6 +97,7 @@ fun EventViewRecord.eventDto(scope: Privilege.Scope?, userClubId: UUID?, invoice
         showBreaksOnPublicBoards = showBreaksOnPublicBoards ?: false,
         publicResultsVisibility = publicResultsVisibility?.let { PublicResultsVisibility.valueOf(it) }
             ?: PublicResultsVisibility.FINISHED_ONLY,
+        resultsRequireRelease = resultsRequireRelease ?: false,
         allowCrossClubRegistration = crossClubRegistration ?: false,
         executionAutoRefresh = executionAutoRefresh ?: true,
         executionAutoRefreshSeconds = executionAutoRefreshSeconds ?: ExecutionAutoRefresh.DEFAULT_SECONDS,

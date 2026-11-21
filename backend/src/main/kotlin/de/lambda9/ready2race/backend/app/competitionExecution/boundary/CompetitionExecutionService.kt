@@ -923,6 +923,8 @@ object CompetitionExecutionService {
         !pauseRaceClockerAutoPull(matchId)
 
         !prepareForNewPlaces(matchId, userId, timing = null)
+        // Korrektur nach der Freigabe: Freigabe zurück (ADR-0122).
+        !CompetitionMatchRepo.revokeResultRelease(matchId).orDie()
 
         val noPlaces = request.teamResults.filter { !it.failed }.any { it.place == null }
 
@@ -1103,6 +1105,8 @@ object CompetitionExecutionService {
             .onNullFail { MatchResultImportConfigError.NotFound }
 
         !prepareForNewPlaces(matchId, userId, timing = TimingAttribution.of(config.attributionName, config.attributionUrl))
+        // Korrektur nach der Freigabe: Freigabe zurück (ADR-0122).
+        !CompetitionMatchRepo.revokeResultRelease(matchId).orDie()
 
         val identifierColumn = config.colTeamRegistrationId
 
@@ -1918,6 +1922,9 @@ object CompetitionExecutionService {
 
         !CompetitionMatchRepo.update(matchId) {
             finishedAt = null
+            // Nicht mehr beendet, also auch nicht mehr freigegeben (ADR-0122).
+            resultReleasedAt = null
+            resultReleasedBy = null
             updatedBy = userId
             updatedAt = LocalDateTime.now()
         }.orDie()
@@ -2019,6 +2026,9 @@ object CompetitionExecutionService {
             activatedAt = null
             startedAt = null
             finishedAt = null
+            // Ohne Ergebnis keine Freigabe (ADR-0122).
+            resultReleasedAt = null
+            resultReleasedBy = null
             // Der Fehlstart gehört zum Start, der hier zurückgenommen wird.
             falseStartAt = null
             // Ein zurückgesetzter Lauf muss wieder gefahren werden können - genau das ist der Fall

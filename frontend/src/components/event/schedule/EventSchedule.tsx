@@ -1348,6 +1348,7 @@ const EventSchedule = ({event}: Props) => {
                                 enabled: event.executionAutoRefresh,
                                 seconds: event.executionAutoRefreshSeconds,
                             }}
+                            resultsRequireRelease={event.resultsRequireRelease}
                         />
                     </>
                 ) : (

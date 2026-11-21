@@ -245,6 +245,7 @@ const CompetitionPage = () => {
                             enabled: eventData.executionAutoRefresh,
                             seconds: eventData.executionAutoRefreshSeconds,
                         }}
+                        resultsRequireRelease={eventData.resultsRequireRelease}
                     />
                 )
             case 'places':

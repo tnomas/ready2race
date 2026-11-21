@@ -2277,6 +2277,46 @@ paths:
           $ref: '#/components/responses/404'
         500:
           $ref: '#/components/responses/500'
+  /event/{eventId}/competition/{competitionId}/competitionExecution/{competitionMatchId}/release:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - $ref: '#/components/parameters/competitionId'
+      - name: competitionMatchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: releaseMatchResult
+      description: "Releases the result of a finished match (ADR-0122). Only matters when the event has resultsRequireRelease: public results, boards and stream graphics show the match only after the release. Stores who released it and when. Requires UPDATE RESULT."
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+    delete:
+      operationId: revokeMatchResultRelease
+      description: "Takes back the release of a match result (ADR-0122). Any result correction after the release does this automatically. Requires UPDATE RESULT."
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
   /event/{eventId}/competition/{competitionId}/competitionExecution/{competitionMatchId}/reset:
     parameters:
       - $ref: '#/components/parameters/eventId'
@@ -14887,6 +14927,9 @@ components:
           description: "Lets registrants search and register participants of other clubs; master data stays with the home club"
         publicResultsVisibility:
           $ref: '#/components/schemas/PublicResultsVisibility'
+        resultsRequireRelease:
+          type: boolean
+          description: "Results become public only after 'release result' (ADR-0122); default off"
         executionAutoRefresh:
           type: boolean
           description: "Whether the execution page keeps itself up to date in the background"
@@ -15225,6 +15268,9 @@ components:
       properties:
         publicResultsVisibility:
           $ref: '#/components/schemas/PublicResultsVisibility'
+        resultsRequireRelease:
+          type: boolean
+          description: "Results become public only after 'release result' (ADR-0122); null = unchanged"
     EventCashSettingsRequest:
       type: object
       properties:
@@ -18321,6 +18367,11 @@ components:
           format: date-time
           nullable: true
           description: "Set while this match's pairing comes from a recalculation and the match has not been called to the start yet"
+        resultReleasedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: "When the result was released (ADR-0122). Only meaningful with the event setting resultsRequireRelease: without it a finished match is public as before; with it a finished match without release is public as 'finished, result to follow' and workplaces mark it 'not released'"
 
     CompetitionMatchTeamDto:
       type: object

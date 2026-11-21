@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.timing.boundary
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
+import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchRepo
 import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchTeamRepo
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.event.entity.EventError
@@ -270,6 +271,11 @@ object TimingOfficialTimeService {
                 applyToTeam(official, team, target, teamStates[team.id!!]!!, settings, userId, now)
                     .map { change -> team.id!! to change }
             }
+        }
+
+        // Eine Zeitkorrektur nach der Freigabe nimmt die Freigabe zurück (ADR-0122).
+        if (changes.any { (_, change) -> change == TeamApplyChange.TEAM_WRITTEN }) {
+            !CompetitionMatchRepo.revokeResultRelease(matchId).orDie()
         }
 
         KIO.ok(

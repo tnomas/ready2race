@@ -122,6 +122,8 @@ data class EventRaceDaySettingsRequest(
 /** Ergebnisse (UPDATE RESULT). */
 data class EventResultsSettingsRequest(
     val publicResultsVisibility: PublicResultsVisibility? = null,
+    /** Ergebnisse erst nach „Ergebnis freigeben“ öffentlich (ADR-0122); Vorgabe aus. */
+    val resultsRequireRelease: Boolean? = null,
 ) : Validatable {
     override fun validate(): ValidationResult = ValidationResult.Valid
 

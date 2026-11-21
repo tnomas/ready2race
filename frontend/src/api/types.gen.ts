@@ -1115,6 +1115,10 @@ export type CompetitionMatchDto = {
      * Set while this match's pairing comes from a recalculation and the match has not been called to the start yet
      */
     pairingsRecalculatedAt?: string | null
+    /**
+     * When the result was released (ADR-0122). Only meaningful with the event setting resultsRequireRelease: without it a finished match is public as before; with it a finished match without release is public as 'finished, result to follow' and workplaces mark it 'not released'
+     */
+    resultReleasedAt?: string | null
 }
 
 export type CompetitionMatchTeamDto = {
@@ -1944,6 +1948,10 @@ export type EventDto = {
     allowCrossClubRegistration?: boolean
     publicResultsVisibility?: PublicResultsVisibility
     /**
+     * Results become public only after 'release result' (ADR-0122); default off
+     */
+    resultsRequireRelease?: boolean
+    /**
      * Whether the execution page keeps itself up to date in the background
      */
     executionAutoRefresh: boolean
@@ -2230,6 +2238,10 @@ export type EventRegistrationViewDto = {
 
 export type EventResultsSettingsRequest = {
     publicResultsVisibility?: PublicResultsVisibility
+    /**
+     * Results become public only after 'release result' (ADR-0122); null = unchanged
+     */
+    resultsRequireRelease?: boolean
 }
 
 export type EventScheduleDto = {
@@ -7415,6 +7427,30 @@ export type ReopenMatchData = {
 export type ReopenMatchResponse = void
 
 export type ReopenMatchError = BadRequestError | ApiError
+
+export type ReleaseMatchResultData = {
+    path: {
+        competitionId: string
+        competitionMatchId: string
+        eventId: string
+    }
+}
+
+export type ReleaseMatchResultResponse = void
+
+export type ReleaseMatchResultError = BadRequestError | ApiError
+
+export type RevokeMatchResultReleaseData = {
+    path: {
+        competitionId: string
+        competitionMatchId: string
+        eventId: string
+    }
+}
+
+export type RevokeMatchResultReleaseResponse = void
+
+export type RevokeMatchResultReleaseError = ApiError
 
 export type ResetMatchData = {
     path: {

@@ -33,6 +33,7 @@ import {
     MatchMoreAction,
 } from './matchCardActions.ts'
 import ExecutionMoreMenu from './ExecutionMoreMenu.tsx'
+import {ResultReleaseState, resultReleaseChip} from './resultRelease.ts'
 import ExecutionMaterialNote from './ExecutionMaterialNote.tsx'
 import {executionMatchDomId} from './executionMatchDomId.ts'
 import {matchCallKeys} from '@components/event/match/matchCall.ts'
@@ -46,6 +47,10 @@ type Props = {
     /** UPDATE EXECUTION; ohne das Recht nur die Startlisten (R-21). */
     canExecute: boolean
     timingSystem: ExecutionTimingSystem
+    /** Freigabe-Zustand des Ergebnisses (ADR-0122). */
+    releaseState: ResultReleaseState
+    /** UPDATE RESULT. */
+    canRelease: boolean
     submitting: boolean
     highlighted: boolean
     smallScreenLayout: boolean
@@ -73,6 +78,8 @@ const moreLabelKeys = {
     startListCsv: 'event.competition.execution.moreActions.startListCsv',
     setClarification: 'event.competition.execution.moreActions.setClarification',
     reopen: 'event.competition.execution.match.control.reopen',
+    releaseResult: 'event.competition.execution.release.release',
+    revokeRelease: 'event.competition.execution.release.revoke',
     reset: 'event.competition.execution.resetMatch.action',
 } as const satisfies Record<MatchMoreAction, string>
 
@@ -87,6 +94,8 @@ const ExecutionMatchCard = ({
     isCurrentRound,
     canExecute,
     timingSystem,
+    releaseState,
+    canRelease,
     submitting,
     highlighted,
     smallScreenLayout,
@@ -95,7 +104,13 @@ const ExecutionMatchCard = ({
     onResumeRaceClockerAutoPull,
 }: Props) => {
     const {t} = useTranslation()
-    const actions = matchCardActions(match, {isCurrentRound, timingSystem, canExecute})
+    const actions = matchCardActions(match, {
+        isCurrentRound,
+        timingSystem,
+        canExecute,
+        releaseState,
+        canRelease,
+    })
     const pollStatus = timingSystem === 'RACECLOCKER' ? raceClockerPollStatus(match) : null
 
     return (
@@ -152,6 +167,7 @@ const ExecutionMatchCard = ({
                         <StatusChip chip={matchStatusChip(match.status, match.startTime, now)} />
                         <StatusChip chip={deregisteredChip(match.status)} />
                         <StatusChip chip={arenaChip(match.status)} />
+                        <StatusChip chip={resultReleaseChip(releaseState)} />
                     </Stack>
                     <ExecutionMoreMenu
                         label={t('event.competition.execution.moreActions.label')}

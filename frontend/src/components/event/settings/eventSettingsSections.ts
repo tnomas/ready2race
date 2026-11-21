@@ -112,7 +112,7 @@ export const EVENT_SETTINGS_SECTIONS: {[S in EventSettingsSectionKey]: EventSett
         privilege: updateExecutionGlobal,
     },
     results: {
-        fields: ['publicResultsVisibility'],
+        fields: ['publicResultsVisibility', 'resultsRequireRelease'],
         clearable: [],
         privilege: updateResultGlobal,
     },

@@ -92,6 +92,7 @@ object EventSettingsService {
 
     fun updateResults(eventId: UUID, userId: UUID, request: EventResultsSettingsRequest) = write(eventId, userId) {
         request.publicResultsVisibility?.let { publicResultsVisibility = it.name }
+        request.resultsRequireRelease?.let { resultsRequireRelease = it }
     }
 
     fun updateCash(eventId: UUID, userId: UUID, request: EventCashSettingsRequest) = write(eventId, userId) {
