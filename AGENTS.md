@@ -255,7 +255,12 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
     Dashboard) bleiben nur fahrende Zeilen. Abgemeldet wird erst, wenn die Meldung nicht mehr änderbar ist
     (`CompetitionDeregistrationLogic.stillChangeable`), sonst gelöscht; Gebühren bleiben.
   - Ergebnis-Freigabe (ADR-0122): „öffentlich freigegeben“ nur über `ResultRelease` (SQL in `getMatchResults`, View
-    `competition_having_results`). Neue Schreibwege eines Ergebnisses rufen `CompetitionMatchRepo.revokeResultRelease`.
+    `competition_having_results`). Neue Schreibwege eines Ergebnisses rufen `CompetitionMatchRepo.revokeResultRelease`,
+    im Takt laufende (RaceClocker-Abruf) nur bei echter Änderung. Öffentliche Sichten wählen `ResultReleaseView`:
+    Boards und Stream `RELEASED_ONLY`, öffentliche Liste und Mein Event `WITH_PENDING` („Ergebnis folgt“), Sprecher
+    `ALL` nur mit READ RESULT GLOBAL; Platzierungen und Ergebnis-PDF über
+    `ResultRelease.competitionHasUnreleasedResults`. Was beim Einschalten des Schalters schon beendet ist, gilt als
+    freigegeben.
   - Optionale Request-Felder mit Bedeutung: `null` heißt „unverändert", sonst setzt jedes PUT still zurück.
   - Schreiben zwei Oberflächen dieselbe Spalte, darf keine davon sie „aufräumen".
   - Externe Feeds werden ohne Redirect-Folge geholt (SSRF-Schutz).

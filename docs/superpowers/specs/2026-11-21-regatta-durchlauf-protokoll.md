@@ -872,3 +872,166 @@ Schwerpunkt 6 (R-15: Leser von `participant_for_event.club_name` gegen `club_id`
 (Frontend-Vorgabe; Backend-Vorgaben in Import/Vorlagen nicht) und R-40; R-18/19-Fehlercodes nicht gegengelesen;
 R-24 Sonderfälle (mehrere Ummeldungen, Rücktausch, Reihenfolge) nur über den Code, kein Test ergänzt;
 `getScansByCompetition` liest die gemeldete Crew (Ersatzperson-Scans zählen dort ggf. nicht) – nicht verfolgt.
+
+
+---
+
+# Entscheidungen des Besitzers vom 21.11.2026 und ihre Umsetzung
+
+Auf fünf Fragen aus dem Durchlauf: Abmelden in der Nachmeldephase – ja. Startsperre bei offener Startberechtigung –
+nein. Schritt „Ergebnisse freigeben“ – optional (ADR-0122). Abgemeldetes Boot – bekommt keine Platzzahl, taucht
+aber mit auf. Verwaiste Startmarke – kann weg, wenn sie keinen Nutzen hat.
+
+
+Zweig `claude/apps-ausrichter-05a36e`, ab `acd0e1d1`. Migration `V202611210752__ergebnis_freigabe.sql` (nur E).
+Jar: `scratchpad/run/api-entscheidungen.jar` (nicht auf 8139 gestartet).
+
+## A. Abgemeldetes Boot steht mit, ohne Platzzahl (`f1fc83f0`)
+
+- Eine Regel: `CompetitionDeregistrationRepo.appliesToRow` (Abmeldung in ihrer Runde, ohne Runde, oder `out`-Zeile
+  einer abgemeldeten Meldung = „ab dieser Runde“), View `competition_match_team_with_registration` gleichlautend.
+  Gelistet: `listedInMatch` (SQL + Eigenschaft am Lauf-Team) = fahrend oder abgemeldet.
+- `when`/Filter über `out` aufgelistet (44 Stellen): Listen (Durchführung `getProgress`, `getTeamsForMatchResult`,
+  `getTeamsForUpcomingMatch`, `getTeamForRunningMatch`) auf `listedInMatch`; Starter-Abfragen (Posten
+  `TimingTeamRepo`/`TimingMatchRepo`, Dashboard, Zeitplan, Mein Event, Folgerunden-/Freilos-/Platzrechnung) unverändert.
+- Platzierung: DTO `place` null für Abgemeldete (Vertrag nullable), Anzeige „Abgemeldet“, CSV „abgemeldet“, Reihung
+  ans Ende (`TeamPlacement.ordering`); Ergebnisliste-PDF „abgemeldet“ unter dem Strich.
+- Öffentlich ohne Grund (EventInfoService anstehend/laufend/Ergebnis, Mein Event).
+- Startnummern bearbeiten: Server übergeht `out`-Zeilen der Anfrage (Oberfläche schickt die gelistete Zeile mit).
+- **Abweichung:** Siegerehrungsbogen unverändert (nur gewertete Ränge; eine „abgemeldet“-Zeile läse sich als Ehrung).
+- Nicht: Boards/Stream sortieren selbst nach Startnummer (Reihenfolge dort aus der Abfrage, die Abgemeldete ans Ende
+  stellt; eigene Sortierungen der Grafiken nicht geprüft). Startlisten-Export (`startlist_team`) unverändert.
+- Beleg: Test `DeregisteredBoatListedTest` (vorher rot), Vitest `compareStartNumberDeregisteredLast`.
+
+## B. Abmelden in der Nachmeldephase (`f41deb29`)
+
+- Regel `CompetitionDeregistrationLogic.stillChangeable` (= Frontend `deregistrationOffered`): REGULAR → löschen;
+  LATE → reguläre Meldung abmelden, Nachmeldung löschen; CLOSED → abmelden. Gleiche Grenze wie `writable` im Frontend.
+- Gebühren: Abmeldung ändert keine (Rechnungen lesen keine Abmeldungen), Boot bleibt „abgemeldet“; Löschen nimmt die
+  Gebühr mit. Keine Meldung verschwindet → `releaseRequestsOfRemovedRegistrations` nicht berührt.
+- Rechte: UPDATE REGISTRATION jeden Scopes, OWN nur eigener Verein (`OwnAccess.requireClub`), auch Rücknahme.
+  RouteRights „nach“ = UpdateRegistrationOwn. Fehlertext STILL_OPEN neu (de/en/da).
+- Verworfen: Nachmeldung in der Nachmeldephase abmelden (Neu-Speichern löscht Meldungen, Abmeldung hängt ohne Kaskade
+  per FK → 500er).
+- Beleg: Test `CompetitionDeregistrationPhaseTest`, Vitest.
+
+## C. Verwaiste Startmarke (`88104b2d`)
+
+- Kein Nutzen: `out`-Zeilen gehen in keine Zeit ein, sind kein Zuordnungsziel, werden nie wieder Starter
+  (Rücknahme gesperrt). `TimingService.getState` führt Marken an `out`-Zeilen nicht mehr; nichts gelöscht.
+- Beleg: Test `OrphanStartMarkTest` (vorher rot).
+
+## D. Startsperre: nein
+
+- Kein Code. Texte de geprüft (`rowCheck.requirement` „Teilnahmebedingung offen – Details im Boot-Dialog“,
+  Schweregrade „Warnung/Kritisch“ ohne Sperr-Aussage); keine Stelle behauptet eine Sperre. en/da nur stichprobenartig.
+
+## E. Ergebnis-Freigabe optional (`c3f66bb5`, ADR-0122)
+
+- Siehe ADR-0122 (Wirkung je Sicht, verworfene Alternativen). Kern: Schalter, Freigabe/Rücknahme (UPDATE RESULT),
+  `ResultRelease` als eine Ableitung für Ergebnisseite/Boards/Stream, Vermerk und Aktion in der Durchführung,
+  Korrektur nimmt Freigabe zurück, Folgerunden warten nicht.
+- **Offen:** Anzeige „beendet, Ergebnis folgt“ (Lauf fehlt bis zur Freigabe einfach), Mein Event, Ergebnis-PDF für
+  Vereine, Sprecher, RaceClocker-Abruf.
+- Beleg: Test `ResultReleaseTest`, Vitest `resultRelease`, `matchCardActions`, `eventSettingsSections`.
+
+## Doku `5c02b75f`, Prüfungen, Dienste
+
+- Backend `clean package`: „Tests run: 2126, Failures: 0, Errors: 0, Skipped: 0“, BUILD SUCCESS. Erster Lauf hatte
+  1 Error (`AssignmentScopeMigrationTest`: afterMigrate liest die neuen Spalten auf B2-Stand) – Test zieht die
+  Spalten-Migration vor (in `c3f66bb5`). Keine `*HttpIT` berührt.
+- Frontend: tsc ohne Ausgabe, lint „0 errors, 80 warnings“, vitest „207 passed / 2635 passed“, build „✓ built“,
+  `npm run generate` ohne Fremd-Diff, drei translations.json gültig.
+- Jar `run/api-entscheidungen.jar` (nicht gestartet). 8141 läuft mit Kopie `run/api-entscheidungen-8141.jar` auf
+  `r2r_apps_b2`, Migration V202611210752 angewandt, `GET /api/event` mit Inhalt. 8139 unberührt.
+- In der App gesehen (5179 + altes 8139-Jar, leitung): Nachtregatta M1x › Platzierungen zeigt das abgemeldete Boot
+  (Tammo Boysen) am Ende mit „Abgemeldet“ statt Platzzahl; Renntag lädt ohne Fehler. Nicht gesehen: alles, was das
+  neue Backend braucht (Durchführung mit abgemeldetem Boot, Freigabe, Abmelden in der Nachmeldephase).
+
+## F (B3c) nicht begonnen
+
+Liegt vollständig offen: `PUT /event/{id}`, `UpdateEventRequest`, `alignMaterialNumbers` (Backend, yaml, tsp),
+Sperrklinken `event.kt` 2 / `material.kt` 3, RouteRights/Matrix. Fundstellen: 10 Testklassen nutzen
+`UpdateEventRequest`/`alignMaterialNumbers` (u. a. FinalizeAlignmentTest, MaterialChangeMarkerTest,
+EventSettingsSectionsTest, UpdateEventBumpsMarkerTest, StartNumbersFromTeamNumbersTest); **Frontend
+`FinalizeRegistrations.tsx` sendet `alignMaterialNumbers` noch** – vor dem Entfernen dort umstellen.
+
+
+---
+
+# Review der Umsetzung der Entscheidungen (21.11.2026)
+
+
+Zweig `claude/apps-ausrichter-05a36e`, geprüft `f1fc83f0`, `f41deb29`, `88104b2d`, `c3f66bb5`, `5c02b75f`.
+Neue Commits: `2f564f9a` (Backend+Vertrag), `56f12dcc` (Frontend+i18n), `583a67f5` (ADR-0122 Konsequenzen,
+Testkatalog RD-41–47). Keine Migration. Jar: `scratchpad/run/api-entscheidungen-review.jar`.
+
+## Befunde (nach Schwere)
+
+1. **Hoch – öffentliche Platzierungen umgingen die Freigabe.** `GET …/competition/{id}/competitionExecution/places`
+   (anonym, Vereinskonto) rechnete Plätze aus nicht freigegebenen Läufen. Jetzt ohne READ RESULT GLOBAL leer, solange
+   ein Lauf des Wettkampfs ein nicht freigegebenes Ergebnis trägt (`ResultRelease.competitionHasUnreleasedResults`).
+2. **Hoch – Ergebnis-PDF** (`/results/event/{id}`, anonym und Vereinskonto, das nur READ EVENT OWN hat): dito; der
+   Wettkampf fehlt. WebDAV-Ablage bekommt weiter alles.
+3. **Mittel – RaceClocker-Abruf** nahm eine Freigabe bei neuer/entfernter Zeit nicht zurück. Fix vergleicht den
+   Ergebnisstand vor/nach dem Abruf (der Takt schreibt Unverändertes neu; eine pauschale Rücknahme hätte jede
+   Freigabe im nächsten Takt kassiert).
+4. **Mittel – Leitstand „Zeiten übernehmen“** (`pushMatch`) nahm sie nicht zurück. Behoben.
+5. **Mittel – Schalter nachträglich einschalten** ließ alle bereits veröffentlichten Ergebnisse verschwinden. Neue
+   Regel: beim Einschalten gelten schon beendete Läufe als freigegeben (Text des Schalters sagt es). Ausschalten:
+   alles sichtbar, keine Schreibarbeit.
+6. **Mittel – Mein Event** folgte der Freigabe nicht. Jetzt dieselbe SQL-Ableitung, „Ergebnis folgt“.
+7. Gebaut (Teil 2): „Beendet – Ergebnis folgt“ in der öffentlichen Liste (`resultPending`, Teams ohne Platz, Zeit,
+   Strafe, Ausscheidung, Zwischenzeiten), Wettkampfauswahl führt den Wettkampf; Sprecher sieht alles über
+   `includeUnreleased=true` + READ RESULT GLOBAL; wer angemeldet die öffentliche Seite ansieht, sieht die
+   Öffentlichkeitssicht.
+8. **Niedrig/offen – laufender, vollständig gewerteter Lauf** zeigt öffentlich weiter seinen Zwischenstand (Live-
+   Tab, „laufende Läufe“, Boards). Die Freigabe betrifft das Ergebnis eines beendeten Laufs; nicht geändert, im ADR
+   benannt.
+
+Ohne Befund: Rechte der Release-Routen (UPDATE RESULT GLOBAL, Kontext aus Pfad, Lauf über
+`requireInEvent`+Wettkampf geprüft, RouteRights-Zeile), Migration (not null default false, nullable Stempel, FK
+on delete set null, keine View), Rücknahme bei Hand/Datei/eigener Zeitnahme/Beenden zurücknehmen/Zurücksetzen;
+Klärung schreibt kein Ergebnis. Websocket-Info-Kanal trägt nur Marker. Boards/Stream lesen `getMatchResults`
+(nur freigegeben).
+
+A: Durchführung, öffentliche Ergebnisseite und Platzierungen in der App/API korrekt (am Ende, „–“, öffentlich ohne
+Grund). Urkunden/Siegerehrung schließen Abgemeldete aus; Wertungskategorie-Reihung setzt sie auf null. Kein Befund.
+B: `stillChangeable` und `deregistrationOffered` deckungsgleich (beide am Zustand der Veranstaltung); OWN über
+`OwnAccess.requireClub` am meldenden Verein, auch bei der Rücknahme; der Verein einer Person in einem fremden Boot
+darf nicht abmelden (gewollt). Kein Befund.
+C: Nur `out`-Zeilen (abgemeldet/Platzhalter) werden ausgeblendet; DNS/ausgeschieden sind `failed`, deren Marken
+bleiben. Eine `out`-Zeile ist kein Zuordnungsziel, die Marke war also nicht mehr umzuhängen. Kein Befund.
+
+Teil 3: (a) `participant_for_event` – Leser: CompetitionRegistrationRepo (DTO clubId+clubName, Frontend nutzt clubId
+nicht), ParticipantForEventRepo (OWN-Filter über CLUB_ID = meldender Verein, richtig; Suche/Sortierung über den
+angezeigten Personenverein), ClubShortNameRepo (eigener CLUB-Join). Kein Befund. (b) `placesOption` ist im Request
+Pflicht, das Backend setzt nichts vor; neue Runde im Frontend ASCENDING; Vorlagen/Import übernehmen den gespeicherten
+Wert. Kein Handlungsbedarf. (c) alle sechs `COMPETITION_REGISTRATION_*`-Codes in Kotlin, yaml, common.tsp,
+types.gen.ts und Frontend vorhanden.
+
+Teil 4 (B3c): nicht begonnen (Umfang: ~10 Testklassen umstellen; Restbudget).
+
+## Prüfausgaben
+
+- Backend `clean package`: „Tests run: 2132, Failures: 0, Errors: 0, Skipped: 0“, „BUILD SUCCESS“.
+- Frontend: tsc ohne Ausgabe; lint „✖ 80 problems (0 errors, 80 warnings)“; vitest „Test Files 207 passed (207)“,
+  „Tests 2635 passed (2635)“; build „✓ built in 8.71s“; `npm run generate` ohne Diff; drei translations.json gültig.
+
+## In der App / API gesehen
+
+- 5179/8139 (nur gelesen): öffentliche Ergebnisseite Nachtregatta M1x Finale – abgemeldetes Boot am Ende „–“,
+  „Abgemeldet“, ohne Grund; Durchführung (Leitung) letzte Zeile „Abgemeldet (Krankheit, …)“; Leitstand › Zeiten ohne
+  „Ohne Partie“; ⚙ Regattabüro mit Schalter „Ergebnisse freigeben“ (aus).
+- 8141 neu gestartet mit `run/api-entscheidungen-review-8141.jar` (r2r_apps_b2, Health 204, `/api/event` mit
+  Inhalt). Freigabe per API an der Seed-Veranstaltung 71ed (keine Wegwerf-Veranstaltung – deren Aufbau per API war
+  zu teuer; Zustand danach zurückgesetzt: Schalter aus, 0 Stempel). Gesehen: Einschalten lässt Bestand öffentlich;
+  nach Rücknahme anonym `resultPending=true` ohne Werte, Admin ohne Flag ebenso, Sprecher mit Flag voll, anonym mit
+  Flag pending; PDF anonym 1321 vs. Admin 2086 Bytes; nach Freigabe wieder voll; nach Ausschalten voll.
+
+## Nicht geprüft
+
+Karte „Ergebnis folgt“ und Mein Event in der Oberfläche (5179 hängt an 8139 mit altem Stand); Inhalt des PDFs;
+Platzierungen mit Freigabe in einer echten Endrunde (71ed hat keine); RaceClocker/Leitstand-Rücknahme nur per Test;
+Posten-Ansicht (Start-Posten) nicht geöffnet; Board/Stream mit Schalter nicht angesehen.
+
