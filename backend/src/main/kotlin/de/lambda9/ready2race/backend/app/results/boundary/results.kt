@@ -23,7 +23,9 @@ fun Route.results() {
                 call.respondComprehension {
                     val maybeUser = !optionalAuthenticate(Privilege.ReadEventGlobal)
                     val id = !pathParam("eventId", uuid)
-                    ResultsService.downloadResultsDocument(id, maybeUser == null)
+                    // Nicht freigegebene Ergebnisse (ADR-0122) nur für READ RESULT GLOBAL.
+                    val readsUnreleased = (!optionalAuthenticate(Privilege.ReadResultGlobal)) != null
+                    ResultsService.downloadResultsDocument(id, maybeUser == null, releasedOnly = !readsUnreleased)
                 }
             }
 

@@ -99,6 +99,11 @@ data class MyEventResultDto(
     val failedReason: String?,
     val deregistered: Boolean,
     val deregisteredReason: String?,
+    /**
+     * Beendet, das Ergebnis ist aber noch nicht freigegeben (ADR-0122): ohne Platz, Zeit, Strafe
+     * und Ausscheidung; die Anzeige sagt „Ergebnis folgt“.
+     */
+    val resultPending: Boolean = false,
 )
 
 data class MyEventRegistrationDto(

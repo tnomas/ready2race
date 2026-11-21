@@ -54,6 +54,8 @@ object MyEventLogic {
         val actualStartTime: LocalDateTime?,
         val finishedAt: LocalDateTime?,
         val allTeamsScored: Boolean,
+        /** Öffentlich freigegeben nach [de.lambda9.ready2race.backend.app.competitionExecution.control.ResultRelease]. */
+        val resultReleased: Boolean = true,
         val currentlyRunning: Boolean,
         val lane: Int?,
         /** Startnummer der Meldung - siehe [MyEventMatchDto.teamNumber]. */
@@ -84,8 +86,11 @@ object MyEventLogic {
         visibility: PublicResultsVisibility,
         showCountdown: Boolean,
     ): Split {
+        // Freigabe (ADR-0122): Ein beendeter, nicht freigegebener Lauf steht bei den Ergebnissen als
+        // „Ergebnis folgt“; ein gewerteter, unbeendeter ohne Freigabe bleibt bei den offenen.
         val (finished, open) = entries.partition {
-            AthleteBoardLogic.isPublicResult(it.finishedAt, it.allTeamsScored, visibility)
+            AthleteBoardLogic.isPublicResult(it.finishedAt, it.allTeamsScored, visibility) &&
+                (it.resultReleased || it.finishedAt != null)
         }
         val (running, upcoming) = open.partition { it.currentlyRunning }
 
@@ -177,14 +182,15 @@ object MyEventLogic {
         matchName = matchName,
         startTime = startTime,
         actualStartTime = actualStartTime,
-        place = place,
-        timeString = timeString,
-        penaltySeconds = penaltySeconds,
-        penaltyNote = penaltyNote,
-        failed = failed,
-        failedReason = failedReason,
+        place = place.takeIf { resultReleased },
+        timeString = timeString.takeIf { resultReleased },
+        penaltySeconds = penaltySeconds.takeIf { resultReleased },
+        penaltyNote = penaltyNote.takeIf { resultReleased },
+        failed = failed && resultReleased,
+        failedReason = failedReason.takeIf { resultReleased },
         deregistered = deregistered,
         deregisteredReason = deregisteredReason,
+        resultPending = !resultReleased,
     )
 
     /**

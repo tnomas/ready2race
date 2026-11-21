@@ -1,6 +1,7 @@
 package de.lambda9.ready2race.backend.app.event.boundary
 
 import de.lambda9.ready2race.backend.app.App
+import de.lambda9.ready2race.backend.app.competitionExecution.control.ResultRelease
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.event.entity.*
 import de.lambda9.ready2race.backend.app.eventInfo.boundary.EventChangeMarker
@@ -90,9 +91,25 @@ object EventSettingsService {
         request.executionAutoRefreshSeconds?.let { executionAutoRefreshSeconds = it }
     }
 
-    fun updateResults(eventId: UUID, userId: UUID, request: EventResultsSettingsRequest) = write(eventId, userId) {
-        request.publicResultsVisibility?.let { publicResultsVisibility = it.name }
-        request.resultsRequireRelease?.let { resultsRequireRelease = it }
+    fun updateResults(
+        eventId: UUID,
+        userId: UUID,
+        request: EventResultsSettingsRequest,
+    ): App<EventError, ApiResponse.NoData> = KIO.comprehension {
+        var switchedOn = false
+        val response = !write(eventId, userId) {
+            request.publicResultsVisibility?.let { publicResultsVisibility = it.name }
+            request.resultsRequireRelease?.let {
+                switchedOn = it && resultsRequireRelease != true
+                resultsRequireRelease = it
+            }
+        }
+        // ADR-0122, Review vom 21.11.2026: Was beim Einschalten schon beendet ist, war öffentlich
+        // und bleibt es. Ausschalten braucht nichts – ohne Schalter gilt jedes Ergebnis als frei.
+        if (switchedOn) {
+            !ResultRelease.releaseFinishedOfEvent(eventId, userId, LocalDateTime.now()).orDie()
+        }
+        KIO.ok(response)
     }
 
     fun updateCash(eventId: UUID, userId: UUID, request: EventCashSettingsRequest) = write(eventId, userId) {

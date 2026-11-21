@@ -50,6 +50,9 @@ class ResultReleaseTest {
         !EventSettingsService.updateResults(
             seeded.eventId, SYSTEM_USER, EventResultsSettingsRequest(resultsRequireRelease = true)
         )
+        // Review vom 21.11.2026: Was beim Einschalten schon beendet war, bleibt öffentlich.
+        assertEquals(1, (!visible()).size, "Bestand bleibt beim Einschalten öffentlich")
+        !ResultReleaseService.revoke(seeded.eventId, seeded.competitionId, seeded.setupMatchId)
         assertEquals(0, (!visible()).size, "mit Schalter: erst nach Freigabe")
 
         val before = EventChangeMarker.current(seeded.eventId)

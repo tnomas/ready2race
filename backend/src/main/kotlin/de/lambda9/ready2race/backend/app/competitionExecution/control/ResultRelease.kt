@@ -1,7 +1,14 @@
 package de.lambda9.ready2race.backend.app.competitionExecution.control
 
+import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_MATCH
+import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_MATCH_TEAM
+import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_PROPERTIES
+import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_SETUP_MATCH
+import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_SETUP_ROUND
 import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT
+import de.lambda9.tailwind.jooq.JIO
+import de.lambda9.tailwind.jooq.Jooq
 import org.jooq.Condition
 import org.jooq.impl.DSL
 import java.time.LocalDateTime
@@ -14,9 +21,12 @@ import java.util.UUID
  * freigegeben hat (`competition_match.result_released_at`).
  *
  * Wer sie liest: [CompetitionMatchRepo.getMatchResults] (öffentliche Ergebnisseite, letzte
- * Ergebnisse, Boards, Stream-Grafiken) und die View `competition_having_results`, die dieselbe
- * Bedingung ausschreibt. Arbeitsplätze lesen die Läufe direkt und sehen das Ergebnis immer, mit dem
- * Vermerk aus [CompetitionMatchDto.resultReleasedAt][de.lambda9.ready2race.backend.app.competitionExecution.entity.CompetitionMatchDto].
+ * Ergebnisse, Boards, Stream-Grafiken, Mein Event) und `MyEventRepo` über [publiclyReleased];
+ * öffentliche Platzierungen und das Ergebnis-PDF über [competitionHasUnreleasedResults]. Die View
+ * `competition_having_results` führt einen Wettkampf schon mit einem beendeten, nicht freigegebenen
+ * Lauf (die Ergebnisliste zeigt ihn als „Ergebnis folgt“). Arbeitsplätze mit READ RESULT GLOBAL
+ * sehen das Ergebnis immer, mit dem Vermerk aus
+ * [CompetitionMatchDto.resultReleasedAt][de.lambda9.ready2race.backend.app.competitionExecution.entity.CompetitionMatchDto].
  */
 object ResultRelease {
 
@@ -33,4 +43,73 @@ object ResultRelease {
                     .and(EVENT.RESULTS_REQUIRE_RELEASE.isTrue)
             )
         )
+
+    /**
+     * Trägt der Wettkampf ein Ergebnis, das (noch) nicht öffentlich ist? Ein Lauf trägt ein Ergebnis,
+     * sobald er beendet ist oder ein Boot einen Platz bzw. eine Ausscheidung hat. Ohne Schalter nie.
+     * Öffentliche Platzierungen und das Ergebnis-PDF zeigen den Wettkampf erst, wenn das nicht mehr
+     * gilt – die Platzrechnung über Runden lässt sich nicht laufweise zurückhalten.
+     */
+    fun competitionHasUnreleasedResults(competitionId: UUID): JIO<Boolean> = Jooq.query {
+        fetchExists(
+            selectOne()
+                .from(COMPETITION_MATCH)
+                .join(COMPETITION_SETUP_MATCH)
+                .on(COMPETITION_MATCH.COMPETITION_SETUP_MATCH.eq(COMPETITION_SETUP_MATCH.ID))
+                .join(COMPETITION_SETUP_ROUND)
+                .on(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_ROUND.ID))
+                .join(COMPETITION_PROPERTIES)
+                .on(COMPETITION_SETUP_ROUND.COMPETITION_SETUP.eq(COMPETITION_PROPERTIES.ID))
+                .join(COMPETITION).on(COMPETITION_PROPERTIES.COMPETITION.eq(COMPETITION.ID))
+                .join(EVENT).on(COMPETITION.EVENT.eq(EVENT.ID))
+                .where(COMPETITION.ID.eq(competitionId))
+                .and(EVENT.RESULTS_REQUIRE_RELEASE.isTrue)
+                .and(COMPETITION_MATCH.RESULT_RELEASED_AT.isNull)
+                .and(
+                    COMPETITION_MATCH.FINISHED_AT.isNotNull.or(
+                        DSL.exists(
+                            selectOne().from(COMPETITION_MATCH_TEAM)
+                                .where(COMPETITION_MATCH_TEAM.COMPETITION_MATCH.eq(COMPETITION_MATCH.COMPETITION_SETUP_MATCH))
+                                .and(COMPETITION_MATCH_TEAM.PLACE.isNotNull.or(COMPETITION_MATCH_TEAM.FAILED.isTrue))
+                        )
+                    )
+                )
+        )
+    }
+
+    /**
+     * Beim nachträglichen Einschalten des Schalters gelten alle schon beendeten Läufe als
+     * freigegeben: sie waren bis eben öffentlich, und ein Schalter, der veröffentlichte Ergebnisse
+     * verschwinden lässt, überrascht den Betrieb mitten im Renntag. Neu beendete Läufe warten.
+     */
+    fun releaseFinishedOfEvent(eventId: UUID, userId: UUID, at: LocalDateTime): JIO<Int> = Jooq.query {
+        update(COMPETITION_MATCH)
+            .set(COMPETITION_MATCH.RESULT_RELEASED_AT, at)
+            .set(COMPETITION_MATCH.RESULT_RELEASED_BY, userId)
+            .where(COMPETITION_MATCH.FINISHED_AT.isNotNull)
+            .and(COMPETITION_MATCH.RESULT_RELEASED_AT.isNull)
+            .and(
+                COMPETITION_MATCH.COMPETITION_SETUP_MATCH.`in`(
+                    select(COMPETITION_SETUP_MATCH.ID)
+                        .from(COMPETITION_SETUP_MATCH)
+                        .join(COMPETITION_SETUP_ROUND)
+                        .on(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_ROUND.ID))
+                        .join(COMPETITION_PROPERTIES)
+                        .on(COMPETITION_SETUP_ROUND.COMPETITION_SETUP.eq(COMPETITION_PROPERTIES.ID))
+                        .join(COMPETITION).on(COMPETITION_PROPERTIES.COMPETITION.eq(COMPETITION.ID))
+                        .where(COMPETITION.EVENT.eq(eventId))
+                )
+            )
+            .execute()
+    }
 }
+
+/**
+ * Welche Läufe eine Ergebnis-Abfrage liefert (ADR-0122).
+ * - [RELEASED_ONLY]: nur öffentlich freigegebene – Boards, Stream-Grafiken.
+ * - [WITH_PENDING]: dazu beendete, nicht freigegebene, die als „Ergebnis folgt“ ohne Werte
+ *   erscheinen – öffentliche Ergebnisliste, Mein Event.
+ * - [ALL]: alles – Arbeitsplätze mit READ RESULT GLOBAL (Sprecher).
+ */
+enum class ResultReleaseView { RELEASED_ONLY, WITH_PENDING, ALL }
+

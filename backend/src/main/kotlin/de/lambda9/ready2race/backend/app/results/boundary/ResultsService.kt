@@ -4,6 +4,7 @@ import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.competition.control.CompetitionRepo
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
+import de.lambda9.ready2race.backend.app.competitionExecution.control.ResultRelease
 import de.lambda9.ready2race.backend.app.event.boundary.EventService
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.event.entity.EventError
@@ -307,22 +308,31 @@ object ResultsService {
     fun downloadResultsDocument(
         eventId: UUID,
         publishedOnly: Boolean,
+        releasedOnly: Boolean,
     ): App<ServiceError, ApiResponse.File> = KIO.comprehension {
 
         if (publishedOnly) {
             !EventService.checkEventPublished(eventId)
         }
 
-        generateResultsDocument(eventId).fileResponse()
+        generateResultsDocument(eventId, releasedOnly).fileResponse()
     }
 
+    /**
+     * [releasedOnly] (ohne READ RESULT GLOBAL, ADR-0122): Wettkämpfe mit einem nicht freigegebenen
+     * Ergebnis fehlen, bis es freigegeben ist. Die WebDAV-Ablage des Ausrichters bekommt alles.
+     */
     fun generateResultsDocument(
         eventId: UUID,
+        releasedOnly: Boolean = false,
     ): App<ServiceError, File> = KIO.comprehension {
 
         val event = !EventRepo.get(eventId).orDie().onNullFail { EventError.NotFound }
 
-        val competitions = !CompetitionRepo.getByEvent(eventId).orDie()
+        val competitions = !(!CompetitionRepo.getByEvent(eventId).orDie()).traverse { competition ->
+            ResultRelease.competitionHasUnreleasedResults(competition.id!!).orDie()
+                .map { unreleased -> competition.takeUnless { releasedOnly && unreleased } }
+        }.map { it.filterNotNull() }
 
         val competitionsData = !competitions
             .sortedWith(lexiNumberComp { it.identifier })

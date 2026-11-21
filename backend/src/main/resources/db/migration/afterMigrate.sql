@@ -1461,11 +1461,14 @@ where exists(select 1
                       join competition_setup_round csr on csm.competition_setup_round = csr.id
                       join competition_setup cs on csr.competition_setup = cs.competition_properties
              where cs.competition_properties = cp.id
-               -- Freigabe (ADR-0122): mit Schalter erst nach „Ergebnis freigeben“. Dieselbe Regel wie
-               -- ResultRelease.publiclyReleased (CompetitionMatchRepo.getMatchResults).
-               and (not e.results_require_release or cm.result_released_at is not null)
+               -- Freigabe (ADR-0122): Ein beendeter Lauf führt den Wettkampf immer – ist er nicht
+               -- freigegeben, zeigt die Ergebnisliste ihn als „Ergebnis folgt“ ohne Werte
+               -- (ResultReleaseView.WITH_PENDING in CompetitionMatchRepo.getMatchResults). Ein
+               -- vollständig gewerteter, unbeendeter Lauf zählt nur ohne Schalter: freigeben lässt
+               -- sich erst ein beendeter.
                and (cm.finished_at is not null
-                 or (e.public_results_visibility = 'RESULTS_COMPLETE'
+                 or (not e.results_require_release
+                     and e.public_results_visibility = 'RESULTS_COMPLETE'
                      and not exists (select 1
                                      from competition_match_team cmt
                                      where cmt.competition_match = csm.id

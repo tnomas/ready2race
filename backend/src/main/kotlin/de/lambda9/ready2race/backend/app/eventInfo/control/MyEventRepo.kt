@@ -30,6 +30,7 @@ import de.lambda9.tailwind.jooq.JIO
 import de.lambda9.tailwind.jooq.Jooq
 import org.jooq.Record
 import org.jooq.impl.DSL
+import de.lambda9.ready2race.backend.app.competitionExecution.control.ResultRelease
 import org.jooq.impl.DSL.notExists
 import org.jooq.impl.DSL.selectOne
 import java.util.UUID
@@ -130,6 +131,8 @@ object MyEventRepo {
             COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.isNotNull.`as`("deregistered"),
             COMPETITION_DEREGISTRATION.REASON.`as`("deregistration_reason"),
             DSL.field(allTeamsScored).`as`("all_teams_scored"),
+            // Freigabe (ADR-0122): dieselbe Ableitung wie die Ergebnisliste.
+            DSL.field(ResultRelease.publiclyReleased(eventId)).`as`("result_released"),
             PARTICIPANT.ID.`as`("participant_id"),
             PARTICIPANT.FIRSTNAME,
             PARTICIPANT.LASTNAME,

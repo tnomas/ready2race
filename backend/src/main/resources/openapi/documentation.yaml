@@ -8947,6 +8947,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: includeUnreleased
+        required: false
+        description: "Only with READ RESULT GLOBAL (speaker board): results that still wait for their release (ADR-0122) come with their values. Without the privilege the flag is ignored."
+        schema:
+          type: boolean
     get:
       operationId: getLatestMatchResults
       description: >-
@@ -19844,6 +19850,9 @@ components:
           type: boolean
           default: false
           description: "an objection is running against this match (competition_match.clarification_since set) - the result goes out under the existing visibility rule, marked as provisional"
+        resultPending:
+          type: boolean
+          description: "Finished, but the result waits for its release (ADR-0122): teams come without place, time, penalty, elimination and laps; shown as 'result to follow'"
         timingProviderName:
           type: string
           nullable: true
@@ -21097,6 +21106,9 @@ components:
         deregisteredReason:
           type: string
           nullable: true
+        resultPending:
+          type: boolean
+          description: "Finished, but the result waits for its release (ADR-0122): without place, time, penalty and elimination"
 
     MyEventRegistrationDto:
       type: object

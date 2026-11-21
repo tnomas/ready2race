@@ -230,6 +230,7 @@ object CompetitionMatchRepo {
         // Bewusst ein Filter in derselben Abfrage statt eines eigenen Selects: so kann ein
         // einzelner Lauf gar nicht an der Sichtbarkeitsregel oben vorbeikommen.
         matchId: UUID? = null,
+        release: ResultReleaseView = ResultReleaseView.RELEASED_ONLY,
     ) = Jooq.query {
         // Kein Boot mehr ohne Ergebnis: abgemeldete und ausgeschiedene Boote zählen nicht mit,
         // für sie kommt keins mehr (dieselbe Auslegung wie LiveDashboardLogic.teamIsSettled -
@@ -276,6 +277,8 @@ object CompetitionMatchRepo {
             // Nennung der Zeitnahme, wie sie beim Schreiben der Ergebnisse am Lauf abgelegt wurde.
             COMPETITION_MATCH.TIMING_PROVIDER_NAME,
             COMPETITION_MATCH.TIMING_PROVIDER_URL,
+            // Öffentlich freigegeben (ADR-0122); false nur bei WITH_PENDING/ALL.
+            DSL.field(ResultRelease.publiclyReleased(eventId)).`as`("result_released"),
         )
             .from(COMPETITION_MATCH)
             .join(COMPETITION_SETUP_MATCH)
@@ -288,8 +291,16 @@ object CompetitionMatchRepo {
             .leftJoin(COMPETITION_VIEW).on(COMPETITION_VIEW.ID.eq(COMPETITION.ID))
             .where(COMPETITION.EVENT.eq(eventId))
             .and(publiclyVisible)
-            // Mit Freigabe-Schalter erst nach „Ergebnis freigeben“ (ADR-0122).
-            .and(ResultRelease.publiclyReleased(eventId))
+            // Mit Freigabe-Schalter erst nach „Ergebnis freigeben“ (ADR-0122). Die öffentliche
+            // Liste führt beendete, nicht freigegebene Läufe als „Ergebnis folgt“ mit.
+            .and(
+                when (release) {
+                    ResultReleaseView.RELEASED_ONLY -> ResultRelease.publiclyReleased(eventId)
+                    ResultReleaseView.WITH_PENDING ->
+                        ResultRelease.publiclyReleased(eventId).or(COMPETITION_MATCH.FINISHED_AT.isNotNull)
+                    ResultReleaseView.ALL -> DSL.trueCondition()
+                }
+            )
             .and(
                 field(
                     select(count())

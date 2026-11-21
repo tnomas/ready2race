@@ -15,6 +15,7 @@ import de.lambda9.ready2race.backend.app.eventInfo.control.toAthleteBoardMatch
 import de.lambda9.ready2race.backend.app.eventInfo.control.toAthleteBoardResult
 import de.lambda9.ready2race.backend.app.eventInfo.control.toLiveMatchInfo
 import de.lambda9.ready2race.backend.app.eventInfo.entity.*
+import de.lambda9.ready2race.backend.app.competitionExecution.control.ResultReleaseView
 import de.lambda9.ready2race.backend.app.eventSchedule.boundary.EventScheduleLogic
 import de.lambda9.ready2race.backend.app.eventSchedule.control.EventScheduleRepo
 import de.lambda9.ready2race.backend.app.material.entity.MaterialCategory
@@ -90,9 +91,16 @@ object EventInfoService {
         // Sichtbarkeitsregel: ein Lauf, den die Ergebnisseite nicht zeigt, kommt auch hier
         // als leere Liste zurück.
         matchId: UUID? = null,
+        // Nur mit READ RESULT GLOBAL (Route prüft): Arbeitsplätze wie der Sprecher sehen auch nicht
+        // freigegebene Ergebnisse (ADR-0122). Ohne: beendete, nicht freigegebene Läufe kommen als
+        // „Ergebnis folgt“ ohne Plätze und Zeiten.
+        includeUnreleased: Boolean = false,
     ): App<EventInfoProblem, ApiResponse.ListDto<LatestMatchResultInfo>> = KIO.comprehension {
         !requirePublished(eventId)
-        getLatestMatchResults(eventId, limit, competitionId, !clubShortNames(), matchId)
+        getLatestMatchResults(
+            eventId, limit, competitionId, !clubShortNames(), matchId,
+            release = if (includeUnreleased) ResultReleaseView.ALL else ResultReleaseView.WITH_PENDING,
+        )
     }
 
     internal fun getLatestMatchResults(
@@ -108,6 +116,7 @@ object EventInfoService {
         // doppeln sich die beiden Kacheln (Nutzerwunsch vom 11.08.2026). Alle anderen Aufrufer
         // (öffentliche Ergebnisseite, Kiosk) behalten die Visibility-Weiche unverändert.
         confirmedOnly: Boolean = false,
+        release: ResultReleaseView = ResultReleaseView.RELEASED_ONLY,
     ): App<Nothing, ApiResponse.ListDto<LatestMatchResultInfo>> = KIO.comprehension {
 
         // FINISHED_ONLY ist in CompetitionMatchRepo.getMatchResults exakt „finished_at gesetzt" —
@@ -115,11 +124,17 @@ object EventInfoService {
         val visibility =
             if (confirmedOnly) PublicResultsVisibility.FINISHED_ONLY
             else !EventRepo.getPublicResultsVisibility(eventId).orDie()
-        val matches = !CompetitionMatchRepo.getMatchResults(eventId, competitionId, limit, visibility, matchId).orDie()
+        val matches = !CompetitionMatchRepo.getMatchResults(eventId, competitionId, limit, visibility, matchId, release).orDie()
 
         val result = matches.map { match ->
             val matchId = match[COMPETITION_MATCH.COMPETITION_SETUP_MATCH]!!
-            val teams = !getMatchResultTeams(matchId, clubShortNames)
+            // „Beendet – Ergebnis folgt“ (ADR-0122): der Lauf steht mit seinen Booten da, aber ohne
+            // Platz, Zeit, Strafe und Ausscheidung. Abgemeldet bleibt sichtbar – das ist kein Ergebnis.
+            val pending = release == ResultReleaseView.WITH_PENDING &&
+                match.get("result_released", Boolean::class.java) == false
+            val teams = (!getMatchResultTeams(matchId, clubShortNames)).let { teams ->
+                if (!pending) teams else teams.map { it.withoutResult() }
+            }
 
             LatestMatchResultInfo(
                 matchId = matchId,
@@ -136,11 +151,14 @@ object EventInfoService {
                 clarification = match[COMPETITION_MATCH.CLARIFICATION_SINCE] != null,
                 timingProviderName = match[COMPETITION_MATCH.TIMING_PROVIDER_NAME],
                 timingProviderUrl = match[COMPETITION_MATCH.TIMING_PROVIDER_URL],
-                teams = teams
+                teams = teams,
+                resultPending = pending,
             )
         }
 
-        val withLaps = !attachLaps(result, { it.matchId }, { it.teams }, { m, t -> m.copy(teams = t) }, { it.teamId }, { t, l -> t.copy(laps = l) })
+        val withLaps = (!attachLaps(result, { it.matchId }, { it.teams }, { m, t -> m.copy(teams = t) }, { it.teamId }, { t, l -> t.copy(laps = l) }))
+            // Zwischenzeiten sind Teil des Ergebnisses – bei „Ergebnis folgt“ ebenfalls nicht.
+            .map { if (it.resultPending) it.copy(teams = it.teams.map { t -> t.copy(laps = emptyList()) }) else it }
         KIO.ok(ApiResponse.ListDto(!attachPaceReference(withLaps, { it.competitionId }, { m, p -> m.copy(paceReference = p) })))
     }
 

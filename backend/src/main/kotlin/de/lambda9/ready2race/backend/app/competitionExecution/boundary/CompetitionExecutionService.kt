@@ -1433,6 +1433,36 @@ object CompetitionExecutionService {
         rows: List<RaceClockerFeedRow>,
         userId: UUID,
     ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
+        // Freigabe (ADR-0122): Der Abruf läuft im Takt durch jeden Lauf und schreibt dabei auch
+        // Unverändertes neu. Nur ein Ergebnis, das danach anders dasteht, ist eine Korrektur und
+        // nimmt die Freigabe zurück – sonst kassierte der nächste Takt jede Freigabe wieder.
+        val before = !resultFingerprint(matchId)
+        val response = !applyRaceClockerRowsUnchecked(match, matchId, target, rows, userId)
+        if (!resultFingerprint(matchId) != before) {
+            !CompetitionMatchRepo.revokeResultRelease(matchId).orDie()
+        }
+        KIO.ok(response)
+    }
+
+    /** Was am Lauf als Ergebnis steht: je Boot Platz, Zeit, Ausscheidung und Strafe. */
+    private fun resultFingerprint(matchId: UUID): App<Nothing, List<Any?>> = KIO.comprehension {
+        val teams = !CompetitionMatchTeamRepo.getByMatch(matchId).orDie()
+        val times = (!TimecodeRepo.getByIds(teams.mapNotNull { it.timecode }).orDie())
+            .associate { it.id to it.time }
+        KIO.ok(
+            teams.sortedBy { it.id }.map {
+                listOf(it.id, it.place, times[it.timecode], it.failed, it.failedReason, it.penaltySeconds, it.penaltyNote)
+            }
+        )
+    }
+
+    private fun applyRaceClockerRowsUnchecked(
+        match: CompetitionMatchWithTeams,
+        matchId: UUID,
+        target: RaceClockerMatchTarget,
+        rows: List<RaceClockerFeedRow>,
+        userId: UUID,
+    ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
 
         val teams = match.teams.filter { !it.deregistered }
         val rowsByTeam = assignFeedRows(rows, teams, target.waveName)
@@ -2500,6 +2530,10 @@ object CompetitionExecutionService {
         eventId: UUID,
         competitionId: UUID,
         scope: Privilege.Scope?,
+        // Ohne READ RESULT GLOBAL (ADR-0122): solange ein Lauf des Wettkampfs ein nicht
+        // freigegebenes Ergebnis trägt, keine Platzierung – die Rundenrechnung lässt sich nicht
+        // laufweise zurückhalten.
+        releasedOnly: Boolean = true,
     ): App<ServiceError, ApiResponse.ListDto<CompetitionTeamPlaceDto>> = KIO.comprehension {
 
         !EventRepo.getScoped(eventId, scope).orDie().onNullFail { EventError.NotFound }
@@ -2507,6 +2541,11 @@ object CompetitionExecutionService {
         // ließen sich Platzierungen einer unveröffentlichten Veranstaltung über eine
         // veröffentlichte abrufen.
         !CompetitionService.requireInEvent(eventId, competitionId)
+
+        val unreleased = !ResultRelease.competitionHasUnreleasedResults(competitionId).orDie()
+        if (releasedOnly && unreleased) {
+            return@comprehension KIO.ok(ApiResponse.ListDto(emptyList()))
+        }
 
         computeCompetitionPlaces(competitionId)
             .andThen { places ->

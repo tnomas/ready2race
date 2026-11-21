@@ -34,6 +34,11 @@ data class LatestMatchResultInfo(
     val teams: List<MatchResultTeamInfo>,
     /** Wie bei [RunningMatchInfo.paceReference]: die Bezugsgröße des Wettkampfs für die Anzeige. */
     val paceReference: PaceReferenceDto? = null,
+    /**
+     * Beendet, aber das Ergebnis ist noch nicht freigegeben (ADR-0122): Die Boote stehen ohne
+     * Platz, Zeit, Strafe, Ausscheidung und Zwischenzeiten da; die Anzeige sagt „Ergebnis folgt“.
+     */
+    val resultPending: Boolean = false,
 )
 
 data class MatchResultTeamInfo(
@@ -77,3 +82,16 @@ data class MatchResultTeamInfo(
      */
     val material: MaterialForTeamDto? = null,
 )
+
+/** Dieselbe Mannschaft ohne alles, was Ergebnis ist (für „Ergebnis folgt“, ADR-0122). */
+fun MatchResultTeamInfo.withoutResult() = copy(
+    place = null,
+    categoryPlace = null,
+    timeString = null,
+    failed = false,
+    failedReason = null,
+    penaltySeconds = null,
+    penaltyNote = null,
+    laps = emptyList(),
+)
+

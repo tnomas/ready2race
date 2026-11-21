@@ -25,6 +25,7 @@ class MyEventLogicTest {
         allTeamsScored: Boolean = false,
         currentlyRunning: Boolean = false,
         deregistered: Boolean = false,
+        resultReleased: Boolean = true,
     ) = MyEventLogic.RawMatch(
         matchId = UUID.randomUUID(),
         teamId = UUID.randomUUID(),
@@ -36,6 +37,7 @@ class MyEventLogicTest {
         actualStartTime = actualStartTime,
         finishedAt = finishedAt,
         allTeamsScored = allTeamsScored,
+        resultReleased = resultReleased,
         currentlyRunning = currentlyRunning,
         lane = 1,
         teamName = null,
@@ -50,6 +52,30 @@ class MyEventLogicTest {
         deregistered = deregistered,
         deregisteredReason = null,
     )
+
+    @Test
+    fun finishedButUnreleasedMatchIsAPendingResultWithoutValues() {
+        // ADR-0122: „Ergebnis folgt“ – der Lauf steht bei den Ergebnissen, aber ohne Werte.
+        val split = MyEventLogic.split(
+            entries = listOf(
+                raw(startTime = now.minusHours(1), finishedAt = now.minusMinutes(30), resultReleased = false)
+                    .copy(place = 1, timeString = "7:01.2", penaltySeconds = 10, failed = true, failedReason = "DSQ"),
+                // gewertet, unbeendet, nicht freigegeben: bleibt offen
+                raw(startTime = now.minusHours(1), allTeamsScored = true, currentlyRunning = true, resultReleased = false),
+            ),
+            now = now,
+            visibility = PublicResultsVisibility.RESULTS_COMPLETE,
+            showCountdown = true,
+        )
+        val result = split.results.single()
+        assertTrue(result.resultPending)
+        assertEquals(null, result.place)
+        assertEquals(null, result.timeString)
+        assertEquals(null, result.penaltySeconds)
+        assertEquals(false, result.failed)
+        assertEquals(null, result.failedReason)
+        assertEquals(1, split.running.size)
+    }
 
     @Test
     fun finishedMatchBecomesResult() {

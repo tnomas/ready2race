@@ -342,6 +342,7 @@ object MyEventService {
             actualStartTime = first[COMPETITION_MATCH.STARTED_AT],
             finishedAt = first[COMPETITION_MATCH.FINISHED_AT],
             allTeamsScored = first.get("all_teams_scored", Boolean::class.java) == true,
+            resultReleased = first.get("result_released", Boolean::class.java) != false,
             // `currently_running` ist mit V202608091400 zu `activated_at` geworden:
             // dieselbe Aussage („vom Schiedsrichter an den Start gerufen"), nur als
             // Zeitstempel statt als Merker. Für die Aufteilung laufend/kommend zählt

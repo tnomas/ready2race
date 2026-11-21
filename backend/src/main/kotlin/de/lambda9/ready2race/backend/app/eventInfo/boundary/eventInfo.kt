@@ -46,6 +46,10 @@ private fun ApplicationCall.mayIncludeClarification(eventId: UUID): App<Nothing,
         }
     }
 
+/** READ RESULT GLOBAL im Kontext der Anfrage – sonst (auch unangemeldet) false. */
+private fun ApplicationCall.mayReadUnreleasedResults(): App<Nothing, Boolean> =
+    authenticate(Privilege.ReadResultGlobal).map { true }.recoverDefault { false }
+
 fun Route.eventInfo() {
     // Alle Endpoints in diesem Block sind öffentlich (kein authenticate). Das Rate-Limit
     // ist eine grob dimensionierte Notbremse gegen Hämmern, siehe Requests.kt.
@@ -70,8 +74,13 @@ fun Route.eventInfo() {
                     val limit = !queryParam("limit", { publicListLimit(it) })
                     val competitionId = !optionalQueryParam("competitionId", uuid)
                     val matchId = !optionalQueryParam("matchId", uuid)
+                    // Nicht freigegebene Ergebnisse (ADR-0122) nur für Arbeitsplätze mit
+                    // READ RESULT GLOBAL, und nur auf Nachfrage (Sprecher-Board): Wer angemeldet
+                    // die öffentliche Seite ansieht, sieht, was die Öffentlichkeit sieht.
+                    val requested = !optionalQueryParam("includeUnreleased", boolean) ?: false
+                    val includeUnreleased = requested && !mayReadUnreleasedResults()
 
-                    EventInfoService.getLatestMatchResults(eventId, limit, competitionId, matchId)
+                    EventInfoService.getLatestMatchResults(eventId, limit, competitionId, matchId, includeUnreleased)
                 }
             }
 

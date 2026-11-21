@@ -2664,6 +2664,10 @@ export type LatestMatchResultInfo = {
      * an objection is running against this match (competition_match.clarification_since set) - the result goes out under the existing visibility rule, marked as provisional
      */
     clarification?: boolean
+    /**
+     * Finished, but the result waits for its release (ADR-0122): teams come without place, time, penalty, elimination and laps; shown as 'result to follow'
+     */
+    resultPending?: boolean
     timingProviderName?: string | null
     timingProviderUrl?: string | null
     teams: Array<MatchResultTeamInfo>
@@ -3669,6 +3673,10 @@ export type MyEventResultDto = {
     failedReason?: string | null
     deregistered: boolean
     deregisteredReason?: string | null
+    /**
+     * Finished, but the result waits for its release (ADR-0122): without place, time, penalty and elimination
+     */
+    resultPending?: boolean
 }
 
 export type MyEventTeamMemberDto = {
@@ -10749,6 +10757,10 @@ export type GetLatestMatchResultsData = {
     }
     query: {
         competitionId?: string
+        /**
+         * Only with READ RESULT GLOBAL (speaker board): results that still wait for their release (ADR-0122) come with their values. Without the privilege the flag is ignored.
+         */
+        includeUnreleased?: boolean
         limit: number
         /**
          * Restricts the response to the field of one single match (used by My Event) - the visibility rule stays the same, an unreleased match answers with an empty list

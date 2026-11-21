@@ -775,6 +775,11 @@ object TimingOfficialTimeService {
             }
         }.map { it.filterNotNull() }
 
+        // Übernommene Zeiten sind eine Korrektur: die Freigabe geht zurück (ADR-0122).
+        if (changed.isNotEmpty()) {
+            !CompetitionMatchRepo.revokeResultRelease(matchId).orDie()
+        }
+
         KIO.ok(changed)
     }
 

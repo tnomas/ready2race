@@ -393,10 +393,14 @@ fun Route.competitionExecution() {
                     val eventId = !pathParam("eventId", uuid)
                     val competitionId = !pathParam("competitionId", uuid)
 
+                    // Nicht freigegebene Ergebnisse (ADR-0122) nur für READ RESULT GLOBAL.
+                    val readsUnreleased = (!optionalAuthenticate(Privilege.ReadResultGlobal)) != null
+
                     CompetitionExecutionService.getCompetitionPlaces(
                         eventId,
                         competitionId,
-                        optionalUserAndScope?.second
+                        optionalUserAndScope?.second,
+                        releasedOnly = !readsUnreleased,
                     )
                 }
             }
