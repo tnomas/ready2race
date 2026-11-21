@@ -159,7 +159,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   wiederverwenden, sondern übersetzen. Unerwartetes wird `respondDefect` (500).
 - **Auth:** DB-gestützte Session-Tokens (6 h gleitend), Header `X-Api-Session` mit JSON `{"token": "…"}`.
   Kein JWT. Zusätzlich Geräte-Tokens für Zeitnahme-Posten, Boards und Stream-Szenen
-  (`X-Timing-Device-Token`).
+  (`X-Timing-Device-Token`); schreibend nur am eigenen Posten (Marken, Scharfschaltung, Startsequenz des eigenen
+  START-Postens, ADR-0121).
 - **Geltungsbereiche:** Zuweisung `app_user_has_role(id, app_user, role, organizer?, event?)`; der Kontext deckelt die
   Rollen-Privilegien (EVENT/ORGANIZER/GLOBAL, `AccessScope`). Plattform-Ressourcen (SYSTEM, ADMINISTRATION, WEB_DAV,
   MATERIAL, USER, CLUB) wirken nur aus Zuweisungen ohne Kontext, außer Lesen von USER/CLUB. Team-Routen
@@ -217,13 +218,22 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   `MODE=PROD` schaltet Dev-Routen ab. `Config.kt` ist die Wahrheit über Pflichtfelder.
 - **Wiederkehrende Muster, die leicht brechen:**
   - Zustände werden an genau einer Stelle abgeleitet: Laufzustand in `LiveDashboardLogic.deriveMatchState`,
-    Ergebnisgruppierung in `RatingCategoryRanking.groupAndRank`, Aufstellung in
-    `getActuallyParticipatingParticipants`, Zeitnahmeprofil in `TimingProfileResolveLogic`, Sequenzrechnung
+    Ergebnisgruppierung in `RatingCategoryRanking.groupAndRank`, Aufstellung (Crew nach den Ummeldungen der
+    Runde) in `CompetitionExecutionService.actualLineup` – flache Crew-Zeilen übersetzt `MatchLineup`, die
+    Runden-Sicht wendet sie in `toCompetitionSetupRoundWithMatches` an –, Zeitnahmeprofil in `TimingProfileResolveLogic`, Sequenzrechnung
     in `TimingSequenceService.activeTiming`, wirksames Leihmaterial je Lauf-Team in der Sicht
     `effective_material_for_match_team` (Ausnahme je Lauf vor Grundzuteilung, kleinste Stücknummer, höchstens ein
     Stück; ADR-0111). Aufrufen und Aufruf zurücknehmen eines Laufs nur über `useMatchCall`
     (`frontend/src/components/event/match/`); ob beides angeboten wird, sagt `callActionsOffered` (nicht in
     Klärung). Neue Oberflächen rufen diese Stellen, sie bauen keine Kopie.
+  - Ob eine Abmeldung eine Runde trifft, sagt `CompetitionDeregistrationRepo.appliesToRound` (die Views in
+    `afterMigrate.sql` schreiben dieselbe Bedingung aus): mit Runde gilt sie dort, **ohne Runde** (vor der
+    Rundenanlage) für den ganzen Wettkampf. Die Rundenanlage setzt ein so abgemeldetes Boot als `out` in seinen
+    Setzplatz (Freilos-Ursache); eine `out`-Zeile ist nirgends Starter (Live-Sicht, Posten, Sequenz, Zählung).
+  - Der meldende Verein wird nicht angezeigt: `participant_for_event.club_name` und `substitution_view.club_name`
+    sind der Verein der Person (`club_id` bleibt der meldende Verein für Rechte und Mails); angezeigt wird die
+    Vereinskette der Crew (`ClubComposition`, in der Durchführung `actualClubName`, an den Posten
+    `TimingTeamDto.clubName`).
   - Die Lauf-Kennung ist die Kennung des Setup-Laufs (`competition_match.competition_setup_match` ist
     Primärschlüssel); Läufe nie über Namen zuordnen.
   - Ein neuer Enum-Wert fällt still in jeden `else`-Zweig; vor dem Einführen alle `when`/`switch` auflisten.
@@ -313,7 +323,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   (`useMaterialOverview`); Schreibaktionen prüft `useMaterialWrite` (GLOBAL überall, OWN beim eigenen Anbieter),
   nach jeder Mutation lädt die Übersicht neu (`reloadGate` sperrt bis dahin). Zwei Zahlen nie vermischen:
   „Meldungsnr. n“ (`teamNumberOf`, Grundzuteilung) und „Startnr. n“ (`startNumberInMatch`, je Lauf). Angebote,
-  „Vergabe geschlossen“ und Anbieter einladen stehen im ⚙ der Materialvermietung; die Anbieter-Sicht ist die App
+  „Vergabe geschlossen“ stehen im ⚙ der Materialvermietung, Anbieter einladen auf „Veranstaltung einrichten“
+  (UPDATE EVENT); die Anbieter-Sicht ist die App
   Materialvermietung (`/event/$eventId/material`). Lauftitel „Runde · Lauf“ in Material-Dialogen kommen aus `utils/roundMatchLabel.ts`
   (keine Dopplung wie „Finale · Finale“).
 - **Sonderseiten:** Boards (`/board/$eventId/$boardId`), Stream-Szenen (`/event/$eventId/stream/$sceneId`,

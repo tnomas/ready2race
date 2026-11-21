@@ -364,3 +364,13 @@ Gebaut auf `claude/apps-ausrichter-05a36e` (`1130bb3a` … `bbe8cb06`). Backend-
 | RD-14 | „Meldungen finalisieren“ | Rückfrage vor dem Fixieren | offen |
 | RD-15 (R-5, R-10) | ⚙ Meldungen › Teilnahmebedingungen ⋮; Mein Verein | „Der Veranstaltung zuweisen (alle Teilnehmertypen)“; Rollen „Nutzer, Vereinsvertreter“ | offen |
 | RD-16 (N2) | Konto mit Planung nur lesend: ⚙ Planung › Wertungskategorien | Liste ohne Knöpfe | offen |
+| RD-17 (R-23) | Boot vor der Rundenanlage abmelden, Runde anlegen; Live-Sicht, Start-/Ziel-Posten, Sequenz | Boot nirgends als Starter, „n/n im Ziel“ wird voll, keine Startzeit | offen (nur Test) |
+| RD-18 (R-24) | Ummeldung in einer Runde; Durchführung, Live, Ergebnis, Posten, Sprecher, Urkunde | überall die Ersatzperson, Verein der Person | offen (nur Test) |
+| RD-19 (R-22, R-34) | Gemischtes Boot in Durchführung, öffentlicher Lauf-Dialog, Sprecher-Board | Vereinskette, kein „gemeldet von“; zweite Zeile „Meldungsnr. n“ | offen |
+| RD-20 (R-26) | Geteilter Start-Link ohne Anmeldung: Startknopf, Anhalten, Fortsetzen, Abbrechen | Sequenz läuft; Ziel-Link kann den Start nicht steuern | offen (nur Test, braucht neues Jar) |
+| RD-21 (R-32) | Büro korrigiert Zeit/Strafe in Klärung; Leitstand › Ergebnisse | „Am Lauf: … inkl. n s · Grund“ unter der Zeit | offen (nur Test) |
+| RD-22 (R-25, R-27, R-30) | Leitstand › Profile ohne System; Auswahl der Profile; Posten-Kacheln; Zwischenzeit-Posten; geteilte Ziel-Seite | Hinweis „Reiter Grundlagen“; „(Welle)“; „#1 · Name · Verein“; „n/m durch“; kein Anmelden-Hinweis | offen |
+| RD-23 (R-28, R-31) | Schiri: Check-in von Hand; Boot mit offener Bedingung | Dialog zeigt „in die Arena“ sofort; Klemmbrett-Zeichen mit Tooltip | offen |
+| RD-24 (R-37) | Neue Runde anlegen; Platz-Option | Vorgabe „Nach Zieleinlauf“; Platzierungen 1..n | offen |
+| RD-25 (R-45) | Wettkampfleitung: Veranstaltung einrichten › Materialanbieter; Wettkampf › Bedarf | Anbieter einladen möglich; Materialarten auswählbar | offen |
+| RD-26 (R-43, R-33, R-4, R-40) | Helfer-Übersicht; Startseite nach beendetem Lauf; Wettkampftage; Rechnungs-PDF | eigene Aufgaben/Schichten; kein beendeter Lauf als „nächster Start“; „21.11.2026“; „Leistung“, Komma, Gesamtzeile | offen |
