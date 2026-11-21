@@ -73,6 +73,8 @@ export type CompetitionTabContext = {
     registrationState: 'REGULAR' | 'LATE' | 'CLOSED'
 }
 
+const readRegistrationAnyScope: Privilege = {action: 'READ', resource: 'REGISTRATION', scope: 'OWN'}
+
 /**
  * Sichtbare Reiter in Anzeigereihenfolge. Die Bedingungen sind die der Seite bis zum 13.11.2026,
  * wörtlich übernommen – niemand sieht hier etwas, das er vorher nicht sah.
@@ -87,8 +89,11 @@ export function visibleCompetitionTabs(
     const work = (privilege: Privilege) => can(privilege) && !context.challengeEvent
     const visible: Record<CompetitionTab, boolean> = {
         general: true,
+        // Die Route verlangt READ REGISTRATION (eigener Verein genügt); ohne das Recht bliebe der
+        // Reiter leer und endete in 403 (Schiedsrichter, Zeitnahme, Sprecher …).
         registrations:
             viewer.loggedIn &&
+            can(readRegistrationAnyScope) &&
             (context.registrationCount > 0 ||
                 can(readRegistrationGlobal) ||
                 context.registrationState !== 'CLOSED'),

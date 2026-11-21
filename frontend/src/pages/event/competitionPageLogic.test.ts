@@ -68,8 +68,23 @@ describe('visibleCompetitionTabs', () => {
         ).toEqual(['general'])
     })
 
-    test('Meldungen für Angemeldete: offen, Nachmeldung oder vorhandene Meldungen', () => {
-        const member = {loggedIn: true, checkPrivilege: () => false}
+    test('Meldungen nur mit Leserecht auf Meldungen: sonst endet der Reiter in 403', () => {
+        // Schiedsrichter, Zeitnahme, Sprecher … lesen keine Meldungen (Route: READ REGISTRATION).
+        const referee = {
+            loggedIn: true,
+            checkPrivilege: checkOf(p('READ', 'EVENT'), p('UPDATE', 'LIVE_DASHBOARD')),
+        }
+        expect(
+            visibleCompetitionTabs(referee, {
+                ...closed,
+                registrationCount: 3,
+                registrationState: 'REGULAR',
+            }),
+        ).toEqual(['general'])
+    })
+
+    test('Meldungen für Vereine: offen, Nachmeldung oder vorhandene Meldungen', () => {
+        const member = {loggedIn: true, checkPrivilege: checkOf(p('READ', 'REGISTRATION', 'OWN'))}
         expect(visibleCompetitionTabs(member, closed)).toEqual(['general'])
         expect(visibleCompetitionTabs(member, {...closed, registrationState: 'REGULAR'})).toEqual([
             'general',
