@@ -10,7 +10,8 @@ import {
     removeRequirementFromNamedParticipant,
     updateQrCodeRequirement,
 } from '@api/sdk.gen.ts'
-import {ParticipantRequirementForEventDto} from '@api/types.gen.ts'
+import {ParticipantRequirementForEventDto, Privilege} from '@api/types.gen.ts'
+import {updateRegistrationGlobal} from '@authorization/privileges.ts'
 import {BaseEntityTableProps, EntityAction} from '@utils/types.ts'
 import {useTranslation} from 'react-i18next'
 import EntityTable from '@components/EntityTable.tsx'
@@ -273,7 +274,14 @@ const ParticipantRequirementForEventTable = (
         }
     }
 
-    const customEntityActions = (entity: ParticipantRequirementForEventDto): EntityAction[] => {
+    const customEntityActions = (
+        entity: ParticipantRequirementForEventDto,
+        checkPrivilege: (privilege: Privilege) => boolean,
+    ): EntityAction[] => {
+        // Zuweisen, Entfernen und Verwalten schreiben über Routen mit UPDATE REGISTRATION; wer die
+        // Bedingungen nur liest (z. B. die Kasse im ⚙ Regattabüro), bekommt keine Aktionen, die in
+        // einem 403 enden würden.
+        if (!checkPrivilege(updateRegistrationGlobal)) return []
         // Get already assigned named participants from the requirement's data
         const assignedNamedParticipants = entity.requirements || []
 
