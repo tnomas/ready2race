@@ -1057,8 +1057,8 @@
           "place": "Platz",
           "places": "Gesamtplatzierungen",
           "placesOption": {
-            "equal": "Gleichgestellt (Platz = {{place}})",
-            "ascending": "Aufsteigend (Platz = Setzung)",
+            "equal": "Gleichgestellt: alle Ausgeschiedenen auf Platz {{place}} (Einlauf zählt nicht)",
+            "ascending": "Nach Zieleinlauf (Platz = Platz im Lauf, über alle Läufe der Runde)",
             "custom": "Benutzerdefiniert",
             "perMatch": "Pro Partie (Platz = Platz in der Partie)"
           }

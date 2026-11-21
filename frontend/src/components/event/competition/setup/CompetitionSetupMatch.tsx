@@ -115,7 +115,7 @@ const CompetitionSetupMatch = ({formContext, roundIndex, fieldInfo, ...props}: P
                                 formContext.getValues(`rounds.${roundIndex}.placesOption`) ===
                                 'CUSTOM'
                             ) {
-                                formContext.setValue(`rounds.${roundIndex}.placesOption`, 'EQUAL')
+                                formContext.setValue(`rounds.${roundIndex}.placesOption`, 'ASCENDING')
                             }
                         },
                     )

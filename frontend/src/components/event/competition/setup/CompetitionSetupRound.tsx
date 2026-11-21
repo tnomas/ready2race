@@ -497,7 +497,7 @@ const CompetitionSetupRound = ({round, formContext, removeRound, teamCounts, ...
                                         render={({
                                             field: {
                                                 onChange: placesOptionOnChange,
-                                                value: placesOptionValue = 'EQUAL',
+                                                value: placesOptionValue = 'ASCENDING',
                                             },
                                         }) => (
                                             <>

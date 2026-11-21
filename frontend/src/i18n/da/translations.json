@@ -1057,8 +1057,8 @@
           "place": "Placering",
           "places": "Samlede placeringer",
           "placesOption": {
-            "equal": "Ligestillet (placering = {{place}})",
-            "ascending": "Stigende (placering = seedning)",
+            "equal": "Ligestillet: alle udgåede deler placering {{place}} (målrækkefølgen tæller ikke)",
+            "ascending": "Efter målrækkefølge (placering = placering i løbet, på tværs af runden)",
             "custom": "Brugerdefineret",
             "perMatch": "Pr. kamp (placering = placering i kampen)"
           }

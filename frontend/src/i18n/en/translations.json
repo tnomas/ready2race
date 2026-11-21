@@ -1057,8 +1057,8 @@
           "place": "Place",
           "places": "Overall placings",
           "placesOption": {
-            "equal": "Equal (Place = {{place}})",
-            "ascending": "Ascending (Place = Seeding)",
+            "equal": "Equal: everyone eliminated shares place {{place}} (finishing order ignored)",
+            "ascending": "By finishing order (place = place in the race, across the round)",
             "custom": "Custom",
             "perMatch": "Per match (Place = Place within the match)"
           }

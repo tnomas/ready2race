@@ -21,7 +21,9 @@ const AddRoundButton = ({index, insertRound}: Props) => {
                         matches: [],
                         groups: [],
                         useDefaultSeeding: true,
-                        placesOption: 'EQUAL',
+                        // Nach Zieleinlauf: „Gleichgestellt“ in einer Runde ohne Folgerunde setzt
+                        // alle Finalisten auf Platz 1 (Befund R-37) – das ist eine bewusste Wahl.
+                        placesOption: 'ASCENDING',
                         places: [],
                         isGroupRound: false,
                         useStartTimeOffsets: false,
