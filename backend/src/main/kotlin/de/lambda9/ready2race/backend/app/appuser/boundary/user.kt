@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.appuser.boundary
 
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
 
 import de.lambda9.ready2race.backend.app.appuser.entity.*
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
@@ -264,6 +265,10 @@ private fun ApplicationCall.authenticateOwnOrReadEvent(userId: UUID): App<AuthEr
         KIO.unit
     } else {
         val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.EVENT)
-        if (OwnAccess.deniesSelf(user, scope, userId)) KIO.fail(AuthError.PrivilegeMissing) else KIO.unit
+        // Die Liste umfasst Schichten bzw. Aufgaben ALLER Veranstaltungen des fremden Kontos. READ
+        // EVENT, das nur an einer Veranstaltung gilt (`?event=`), trägt das nicht - sonst liest ein
+        // Helfer einer Regatta die Einsätze beliebiger Konten überall (Review der Korrekturrunde).
+        val atEvent = (!requestContext()) is RequestContext.Event
+        if (atEvent || OwnAccess.deniesSelf(user, scope, userId)) KIO.fail(AuthError.PrivilegeMissing) else KIO.unit
     }
 }

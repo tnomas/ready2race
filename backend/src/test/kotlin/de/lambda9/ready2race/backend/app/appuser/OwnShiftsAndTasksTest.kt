@@ -35,6 +35,11 @@ class OwnShiftsAndTasksTest {
         for (part in listOf("workshift", "task")) {
             assertEquals(HttpStatusCode.OK, get("/user/$self/$part", session).status, "eigene $part, Rolle nur an der Veranstaltung")
             assertEquals(HttpStatusCode.Forbidden, get("/user/$other/$part", session).status, "fremde $part")
+            // Review der Korrekturrunde: Mit `?event=` gilt READ EVENT der Veranstaltung. Die Liste
+            // umfasst aber Schichten und Aufgaben ALLER Veranstaltungen des fremden Kontos - eine
+            // Rolle an einer Veranstaltung trägt das nicht.
+            assertEquals(HttpStatusCode.Forbidden, get("/user/$other/$part?event=$event", session).status, "fremde $part mit ?event=")
+            assertEquals(HttpStatusCode.OK, get("/user/$self/$part?event=$event", session).status, "eigene $part mit ?event=")
             // Meldestelle beim Ausrichter: READ EVENT GLOBAL - liest wie bisher auch fremde.
             assertEquals(HttpStatusCode.OK, get("/user/$other/$part", organizerSession).status, "fremde $part mit READ EVENT")
         }

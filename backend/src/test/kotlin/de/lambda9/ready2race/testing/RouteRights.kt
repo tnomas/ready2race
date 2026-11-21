@@ -30,6 +30,11 @@ object RouteRights {
         val mode: Mode = Mode.ANY,
         val bodyFirst: Boolean = false,
         val optional: Boolean = false,
+        /**
+         * An einer Veranstaltung nie erreichbar (die Matrix fragt mit fremder Kennung): Die Route
+         * liefert Daten über alle Veranstaltungen, ein Recht an einer Veranstaltung trägt das nicht.
+         */
+        val notAtEvent: Boolean = false,
     ) {
         /** Reicht diese Menge an Privilegien (verengt auf den Kontext) für die Route nach B3a? */
         fun reachesAfter(held: Collection<Privilege>): Boolean = reaches(after, held, mode)
@@ -183,8 +188,9 @@ object RouteRights {
         Entry("GET /results/event/{eventId}/competition", listOf(ReadEventGlobal), listOf(ReadEventGlobal), optional = true),
         Entry("GET /startListConfig", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateTimingGlobal, UpdateExecutionGlobal)),
         // Für ein fremdes Konto; das eigene liest jede Anmeldung ohne Recht (Review A4 B1, OwnShiftsAndTasksTest).
-        Entry("GET /user/{userId}/task", listOf(ReadEventOwn), listOf(ReadEventOwn)),
-        Entry("GET /user/{userId}/workshift", listOf(ReadEventOwn), listOf(ReadEventOwn)),
+        // Fremde nur mit READ EVENT beim Ausrichter: die Liste umfasst alle Veranstaltungen des Kontos.
+        Entry("GET /user/{userId}/task", listOf(ReadEventOwn), listOf(ReadEventOwn), notAtEvent = true),
+        Entry("GET /user/{userId}/workshift", listOf(ReadEventOwn), listOf(ReadEventOwn), notAtEvent = true),
         Entry("GET /worktype", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateTaskGlobal)),
         Entry("POST /bankAccount", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         Entry("POST /competitionCategory", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),

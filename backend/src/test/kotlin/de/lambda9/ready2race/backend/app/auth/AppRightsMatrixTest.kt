@@ -72,7 +72,7 @@ class AppRightsMatrixTest {
             val session = !session(job.roleId, event = eventE)
             val held = job.privileges.filter { !it.isOrganizerOnly() && !it.isPlatformOnly() }
             RouteRights.entries.filter { !it.bodyFirst && !it.optional }.forEach { entry ->
-                val expected = entry.reachesAfter(held)
+                val expected = entry.reachesAfter(held) && !entry.notAtEvent
                 val response = call(entry.route, session)
                 calls++
                 val passed = response.status != HttpStatusCode.Unauthorized && response.status != HttpStatusCode.Forbidden
