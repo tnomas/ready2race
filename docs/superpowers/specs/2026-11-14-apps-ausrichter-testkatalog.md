@@ -340,3 +340,27 @@ Unterseiten, Arbeitsplätze und Zahnräder per `history.pushState` + `popstate`,
 | A4-21 | Je Rolle eine Einstellung speichern und zurückstellen | 204 | belegt (Review 21.11.): Meldestelle `settings/registration`, Kasse `settings/cash`, Schiedsrichter `checkSeverity`, Zeitnahme `timing-config`, Regie `stream/…/graphics`, Sprecher (+Anzeigen) `settings/displays`, nur DM `settings/planning`; Helfer und Beobachter haben kein ⚙ |
 | A4-22 | Rundgang Meldestelle, Kasse, Schiedsrichter, Zeitnahme, Regie, Sprecher, Helfer, Beobachter, nur DM (Startseite, Reiter, Unterseiten, Arbeitsplätze, Zahnräder, Wettkampfseite) | keine 403/500 | Review 21.11.: nur vorbestehend `404 invoicingInfo` (Kasse, nur DM) und, nur per Adresse erreichbar, Sprecher-Board für Helfer (`timing/state`, `timing/matches` 403) |
 | A4-23 | Teilfehler beim Speichern über zwei Abschnitte | gespeicherte Abschnitte erscheinen, Fehler nennt den Rest | nur Vitest (`5662e18c`); keine Oberfläche speichert heute zwei Abschnitte zugleich |
+
+## Block „Regatta-Durchlauf“ – Korrekturen nach Etappe 1 (21.11.2026)
+
+Gebaut auf `claude/apps-ausrichter-05a36e` (`1130bb3a` … `bbe8cb06`). Backend-Korrekturen brauchen das Jar
+`api-regatta-fix1.jar` (Stand `d69a42da`); bis zum Neustart der Vorschau läuft 8139 noch ohne sie.
+
+| Fall | Schritte | Erwartung | Ergebnis (21.11.2026) |
+|---|---|---|---|
+| RD-01 (R-16) | Kiel: „Meldung ansehen und ändern“ mit vereinsgemischtem M4x, ändern, abschicken | Keno Paulsen sichtbar mit „Glücksburger Ruder-Gesellschaft“, ohne Bearbeiten-Knopf; Abschicken 201, Besetzung und Meldungsnr. bleiben | nur Test (`EventRegistrationMixedClubResaveTest`) |
+| RD-02 (R-15) | M4x › Meldungen; ⚙ Meldungen › Bedingungen › Manuell prüfen | Keno Paulsen mit Glücksburg | nur Test (`ClubOfAthleteTest`) |
+| RD-03 (R-20) | Meldeergebnis herunterladen nach Ummeldung, Nachmeldung, Abmeldung | „Meldungsnr. n“, „Stand / As of …“, „fixiert / finalized …“, „Nachmeldung / late entry“, „ABGEMELDET / WITHDRAWN“, aktueller Stand (Maren statt Annika) | nur Test (`RegistrationResultDocumentTest`, PDF-Text) |
+| RD-04 (R-21) | Meldestelle: W1x › Durchführung › Ummeldungen | Reiter sichtbar, „Ummeldungen hinzufügen“, keine Renntag-Aktionen | in der App gesehen (5179, a1-meldestelle): Reiter „Durchführung“, nur Startlisten-Knöpfe und „Ummeldungen hinzufügen“; Ummeldung selbst nicht angelegt |
+| RD-05 (R-18) | Meldestelle in der Nachmeldephase: Meldungen › ⋮ | kein „Abmelden“; nach Ende der Nachmeldung da | nur Vitest (`registrationEditError.test.ts`) |
+| RD-06 (R-19) | Meldung auf der Wettkampfseite bearbeiten, unter `<rolle>.localhost` (Rückruf nicht erlaubt) bzw. mit Person außerhalb der Jahrgänge | verständlicher Grund statt „Anmeldung nicht aktualisiert“ | nur Vitest/Test (`CompetitionRegistrationErrorCodeTest`) |
+| RD-07 (B1) | Konto nur an einer Veranstaltung: `/dashboard` | keine 403 auf `/user/{id}/workshift`, `/task` | nur Test (`OwnShiftsAndTasksTest`) |
+| RD-08 (R-1) | Veranstaltung anlegen | nach „Speichern“ „Veranstaltung einrichten“ der neuen Veranstaltung | offen |
+| RD-09 (R-2) | Startseite einer Veranstaltung ohne Läufe (mit/ohne Meldungen) | „Vorbereitung · n Meldungen · …“, Knopf Planung bzw. Meldungen | Nachtregatta hat inzwischen Läufe: Renntag-Zeile korrekt gesehen; Vorbereitung nur Vitest |
+| RD-10 (R-4) | ⚙ Regattabüro › Planung › Tage | Datum „21.11.2026“ | in der App gesehen |
+| RD-11 (R-11) | Beträge im Assistenten, auf der Wettkampfseite, in der Kasse | „15,00 €“ (de), „€15.00“ (en) | Wettkampfseite gesehen („bei Meldung: 15,00 €“); Rest offen |
+| RD-12 (R-12) | Assistent › Prüfen & absenden mit Wertungskategorie | Chip „Masters“/„Junioren“ je Eintrag | offen (nur Vitest) |
+| RD-13 (R-7) | Rundenstruktur mit Runden › Vorlage auswählen | Rückfrage „Rundenstruktur ersetzen?“ | offen |
+| RD-14 | „Meldungen finalisieren“ | Rückfrage vor dem Fixieren | offen |
+| RD-15 (R-5, R-10) | ⚙ Meldungen › Teilnahmebedingungen ⋮; Mein Verein | „Der Veranstaltung zuweisen (alle Teilnehmertypen)“; Rollen „Nutzer, Vereinsvertreter“ | offen |
+| RD-16 (N2) | Konto mit Planung nur lesend: ⚙ Planung › Wertungskategorien | Liste ohne Knöpfe | offen |
