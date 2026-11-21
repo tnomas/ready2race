@@ -58,6 +58,8 @@ export {executionMatchDomId} from './executionMatchDomId.ts'
 type Props = CompetitionScopeProps & {
     round: CompetitionRoundDto
     roundIndex: number
+    /** UPDATE EXECUTION: ohne das Recht nur lesen und Ersatzleute (R-21). */
+    canExecute: boolean
     /** Kurz hervorgehobener Lauf nach dem Sprung aus dem Zeitplan (Veranstaltungs-Modus). */
     highlightedMatchId?: string | null
     filteredMatches: CompetitionMatchDto[]
@@ -96,6 +98,7 @@ const CompetitionExecutionRound = ({
     competitionId: competitionIdProp,
     round,
     roundIndex,
+    canExecute,
     highlightedMatchId,
     filteredMatches,
     submitting,
@@ -474,7 +477,7 @@ const CompetitionExecutionRound = ({
             }
         }
 
-    const roundMenuItems: ExecutionMoreMenuItem[] = isCurrentRound
+    const roundMenuItems: ExecutionMoreMenuItem[] = canExecute && isCurrentRound
         ? [
               ...(roundHasNothingToRace(round.matches)
                   ? [
@@ -563,7 +566,7 @@ const CompetitionExecutionRound = ({
                                 <ExecutionByeTable
                                     byes={byes}
                                     now={now}
-                                    submitting={submitting}
+                                    submitting={submitting || !canExecute}
                                     onToggleMustRace={(match, mustRace) =>
                                         void handleToggleByeMustRace(match, mustRace)
                                     }
@@ -602,6 +605,7 @@ const CompetitionExecutionRound = ({
                             key={match.id}
                             match={match}
                             isCurrentRound={isCurrentRound}
+                            canExecute={canExecute}
                             timingSystem={timingSystem}
                             submitting={submitting}
                             highlighted={highlightedMatchId === match.id}

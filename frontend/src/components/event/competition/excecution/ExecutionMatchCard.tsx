@@ -43,6 +43,8 @@ type Props = {
     match: CompetitionMatchDto
     /** Jüngste Runde: nur dort Ergebnisse, Zurücknehmen und Zurücksetzen. */
     isCurrentRound: boolean
+    /** UPDATE EXECUTION; ohne das Recht nur die Startlisten (R-21). */
+    canExecute: boolean
     timingSystem: ExecutionTimingSystem
     submitting: boolean
     highlighted: boolean
@@ -83,6 +85,7 @@ const moreLabelKeys = {
 const ExecutionMatchCard = ({
     match,
     isCurrentRound,
+    canExecute,
     timingSystem,
     submitting,
     highlighted,
@@ -92,7 +95,7 @@ const ExecutionMatchCard = ({
     onResumeRaceClockerAutoPull,
 }: Props) => {
     const {t} = useTranslation()
-    const actions = matchCardActions(match, {isCurrentRound, timingSystem})
+    const actions = matchCardActions(match, {isCurrentRound, timingSystem, canExecute})
     const pollStatus = timingSystem === 'RACECLOCKER' ? raceClockerPollStatus(match) : null
 
     return (
@@ -234,7 +237,7 @@ const ExecutionMatchCard = ({
                                     },
                                 )}
                     </Typography>
-                    {pollStatus.kind === 'paused' && (
+                    {canExecute && pollStatus.kind === 'paused' && (
                         <LoadingButton
                             size={'small'}
                             variant={'text'}

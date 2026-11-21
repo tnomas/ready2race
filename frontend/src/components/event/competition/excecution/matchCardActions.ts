@@ -36,6 +36,12 @@ export type MatchCardContext = {
     /** Jüngste Runde (Index 0 der absteigend sortierten Runden): nur dort Ergebnisse und Reset. */
     isCurrentRound: boolean
     timingSystem: ExecutionTimingSystem
+    /**
+     * Darf die Person den Renntag bedienen (UPDATE EXECUTION)? Ohne das Recht – etwa die Meldestelle,
+     * die nur für Ersatzleute in die Durchführung kommt – bleiben nur die Startlisten (R-21).
+     * Fehlt der Wert, gilt `true`.
+     */
+    canExecute?: boolean
 }
 
 const hasPlaces = (match: CompetitionMatchDto): boolean =>
@@ -68,8 +74,9 @@ const resultImportActions: Partial<Record<MatchResultOption, MatchMoreAction>> =
  */
 export const matchCardActions = (
     match: CompetitionMatchDto,
-    {isCurrentRound, timingSystem}: MatchCardContext,
+    {isCurrentRound, timingSystem, canExecute = true}: MatchCardContext,
 ): MatchCardActions => {
+    if (!canExecute) return {primary: null, buttons: [], more: ['startListPdf', 'startListCsv']}
     const state = match.status.state
     const finished = match.finishedAt != null
     const activated = match.activatedAt != null

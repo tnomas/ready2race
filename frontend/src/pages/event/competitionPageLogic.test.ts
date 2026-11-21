@@ -124,6 +124,14 @@ describe('visibleCompetitionTabs', () => {
         expect(only('EXECUTION')).toEqual(['general', 'execution'])
     })
 
+    test('CREATE SUBSTITUTION öffnet die Durchführung für Ersatzleute (Meldestelle, R-21)', () => {
+        const office = {loggedIn: true, checkPrivilege: checkOf(p('CREATE', 'SUBSTITUTION'))}
+        expect(visibleCompetitionTabs(office, closed)).toEqual(['general', 'execution'])
+        expect(
+            visibleCompetitionTabs(office, {...closed, challengeEvent: true}),
+        ).toEqual(['general'])
+    })
+
     test('READ RESULT allein zeigt Platzierungen', () => {
         const results = {loggedIn: true, checkPrivilege: checkOf(p('READ', 'RESULT'))}
         expect(visibleCompetitionTabs(results, closed)).toEqual(['general', 'places'])

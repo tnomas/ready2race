@@ -72,6 +72,8 @@ import InlineLink from '@components/InlineLink.tsx'
 import CompetitionExecutionRound from '@components/event/competition/excecution/CompetitionExecutionRound.tsx'
 import {executionMatchDomId} from '@components/event/competition/excecution/executionMatchDomId.ts'
 import RoundProgressionSetting from '@components/event/competition/excecution/RoundProgressionSetting.tsx'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {updateExecutionGlobal} from '@authorization/privileges.ts'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import BaseDialog from '@components/BaseDialog.tsx'
 import MatchResultUploadDialog from '@components/event/competition/excecution/MatchResultUploadDialog.tsx'
@@ -153,6 +155,11 @@ const CompetitionExecution = ({autoRefresh, focusMatchId, onDataChanged, ...scop
     const smallScreenLayout = useMediaQuery(`(max-width:${theme.breakpoints.values.md}px)`)
 
     const {eventId, competitionId} = useCompetitionScope(scope)
+
+    // Ohne Renntag-Recht (Meldestelle, nur Ersatzleute) zeigt die Durchführung Runden, Läufe und
+    // Ummeldungen, aber keine Renntag-Aktionen (R-21).
+    const user = useUser()
+    const canExecute = user.checkPrivilege(updateExecutionGlobal)
 
     const [submitting, setSubmitting] = useState(false)
 
@@ -1146,7 +1153,7 @@ const CompetitionExecution = ({autoRefresh, focusMatchId, onDataChanged, ...scop
                     </InlineLink>
                 </Alert>
             )}
-            {!allRoundsCreated && (
+            {canExecute && !allRoundsCreated && (
                 <Box
                     sx={{
                         my: 2,
@@ -1223,6 +1230,7 @@ const CompetitionExecution = ({autoRefresh, focusMatchId, onDataChanged, ...scop
                         highlightedMatchId={highlightedMatchId}
                         round={round}
                         roundIndex={roundIndex}
+                        canExecute={canExecute}
                         filteredMatches={raceableMatches(round)}
                         reloadRoundDto={() => setReloadData(!reloadData)}
                         setSubmitting={setSubmitting}

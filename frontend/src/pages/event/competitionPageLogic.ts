@@ -1,5 +1,6 @@
 import type {Privilege} from '@api/types.gen.ts'
 import {
+    createSubstitutionGlobal,
     readRegistrationGlobal,
     readResultGlobal,
     updateCompetitionGlobal,
@@ -100,7 +101,9 @@ export function visibleCompetitionTabs(
         teams: can(readRegistrationGlobal),
         setup: work(updateCompetitionGlobal),
         timing: work(updateTimingGlobal),
-        execution: work(updateExecutionGlobal),
+        // Ersatzleute trägt man in der Durchführung ein; wer nur sie darf (Meldestelle), sieht den
+        // Reiter ohne die Renntag-Aktionen (R-21, `canExecute` in der Durchführung).
+        execution: work(updateExecutionGlobal) || work(createSubstitutionGlobal),
         places: can(readResultGlobal) && !context.challengeEvent,
     }
     return COMPETITION_PAGE_TABS.filter(tab => visible[tab])

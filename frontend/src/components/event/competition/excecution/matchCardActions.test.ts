@@ -53,6 +53,17 @@ describe('matchCardActions', () => {
         expect(actions.buttons).toEqual(['activate', 'editMatch'])
     })
 
+    it('lässt ohne Renntag-Recht nur die Startlisten stehen (Meldestelle für Ersatzleute, R-21)', () => {
+        const actions = matchCardActions(
+            match('RUNNING', {activatedAt: '2026-08-14T10:00:00', startedAt: '2026-08-14T10:01:00'}),
+            {...current, canExecute: false},
+        )
+
+        expect(actions.primary).toBeNull()
+        expect(actions.buttons).toEqual([])
+        expect(actions.more).toEqual(['startListPdf', 'startListCsv'])
+    })
+
     it('bietet in einer älteren Runde keine Ergebnisse, kein Zurücksetzen und keinen Import', () => {
         const actions = matchCardActions(
             match('FINISHED', {
