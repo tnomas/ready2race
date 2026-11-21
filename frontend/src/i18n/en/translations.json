@@ -2243,7 +2243,7 @@
         "clubs": "Clubs",
         "crew": "Crew",
         "startedAt": "started {{time}}",
-        "startNumberLabel": "Bib {{number}}",
+        "startNumberLabel": "Bib {{number}}"
       },
       "requirement": {
         "checkedAt": "Fulfilled at {{time}}",

@@ -2243,7 +2243,7 @@
         "clubs": "Vereine",
         "crew": "Mannschaft",
         "startedAt": "gestartet {{time}}",
-        "startNumberLabel": "Startnummer {{number}}",
+        "startNumberLabel": "Startnummer {{number}}"
       },
       "requirement": {
         "checkedAt": "Erfüllt am {{time}}",
