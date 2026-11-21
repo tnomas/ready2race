@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest'
 import {formatMoney} from './money.ts'
 
 // Intl trennt Betrag und Zeichen mit einem geschützten Leerzeichen.
-const plain = (s: string) => s.replace(/ /g, ' ')
+const plain = (s: string) => s.replace(/\u00a0/g, ' ')
 
 describe('formatMoney (R-11)', () => {
     it('formatiert in der Sprache der Oberfläche', () => {
