@@ -248,6 +248,14 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
     (`MaterialService.releaseRequestsOfRemovedRegistrations`: Sperre bei geschlossener Vergabe, Rückzugs-Mail,
     Marker); der Waisen-Trigger auf `material_request` ist nur das Sicherheitsnetz (ADR-0109). Neue Löschwege
     für Meldungen rufen die Freigabe.
+  - Abmeldung: Ob sie eine Lauf-Zeile trifft, sagt `CompetitionDeregistrationRepo.appliesToRow` (in ihrer Runde, ohne
+    Runde, oder `out`-Platzhalter einer abgemeldeten Meldung; die View `competition_match_team_with_registration`
+    gleichlautend). Gelistet wird ein Lauf-Team über `listedInMatch` (fahrend oder abgemeldet): Ein abgemeldetes Boot
+    steht in jeder Liste mit, ohne Platz, am Ende, den Grund nur in Verwaltungssichten; Starter (Posten, Sequenz,
+    Dashboard) bleiben nur fahrende Zeilen. Abgemeldet wird erst, wenn die Meldung nicht mehr änderbar ist
+    (`CompetitionDeregistrationLogic.stillChangeable`), sonst gelöscht; Gebühren bleiben.
+  - Ergebnis-Freigabe (ADR-0122): „öffentlich freigegeben“ nur über `ResultRelease` (SQL in `getMatchResults`, View
+    `competition_having_results`). Neue Schreibwege eines Ergebnisses rufen `CompetitionMatchRepo.revokeResultRelease`.
   - Optionale Request-Felder mit Bedeutung: `null` heißt „unverändert", sonst setzt jedes PUT still zurück.
   - Schreiben zwei Oberflächen dieselbe Spalte, darf keine davon sie „aufräumen".
   - Externe Feeds werden ohne Redirect-Folge geholt (SSRF-Schutz).
@@ -493,5 +501,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Anfrage (`material_request`) | Wunsch einer Meldung nach einem Angebot (`REQUESTED`, `CONFIRMED`, `WAITLISTED`, `DECLINED`, `WITHDRAWN`); ohne Fremdschlüssel auf die Meldung; Anbieter schließt die Vergabe mit „Vergabe geschlossen“ |
 | Zuteilung / Ausnahme je Lauf | Zuteilung ohne Lauf = Grundzuteilung der bestätigten Anfrage; mit Lauf = Ausnahme, die für diesen Lauf Vorrang hat (etwa Ersatz) |
 | Ausfall | Schaden mit Ausfallfenster (`material_damage`); wirkt nicht auf die Anzeigen, nur über eine Ausnahme je Lauf |
+| Abgemeldet | Boot mit Abmeldung (`competition_deregistration`, mit oder ohne Runde): steht in Listen mit, ohne Platzzahl, am Ende; kein Starter; öffentlich ohne Grund |
+| Ergebnis freigeben | optionaler Schritt je Lauf (Schalter `resultsRequireRelease` im Abschnitt Ergebnisse, Recht UPDATE RESULT): erst dann ist das Ergebnis öffentlich; jede Korrektur nimmt die Freigabe zurück (ADR-0122) |
 | Meldungsnummer | `competition_registration.team_number`: je Wettkampf eindeutig, fest ab der Fixierung (Schalter „Meldungsnummern nach Bootsnummern vergeben“); mit ihr paart die Grundzuteilung. Eine eigene Zahl neben der Startnummer im Lauf; nur mit dem Schalter übernimmt die Rundenanlage sie als Startnummer, bestehende Läufe ändert eine Fixierung nie, und Meldungen, die schon in Läufen stehen, behalten beim Fixieren ihre Nummer (ADR-0111) |
 | RaceClocker | angebundener externer Zeitnahmedienst: Rennen als Zeitnahmeprofile, Ergebnis-Feed per Polling, Lauf-Team-ID in „Extra info", Bahn = Position nach Rank |

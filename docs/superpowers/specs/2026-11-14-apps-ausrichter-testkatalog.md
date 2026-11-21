@@ -389,3 +389,19 @@ erster Teil); die Helfer-Übersicht zeigt die eigene Aufgabe (RD-26 erster Teil)
 | RD-28 (R-26) | Geteilter Start-Link: Eintrag überspringen; Anhalten, dann Zurücksetzen; Link unter „Geräte“ widerrufen, dann Startknopf | Überspringen und Zurücksetzen wirken; nach Widerruf 401, Sequenz unverändert | nur Test (`TimingSequenceDeviceTokenAuthTest`) |
 | RD-29 (R-23) | Start-Posten der Nachtregatta | Marke des vor der Rundenanlage abgemeldeten Boots erscheint als „Ohne Partie“ mit Kennungsrest – Altdaten; entscheiden, ob die Marke zurückgenommen wird | gesehen, offen |
 | RD-30 (R-34) | Sprecher-Board der Nachtregatta, M4x | Zeile „Kieler Ruderverein / Glücksburger Ruder-Gesellschaft“ | offen (nur Vitest) |
+
+Entscheidungen des Besitzers vom 21.11.2026 (Abmeldung, Startmarke, Startsperre, Ergebnis-Freigabe; ADR-0122). Alle
+Fälle brauchen das Jar `api-entscheidungen.jar` (Migration `V202611210752`), nicht das alte 8139-Jar.
+
+| Nr. | Schritte | Erwartet | Stand |
+|---|---|---|---|
+| RD-31 (A) | Nachtregatta M1x: Durchführung, öffentliche Ergebnisseite, Wettkampf › Platzierungen, Ergebnisliste-PDF, Platzierungs-CSV | abgemeldetes Boot steht überall mit, „Abgemeldet“, ohne Platzzahl, am Ende; Grund nur in der Durchführung, nicht öffentlich | offen (nur Test `DeregisteredBoatListedTest`) |
+| RD-32 (A) | Durchführung: „Partie bearbeiten“ an einem Lauf mit abgemeldetem Boot, speichern | speichert ohne „Teams passen nicht“; abgemeldetes Boot behält eine Startnummer hinter den Startern | offen (nur Test) |
+| RD-33 (A) | Start-Posten und Ziel des Laufs mit abgemeldetem Boot | Boot steht nicht als Starter, „x/n im Ziel“ ohne es | offen (nur Test) |
+| RD-34 (B) | Nachmeldephase: Vereinskonto meldet eine eigene reguläre Meldung ab; dieselbe Meldung eines fremden Vereins; eine eigene Nachmeldung | „Abmelden“ angeboten und angenommen; fremd nicht angeboten (403); Nachmeldung: nur Löschen | offen (Test `CompetitionDeregistrationPhaseTest`, Vitest) |
+| RD-35 (B) | Meldestelle in der Nachmeldephase: reguläre Meldung abmelden; Rechnung danach | Abmeldung mit Grund; Melde- bzw. Nachmeldegebühr bleibt in der Rechnung | offen |
+| RD-36 (C) | Start-Posten der Nachtregatta (Zeitnahme-Ansicht) | keine Gruppe „Ohne Partie · 256a8563“ mehr; Marke in der Datenbank vorhanden | offen (Test `OrphanStartMarkTest`) |
+| RD-37 (D) | Schiedsrichter-Dashboard mit offener Startberechtigung | Zeichen und Tooltip „Teilnahmebedingung offen“, Aufrufen/Start nicht gesperrt, kein Text behauptet eine Sperre | offen (Texte geprüft) |
+| RD-38 (E) | ⚙ Ergebnisse: „Ergebnisse freigeben“ einschalten; Lauf beenden; öffentliche Ergebnisseite, Board, Stream-Ergebnis | Lauf erscheint nicht als Ergebnis; Durchführung zeigt Ergebnis mit „Ergebnis nicht freigegeben“ | offen (Test `ResultReleaseTest`) |
+| RD-39 (E) | ⋮ „Ergebnis freigeben“ (Konto mit UPDATE RESULT, ohne UPDATE EXECUTION); danach Zeit korrigieren | Ergebnis öffentlich, Anzeigen laden nach; nach Korrektur wieder „nicht freigegeben“ und nicht öffentlich | offen (Test) |
+| RD-40 (E) | Schalter aus | alles wie vor ADR-0122, kein Vermerk, keine Aktion | offen |
