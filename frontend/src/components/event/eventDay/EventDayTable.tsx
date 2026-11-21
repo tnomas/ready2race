@@ -6,6 +6,7 @@ import {useTranslation} from 'react-i18next'
 import {eventRoute} from '@routes'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import EntityTable from '@components/EntityTable.tsx'
+import {format, parseISO} from 'date-fns'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
@@ -37,6 +38,8 @@ const EventDayTable = (props: BaseEntityTableProps<EventDayDto>) => {
             headerName: t('event.eventDay.date'),
             minWidth: 120,
             flex: 0,
+            // Im Format der Oberfläche statt ISO (R-4); sortiert wird weiter nach dem Rohwert.
+            valueFormatter: (value: string) => format(parseISO(value), t('format.date')),
         },
         {
             field: 'name',
