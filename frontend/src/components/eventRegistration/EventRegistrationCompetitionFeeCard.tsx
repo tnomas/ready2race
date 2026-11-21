@@ -2,11 +2,13 @@ import {Alert, Box, Chip, Divider, Stack, Typography} from '@mui/material'
 import {EventRegistrationCompetitionDto} from '../../api'
 import {Trans, useTranslation} from 'react-i18next'
 import {Euro} from '@mui/icons-material'
+import {useFormatMoney} from '@utils/money.ts'
 
 export const EventRegistrationCompetitionFeeCard = (props: {
     competition: EventRegistrationCompetitionDto
 }) => {
     const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
 
     const requiredFees = props.competition.fees?.filter(f => f.required) ?? []
     const optionalFees = props.competition.fees?.filter(f => !f.required) ?? []
@@ -63,8 +65,7 @@ export const EventRegistrationCompetitionFeeCard = (props: {
                                     spacing={{xs: 0, sm: 1}}
                                     alignItems={{xs: 'flex-start', sm: 'center'}}>
                                     <Typography variant="body2">
-                                        {fee.label}:{' '}
-                                        <strong>{Number(fee.amount).toFixed(2)}€</strong>
+                                        {fee.label}: <strong>{formatMoney(fee.amount)}</strong>
                                     </Typography>
                                     {props.competition.lateRegistrationAllowed &&
                                         fee.lateAmount && (
@@ -73,7 +74,7 @@ export const EventRegistrationCompetitionFeeCard = (props: {
                                                 <Trans
                                                     i18nKey={'event.competition.fee.asLate'}
                                                     values={{
-                                                        amount: Number(fee.lateAmount).toFixed(2),
+                                                        amount: formatMoney(fee.lateAmount),
                                                     }}
                                                 />
                                                 )
@@ -105,8 +106,7 @@ export const EventRegistrationCompetitionFeeCard = (props: {
                                         spacing={{xs: 0, sm: 1}}
                                         alignItems={{xs: 'flex-start', sm: 'center'}}>
                                         <Typography variant="body2">
-                                            {fee.label}:{' '}
-                                            <strong>{Number(fee.amount).toFixed(2)}€</strong>
+                                            {fee.label}: <strong>{formatMoney(fee.amount)}</strong>
                                         </Typography>
                                         {props.competition.lateRegistrationAllowed &&
                                             fee.lateAmount && (

@@ -766,8 +766,8 @@
     },
     "invoices": {
       "infoCard": {
-        "totalAmount": "Summe aller in Rechnung gestellter Beträge: {{amount}}€",
-        "paidAmount": "Davon bereits bezahlt: {{amount}}€",
+        "totalAmount": "Summe aller in Rechnung gestellter Beträge: {{amount}}",
+        "paidAmount": "Davon bereits bezahlt: {{amount}}",
         "alert": "Die Rechnungserstellung ist noch nicht abgeschlossen."
       }
     },
@@ -905,8 +905,8 @@
           "notRequired": "Gebühr ist nicht verpflichtend",
           "required": "Gebühr ist verpflichtend"
         },
-        "asRegular": "bei Meldung: {{amount}}€",
-        "asLate": "bei Nachmeldung: {{amount}}€",
+        "asRegular": "bei Meldung: {{amount}}",
+        "asLate": "bei Nachmeldung: {{amount}}",
         "error": {
           "duplicates": {
             "one": "Die Gebührenart {{label}} wird mehrfach verwendet.",
@@ -1751,7 +1751,7 @@
         "noMembers": "(Besetzung noch leer)",
         "locked": "verbindlich",
         "late": "Nachmeldung",
-        "lockedNotCounted": "Verbindlich gemeldete Einträge sind bereits abgerechnet und hier nicht enthalten.",
+        "lockedNotCounted": "Verbindlich gemeldete Einträge sind schon gezählt und hier nicht noch einmal enthalten.",
         "newParticipants_one": "{{count}} Person wird neu angelegt",
         "newParticipants_other": "{{count}} Personen werden neu angelegt",
         "changedParticipants_one": "{{count}} Person wird geändert",

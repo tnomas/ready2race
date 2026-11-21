@@ -766,8 +766,8 @@
     },
     "invoices": {
       "infoCard": {
-        "totalAmount": "Total of all invoiced amounts: {{amount}}€",
-        "paidAmount": "Of which already paid: {{amount}}€",
+        "totalAmount": "Total of all invoiced amounts: {{amount}}",
+        "paidAmount": "Of which already paid: {{amount}}",
         "alert": "Invoice creation is not finished yet."
       }
     },
@@ -905,8 +905,8 @@
           "notRequired": "Fee is optional",
           "required": "Fee is mandatory"
         },
-        "asRegular": "registered in time: {{amount}}€",
-        "asLate": "registered late: {{amount}}€",
+        "asRegular": "registered in time: {{amount}}",
+        "asLate": "registered late: {{amount}}",
         "error": {
           "duplicates": {
             "one": "The fee type {{label}} is used several times.",
@@ -1751,7 +1751,7 @@
         "noMembers": "(crew still empty)",
         "locked": "binding",
         "late": "late entry",
-        "lockedNotCounted": "Binding entries have already been charged and are not included here.",
+        "lockedNotCounted": "Binding entries are already counted and not included here again.",
         "newParticipants_one": "{{count}} person will be added",
         "newParticipants_other": "{{count}} persons will be added",
         "changedParticipants_one": "{{count}} person will be changed",

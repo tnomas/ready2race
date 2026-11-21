@@ -14,6 +14,7 @@ import {format} from 'date-fns'
 import {updateInvoiceGlobal} from '@authorization/privileges.ts'
 import {runDownload} from '@utils/download.ts'
 import {isRequestNetworkError} from '@utils/request.ts'
+import {useFormatMoney} from '@utils/money.ts'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
@@ -32,6 +33,7 @@ type Props = BaseEntityTableProps<InvoiceDto> & {
 
 const InvoiceTable = (props: Props) => {
     const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
     const feedback = useFeedback()
 
     const columns: ExtendedGridColDef<InvoiceDto>[] = [
@@ -88,7 +90,7 @@ const InvoiceTable = (props: Props) => {
             minWidth: 150,
             flex: 0,
             sortable: false,
-            valueFormatter: v => v + ' €',
+            valueFormatter: (v: number | string) => formatMoney(v),
         },
         {
             field: 'createdAt',

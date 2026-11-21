@@ -766,8 +766,8 @@
     },
     "invoices": {
       "infoCard": {
-        "totalAmount": "Samlet faktureret beløb: {{amount}}€",
-        "paidAmount": "Heraf allerede betalt: {{amount}}€",
+        "totalAmount": "Samlet faktureret beløb: {{amount}}",
+        "paidAmount": "Heraf allerede betalt: {{amount}}",
         "alert": "Faktureringen er endnu ikke afsluttet."
       }
     },
@@ -905,8 +905,8 @@
           "notRequired": "Gebyr er ikke obligatorisk",
           "required": "Gebyr er obligatorisk"
         },
-        "asRegular": "ved tilmelding: {{amount}}€",
-        "asLate": "ved eftertilmelding: {{amount}}€",
+        "asRegular": "ved tilmelding: {{amount}}",
+        "asLate": "ved eftertilmelding: {{amount}}",
         "error": {
           "duplicates": {
             "one": "Gebyrtypen {{label}} bruges flere gange.",
@@ -1751,7 +1751,7 @@
         "noMembers": "(besætning endnu tom)",
         "locked": "bindende",
         "late": "eftertilmelding",
-        "lockedNotCounted": "Bindende tilmeldinger er allerede afregnet og ikke medregnet her.",
+        "lockedNotCounted": "Bindende tilmeldinger er allerede talt med og ikke medregnet her igen.",
         "newParticipants_one": "{{count}} person oprettes",
         "newParticipants_other": "{{count}} personer oprettes",
         "changedParticipants_one": "{{count}} person ændres",

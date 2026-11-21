@@ -11,6 +11,7 @@ import {IconButton, Stack, Typography} from '@mui/material'
 import {Message} from '@mui/icons-material'
 import {HtmlTooltip} from '@components/HtmlTooltip.tsx'
 import {EventRegistrationMessageDialog} from '@components/dashboard/EventRegistrationMessageDialog.tsx'
+import {useFormatMoney} from '@utils/money.ts'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
@@ -18,8 +19,6 @@ const initialPagination: GridPaginationModel = {
 }
 const pageSizeOptions: (number | {value: number; label: string})[] = [10]
 const initialSort: GridSortModel = [{field: 'createdAt', sort: 'asc'}]
-
-const formatFee = (amount: number) => `${amount.toFixed(2)} €`
 
 const deleteRequest = (dto: EventRegistrationViewDto) =>
     deleteEventRegistration({path: {eventId: dto.eventId, eventRegistrationId: dto.id}})
@@ -36,6 +35,7 @@ const EventRegistrationTable = ({
         })
 
     const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
 
     const [messageDialogOpen, setMessageDialogOpen] = useState(false)
     const [message, setMessage] = useState<string | undefined>()
@@ -75,12 +75,12 @@ const EventRegistrationTable = ({
                 return (
                     <Stack sx={{py: 0.5}} alignItems={'end'}>
                         {/* Ohne hinterlegte Gebuehren bleibt die Spalte leer statt "0,00 €" zu wiederholen. */}
-                        <Typography>{value > 0 ? formatFee(value) : '-'}</Typography>
+                        <Typography>{value > 0 ? formatMoney(value) : '-'}</Typography>
                         {late > 0 && (
                             <Typography variant={'caption'} color={'text.secondary'}>
                                 {t('event.registration.fees.split', {
-                                    regular: formatFee(Number(row.regularFees)),
-                                    late: formatFee(late),
+                                    regular: formatMoney(Number(row.regularFees)),
+                                    late: formatMoney(late),
                                 })}
                             </Typography>
                         )}

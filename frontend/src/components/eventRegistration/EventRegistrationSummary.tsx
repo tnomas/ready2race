@@ -1,9 +1,10 @@
 import {Alert, Box, Chip, Divider, Paper, Stack, Typography} from '@mui/material'
 import {Lock} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
-import {RegistrationSummary, formatAmount} from './eventRegistrationLogic.ts'
+import {RegistrationSummary} from './eventRegistrationLogic.ts'
 import {MaterialSummaryLine} from './materialChoice.ts'
 import {RemovedMaterialRequest} from './materialRegistrationLogic.ts'
+import {useFormatMoney} from '@utils/money.ts'
 
 /**
  * Eine Materialzeile der Prüfseite: was gewählt ist und was das Absenden damit tut. Nur
@@ -63,6 +64,7 @@ export const EventRegistrationSummary = ({
     showLateFees: boolean
 }) => {
     const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
     const blocked = removedMaterial.filter(r => r.blocked)
     const released = removedMaterial.filter(r => !r.blocked)
     const removedLabel = (r: RemovedMaterialRequest) =>
@@ -142,7 +144,7 @@ export const EventRegistrationSummary = ({
                                                         variant={'body2'}
                                                         color={'text.secondary'}
                                                         sx={{ml: 'auto !important'}}>
-                                                        {formatAmount(entry.amount)}
+                                                        {formatMoney(entry.amount)}
                                                     </Typography>
                                                 )}
                                             </Stack>
@@ -161,12 +163,12 @@ export const EventRegistrationSummary = ({
                             <Stack spacing={0.5} alignItems={'flex-end'}>
                                 <Typography variant={'body1'} fontWeight={600}>
                                     {t('event.registration.totalFees')}:{' '}
-                                    {formatAmount(summary.fees.regular)}
+                                    {formatMoney(summary.fees.regular)}
                                 </Typography>
                                 {showLateFees && (
                                     <Typography variant={'body1'} fontWeight={600}>
                                         {t('event.registration.lateTotalFees')}:{' '}
-                                        {formatAmount(summary.fees.late)}
+                                        {formatMoney(summary.fees.late)}
                                     </Typography>
                                 )}
                                 {summary.lockedEntries > 0 && (

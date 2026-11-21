@@ -121,8 +121,6 @@ export const registrationFees = (
 export const hasAnyFees = (competitionMap: Map<string, EventRegistrationCompetitionDto>): boolean =>
     [...competitionMap.values()].some(c => (c.fees?.length ?? 0) > 0)
 
-export const formatAmount = (amount: number): string => `${amount.toFixed(2)} €`
-
 // ---------------------------------------------------------------------------------------------
 // Zusammenfassung
 

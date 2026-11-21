@@ -9,6 +9,7 @@ import Throbber from '@components/Throbber.tsx'
 import {HtmlTooltip} from '@components/HtmlTooltip.tsx'
 import CompetitionAndDayAssignment from '@components/event/CompetitionAndDayAssignment.tsx'
 import CompetitionTeamCompositionEntry from '@components/event/competition/CompetitionTeamCompositionEntry.tsx'
+import {useFormatMoney} from '@utils/money.ts'
 
 type Props = {
     event: EventDto
@@ -35,6 +36,7 @@ const CompetitionGeneralTab = ({
     reloadDays,
 }: Props) => {
     const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
     const properties = competition.properties
@@ -136,18 +138,22 @@ const CompetitionGeneralTab = ({
                                                 <Typography>
                                                     <Trans
                                                         i18nKey={'event.competition.fee.asRegular'}
-                                                        values={{amount: f.amount}}
+                                                        values={{amount: formatMoney(f.amount)}}
                                                     />
                                                 </Typography>
                                                 <Typography>
                                                     <Trans
                                                         i18nKey={'event.competition.fee.asLate'}
-                                                        values={{amount: f.lateAmount ?? f.amount}}
+                                                        values={{
+                                                            amount: formatMoney(
+                                                                f.lateAmount ?? f.amount,
+                                                            ),
+                                                        }}
                                                     />
                                                 </Typography>
                                             </>
                                         ) : (
-                                            <Typography>{f.amount}€</Typography>
+                                            <Typography>{formatMoney(f.amount)}</Typography>
                                         )}
                                     </Box>
                                 </ListItem>

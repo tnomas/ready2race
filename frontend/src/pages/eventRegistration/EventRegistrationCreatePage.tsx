@@ -28,7 +28,6 @@ import {shouldConfirmDiscard, shouldConfirmLeaving} from '@utils/entityDialog.ts
 import {readSessionToken} from '@contexts/user/sessionToken.ts'
 import {
     buildRegistrationSummary,
-    formatAmount,
     RegistrationSummary,
     submitErrorKey,
 } from '@components/eventRegistration/eventRegistrationLogic.ts'
@@ -39,6 +38,7 @@ import {
     materialRequestUpdates,
     removedMaterialRequests,
 } from '@components/eventRegistration/materialRegistrationLogic.ts'
+import {useFormatMoney} from '@utils/money.ts'
 
 export type CompetitionRegistrationSingleFormData = CompetitionRegistrationSingleUpsertDto & {
     locked: boolean
@@ -117,6 +117,7 @@ const formDataToRequest = (formData: EventRegistrationFormData): EventRegistrati
 
 const EventRegistrationCreatePage = () => {
     const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
     const areaCrumb = useEventAreaCrumb()
     const navigate = useNavigate()
     // const user = useUser() // TODO use later for explicit clubId
@@ -423,7 +424,7 @@ const EventRegistrationCreatePage = () => {
                             submittedSummary &&
                                 submittedSummary.fees.regular + submittedSummary.fees.late > 0 &&
                                 t('event.registration.success.amount', {
-                                    amount: formatAmount(
+                                    amount: formatMoney(
                                         submittedSummary.fees.regular + submittedSummary.fees.late,
                                     ),
                                 }),

@@ -33,6 +33,7 @@ import {FormInputSelect} from '@components/form/input/FormInputSelect.tsx'
 import {EventRegistrationMaterialSection} from '@components/eventRegistration/EventRegistrationMaterialSection.tsx'
 import {RegistrationParticipantSearch} from '@components/eventRegistration/RegistrationParticipantSearch.tsx'
 import {participantMatchesQuery} from './eventRegistrationLogic.ts'
+import {useFormatMoney} from '@utils/money.ts'
 
 /**
  * Check if a rating category's age restriction is valid for a participant
@@ -64,6 +65,7 @@ const EventSingleCompetitionField = (props: {
     isLate: boolean
 }) => {
     const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
     const {ratingCategories} = useEventRegistration()
 
     const formContext = useFormContext<EventRegistrationFormData>()
@@ -208,8 +210,7 @@ const EventSingleCompetitionField = (props: {
                             .map(fee => (
                                 <Fragment key={fee.id}>
                                     <Typography variant="body2" color="text.secondary">
-                                        {fee.label}:{' '}
-                                        <strong>{Number(fee.amount).toFixed(2)}€</strong>
+                                        {fee.label}: <strong>{formatMoney(fee.amount)}</strong>
                                     </Typography>
                                     {props.option.lateRegistrationAllowed && fee.lateAmount && (
                                         <Typography variant="caption" sx={{ml: 1}}>
@@ -217,7 +218,7 @@ const EventSingleCompetitionField = (props: {
                                             <Trans
                                                 i18nKey={'event.competition.fee.asLate'}
                                                 values={{
-                                                    amount: Number(fee.lateAmount).toFixed(2),
+                                                    amount: formatMoney(fee.lateAmount),
                                                 }}
                                             />
                                             )
@@ -229,8 +230,7 @@ const EventSingleCompetitionField = (props: {
                             selectedOptionalFees.map(fee => (
                                 <Fragment key={fee.id}>
                                     <Typography variant="body2" color="text.secondary">
-                                        + {fee.label}:{' '}
-                                        <strong>{Number(fee.amount).toFixed(2)}€</strong>
+                                        + {fee.label}: <strong>{formatMoney(fee.amount)}</strong>
                                     </Typography>
                                     {props.option.lateRegistrationAllowed && fee.lateAmount && (
                                         <Typography variant="caption" sx={{ml: 1}}>
@@ -238,7 +238,7 @@ const EventSingleCompetitionField = (props: {
                                             <Trans
                                                 i18nKey={'event.competition.fee.asLate'}
                                                 values={{
-                                                    amount: Number(fee.lateAmount).toFixed(2),
+                                                    amount: formatMoney(fee.lateAmount),
                                                 }}
                                             />
                                             )

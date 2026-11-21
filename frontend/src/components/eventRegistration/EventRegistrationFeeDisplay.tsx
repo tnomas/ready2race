@@ -4,12 +4,8 @@ import {useFormContext, useWatch} from 'react-hook-form-mui'
 import {useTranslation} from 'react-i18next'
 import {useEventRegistration} from '@contexts/eventRegistration/EventRegistrationContext.ts'
 import {EventRegistrationFormData} from '../../pages/eventRegistration/EventRegistrationCreatePage.tsx'
-import {
-    competitionMapOf,
-    formatAmount,
-    hasAnyFees,
-    registrationFees,
-} from './eventRegistrationLogic.ts'
+import {competitionMapOf, hasAnyFees, registrationFees} from './eventRegistrationLogic.ts'
+import {useFormatMoney} from '@utils/money.ts'
 
 /**
  * Laufende Summe des Meldegelds für das, was mit diesem Absenden übertragen wird. Bleibt beim
@@ -17,6 +13,7 @@ import {
  */
 export const EventRegistrationFeeDisplay = () => {
     const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
     const formContext = useFormContext<EventRegistrationFormData>()
     const {info} = useEventRegistration()
 
@@ -52,7 +49,7 @@ export const EventRegistrationFeeDisplay = () => {
                 <Stack alignItems={{xs: 'flex-start', md: 'flex-end'}}>
                     <Typography variant={'caption'}>{t('event.registration.totalFees')}</Typography>
                     <Typography variant={'h5'} component={'p'}>
-                        {formatAmount(fees.regular)}
+                        {formatMoney(fees.regular)}
                     </Typography>
                 </Stack>
                 {info?.state !== 'REGULAR' && (
@@ -61,7 +58,7 @@ export const EventRegistrationFeeDisplay = () => {
                             {t('event.registration.lateTotalFees')}
                         </Typography>
                         <Typography variant={'h5'} component={'p'}>
-                            {formatAmount(fees.late)}
+                            {formatMoney(fees.late)}
                         </Typography>
                     </Stack>
                 )}

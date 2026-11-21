@@ -6,6 +6,7 @@ import { format } from 'date-fns'
 import { GridPaginationModel, GridSortModel } from '@mui/x-data-grid'
 import { PaginationParameters } from '@utils/ApiUtils.ts'
 import { RequestResult } from '@hey-api/client-fetch'
+import {useFormatMoney} from '@utils/money.ts'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
@@ -23,6 +24,7 @@ type Props = BaseEntityTableProps<CatererTransactionViewDto> & {
 
 const CatererTransactionTable = (props: Props) => {
   const { t } = useTranslation()
+  const formatMoney = useFormatMoney()
 
   const columns: ExtendedGridColDef<CatererTransactionViewDto>[] = [
     {
@@ -43,7 +45,7 @@ const CatererTransactionTable = (props: Props) => {
       field: 'price',
       headerName: t('catererTransaction.price'),
       minWidth: 150,
-      valueFormatter: v => v + ' €'
+      valueFormatter: (v: number | string) => formatMoney(v)
     },
     {
       field: 'createdAt',

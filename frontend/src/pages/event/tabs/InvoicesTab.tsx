@@ -22,6 +22,7 @@ import {arrayOfNotNull, getRegistrationState} from '@utils/helpers.ts'
 import InlineLink from '@components/InlineLink.tsx'
 import SelectionMenu from '@components/SelectionMenu.tsx'
 import {Alert, Box, Card, CardContent, Stack, Typography} from '@mui/material'
+import {useFormatMoney} from '@utils/money.ts'
 
 type Props = {
     event: EventDto
@@ -33,6 +34,7 @@ type InvoiceType = (typeof invoiceTypes)[number]
 
 const InvoicesTab = ({event, reloadEvent}: Props) => {
     const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
     const feedback = useFeedback()
     const user = useUser()
     const {checkPrivilege} = useUser()
@@ -120,13 +122,13 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                         <Typography>
                             <Trans
                                 i18nKey={'event.invoices.infoCard.totalAmount'}
-                                values={{amount: data?.totalAmount}}
+                                values={{amount: formatMoney(data.totalAmount)}}
                             />
                         </Typography>
                         <Typography>
                             <Trans
                                 i18nKey={'event.invoices.infoCard.paidAmount'}
-                                values={{amount: data?.paidAmount}}
+                                values={{amount: formatMoney(data.paidAmount)}}
                             />
                         </Typography>
                         {data?.producing && (
