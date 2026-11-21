@@ -3924,6 +3924,7 @@
       "hint": "Boot antippen oder Taste {{keys}}: Zeit nehmen und sofort zuordnen. Große Taste oder Leertaste: Zeit ohne Boot speichern und danach per Druck aufs Boot zuordnen.",
       "hintTouch": "Boot antippen: Zeit nehmen und sofort zuordnen. Große Fläche: Zeit ohne Boot speichern und danach durch Antippen eines Boots zuordnen.",
       "finishedCount": "{{finished}}/{{total}} im Ziel",
+      "passedCount": "{{finished}}/{{total}} durch",
       "upcomingTitle": "Als Nächstes erwartet",
       "noneExpected": "Gerade ist keine Partie auf dem Wasser.",
       "focused": "Fokussiert",

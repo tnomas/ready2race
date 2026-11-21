@@ -3924,6 +3924,7 @@
       "hint": "Tap a boat or press {{keys}}: capture and assign in one gesture. Big button or space bar: bank a time without a boat and assign it with the next press.",
       "hintTouch": "Tap a boat: capture and assign in one gesture. Big surface: bank a time without a boat and assign it by tapping a boat afterwards.",
       "finishedCount": "{{finished}}/{{total}} finished",
+      "passedCount": "{{finished}}/{{total}} passed",
       "upcomingTitle": "Expected next",
       "noneExpected": "No race is on the water right now.",
       "focused": "Focused",

@@ -1365,6 +1365,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                                     captureMode={captureMode}
                                     armed={armed}
                                     teams={teams}
+                                    split={station?.type === 'SPLIT'}
                                 />
                                 {isPhone && (
                                     <Box sx={{flex: '0 0 18%', minHeight: 96, display: 'flex'}}>

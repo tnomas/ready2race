@@ -74,6 +74,8 @@ export type MatchCaptureViewProps = {
     armed: boolean
     /** Die Teams mit Crew und Vereinskette (`/timing/teams`) – für die Beschriftung der Boote. */
     teams: TimingTeamDto[]
+    /** Zwischenzeit-Posten: gezählt wird „durch“, nicht „im Ziel“ (Befund R-30). */
+    split?: boolean
 }
 
 /** Das Ziel eines Boots-Tipps: id plus „an diesem Posten schon fertig". */
@@ -119,6 +121,7 @@ const MatchCaptureView = ({
     captureMode,
     armed,
     teams,
+    split = false,
 }: MatchCaptureViewProps) => {
     const {t} = useTranslation()
     const teamsById = useMemo(
@@ -306,10 +309,13 @@ const MatchCaptureView = ({
                             />
                         )}
                         <Typography variant="caption" color="text.secondary">
-                            {t('timing.finish.finishedCount', {
-                                finished: finishedCount,
-                                total: teams.length,
-                            })}
+                            {t(
+                                split ? 'timing.finish.passedCount' : 'timing.finish.finishedCount',
+                                {
+                                    finished: finishedCount,
+                                    total: teams.length,
+                                },
+                            )}
                         </Typography>
                     </Stack>
                 </ButtonBase>
