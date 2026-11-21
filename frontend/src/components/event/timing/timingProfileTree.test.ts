@@ -42,6 +42,12 @@ describe('optionLabel', () => {
 describe('profileLabel', () => {
     it('findet den Namen zur id', () => {
         expect(profileLabel(optionen, 'b')).toBe('Wellenstart (WELLE)')
+        // Mit Übersetzung der Startart (Befund R-25): kein roher Enum-Wert in der Auswahl.
+        expect(
+            profileLabel(optionen, 'b', grouping =>
+                grouping === 'WELLE' ? 'Welle' : 'Einzelstart',
+            ),
+        ).toBe('Wellenstart (Welle)')
     })
 
     it('ohne id gibt es nichts zu zeigen', () => {

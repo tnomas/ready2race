@@ -1431,7 +1431,7 @@
         },
         "stations": {
           "title": "Stations on the course",
-          "hint": "Which timing stations this competition passes and at which metre. Start and finish stations may be listed as well — the start at 0, the finish at the total distance — so the course is described in full. A split time is only created at stations of type “Split”, though: at the finish the official time is measured, so there is no split time there and consequently no pace for the last section. Split times are ordered by the metre, not by the order of the stations in the control room. The stations themselves are created in the Timing app under “Stations”.",
+          "hint": "Which timing stations this competition passes and at which metre. Start and finish stations may be listed as well — the start at 0, the finish at the total distance — so the course is described in full. A split time is only created at stations of type “Split”, though: at the finish the official time is measured, so there is no split time there and consequently no pace for the last section. Split times are ordered by the metre, not by the order of the stations in the control room. The stations themselves are created at the control desk under Set up › Course.",
           "distance": "Metres",
           "noStations": "This event has no capturing timing stations yet. Display stations are not offered - they never capture a time.",
           "saved": "Stations on the course saved",
@@ -1989,7 +1989,7 @@
         "title": "Timing profiles",
         "hint": "A timing profile is what a match is timed with: the race for RaceClocker, the timing mode for internal timing. It is inherited downwards from the event — competition, round and match may deviate, and the most specific level that is set applies. Every change is saved immediately. Rebuilding the competition setup itself makes its matches lose their own profiles — a round regenerated during execution keeps them.",
         "matchLevelExportHint": "The bulk start list export groups by competition. A match with a race of its own appears there under its competition's race — its start list has to be exported on its own.",
-        "noSystem": "There are no profiles for this timing system. Select “RaceClocker” or “Internal timing” above.",
+        "noSystem": "There are no profiles for this timing system. Choose the timing system in the “Basics” tab: “RaceClocker” or “Internal timing”.",
         "noOptions": "No profile has been created yet. Create a race or a timing mode above.",
         "noCompetitions": "This event has no competitions yet.",
         "event": "Whole event",

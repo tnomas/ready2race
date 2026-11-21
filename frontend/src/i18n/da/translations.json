@@ -1431,7 +1431,7 @@
         },
         "stations": {
           "title": "Poster på ruten",
-          "hint": "Hvilke tidtagningsposter denne konkurrence passerer, og ved hvilken meter. Start- og målposter må gerne føres med — starten ved 0, målet ved den samlede distance — så hele distancen er beskrevet. En mellemtid opstår dog kun ved poster af typen “Mellemtid”: ved målet måles den officielle tid, så der hverken står en mellemtid eller et tempo for den sidste strækning. Mellemtiderne ordnes efter meteren, ikke efter posternes rækkefølge i kontrolrummet. Posterne selv oprettes i appen Tidtagning under „Poster“.",
+          "hint": "Hvilke tidtagningsposter denne konkurrence passerer, og ved hvilken meter. Start- og målposter må gerne føres med — starten ved 0, målet ved den samlede distance — så hele distancen er beskrevet. En mellemtid opstår dog kun ved poster af typen “Mellemtid”: ved målet måles den officielle tid, så der hverken står en mellemtid eller et tempo for den sidste strækning. Mellemtiderne ordnes efter meteren, ikke efter posternes rækkefølge i kontrolrummet. Posterne selv oprettes på kontrolpulten under Opsæt › Bane.",
           "distance": "Meter",
           "noStations": "Der er endnu ingen registrerende tidtagningsposter for dette arrangement. Visningsposter tilbydes ikke - de registrerer ingen tider.",
           "saved": "Poster på ruten gemt",
@@ -1989,7 +1989,7 @@
         "title": "Tidtagningsprofiler",
         "hint": "En tidtagningsprofil er det, der tages tid med: løbet ved RaceClocker, tidtagningstypen ved intern tidtagning. Den arves nedad fra stævnet — konkurrence, runde og heat kan afvige, og det mest specifikke niveau, der er sat, gælder. Hver ændring gemmes med det samme. Ombygges selve konkurrenceforløbet, mister dets heats deres egne profiler — en runde, der genskabes under afviklingen, beholder dem.",
         "matchLevelExportHint": "Sameksporten af startlister grupperer pr. konkurrence. Et heat med sit eget løb optræder der under konkurrencens løb — dets startliste skal eksporteres for sig.",
-        "noSystem": "Der findes ingen profiler for dette tidtagningssystem. Vælg „RaceClocker“ eller „Intern tidtagning“ ovenfor.",
+        "noSystem": "Der findes ingen profiler for dette tidtagningssystem. Tidtagningssystemet vælges under fanen „Grundlag“: „RaceClocker“ eller „Intern tidtagning“.",
         "noOptions": "Der er endnu ikke oprettet en profil. Opret et løb eller en tidtagningstype ovenfor.",
         "noCompetitions": "Dette stævne har endnu ingen konkurrencer.",
         "event": "Hele stævnet",

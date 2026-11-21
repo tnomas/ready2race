@@ -17,7 +17,11 @@ import {
     resetTimingProfileAssignments,
     upsertTimingProfileAssignment,
 } from '@api/sdk.gen.ts'
-import {TimingProfileAssignmentRequest, TimingProfileOptionDto} from '@api/types.gen.ts'
+import {
+    TimingProfileAssignmentRequest,
+    TimingProfileOptionDto,
+    TimingStartGrouping,
+} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import Throbber from '@components/Throbber.tsx'
@@ -222,7 +226,10 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
         ? tree.competitions.filter(c => c.competitionId === competitionId)
         : tree.competitions
 
-    const label = (profile: string | null | undefined) => profileLabel(options, profile)
+    const startGroupingLabel = (grouping: TimingStartGrouping) =>
+        t(`event.timing.modes.startGrouping.${grouping}`)
+    const label = (profile: string | null | undefined) =>
+        profileLabel(options, profile, startGroupingLabel)
 
     /**
      * „Erbt (…)“ mit dem Wert der Ebene DARÜBER — das ist es, was ohne eigenen Wert gilt.
@@ -259,7 +266,7 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
             </MenuItem>
             {options.map(option => (
                 <MenuItem key={option.id} value={option.id}>
-                    {optionLabel(option)}
+                    {optionLabel(option, startGroupingLabel)}
                 </MenuItem>
             ))}
         </Select>

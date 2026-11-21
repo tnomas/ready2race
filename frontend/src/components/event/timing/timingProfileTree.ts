@@ -1,4 +1,8 @@
-import {TimingProfileCompetitionDto, TimingProfileOptionDto} from '@api/types.gen.ts'
+import {
+    TimingProfileCompetitionDto,
+    TimingProfileOptionDto,
+    TimingStartGrouping,
+} from '@api/types.gen.ts'
 
 /**
  * Reine Logik des Zeitnahmeprofil-Baums: Beschriftungen, Zähler und der Aufklapp-Zustand. Ohne
@@ -7,9 +11,24 @@ import {TimingProfileCompetitionDto, TimingProfileOptionDto} from '@api/types.ge
  * einmal gibt.
  */
 
-/** Wie ein Profil im Auswahlfeld steht: Name plus Detail in Klammern (Adresse bzw. Startart). */
-export const optionLabel = (option: TimingProfileOptionDto): string =>
-    option.detail ? `${option.name} (${option.detail})` : option.name
+/**
+ * Wie ein Profil im Auswahlfeld steht: Name plus Detail in Klammern (Adresse bzw. Startart). Die
+ * Startart liefert der Server als Enum-Wert (`WELLE`, `EINZEL`); [startGroupingLabel] macht daraus
+ * den Text der Oberfläche – roh stand dort „Regattastart Welle (WELLE)“ (Befund R-25).
+ */
+export const optionLabel = (
+    option: TimingProfileOptionDto,
+    startGroupingLabel: (grouping: TimingStartGrouping) => string = grouping => grouping,
+): string => {
+    if (!option.detail) return option.name
+    const detail = isStartGrouping(option.detail)
+        ? startGroupingLabel(option.detail)
+        : option.detail
+    return `${option.name} (${detail})`
+}
+
+const isStartGrouping = (value: string): value is TimingStartGrouping =>
+    value === 'EINZEL' || value === 'WELLE'
 
 /**
  * Die Beschriftung zu einer Profil-id, oder null. Null auch bei einer unbekannten id: Ein
@@ -18,10 +37,11 @@ export const optionLabel = (option: TimingProfileOptionDto): string =>
 export const profileLabel = (
     options: TimingProfileOptionDto[],
     profile: string | null | undefined,
+    startGroupingLabel?: (grouping: TimingStartGrouping) => string,
 ): string | null => {
     if (!profile) return null
     const option = options.find(o => o.id === profile)
-    return option ? optionLabel(option) : null
+    return option ? optionLabel(option, startGroupingLabel) : null
 }
 
 /**
