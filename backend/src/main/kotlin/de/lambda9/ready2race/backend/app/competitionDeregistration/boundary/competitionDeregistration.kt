@@ -14,13 +14,15 @@ fun Route.competitionDeregistration() {
     route("/deregistration") {
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateRegistrationGlobal)
+                // Meldestelle (GLOBAL) und Vereinskonto für die eigenen Boote (OWN, geprüft im Service).
+                val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.REGISTRATION)
                 val competitionId = !pathParam("competitionId", uuid)
                 val competitionRegistrationId = !pathParam("competitionRegistrationId", uuid)
 
                 val body = !receiveKIO(CompetitionDeregistrationRequest.example)
                 CompetitionDeregistrationService.createCompetitionDeregistration(
-                    user.id!!,
+                    user,
+                    scope,
                     competitionId,
                     competitionRegistrationId,
                     body,
@@ -30,11 +32,13 @@ fun Route.competitionDeregistration() {
 
         delete {
             call.respondComprehension {
-                !authenticate(Privilege.UpdateRegistrationGlobal)
+                val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.REGISTRATION)
                 val competitionId = !pathParam("competitionId", uuid)
                 val competitionRegistrationId = !pathParam("competitionRegistrationId", uuid)
 
                 CompetitionDeregistrationService.removeCompetitionDeregistration(
+                    user,
+                    scope,
                     competitionId,
                     competitionRegistrationId
                 )

@@ -43,12 +43,21 @@ describe('registrationEditErrorKey', () => {
 })
 
 describe('deregistrationOffered', () => {
-    const base = {alreadyDeregistered: false, canUpdateRegistration: true}
+    const base = {alreadyDeregistered: false, canUpdateRegistration: true, isLate: false}
 
-    it('bietet Abmelden erst nach dem Ende auch der Nachmeldung an (R-18)', () => {
+    it('bietet Abmelden nach Meldeschluss an, auch in der Nachmeldephase (21.11.2026)', () => {
         expect(deregistrationOffered({...base, eventRegistrationState: 'REGULAR'})).toBe(false)
-        expect(deregistrationOffered({...base, eventRegistrationState: 'LATE'})).toBe(false)
+        expect(deregistrationOffered({...base, eventRegistrationState: 'LATE'})).toBe(true)
         expect(deregistrationOffered({...base, eventRegistrationState: 'CLOSED'})).toBe(true)
+    })
+
+    it('eine Nachmeldung ist in der Nachmeldephase noch änderbar: löschen statt abmelden', () => {
+        expect(
+            deregistrationOffered({...base, isLate: true, eventRegistrationState: 'LATE'}),
+        ).toBe(false)
+        expect(
+            deregistrationOffered({...base, isLate: true, eventRegistrationState: 'CLOSED'}),
+        ).toBe(true)
     })
 
     it('nicht für abgemeldete Boote und nicht ohne Recht', () => {

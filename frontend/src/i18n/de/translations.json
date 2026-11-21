@@ -959,7 +959,7 @@
             "DEREGISTRATION_ALREADY_EXISTS": "Diese Meldung ist bereits abgemeldet.",
             "DEREGISTRATION_RESULTS_ALREADY_EXIST": "Der Lauf wird bereits gewertet. Die Abmeldung muss direkt im Ergebnis eingetragen werden.",
             "DEREGISTRATION_NOT_IN_CURRENT_ROUND": "Die Mannschaft ist in der aktuellen Runde nicht dabei - sie ist bereits ausgeschieden oder war nie dabei.",
-            "DEREGISTRATION_REGISTRATION_STILL_OPEN": "Der Meldezeitraum läuft noch. Eine Abmeldung ist erst nach Meldeschluss möglich."
+            "DEREGISTRATION_REGISTRATION_STILL_OPEN": "Diese Meldung ist noch änderbar (Meldezeitraum bzw. Nachmeldung läuft). Statt sie abzumelden, bitte die Meldung löschen."
           },
           "success": "Abmeldung erfolgreich",
           "revertDeregistration": {

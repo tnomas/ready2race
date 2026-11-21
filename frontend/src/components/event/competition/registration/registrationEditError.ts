@@ -38,16 +38,20 @@ export const registrationEditErrorKey = (error: {
 }
 
 /**
- * Ob „Abmelden“ angeboten wird (R-18). Der Server nimmt eine Abmeldung erst an, wenn die Meldung
- * der Veranstaltung ganz geschlossen ist, auch die Nachmeldung (`RegistrationStillOpen`).
- * Maßgeblich ist deshalb der Zustand der Veranstaltung, nicht der des Wettkampfs: Ein Wettkampf
- * ohne Nachmeldung steht in der Nachmeldephase schon auf „geschlossen“.
+ * Ob „Abmelden“ angeboten wird – dieselbe Regel wie der Server
+ * (`CompetitionDeregistrationLogic.stillChangeable`). Entscheidung vom 21.11.2026: Abmelden geht
+ * auch in der Nachmeldephase. Abgemeldet wird eine Meldung, deren Meldefrist vorbei ist: nach
+ * Meldeschluss die regulären, Nachmeldungen erst nach dem Ende der Nachmeldung. Solange eine Meldung
+ * noch änderbar ist, wird sie gelöscht statt abgemeldet. Maßgeblich ist der Zustand der
+ * Veranstaltung, nicht der des Wettkampfs.
  */
 export const deregistrationOffered = (props: {
     eventRegistrationState: OpenForRegistrationType
+    isLate: boolean
     alreadyDeregistered: boolean
     canUpdateRegistration: boolean
 }): boolean =>
     props.canUpdateRegistration &&
     !props.alreadyDeregistered &&
-    props.eventRegistrationState === 'CLOSED'
+    (props.eventRegistrationState === 'CLOSED' ||
+        (props.eventRegistrationState === 'LATE' && !props.isLate))

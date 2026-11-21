@@ -1,10 +1,25 @@
 package de.lambda9.ready2race.backend.app.competitionDeregistration.boundary
 
+import de.lambda9.ready2race.backend.app.eventRegistration.entity.OpenForRegistrationType
+
 /**
  * Die Entscheidung, ob eine Abmeldung noch in die Meldeliste gehört oder schon ins Ergebnis —
  * herausgezogen aus [CompetitionDeregistrationService], damit sie ohne Datenbank prüfbar ist.
  */
 object CompetitionDeregistrationLogic {
+
+    /**
+     * Ob die Meldung noch änderbar ist und deshalb gelöscht statt abgemeldet wird (Entscheidung vom
+     * 21.11.2026: Abmelden auch in der Nachmeldephase). In der regulären Meldephase ist jede Meldung
+     * änderbar, in der Nachmeldephase nur die Nachmeldungen; nach dem Ende der Nachmeldung keine.
+     * Dieselbe Regel wie `CompetitionRegistrationRepo` beim Ändern (REGULAR → nicht nachgemeldet,
+     * LATE → nachgemeldet).
+     */
+    fun stillChangeable(phase: OpenForRegistrationType, isLate: Boolean): Boolean = when (phase) {
+        OpenForRegistrationType.REGULAR -> true
+        OpenForRegistrationType.LATE -> isLate
+        OpenForRegistrationType.CLOSED -> false
+    }
 
     /**
      * Ob für ein Boot in seinem Lauf bereits gewertet wurde: entweder ist ein Platz vergeben oder

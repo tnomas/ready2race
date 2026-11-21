@@ -2,6 +2,8 @@ package de.lambda9.ready2race.backend.app.competitionDeregistration.boundary
 
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.competition.control.CompetitionRepo
 import de.lambda9.ready2race.backend.app.competition.entity.CompetitionError
 import de.lambda9.ready2race.backend.app.competitionDeregistration.control.CompetitionDeregistrationRepo
@@ -17,9 +19,9 @@ import de.lambda9.ready2race.backend.app.competitionRegistration.entity.Competit
 import de.lambda9.ready2race.backend.app.competitionSetup.boundary.CompetitionSetupService
 import de.lambda9.ready2race.backend.app.event.boundary.EventService
 import de.lambda9.ready2race.backend.app.eventInfo.boundary.EventChangeMarker
-import de.lambda9.ready2race.backend.app.eventRegistration.entity.OpenForRegistrationType
 import de.lambda9.ready2race.backend.app.timing.boundary.TimingMatchService
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
+import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWithPrivilegesRecord
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse.Companion.noData
 import de.lambda9.ready2race.backend.kio.onTrueFail
 import de.lambda9.tailwind.core.KIO
@@ -30,8 +32,19 @@ import java.util.*
 
 object CompetitionDeregistrationService {
 
+    /**
+     * Meldet ein Boot ab. Abgemeldet wird eine Meldung, deren Meldefrist vorbei ist (Entscheidung
+     * vom 21.11.2026): nach Meldeschluss jede Meldung, in der Nachmeldephase also die regulären;
+     * eine Nachmeldung erst nach dem Ende der Nachmeldung. Solange eine Meldung noch änderbar ist,
+     * zieht der Verein sie durch Löschen zurück – dann entfällt auch ihre Gebühr. Eine Abmeldung
+     * dagegen lässt die Meldung stehen (Boot „abgemeldet“, ohne Platz) und ändert keine Gebühr:
+     * Melde- und Nachmeldegebühr bleiben, wie nach Meldeschluss schon bisher.
+     *
+     * Das Vereinskonto (OWN) meldet nur Boote des eigenen Vereins ab.
+     */
     fun createCompetitionDeregistration(
-        userId: UUID,
+        user: AppUserWithPrivilegesRecord,
+        scope: Privilege.Scope,
         competitionId: UUID,
         competitionRegistrationId: UUID,
         request: CompetitionDeregistrationRequest,
@@ -40,8 +53,9 @@ object CompetitionDeregistrationService {
         // eines fremden (womöglich rundenlosen) Wettkampfs: "nicht in der aktuellen Runde" und
         // "Wertung begonnen" griffen nicht, und die Abmeldung wäre ohne Runde gespeichert für
         // immer entsperrt.
-        !CompetitionRegistrationRepo.findByIdAndCompetitionId(competitionRegistrationId, competitionId).orDie()
+        val registration = !CompetitionRegistrationRepo.findByIdAndCompetitionId(competitionRegistrationId, competitionId).orDie()
             .onNullFail { CompetitionRegistrationError.NotFound }
+        !OwnAccess.requireClub(user, scope, registration.club)
 
         !CompetitionDeregistrationRepo.exists(competitionRegistrationId).orDie().onTrueFail {
             CompetitionDeregistrationError.AlreadyExists
@@ -72,11 +86,13 @@ object CompetitionDeregistrationService {
         val competition = !CompetitionRepo.getById(competitionId).orDie()
             .onNullFail { CompetitionError.CompetitionNotFound }
         val openForRegistrationType = !EventService.getOpenForRegistrationType(competition.event!!)
-        !KIO.failOn(openForRegistrationType != OpenForRegistrationType.CLOSED) {
+        !KIO.failOn(
+            CompetitionDeregistrationLogic.stillChangeable(openForRegistrationType, registration.isLate == true)
+        ) {
             CompetitionDeregistrationError.RegistrationStillOpen
         }
 
-        val record = !request.toRecord(userId, competitionRegistrationId, currentRound?.setupRoundId)
+        val record = !request.toRecord(user.id!!, competitionRegistrationId, currentRound?.setupRoundId)
         !CompetitionDeregistrationRepo.create(record).orDie()
 
         announce(competition.event!!)
@@ -84,12 +100,15 @@ object CompetitionDeregistrationService {
     }
 
     fun removeCompetitionDeregistration(
+        user: AppUserWithPrivilegesRecord,
+        scope: Privilege.Scope,
         competitionId: UUID,
         competitionRegistrationId: UUID
     ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
 
-        !CompetitionRegistrationRepo.findByIdAndCompetitionId(competitionRegistrationId, competitionId).orDie()
+        val registration = !CompetitionRegistrationRepo.findByIdAndCompetitionId(competitionRegistrationId, competitionId).orDie()
             .onNullFail { CompetitionRegistrationError.NotFound }
+        !OwnAccess.requireClub(user, scope, registration.club)
 
         val deregistration = !CompetitionDeregistrationRepo.get(competitionRegistrationId).orDie()
             .onNullFail { CompetitionDeregistrationError.NotFound }

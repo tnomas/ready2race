@@ -28,7 +28,7 @@ import {
 import {Add, PendingActions} from '@mui/icons-material'
 import {format} from 'date-fns'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateRegistrationGlobal} from '@authorization/privileges.ts'
+import {updateRegistrationGlobal, updateRegistrationOwn} from '@authorization/privileges.ts'
 import Cancel from '@mui/icons-material/Cancel'
 import GroupRemoveIcon from '@mui/icons-material/GroupRemove'
 import GroupAddIcon from '@mui/icons-material/GroupAdd'
@@ -311,11 +311,20 @@ const CompetitionRegistrationTable = ({
         )
     }
 
+    // Meldestelle für alle Boote, Vereinskonto für die eigenen (Server: OwnAccess.requireClub).
+    const canDeregister = (entity: CompetitionRegistrationDto) =>
+        user.checkPrivilege(updateRegistrationGlobal) ||
+        (user.checkPrivilege(updateRegistrationOwn) &&
+            user.loggedIn &&
+            user.clubId !== undefined &&
+            user.clubId === entity.clubId)
+
     const customEntityActions = (entity: CompetitionRegistrationDto): EntityAction[] => [
         deregistrationOffered({
             eventRegistrationState,
+            isLate: entity.isLate,
             alreadyDeregistered: entity.deregistration !== undefined,
-            canUpdateRegistration: user.checkPrivilege(updateRegistrationGlobal),
+            canUpdateRegistration: canDeregister(entity),
         }) ? (
             <GridActionsCellItem
                 icon={<GroupRemoveIcon />}
@@ -324,7 +333,7 @@ const CompetitionRegistrationTable = ({
                 showInMenu
             />
         ) : undefined,
-        entity.deregistration !== undefined && user.checkPrivilege(updateRegistrationGlobal) ? (
+        entity.deregistration !== undefined && canDeregister(entity) ? (
             <GridActionsCellItem
                 icon={<GroupAddIcon />}
                 label={t(

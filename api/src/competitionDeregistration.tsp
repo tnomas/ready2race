@@ -26,7 +26,12 @@ model CompetitionDeregistrationRequest {
 @route("/deregistration")
 @tag("CompetitionDeregistration")
 interface CompetitionDeregistrationRoutes {
-  // Create competition deregistration
+  // Create competition deregistration. UPDATE REGISTRATION: GLOBAL for every boat, OWN for the
+  // boats of the own club. Allowed once the registration can no longer be changed: after the
+  // regular deadline for regular registrations (also during late registration), after the end of
+  // late registration for late ones; a changeable registration is deleted instead
+  // (DEREGISTRATION_REGISTRATION_STILL_OPEN). Fees are not touched: the boat stays, marked as
+  // deregistered.
   @post
   @route("")
   createDeregistration(
@@ -35,7 +40,7 @@ interface CompetitionDeregistrationRoutes {
     @body request: CompetitionDeregistrationRequest,
   ): CompetitionDeregistrationDto;
 
-  // Remove competition deregistration
+  // Remove competition deregistration (same rights as creating it)
   @delete
   @route("")
   removeDeregistration(
