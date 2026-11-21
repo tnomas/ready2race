@@ -1079,7 +1079,12 @@
           "templates": "Skabeloner for konkurrenceforløb",
           "name": "Navn",
           "description": "Beskrivelse",
-          "select": "Vælg skabelon"
+          "select": "Vælg skabelon",
+          "replace": {
+            "title": "Erstat rundestruktur?",
+            "content": "Den eksisterende rundestruktur erstattes af skabelonen „{{template}}“. Der gemmes først, når du gemmer.",
+            "ok": "Erstat"
+          }
         },
         "startTimeOffset": {
           "startTimeOffset": "Forskudt starttid",

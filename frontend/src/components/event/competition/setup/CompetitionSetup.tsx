@@ -18,6 +18,7 @@ import {catalogQuery} from '@utils/catalogQuery.ts'
 import {useTranslation} from 'react-i18next'
 import {CompetitionSetupTemplateDto} from '@api/types.gen.ts'
 import SelectionMenu from '@components/SelectionMenu.tsx'
+import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 
 type Props = {
     formContext: UseFormReturn<CompetitionSetupForm>
@@ -32,6 +33,7 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const theme = useTheme()
+    const confirmation = useConfirmation()
 
     const [roundsError] = useState<string | null>(null)
 
@@ -151,8 +153,23 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
         setAllowRoundUpdates(false)
     }
 
+    // Eine vorhandene Rundenstruktur ersetzt die Vorlage erst nach Rückfrage (R-7): Ein
+    // Fehlgriff im Menü warf sonst die von Hand gebaute Struktur weg.
     const handleSelectTemplate = async (template?: CompetitionSetupTemplateDto) => {
-        if (template) resetForm(mapCompetitionSetupTemplateDtoToForm(template).rounds)
+        if (!template) return
+        const apply = () => resetForm(mapCompetitionSetupTemplateDtoToForm(template).rounds)
+        if ((formWatch?.length ?? 0) === 0) {
+            apply()
+            return
+        }
+        confirmation.confirmAction(apply, {
+            title: t('event.competition.setup.template.replace.title'),
+            content: t('event.competition.setup.template.replace.content', {
+                template: template.name,
+            }),
+            okText: t('event.competition.setup.template.replace.ok'),
+            destructive: true,
+        })
     }
 
     return (

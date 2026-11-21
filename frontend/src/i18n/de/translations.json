@@ -1079,7 +1079,12 @@
           "templates": "Vorlagen für Wettbewerbsabläufe",
           "name": "Name",
           "description": "Beschreibung",
-          "select": "Vorlage auswählen"
+          "select": "Vorlage auswählen",
+          "replace": {
+            "title": "Rundenstruktur ersetzen?",
+            "content": "Die vorhandene Rundenstruktur wird durch die Vorlage „{{template}}“ ersetzt. Gespeichert wird erst mit „Speichern“.",
+            "ok": "Ersetzen"
+          }
         },
         "startTimeOffset": {
           "startTimeOffset": "Versetzte Startzeit",

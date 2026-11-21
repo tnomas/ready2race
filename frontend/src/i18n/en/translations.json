@@ -1079,7 +1079,12 @@
           "templates": "Competition Setup Templates",
           "name": "Name",
           "description": "Description",
-          "select": "Select template"
+          "select": "Select template",
+          "replace": {
+            "title": "Replace round structure?",
+            "content": "The existing round structure will be replaced by the template “{{template}}”. Nothing is stored until you save.",
+            "ok": "Replace"
+          }
         },
         "startTimeOffset": {
           "startTimeOffset": "Offset start time",
