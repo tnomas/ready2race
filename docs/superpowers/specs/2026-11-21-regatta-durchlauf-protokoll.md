@@ -827,3 +827,48 @@ join competition_setup_round csr on csr.competition_setup = cp.id
 where c.event = '01f8a169-c04e-43c5-9afe-b3d437ec1725'
 order by cp.identifier, csr.name;
 ```
+
+
+---
+
+# Review der Korrekturrunden (21.11.2026, 06:35–06:55)
+
+
+Gegenstand: Commits `d1bbc44c` … `0623c2a1` auf `claude/apps-ausrichter-05a36e`. Schwerpunkte 1–5 gelesen,
+6 und 7 nur kurz. Keine Migration.
+
+## Befunde
+
+| Schwere | Befund | Commit (Ursache) | Korrektur |
+|---|---|---|---|
+| mittel (Datenleck) | `GET /user/{id}/workshift` und `/task` für **fremde** Konten mit `?event=X`: READ EVENT der Veranstaltung genügte, die Liste umfasst aber Einsätze aller Veranstaltungen. In der App belegt: Konto nur an der DM-Veranstaltung liest mit `?event=<DM>` die Schichten/Aufgaben des Helfers (200), ohne `?event=` 403. Vorbestehend, aber von B1 nicht geschlossen und vom Test nicht gefragt. | `d69a42da` | `e9dcff87`: fremde Konten nur mit READ EVENT außerhalb eines Veranstaltungskontexts; RouteRights-Merkmal `notAtEvent`, Matrixtest erwartet 403 |
+| – (Lücke im Beleg) | R-26: Test deckte weder fremde Veranstaltung noch Widerruf noch ANZEIGE-Token noch Überspringen/Zurücksetzen ab | `46891bb0` | `d66536a5`: Fälle ergänzt, alle grün – Bindung trägt (validate: Hash, lebend, Veranstaltung, Posten; Sequenz über `getSequenceOfEvent`, Eintrag über seine Sequenz) |
+| gering (Altdaten) | Start-Posten der Nachtregatta zeigt die Startmarke des vor der Rundenanlage abgemeldeten Boots jetzt als „Ohne Partie · 256a8563“ (Team ist als `out` aus den Zeitnahme-Teams gefiltert) | `f76265ca` | nicht behoben (Daten; Entscheidung: Marke zurücknehmen) – RD-29 |
+| Hinweis | Abgemeldetes Boot (ohne Runde) erscheint in Durchführung und öffentlichem Ergebnis gar nicht, nur im Reiter Meldungen als „Abgemeldet (Grund)“ und im Meldeergebnis-PDF. `out`-Zeilen waren dort schon vorher ausgeblendet. | – | keine; ob „abgemeldet“ in Durchführung/Ergebnis stehen soll, ist eine Produktentscheidung |
+| Hinweis | R-26 vor der Token-Prüfung: unbekannte Sequenz → 404/400, bekannte → 401 (Existenzorakel für Kennungen, nur mit erratener UUID) | `46891bb0` | keine |
+
+Geprüft ohne Befund: R-26 Sitzung schlägt Token (mit Sitzung gilt nur das Recht); ANZEIGE/Board/Stream-Tokens
+scheitern an `record.station == stationId`; Sequenzen nur an START-Posten (`createSequence`); Teams im Rumpf an die
+Veranstaltung gebunden; `retractTimeMark`/Neuberechnung tragen `userId = null` schon für Token-Marken; RouteRights
+unverändert richtig (Sitzungsweg). R-45: `/materialType` mit UPDATE COMPETITION nur im eigenen Kontext (a1-leitung
+200, Helfer/Meldestelle 403, nur-DM-Konto nur mit `?event=<DM>`), alter ⚙-Abschnitt samt Import entfernt, i18n auf
+der Einrichten-Seite weiterverwendet. R-23: `null`-Runde entsteht nur, solange es keine Läufe gibt
+(`getCurrentAndNextRound`), Löschen danach gesperrt (`IsLocked`); alle Kotlin-Stellen rufen `appliesToRound`, die drei
+Views schreiben dieselbe Bedingung; `MatchByeRepo` joint ohne Runde (wie vorher). R-24: Ummeldungen sind je Runde
+(`getViewByRound`, Folgerunden erben über `inherited_from`), frühere Läufe zeigen also nicht die spätere Ersatzperson.
+R-16: wieder meldbar ist nur, wer schon in **dieser** Vereinsmeldung steht (aus der DB gelesen) – keine Einschleusung.
+R-40: Gesamtzeile = `totalAmount` des Rechnungsbetrags, Formatierer lokal.
+
+## In der App gesehen (8139, altes Jar)
+
+Bestätigt: M1x Hauke Rathjen statt Sven Ingwersen (Durchführung, öffentlich, Start-Posten); M4x Vereinskette
+(Durchführung als Meldestelle, öffentlich `clubsShort`, Start-Posten); Start-Link mit „Startsequenz starten“, keine
+Fehlermeldung, keine 4xx/5xx; a1-leitung „Veranstaltung einrichten“ mit „Anbieter einladen“ (200); Helfer-Übersicht mit
+eigener Aufgabe (Schichten 0: einzige Schicht liegt vor `timeFrom = jetzt`). Nicht angesehen: Sprecher-Board.
+
+## Nicht geprüft
+
+Schwerpunkt 6 (R-15: Leser von `participant_for_event.club_name` gegen `club_id`) nur bis R-16; Schwerpunkt 7 nur R-37
+(Frontend-Vorgabe; Backend-Vorgaben in Import/Vorlagen nicht) und R-40; R-18/19-Fehlercodes nicht gegengelesen;
+R-24 Sonderfälle (mehrere Ummeldungen, Rücktausch, Reihenfolge) nur über den Code, kein Test ergänzt;
+`getScansByCompetition` liest die gemeldete Crew (Ersatzperson-Scans zählen dort ggf. nicht) – nicht verfolgt.
