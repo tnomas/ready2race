@@ -16,21 +16,15 @@ const Dashboard = () => {
     const {t} = useTranslation()
     const user = useUser()
 
-    const {userId, clubId, registrationReadPrivilege, eventReadPrivilege, eventReadAny} =
-        useMemo(() => {
-            return {
-                userId: user.loggedIn && user.id,
-                // Irgendein Leserecht auf Veranstaltungen (auch OWN, etwa Vereinsvertretungen)
-                eventReadAny:
-                    user.loggedIn && user.getPrivilegeScope('READ', 'EVENT') !== undefined,
-                clubId: user.loggedIn && user.clubId,
-                registrationReadPrivilege: user.checkPrivilege(readRegistrationGlobal),
-                eventReadPrivilege: user.loggedIn
-                    ? user.clubId === undefined &&
-                      user.getPrivilegeScope('READ', 'EVENT') !== undefined
-                    : false,
-            }
-        }, [user])
+    const {userId, clubId, registrationReadPrivilege, eventReadAny} = useMemo(() => {
+        return {
+            userId: user.loggedIn && user.id,
+            // Irgendein Leserecht auf Veranstaltungen (auch OWN, etwa Vereinsvertretungen)
+            eventReadAny: user.loggedIn && user.getPrivilegeScope('READ', 'EVENT') !== undefined,
+            clubId: user.loggedIn && user.clubId,
+            registrationReadPrivilege: user.checkPrivilege(readRegistrationGlobal),
+        }
+    }, [user])
 
     return (
         <Box>
@@ -46,7 +40,9 @@ const Dashboard = () => {
                     sehen gleich danach die offenen Meldestrecken. */}
                 {eventReadAny && <CurrentEventsWidget />}
                 {clubId && <UpcomingEventsWidget />}
-                {userId && eventReadPrivilege && (
+                {/* Die eigenen Aufgaben und Schichten liefert der Server jedem Konto (OwnAccess,
+                    d69a42da) – auch dem eingeteilten Helfer ohne READ EVENT (Befund R-43). */}
+                {userId && (
                     <>
                         <TasksWidget userId={userId} />
                         <ShiftWidget userId={userId} />
