@@ -752,11 +752,23 @@ object TimingService {
         val assignments = !TimingAssignmentRepo.getByTimeMarks(marks.map { it.id }).orDie()
         val assignmentByMark = assignments.associateBy({ it.timeMark }, { it.competitionMatchTeam })
 
+        // Marken an der Zeile eines Boots, das nicht startet (`out`: abgemeldet bzw. als Platzhalter
+        // mitgeführt), haben am Posten keinen Nutzen: Sie gehen in keine Zeit ein
+        // (TimingOfficialTimeService), das Boot ist kein Ziel einer Zuordnung (TimingTeamRepo), und
+        // eine `out`-Zeile wird nie wieder Starter (Rücknahme der Abmeldung ist dann gesperrt).
+        // Die Liste führt sie deshalb nicht mehr als „ohne Partie“; in der Datenbank bleiben sie
+        // (Entscheidung vom 21.11.2026). Gelöscht wird nichts.
+        val outTeamIds = (!CompetitionMatchTeamRepo.getByIds(assignments.mapNotNull { it.competitionMatchTeam }.distinct()).orDie())
+            .filter { it.out == true }
+            .mapNotNull { it.id }
+            .toSet()
+
         stations.sortedBy { it.sorting }.traverse { it.toDto() }.map { stationDtos ->
             ApiResponse.Dto(
                 TimingStateDto(
                     stations = stationDtos,
-                    timeMarks = marks.sortedBy { it.timestampMillis }
+                    timeMarks = marks.filter { assignmentByMark[it.id] !in outTeamIds }
+                        .sortedBy { it.timestampMillis }
                         .map { timeMarkDto(it, assignmentByMark[it.id]) },
                 )
             )
