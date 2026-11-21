@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionExecution.control
 
+import de.lambda9.ready2race.backend.app.competitionDeregistration.control.CompetitionDeregistrationRepo
 import de.lambda9.ready2race.backend.database.*
 import de.lambda9.ready2race.backend.database.generated.tables.records.CompetitionMatchTeamRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_MATCH_TEAM
@@ -136,7 +137,7 @@ object CompetitionMatchTeamRepo {
                 .leftJoin(COMPETITION_DEREGISTRATION)
                 .on(
                     COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION)
-                        .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
+                        .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
                 )
                 .leftJoin(EVENT_REGISTRATION).on(EVENT_REGISTRATION.ID.eq(COMPETITION_REGISTRATION.EVENT_REGISTRATION))
                 .leftJoin(EVENT).on(EVENT_REGISTRATION.EVENT.eq(EVENT.ID))
@@ -209,13 +210,17 @@ object CompetitionMatchTeamRepo {
                 .leftJoin(COMPETITION_DEREGISTRATION)
                 .on(
                     COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION)
-                        .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
+                        .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
                 )
                 .leftJoin(EVENT_REGISTRATION).on(EVENT_REGISTRATION.ID.eq(COMPETITION_REGISTRATION.EVENT_REGISTRATION))
                 .leftJoin(EVENT).on(EVENT_REGISTRATION.EVENT.eq(EVENT.ID))
                 .leftJoin(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM)
                 .on(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.COMPETITION_MATCH_TEAM.eq(COMPETITION_MATCH_TEAM.ID))
                 .where(COMPETITION_MATCH_TEAM.COMPETITION_MATCH.eq(matchId))
+                // Nicht fahrende Zeilen (`out`: vor der Rundenanlage abgemeldet bzw. aus einer
+                // Vorrunde als Platzhalter mitgeführt) sind keine Starter - wie in der Durchführung
+                // und im Ergebnis (getTeamsForMatchResult).
+                .and(COMPETITION_MATCH_TEAM.OUT.isTrue.not())
                 .orderBy(
                     COMPETITION_MATCH_TEAM.START_NUMBER.asc().nullsLast(),
                     COMPETITION_REGISTRATION.NAME.asc().nullsLast(),
@@ -284,7 +289,7 @@ object CompetitionMatchTeamRepo {
                 .leftJoin(COMPETITION_DEREGISTRATION)
                 .on(
                     COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION)
-                        .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
+                        .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
                 )
                 .leftJoin(EVENT_REGISTRATION).on(EVENT_REGISTRATION.ID.eq(COMPETITION_REGISTRATION.EVENT_REGISTRATION))
                 .leftJoin(EVENT).on(EVENT_REGISTRATION.EVENT.eq(EVENT.ID))
@@ -292,6 +297,10 @@ object CompetitionMatchTeamRepo {
                 .leftJoin(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM)
                 .on(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.COMPETITION_MATCH_TEAM.eq(COMPETITION_MATCH_TEAM.ID))
                 .where(COMPETITION_MATCH_TEAM.COMPETITION_MATCH.eq(matchId))
+                // Nicht fahrende Zeilen (`out`: vor der Rundenanlage abgemeldet bzw. aus einer
+                // Vorrunde als Platzhalter mitgeführt) sind keine Starter - wie in der Durchführung
+                // und im Ergebnis (getTeamsForMatchResult).
+                .and(COMPETITION_MATCH_TEAM.OUT.isTrue.not())
                 .orderBy(
                     COMPETITION_MATCH_TEAM.START_NUMBER.asc().nullsLast(),
                     COMPETITION_REGISTRATION.NAME.asc().nullsLast(),

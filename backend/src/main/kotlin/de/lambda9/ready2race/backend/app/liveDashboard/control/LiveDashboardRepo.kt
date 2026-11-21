@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.liveDashboard.control
 
+import de.lambda9.ready2race.backend.app.competitionDeregistration.control.CompetitionDeregistrationRepo
 import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchTeamRepo
 import de.lambda9.ready2race.backend.database.generated.tables.references.*
 import de.lambda9.tailwind.jooq.JIO
@@ -132,7 +133,7 @@ object LiveDashboardRepo {
             .leftJoin(COMPETITION_DEREGISTRATION)
             .on(
                 COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION)
-                    .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
+                    .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
             )
             .leftJoin(TIMECODE).on(COMPETITION_MATCH_TEAM.TIMECODE.eq(TIMECODE.ID))
             .leftJoin(RATING_CATEGORY).on(RATING_CATEGORY.ID.eq(COMPETITION_REGISTRATION.RATING_CATEGORY))
@@ -212,10 +213,12 @@ object LiveDashboardRepo {
                         .from(COMPETITION_DEREGISTRATION)
                         .where(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION))
                         .and(
-                            COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(
-                                DSL.select(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND)
-                                    .from(COMPETITION_SETUP_MATCH)
-                                    .where(COMPETITION_SETUP_MATCH.ID.eq(matchId))
+                            CompetitionDeregistrationRepo.appliesToRound(
+                                DSL.field(
+                                    DSL.select(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND)
+                                        .from(COMPETITION_SETUP_MATCH)
+                                        .where(COMPETITION_SETUP_MATCH.ID.eq(matchId))
+                                )
                             )
                         )
                 )

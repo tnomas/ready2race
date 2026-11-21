@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionExecution.control
 
+import de.lambda9.ready2race.backend.app.competitionDeregistration.control.CompetitionDeregistrationRepo
 import de.lambda9.ready2race.backend.app.competitionExecution.entity.BulkStartlistCompetitionRow
 import de.lambda9.ready2race.backend.app.competitionExecution.entity.MatchForRunningStatusDto
 import de.lambda9.ready2race.backend.app.competitionExecution.entity.RaceClockerPullMatch
@@ -231,7 +232,7 @@ object CompetitionMatchRepo {
                         selectOne()
                             .from(COMPETITION_DEREGISTRATION)
                             .where(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION))
-                            .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_ROUND.ID))
+                            .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_ROUND.ID))
                     )
                 )
         )
@@ -494,7 +495,7 @@ object CompetitionMatchRepo {
                             selectOne()
                                 .from(COMPETITION_DEREGISTRATION)
                                 .where(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION))
-                                .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_ROUND.ID))
+                                .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_ROUND.ID))
                         ))
                 )
             )

@@ -1005,8 +1005,11 @@ from competition_match_team cmt
          left join competition_registration cr on cr.id = cmt.competition_registration
          left join club c on c.id = cr.club
          left join registered_competition_team_participant rctp on cr.id = rctp.team_id
+         -- Abmeldung trifft die Runde: in ihr erklärt oder ohne Runde (vor der Rundenanlage, gilt
+         -- für den ganzen Wettkampf). Dieselbe Regel wie CompetitionDeregistrationRepo.appliesToRound.
          left join competition_deregistration cd
-                   on cr.id = cd.competition_registration and cd.competition_setup_round = csm.competition_setup_round
+                   on cr.id = cd.competition_registration
+                       and (cd.competition_setup_round is null or cd.competition_setup_round = csm.competition_setup_round)
          left join rating_category rc on cr.rating_category = rc.id
          left join timecode tc on cmt.timecode = tc.id
          left join event_registration er on cr.event_registration = er.id
@@ -1202,7 +1205,9 @@ select cmt.competition_match,
        exists(select 1
               from competition_deregistration
               where competition_registration = cr.id
-                and competition_setup_round = csm.competition_setup_round)              as deregistered,
+                -- ohne Runde: gilt für den ganzen Wettkampf (CompetitionDeregistrationRepo.appliesToRound)
+                and (competition_setup_round is null
+                  or competition_setup_round = csm.competition_setup_round))            as deregistered,
        coalesce(array_agg(distinct rctp) filter (where rctp.team_id is not null), '{}') as participants,
        coalesce(array_agg(distinct sv) filter (where sv.id is not null), '{}')          as substitutions,
        emf.number                                                                       as material_number,
@@ -1458,7 +1463,8 @@ where exists(select 1
                                        and not exists(select 1
                                                       from competition_deregistration cd
                                                       where cd.competition_registration = cmt.competition_registration
-                                                        and cd.competition_setup_round = csr.id)))));
+                                                        and (cd.competition_setup_round is null
+                                                          or cd.competition_setup_round = csr.id))))));
 
 create view competition_match_for_event as
 select cm.competition_setup_match                                                      as match_id,

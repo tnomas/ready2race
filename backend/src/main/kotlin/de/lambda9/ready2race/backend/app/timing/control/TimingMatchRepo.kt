@@ -129,6 +129,10 @@ object TimingMatchRepo {
             .leftJoin(CLUB).on(CLUB.ID.eq(COMPETITION_REGISTRATION.CLUB))
             .where(COMPETITION.EVENT.eq(eventId))
             .and(internSystem)
+            // Nur fahrende Boote: eine `out`-Zeile (vor der Rundenanlage abgemeldet, Platzhalter
+            // aus einer Vorrunde) startet nicht - sonst stünde sie an der Startanlage, bekäme eine
+            // Startzeit aus der Sequenz und der Lauf würde nie „alle im Ziel“ (Befund R-23).
+            .and(COMPETITION_MATCH_TEAM.OUT.isTrue.not())
             .fetch { record ->
                 TimingMatchTeamRow(
                     setupMatchId = record[COMPETITION_MATCH_TEAM.COMPETITION_MATCH]!!,

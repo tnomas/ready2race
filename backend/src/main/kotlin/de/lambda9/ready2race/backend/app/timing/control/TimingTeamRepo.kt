@@ -45,6 +45,8 @@ object TimingTeamRepo {
             // A bye is never raced (V202608121300 materializes the name for exactly this kind of
             // check), so its team is no capture or assignment target - unless it must race.
             .and(COMPETITION_MATCH.BYE_NAME.isNull.or(COMPETITION_MATCH.BYE_MUST_RACE.isTrue))
+            // Eine nicht fahrende Zeile (`out`) ist kein Erfassungsziel (TimingMatchRepo.getMatchTeamsByEvent).
+            .and(COMPETITION_MATCH_TEAM.OUT.isTrue.not())
             .fetch()
     }
 }

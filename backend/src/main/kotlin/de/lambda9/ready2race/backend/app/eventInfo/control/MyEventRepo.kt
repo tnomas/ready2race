@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventInfo.control
 
+import de.lambda9.ready2race.backend.app.competitionDeregistration.control.CompetitionDeregistrationRepo
 import de.lambda9.ready2race.backend.app.material.entity.MaterialRequestStatus
 import de.lambda9.ready2race.backend.database.generated.tables.references.CLUB
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION
@@ -90,7 +91,7 @@ object MyEventRepo {
                         selectOne()
                             .from(COMPETITION_DEREGISTRATION)
                             .where(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(innerTeam.COMPETITION_REGISTRATION))
-                            .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_ROUND.ID))
+                            .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_ROUND.ID))
                     )
                 )
         )
@@ -167,7 +168,7 @@ object MyEventRepo {
             .leftJoin(COMPETITION_DEREGISTRATION)
             .on(
                 COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_REGISTRATION.ID)
-                    .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_ROUND.ID))
+                    .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_ROUND.ID))
             )
             .leftJoin(TIMECODE).on(COMPETITION_MATCH_TEAM.TIMECODE.eq(TIMECODE.ID))
             .leftJoin(COMPETITION_REGISTRATION_NAMED_PARTICIPANT)

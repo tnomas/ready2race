@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventSchedule.control
 
+import de.lambda9.ready2race.backend.app.competitionDeregistration.control.CompetitionDeregistrationRepo
 import de.lambda9.ready2race.backend.database.*
 import de.lambda9.ready2race.backend.database.generated.tables.records.EventScheduleSlotRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.*
@@ -64,7 +65,7 @@ object EventScheduleRepo {
             selectOne()
                 .from(COMPETITION_DEREGISTRATION)
                 .where(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION))
-                .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
+                .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
         )
 
         // "Erledigt" ist wortgleich zu LiveDashboardLogic.teamIsSettled (Platz ODER ausgeschieden
@@ -194,7 +195,7 @@ object EventScheduleRepo {
                         selectOne()
                             .from(COMPETITION_DEREGISTRATION)
                             .where(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION))
-                            .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
+                            .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
                     )
             )
         ).`as`("match_open")
@@ -407,7 +408,7 @@ object EventScheduleRepo {
                 selectOne()
                     .from(COMPETITION_DEREGISTRATION)
                     .where(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION))
-                    .and(COMPETITION_DEREGISTRATION.COMPETITION_SETUP_ROUND.eq(setupRoundId))
+                    .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND))
             )
             .groupBy(COMPETITION_MATCH.COMPETITION_SETUP_MATCH)
             .having(DSL.count(COMPETITION_MATCH_TEAM.ID).ge(2))
