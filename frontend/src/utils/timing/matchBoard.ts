@@ -139,9 +139,7 @@ export function expectedFinishMatches(
     return {
         current,
         upcoming:
-            current.length === 0
-                ? matches.find(match => match.progress === 'OPEN')
-                : undefined,
+            current.length === 0 ? matches.find(match => match.progress === 'OPEN') : undefined,
     }
 }
 
@@ -296,25 +294,4 @@ export function sequenceMatchDiffersFromFocus(
 ): boolean {
     if (sequenceMatch === undefined || focusedMatch === undefined) return false
     return sequenceMatch.competitionSetupMatch !== focusedMatch.competitionSetupMatch
-}
-
-export type SequenceControlHintKey =
-    | 'timing.matches.sequenceNeedsLogin'
-    | 'timing.matches.sequenceNeedsLoginNoCapture'
-
-/**
- * Lässt sich die Startsequenz an diesem Gerät steuern? Die Sequenz-Routen
- * (`/timing/sequences/**`) verlangen eine Sitzung; ein Gerät, das nur per Geräte-Token am Posten
- * hängt, bekäme auf jeden Sequenz-Knopf einen 401. Statt der Knöpfe steht dann ein Hinweis - der
- * eine Satz zeigt auf den Stempel, der andere sagt, dass er abgeschaltet ist (seine Vorgabe ist
- * AUS, siehe `noStartSequenceNoCaptureHint`). Angemeldet: null, kein Hinweis.
- */
-export function sequenceControlHint(
-    loggedIn: boolean,
-    manualCaptureVisible: boolean,
-): SequenceControlHintKey | null {
-    if (loggedIn) return null
-    return manualCaptureVisible
-        ? 'timing.matches.sequenceNeedsLogin'
-        : 'timing.matches.sequenceNeedsLoginNoCapture'
 }

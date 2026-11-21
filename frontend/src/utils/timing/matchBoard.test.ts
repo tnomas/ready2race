@@ -11,7 +11,6 @@ import {
     modeChipParts,
     pendingAssignmentMark,
     resolveStartSelection,
-    sequenceControlHint,
     sequenceMatchDiffersFromFocus,
     sequenceRequestFromMode,
     startSelectionFor,
@@ -398,18 +397,5 @@ describe('sequenceMatchDiffersFromFocus', () => {
         expect(sequenceMatchDiffersFromFocus(match('a', 'OPEN'), match('a', 'OPEN'))).toBe(false)
         expect(sequenceMatchDiffersFromFocus(undefined, match('a', 'OPEN'))).toBe(false)
         expect(sequenceMatchDiffersFromFocus(match('a', 'OPEN'), undefined)).toBe(false)
-    })
-})
-
-describe('sequenceControlHint', () => {
-    it('angemeldet: kein Hinweis, die Sequenz ist bedienbar', () => {
-        expect(sequenceControlHint(true, true)).toBeNull()
-        expect(sequenceControlHint(true, false)).toBeNull()
-    })
-
-    it('nur mit Geräte-Token: Hinweis statt Knöpfen, je nachdem ob der Stempel da ist', () => {
-        // Die Sequenz-Routen verlangen eine Sitzung; ein Knopf liefe in einen 401.
-        expect(sequenceControlHint(false, true)).toBe('timing.matches.sequenceNeedsLogin')
-        expect(sequenceControlHint(false, false)).toBe('timing.matches.sequenceNeedsLoginNoCapture')
     })
 })

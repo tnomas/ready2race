@@ -7,7 +7,6 @@ import {TimingMatchDto, TimingTeamDto} from '@api/types.gen.ts'
 import {useFeedback} from '@utils/hooks.ts'
 import {UseSequenceResult} from '@utils/timing/useSequence.ts'
 import {
-    sequenceControlHint,
     sequenceMatchDiffersFromFocus,
     sequenceRequestFromMode,
     startSequenceOffByMode,
@@ -40,11 +39,6 @@ export type StartBoardPanelProps = {
      * den Stempel zeigt, zeigte dann auf eine leere Fläche.
      */
     manualCaptureVisible: boolean
-    /**
-     * Ob an diesem Gerät eine Sitzung besteht. Die Sequenz-Routen verlangen eine; ein Gerät, das
-     * nur per Geräte-Token am Posten hängt, bekommt statt des Startknopfs einen Hinweis.
-     */
-    sequenceControlAvailable: boolean
     onPause: () => void
     onResume: () => void
     onRewind: () => void
@@ -73,7 +67,6 @@ const StartBoardPanel = ({
     onOpenMenu,
     menuAvailable,
     manualCaptureVisible,
-    sequenceControlAvailable,
     onPause,
     onResume,
     onRewind,
@@ -133,11 +126,8 @@ const StartBoardPanel = ({
     // Sperre — und dessen Vorgabe ist AUS. Deshalb nimmt der Hinweis unten `manualCaptureVisible`
     // dazu, statt den Stempel als gegeben anzunehmen.
     const sequenceOffByMode = startSequenceOffByMode(focusedMatch?.timingMode)
-    // Ohne Sitzung kein Sequenz-Knopf (er liefe in einen 401), sondern der Hinweis. Ist die
-    // Sequenz am Typ ohnehin abgeschaltet, sagt das der Hinweis darüber schon.
-    const controlHint = sequenceOffByMode
-        ? null
-        : sequenceControlHint(sequenceControlAvailable, manualCaptureVisible)
+    // Die Sequenz bedient auch das geteilte Posten-Gerät ohne Anmeldung (Geräte-Token des eigenen
+    // Postens, Befund R-26) - einen Hinweis „nur angemeldet“ gibt es deshalb nicht mehr.
     // Der Lauf der Sequenz - nicht der fokussierte: der Fokus rückt nach einem Start weiter.
     const sequenceMatch = matchOfSequence(matches, sequence)
     const startDisabled =
@@ -229,12 +219,6 @@ const StartBoardPanel = ({
                     </Alert>
                 )}
 
-            {controlHint !== null && focusedMatch !== undefined && (
-                <Alert severity={manualCaptureVisible ? 'info' : 'warning'} sx={{flexShrink: 0}}>
-                    {t(controlHint)}
-                </Alert>
-            )}
-
             {sequence !== undefined && (
                 <SequenceStatusBar
                     sequence={sequence}
@@ -267,37 +251,35 @@ const StartBoardPanel = ({
             {/* Der EINE Startknopf: groß genug für den Daumen am Wasser, beschriftet mit der
                 Partie, die er startet. Während einer laufenden Sequenz ist er gesperrt — erst
                 abschließen (oder abbrechen), dann die nächste Partie. */}
-            {controlHint === null && (
-                <ButtonBase
-                    onClick={handleStart}
-                    disabled={startDisabled}
-                    focusRipple
-                    sx={{
-                        flexGrow: 1,
-                        width: 1,
-                        minHeight: 120,
-                        borderRadius: 2,
-                        bgcolor: startDisabled ? 'action.disabledBackground' : 'primary.main',
-                        color: startDisabled ? 'text.disabled' : 'primary.contrastText',
-                        transition: 'background-color 0.1s',
-                        '&:active': startDisabled ? undefined : {bgcolor: 'primary.dark'},
-                    }}>
-                    <Stack alignItems="center" spacing={1} sx={{px: 2, minWidth: 0}}>
-                        <PlayArrowIcon sx={{fontSize: {xs: 48, sm: 72}}} />
-                        <Typography
-                            variant="h5"
-                            component="span"
-                            textAlign="center"
-                            sx={{wordBreak: 'break-word'}}>
-                            {focusedMatch !== undefined
-                                ? t('timing.matches.startFocused', {
-                                      match: matchTitle(focusedMatch),
-                                  })
-                                : t('timing.matches.start')}
-                        </Typography>
-                    </Stack>
-                </ButtonBase>
-            )}
+            <ButtonBase
+                onClick={handleStart}
+                disabled={startDisabled}
+                focusRipple
+                sx={{
+                    flexGrow: 1,
+                    width: 1,
+                    minHeight: 120,
+                    borderRadius: 2,
+                    bgcolor: startDisabled ? 'action.disabledBackground' : 'primary.main',
+                    color: startDisabled ? 'text.disabled' : 'primary.contrastText',
+                    transition: 'background-color 0.1s',
+                    '&:active': startDisabled ? undefined : {bgcolor: 'primary.dark'},
+                }}>
+                <Stack alignItems="center" spacing={1} sx={{px: 2, minWidth: 0}}>
+                    <PlayArrowIcon sx={{fontSize: {xs: 48, sm: 72}}} />
+                    <Typography
+                        variant="h5"
+                        component="span"
+                        textAlign="center"
+                        sx={{wordBreak: 'break-word'}}>
+                        {focusedMatch !== undefined
+                            ? t('timing.matches.startFocused', {
+                                  match: matchTitle(focusedMatch),
+                              })
+                            : t('timing.matches.start')}
+                    </Typography>
+                </Stack>
+            </ButtonBase>
         </Stack>
     )
 }

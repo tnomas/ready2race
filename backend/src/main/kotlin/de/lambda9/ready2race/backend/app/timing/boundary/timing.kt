@@ -1,6 +1,12 @@
 package de.lambda9.ready2race.backend.app.timing.boundary
 
+import de.lambda9.ready2race.backend.app.App
+import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
+import de.lambda9.ready2race.backend.app.timing.entity.TimingError
+import de.lambda9.tailwind.core.KIO
+import io.ktor.server.application.ApplicationCall
+import java.util.UUID
 import de.lambda9.ready2race.backend.app.timing.entity.AssignTimeMarkRequest
 import de.lambda9.ready2race.backend.app.timing.entity.CompetitionTimingStationsRequest
 import de.lambda9.ready2race.backend.app.timing.entity.ComputeOfficialTimesRequest
@@ -26,6 +32,31 @@ import io.ktor.server.sessions.*
 
 /** Header a timing device presents instead of a session (see `TimingDeviceTokenService`). */
 const val TIMING_DEVICE_TOKEN_HEADER = "X-Timing-Device-Token"
+
+/**
+ * Wer eine laufende Startsequenz bedient (Starten, Anhalten, Fortsetzen, Zurücksetzen, Abbrechen,
+ * Überspringen): angemeldet mit Zeitnahme-Recht - dann die Kennung des Kontos -, oder ohne Sitzung
+ * als geteiltes Gerät GENAU des Postens, an dem die Sequenz läuft - dann null (Befund R-26). Der
+ * Teilen-Dialog verspricht ein Gerät „ohne Anmeldung“; am Start hieß das bis zum 21.11.2026, dass
+ * es weder die Sequenz steuern noch (bei abgeschaltetem Stempel) einen Start erfassen konnte.
+ * Die Bindung an den eigenen Posten ist dieselbe wie bei Zeitmarken und Scharfschaltung (ADR-0088).
+ */
+private fun ApplicationCall.sequenceOperator(
+    eventId: UUID,
+    stationOfSequence: App<TimingError, UUID>,
+): App<ServiceError, UUID?> {
+    val deviceToken = request.header(TIMING_DEVICE_TOKEN_HEADER)
+    val hasSession = sessions.get<UserSession>()?.token != null
+    return if (deviceToken != null && !hasSession) {
+        KIO.comprehension {
+            val stationId = !stationOfSequence
+            !TimingDeviceTokenService.validate(deviceToken, eventId, stationId)
+            KIO.ok(null)
+        }
+    } else {
+        authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal).map { it.id!! }
+    }
+}
 
 fun Route.timing() {
     route("/timing") {
@@ -398,12 +429,24 @@ fun Route.timing() {
 
             post {
                 call.respondComprehension {
-                    val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                     val eventId = !pathParam("eventId", uuid)
-                    val body = !receiveKIO(CreateSequenceRequest.example)
-                    // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
-                    !requireInContext("stationId" to body.station, "teamId" to body.teams)
-                    TimingSequenceService.createSequence(body, user.id!!, eventId)
+                    val deviceToken = call.request.header(TIMING_DEVICE_TOKEN_HEADER)
+                    val hasSession = call.sessions.get<UserSession>()?.token != null
+
+                    // Geteiltes Posten-Gerät ohne Sitzung: nur am eigenen Posten (Befund R-26) -
+                    // dieselbe Bindung wie beim Zeitmarken-POST. Der Service prüft Posten-Art
+                    // (START) und dass jedes Team zur Veranstaltung gehört.
+                    if (deviceToken != null && !hasSession) {
+                        val body = !receiveKIO(CreateSequenceRequest.example)
+                        !TimingDeviceTokenService.validate(deviceToken, eventId, body.station)
+                        TimingSequenceService.createSequence(body, null, eventId)
+                    } else {
+                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
+                        val body = !receiveKIO(CreateSequenceRequest.example)
+                        // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
+                        !requireInContext("stationId" to body.station, "teamId" to body.teams)
+                        TimingSequenceService.createSequence(body, user.id!!, eventId)
+                    }
                 }
             }
 
@@ -429,19 +472,25 @@ fun Route.timing() {
 
                 post("/start") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val sequenceId = !pathParam("sequenceId", uuid)
-                        TimingSequenceService.startSequence(sequenceId, user.id!!, eventId)
+                        val operator = !call.sequenceOperator(
+                            eventId,
+                            TimingSequenceService.stationOfSequence(sequenceId, eventId),
+                        )
+                        TimingSequenceService.startSequence(sequenceId, operator, eventId)
                     }
                 }
 
                 post("/abort") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val sequenceId = !pathParam("sequenceId", uuid)
-                        TimingSequenceService.abortSequence(sequenceId, user.id!!, eventId)
+                        val operator = !call.sequenceOperator(
+                            eventId,
+                            TimingSequenceService.stationOfSequence(sequenceId, eventId),
+                        )
+                        TimingSequenceService.abortSequence(sequenceId, operator, eventId)
                     }
                 }
 
@@ -450,37 +499,49 @@ fun Route.timing() {
                 // ist derselbe Eingriff in dieselbe laufende Sequenz, nur schonender.
                 post("/pause") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val sequenceId = !pathParam("sequenceId", uuid)
-                        TimingSequenceService.pauseSequence(sequenceId, user.id!!, eventId)
+                        val operator = !call.sequenceOperator(
+                            eventId,
+                            TimingSequenceService.stationOfSequence(sequenceId, eventId),
+                        )
+                        TimingSequenceService.pauseSequence(sequenceId, operator, eventId)
                     }
                 }
 
                 post("/resume") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val sequenceId = !pathParam("sequenceId", uuid)
-                        TimingSequenceService.resumeSequence(sequenceId, user.id!!, eventId)
+                        val operator = !call.sequenceOperator(
+                            eventId,
+                            TimingSequenceService.stationOfSequence(sequenceId, eventId),
+                        )
+                        TimingSequenceService.resumeSequence(sequenceId, operator, eventId)
                     }
                 }
 
                 post("/rewind") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val sequenceId = !pathParam("sequenceId", uuid)
-                        TimingSequenceService.rewindSequence(sequenceId, user.id!!, eventId)
+                        val operator = !call.sequenceOperator(
+                            eventId,
+                            TimingSequenceService.stationOfSequence(sequenceId, eventId),
+                        )
+                        TimingSequenceService.rewindSequence(sequenceId, operator, eventId)
                     }
                 }
 
                 post("/entries/{entryId}/skip") {
                     call.respondComprehension {
-                        val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val entryId = !pathParam("entryId", uuid)
-                        TimingSequenceService.skipEntry(entryId, user.id!!, eventId)
+                        val operator = !call.sequenceOperator(
+                            eventId,
+                            TimingSequenceService.stationOfEntry(entryId, eventId),
+                        )
+                        TimingSequenceService.skipEntry(entryId, operator, eventId)
                     }
                 }
             }

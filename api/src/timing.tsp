@@ -862,6 +862,10 @@ interface TimingRoutes {
     @path timeMarkId: uuid,
   ): void;
 
+  // Arms a server-driven start sequence on a START station. With a user session: UPDATE TIMING or
+  // UPDATE APP_TIMING. Without a session, a device token of exactly this START station
+  // (X-Timing-Device-Token) may arm it and run it (start, pause, resume, rewind, abort, skip): a
+  // shared station device runs its own start line, never another station's (ADR-0088).
   @post
   @route("/sequences")
   @operationId("createTimingSequence")

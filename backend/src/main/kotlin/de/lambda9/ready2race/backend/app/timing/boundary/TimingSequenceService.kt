@@ -46,7 +46,7 @@ object TimingSequenceService {
 
     fun createSequence(
         request: CreateSequenceRequest,
-        userId: UUID,
+        userId: UUID?,
         eventId: UUID,
     ): App<ServiceError, ApiResponse.Created> = KIO.comprehension {
         val station = !TimingStationRepo.get(request.station).orDie().onNullFail { TimingError.StationNotFound }
@@ -304,7 +304,7 @@ object TimingSequenceService {
 
     fun startSequence(
         sequenceId: UUID,
-        userId: UUID,
+        userId: UUID?,
         eventId: UUID,
     ): App<TimingError, ApiResponse.NoData> = KIO.comprehension {
         val sequence = !lockSequenceRowOfEvent(sequenceId, eventId)
@@ -339,7 +339,7 @@ object TimingSequenceService {
 
     fun abortSequence(
         sequenceId: UUID,
-        userId: UUID,
+        userId: UUID?,
         eventId: UUID,
     ): App<TimingError, ApiResponse.NoData> = KIO.comprehension {
         val sequence = !lockAndGetSequenceOfEvent(sequenceId, eventId)
@@ -391,7 +391,7 @@ object TimingSequenceService {
      */
     fun pauseSequence(
         sequenceId: UUID,
-        userId: UUID,
+        userId: UUID?,
         eventId: UUID,
     ): App<TimingError, ApiResponse.NoData> = KIO.comprehension {
         val sequence = !lockAndGetSequenceOfEvent(sequenceId, eventId)
@@ -436,7 +436,7 @@ object TimingSequenceService {
      */
     fun resumeSequence(
         sequenceId: UUID,
-        userId: UUID,
+        userId: UUID?,
         eventId: UUID,
     ): App<TimingError, ApiResponse.NoData> = KIO.comprehension {
         val sequence = !lockSequenceRowOfEvent(sequenceId, eventId)
@@ -493,7 +493,7 @@ object TimingSequenceService {
      */
     fun rewindSequence(
         sequenceId: UUID,
-        userId: UUID,
+        userId: UUID?,
         eventId: UUID,
     ): App<TimingError, ApiResponse.NoData> = KIO.comprehension {
         val sequence = !lockAndGetSequenceOfEvent(sequenceId, eventId)
@@ -531,7 +531,7 @@ object TimingSequenceService {
 
     fun skipEntry(
         entryId: UUID,
-        userId: UUID,
+        userId: UUID?,
         eventId: UUID,
     ): App<TimingError, ApiResponse.NoData> = KIO.comprehension {
         val entry = !TimingSequenceEntryRepo.get(entryId).orDie().onNullFail { TimingError.SequenceEntryNotFound }
@@ -897,6 +897,19 @@ object TimingSequenceService {
      * noch einmal lesen. Erst dieser zweite Stand ist der, über den die Mutation entscheidet: Ein
      * Tick, der gerade feuert, ist bis dahin zu Ende, und was er geändert hat, steht drin.
      */
+    /**
+     * Der Posten einer Sequenz der Veranstaltung - für die Bindung eines geteilten Posten-Geräts an
+     * seinen eigenen Posten (Befund R-26, ADR-0088 „Schreiben bleibt postengebunden“).
+     */
+    fun stationOfSequence(sequenceId: UUID, eventId: UUID): App<TimingError, UUID> =
+        getSequenceOfEvent(sequenceId, eventId).map { it.station }
+
+    /** Wie [stationOfSequence], aber über einen Eintrag der Sequenz (Überspringen). */
+    fun stationOfEntry(entryId: UUID, eventId: UUID): App<TimingError, UUID> = KIO.comprehension {
+        val entry = !TimingSequenceEntryRepo.get(entryId).orDie().onNullFail { TimingError.SequenceEntryNotFound }
+        stationOfSequence(entry.sequence, eventId)
+    }
+
     private fun lockAndGetSequenceOfEvent(
         sequenceId: UUID,
         eventId: UUID,

@@ -12704,7 +12704,10 @@ paths:
         (no teams, the match not in the boards' start list, or no mode assigned in the timing
         profile tree) the sequence is allowed: the column's default is "start sequence on", so
         nobody has forbidden anything, and a lock that locks when in doubt would stop races at the
-        regatta that were never configured to stop.
+        regatta that were never configured to stop. Without a session, a device token of exactly
+        this START station (X-Timing-Device-Token) may arm the sequence - and start, pause, resume,
+        rewind, abort and skip it: a shared station device runs its own start line, never another
+        station's.
       parameters:
         - name: eventId
           in: path

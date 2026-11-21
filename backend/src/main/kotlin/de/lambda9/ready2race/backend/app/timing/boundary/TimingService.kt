@@ -376,7 +376,8 @@ object TimingService {
     fun retractTimeMark(
         timeMarkId: UUID,
         eventId: UUID,
-        userId: UUID,
+        // null: Zurücksetzen einer Startsequenz am geteilten Posten-Gerät (rewindSequence).
+        userId: UUID?,
     ): App<TimingError, ApiResponse.NoData> = KIO.comprehension {
         val mark = !TimingTimeMarkRepo.get(timeMarkId).orDie().onNullFail { TimingError.TimeMarkNotFound }
         !KIO.failOn(mark.event != eventId) { TimingError.EventMismatch }
