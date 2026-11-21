@@ -27,7 +27,7 @@ import {
     getStreamScenes,
     getTimingStations,
 } from '@api/sdk.gen.ts'
-import {EventDto} from '@api/types.gen.ts'
+import {EventDto, MatchForRunningStatusDto} from '@api/types.gen.ts'
 import {readEventGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useFetch} from '@utils/hooks.ts'
@@ -37,7 +37,7 @@ import AreaButton from '@components/event/apps/AreaButton.tsx'
 import {requestFilterCounts} from '@components/material/materialWorkplace.ts'
 import {primaryTextColor, statusTextColor} from '../../theme/themeColors.ts'
 import {appPrimaryArea, appReadOnly, VisibleEventApp} from './eventApps.ts'
-import {livestreamStatus, raceOfficeStatus} from './eventAppStatus.ts'
+import {livestreamStatus, raceOfficePhase, raceOfficeStatus} from './eventAppStatus.ts'
 import {canEditEvent, eventDateRange} from './eventPageLogic.ts'
 
 type Props = {
@@ -213,7 +213,18 @@ const AppRow = ({
     const {t} = useTranslation()
     const Icon = app.icon
     const user = useUser()
-    const primary = appPrimaryArea(app, user)
+    // Regattabüro: alle Läufe (auch gewertete), damit die Vorbereitung vom Renntag unterscheidbar
+    // ist (R-2); der Zustand rechnet die offenen selbst heraus.
+    const raceOfficeMatches =
+        app.id === 'raceOffice' && app.visibleAreas.some(a => a.id === 'raceDay')
+    const {data: matches} = useFetch(
+        signal => getEventMatches({signal, path: {eventId: event.id}}),
+        {preCondition: () => raceOfficeMatches, deps: [event.id, raceOfficeMatches]},
+    )
+    const phase = matches
+        ? raceOfficePhase(matches.length, event.registrationCount ?? 0)
+        : undefined
+    const primary = appPrimaryArea(app, user, phase)
     const readOnly = appReadOnly(app, user)
     return (
         <Box
@@ -258,6 +269,7 @@ const AppRow = ({
                             app={app}
                             event={event}
                             hasOwnRegistration={hasOwnRegistration}
+                            matches={matches ?? undefined}
                         />
                     </Typography>
                 </Box>
@@ -280,17 +292,20 @@ const AppStatus = ({
     app,
     event,
     hasOwnRegistration,
+    matches,
 }: {
     app: VisibleEventApp
     event: EventDto
     hasOwnRegistration: boolean
+    /** Läufe der Veranstaltung (nur Regattabüro, sonst `undefined`). */
+    matches: MatchForRunningStatusDto[] | undefined
 }): ReactNode => {
     const {t} = useTranslation()
     const has = (id: string) => app.visibleAreas.some(a => a.id === id)
     switch (app.id) {
         case 'raceOffice':
-            return has('raceDay') ? (
-                <RaceOfficeStatus eventId={event.id} fallback={t(app.descriptionKey)} />
+            return has('raceDay') && matches ? (
+                <RaceOfficeStatus event={event} matches={matches} />
             ) : (
                 t(app.descriptionKey)
             )
@@ -315,14 +330,30 @@ const AppStatus = ({
     }
 }
 
-const RaceOfficeStatus = ({eventId, fallback}: {eventId: string; fallback: string}) => {
+const RaceOfficeStatus = ({
+    event,
+    matches,
+}: {
+    event: EventDto
+    matches: MatchForRunningStatusDto[]
+}): ReactNode => {
     const {t} = useTranslation()
-    const {data} = useFetch(
-        signal => getEventMatches({signal, path: {eventId}, query: {withoutPlaces: true}}),
-        {deps: [eventId]},
-    )
-    if (!data) return fallback
-    const status = raceOfficeStatus(data)
+    const registrations = event.registrationCount ?? 0
+    // Vorbereitung (noch kein Lauf): Stand der Meldungen statt eines Renntag-Zustands (R-2).
+    if (raceOfficePhase(matches.length, registrations) !== 'raceDay') {
+        const state = getRegistrationState(event)
+        return [
+            registrations > 0
+                ? t('apps.status.raceOffice.registrations', {count: registrations})
+                : t('apps.status.raceOffice.noRegistrations'),
+            state === 'REGULAR'
+                ? t('event.overview.registration.open')
+                : state === 'LATE'
+                  ? t('event.overview.registration.late')
+                  : t('event.overview.registration.closed'),
+        ].join(' · ')
+    }
+    const status = raceOfficeStatus(matches)
     const parts = [
         status.called > 0
             ? t('apps.status.raceOffice.called', {count: status.called})

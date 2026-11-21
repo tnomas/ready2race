@@ -460,6 +460,16 @@ describe('App-Verzeichnis: Ziele', () => {
         expect(appPrimaryArea(byId(admin, 'livestream'), admin).id).toBe('director')
     })
 
+    test('Regattabüro in der Vorbereitung führt zu Planung bzw. Meldungen (R-2)', () => {
+        const office = visibleEventApps(admin).find(a => a.id === 'raceOffice')!
+        expect(appPrimaryArea(office, admin, 'planning').id).toBe('planning')
+        expect(appPrimaryArea(office, admin, 'registration').id).toBe('registrations')
+        expect(appPrimaryArea(office, admin, 'raceDay').id).toBe('raceDay')
+        // Die Kasse bleibt bei ihrem Bereich, auch in der Vorbereitung.
+        const cash = visibleEventApps(finance).find(a => a.id === 'raceOffice')!
+        expect(appPrimaryArea(cash, finance, 'planning').id).toBe('cash')
+    })
+
     test('Einstieg einer App bevorzugt einen Bereich im Rahmen', () => {
         const timing = visibleEventApps(admin).find(a => a.id === 'timing')!
         expect(appEntryArea(timing, admin).id).toBe('stations')

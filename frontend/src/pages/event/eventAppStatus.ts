@@ -30,6 +30,16 @@ export function raceOfficeStatus(
     return {called, nextStart: upcoming[0] ?? null}
 }
 
+/**
+ * In welchem Abschnitt das Regattabüro steht (R-2): Solange es keinen Lauf gibt, ist Vorbereitung -
+ * mit Meldungen die Meldephase, ohne die Planung. Ein Renntag-Zustand („Kein Lauf aufgerufen“)
+ * hätte da nichts zu sagen.
+ */
+export type RaceOfficePhase = 'planning' | 'registration' | 'raceDay'
+
+export const raceOfficePhase = (matchCount: number, registrationCount: number): RaceOfficePhase =>
+    matchCount > 0 ? 'raceDay' : registrationCount > 0 ? 'registration' : 'planning'
+
 export type LivestreamStatus = {scenes: number; trial: number}
 
 export const livestreamStatus = (

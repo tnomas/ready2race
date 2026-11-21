@@ -1,3 +1,4 @@
+import type {RaceOfficePhase} from './eventAppStatus.ts'
 import type {SvgIconComponent} from '@mui/icons-material'
 import AssignmentOutlined from '@mui/icons-material/AssignmentOutlined'
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined'
@@ -765,8 +766,22 @@ const PRIMARY_ORDER: Record<EventAppId, readonly EventAreaId[]> = {
     ],
 }
 
-export function appPrimaryArea(app: VisibleEventApp, access: EventAppAccess): EventArea {
-    const ordered = PRIMARY_ORDER[app.id]
+/** Regattabüro in der Vorbereitung: Planung bzw. Meldungen vor dem Renntag (R-2). */
+const RACE_OFFICE_ORDER: Record<RaceOfficePhase, readonly EventAreaId[]> = {
+    planning: ['planning', 'registrations', 'cash', 'raceDay', 'results'],
+    registration: ['registrations', 'planning', 'cash', 'raceDay', 'results'],
+    raceDay: PRIMARY_ORDER.raceOffice,
+}
+
+export function appPrimaryArea(
+    app: VisibleEventApp,
+    access: EventAppAccess,
+    /** Nur Regattabüro: Abschnitt der Veranstaltung; ohne Angabe gilt der Renntag. */
+    phase?: RaceOfficePhase,
+): EventArea {
+    const order =
+        app.id === 'raceOffice' && phase ? RACE_OFFICE_ORDER[phase] : PRIMARY_ORDER[app.id]
+    const ordered = order
         .map(id => app.visibleAreas.find(ar => ar.id === id))
         .filter((ar): ar is EventArea => ar !== undefined)
     // Erst was die Person bedient (die Kasse: „Kasse", nicht der lesend sichtbare Renntag).

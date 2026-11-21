@@ -1,5 +1,5 @@
 import {describe, expect, test} from 'vitest'
-import {livestreamStatus, raceOfficeStatus} from './eventAppStatus.ts'
+import {livestreamStatus, raceOfficePhase, raceOfficeStatus} from './eventAppStatus.ts'
 
 describe('Zustand Regattabüro', () => {
     test('zählt aufgerufene Läufe ohne Ergebnis und findet den nächsten geplanten Start', () => {
@@ -34,5 +34,13 @@ describe('Zustand Livestream', () => {
             scenes: 2,
             trial: 1,
         })
+    })
+})
+
+describe('Abschnitt des Regattabüros (R-2)', () => {
+    test('ohne Läufe Vorbereitung: erst Planung, mit Meldungen die Meldephase', () => {
+        expect(raceOfficePhase(0, 0)).toBe('planning')
+        expect(raceOfficePhase(0, 16)).toBe('registration')
+        expect(raceOfficePhase(3, 16)).toBe('raceDay')
     })
 })

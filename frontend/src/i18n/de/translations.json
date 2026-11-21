@@ -5468,7 +5468,10 @@
         "called_one": "{{count}} Lauf in Vorbereitung oder laufend",
         "called_other": "{{count}} Läufe in Vorbereitung oder laufend",
         "none": "Kein Lauf aufgerufen",
-        "next": "nächster geplanter Start {{time}}"
+        "next": "nächster geplanter Start {{time}}",
+        "registrations_one": "Vorbereitung · {{count}} Meldung",
+        "registrations_other": "Vorbereitung · {{count}} Meldungen",
+        "noRegistrations": "Vorbereitung · noch keine Meldungen"
       },
       "timing": {
         "stations_one": "{{count}} Posten eingerichtet",

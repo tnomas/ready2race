@@ -5468,7 +5468,10 @@
         "called_one": "{{count}} race in preparation or running",
         "called_other": "{{count}} races in preparation or running",
         "none": "No race called",
-        "next": "next planned start {{time}}"
+        "next": "next planned start {{time}}",
+        "registrations_one": "Preparation · {{count}} entry",
+        "registrations_other": "Preparation · {{count}} entries",
+        "noRegistrations": "Preparation · no entries yet"
       },
       "timing": {
         "stations_one": "{{count}} station set up",

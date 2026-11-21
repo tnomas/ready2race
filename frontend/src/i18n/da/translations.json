@@ -5468,7 +5468,10 @@
         "called_one": "{{count}} løb under forberedelse eller i gang",
         "called_other": "{{count}} løb under forberedelse eller i gang",
         "none": "Intet løb kaldt op",
-        "next": "næste planlagte start {{time}}"
+        "next": "næste planlagte start {{time}}",
+        "registrations_one": "Forberedelse · {{count}} tilmelding",
+        "registrations_other": "Forberedelse · {{count}} tilmeldinger",
+        "noRegistrations": "Forberedelse · endnu ingen tilmeldinger"
       },
       "timing": {
         "stations_one": "{{count}} post oprettet",
