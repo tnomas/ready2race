@@ -979,6 +979,14 @@
         "teamNumber": {
           "label": "Entry no. {{number}}",
           "hint": "Entry number within the competition, assigned when the registrations are finalized. It orders the seeding of the first round. When finalized with “Assign entry numbers based on boat numbers”, it is also the start number in every race; otherwise round creation assigns start numbers per race."
+        },
+        "error": {
+          "closed": "Registration is closed – this entry can no longer be created or changed.",
+          "invalid": "The entry does not match the competition – check club, roles and crew (number, gender, people).",
+          "duplicateParticipant": "A person is already entered in this competition.",
+          "ratingCategoryMissing": "This competition requires a rating category.",
+          "ageRestriction": "A person is outside the birth years of the selected rating category.",
+          "roundExisting": "This competition already has races – crew changes now go through substitutes in the execution tab."
         }
       },
       "setup": {

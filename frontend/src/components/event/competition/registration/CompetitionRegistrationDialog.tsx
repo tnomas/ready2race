@@ -6,6 +6,7 @@ import {
     CompetitionRegistrationNamedParticipantUpsertDto,
     CompetitionRegistrationTeamUpsertDto,
     EventDto,
+    ErrorCode,
     EventRegistrationNamedParticipantDto,
     Gender,
     RegistrationInvoiceType,
@@ -35,6 +36,7 @@ import {currentlyInTimespan} from '@utils/helpers.ts'
 import {FormInputCheckbox} from '@components/form/input/FormInputCheckbox.tsx'
 import {ResultInputTeamInfo} from '@components/event/competition/registration/ChallengeResultDialog.tsx'
 import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
+import {registrationEditErrorKey} from '@components/event/competition/registration/registrationEditError.ts'
 
 // TODO: validate/sanitize basepath (also in routes.tsx)
 const basepath = document.getElementById('ready2race-root')!.dataset.basepath
@@ -354,6 +356,18 @@ const CompetitionRegistrationDialog = ({
         [competition.id],
     )
 
+    // Fehler mit bekanntem Grund nennen ihn (R-19); sonst bleibt die allgemeine Meldung.
+    const showReason = (error: {status?: {value?: number}; errorCode?: ErrorCode}) => {
+        const key = registrationEditErrorKey(error)
+        if (key === null) return false
+        feedback.error(
+            key === 'event.registration.error.callbackUrlNotAllowed'
+                ? t(key, {origin: window.location.origin})
+                : t(key),
+        )
+        return true
+    }
+
     const onOpen = useCallback(() => {
         formContext.reset(props.entity ? mapDtoToForm(props.entity) : defaultValues)
         setReloadCompetitionRegistrations(prev => !prev)
@@ -369,7 +383,9 @@ const CompetitionRegistrationDialog = ({
             formContext={formContext}
             onOpen={onOpen}
             addAction={addAction}
-            editAction={editAction}>
+            editAction={editAction}
+            onAddError={showReason}
+            onEditError={showReason}>
             <Stack spacing={4}>
                 <Stack spacing={2}>
                     {adminLatePossible && (

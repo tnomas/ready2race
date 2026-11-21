@@ -33,6 +33,7 @@ import Cancel from '@mui/icons-material/Cancel'
 import GroupRemoveIcon from '@mui/icons-material/GroupRemove'
 import GroupAddIcon from '@mui/icons-material/GroupAdd'
 import CompetitionDeregistrationDialog from '@components/event/competition/registration/CompetitionDeregistrationDialog.tsx'
+import {deregistrationOffered} from '@components/event/competition/registration/registrationEditError.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useFeedback} from '@utils/hooks.ts'
 import InitializeRegistrationDialog from '@components/eventRegistration/InitializeRegistrationDialog.tsx'
@@ -46,12 +47,19 @@ const initialSort: GridSortModel = [{field: 'clubName', sort: 'asc'}]
 
 type Props = BaseEntityTableProps<CompetitionRegistrationDto> & {
     registrationState: OpenForRegistrationType
+    /** Meldezustand der Veranstaltung (ohne Wettkampf-Ausnahme); entscheidet über „Abmelden“. */
+    eventRegistrationState: OpenForRegistrationType
     reloadEvent: () => void
     registrationInitialized: boolean
     documentsAccepted: boolean | null
 }
 
-const CompetitionRegistrationTable = ({registrationState, reloadEvent, ...props}: Props) => {
+const CompetitionRegistrationTable = ({
+    registrationState,
+    eventRegistrationState,
+    reloadEvent,
+    ...props
+}: Props) => {
     const {t} = useTranslation()
     const user = useUser()
     const feedback = useFeedback()
@@ -303,13 +311,12 @@ const CompetitionRegistrationTable = ({registrationState, reloadEvent, ...props}
         )
     }
 
-    const afterRegistration = (isLate: boolean) =>
-        isLate ? registrationState === 'CLOSED' : registrationState !== 'REGULAR'
-
     const customEntityActions = (entity: CompetitionRegistrationDto): EntityAction[] => [
-        entity.deregistration === undefined &&
-        user.checkPrivilege(updateRegistrationGlobal) &&
-        afterRegistration(entity.isLate) ? (
+        deregistrationOffered({
+            eventRegistrationState,
+            alreadyDeregistered: entity.deregistration !== undefined,
+            canUpdateRegistration: user.checkPrivilege(updateRegistrationGlobal),
+        }) ? (
             <GridActionsCellItem
                 icon={<GroupRemoveIcon />}
                 label={t('event.competition.registration.deregister.deregister')}

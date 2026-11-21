@@ -979,6 +979,14 @@
         "teamNumber": {
           "label": "Tilmeldingsnr. {{number}}",
           "hint": "Tilmeldingsnummer i konkurrencen, tildelt ved færdiggørelsen af tilmeldingerne. Den ordner seedningen i første runde. Er der færdiggjort med „Tildel tilmeldingsnumre efter bådnumre“, er det også startnummeret i hvert heat; ellers tildeler runde-oprettelsen startnumre pr. heat."
+        },
+        "error": {
+          "closed": "Tilmeldingen er lukket – denne tilmelding kan ikke længere oprettes eller ændres.",
+          "invalid": "Tilmeldingen passer ikke til konkurrencen – kontroller klub, roller og besætning (antal, køn, personer).",
+          "duplicateParticipant": "En person er allerede tilmeldt denne konkurrence.",
+          "ratingCategoryMissing": "Denne konkurrence kræver en vurderingskategori.",
+          "ageRestriction": "En person ligger uden for årgangene i den valgte vurderingskategori.",
+          "roundExisting": "Denne konkurrence har allerede løb – ændringer af besætningen sker nu via reserver under afvikling."
         }
       },
       "setup": {

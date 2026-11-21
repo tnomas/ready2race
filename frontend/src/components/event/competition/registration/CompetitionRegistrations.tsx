@@ -112,6 +112,7 @@ const CompetitionRegistrations = ({eventData, competitionData, reloadEvent}: Pro
                 key={competitionData.id}
                 {...competitionRegistrationProps.table}
                 registrationState={registrationState}
+                eventRegistrationState={getRegistrationState(eventData)}
                 registrationInitialized={registrationInitialized}
                 documentsAccepted={documentsAccepted}
                 reloadEvent={reloadEvent}

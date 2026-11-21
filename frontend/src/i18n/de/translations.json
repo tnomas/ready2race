@@ -979,6 +979,14 @@
         "teamNumber": {
           "label": "Meldungsnr. {{number}}",
           "hint": "Meldungsnummer im Wettkampf, vergeben bei der Fixierung der Meldungen. Sie ordnet die Setzliste der ersten Runde. Fixiert mit „Meldungsnummern nach Bootsnummern vergeben“, ist sie in jedem Lauf auch die Startnummer; sonst vergibt die Rundenanlage die Startnummer je Lauf."
+        },
+        "error": {
+          "closed": "Die Meldung ist geschlossen – diese Meldung kann nicht mehr angelegt oder geändert werden.",
+          "invalid": "Die Meldung passt nicht zum Wettkampf – Verein, Rollen und Besetzung (Anzahl, Geschlecht, Personen) prüfen.",
+          "duplicateParticipant": "Eine Person ist in diesem Wettkampf schon gemeldet.",
+          "ratingCategoryMissing": "Dieser Wettkampf verlangt eine Wertungskategorie.",
+          "ageRestriction": "Eine Person liegt außerhalb der Jahrgänge der gewählten Wertungskategorie.",
+          "roundExisting": "Für diesen Wettkampf gibt es schon Läufe – Änderungen an der Besetzung laufen jetzt über Ersatzleute in der Durchführung."
         }
       },
       "setup": {
