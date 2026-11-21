@@ -322,16 +322,21 @@ Unterseiten, Arbeitsplätze und Zahnräder per `history.pushState` + `popstate`,
 | A4-03 | Meldestelle: Landung, ⚙ Meldungen, Meldeschluss ändern, Kasse/Stammdaten schreiben | Landung Meldungen; ⚙ bedienbar; 204 / 403 / 403 | belegt; registration 204, cash 403, setup 403 |
 | A4-04 | Meldestelle 375 px: Fixieren-Block, „Regel ändern“, Schalter „Startnummer = Meldungsnummer“ aus/an | Regel als Hinweis, Link öffnet ⚙ Meldungen, zwei `PUT …/settings/registration` 204 | belegt (Screenshot), Regel wieder an |
 | A4-05 | Kasse: Landung, ⚙, Präfix setzen/leeren, Meldungen schreiben | Landung Kasse; ⚙ Meldungen lesend („ändern darf die Meldestelle“), Kasse bedienbar; 204/204/403 | belegt |
-| A4-06 | Kasse: Meldungen-Reiter | Meldeergebnis ja, kein Fixieren/Refinalisieren/Rundmail | im Code; Knopf nicht im Bild gesehen |
+| A4-06 | Kasse: Meldungen-Reiter | Meldeergebnis ja, kein Fixieren/Refinalisieren/Rundmail | Review 21.11.: kein Fixieren/Refinalisieren/Rundmail im Bild (Knöpfe der Seite gelesen); Meldeergebnis nicht gesucht |
 | A4-07 | Schiedsrichter: Landung, ⚙ Prüfungen speichern | Landung Dashboard; „Prüfungen speichern“ sichtbar, `PUT checkSeverity` 204 | belegt |
 | A4-08 | Zeitnahme: Landung, Leitstand und alle vier Einrichten-Teile | Landung Posten; keine 403 | belegt |
 | A4-09 | Sprecher (mit Anzeigen aus der Migration): Gang | keine 403; „Hinweis schalten“, „Board anlegen“ (U BOARD) | belegt |
 | A4-10 | Regie, Helfer, nur READ EVENT, Vereinsvertretung, Materialanbieter: Gang | keine 403 | belegt; Vereinsvertretung ohne die früheren 403 (`namedParticipant/event`, `invoicingInfo`) |
-| A4-11 | Konto nur an der DM (Wettkampfleitung): Gang inkl. ⚙ Meldungen/Kasse/Ergebnisse | Kataloge mit `?event=` 200 | belegt; verbleibend `403 /assignedBankAccount`, `/assignedContact` ohne `event` (Vorgabe des Ausrichters, Spur B) |
+| A4-11 | Konto nur an der DM (Wettkampfleitung): Gang inkl. ⚙ Meldungen/Kasse/Ergebnisse | Kataloge mit `?event=` 200 | belegt; die 403 auf `/assignedBankAccount`, `/assignedContact` ohne `event` sind seit `16d0adf2` weg (Review 21.11.). Verbleibend außerhalb der Veranstaltung: `/dashboard` lädt `GET /user/{id}/workshift` und `/task` → 403 (Backend/C2) |
 | A4-12 | Admin: ⚙ Materialvermietung › Anbieter der Veranstaltung | `GET …/materialProvider/candidates` 200, Auswahl ohne eingeladene | belegt (200; Einladen nicht geklickt) |
 | A4-13 | Wettkampfleitung: ⚙ Regattabüro öffnen, Browser-Zurück | Fläche zu | belegt (`MuiModal-hidden`) |
 | A4-14 | Leitstand › Grundlagen 1440 px / „Fertig“ 375 px | zwei Spalten / nur Symbol | belegt (Screenshots) |
 | A4-15 | Regie › Einrichten: Karte einer Grafik | kein doppelter Titel | belegt; Platz-Chip schaltet ein: nur im Code |
 | A4-16 | Fixieren/Refinalisieren klicken (ohne `alignMaterialNumbers`) | Regel der Veranstaltung angewandt | offen (verändert Meldungsnummern der Testdaten) |
 | A4-17 | Eigene Rolle mit nur UPDATE EXECUTION / nur UPDATE COMPETITION | Renntag bzw. Planung bedienbar, Rest lesend | nur Vitest (`eventApps.test.ts`), kein Konto |
-| A4-18 | Rollenseite: neue Jobs | „Anzeigen“ mit Namen | Seite 1 belegt; „Leitung des Ausrichters“, „Helfer-Koordination“ auf Seite 2 nicht angesehen |
+| A4-18 | Rollenseite: neue Jobs | „Anzeigen“ mit Namen | belegt (Review 21.11.: Seite 2 zeigt „Helfer-Koordination“, „Leitung des Ausrichters“) |
+| A4-19 | Schiedsrichter (bzw. jedes Konto ohne READ REGISTRATION): Wettkampfseite | kein Reiter „Meldungen“, keine 403 | Review 21.11.: vorher Reiter sichtbar und `403 …/competitionRegistration`; seit `66198feb` nur mit READ REGISTRATION (Vitest; Zeitnahme-Gang danach ohne 403) |
+| A4-20 | Konto nur an der DM: ⚙ Kasse mit Vorgabe des Ausrichters (Test-Bankverbindung, danach gelöscht) | „Geerbt vom Ausrichter: …“, eigene Zuordnung setzen/zurück, keine 403 | belegt (Review 21.11.): zwei `PUT /assignedBankAccount` 204; mit eigener Zuordnung heißt der Rückweg „Vorgabe des Ausrichters verwenden“ |
+| A4-21 | Je Rolle eine Einstellung speichern und zurückstellen | 204 | belegt (Review 21.11.): Meldestelle `settings/registration`, Kasse `settings/cash`, Schiedsrichter `checkSeverity`, Zeitnahme `timing-config`, Regie `stream/…/graphics`, Sprecher (+Anzeigen) `settings/displays`, nur DM `settings/planning`; Helfer und Beobachter haben kein ⚙ |
+| A4-22 | Rundgang Meldestelle, Kasse, Schiedsrichter, Zeitnahme, Regie, Sprecher, Helfer, Beobachter, nur DM (Startseite, Reiter, Unterseiten, Arbeitsplätze, Zahnräder, Wettkampfseite) | keine 403/500 | Review 21.11.: nur vorbestehend `404 invoicingInfo` (Kasse, nur DM) und, nur per Adresse erreichbar, Sprecher-Board für Helfer (`timing/state`, `timing/matches` 403) |
+| A4-23 | Teilfehler beim Speichern über zwei Abschnitte | gespeicherte Abschnitte erscheinen, Fehler nennt den Rest | nur Vitest (`5662e18c`); keine Oberfläche speichert heute zwei Abschnitte zugleich |
