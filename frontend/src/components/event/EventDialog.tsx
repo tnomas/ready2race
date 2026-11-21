@@ -10,6 +10,7 @@ import {createEventRequest, EventCreateForm} from './eventCreateRequest.ts'
 import {addEvent} from '@api/sdk.gen.ts'
 import {FormInputCheckbox} from '@components/form/input/FormInputCheckbox.tsx'
 import {FormInputSelect} from '@components/form/input/FormInputSelect.tsx'
+import {useNavigate} from '@tanstack/react-router'
 
 const defaultValues: EventCreateForm = {
     name: '',
@@ -30,6 +31,17 @@ const addAction = (formData: EventCreateForm) => addEvent({body: createEventRequ
 const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
     const {t} = useTranslation()
     const formContext = useForm<EventCreateForm>()
+    const navigate = useNavigate()
+
+    // Nach dem Anlegen direkt dorthin, wo der Hinweis unten hinschickt: „Veranstaltung
+    // einrichten“ der neuen Veranstaltung (R-1). Vorher blieb man in der Liste.
+    const addAndOpen = async (formData: EventCreateForm) => {
+        const result = await addAction(formData)
+        if (result.data !== undefined) {
+            void navigate({to: '/event/$eventId/setup', params: {eventId: result.data}})
+        }
+        return result
+    }
 
     const onOpen = useCallback(() => {
         formContext.reset(defaultValues)
@@ -44,7 +56,7 @@ const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
             entity={undefined}
             formContext={formContext}
             onOpen={onOpen}
-            addAction={addAction}>
+            addAction={addAndOpen}>
             <Stack spacing={4}>
                 <FormInputText name={'name'} label={t('event.name')} required />
                 <FormInputText name={'description'} label={t('event.description')} />
