@@ -57,6 +57,27 @@ eingereichten Einzelleistung je Team) und waren für Regatten immer leer. Entsch
 - Die Schreibstellen eines Ergebnisses müssen die Freigabe zurücknehmen (`CompetitionMatchRepo.revokeResultRelease`);
   wer einen neuen Schreibweg baut, ruft sie.
 
+### Stand nach dem Review vom 21.11.2026
+
+Die beiden ersten Punkte oben sind überholt:
+
+- **„Beendet – Ergebnis folgt“ ist gebaut.** Die öffentliche Ergebnisliste (`/info/latest-match-results`) liefert einen
+  beendeten, nicht freigegebenen Lauf mit `resultPending` und ohne Platz, Zeit, Strafe, Ausscheidung und
+  Zwischenzeiten (`ResultReleaseView.WITH_PENDING`); die Wettkampfauswahl (`competition_having_results`) führt den
+  Wettkampf dafür schon mit dem beendeten Lauf. Boards und Stream-Grafiken bleiben bei „nur freigegeben“.
+- **Angebunden:** Mein Event (gleiche SQL-Ableitung, `MyEventResultDto.resultPending`), öffentliche Platzierungen
+  (`…/places`) und das Ergebnis-PDF (`/results/event/{id}`): ohne READ RESULT GLOBAL fehlt ein Wettkampf, solange ein
+  Lauf ein nicht freigegebenes Ergebnis trägt (`ResultRelease.competitionHasUnreleasedResults`). Der Sprecher fragt
+  mit `includeUnreleased=true` und sieht mit READ RESULT GLOBAL alles; ohne das Recht wird der Schalter ignoriert.
+- **Rücknahme** auch beim RaceClocker-Abruf (nur bei einer echten Änderung des Ergebnisstands, der Abruf schreibt im
+  Takt Unverändertes neu) und bei „Zeiten übernehmen“ im Leitstand.
+- **Schalter nachträglich einschalten:** Schon beendete Läufe gelten als freigegeben
+  (`ResultRelease.releaseFinishedOfEvent`) – sie waren öffentlich, und ein Schalter, der veröffentlichte Ergebnisse
+  verschwinden lässt, überrascht den Betrieb. Ausschalten: alles wieder sichtbar, ohne weitere Schreibarbeit.
+- **Weiter offen:** Ein laufender, schon vollständig gewerteter Lauf zeigt öffentlich weiter seinen Zwischenstand
+  (Live-Zeitnahme in „Laufende Läufe“/Live-Tab); die Freigabe betrifft das Ergebnis eines beendeten Laufs.
+  Challenge-Ranglisten hängen nicht an Läufen und sind nicht angebunden.
+
 ## Quellen
 
 - Protokoll `docs/superpowers/specs/2026-11-21-regatta-durchlauf-protokoll.md` (Befund R-32)
