@@ -63,6 +63,10 @@ export const EventSettingsProvider = ({
                 notifyChanged()
                 return true
             }
+            // Was vor dem Fehler gespeichert wurde, gilt auf dem Server – auch hier zeigen.
+            if (result.written.length > 0) {
+                setEvent(e => (e ? applyEventSettingsPatch(e, patch, result.written) : e))
+            }
             setStatus(s => ({...s, [key]: 'error'}))
             // Fehlerrumpf des Servers (`ApiError`): der Status steckt in `status.value`.
             const httpStatus = (result.error as Partial<ApiError> | undefined)?.status?.value

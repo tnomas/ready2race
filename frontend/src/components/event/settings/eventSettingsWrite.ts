@@ -38,7 +38,13 @@ export type EventSettingsApi = {
 
 export type EventSettingsResult =
     | {ok: true}
-    | {ok: false; section: EventSettingsSectionKey; error: unknown}
+    | {
+          ok: false
+          section: EventSettingsSectionKey
+          error: unknown
+          /** Abschnitte, die vor dem Fehler schon geschrieben wurden (der Server hat sie). */
+          written: EventSettingsSectionKey[]
+      }
 
 const defaultApi: EventSettingsApi = {
     setup: (eventId, body) => updateEventSetup({path: {eventId}, body}),
@@ -50,11 +56,22 @@ const defaultApi: EventSettingsApi = {
     displays: (eventId, body) => updateEventDisplaysSettings({path: {eventId}, body}),
 }
 
-/** Der Stand nach dem Schreiben, ohne erneuten Abruf: bisheriger Stand plus Patch. */
-export const applyEventSettingsPatch = (event: EventDto, patch: EventSettingsPatch): EventDto => {
+/**
+ * Der Stand nach dem Schreiben, ohne erneuten Abruf: bisheriger Stand plus das, was der Server
+ * übernommen hat – je Abschnitt dieselbe Aufteilung wie beim Schreiben (ein leeres Feld, das der
+ * Abschnitt nicht leeren kann, bleibt). Mit [sections] nur die Felder dieser Abschnitte.
+ */
+export const applyEventSettingsPatch = (
+    event: EventDto,
+    patch: EventSettingsPatch,
+    sections?: readonly EventSettingsSectionKey[],
+): EventDto => {
     const next: Record<string, unknown> = {...event}
-    for (const [field, value] of Object.entries(patch)) {
-        next[field] = value === '' || value === null ? undefined : value
+    for (const write of splitEventSettingsPatch(patch)) {
+        if (sections && !sections.includes(write.section)) continue
+        const {clear, ...fields} = write.body as Record<string, unknown> & {clear?: string[]}
+        Object.assign(next, fields)
+        for (const field of clear ?? []) next[field] = undefined
     }
     return next as EventDto
 }
@@ -78,9 +95,11 @@ export function writeEventSettings(
     api: EventSettingsApi = defaultApi,
 ): Promise<EventSettingsResult> {
     return enqueue(eventId, async (): Promise<EventSettingsResult> => {
+        const written: EventSettingsSectionKey[] = []
         for (const write of splitEventSettingsPatch(patch)) {
             const {error} = await send(api, write.section, eventId, write.body)
-            if (error) return {ok: false, section: write.section, error}
+            if (error) return {ok: false, section: write.section, error, written}
+            written.push(write.section)
         }
         return {ok: true}
     })

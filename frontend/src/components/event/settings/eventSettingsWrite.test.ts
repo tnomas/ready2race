@@ -77,8 +77,21 @@ describe('writeEventSettings', () => {
     it('meldet den verweigerten Abschnitt und schreibt danach nichts mehr', async () => {
         const {api, calls} = fakeApi(['setup'])
         const result = await writeEventSettings('e1', {name: 'X', invoicePrefix: 'Y'}, api)
-        expect(result).toEqual({ok: false, section: 'setup', error: {status: 403}})
+        expect(result).toEqual({ok: false, section: 'setup', error: {status: 403}, written: []})
         expect(calls).toHaveLength(1)
+    })
+
+    it('Teilfehler: nennt die schon geschriebenen Abschnitte', async () => {
+        // Der Server hat setup übernommen, bevor cash verweigert wurde; die Oberfläche muss das
+        // wissen, sonst zeigt sie den alten Namen, obwohl er gespeichert ist.
+        const {api} = fakeApi(['cash'])
+        const result = await writeEventSettings('e1', {name: 'X', invoicePrefix: 'Y'}, api)
+        expect(result).toEqual({
+            ok: false,
+            section: 'cash',
+            error: {status: 403},
+            written: ['setup'],
+        })
     })
 
     it('ein Fehler hält die Warteschlange nicht an', async () => {
@@ -103,6 +116,16 @@ describe('applyEventSettingsPatch', () => {
         expect(next.published).toBe(true)
         expect(next.name).toBe('DM Coastal')
         expect(next.executionAutoRefreshSeconds).toBe(5)
+    })
+
+    it('ein leeres Feld, das der Abschnitt nicht leeren kann, bleibt (wie auf dem Server)', () => {
+        expect(applyEventSettingsPatch(event, {name: ''}).name).toBe('DM Coastal')
+    })
+
+    it('nur die Felder der geschriebenen Abschnitte', () => {
+        const next = applyEventSettingsPatch(event, {name: 'X', invoicePrefix: 'Y'}, ['setup'])
+        expect(next.name).toBe('X')
+        expect(next.invoicePrefix).toBe('DM')
     })
 
     it('ein geleertes Feld fehlt danach', () => {
