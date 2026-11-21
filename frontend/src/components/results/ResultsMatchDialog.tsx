@@ -19,7 +19,7 @@ import BaseDialog from '@components/BaseDialog.tsx'
 import {useTranslation} from 'react-i18next'
 import {ResultsMatchInfo} from '@components/results/ResultsMatchCard.tsx'
 
-import {sortByPlaces, compareNullsHigh} from '@utils/helpers.ts'
+import {sortByPlaces, compareNullsHigh, teamDetailLine} from '@utils/helpers.ts'
 import {groupByRatingCategory, hasRatingCategories} from '@utils/ratingCategorySections.ts'
 import {failedLabel} from '@utils/matchResultStatus.ts'
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined'
@@ -278,9 +278,7 @@ const TeamRow = ({team}: {team: Team}) => {
                     variant={'body2'}
                     color={'text.secondary'}
                     sx={{overflowWrap: 'anywhere'}}>
-                    {[t('club.registeredBy') + ' ' + team.clubName, team.teamName]
-                        .filter(Boolean)
-                        .join(' | ')}
+                    {teamDetailLine(team.teamName)}
                 </Typography>
                 {statusText && (
                     <Typography variant={'body2'} sx={{fontWeight: 600, mt: 0.25}}>

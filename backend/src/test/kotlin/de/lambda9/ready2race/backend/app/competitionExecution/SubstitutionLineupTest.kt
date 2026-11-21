@@ -65,6 +65,16 @@ class SubstitutionLineupTest {
         assertEquals(listOf("Rathjen"), roundTeam.participants.map { it.lastName }, "Durchführung")
         assertEquals("Gastverein", roundTeam.participants.single().clubName)
 
+        // Befund R-22: Die Durchführung zeigt die Vereinskette der Crew, nie den meldenden Verein.
+        val progressTeam = (!CompetitionExecutionService.getProgress(seeded.eventId, seeded.competitionId)).dto
+            .rounds.flatMap { it.matches }.flatMap { it.teams }
+            .single { it.registrationId == replaced.registrationId }
+        assertEquals("Gastverein", progressTeam.actualClubName, "Durchführung: Vereinskette")
+        val untouched = (!CompetitionExecutionService.getProgress(seeded.eventId, seeded.competitionId)).dto
+            .rounds.flatMap { it.matches }.flatMap { it.teams }
+            .single { it.registrationId == seeded.boats[1].registrationId }
+        assertEquals(seeded.boats[1].clubName, untouched.actualClubName, "Vereinsboot: der eigene Verein")
+
         // Öffentliche Live-Sicht: laufender Lauf.
         !Jooq.query {
             update(COMPETITION_MATCH)

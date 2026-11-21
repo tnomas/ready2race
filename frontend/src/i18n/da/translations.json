@@ -537,7 +537,6 @@
     "nameLengthHint": "{{length}}/{{max}} tegn anbefales – længere navne forkortes i lister",
     "club": "Klub",
     "registrant": "Tilmeldende",
-    "registeredBy": "tilmeldt af",
     "clubs": "Klubber",
     "name": "Klubnavn",
     "import": "Importer klubber",
@@ -1200,7 +1199,6 @@
             "short": "Nr."
           },
           "team": "Hold",
-          "registeredBy": "tilmeldt af",
           "place": "Placering",
           "time": "Tid",
           "placeAndTime": "Placering/Tid/Straf",

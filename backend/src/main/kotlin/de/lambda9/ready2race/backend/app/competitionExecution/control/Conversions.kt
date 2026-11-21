@@ -1,6 +1,7 @@
 package de.lambda9.ready2race.backend.app.competitionExecution.control
 
-import de.lambda9.ready2race.backend.singletonOrFallback
+import de.lambda9.ready2race.backend.app.club.boundary.ClubComposition
+import de.lambda9.ready2race.backend.app.club.boundary.ClubShortNameSettings
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.AutoRoundProgressionLogic
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
 import de.lambda9.ready2race.backend.app.competitionExecution.entity.*
@@ -61,8 +62,20 @@ private fun List<CompetitionMatchTeamParticipant>.toNamedParticipantsDto() =
  * Sicht `effective_material_for_match_team` (`MaterialAssignmentRepo.effectiveForMatchTeams`);
  * fehlt ein Team darin, rudert es ohne bestätigte Boots-Anfrage.
  */
+/**
+ * Die Vereinskette eines Boots in voller Länge, je Person der Verein, den sie trägt
+ * ([ClubComposition.clubWorn]); null, wenn niemand einen Verein trägt. Angezeigt wird sie als
+ * `actualClubName` in Durchführung und Platzierung - der meldende Verein ist reine Verwaltung und
+ * wird nicht angezeigt (Befund R-22). Bis zum 21.11.2026 stand hier nur der Freitext-Verein von
+ * Gastruderern, sonst null, und die Oberfläche fiel auf den meldenden Verein zurück.
+ */
+internal fun List<CompetitionMatchTeamParticipant>.clubChain(): String? =
+    ClubComposition.of(
+        map { ClubComposition.clubWorn(it.external, it.externalClubName, it.clubName) },
+        ClubShortNameSettings.none,
+    ).full.ifEmpty { null }
+
 fun CompetitionSetupRoundWithMatches.toCompetitionRoundDto(
-    mixedTeamTerm: String?,
     lastScanByParticipant: Map<UUID, Pair<String, LocalDateTime>> = emptyMap(),
     byeByMatch: Map<UUID, MatchByeDto> = emptyMap(),
     materialByMatchTeam: Map<UUID, MaterialForTeamDto> = emptyMap(),
@@ -98,10 +111,7 @@ fun CompetitionSetupRoundWithMatches.toCompetitionRoundDto(
                                 teamNumber = team.teamNumber!!, // This should not be null because competition_match_teams are not created if the registration teamNumber is missing
                                 clubId = team.clubId,
                                 clubName = team.clubName,
-                                actualClubName = singletonOrFallback(
-                                    team.participants.map { it.externalClubName }.toSet(),
-                                    mixedTeamTerm
-                                ),
+                                actualClubName = team.participants.clubChain(),
                                 namedParticipants = team.participants.toNamedParticipantsDto(),
                                 name = team.registrationName,
                                 startNumber = team.startNumber,
@@ -378,6 +388,6 @@ fun CompetitionMatchTeamWithRegistration.toCompetitionTeamPlaceDto(
         deregistered = deregistered,
         deregistrationReason = deregistrationReason,
         excluded = deregistered || out || failed,
-        actualClubName = singletonOrFallback(participants.map { it.externalClubName }.toSet(), mixedTeamTerm)
+        actualClubName = participants.clubChain()
     )
 )

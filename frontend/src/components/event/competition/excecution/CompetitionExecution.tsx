@@ -44,7 +44,7 @@ import {EmptyState, ErrorState, LoadingState} from '@components/ui'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {runDownload} from '@utils/download.ts'
 import FormInputNumber from '@components/form/input/FormInputNumber.tsx'
-import {groupBy, shuffle, teamNameSuffix} from '@utils/helpers.ts'
+import {groupBy, shuffle, teamDetailLine} from '@utils/helpers.ts'
 import {
     formatFailedReason,
     MatchResultStatus,
@@ -1343,11 +1343,15 @@ const CompetitionExecution = ({autoRefresh, focusMatchId, onDataChanged, ...scop
                                                                     <Typography
                                                                         color={'textSecondary'}
                                                                         variant={'body2'}>
-                                                                        {`${t('club.registeredBy')} ` +
-                                                                            team.clubName +
-                                                                            teamNameSuffix(
-                                                                                team.name,
-                                                                            )}
+                                                                        {teamDetailLine(
+                                                                            t(
+                                                                                'event.competition.registration.teamNumber.label',
+                                                                                {
+                                                                                    number: team.teamNumber,
+                                                                                },
+                                                                            ),
+                                                                            team.name,
+                                                                        )}
                                                                     </Typography>
                                                                     <Typography
                                                                         color={'textSecondary'}
@@ -1669,9 +1673,15 @@ const CompetitionExecution = ({autoRefresh, focusMatchId, onDataChanged, ...scop
                                                                 <Typography
                                                                     color={'textSecondary'}
                                                                     variant={'body2'}>
-                                                                    {`${t('club.registeredBy')} ` +
-                                                                        team.clubName +
-                                                                        teamNameSuffix(team.name)}
+                                                                    {teamDetailLine(
+                                                                        t(
+                                                                            'event.competition.registration.teamNumber.label',
+                                                                            {
+                                                                                number: team.teamNumber,
+                                                                            },
+                                                                        ),
+                                                                        team.name,
+                                                                    )}
                                                                 </Typography>
                                                                 <Typography
                                                                     color={'textSecondary'}

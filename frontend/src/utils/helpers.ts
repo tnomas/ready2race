@@ -197,6 +197,14 @@ export const a11yProps = <TabType>(name: string, index: TabType) => {
 export const teamNameSuffix = (name?: string | null): string =>
     name && name.trim() !== '' ? ` | ${name}` : ''
 
+/**
+ * Die zweite Zeile eines Boots in Durchführung und Ergebnis: Meldungsnummer und Teamname, mit
+ * „ | “ getrennt, leere Teile fallen weg. Der meldende Verein gehört nicht hinein – er ist reine
+ * Verwaltung und wird nirgends angezeigt; die erste Zeile trägt die Vereinskette.
+ */
+export const teamDetailLine = (...parts: (string | null | undefined)[]): string =>
+    parts.filter((part): part is string => !!part && part.trim() !== '').join(' | ')
+
 export const getFilename = (response: Response): string | undefined => {
     const disposition = response.headers.get('Content-Disposition')
 

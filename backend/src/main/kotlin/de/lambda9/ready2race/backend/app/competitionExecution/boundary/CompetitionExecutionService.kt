@@ -544,7 +544,7 @@ object CompetitionExecutionService {
 
             sortedRounds.filter { it.matches.isNotEmpty() }.traverse { round ->
                 round.copy(matches = round.matches.map { match -> match.copy(teams = match.teams.filter { !it.out }) })
-                    .toCompetitionRoundDto(event.mixedTeamTerm, lastScanByParticipant, byeByMatch, materialByMatchTeam)
+                    .toCompetitionRoundDto(lastScanByParticipant, byeByMatch, materialByMatchTeam)
             }.map {
                 ApiResponse.ETagged(
                     CompetitionExecutionProgressDto(

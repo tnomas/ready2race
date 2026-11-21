@@ -17,6 +17,7 @@ import {competitionRoute, eventRoute} from '@routes'
 import {useTranslation} from 'react-i18next'
 import Throbber from '@components/Throbber.tsx'
 import {runDownload} from '@utils/download.ts'
+import {teamDetailLine} from '@utils/helpers.ts'
 import {isRequestNetworkError} from '@utils/request.ts'
 import {useState} from 'react'
 import {useUser} from '@contexts/user/UserContext.ts'
@@ -184,14 +185,13 @@ const CompetitionPlaces = () => {
                                                     color={'textSecondary'}
                                                     variant={'body2'}
                                                     textAlign={'right'}>
-                                                    {[
-                                                        t('club.registeredBy') +
-                                                            ' ' +
-                                                            team.clubName,
+                                                    {teamDetailLine(
+                                                        t(
+                                                            'event.competition.registration.teamNumber.label',
+                                                            {number: team.teamNumber},
+                                                        ),
                                                         team.teamName,
-                                                    ]
-                                                        .filter(Boolean)
-                                                        .join(' | ')}
+                                                    )}
                                                 </Typography>
                                             </Box>
                                             {/* Teams ohne Urkunde (DNF, DSQ, abgemeldet) zeigen das Download-Icon

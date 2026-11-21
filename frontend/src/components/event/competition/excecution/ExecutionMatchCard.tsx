@@ -22,7 +22,7 @@ import {
     matchStatusChip,
 } from '@components/event/match/matchStatusChip.ts'
 import {failedLabel} from '@utils/matchResultStatus.ts'
-import {teamNameSuffix} from '@utils/helpers.ts'
+import {teamDetailLine} from '@utils/helpers.ts'
 import {statusTextColor} from '../../../../theme/themeColors.ts'
 import {ExecutionTimingSystem} from './matchResultOptions.ts'
 import {raceClockerPollStatus} from './raceClockerPollStatus.ts'
@@ -297,9 +297,12 @@ const MatchTeamsTable = ({
                                     </Typography>
                                     <ExecutionMaterialNote material={team.material} />
                                     <Typography variant="body2" color="textSecondary">
-                                        {`${t('club.registeredBy')} ` +
-                                            team.clubName +
-                                            teamNameSuffix(team.name)}
+                                        {teamDetailLine(
+                                            t('event.competition.registration.teamNumber.label', {
+                                                number: team.teamNumber,
+                                            }),
+                                            team.name,
+                                        )}
                                     </Typography>
                                     <Typography variant="body2" color="textSecondary">
                                         {team.namedParticipants

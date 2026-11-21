@@ -537,7 +537,6 @@
     "nameLengthHint": "{{length}}/{{max}} Zeichen empfohlen – längere Namen werden in Listen gekürzt",
     "club": "Verein",
     "registrant": "Anmelder",
-    "registeredBy": "gemeldet von",
     "clubs": "Vereine",
     "name": "Vereinsname",
     "import": "Vereine importieren",
@@ -1200,7 +1199,6 @@
             "short": "Nr."
           },
           "team": "Team",
-          "registeredBy": "gemeldet von",
           "place": "Platz",
           "time": "Zeit",
           "placeAndTime": "Platz/Zeit/Strafe",
