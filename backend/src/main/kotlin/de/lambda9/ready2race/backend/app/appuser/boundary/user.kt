@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.appuser.boundary
 
+import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
 
 import de.lambda9.ready2race.backend.app.appuser.entity.*
@@ -16,8 +17,10 @@ import de.lambda9.ready2race.backend.parsing.Parser.Companion.boolean
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.datetime
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.uuid
 import de.lambda9.tailwind.core.KIO
+import io.ktor.server.application.*
 import io.ktor.server.plugins.ratelimit.*
 import io.ktor.server.routing.*
+import java.util.UUID
 import de.lambda9.ready2race.backend.plugins.rateLimitWithBodyKey
 
 fun Route.user() {
@@ -78,17 +81,10 @@ fun Route.user() {
                 get {
                     call.respondComprehension {
                         val id = !pathParam("userId", uuid)
-                        val (user, scope) = !authenticate(
-                            Privilege.Action.READ,
-                            Privilege.Resource.EVENT
-                        )
+                        !authenticateOwnOrReadEvent(id)
                         val params = !pagination<TaskWithResponsibleUsersSort>()
 
-                        if (OwnAccess.deniesSelf(user, scope, id)) {
-                            KIO.fail(AuthError.PrivilegeMissing)
-                        } else {
-                            TaskService.pageOpenForUser(params, id)
-                        }
+                        TaskService.pageOpenForUser(params, id)
                     }
                 }
             }
@@ -97,19 +93,12 @@ fun Route.user() {
                 get {
                     call.respondComprehension {
                         val id = !pathParam("userId", uuid)
-                        val (user, scope) = !authenticate(
-                            Privilege.Action.READ,
-                            Privilege.Resource.EVENT
-                        )
+                        !authenticateOwnOrReadEvent(id)
                         val params = !pagination<WorkShiftWithAssignedUsersSort>()
                         val timeFrom = !optionalQueryParam("timeFrom", datetime)
                         val timeTo = !optionalQueryParam("timeTo", datetime)
 
-                        if (OwnAccess.deniesSelf(user, scope, id)) {
-                            KIO.fail(AuthError.PrivilegeMissing)
-                        } else {
-                            WorkShiftService.pageByUser(params, id, timeFrom, timeTo)
-                        }
+                        WorkShiftService.pageByUser(params, id, timeFrom, timeTo)
                     }
                 }
             }
@@ -260,5 +249,21 @@ fun Route.user() {
                 }
             }
         }
+    }
+}
+
+/**
+ * Eigene Schichten und Aufgaben (Dashboard): Wer angemeldet ist, liest seine eigenen - ohne Recht
+ * und ohne Veranstaltungs-Kontext, denn sie gehören ihm über alle Veranstaltungen. Vorher verlangte
+ * die Route READ EVENT ohne Kontext, und ein Konto nur an einer Veranstaltung bekam 403
+ * (Review A4, B1). Fremde Konten brauchen weiter READ EVENT im vollen Umfang (OWN = nur man selbst).
+ */
+private fun ApplicationCall.authenticateOwnOrReadEvent(userId: UUID): App<AuthError, Unit> = KIO.comprehension {
+    val self = !authenticate()
+    if (OwnAccess.isSelf(self, userId)) {
+        KIO.unit
+    } else {
+        val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.EVENT)
+        if (OwnAccess.deniesSelf(user, scope, userId)) KIO.fail(AuthError.PrivilegeMissing) else KIO.unit
     }
 }

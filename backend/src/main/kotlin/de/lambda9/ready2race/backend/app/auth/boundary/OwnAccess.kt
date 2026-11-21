@@ -24,6 +24,9 @@ object OwnAccess {
     fun deniesClub(user: AppUserWithPrivilegesRecord, scope: Privilege.Scope, clubId: UUID?): Boolean =
         scope == Privilege.Scope.OWN && (clubId == null || clubId != user.club)
 
+    /** Ist [userId] das angemeldete Konto selbst? Die eigenen Daten brauchen kein Recht. */
+    fun isSelf(user: AppUserWithPrivilegesRecord, userId: UUID?): Boolean = userId != null && userId == user.id
+
     /** Fehlt dem Konto der Zugriff auf das Konto [userId]? */
     fun deniesSelf(user: AppUserWithPrivilegesRecord, scope: Privilege.Scope, userId: UUID?): Boolean =
         scope == Privilege.Scope.OWN && userId != user.id

@@ -181,6 +181,7 @@ object RouteRights {
         Entry("GET /results/event/{eventId}/challenge/individual", listOf(ReadEventGlobal), listOf(ReadEventGlobal), optional = true),
         Entry("GET /results/event/{eventId}/competition", listOf(ReadEventGlobal), listOf(ReadEventGlobal), optional = true),
         Entry("GET /startListConfig", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateTimingGlobal, UpdateExecutionGlobal)),
+        // Für ein fremdes Konto; das eigene liest jede Anmeldung ohne Recht (Review A4 B1, OwnShiftsAndTasksTest).
         Entry("GET /user/{userId}/task", listOf(ReadEventOwn), listOf(ReadEventOwn)),
         Entry("GET /user/{userId}/workshift", listOf(ReadEventOwn), listOf(ReadEventOwn)),
         Entry("GET /worktype", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateTaskGlobal)),
