@@ -2233,6 +2233,13 @@
         "short": "Ummeldung",
         "for": "Umgemeldet für {{name}}"
       },
+      "rowCheck": {
+        "requirement": "Teilnahmebedingung offen – Details im Boot-Dialog",
+        "OK": "Prüfungen erfüllt",
+        "NEUTRAL": "Nichts offen",
+        "WARNING": "Rechnung oder Arena auffällig – Details im Boot-Dialog",
+        "CRITICAL": "Rechnung oder Arena kritisch – Details im Boot-Dialog"
+      },
       "team": {
         "place": "Platz {{place}}",
         "deregistered": "Abgemeldet",

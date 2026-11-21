@@ -2884,6 +2884,10 @@ export type LiveDashboardTeamDto = {
      * The in-arena check evaluated separately: the detail dialog colors its arena chip by this; it cannot be recovered from severity, which already combines everything else
      */
     inArenaSeverity: EffectiveSeverity
+    /**
+     * The participation requirements of the crew combined (the worst one); NEUTRAL without requirements. The row shows an open requirement with its own symbol, not the arena's
+     */
+    requirementSeverity?: EffectiveSeverity
     substituted: boolean
     /**
      * When the boat entered the arena (latest check-in scan, only if the whole known crew is checked in); null while at least one crew member is not checked in or no crew is known

@@ -49,7 +49,8 @@ import ExecutionMoreMenu, {
     ExecutionMoreMenuItem,
 } from '@components/event/competition/excecution/ExecutionMoreMenu.tsx'
 import {CardActionId, cardActionPlan, TOUCH_TARGET_PX} from './cardActionPlan.ts'
-import SeverityIcon from './SeverityIcon.tsx'
+import {RowCheckIcon} from './SeverityIcon.tsx'
+import {rowCheckSignal} from './rowCheckSignal.ts'
 import {matchCallKeys} from '@components/event/match/matchCall.ts'
 import LiveDashboardSequenceStrip from './LiveDashboardSequenceStrip.tsx'
 import {showsFalseStart, teamSequenceMarker} from './liveDashboardSequence.ts'
@@ -740,7 +741,9 @@ const LiveDashboardMatchCard = ({
                                                 <Chip
                                                     size="small"
                                                     color="warning"
-                                                    label={t('event.liveDashboard.material.deviates')}
+                                                    label={t(
+                                                        'event.liveDashboard.material.deviates',
+                                                    )}
                                                     sx={{height: 18, fontSize: '0.65rem'}}
                                                 />
                                             )}
@@ -954,7 +957,9 @@ const LiveDashboardMatchCard = ({
                                     (LiveDashboardTeamDto.severity); der Detail-Dialog zeigt die
                                     Prüfungen unabhängig von dieser Einstellung weiter.
                                 */}
-                                {detail.showChecks && <SeverityIcon severity={team.severity} />}
+                                {detail.showChecks && (
+                                    <RowCheckIcon signal={rowCheckSignal(team)} />
+                                )}
                             </Box>
                         </Fragment>
                     )

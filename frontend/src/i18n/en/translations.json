@@ -2233,6 +2233,13 @@
         "short": "Substitution",
         "for": "Substituted for {{name}}"
       },
+      "rowCheck": {
+        "requirement": "Participation requirement open – details in the boat dialog",
+        "OK": "Checks fulfilled",
+        "NEUTRAL": "Nothing open",
+        "WARNING": "Invoice or arena needs attention – details in the boat dialog",
+        "CRITICAL": "Invoice or arena critical – details in the boat dialog"
+      },
       "team": {
         "place": "Place {{place}}",
         "deregistered": "Deregistered",

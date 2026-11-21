@@ -21630,6 +21630,9 @@ components:
         inArenaSeverity:
           $ref: '#/components/schemas/EffectiveSeverity'
           description: "The in-arena check evaluated separately: the detail dialog colors its arena chip by this; it cannot be recovered from severity, which already combines everything else"
+        requirementSeverity:
+          $ref: '#/components/schemas/EffectiveSeverity'
+          description: "The participation requirements of the crew combined (the worst one); NEUTRAL without requirements. The row shows an open requirement with its own symbol, not the arena's"
         substituted:
           type: boolean
         inArenaAt:

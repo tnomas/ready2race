@@ -247,6 +247,9 @@ object LiveDashboardService {
                         inArenaRequired = checkInOutRequired,
                         invoiceSeverity = invoiceSeverity,
                         inArenaSeverity = inArenaSeverity,
+                        requirementSeverity = LiveDashboardLogic.worstSeverity(
+                            participants.flatMap { it.requirements }.map { it.severity },
+                        ),
                         severity = LiveDashboardLogic.teamSeverity(
                             requirementSeverities = participants.flatMap { it.requirements }.map { it.severity },
                             invoice = invoiceSeverity,

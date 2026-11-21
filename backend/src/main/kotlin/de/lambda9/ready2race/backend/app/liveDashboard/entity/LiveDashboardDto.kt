@@ -163,6 +163,12 @@ data class LiveDashboardTeamDto(
      * Aus [severity] ließe sich das nicht zurückrechnen - dort ist sie mit allem anderen verrechnet.
      */
     val inArenaSeverity: EffectiveSeverity,
+    /**
+     * Die Teilnahmebedingungen der Crew zusammengefasst (die schlechteste) - die Zeile zeigt eine
+     * offene Bedingung mit eigenem Zeichen, nicht mit dem der Arena (Befund R-31). NEUTRAL ohne
+     * Bedingungen.
+     */
+    val requirementSeverity: EffectiveSeverity = EffectiveSeverity.NEUTRAL,
     /** Ob mindestens eine Person für diese Runde umgemeldet wurde. */
     val substituted: Boolean,
     /**

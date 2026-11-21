@@ -2233,6 +2233,13 @@
         "short": "Ombytning",
         "for": "Ombyttet for {{name}}"
       },
+      "rowCheck": {
+        "requirement": "Deltagelsesbetingelse åben – detaljer i bådens dialog",
+        "OK": "Kontroller opfyldt",
+        "NEUTRAL": "Intet åbent",
+        "WARNING": "Faktura eller arena kræver opmærksomhed – detaljer i bådens dialog",
+        "CRITICAL": "Faktura eller arena kritisk – detaljer i bådens dialog"
+      },
       "team": {
         "place": "Plads {{place}}",
         "deregistered": "Afmeldt",
