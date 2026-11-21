@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.matchStatus.boundary.MatchStatusLogic
 import de.lambda9.ready2race.backend.app.matchStatus.entity.MatchStatusTeam
 import de.lambda9.ready2race.backend.app.club.boundary.ClubComposition
 import de.lambda9.ready2race.backend.app.club.boundary.ClubShortNameSettings
+import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
 import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchRepo
 import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchTeamLapRepo
 import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchTeamRepo
@@ -22,9 +23,12 @@ import de.lambda9.ready2race.backend.app.paceReference.control.PaceReferenceRepo
 import de.lambda9.ready2race.backend.app.paceReference.entity.PaceReferenceDto
 import de.lambda9.ready2race.backend.app.ratingcategory.boundary.RatingCategoryRanking
 import de.lambda9.ready2race.backend.app.ratingcategory.entity.RatingCategoryRef
+import de.lambda9.ready2race.backend.app.substitution.control.SubstitutionRepo
+import de.lambda9.ready2race.backend.app.substitution.entity.ParticipantForExecutionDto
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse.Companion.noData
 import de.lambda9.ready2race.backend.data.Timecode
+import de.lambda9.ready2race.backend.database.generated.tables.records.SubstitutionViewRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.*
 import de.lambda9.tailwind.core.KIO
 import de.lambda9.tailwind.core.extensions.kio.orDie
@@ -551,23 +555,72 @@ object EventInfoService {
         ClubShortNameSettings.load()
 
     /**
-     * Die Vereinskette einer Mannschaft aus den Zeilen ihrer Crew - in Bootsreihenfolge, wie die
-     * Abfrage sie liefert. Erwartet die Spalten der drei Anzeige-Abfragen in
-     * [CompetitionMatchTeamRepo] (inkl. des zweiten, aliasierten CLUB-Joins auf die Person).
+     * Die Vereinskette einer Mannschaft aus ihrer startenden Aufstellung ([lineupOf]) - in
+     * Bootsreihenfolge, wie die Abfrage sie liefert; eine eingesetzte Person bringt ihren Verein mit.
      */
     private fun clubComposition(
-        records: List<Record>,
+        lineup: List<LineupMember>,
         clubShortNames: ClubShortNameSettings,
-    ): ClubComposition = ClubComposition.of(
-        records.map {
-            ClubComposition.clubWorn(
-                external = it[PARTICIPANT.EXTERNAL],
-                externalClubName = it[PARTICIPANT.EXTERNAL_CLUB_NAME],
-                ownClubName = it.get(CompetitionMatchTeamRepo.PARTICIPANT_CLUB_NAME, String::class.java),
+    ): ClubComposition = ClubComposition.of(lineup.map { it.wornClubName }, clubShortNames)
+
+    /** Eine Person der startenden Aufstellung mit dem Verein, den sie trägt. */
+    private data class LineupMember(val person: ParticipantForExecutionDto, val wornClubName: String?)
+
+    /**
+     * Die Ummeldungen der Runde eines Laufs, je Meldung - einmal je Lauf geholt. Die Runde steht in
+     * jeder Zeile der drei Anzeige-Abfragen ([CompetitionMatchTeamRepo.SETUP_ROUND_ID]).
+     */
+    private fun substitutionsOf(records: List<Record>): App<Nothing, Map<UUID, List<SubstitutionViewRecord>>> =
+        records.firstOrNull()?.get(CompetitionMatchTeamRepo.SETUP_ROUND_ID, UUID::class.java)
+            ?.let { roundId ->
+                SubstitutionRepo.getViewByRound(roundId).orDie()
+                    .map { subs -> subs.groupBy { it.competitionRegistrationId!! } }
+            }
+            ?: KIO.ok(emptyMap())
+
+    /**
+     * Die Aufstellung, die startet: die Crew-Zeilen einer Mannschaft (Bootsreihenfolge der Abfrage)
+     * nach den Ummeldungen ihrer Runde, über die eine Ableitung
+     * [CompetitionExecutionService.actualLineup]. Bis zum 21.11.2026 zeigten Live-Sicht und Ergebnis
+     * die gemeldete Crew, nur das Startlisten-PDF die eingesetzte Person (Befund R-24).
+     */
+    private fun lineupOf(
+        registrationId: UUID,
+        records: List<Record>,
+        substitutions: List<SubstitutionViewRecord>,
+    ): List<LineupMember> {
+        val registered = records.mapNotNull { record ->
+            val participantId = record.get("participant_id", UUID::class.java) ?: return@mapNotNull null
+            val roleId = record.get(CompetitionMatchTeamRepo.NAMED_PARTICIPANT_ID, UUID::class.java)
+                ?: return@mapNotNull null
+            ParticipantForExecutionDto(
+                id = participantId,
+                namedParticipantId = roleId,
+                namedParticipantName = record.get("named_role", String::class.java) ?: "",
+                firstName = record[PARTICIPANT.FIRSTNAME] ?: "",
+                lastName = record[PARTICIPANT.LASTNAME] ?: "",
+                year = record[PARTICIPANT.YEAR]!!,
+                gender = record[PARTICIPANT.GENDER]!!,
+                clubId = record.get(CompetitionMatchTeamRepo.REGISTERING_CLUB_ID, UUID::class.java)!!,
+                // Der eigene Verein der Person (nicht der meldende); leer bei Gastruderern.
+                clubName = record.get(CompetitionMatchTeamRepo.PARTICIPANT_CLUB_NAME, String::class.java) ?: "",
+                competitionRegistrationId = registrationId,
+                competitionRegistrationName = record.get("team_name", String::class.java),
+                external = record[PARTICIPANT.EXTERNAL],
+                externalClubName = record[PARTICIPANT.EXTERNAL_CLUB_NAME],
             )
-        },
-        clubShortNames,
-    )
+        }.distinctBy { it.id to it.namedParticipantId }
+        return CompetitionExecutionService.actualLineup(registered, substitutions).map { p ->
+            LineupMember(
+                person = p,
+                wornClubName = ClubComposition.clubWorn(
+                    external = p.external,
+                    externalClubName = p.externalClubName,
+                    ownClubName = p.clubName.ifEmpty { null },
+                ),
+            )
+        }
+    }
 
     /**
      * Die erfasste Zeit als Anzeigetext, oder null solange keine Zeit vorliegt. Erwartet die
@@ -589,12 +642,18 @@ object EventInfoService {
         clubShortNames: ClubShortNameSettings,
     ): App<Nothing, List<MatchResultTeamInfo>> = KIO.comprehension {
         val records = !CompetitionMatchTeamRepo.getTeamsForMatchResult(matchId).orDie()
+        val substitutionsByRegistration = !substitutionsOf(records)
         val timePrecision = Timecode.displayPrecision(records.mapNotNull { it[TIMECODE.TIME] })
 
         val teams = records.groupBy { it[COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION] }
             .map { (registrationId, groupedRecords) ->
                 val first = groupedRecords.first()
-                val clubs = clubComposition(groupedRecords, clubShortNames)
+                val lineup = lineupOf(
+                    registrationId!!,
+                    groupedRecords,
+                    substitutionsByRegistration[registrationId].orEmpty(),
+                )
+                val clubs = clubComposition(lineup, clubShortNames)
                 // Die beiden `!!` unten sind belegt, nicht gehofft: `competition_registration` und
                 // `start_number` sind in `competition_match_team` beide NOT NULL (Migration
                 // V202507040930, seither nie gelockert - das spätere "optional import start number"
@@ -613,7 +672,7 @@ object EventInfoService {
                 // Endpunkt der Athleten-Anzeige mit, und der Steg sieht dann einen Netzausfall
                 // statt eines Datenfehlers.
                 MatchResultTeamInfo(
-                    teamId = registrationId!!,
+                    teamId = registrationId,
                     teamName = first.get("team_name", String::class.java),
                     teamNumber = first[COMPETITION_REGISTRATION.TEAM_NUMBER],
                     clubName = first.get("club_name", String::class.java),
@@ -631,17 +690,15 @@ object EventInfoService {
                     penaltyNote = first[COMPETITION_MATCH_TEAM.PENALTY_NOTE],
                     deregistered = first.get("deregistered", Boolean::class.java),
                     deregisteredReason = first.get("deregistration_reason", String::class.java),
-                    participants = groupedRecords.mapNotNull { record ->
-                        record.get("participant_id", UUID::class.java)?.let {
-                            ParticipantInfo(
-                                participantId = it,
-                                firstName = record[PARTICIPANT.FIRSTNAME] ?: "",
-                                lastName = record[PARTICIPANT.LASTNAME] ?: "",
-                                year = record[PARTICIPANT.YEAR],
-                                namedRole = record.get("named_role", String::class.java),
-                                externalClubName = record[PARTICIPANT.EXTERNAL_CLUB_NAME]
-                            )
-                        }
+                    participants = lineup.map { (p, _) ->
+                        ParticipantInfo(
+                            participantId = p.id,
+                            firstName = p.firstName,
+                            lastName = p.lastName,
+                            year = p.year,
+                            namedRole = p.namedParticipantName,
+                            externalClubName = p.externalClubName,
+                        )
                     },
                     material = materialForTeam(first),
                 )
@@ -702,15 +759,21 @@ object EventInfoService {
         clubShortNames: ClubShortNameSettings,
     ): App<Nothing, List<UpcomingMatchTeamInfo>> = KIO.comprehension {
         val records = !CompetitionMatchTeamRepo.getTeamsForUpcomingMatch(matchId).orDie()
+        val substitutionsByRegistration = !substitutionsOf(records)
 
         val result = records.groupBy { it[COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION] }
             .map { (registrationId, groupedRecords) ->
                 val first = groupedRecords.first()
-                val clubs = clubComposition(groupedRecords, clubShortNames)
+                val lineup = lineupOf(
+                    registrationId!!,
+                    groupedRecords,
+                    substitutionsByRegistration[registrationId].orEmpty(),
+                )
+                val clubs = clubComposition(lineup, clubShortNames)
                 // Zu den beiden `!!`: siehe die Begründung bei [getMatchResultTeams] - dieselben
                 // NOT-NULL-Spalten aus derselben führenden Tabelle.
                 UpcomingMatchTeamInfo(
-                    teamId = registrationId!!,
+                    teamId = registrationId,
                     teamName = first.get("team_name", String::class.java),
                     teamNumber = first[COMPETITION_REGISTRATION.TEAM_NUMBER],
                     startNumber = first[COMPETITION_MATCH_TEAM.START_NUMBER]!!,
@@ -719,22 +782,16 @@ object EventInfoService {
                     clubsFull = clubs.full.ifEmpty { null },
                     deregistered = first.get("deregistered", Boolean::class.java) == true,
                     deregistrationReason = first.get("deregistration_reason", String::class.java),
-                    participants = groupedRecords.mapNotNull { record ->
-                        record.get("participant_id", UUID::class.java)?.let {
-                            UpcomingMatchParticipantInfo(
-                                participantId = it,
-                                firstName = record[PARTICIPANT.FIRSTNAME] ?: "",
-                                lastName = record[PARTICIPANT.LASTNAME] ?: "",
-                                namedRole = record.get("named_role", String::class.java),
-                                year = record[PARTICIPANT.YEAR],
-                                externalClubName = record[PARTICIPANT.EXTERNAL_CLUB_NAME],
-                                wornClubName = ClubComposition.clubWorn(
-                                    external = record[PARTICIPANT.EXTERNAL],
-                                    externalClubName = record[PARTICIPANT.EXTERNAL_CLUB_NAME],
-                                    ownClubName = record.get(CompetitionMatchTeamRepo.PARTICIPANT_CLUB_NAME, String::class.java),
-                                ),
-                            )
-                        }
+                    participants = lineup.map { (p, worn) ->
+                        UpcomingMatchParticipantInfo(
+                            participantId = p.id,
+                            firstName = p.firstName,
+                            lastName = p.lastName,
+                            namedRole = p.namedParticipantName,
+                            year = p.year,
+                            externalClubName = p.externalClubName,
+                            wornClubName = worn,
+                        )
                     },
                     material = materialForTeam(first),
                 )
@@ -748,16 +805,22 @@ object EventInfoService {
         clubShortNames: ClubShortNameSettings,
     ): App<Nothing, List<RunningMatchTeamInfo>> = KIO.comprehension {
         val records = !CompetitionMatchTeamRepo.getTeamForRunningMatch(matchId).orDie()
+        val substitutionsByRegistration = !substitutionsOf(records)
         val timePrecision = Timecode.displayPrecision(records.mapNotNull { it[TIMECODE.TIME] })
 
         val result = records.groupBy { it[COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION] }
             .map { (registrationId, groupedRecords) ->
                 val first = groupedRecords.first()
-                val clubs = clubComposition(groupedRecords, clubShortNames)
+                val lineup = lineupOf(
+                    registrationId!!,
+                    groupedRecords,
+                    substitutionsByRegistration[registrationId].orEmpty(),
+                )
+                val clubs = clubComposition(lineup, clubShortNames)
                 // Zu den beiden `!!`: siehe die Begründung bei [getMatchResultTeams] - dieselben
                 // NOT-NULL-Spalten aus derselben führenden Tabelle.
                 RunningMatchTeamInfo(
-                    teamId = registrationId!!,
+                    teamId = registrationId,
                     teamName = first.get("team_name", String::class.java),
                     teamNumber = first[COMPETITION_REGISTRATION.TEAM_NUMBER],
                     startNumber = first[COMPETITION_MATCH_TEAM.START_NUMBER]!!,
@@ -773,22 +836,16 @@ object EventInfoService {
                     failedReason = first[COMPETITION_MATCH_TEAM.FAILED_REASON],
                     deregistered = first.get("deregistered", Boolean::class.java) == true,
                     deregistrationReason = first.get("deregistration_reason", String::class.java),
-                    participants = groupedRecords.mapNotNull { record ->
-                        record.get("participant_id", UUID::class.java)?.let {
-                            UpcomingMatchParticipantInfo(
-                                participantId = it,
-                                firstName = record[PARTICIPANT.FIRSTNAME] ?: "",
-                                lastName = record[PARTICIPANT.LASTNAME] ?: "",
-                                namedRole = record.get("named_role", String::class.java),
-                                year = record[PARTICIPANT.YEAR],
-                                externalClubName = record[PARTICIPANT.EXTERNAL_CLUB_NAME],
-                                wornClubName = ClubComposition.clubWorn(
-                                    external = record[PARTICIPANT.EXTERNAL],
-                                    externalClubName = record[PARTICIPANT.EXTERNAL_CLUB_NAME],
-                                    ownClubName = record.get(CompetitionMatchTeamRepo.PARTICIPANT_CLUB_NAME, String::class.java),
-                                ),
-                            )
-                        }
+                    participants = lineup.map { (p, worn) ->
+                        UpcomingMatchParticipantInfo(
+                            participantId = p.id,
+                            firstName = p.firstName,
+                            lastName = p.lastName,
+                            namedRole = p.namedParticipantName,
+                            year = p.year,
+                            externalClubName = p.externalClubName,
+                            wornClubName = worn,
+                        )
                     },
                     material = materialForTeam(first),
                 )

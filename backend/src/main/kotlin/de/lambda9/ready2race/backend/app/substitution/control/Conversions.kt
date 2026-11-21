@@ -37,7 +37,15 @@ fun SubstitutionRequest.toRecord(
 
 fun SubstitutionViewRecord.toParticipantForExecutionDto(
     participant: ParticipantRecord,
-) = KIO.ok(
+) = KIO.ok(participantForExecution(participant))
+
+/** Die eingesetzte Person dieser Ummeldung - mit dem Verein, den sie trägt (`club_name` der Sicht). */
+fun SubstitutionViewRecord.participantInForExecution(): ParticipantForExecutionDto =
+    participantForExecution(participantIn!!)
+
+private fun SubstitutionViewRecord.participantForExecution(
+    participant: ParticipantRecord,
+) =
     ParticipantForExecutionDto(
         id = participant.id,
         namedParticipantId = namedParticipantId!!,
@@ -53,7 +61,6 @@ fun SubstitutionViewRecord.toParticipantForExecutionDto(
         external = participant.external,
         externalClubName = participant.externalClubName
     )
-)
 
 fun SubstitutionViewRecord.toParticipantForExecutionDto(
     participant: ParticipantForExecutionDto,

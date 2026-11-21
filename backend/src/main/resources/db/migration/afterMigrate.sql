@@ -1071,8 +1071,11 @@ select s.id,
        csr.name   as competition_setup_round_name,
        cr.id      as competition_registration_id,
        cr.name    as competition_registration_name,
+       -- club_id ist der meldende Verein (Rechte, OWN-Filter); club_name der Verein der
+       -- eingesetzten Person, wie participant_for_event.club_name - angezeigt wird nie der
+       -- meldende Verein, sondern der, den die Person trägt.
        c.id       as club_id,
-       c.name     as club_name,
+       coalesce(p_in_c.name, c.name) as club_name,
        p_out      as participant_out,
        p_in       as participant_in,
        comp.event as event_id
@@ -1084,6 +1087,7 @@ from substitution s
          left join club c on c.id = cr.club
          join participant p_out on s.participant_out = p_out.id
          join participant p_in on s.participant_in = p_in.id
+         left join club p_in_c on p_in.club = p_in_c.id
 ;
 
 create view competition_setup_round_with_matches as

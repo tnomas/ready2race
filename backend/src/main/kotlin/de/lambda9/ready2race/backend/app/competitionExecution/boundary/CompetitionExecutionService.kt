@@ -58,7 +58,7 @@ import de.lambda9.ready2race.backend.app.ratingcategory.boundary.RatingCategoryR
 import de.lambda9.ready2race.backend.app.substitution.boundary.SubstitutionService
 import de.lambda9.ready2race.backend.app.substitution.control.SubstitutionRepo
 import de.lambda9.ready2race.backend.app.substitution.control.applyNewRound
-import de.lambda9.ready2race.backend.app.substitution.control.toParticipantForExecutionDto
+import de.lambda9.ready2race.backend.app.substitution.control.participantInForExecution
 import de.lambda9.ready2race.backend.app.substitution.entity.ParticipantForExecutionDto
 import de.lambda9.ready2race.backend.app.timecode.control.TimecodeRepo
 import de.lambda9.ready2race.backend.app.timecode.control.toRecord
@@ -2508,7 +2508,19 @@ object CompetitionExecutionService {
         teamParticipants: List<ParticipantForExecutionDto>,
         substitutionsForRegistration: List<SubstitutionViewRecord>,
     ): App<Nothing, List<ParticipantForExecutionDto>> =
-        KIO.comprehension {
+        KIO.ok(actualLineup(teamParticipants, substitutionsForRegistration))
+
+    /**
+     * Die Aufstellung, die tatsächlich startet: die gemeldete Mannschaft nach den Ummeldungen
+     * ([substitutionsForRegistration] - die der Meldung in genau dieser Runde). Die eine Ableitung
+     * für jede Sicht, die Personen eines Lauf-Teams zeigt (Durchführung und alles, was auf den
+     * Runden rechnet, öffentliche Live-Sicht und Ergebnis, Schiedsrichter-Dashboard, Startliste).
+     */
+    fun actualLineup(
+        teamParticipants: List<ParticipantForExecutionDto>,
+        substitutionsForRegistration: List<SubstitutionViewRecord>,
+    ): List<ParticipantForExecutionDto> =
+        run {
             val orderedSubs = substitutionsForRegistration.sortedBy { it.orderForRound }
 
             data class PersistedNamedParticipant(
@@ -2568,7 +2580,7 @@ object CompetitionExecutionService {
                         }
                     } else false
                 }.map {
-                    !it.toParticipantForExecutionDto(it.participantIn!!)
+                    it.participantInForExecution()
                 }
 
 
@@ -2591,7 +2603,7 @@ object CompetitionExecutionService {
                 )
             }
 
-            KIO.ok(mappedParticipantsStillIn + subbedInParticipants)
+            mappedParticipantsStillIn + subbedInParticipants
         }
 
 

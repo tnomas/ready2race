@@ -23,6 +23,9 @@ object CompetitionMatchTeamRepo {
 
     /** Spaltenname, unter dem [PARTICIPANT_CLUB] in den Records der drei Anzeige-Abfragen steht. */
     const val PARTICIPANT_CLUB_NAME = "participant_club_name"
+    const val NAMED_PARTICIPANT_ID = "named_participant_id"
+    const val SETUP_ROUND_ID = "setup_round_id"
+    const val REGISTERING_CLUB_ID = "registering_club_id"
 
     /**
      * Spaltennamen der Wertungskategorie. Aliasiert, weil `RATING_CATEGORY.ID`/`NAME` in einem
@@ -104,10 +107,16 @@ object CompetitionMatchTeamRepo {
                 PARTICIPANT.FIRSTNAME,
                 PARTICIPANT.LASTNAME,
                 PARTICIPANT.YEAR,
+                PARTICIPANT.GENDER,
                 PARTICIPANT.EXTERNAL,
                 PARTICIPANT.EXTERNAL_CLUB_NAME,
                 PARTICIPANT_CLUB.NAME.`as`(PARTICIPANT_CLUB_NAME),
                 NAMED_PARTICIPANT.NAME.`as`("named_role"),
+                // Rolle und Runde: die Aufstellung nach den Ummeldungen der Runde ableiten
+                // (EventInfoService.lineupOf, Befund R-24).
+                NAMED_PARTICIPANT.ID.`as`(NAMED_PARTICIPANT_ID),
+                COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND.`as`(SETUP_ROUND_ID),
+                COMPETITION_REGISTRATION.CLUB.`as`(REGISTERING_CLUB_ID),
                 EVENT.MIXED_TEAM_TERM,
                 RATING_CATEGORY.ID.`as`(RATING_CATEGORY_ID),
                 RATING_CATEGORY.NAME.`as`(RATING_CATEGORY_NAME),
@@ -184,6 +193,11 @@ object CompetitionMatchTeamRepo {
                 PARTICIPANT.EXTERNAL_CLUB_NAME,
                 PARTICIPANT_CLUB.NAME.`as`(PARTICIPANT_CLUB_NAME),
                 NAMED_PARTICIPANT.NAME.`as`("named_role"),
+                // Rolle und Runde: die Aufstellung nach den Ummeldungen der Runde ableiten
+                // (EventInfoService.lineupOf, Befund R-24).
+                NAMED_PARTICIPANT.ID.`as`(NAMED_PARTICIPANT_ID),
+                COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND.`as`(SETUP_ROUND_ID),
+                COMPETITION_REGISTRATION.CLUB.`as`(REGISTERING_CLUB_ID),
                 EVENT.MIXED_TEAM_TERM,
                 // Die Abmeldung gehört auch in die Startliste der öffentlichen Anzeigen: Ohne sie
                 // stand ein abgemeldetes Boot dort bis zum 14.08.2026 wie jedes andere in der
@@ -260,6 +274,11 @@ object CompetitionMatchTeamRepo {
                 PARTICIPANT.EXTERNAL_CLUB_NAME,
                 PARTICIPANT_CLUB.NAME.`as`(PARTICIPANT_CLUB_NAME),
                 NAMED_PARTICIPANT.NAME.`as`("named_role"),
+                // Rolle und Runde: die Aufstellung nach den Ummeldungen der Runde ableiten
+                // (EventInfoService.lineupOf, Befund R-24).
+                NAMED_PARTICIPANT.ID.`as`(NAMED_PARTICIPANT_ID),
+                COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND.`as`(SETUP_ROUND_ID),
+                COMPETITION_REGISTRATION.CLUB.`as`(REGISTERING_CLUB_ID),
                 EVENT.MIXED_TEAM_TERM,
                 // Siehe getTeamsForUpcomingMatch: auch ein aktivierter Lauf kann ein abgemeldetes
                 // Boot in der Aufstellung führen, und die Anzeige soll es ausweisen statt es

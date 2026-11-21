@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.competitionExecution.control
 
 import de.lambda9.ready2race.backend.singletonOrFallback
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.AutoRoundProgressionLogic
+import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
 import de.lambda9.ready2race.backend.app.competitionExecution.entity.*
 import de.lambda9.ready2race.backend.app.material.entity.MaterialForTeamDto
 import de.lambda9.ready2race.backend.app.matchStatus.boundary.MatchStatusLogic
@@ -9,12 +10,14 @@ import de.lambda9.ready2race.backend.app.matchStatus.entity.MatchByeDto
 import de.lambda9.ready2race.backend.app.matchStatus.entity.MatchStatusTeam
 import de.lambda9.ready2race.backend.app.ratingcategory.entity.RatingCategoryRef
 import de.lambda9.ready2race.backend.app.substitution.boundary.SubstitutionService.getSwapSubstitution
+import de.lambda9.ready2race.backend.app.substitution.entity.ParticipantForExecutionDto
 import de.lambda9.ready2race.backend.app.substitution.entity.SubstitutionDto
 import de.lambda9.ready2race.backend.app.substitution.entity.SubstitutionParticipantDto
 import de.lambda9.ready2race.backend.app.timecode.control.toTimecode
 import de.lambda9.ready2race.backend.data.Timecode
 import de.lambda9.ready2race.backend.database.generated.tables.records.CompetitionSetupRoundWithMatchesRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.ParticipantRecord
+import de.lambda9.ready2race.backend.database.generated.tables.records.SubstitutionViewRecord
 import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.UUID
@@ -188,6 +191,57 @@ fun ParticipantRecord.toSubstituteParticipantDto() = SubstitutionParticipantDto(
     externalClubName = externalClubName,
 )
 
+/**
+ * Die gemeldete Mannschaft einer Runde nach deren Ummeldungen, über die eine Ableitung
+ * [CompetitionExecutionService.actualLineup]. Der Verein einer gemeldeten Person bleibt ihr
+ * eigener; eine eingesetzte Person trägt den Verein aus `substitution_view.club_name` (ihr eigener,
+ * bei Gastruderern leer wie in `registered_competition_team_participant`).
+ */
+internal fun lineupAfterSubstitutions(
+    registered: List<CompetitionMatchTeamParticipant>,
+    substitutions: List<SubstitutionViewRecord>,
+    registrationId: UUID,
+    registeringClubId: UUID,
+    registrationName: String?,
+): List<CompetitionMatchTeamParticipant> {
+    if (substitutions.isEmpty()) return registered
+    val registeredById = registered.associateBy { it.participantId }
+    return CompetitionExecutionService.actualLineup(
+        registered.map { p ->
+            ParticipantForExecutionDto(
+                id = p.participantId,
+                namedParticipantId = p.namedParticipantId,
+                namedParticipantName = p.namedParticipantName,
+                firstName = p.firstName,
+                lastName = p.lastName,
+                year = p.year,
+                gender = p.gender,
+                clubId = registeringClubId,
+                clubName = p.clubName ?: "",
+                competitionRegistrationId = registrationId,
+                competitionRegistrationName = registrationName,
+                external = p.external,
+                externalClubName = p.externalClubName,
+            )
+        },
+        substitutions,
+    ).map { p ->
+        CompetitionMatchTeamParticipant(
+            competitionRegistrationId = registrationId,
+            namedParticipantId = p.namedParticipantId,
+            namedParticipantName = p.namedParticipantName,
+            participantId = p.id,
+            firstName = p.firstName,
+            lastName = p.lastName,
+            year = p.year,
+            gender = p.gender,
+            external = p.external,
+            externalClubName = p.externalClubName,
+            clubName = registeredById[p.id]?.clubName ?: p.clubName.takeIf { p.external != true },
+        )
+    }
+}
+
 fun CompetitionSetupRoundWithMatchesRecord.toCompetitionSetupRoundWithMatches() = KIO.ok(
     CompetitionSetupRoundWithMatches(
         setupRoundId = setupRoundId!!,
@@ -229,21 +283,30 @@ fun CompetitionSetupRoundWithMatchesRecord.toCompetitionSetupRoundWithMatches() 
                         clubName = team.clubName!!,
                         registrationName = team.registrationName,
                         teamNumber = team.teamNumber,
-                        participants = team.participants!!.filterNotNull().map { p ->
-                            CompetitionMatchTeamParticipant(
-                                competitionRegistrationId = p.teamId!!,
-                                namedParticipantId = p.roleId!!,
-                                namedParticipantName = p.role!!,
-                                participantId = p.participantId!!,
-                                firstName = p.firstname!!,
-                                lastName = p.lastname!!,
-                                year = p.year!!,
-                                gender = p.gender!!,
-                                external = p.external,
-                                externalClubName = p.externalClubName,
-                                clubName = p.clubName,
-                            )
-                        },
+                        // Die Aufstellung nach den Ummeldungen dieser Runde - Durchführung, Plätze,
+                        // Urkunden, Siegerehrung und Ergebnisliste rechnen alle hierauf (Befund R-24).
+                        participants = lineupAfterSubstitutions(
+                            registered = team.participants!!.filterNotNull().map { p ->
+                                CompetitionMatchTeamParticipant(
+                                    competitionRegistrationId = p.teamId!!,
+                                    namedParticipantId = p.roleId!!,
+                                    namedParticipantName = p.role!!,
+                                    participantId = p.participantId!!,
+                                    firstName = p.firstname!!,
+                                    lastName = p.lastname!!,
+                                    year = p.year!!,
+                                    gender = p.gender!!,
+                                    external = p.external,
+                                    externalClubName = p.externalClubName,
+                                    clubName = p.clubName,
+                                )
+                            },
+                            substitutions = substitutions.orEmpty().filterNotNull()
+                                .filter { it.competitionRegistrationId == team.competitionRegistration },
+                            registrationId = team.competitionRegistration!!,
+                            registeringClubId = team.clubId!!,
+                            registrationName = team.registrationName,
+                        ),
                         deregistered = team.deregistered!!,
                         deregistrationReason = team.deregistrationReason,
                         out = team.out!!,
