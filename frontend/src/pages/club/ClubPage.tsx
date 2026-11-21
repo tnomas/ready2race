@@ -1,3 +1,4 @@
+import {roleLabel} from '@authorization/roleLabels.ts'
 import {
     Box,
     Button,
@@ -253,7 +254,7 @@ const ClubPage = () => {
                                                     {u.firstname} {u.lastname}
                                                 </Typography>
                                                 <Typography sx={{color: 'text.secondary'}}>
-                                                    {u.roles.map(r => r.name).join(', ')}
+                                                    {u.roles.map(r => roleLabel(r, t)).join(', ')}
                                                 </Typography>
                                             </Stack>
                                         </Stack>
