@@ -5713,8 +5713,9 @@
         "effect": "Gestaltung der Rechnungen; zugewiesen beim Ausrichter, gezeigt ist dessen Vorgabe."
       },
       "payee": {
-        "inherited": "Vorgabe des Ausrichters: {{value}}",
-        "useDefault": "Vorgabe des Ausrichters ({{value}})"
+        "inherited": "Geerbt vom Ausrichter: {{value}}",
+        "useDefault": "Vorgabe des Ausrichters ({{value}})",
+        "useDefaultPlain": "Vorgabe des Ausrichters verwenden"
       },
       "globalLink": "Zu den Vorgaben des Ausrichters"
     },

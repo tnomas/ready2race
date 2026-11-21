@@ -5713,8 +5713,9 @@
         "effect": "Fakturaernes udformning; tildeles hos arrangøren, vist er dennes standard."
       },
       "payee": {
-        "inherited": "Arrangørens standard: {{value}}",
-        "useDefault": "Arrangørens standard ({{value}})"
+        "inherited": "Arvet fra arrangøren: {{value}}",
+        "useDefault": "Arrangørens standard ({{value}})",
+        "useDefaultPlain": "Brug arrangørens standard"
       },
       "globalLink": "Til arrangørens standarder"
     },

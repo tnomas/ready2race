@@ -5713,8 +5713,9 @@
         "effect": "Layout of the invoices; assigned by the organiser, shown is its default."
       },
       "payee": {
-        "inherited": "Organizer default: {{value}}",
-        "useDefault": "Organizer default ({{value}})"
+        "inherited": "Inherited from the organizer: {{value}}",
+        "useDefault": "Organizer default ({{value}})",
+        "useDefaultPlain": "Use the organizer default"
       },
       "globalLink": "Go to the organizer defaults"
     },

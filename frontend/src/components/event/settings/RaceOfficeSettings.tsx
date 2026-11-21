@@ -33,6 +33,7 @@ import {catalogQuery} from '@utils/catalogQuery.ts'
 import type {SettingsSectionId} from '../../../pages/event/eventApps.ts'
 import {EventInputSetting, EventSelectSetting, EventSwitchSetting} from './EventSettingFields.tsx'
 import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
+import {bankAccountLabel, contactLabel, payeeState, payeeView} from './payeeLogic.ts'
 
 /** Kurzform für die Texte einer Einstellung aus `settings.raceOffice.<key>`. */
 const useRowText = () => {
@@ -454,10 +455,11 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
         {preCondition: () => !isBank, deps: [isBank, event.id]},
     )
     const options = isBank
-        ? accounts?.data.map(a => ({id: a.id, label: `${a.holder}, ${a.iban}`}))
-        : contacts?.data.map(c => ({id: c.id, label: `${c.name}, ${c.email}`}))
+        ? accounts?.data.map(a => ({id: a.id, label: bankAccountLabel(a)}))
+        : contacts?.data.map(c => ({id: c.id, label: contactLabel(c)}))
 
-    // Eigene Zuweisung der Veranstaltung und Vorgabe des Ausrichters (ohne `event`).
+    // Eigene Zuweisung der Veranstaltung; ohne sie liefert der Server die geltende Vorgabe des
+    // Ausrichters als `inherited` mit (kein zweiter Abruf ohne `event`, der beim Ausrichter prüft).
     const {data: ownBank} = useFetch(
         signal => getAssignedBankAccount({signal, query: {event: event.id}}),
         {preCondition: () => isBank, deps: [isBank, event.id, stamp]},
@@ -466,21 +468,11 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
         signal => getAssignedContact({signal, query: {event: event.id}}),
         {preCondition: () => !isBank, deps: [isBank, event.id, stamp]},
     )
-    const {data: defaultBank} = useFetch(signal => getAssignedBankAccount({signal}), {
-        preCondition: () => isBank,
-        deps: [isBank],
-    })
-    const {data: defaultContact} = useFetch(signal => getAssignedContact({signal}), {
-        preCondition: () => !isBank,
-        deps: [isBank],
-    })
-    const ownDto = isBank ? ownBank : ownContact
-    const own = ownDto ? (ownDto.assigned?.id ?? null) : undefined
-    const fallback = (isBank ? defaultBank : defaultContact)?.assigned?.id ?? null
-
-    const labelOf = (id: string | null | undefined) =>
-        id ? (options?.find(o => o.id === id)?.label ?? '…') : t('settings.value.none')
-    const effective = own ?? fallback
+    const view = isBank
+        ? payeeView(payeeState(ownBank), bankAccountLabel)
+        : payeeView(payeeState(ownContact), contactLabel)
+    const own = view.ownId
+    const none = t('settings.value.none')
 
     const change = async (value: string) => {
         setStatus('saving')
@@ -503,10 +495,10 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
             {...row(kind, ['invoices'])}
             stacked
             status={status}
-            value={labelOf(effective)}
+            value={view.effective ?? none}
             inherited={
                 own === null
-                    ? t('settings.raceOffice.payee.inherited', {value: labelOf(fallback)})
+                    ? t('settings.raceOffice.payee.inherited', {value: view.inherited ?? none})
                     : undefined
             }
             control={
@@ -522,9 +514,11 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
                         }}
                         sx={{minWidth: {xs: '100%', sm: 360}, maxWidth: '100%'}}>
                         <MenuItem value={''}>
-                            {t('settings.raceOffice.payee.useDefault', {
-                                value: labelOf(fallback),
-                            })}
+                            {view.defaultKnown
+                                ? t('settings.raceOffice.payee.useDefault', {
+                                      value: view.inherited ?? none,
+                                  })
+                                : t('settings.raceOffice.payee.useDefaultPlain')}
                         </MenuItem>
                         {options.map(o => (
                             <MenuItem key={o.id} value={o.id}>
