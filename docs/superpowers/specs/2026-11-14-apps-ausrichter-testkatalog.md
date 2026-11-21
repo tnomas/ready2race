@@ -374,3 +374,18 @@ Gebaut auf `claude/apps-ausrichter-05a36e` (`1130bb3a` … `bbe8cb06`). Backend-
 | RD-24 (R-37) | Neue Runde anlegen; Platz-Option | Vorgabe „Nach Zieleinlauf“; Platzierungen 1..n | offen |
 | RD-25 (R-45) | Wettkampfleitung: Veranstaltung einrichten › Materialanbieter; Wettkampf › Bedarf | Anbieter einladen möglich; Materialarten auswählbar | offen |
 | RD-26 (R-43, R-33, R-4, R-40) | Helfer-Übersicht; Startseite nach beendetem Lauf; Wettkampftage; Rechnungs-PDF | eigene Aufgaben/Schichten; kein beendeter Lauf als „nächster Start“; „21.11.2026“; „Leistung“, Komma, Gesamtzeile | offen |
+
+**Review der Korrekturrunden (21.11.2026).** In der laufenden App (Backend 8139, Stand vor dem Review-Jar) gesehen:
+M1x Durchführung und öffentliches Ergebnis zeigen Hauke Rathjen statt Sven Ingwersen (RD-18 teilweise); Tammo Boysen
+steht nirgends als Starter, als „Abgemeldet (Grund)“ nur im Reiter Meldungen; M4x zeigt die Vereinskette in
+Durchführung (Meldestelle, ohne Fehler), öffentlich (`clubsShort`) und am Start-Posten (RD-19 ohne Sprecher-Board);
+der geteilte Start-Link zeigt „Startsequenz starten“ ohne Fehlerhinweis (nichts ausgelöst); a1-leitung sieht auf
+„Veranstaltung einrichten“ den Abschnitt Materialanbieter mit „Anbieter einladen“, Kandidaten laden mit 200 (RD-25
+erster Teil); die Helfer-Übersicht zeigt die eigene Aufgabe (RD-26 erster Teil).
+
+| Nr. | Schritte | Erwartung | Stand |
+|---|---|---|---|
+| RD-27 (B1-Review) | Konto nur an Veranstaltung X: `GET /api/user/<fremde Kennung>/workshift?event=X` und `/task?event=X` | 403; eigenes Konto mit `?event=X` 200 | nur Test (`OwnShiftsAndTasksTest`), braucht `api-regatta-fix3.jar` |
+| RD-28 (R-26) | Geteilter Start-Link: Eintrag überspringen; Anhalten, dann Zurücksetzen; Link unter „Geräte“ widerrufen, dann Startknopf | Überspringen und Zurücksetzen wirken; nach Widerruf 401, Sequenz unverändert | nur Test (`TimingSequenceDeviceTokenAuthTest`) |
+| RD-29 (R-23) | Start-Posten der Nachtregatta | Marke des vor der Rundenanlage abgemeldeten Boots erscheint als „Ohne Partie“ mit Kennungsrest – Altdaten; entscheiden, ob die Marke zurückgenommen wird | gesehen, offen |
+| RD-30 (R-34) | Sprecher-Board der Nachtregatta, M4x | Zeile „Kieler Ruderverein / Glücksburger Ruder-Gesellschaft“ | offen (nur Vitest) |
