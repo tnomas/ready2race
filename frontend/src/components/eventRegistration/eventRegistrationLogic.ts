@@ -132,6 +132,8 @@ export type RegistrationSummaryEntry = {
     locked: boolean
     amount: number
     optionalFeeLabels: string[]
+    /** Gewählte Wertungskategorie (Kennung); `null` ohne Wahl bzw. „keine“ (R-12). */
+    ratingCategoryId: string | null
     /**
      * Material je Bedarf des Wettkampfs mit der Wirkung des Absendens (neu, behalten,
      * zurückziehen). Leer bei gesperrten Einträgen – die gehen nicht mit.
@@ -171,6 +173,10 @@ const optionalFeeLabels = (
  * Wer ist wo gemeldet, in der Reihenfolge der Ausschreibung (erst Einzel-, dann Teamwettkämpfe).
  * Wettkämpfe ohne Eintrag fehlen.
  */
+/** Das Formular kennt „keine“ (`'none'`) und „noch nicht gewählt“ (`''`) als Sonderwerte. */
+const chosenRatingCategory = (value: string | undefined): string | null =>
+    value && value !== 'none' ? value : null
+
 export const buildRegistrationSummary = (
     data: Pick<EventRegistrationFormData, 'participants' | 'competitionRegistrations'>,
     info: Pick<EventRegistrationInfoDto, 'competitionsSingle' | 'competitionsTeam'> | null,
@@ -199,6 +205,7 @@ export const buildRegistrationSummary = (
                 locked: single.locked,
                 amount: competitionEntryAmount(competition, single.optionalFees ?? [], late),
                 optionalFeeLabels: optionalFeeLabels(competition, single.optionalFees),
+                ratingCategoryId: chosenRatingCategory(single.ratingCategory),
                 material: single.locked
                     ? []
                     : materialSummaryLines(
@@ -230,6 +237,7 @@ export const buildRegistrationSummary = (
                 locked: team.locked,
                 amount: competitionEntryAmount(competition, team.optionalFees ?? [], late),
                 optionalFeeLabels: optionalFeeLabels(competition, team.optionalFees),
+                ratingCategoryId: chosenRatingCategory(team.ratingCategory),
                 material: team.locked
                     ? []
                     : materialSummaryLines(

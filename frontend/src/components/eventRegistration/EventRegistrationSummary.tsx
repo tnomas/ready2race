@@ -5,6 +5,8 @@ import {RegistrationSummary} from './eventRegistrationLogic.ts'
 import {MaterialSummaryLine} from './materialChoice.ts'
 import {RemovedMaterialRequest} from './materialRegistrationLogic.ts'
 import {useFormatMoney} from '@utils/money.ts'
+import {useContext} from 'react'
+import {EventRegistrationContext} from '@contexts/eventRegistration/EventRegistrationContext.ts'
 
 /**
  * Eine Materialzeile der Prüfseite: was gewählt ist und was das Absenden damit tut. Nur
@@ -65,6 +67,12 @@ export const EventRegistrationSummary = ({
 }) => {
     const {t} = useTranslation()
     const formatMoney = useFormatMoney()
+    // Namen der Wertungskategorien (R-12); ohne Meldekontext (Vorschau) bleibt die Zeile leer.
+    const ratingCategories = useContext(EventRegistrationContext)?.ratingCategories ?? []
+    const ratingCategoryName = (id: string | null) =>
+        id
+            ? ratingCategories.find(rc => rc.ratingCategory.id === id)?.ratingCategory.name
+            : undefined
     const blocked = removedMaterial.filter(r => r.blocked)
     const released = removedMaterial.filter(r => !r.blocked)
     const removedLabel = (r: RemovedMaterialRequest) =>
@@ -115,6 +123,15 @@ export const EventRegistrationSummary = ({
                                                         ? entry.names.join(', ')
                                                         : t('event.registration.review.noMembers')}
                                                 </Typography>
+                                                {ratingCategoryName(entry.ratingCategoryId) && (
+                                                    <Chip
+                                                        size={'small'}
+                                                        variant={'outlined'}
+                                                        label={ratingCategoryName(
+                                                            entry.ratingCategoryId,
+                                                        )}
+                                                    />
+                                                )}
                                                 {entry.optionalFeeLabels.length > 0 && (
                                                     <Typography
                                                         variant={'body2'}

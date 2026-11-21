@@ -209,6 +209,7 @@ describe('buildRegistrationSummary', () => {
             names: ['Anna Alt'],
             amount: 35,
             optionalFeeLabels: ['Leihboot'],
+            ratingCategoryId: null,
         })
         expect(summary.competitions[1].entries[0]).toMatchObject({
             names: ['Anna Alt', 'Ben Neu'],
@@ -326,5 +327,36 @@ describe('registrationPhaseNotice', () => {
         expect(registrationPhaseNotice('LATE')).toBe('late')
         expect(registrationPhaseNotice('CLOSED')).toBe('closed')
         expect(registrationPhaseNotice(undefined)).toBeNull()
+    })
+})
+
+describe('buildRegistrationSummary: Wertungskategorie (R-12)', () => {
+    it('nennt die gewählte Kategorie, nicht die Sonderwerte des Formulars', () => {
+        const team = (id: string, ratingCategory: string) => ({
+            id,
+            optionalFees: [],
+            locked: false,
+            isLate: false,
+            materialOfferIds: [],
+            ratingCategory,
+            namedParticipants: [{namedParticipantId: 'n', participantIds: ['p1']}],
+        })
+        const summary = buildRegistrationSummary(
+            {
+                participants: [person('p1', 'Anna', 'Alt')],
+                competitionRegistrations: [
+                    {
+                        competitionId: 'c2',
+                        teams: [team('t1', 'masters'), team('t2', 'none'), team('t3', '')],
+                    },
+                ],
+            },
+            info,
+        )
+        expect(summary.competitions[0].entries.map(e => e.ratingCategoryId)).toEqual([
+            'masters',
+            null,
+            null,
+        ])
     })
 })
