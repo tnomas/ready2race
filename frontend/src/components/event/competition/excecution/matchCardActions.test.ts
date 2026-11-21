@@ -55,7 +55,10 @@ describe('matchCardActions', () => {
 
     it('lässt ohne Renntag-Recht nur die Startlisten stehen (Meldestelle für Ersatzleute, R-21)', () => {
         const actions = matchCardActions(
-            match('RUNNING', {activatedAt: '2026-08-14T10:00:00', startedAt: '2026-08-14T10:01:00'}),
+            match('RUNNING', {
+                activatedAt: '2026-08-14T10:00:00',
+                startedAt: '2026-08-14T10:01:00',
+            }),
             {...current, canExecute: false},
         )
 

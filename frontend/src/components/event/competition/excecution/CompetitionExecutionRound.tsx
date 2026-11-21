@@ -477,25 +477,26 @@ const CompetitionExecutionRound = ({
             }
         }
 
-    const roundMenuItems: ExecutionMoreMenuItem[] = canExecute && isCurrentRound
-        ? [
-              ...(roundHasNothingToRace(round.matches)
-                  ? [
-                        {
-                            id: 'cancelRound',
-                            label: t('event.competition.execution.cancelRound.action'),
-                            onSelect: cancelRound,
-                        },
-                    ]
-                  : []),
-              {
-                  id: 'deleteRound',
-                  label: t('event.competition.execution.deleteRound.delete'),
-                  onSelect: deleteCurrentRound,
-                  destructive: true,
-              },
-          ]
-        : []
+    const roundMenuItems: ExecutionMoreMenuItem[] =
+        canExecute && isCurrentRound
+            ? [
+                  ...(roundHasNothingToRace(round.matches)
+                      ? [
+                            {
+                                id: 'cancelRound',
+                                label: t('event.competition.execution.cancelRound.action'),
+                                onSelect: cancelRound,
+                            },
+                        ]
+                      : []),
+                  {
+                      id: 'deleteRound',
+                      label: t('event.competition.execution.deleteRound.delete'),
+                      onSelect: deleteCurrentRound,
+                      destructive: true,
+                  },
+              ]
+            : []
 
     const accordionBaseId = `round-${roundIndex}-${round.name}`
 
