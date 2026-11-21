@@ -587,10 +587,12 @@ from participant_requirement pr
          join participant_has_requirement_for_event phrfe on pr.id = phrfe.participant_requirement
 ;
 
+-- club_id ist der meldende Verein (Sichtbarkeit OWN, Mails an die Meldenden); club_name ist der Verein,
+-- den die Person trägt (ihr eigener Verein), denn angezeigt werden die Vereine der Athleten (R-15).
 create view participant_for_event as
 select er.event                                                                                                        as event_id,
        c.id                                                                                                            as club_id,
-       c.name                                                                                                          as club_name,
+       coalesce(pc.name, c.name)                                                                                       as club_name,
        p.id                                                                                                            as id,
        p.firstname,
        p.lastname,
@@ -621,9 +623,10 @@ from event_registration er
          join competition_registration cr on er.id = cr.event_registration
          join competition_registration_named_participant crnp on cr.id = crnp.competition_registration
          join participant p on crnp.participant = p.id
+         left join club pc on p.club = pc.id
          left join checked_participant_requirement cpr on p.id = cpr.participant and er.event = cpr.event
          left join qr_codes qc on qc.participant = p.id and qc.event = er.event
-group by er.event, c.id, c.name, p.id, p.firstname, p.lastname, p.year, p.gender, p.external, p.external_club_name,
+group by er.event, c.id, c.name, pc.name, p.id, p.firstname, p.lastname, p.year, p.gender, p.external, p.external_club_name,
          qc.id, p.email
 order by c.name, p.firstname, p.lastname;
 

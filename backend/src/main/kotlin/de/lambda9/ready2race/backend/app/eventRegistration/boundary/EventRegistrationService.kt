@@ -1446,7 +1446,7 @@ object EventRegistrationService {
                                                                     text { member.year.toString() }
                                                                 }
                                                                 cell {
-                                                                    text { member.externalClubName ?: team.clubName }
+                                                                    text { member.clubWorn ?: team.clubName }
                                                                 }
                                                             }
                                                         }

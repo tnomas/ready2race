@@ -72,8 +72,9 @@ object ClubShortNameRepo {
      * einer Regatta sollen die paar Dutzend gemeldeten Namen dastehen und nicht der Bestand
      * mehrerer Jahre.
      *
-     * Gelesen wird je Person, nicht je Meldung: `PARTICIPANT_FOR_EVENT.CLUB_NAME` wäre der
-     * *meldende* Verein, und genau der ist für die Anzeige bedeutungslos.
+     * Gelesen wird je Person, nicht je Meldung: Maßgeblich ist der Verein, den die Person trägt
+     * (Gastruderer: `external_club_name`), nicht der *meldende* Verein - der ist für die Anzeige
+     * bedeutungslos.
      */
     fun occurringNamesForEvent(eventId: UUID): JIO<List<String>> = Jooq.query {
         select(PARTICIPANT_FOR_EVENT.EXTERNAL, PARTICIPANT_FOR_EVENT.EXTERNAL_CLUB_NAME, CLUB.NAME)

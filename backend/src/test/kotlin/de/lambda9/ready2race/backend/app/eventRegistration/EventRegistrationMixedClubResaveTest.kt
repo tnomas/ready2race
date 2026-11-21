@@ -29,6 +29,41 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+internal data class Mixed(val seeded: SeededTeamEvent, val foreignClubName: String, val foreign: UUID, val team: UUID)
+
+internal fun TestComprehensionScope<JEnv>.seedMixedBoat(): Mixed {
+    val seeded = seedOpenTeamEvent()
+    !Jooq.query {
+        update(EVENT).set(EVENT.CROSS_CLUB_REGISTRATION, true).where(EVENT.ID.eq(seeded.eventId)).execute()
+    }
+    val otherClub = UUID.randomUUID()
+    val otherClubName = "Glücksburger Ruder-Gesellschaft $otherClub"
+    !CLUB.insert(ClubRecord(id = otherClub, name = otherClubName, createdAt = seedTime, updatedAt = seedTime))
+    val foreign = UUID.randomUUID()
+    !PARTICIPANT.insert(
+        ParticipantRecord(
+            id = foreign, club = otherClub, firstname = "Keno", lastname = "Paulsen", year = 1990,
+            gender = Gender.M, external = false, createdAt = seedTime, updatedAt = seedTime,
+        )
+    )
+    val team = UUID.randomUUID()
+    // Erstmeldung mit der fremden Person (Schalter an) - wie über die Wettkampfseite.
+    !EventRegistrationService.upsertRegistrationForEvent(
+        seeded.eventId, payload(seeded, team, listOf(seeded.participant1, foreign), listOf(seeded.participant1, foreign)), seeded.user,
+    )
+    return Mixed(seeded, otherClubName, foreign, team)
+}
+
+/** Körper von `POST /event/{eventId}/register` wie `formDataToRequest` ihn baut. */
+internal fun payload(seeded: SeededTeamEvent, team: UUID, persons: List<UUID>, crew: List<UUID>): EventRegistrationUpsertDto {
+    fun participant(id: UUID) = """{"id":"$id","isNew":false,"hasChanged":false,"firstname":"Ruder","lastname":"Person","year":1995,"gender":"M","email":null,"external":false,"externalClubName":null,"competitionsSingle":[]}"""
+    val json = """{"participants":[${persons.joinToString(",") { participant(it) }}],""" +
+        """"competitionRegistrations":[{"competitionId":"${seeded.competitionId}","teams":[{"id":"$team","optionalFees":[],""" +
+        """"namedParticipants":[{"namedParticipantId":"${seeded.namedParticipantId}","participantIds":[${crew.joinToString(",") { "\"$it\"" }}]}]}]}],""" +
+        """"callbackUrl":"http://localhost:5123/challenge/"}"""
+    return jsonMapper.readValue(json)
+}
+
 /**
  * R-16: Ein Verein mit vereinsgemischtem Boot (Person eines anderen Vereins, Schalter „Personen
  * anderer Vereine melden") muss seine Meldung im Meldeassistenten weiter ändern können. Vorher
@@ -36,41 +71,6 @@ import kotlin.test.assertTrue
  * das Speichern scheiterte mit `EVENT_REGISTRATION_TEAM_PARTICIPANT_NOT_FOUND`.
  */
 class EventRegistrationMixedClubResaveTest {
-
-    private data class Mixed(val seeded: SeededTeamEvent, val foreignClubName: String, val foreign: UUID, val team: UUID)
-
-    private fun TestComprehensionScope<JEnv>.seedMixedBoat(): Mixed {
-        val seeded = seedOpenTeamEvent()
-        !Jooq.query {
-            update(EVENT).set(EVENT.CROSS_CLUB_REGISTRATION, true).where(EVENT.ID.eq(seeded.eventId)).execute()
-        }
-        val otherClub = UUID.randomUUID()
-        val otherClubName = "Glücksburger Ruder-Gesellschaft $otherClub"
-        !CLUB.insert(ClubRecord(id = otherClub, name = otherClubName, createdAt = seedTime, updatedAt = seedTime))
-        val foreign = UUID.randomUUID()
-        !PARTICIPANT.insert(
-            ParticipantRecord(
-                id = foreign, club = otherClub, firstname = "Keno", lastname = "Paulsen", year = 1990,
-                gender = Gender.M, external = false, createdAt = seedTime, updatedAt = seedTime,
-            )
-        )
-        val team = UUID.randomUUID()
-        // Erstmeldung mit der fremden Person (Schalter an) - wie über die Wettkampfseite.
-        !EventRegistrationService.upsertRegistrationForEvent(
-            seeded.eventId, payload(seeded, team, listOf(seeded.participant1, foreign), listOf(seeded.participant1, foreign)), seeded.user,
-        )
-        return Mixed(seeded, otherClubName, foreign, team)
-    }
-
-    /** Körper von `POST /event/{eventId}/register` wie `formDataToRequest` ihn baut. */
-    private fun payload(seeded: SeededTeamEvent, team: UUID, persons: List<UUID>, crew: List<UUID>): EventRegistrationUpsertDto {
-        fun participant(id: UUID) = """{"id":"$id","isNew":false,"hasChanged":false,"firstname":"Ruder","lastname":"Person","year":1995,"gender":"M","email":null,"external":false,"externalClubName":null,"competitionsSingle":[]}"""
-        val json = """{"participants":[${persons.joinToString(",") { participant(it) }}],""" +
-            """"competitionRegistrations":[{"competitionId":"${seeded.competitionId}","teams":[{"id":"$team","optionalFees":[],""" +
-            """"namedParticipants":[{"namedParticipantId":"${seeded.namedParticipantId}","participantIds":[${crew.joinToString(",") { "\"$it\"" }}]}]}]}],""" +
-            """"callbackUrl":"http://localhost:5123/challenge/"}"""
-        return parse(json)
-    }
 
     private fun parse(json: String): EventRegistrationUpsertDto {
         val dto = jsonMapper.readValue<EventRegistrationUpsertDto>(json)

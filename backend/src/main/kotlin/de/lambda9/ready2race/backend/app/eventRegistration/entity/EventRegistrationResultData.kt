@@ -1,6 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventRegistration.entity
 
-import de.lambda9.ready2race.backend.singletonOrFallback
+import de.lambda9.ready2race.backend.app.club.boundary.ClubComposition
 import de.lambda9.ready2race.backend.database.generated.enums.Gender
 import de.lambda9.ready2race.backend.database.generated.tables.records.EventRegistrationResultViewRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.RegisteredCompetitionTeamRecord
@@ -38,6 +38,8 @@ data class EventRegistrationResultData(
         val year: Int,
         val gender: Gender,
         val externalClubName: String?,
+        /** Der Verein, den die Person trägt (Gastruderer: Freitext, sonst ihr eigener Verein). */
+        val clubWorn: String? = null,
     )
 
     companion object {
@@ -56,7 +58,11 @@ data class EventRegistrationResultData(
                             name = team!!.teamName,
                             clubId = team.clubId!!,
                             clubName = team.clubName!!,
-                            actualClubName = singletonOrFallback(team.participants!!.map { it!!.externalClubName }.toSet(), result.mixedTeamTerm),
+                            // Die Vereine der Athleten in Bootsreihenfolge, nicht der meldende Verein (R-15).
+                            actualClubName = ClubComposition.printedLine(
+                                team.participants!!.map { ClubComposition.clubWorn(it!!.external, it.externalClubName, it.clubName) },
+                                team.clubName!!,
+                            ),
                             ratingCategory = team.ratingCategory?.let {
                                 RatingCategoryRegistrationData(
                                     id = it.id,
@@ -71,6 +77,7 @@ data class EventRegistrationResultData(
                                     year = it.year!!,
                                     gender = it.gender!!,
                                     externalClubName = it.externalClubName,
+                                    clubWorn = ClubComposition.clubWorn(it.external, it.externalClubName, it.clubName),
                                 )
                             }
                         )
