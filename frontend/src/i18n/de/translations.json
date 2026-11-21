@@ -1555,6 +1555,11 @@
           "on": "Regel: Startnummer = Meldungsnummer. Leihboote bekommen ihre Bootsnummer als Meldungsnummer; neue Runden nehmen sie als Startnummer.",
           "off": "Regel: Startnummer je Lauf nach Setzposition. Meldungsnummern werden fortlaufend vergeben.",
           "change": "Regel ändern"
+        },
+        "confirm": {
+          "title": "Meldungen jetzt finalisieren?",
+          "content": "Jede Meldung bekommt je Wettkampf ihre Meldungsnummer, und das Meldeergebnis steht zum Herunterladen bereit. Spätere Meldungen bekommen ihre Nummer erst beim nächsten Finalisieren.",
+          "ok": "Finalisieren"
         }
       }
     },

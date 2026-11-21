@@ -1555,6 +1555,11 @@
           "on": "Rule: start number = registration number. Rental boats get their boat number as registration number; new rounds use it as start number.",
           "off": "Rule: start number per race by seeding position. Registration numbers are assigned consecutively.",
           "change": "Change rule"
+        },
+        "confirm": {
+          "title": "Finalize registrations now?",
+          "content": "Every entry gets its entry number per competition, and the registration result becomes available for download. Later entries get their number only at the next finalization.",
+          "ok": "Finalize"
         }
       }
     },

@@ -1555,6 +1555,11 @@
           "on": "Regel: startnummer = tilmeldingsnummer. Lånebåde får deres bådnummer som tilmeldingsnummer; nye runder bruger det som startnummer.",
           "off": "Regel: startnummer pr. løb efter seedningsposition. Tilmeldingsnumre tildeles fortløbende.",
           "change": "Skift regel"
+        },
+        "confirm": {
+          "title": "Afslut tilmeldinger nu?",
+          "content": "Hver tilmelding får sit tilmeldingsnummer pr. konkurrence, og tilmeldingsresultatet kan downloades. Senere tilmeldinger får først deres nummer ved næste afslutning.",
+          "ok": "Afslut"
         }
       }
     },

@@ -38,6 +38,7 @@ import BaseDialog from '@components/BaseDialog.tsx'
 import {runDownload} from '@utils/download.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {showExistingMatchesHint} from './finalizeRegistrationsLogic.ts'
+import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 
 type Props = {
     registrationsFinalized: boolean
@@ -64,6 +65,7 @@ const FinalizeRegistrations = ({
 }: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
+    const confirmation = useConfirmation()
 
     const {eventId} = eventRoute.useParams()
 
@@ -197,7 +199,24 @@ const FinalizeRegistrations = ({
                                 <Button
                                     variant={'contained'}
                                     disabled={finalizing}
-                                    onClick={() => handleFinalizeRegistrations(false)}>
+                                    onClick={() =>
+                                        // Erste Fixierung nur nach Rückfrage: Sie vergibt die
+                                        // Meldungsnummern für alle Wettkämpfe auf einmal.
+                                        confirmation.confirmAction(
+                                            () => void handleFinalizeRegistrations(false),
+                                            {
+                                                title: t(
+                                                    'event.action.finalizeRegistrations.confirm.title',
+                                                ),
+                                                content: t(
+                                                    'event.action.finalizeRegistrations.confirm.content',
+                                                ),
+                                                okText: t(
+                                                    'event.action.finalizeRegistrations.confirm.ok',
+                                                ),
+                                            },
+                                        )
+                                    }>
                                     {t('event.action.finalizeRegistrations.finalize')}
                                 </Button>
                             </Stack>
