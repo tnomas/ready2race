@@ -18544,6 +18544,11 @@ components:
         startTime:
           type: string
           format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the match was finished; a finished match is never the next planned start.
 
     UpdateCompetitionMatchTeamRequest:
       type: object

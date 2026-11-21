@@ -3027,6 +3027,10 @@ export type MatchForRunningStatusDto = {
      */
     activatedAt?: string | null
     startTime?: string
+    /**
+     * When the match was finished; a finished match is never the next planned start.
+     */
+    finishedAt?: string | null
 }
 
 export type MatchResultImportConfigDto = {

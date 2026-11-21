@@ -25,6 +25,17 @@ describe('Zustand Regattabüro', () => {
 
     test('ohne Läufe', () => {
         expect(raceOfficeStatus([])).toEqual({called: 0, nextStart: null})
+        // Beendet mit ausgeschiedenem Boot (kein Platz): weder aufgerufen noch als Nächstes.
+        expect(
+            raceOfficeStatus([
+                {
+                    activatedAt: null,
+                    startTime: '2026-11-21T03:08:00',
+                    hasPlacesSet: false,
+                    finishedAt: '2026-11-21T02:45:00',
+                },
+            ]),
+        ).toEqual({called: 0, nextStart: null})
     })
 })
 

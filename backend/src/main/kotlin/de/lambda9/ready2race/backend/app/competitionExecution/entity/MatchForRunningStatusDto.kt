@@ -14,5 +14,10 @@ data class MatchForRunningStatusDto(
     val hasPlacesSet: Boolean,
     /** Wann der Lauf an den Start gerufen wurde - null, solange ihn niemand aktiviert hat. */
     val activatedAt: LocalDateTime?,
-    val startTime: LocalDateTime?
+    val startTime: LocalDateTime?,
+    /**
+     * Wann der Lauf beendet wurde - ein beendeter Lauf ist kein „nächster geplanter Start“, auch
+     * wenn ein ausgeschiedenes Boot keinen Platz trägt (Befund R-33).
+     */
+    val finishedAt: LocalDateTime? = null,
 )

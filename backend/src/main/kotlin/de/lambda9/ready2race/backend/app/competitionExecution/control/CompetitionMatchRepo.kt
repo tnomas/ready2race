@@ -548,7 +548,8 @@ object CompetitionMatchRepo {
                 .otherwise(DSL.inline(true))
                 .`as`("has_places_set"),
             cm.ACTIVATED_AT,
-            cm.START_TIME
+            cm.START_TIME,
+            cm.FINISHED_AT,
         )
             .from(cm)
             .join(csm).on(cm.COMPETITION_SETUP_MATCH.eq(csm.ID))
@@ -584,7 +585,8 @@ object CompetitionMatchRepo {
                 matchName = record.value7(),
                 hasPlacesSet = record.value8()!!,
                 activatedAt = record.value9(),
-                startTime = record.value10()
+                startTime = record.value10(),
+                finishedAt = record.value11(),
             )
         }
     }

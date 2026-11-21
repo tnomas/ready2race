@@ -18,10 +18,12 @@ export type RaceOfficeStatus = {
 export function raceOfficeStatus(
     matches: readonly Pick<
         MatchForRunningStatusDto,
-        'activatedAt' | 'startTime' | 'hasPlacesSet'
+        'activatedAt' | 'startTime' | 'hasPlacesSet' | 'finishedAt'
     >[],
 ): RaceOfficeStatus {
-    const open = matches.filter(m => !m.hasPlacesSet)
+    // Beendet ist nicht offen - auch wenn ein ausgeschiedenes Boot keinen Platz trägt (Befund R-33:
+    // „nächster geplanter Start 03:08“ für einen längst beendeten Vorlauf mit DNS).
+    const open = matches.filter(m => !m.hasPlacesSet && m.finishedAt == null)
     const called = open.filter(m => m.activatedAt != null).length
     const upcoming = open
         .filter(m => m.activatedAt == null && m.startTime)
