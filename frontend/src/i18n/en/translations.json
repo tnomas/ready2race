@@ -2244,7 +2244,6 @@
         "crew": "Crew",
         "startedAt": "started {{time}}",
         "startNumberLabel": "Bib {{number}}",
-        "boatLabel": "Boat {{number}}"
       },
       "requirement": {
         "checkedAt": "Fulfilled at {{time}}",

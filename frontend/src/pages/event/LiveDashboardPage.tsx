@@ -1007,6 +1007,7 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
                 matchId={selectedTeamRef?.matchId ?? null}
                 eventId={eventId}
                 onClose={() => setSelectedTeamRef(null)}
+                onTrackingChanged={dashboardData.reload}
                 // Dasselbe Muster wie die fünf Schreibaktionen oben: bei veraltetem Stand
                 // entfallen die Handler, und der Dialog zeigt die Notizen nur noch an.
                 onAddNote={mayControl && !staleState.actionsLocked ? handleAddNote : undefined}

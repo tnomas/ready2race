@@ -48,6 +48,8 @@ type Props = {
      */
     onAddNote?: (matchId: string, teamId: string, note: string) => Promise<void>
     onDeleteNote?: (matchId: string, teamId: string, noteId: string) => Promise<void>
+    /** Nach einem Handeintrag im Check-in: das Dashboard neu laden (Arena-Zustand am Boot). */
+    onTrackingChanged?: () => void
 }
 
 /**
@@ -62,6 +64,7 @@ const LiveDashboardTeamDialog = ({
     onClose,
     onAddNote,
     onDeleteNote,
+    onTrackingChanged,
 }: Props) =>
     team === null || matchId === null ? null : (
         <TeamDialog
@@ -71,6 +74,7 @@ const LiveDashboardTeamDialog = ({
             onClose={onClose}
             onAddNote={onAddNote}
             onDeleteNote={onDeleteNote}
+            onTrackingChanged={onTrackingChanged}
         />
     )
 
@@ -81,6 +85,7 @@ const TeamDialog = ({
     onClose,
     onAddNote,
     onDeleteNote,
+    onTrackingChanged,
 }: {
     team: LiveDashboardTeamDto
     matchId: string
@@ -88,6 +93,7 @@ const TeamDialog = ({
     onClose: () => void
     onAddNote?: (matchId: string, teamId: string, note: string) => Promise<void>
     onDeleteNote?: (matchId: string, teamId: string, noteId: string) => Promise<void>
+    onTrackingChanged?: () => void
 }) => {
     const {t} = useTranslation()
     const user = useUser()
@@ -181,7 +187,13 @@ const TeamDialog = ({
                     eventId={eventId}
                     participantId={tracked.id}
                     participantName={tracked.name}
-                    onChanged={reload}
+                    // Der Arena-Zustand am Boot ist eine Ableitung des Dashboards (letzter Scan je
+                    // Person) - nach einem Handeintrag also beide neu laden, sonst stand im Dialog
+                    // bis zum nächsten Neuladen weiter „Nicht in der Arena“ (Befund R-28).
+                    onChanged={() => {
+                        reload()
+                        onTrackingChanged?.()
+                    }}
                 />
             )}
             <Dialog open onClose={onClose} fullWidth maxWidth="sm">
@@ -205,11 +217,12 @@ const TeamDialog = ({
                                   number: team.startNumber,
                               })
                             : null,
-                        team.teamName != null && /^#\d+$/.test(team.teamName)
-                            ? t('event.liveDashboard.team.boatLabel', {
-                                  number: team.teamName.slice(1),
-                              })
-                            : team.teamName,
+                        // Ein Zähler „#3“ ist der Meldungsname, keine Bootsnummer: er fällt weg
+                        // (Befund R-28 – „Boot 3“ las sich wie eine Nummer am Boot). Ein echter
+                        // Mannschaftsname bleibt.
+                        team.teamName != null && !/^#\d+$/.test(team.teamName)
+                            ? team.teamName
+                            : null,
                     ]
                         .filter(Boolean)
                         .join(' · ')}

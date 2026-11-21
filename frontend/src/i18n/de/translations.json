@@ -2244,7 +2244,6 @@
         "crew": "Mannschaft",
         "startedAt": "gestartet {{time}}",
         "startNumberLabel": "Startnummer {{number}}",
-        "boatLabel": "Boot {{number}}"
       },
       "requirement": {
         "checkedAt": "Erfüllt am {{time}}",
