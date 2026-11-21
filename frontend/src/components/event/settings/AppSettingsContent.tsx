@@ -6,7 +6,6 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {SettingSection} from '@components/ui'
 import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
 import CheckSeverityPanel from '@components/event/liveDashboard/CheckSeverityPanel.tsx'
-import EventMaterialProvidersCard from '@components/event/material/EventMaterialProvidersCard.tsx'
 import MaterialSettingsPanel from '@components/material/MaterialSettingsPanel.tsx'
 import {useMaterialOverview} from '@components/material/useMaterialOverview.ts'
 import {useMaterialWrite} from '@components/material/useMaterialWrite.ts'
@@ -84,8 +83,6 @@ const SectionBody = ({
             )
         case 'offers':
             return <OffersSection eventId={eventId} readOnlyNote={section.readOnlyNote} />
-        case 'providers':
-            return <ProvidersSection eventId={eventId} />
     }
     void appId
     return null
@@ -180,19 +177,6 @@ const OffersSection = ({eventId, readOnlyNote}: {eventId: string; readOnlyNote: 
                     />
                 </Box>
             ) : null}
-        </SettingSection>
-    )
-}
-
-const ProvidersSection = ({eventId}: {eventId: string}) => {
-    const {t} = useTranslation()
-    return (
-        <SettingSection
-            title={t('settings.sections.providers')}
-            description={t('settings.material.providers.effect')}>
-            <Box sx={{py: 2}}>
-                <EventMaterialProvidersCard eventId={eventId} />
-            </Box>
         </SettingSection>
     )
 }

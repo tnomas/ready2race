@@ -9,6 +9,7 @@ import {PageHeader, SettingRow, SettingSection, TextLink} from '@components/ui'
 import InlineLink from '@components/InlineLink.tsx'
 import DocumentTable from '@components/event/document/DocumentTable.tsx'
 import DocumentDialog from '@components/event/document/DocumentDialog.tsx'
+import EventMaterialProvidersCard from '@components/event/material/EventMaterialProvidersCard.tsx'
 import {
     EventInputSetting,
     EventSettingsProvider,
@@ -135,6 +136,15 @@ const SetupBody = () => {
                         <DocumentTable {...documents.table} />
                         <DocumentDialog {...documents.dialog} />
                     </SettingRow>
+                </SettingSection>
+                {/* Anbieter einladen ist Einrichten der Veranstaltung (UPDATE EVENT); im Zahnrad der
+                    Materialvermietung erreichte es nur, wer auch Material-Rechte hält (R-45). */}
+                <SettingSection
+                    title={t('settings.sections.providers')}
+                    description={t('settings.material.providers.effect')}>
+                    <Box sx={{py: 2}}>
+                        <EventMaterialProvidersCard eventId={event.id} />
+                    </Box>
                 </SettingSection>
             </Stack>
         </Box>

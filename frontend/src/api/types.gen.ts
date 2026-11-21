@@ -9160,6 +9160,10 @@ export type DeleteMaterialDamagePhotoError = BadRequestError | ApiError
 export type GetMaterialTypesData = {
     query?: {
         /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+        /**
          * Page size for pagination
          */
         limit?: number

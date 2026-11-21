@@ -164,6 +164,7 @@ object RouteRights {
         Entry("GET /event/{eventId}/timing/tone-sets", listOf(UpdateAppTimingGlobal, UpdateEventGlobal, ReadEventGlobal), listOf(UpdateAppTimingGlobal, UpdateTimingGlobal, ReadEventGlobal)),
         Entry("GET /event/{eventId}/workshift", listOf(ReadEventGlobal), listOf(ReadEventGlobal)),
         Entry("GET /eventDocumentType", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateEventGlobal)),
+        Entry("GET /materialType", listOf(ReadMaterialOwn), listOf(ReadMaterialOwn, UpdateCompetitionGlobal)),
         Entry("GET /fee", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateCompetitionGlobal, UpdateRegistrationGlobal, UpdateInvoiceGlobal)),
         Entry("GET /gapDocumentTemplate", listOf(UpdateEventGlobal), listOf(ReadTemplateGlobal, UpdateResultGlobal)),
         Entry("GET /gapDocumentTemplate/{gapDocumentTemplateId}", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateResultGlobal)),

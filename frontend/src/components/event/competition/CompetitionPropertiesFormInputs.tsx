@@ -78,7 +78,7 @@ export const CompetitionPropertiesFormInputs = (props: Props) => {
         })) ?? []
 
     const {data: materialTypesData, pending: materialTypesPending} = useFetch(
-        signal => getMaterialTypes({signal, query: {limit: 200}}),
+        signal => getMaterialTypes({signal, query: {limit: 200, ...query}}),
         {
             onResponse: ({error}) => {
                 if (error) {

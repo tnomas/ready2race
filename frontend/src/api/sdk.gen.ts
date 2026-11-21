@@ -4288,7 +4288,7 @@ export const deleteMaterialDamagePhoto = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Alle Materialarten, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL).
+ * Alle Materialarten, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL) oder UPDATE COMPETITION (Bedarf im Wettkampf-Dialog; aus einer Veranstaltung mit `event`).
  */
 export const getMaterialTypes = <ThrowOnError extends boolean = false>(
     options?: OptionsLegacyParser<GetMaterialTypesData, ThrowOnError>,

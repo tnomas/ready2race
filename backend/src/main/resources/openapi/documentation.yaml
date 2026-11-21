@@ -5939,8 +5939,11 @@ paths:
   /materialType:
     get:
       operationId: getMaterialTypes
-      description: Alle Materialarten, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL).
+      description: >-
+        Alle Materialarten, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL) oder UPDATE
+        COMPETITION (Bedarf im Wettkampf-Dialog; aus einer Veranstaltung mit `event`).
       parameters:
+        - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/sort'

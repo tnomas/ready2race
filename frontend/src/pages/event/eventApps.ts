@@ -38,7 +38,6 @@ import {
     updateAppTimingGlobal,
     updateBoardGlobal,
     updateCompetitionGlobal,
-    updateEventGlobal,
     updateExecutionGlobal,
     updateInvoiceGlobal,
     updateLiveDashboardGlobal,
@@ -210,7 +209,6 @@ export type SettingsSectionId =
     | 'checks'
     | 'displays'
     | 'offers'
-    | 'providers'
 
 export type SettingsSection = {
     id: SettingsSectionId
@@ -274,8 +272,6 @@ const all =
     a =>
         rules.every(rule => rule(a))
 
-/** Veranstaltung einrichten (Stammdaten, Veröffentlichung, Anbieter einladen): UPDATE EVENT. */
-const setupEvent = can(updateEventGlobal)
 /**
  * Vereinsvertretung: ein Konto mit Verein, das Meldungen nur im eigenen Umfang (OWN) liest. Wer
  * GLOBAL liest (Administration mit Verein), arbeitet im Regattabüro.
@@ -545,14 +541,13 @@ export const EVENT_APPS: readonly EventApp[] = [
                 can(readMaterialOwn),
             ),
         ],
-        // Angebote und „Vergabe geschlossen" (Schreibrecht des Anbieters prüft die Fläche);
-        // Anbieter einladen gehört zum Einrichten der Veranstaltung (UPDATE EVENT).
+        // Angebote und „Vergabe geschlossen" (Schreibrecht des Anbieters prüft die Fläche).
+        // Anbieter einladen gehört zum Einrichten der Veranstaltung (UPDATE EVENT) und steht deshalb
+        // auf „Veranstaltung einrichten" - im Zahnrad erreichte es nur, wer auch Material-Rechte hält
+        // (Befund R-45).
         {
             kind: 'sheet',
-            sections: [
-                section('offers', 'requests', can(readMaterialOwn), 'provider'),
-                section('providers', 'requests', setupEvent, 'event', setupEvent),
-            ],
+            sections: [section('offers', 'requests', can(readMaterialOwn), 'provider')],
         },
     ),
     app('club', WorkspacesOutlined, [

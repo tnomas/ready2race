@@ -502,10 +502,12 @@ interface MaterialRoutes {
 @route("/materialType")
 @tag("Material")
 interface MaterialTypeRoutes {
-  // Get paginated material types
+  // Get paginated material types. READ MATERIAL (OWN or GLOBAL) or UPDATE COMPETITION (the demand in
+  // the competition dialog); from within an event with `?event=<id>` like the other catalogs.
   @get
   @operationId("")
   getMaterialTypes(
+    @query event?: string, // UUID
     // Pagination parameters
   ): MaterialTypeDto[];
 

@@ -250,7 +250,9 @@ fun Route.material() {
 
         get {
             call.respondComprehension {
-                !authenticate(Privilege.Action.READ, Privilege.Resource.MATERIAL)
+                // Lesen der Arten auch mit dem Recht der Planung (Bedarf im Wettkampf-Dialog,
+                // Befund R-45) - wie andere Kataloge im Veranstaltungskontext über `?event=`.
+                !authenticateAny(Privilege.ReadMaterialOwn, Privilege.UpdateCompetitionGlobal)
                 val params = !pagination<MaterialTypeSort>()
                 MaterialService.pageTypes(params)
             }

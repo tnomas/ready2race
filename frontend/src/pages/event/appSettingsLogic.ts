@@ -60,9 +60,8 @@ export function legacySettingsTarget(hash: string | null | undefined): LegacySet
         case 'timing':
             return {kind: 'timingSetup'}
         case 'documents':
-            return {kind: 'setup'}
         case 'material':
-            return {kind: 'sheet', settings: 'material.providers'}
+            return {kind: 'setup'}
         default:
             return {kind: 'sheet', tab: 'schedule', settings: 'raceOffice.raceDay'}
     }

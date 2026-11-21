@@ -176,8 +176,9 @@ describe('Abschnitte der Einstellungen je Rolle', () => {
     test('Materialvermietung: Anbieter sieht Angebote, Einladen nur mit UPDATE EVENT', () => {
         expect(sectionIds('material', provider)).toEqual(['offers'])
         expect(editable('material', provider)).toEqual(['offers'])
-        expect(sectionIds('material', admin)).toEqual(['offers', 'providers'])
-        expect(editable('material', admin)).toEqual(['offers', 'providers'])
+        // Anbieter einladen steht auf „Veranstaltung einrichten" (Befund R-45).
+        expect(sectionIds('material', admin)).toEqual(['offers'])
+        expect(editable('material', admin)).toEqual(['offers'])
     })
 
     test('Livestream richtet man in der Regie ein; Lesende sehen kein Zahnrad', () => {
@@ -244,10 +245,7 @@ describe('alte Adressen ?tab=settings#…', () => {
         expect(legacySettingsTarget('#requirements')).toMatchObject({
             settings: 'raceOffice.registrations',
         })
-        expect(legacySettingsTarget('#material')).toEqual({
-            kind: 'sheet',
-            settings: 'material.providers',
-        })
+        expect(legacySettingsTarget('#material')).toEqual({kind: 'setup'})
     })
 
     test('Dokumente führen auf „Veranstaltung einrichten"', () => {
@@ -260,7 +258,7 @@ describe('alte Adressen ?tab=settings#…', () => {
     })
 
     test('jedes Ziel ist eine gültige Adresse der Fläche', () => {
-        for (const hash of ['rating-categories', 'execution', 'requirements', 'material']) {
+        for (const hash of ['rating-categories', 'execution', 'requirements']) {
             const target = legacySettingsTarget(hash)
             expect(target.kind === 'sheet' && parseSettingsParam(target.settings)).toBeTruthy()
         }
