@@ -38,6 +38,8 @@ import FormInputNumber from '@components/form/input/FormInputNumber'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext'
 import {FormInputText} from '@components/form/input/FormInputText'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {updateCompetitionGlobal} from '@authorization/privileges.ts'
 
 type RatingCategoryForm = {
     ratingCategoryId: string
@@ -50,6 +52,9 @@ const RatingCategoriesForEvent = ({embedded = false}: {embedded?: boolean}) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const {confirmAction} = useConfirmation()
+    // Zuweisen, Reihenfolge und Entfernen verlangen das Recht der Planung (Review A4, N2); wer
+    // die Planung nur liest, sieht die Liste ohne tote Knöpfe.
+    const canEdit = useUser().checkPrivilege(updateCompetitionGlobal)
 
     const {eventId} = eventRoute.useParams()
 
@@ -177,22 +182,24 @@ const RatingCategoriesForEvent = ({embedded = false}: {embedded?: boolean}) => {
                 {!embedded && (
                     <Typography variant={'h2'}>{t('event.ratingCategory.title')}</Typography>
                 )}
-                <Box
-                    display={'flex'}
-                    justifyContent={embedded ? 'flex-start' : 'flex-end'}
-                    mb={1}
-                    pt={embedded ? 0 : 1}>
-                    <Button
-                        variant={'outlined'}
-                        startIcon={<AddIcon />}
-                        onClick={() => setDialogOpen(true)}
-                        disabled={availableCategories.length === 0}>
-                        {/* „zuweisen", nicht „anlegen": die Kategorien selbst entstehen in der
+                {canEdit && (
+                    <Box
+                        display={'flex'}
+                        justifyContent={embedded ? 'flex-start' : 'flex-end'}
+                        mb={1}
+                        pt={embedded ? 0 : 1}>
+                        <Button
+                            variant={'outlined'}
+                            startIcon={<AddIcon />}
+                            onClick={() => setDialogOpen(true)}
+                            disabled={availableCategories.length === 0}>
+                            {/* „zuweisen", nicht „anlegen": die Kategorien selbst entstehen in der
                             Konfiguration, hier wird eine bestehende an die Veranstaltung gehängt. */}
-                        {t('event.ratingCategory.add.title')}
-                    </Button>
-                </Box>
-                {assignedCategories && assignedCategories.length > 1 && (
+                            {t('event.ratingCategory.add.title')}
+                        </Button>
+                    </Box>
+                )}
+                {canEdit && assignedCategories && assignedCategories.length > 1 && (
                     <Typography variant={'body2'} color={'text.secondary'}>
                         {t('event.ratingCategory.order.hint')}
                     </Typography>
@@ -202,33 +209,36 @@ const RatingCategoriesForEvent = ({embedded = false}: {embedded?: boolean}) => {
                         <ListItem
                             key={category.ratingCategory.id}
                             secondaryAction={
-                                <Stack direction={'row'}>
-                                    <IconButton
-                                        edge="end"
-                                        title={t('event.ratingCategory.order.moveUp')}
-                                        aria-label={t('event.ratingCategory.order.moveUp')}
-                                        disabled={submitting || index === 0}
-                                        onClick={() => handleMove(index, -1)}>
-                                        <ArrowUpwardIcon />
-                                    </IconButton>
-                                    <IconButton
-                                        edge="end"
-                                        title={t('event.ratingCategory.order.moveDown')}
-                                        aria-label={t('event.ratingCategory.order.moveDown')}
-                                        disabled={
-                                            submitting || index === assignedCategories.length - 1
-                                        }
-                                        onClick={() => handleMove(index, 1)}>
-                                        <ArrowDownwardIcon />
-                                    </IconButton>
-                                    <IconButton
-                                        edge="end"
-                                        onClick={() => handleRemove(category)}
-                                        aria-label={t('common.remove')}
-                                        className="cursor-pointer">
-                                        <DeleteIcon />
-                                    </IconButton>
-                                </Stack>
+                                canEdit && (
+                                    <Stack direction={'row'}>
+                                        <IconButton
+                                            edge="end"
+                                            title={t('event.ratingCategory.order.moveUp')}
+                                            aria-label={t('event.ratingCategory.order.moveUp')}
+                                            disabled={submitting || index === 0}
+                                            onClick={() => handleMove(index, -1)}>
+                                            <ArrowUpwardIcon />
+                                        </IconButton>
+                                        <IconButton
+                                            edge="end"
+                                            title={t('event.ratingCategory.order.moveDown')}
+                                            aria-label={t('event.ratingCategory.order.moveDown')}
+                                            disabled={
+                                                submitting ||
+                                                index === assignedCategories.length - 1
+                                            }
+                                            onClick={() => handleMove(index, 1)}>
+                                            <ArrowDownwardIcon />
+                                        </IconButton>
+                                        <IconButton
+                                            edge="end"
+                                            onClick={() => handleRemove(category)}
+                                            aria-label={t('common.remove')}
+                                            className="cursor-pointer">
+                                            <DeleteIcon />
+                                        </IconButton>
+                                    </Stack>
+                                )
                             }>
                             <ListItemText
                                 primary={category.ratingCategory.name}
