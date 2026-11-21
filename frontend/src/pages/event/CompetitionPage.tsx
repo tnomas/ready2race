@@ -184,7 +184,7 @@ const CompetitionPage = () => {
 
     const dayOptions: AutocompleteOption[] | undefined = eventDaysData?.data.map(value => ({
         id: value.id,
-        label: eventDayName(value.date, value.name),
+        label: eventDayName(value.date, value.name ?? undefined, t('format.date')),
     }))
     const assignedDays = assignedEventDaysData?.data ?? []
 
