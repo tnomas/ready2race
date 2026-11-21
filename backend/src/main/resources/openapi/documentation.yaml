@@ -17471,6 +17471,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CompetitionRegistrationSingleUpsertDto'
+        foreignClubName:
+          type: string
+          nullable: true
+          description: Nur in der Antwort - Verein der Person, wenn sie nicht zum meldenden Verein gehört (vereinsgemischtes Boot). Beim Speichern ohne Bedeutung.
 
     CompetitionRegistrationSingleUpsertDto:
       type: object

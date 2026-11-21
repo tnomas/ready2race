@@ -1747,7 +1747,8 @@
       "leave": {
         "content": "Din tilmelding er endnu ikke sendt. Hvis du forlader siden nu, går dine indtastninger tabt.",
         "ok": "Forlad"
-      }
+      },
+      "foreignParticipantHint": "Person fra en anden klub – personens egen klub vedligeholder stamdata."
     },
     "participants": "Deltagere",
     "tabs": {

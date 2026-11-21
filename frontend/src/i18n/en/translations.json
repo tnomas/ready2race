@@ -1747,7 +1747,8 @@
       "leave": {
         "content": "Your registration has not been submitted yet. If you leave the page now, your input will be lost.",
         "ok": "Leave"
-      }
+      },
+      "foreignParticipantHint": "Person from another club – their own club maintains their details."
     },
     "participants": "Participants",
     "tabs": {

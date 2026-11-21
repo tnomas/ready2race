@@ -193,15 +193,23 @@ export const EventRegistrationParticipantForm = (props: {
                                 {existingParticipantValues?.year}
                             </Typography>
                             <Typography color={grey[600]} fontStyle={'italic'}>
-                                {existingParticipantValues?.externalClubName}
+                                {existingParticipantValues?.foreignClubName ??
+                                    existingParticipantValues?.externalClubName}
                             </Typography>
                         </Stack>
-                        <IconButton
-                            onClick={() => setIsEditable(true)}
-                            aria-label={t('common.edit')}
-                            sx={{cursor: 'pointer'}}>
-                            <Edit />
-                        </IconButton>
+                        {/* Personen anderer Vereine (vereinsgemischtes Boot) pflegt ihr Stammverein. */}
+                        {existingParticipantValues?.foreignClubName ? (
+                            <Tooltip title={t('event.registration.foreignParticipantHint')}>
+                                <HelpOutline fontSize={'small'} color={'info'} />
+                            </Tooltip>
+                        ) : (
+                            <IconButton
+                                onClick={() => setIsEditable(true)}
+                                aria-label={t('common.edit')}
+                                sx={{cursor: 'pointer'}}>
+                                <Edit />
+                            </IconButton>
+                        )}
                     </Stack>
                 )}
                 <Typography

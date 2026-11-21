@@ -27,6 +27,11 @@ data class EventRegistrationParticipantUpsertDto (
     val external: Boolean?,
     val externalClubName: String?,
     val competitionsSingle: List<CompetitionRegistrationSingleUpsertDto>?,
+    /**
+     * Nur in der Antwort: Verein der Person, wenn sie nicht zum meldenden Verein gehört (vereinsgemischtes
+     * Boot). Beim Speichern ohne Bedeutung - Stammdaten fremder Personen ändert nur ihr Stammverein.
+     */
+    val foreignClubName: String? = null,
 ): Validatable {
     override fun validate(): ValidationResult =
         ValidationResult.allOf(

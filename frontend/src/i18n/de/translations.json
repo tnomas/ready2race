@@ -1747,7 +1747,8 @@
       "leave": {
         "content": "Ihre Meldung ist noch nicht abgeschickt. Wenn Sie die Seite jetzt verlassen, gehen die Eingaben verloren.",
         "ok": "Verlassen"
-      }
+      },
+      "foreignParticipantHint": "Person eines anderen Vereins – ihre Stammdaten pflegt ihr Verein."
     },
     "participants": "Teilnehmende",
     "tabs": {

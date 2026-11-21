@@ -206,6 +206,13 @@ object EventRegistrationService {
 
         var carryOver = ResaveCarryOver.NONE
 
+        // Wer schon in der Meldung des Vereins steht, bleibt beim erneuten Speichern meldbar - auch
+        // eine Person eines anderen Vereins im vereinsgemischten Boot (R-16). Vor dem Löschen lesen.
+        val previouslyRegistered: Map<UUID, PersistedIdAndGender> = if (isUpdate) {
+            (!ParticipantRepo.getRegisteredIn(persistedRegistrationId).orDie())
+                .associate { it.id!! to PersistedIdAndGender(it.id!!, it.gender!!, it.year) }
+        } else emptyMap()
+
         val remainingRegistrations = if (isUpdate) {
             !EventRegistrationRepo.update(persistedRegistrationId) {
                 message = registrationDto.message
@@ -307,6 +314,7 @@ object EventRegistrationService {
                     ratingCategoryExistsForEvent,
                     crossClubRegistration = event.crossClubRegistration == true,
                     carryOver = carryOver,
+                    previouslyRegistered = previouslyRegistered.keys,
                 )
 
                 if (
@@ -332,7 +340,11 @@ object EventRegistrationService {
                 ok(result)
             }
 
-        }.map { it.toMap(mutableMapOf()) }
+        }.map { pairs ->
+            // Ein Boot darf eine schon gemeldete Person tragen, auch wenn das Formular sie nicht in
+            // seiner Personenliste mitschickt (fremder Verein, ältere Oberfläche).
+            pairs.toMap(previouslyRegistered.toMutableMap())
+        }
 
         !registrationDto.competitionRegistrations.traverse { competitionRegistrationDto ->
             handleTeamCompetitionRegistrations(
@@ -440,7 +452,7 @@ object EventRegistrationService {
     data class PersistedIdAndGender(
         val id: UUID,
         val gender: Gender,
-        val year: Int
+        val year: Int?,
     )
 
     private fun handleSingleCompetitionRegistration(
@@ -456,6 +468,7 @@ object EventRegistrationService {
         ratingCategoryExistsForEvent: Boolean,
         crossClubRegistration: Boolean,
         carryOver: ResaveCarryOver,
+        previouslyRegistered: Set<UUID>,
     ): App<EventRegistrationError, Pair<UUID, PersistedIdAndGender>> = KIO.comprehension {
         val persistedUserInfo = if (pDto.isNew == true) {
             !ParticipantRepo.create(!pDto.toRecord(userId, clubId)).orDie().map {
@@ -467,6 +480,8 @@ object EventRegistrationService {
             // Vereinsbestand (Stammverein ODER eingetragener Zweitverein).
             val participantExists = if (crossClubRegistration) {
                 !ParticipantRepo.exists(pDto.id).orDie()
+            } else if (pDto.id in previouslyRegistered) {
+                true
             } else {
                 !ParticipantRepo.existsByIdAndClub(pDto.id, clubId).orDie()
             }

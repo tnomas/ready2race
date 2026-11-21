@@ -419,6 +419,7 @@ object EventRegistrationRepo {
                     external = it[PARTICIPANT.EXTERNAL],
                     externalClubName = it[PARTICIPANT.EXTERNAL_CLUB_NAME],
                     competitionsSingle = it[singleCompetitions],
+                    foreignClubName = it.get("foreign_club_name", String::class.java),
                 )
             }
 
@@ -674,6 +675,23 @@ object EventRegistrationRepo {
         }
 
 
+    /** Personen, die der Verein an der Veranstaltung der äußeren Abfrage ([EVENT]) gemeldet hat. */
+    private fun registeredByClubAtEvent(clubId: UUID): Condition = PARTICIPANT.ID.`in`(
+        DSL.select(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.PARTICIPANT)
+            .from(COMPETITION_REGISTRATION_NAMED_PARTICIPANT)
+            .join(COMPETITION_REGISTRATION)
+            .on(COMPETITION_REGISTRATION.ID.eq(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.COMPETITION_REGISTRATION))
+            .join(EVENT_REGISTRATION).on(EVENT_REGISTRATION.ID.eq(COMPETITION_REGISTRATION.EVENT_REGISTRATION))
+            .where(EVENT_REGISTRATION.EVENT.eq(EVENT.ID))
+            .and(EVENT_REGISTRATION.CLUB.eq(clubId))
+    )
+
+    /** Verein der Person, wenn sie nicht zum meldenden Verein gehört (sonst `null`). */
+    fun foreignClubName(clubId: UUID): Field<String?> = DSL.`when`(
+        ParticipantRepo.belongsToClubCondition(clubId).not(),
+        DSL.select(CLUB.NAME).from(CLUB).where(CLUB.ID.eq(PARTICIPANT.CLUB)).asField<String>(),
+    ).`as`("foreign_club_name")
+
     private fun <A, SC> selectParticipantsForEventRegistration(
         singleCompetitions: Field<MutableList<SC>>,
         clubId: UUID,
@@ -687,6 +705,7 @@ object EventRegistrationRepo {
         PARTICIPANT.EXTERNAL,
         PARTICIPANT.EXTERNAL_CLUB_NAME,
         PARTICIPANT.EMAIL,
+        foreignClubName(clubId),
         singleCompetitions
     )
         .from(PARTICIPANT)
@@ -694,7 +713,10 @@ object EventRegistrationRepo {
         // Das Meldeformular ist ein Vollersatz: Wer beim Wiederoeffnen nicht mehr in dieser Liste
         // steht, verschwindet beim naechsten Speichern aus der Meldung. Eine ueber den
         // Zweitverein gemeldete Person wuerde also stillschweigend wieder herausfallen.
-        .where(ParticipantRepo.belongsToClubCondition(clubId))
+        // Dazu jede Person eines anderen Vereins, die der Verein an dieser Veranstaltung schon
+        // gemeldet hat (Schalter „Personen anderer Vereine melden"): Sonst zeigt das Formular
+        // ein vereinsgemischtes Boot ohne sie, und das erneute Speichern scheitert (R-16).
+        .where(ParticipantRepo.belongsToClubCondition(clubId).or(registeredByClubAtEvent(clubId)))
         .orderBy(PARTICIPANT.FIRSTNAME, PARTICIPANT.LASTNAME)
         .asMultiset("participants")
         .convertFrom {

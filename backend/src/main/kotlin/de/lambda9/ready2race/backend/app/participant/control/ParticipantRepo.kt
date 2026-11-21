@@ -11,6 +11,8 @@ import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWi
 import de.lambda9.ready2race.backend.database.generated.tables.records.ParticipantRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.ParticipantViewRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.CLUB
+import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_REGISTRATION
+import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_REGISTRATION_NAMED_PARTICIPANT
 import de.lambda9.ready2race.backend.database.generated.tables.references.PARTICIPANT
 import de.lambda9.ready2race.backend.database.generated.tables.references.PARTICIPANT_ADDITIONAL_CLUB
 import de.lambda9.ready2race.backend.database.generated.tables.references.PARTICIPANT_VIEW
@@ -158,6 +160,21 @@ object ParticipantRepo {
      * Zweitverein gemeldete Person dort von niemandem ersetzt werden.
      */
     fun getByClubId(clubId: UUID): JIO<List<ParticipantRecord>> = PARTICIPANT.select { belongsToClub(clubId) }
+
+    /**
+     * Alle Personen, die in einer Vereinsmeldung (`event_registration`) stehen - auch Personen
+     * anderer Vereine aus einem vereinsgemischten Boot. Beim erneuten Speichern bleiben sie
+     * meldbar, selbst wenn der Schalter „Personen anderer Vereine melden" inzwischen aus ist (R-16).
+     */
+    fun getRegisteredIn(eventRegistrationId: UUID): JIO<List<ParticipantRecord>> = PARTICIPANT.select {
+        ID.`in`(
+            DSL.select(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.PARTICIPANT)
+                .from(COMPETITION_REGISTRATION_NAMED_PARTICIPANT)
+                .join(COMPETITION_REGISTRATION)
+                .on(COMPETITION_REGISTRATION.ID.eq(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.COMPETITION_REGISTRATION))
+                .where(COMPETITION_REGISTRATION.EVENT_REGISTRATION.eq(eventRegistrationId))
+        )
+    }
 
     fun count(
         search: String?,

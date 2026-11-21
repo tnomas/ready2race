@@ -2170,6 +2170,10 @@ export type EventRegistrationParticipantUpsertDto = {
     external?: boolean | null
     externalClubName?: string | null
     competitionsSingle?: Array<CompetitionRegistrationSingleUpsertDto>
+    /**
+     * Nur in der Antwort - Verein der Person, wenn sie nicht zum meldenden Verein gehört (vereinsgemischtes Boot). Beim Speichern ohne Bedeutung.
+     */
+    foreignClubName?: string | null
 }
 
 export type EventRegistrationSettingsRequest = {
