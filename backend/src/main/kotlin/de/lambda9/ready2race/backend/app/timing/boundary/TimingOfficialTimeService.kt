@@ -559,16 +559,16 @@ object TimingOfficialTimeService {
 
         val persistedTeams = records.map { it.competitionMatchTeam }.toSet()
         val unpersistedTeams = markTimes.keys.filter { !persistedTeams.contains(it) }
-        // Der Platz kommt vom Team, nicht aus der Zeile - einmal gesammelt für alle Zeilen.
-        val placeByTeam = !teamPlaces(persistedTeams + unpersistedTeams)
+        // Platz und Ergebnis am Lauf kommen vom Team, nicht aus der Zeile - einmal gesammelt.
+        val resultByTeam = !teamResults(persistedTeams + unpersistedTeams)
 
         val persisted = records.map { record ->
             val times = markTimes[record.competitionMatchTeam]
-            officialTimeDto(record, times?.startMillis, times?.finishMillis, placeByTeam[record.competitionMatchTeam])
+            officialTimeDto(record, times?.startMillis, times?.finishMillis, resultByTeam[record.competitionMatchTeam])
         }
         val unpersisted = unpersistedTeams.map { teamId ->
             val times = markTimes[teamId]
-            unpersistedOfficialTimeDto(teamId, eventId, times?.startMillis, times?.finishMillis, placeByTeam[teamId])
+            unpersistedOfficialTimeDto(teamId, eventId, times?.startMillis, times?.finishMillis, resultByTeam[teamId])
         }
 
         KIO.ok(
@@ -828,17 +828,19 @@ object TimingOfficialTimeService {
         team: CompetitionMatchTeamRecord,
     ): App<Nothing, TimingApplyLogic.ResultState> = KIO.comprehension {
         val timecodeMillis = team.timecode?.let { id -> (!TimecodeRepo.get(id).orDie())?.time }
-        KIO.ok(
-            TimingApplyLogic.ResultState(
-                timeMillis = timecodeMillis,
-                statusText = if (team.failed == true) (team.failedReason ?: "") else null,
-                penaltySeconds = team.penaltySeconds,
-                penaltyNote = team.penaltyNote,
-                place = team.place,
-                placesCalculated = team.placesCalculated ?: false,
-            )
-        )
+        KIO.ok(resultStateOf(team, timecodeMillis))
     }
+
+    /** Der Ergebnisstand eines Teams aus seiner Zeile und der Zeit seines Timecodes - die eine Lesart. */
+    private fun resultStateOf(team: CompetitionMatchTeamRecord, timecodeMillis: Long?) =
+        TimingApplyLogic.ResultState(
+            timeMillis = timecodeMillis,
+            statusText = if (team.failed == true) (team.failedReason ?: "") else null,
+            penaltySeconds = team.penaltySeconds,
+            penaltyNote = team.penaltyNote,
+            place = team.place,
+            placesCalculated = team.placesCalculated ?: false,
+        )
 
     /**
      * Writes one team's result exactly the way the import path does.
@@ -1076,30 +1078,39 @@ object TimingOfficialTimeService {
     ): App<Nothing, List<OfficialTimeDto>> = KIO.comprehension {
         val distinct = teamIds.distinct()
         if (distinct.isEmpty()) return@comprehension KIO.ok(emptyList())
-        val placeByTeam = !teamPlaces(distinct)
+        val resultByTeam = !teamResults(distinct)
         val records = !TimingOfficialTimeRepo.getByTeams(distinct).orDie()
         val byTeam = records.associateBy { it.competitionMatchTeam }
         KIO.ok(
             distinct.mapNotNull { teamId ->
                 val times = markTimes[teamId]
                 byTeam[teamId]?.let { record ->
-                    officialTimeDto(record, times?.startMillis, times?.finishMillis, placeByTeam[teamId])
+                    officialTimeDto(record, times?.startMillis, times?.finishMillis, resultByTeam[teamId])
                 }
                 // Marken ohne persistierte Zeile (z.B. Zielzeit ohne Start): derselbe Platzhalter
                 // wie in getForEvent, damit der Grund der fehlenden Zeit sofort sichtbar wird
                 // statt erst beim nächsten Neuladen. Ohne Marken UND ohne Zeile bleibt das Team
                 // stumm - sonst bekäme jedes Boot, das noch nicht dran war, eine Rausch-Nachricht.
                     ?: times?.let {
-                        unpersistedOfficialTimeDto(teamId, eventId, it.startMillis, it.finishMillis, placeByTeam[teamId])
+                        unpersistedOfficialTimeDto(teamId, eventId, it.startMillis, it.finishMillis, resultByTeam[teamId])
                     }
             }
         )
     }
 
-    /** Der aktuelle Platz je Team - für die Anzeige der Zeilen im Leitstand. */
-    private fun teamPlaces(teamIds: Collection<UUID>): App<Nothing, Map<UUID, Int?>> =
-        CompetitionMatchTeamRepo.getByIds(teamIds.distinct()).orDie()
-            .map { teams -> teams.associate { it.id!! to it.place } }
+    /**
+     * Das Ergebnis am Lauf je Team (Zeit, Ausfall, Strafe, Platz) - für die Zeilen im Leitstand.
+     * Dieselbe Lesart wie [resolveTeamState], nur gebündelt: zwei Abfragen für die ganze Liste.
+     */
+    private fun teamResults(teamIds: Collection<UUID>): App<Nothing, Map<UUID, TimingApplyLogic.ResultState>> =
+        KIO.comprehension {
+            val teams = !CompetitionMatchTeamRepo.getByIds(teamIds.distinct()).orDie()
+            val timecodeIds = teams.mapNotNull { it.timecode }
+            val millisByTimecode =
+                if (timecodeIds.isEmpty()) emptyMap()
+                else (!TimecodeRepo.getByIds(timecodeIds).orDie()).associate { it.id to it.time }
+            KIO.ok(teams.associate { team -> team.id!! to resultStateOf(team, team.timecode?.let { millisByTimecode[it] }) })
+        }
 
     // Mirrors TimingService.broadcastAsync: mutations run inside respondKIO's transaction, so the
     // broadcast must wait for its commit - AfterCommit buffers it there (and runs it immediately for

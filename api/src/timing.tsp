@@ -265,6 +265,18 @@ model OfficialTimeDto {
   // Der Platz, wie er aktuell am Lauf steht - von der Übernahme aus den Zeiten abgeleitet
   // (Gleichstände teilen sich den Platz) oder von Hand gesetzt; vorläufig, solange der Lauf läuft.
   place?: int32;
+  // Das Ergebnis am Lauf (Zeit, Strafe, Ausfall); weicht es vom Zeitnahme-Stand ab, hat es jemand
+  // außerhalb der Zeitnahme gesetzt, meist das Regattabüro.
+  teamResult?: OfficialTimeTeamResultDto;
+}
+
+model OfficialTimeTeamResultDto {
+  // Zeit am Lauf; enthält eine Strafe bereits (Ausweis, nie Verrechnung).
+  timeMillis?: int64;
+  penaltySeconds?: int32;
+  penaltyNote?: string;
+  failed: boolean;
+  failedReason?: string;
 }
 
 enum OfficialTimeSkipReason {

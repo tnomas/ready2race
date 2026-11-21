@@ -34,4 +34,21 @@ data class OfficialTimeDto(
      * gesetzt. Vorläufig, solange der Lauf läuft: er wandert mit jedem weiteren Zieleinlauf.
      */
     val place: Int?,
+    /**
+     * Das Ergebnis, wie es am Lauf steht (`competition_match_team`): Zeit, Strafe, Ausfall. Weicht
+     * es von [effectiveMillis] ab, hat es jemand außerhalb der Zeitnahme gesetzt - meist das
+     * Regattabüro (Korrektur in der Klärung, Strafzeit). Null ohne Lauf-Team. Befund R-32: die Liste
+     * im Leitstand zeigte bis zum 21.11.2026 nur den Zeitnahme-Stand.
+     */
+    val teamResult: OfficialTimeTeamResultDto? = null,
+)
+
+/** Das Ergebnis am Lauf, gelesen wie die Übernahme es liest (`TimingOfficialTimeService.resolveTeamState`). */
+data class OfficialTimeTeamResultDto(
+    /** Zeit am Lauf in Millisekunden; enthält eine Strafe bereits (sie wird ausgewiesen, nie verrechnet). */
+    val timeMillis: Long?,
+    val penaltySeconds: Int?,
+    val penaltyNote: String?,
+    val failed: Boolean,
+    val failedReason: String?,
 )

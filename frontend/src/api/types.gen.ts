@@ -3728,6 +3728,7 @@ export type OfficialTimeDto = {
      * Der Platz, wie er aktuell am Lauf steht - von der Übernahme aus den Zeiten abgeleitet (Gleichstände teilen sich den Platz) oder von Hand gesetzt. Vorläufig, solange der Lauf läuft.
      */
     place?: number
+    teamResult?: OfficialTimeTeamResultDto
 }
 
 export type OfficialTimeOverrideRequest = {
@@ -3757,6 +3758,20 @@ export type OfficialTimeSkipReason =
     | 'NO_FINISH_MARK'
     | 'NEGATIVE_DURATION'
     | 'NO_MARKS'
+
+/**
+ * Das Ergebnis, wie es am Lauf steht (Zeit, Strafe, Ausfall). Weicht es vom Zeitnahme-Stand ab, hat es jemand außerhalb der Zeitnahme gesetzt, meist das Regattabüro.
+ */
+export type OfficialTimeTeamResultDto = {
+    /**
+     * Zeit am Lauf; enthält eine Strafe bereits (Ausweis, nie Verrechnung).
+     */
+    timeMillis?: number
+    penaltySeconds?: number
+    penaltyNote?: string
+    failed: boolean
+    failedReason?: string
+}
 
 export type OpenForRegistrationType = 'REGULAR' | 'LATE' | 'CLOSED'
 

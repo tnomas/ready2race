@@ -264,6 +264,36 @@ class TimingInstantApplyTest {
 
     // ---------------------------------------------------------------- Strafen mit Grund
 
+    /**
+     * Befund R-32: Korrigiert das Regattabüro Zeit und Strafe am Lauf (Klärung), zeigt die Liste im
+     * Leitstand das Ergebnis am Lauf neben dem Zeitnahme-Stand - nicht nur die Rohzeit.
+     */
+    @Test
+    fun leitstandRowCarriesTheResultAtTheMatch() = testComprehension {
+        val (eventId, userId) = !createTestEventWithAdmin()
+        val track = !prepareTrack(eventId, userId)
+        !addAssignedMark(eventId, userId, track.startStation, track.teamId, startMillis)
+        !addAssignedMark(eventId, userId, track.finishStation, track.teamId, finishMillis)
+
+        // Das Regattabüro trägt 10 s Strafe ein; die Zeit am Lauf enthält sie (Ausweis, nie Verrechnung).
+        !Jooq.query {
+            update(TIMECODE).set(TIMECODE.TIME, 100_000L).where(TIMECODE.ID.eq(track.teamId)).execute()
+        }
+        !CompetitionMatchTeamRepo.updateById(track.teamId) {
+            penaltySeconds = 10
+            penaltyNote = "Bahnberührung"
+        }.orDie()
+
+        val dto = (!TimingOfficialTimeService.getForEvent(eventId)).data.single()
+        assertEquals(90_000L, dto.effectiveMillis, "Zeitnahme-Stand bleibt die Rohzeit")
+        val atMatch = assertNotNull(dto.teamResult)
+        assertEquals(100_000L, atMatch.timeMillis)
+        assertEquals(10, atMatch.penaltySeconds)
+        assertEquals("Bahnberührung", atMatch.penaltyNote)
+        assertFalse(atMatch.failed)
+    }
+
+
     @Test
     fun penaltyWithReasonReachesTheTeam() = testComprehension {
         val (eventId, userId) = !createTestEventWithAdmin()

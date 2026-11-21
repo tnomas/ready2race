@@ -36,6 +36,8 @@ import Throbber from '@components/Throbber.tsx'
 import OfficialTimeEditDialog from '@components/timing/leitstand/OfficialTimeEditDialog.tsx'
 import OfficialTimeReasonChip from '@components/timing/leitstand/OfficialTimeReasonChip.tsx'
 import {computedReason} from '@components/timing/leitstand/officialTimeReason.ts'
+import {resultAtMatchDeviation} from '@components/timing/leitstand/resultAtMatch.ts'
+import {statusTextColor} from '../../../theme/themeColors.ts'
 import {parseServerLocalDateTime, serverZoneOffsetMs} from '@utils/timing/serverTime.ts'
 import {
     formatDuration,
@@ -90,6 +92,44 @@ function extractConflicts(error: unknown): OfficialTimePushConflictDto[] {
 }
 
 /**
+ * Das Ergebnis am Lauf unter der eigenen Zeit, wenn es abweicht (Befund R-32): Korrektur und
+ * Strafe aus dem Regattabüro stehen sonst nur in der Durchführung, und der Leitstand zeigte weiter
+ * die Rohzeit. Ob es abweicht, entscheidet `resultAtMatchDeviation`.
+ */
+const ResultAtMatchNote = ({
+    official,
+    precision,
+}: {
+    official: OfficialTimeDto
+    precision: TimingPrecision
+}) => {
+    const {t} = useTranslation()
+    const atMatch = resultAtMatchDeviation(official, precision)
+    if (atMatch === null) return null
+    const parts = [
+        atMatch.failed
+            ? (atMatch.failedReason ?? '–')
+            : atMatch.timeMillis !== undefined
+              ? formatOfficialTime(atMatch.timeMillis, precision)
+              : '–',
+        atMatch.penaltySeconds
+            ? t('timing.leitstand.results.atMatchPenalty', {seconds: atMatch.penaltySeconds})
+            : undefined,
+        atMatch.penaltyNote,
+    ].filter((part): part is string => !!part)
+    return (
+        <Tooltip title={t('timing.leitstand.results.atMatchHint')}>
+            <Typography
+                variant="caption"
+                display="block"
+                sx={{color: theme => statusTextColor(theme, 'warning'), fontFamily: 'inherit'}}>
+                {t('timing.leitstand.results.atMatch', {result: parts.join(' · ')})}
+            </Typography>
+        </Tooltip>
+    )
+}
+
+/**
  * The Leitstand's result table: one row per team of the event, joined with its official time.
  *
  * Start/finish are the values a *recompute* would use (resolved by the backend from the team's
@@ -131,7 +171,10 @@ const LeitstandResultsTab = ({
         () => new Map(officialTimes.map(entry => [entry.competitionMatchTeam, entry])),
         [officialTimes],
     )
-    const teamById = useMemo(() => new Map(teams.map(team => [team.competitionMatchTeam, team])), [teams])
+    const teamById = useMemo(
+        () => new Map(teams.map(team => [team.competitionMatchTeam, team])),
+        [teams],
+    )
 
     const rows = useMemo<ResultRow[]>(() => {
         const known = new Set(teams.map(team => team.competitionMatchTeam))
@@ -335,7 +378,9 @@ const LeitstandResultsTab = ({
                                     <TableCell padding="checkbox">
                                         <Checkbox
                                             checked={selected.has(row.competitionMatchTeam)}
-                                            onChange={() => toggleSelected(row.competitionMatchTeam)}
+                                            onChange={() =>
+                                                toggleSelected(row.competitionMatchTeam)
+                                            }
                                             inputProps={{
                                                 'aria-label': teamLabel(
                                                     row.team,
@@ -403,7 +448,8 @@ const LeitstandResultsTab = ({
                                         )}
                                     </TableCell>
                                     <TableCell>
-                                        {official !== undefined && official.resultStatus !== 'NONE' ? (
+                                        {official !== undefined &&
+                                        official.resultStatus !== 'NONE' ? (
                                             <Chip
                                                 size="small"
                                                 color="warning"
@@ -425,8 +471,17 @@ const LeitstandResultsTab = ({
                                         {official?.effectiveMillis !== undefined
                                             ? // Offizielle Zeit in der eingestellten Genauigkeit -
                                               // exakt der Wert, den die Übernahme an den Lauf schreibt.
-                                              formatOfficialTime(official.effectiveMillis, precision)
+                                              formatOfficialTime(
+                                                  official.effectiveMillis,
+                                                  precision,
+                                              )
                                             : '–'}
+                                        {official !== undefined && (
+                                            <ResultAtMatchNote
+                                                official={official}
+                                                precision={precision}
+                                            />
+                                        )}
                                     </TableCell>
                                     <TableCell sx={{fontVariantNumeric: 'tabular-nums'}}>
                                         {/* Der Platz, wie er am Lauf steht - aus den Zeiten
@@ -438,7 +493,9 @@ const LeitstandResultsTab = ({
                                     <TableCell>
                                         <Stack direction="row" spacing={0.5} alignItems="center">
                                             {official?.pushedAt !== undefined && (
-                                                <Typography variant="caption" color="text.secondary">
+                                                <Typography
+                                                    variant="caption"
+                                                    color="text.secondary">
                                                     {format(
                                                         new Date(
                                                             parseServerLocalDateTime(
@@ -451,7 +508,8 @@ const LeitstandResultsTab = ({
                                                 </Typography>
                                             )}
                                             {official?.dirty === true && (
-                                                <Tooltip title={t('timing.leitstand.results.dirtyHint')}>
+                                                <Tooltip
+                                                    title={t('timing.leitstand.results.dirtyHint')}>
                                                     <Chip
                                                         size="small"
                                                         color="warning"
@@ -461,7 +519,9 @@ const LeitstandResultsTab = ({
                                             )}
                                             {official?.pushedAt === undefined &&
                                                 official?.dirty !== true && (
-                                                    <Typography variant="caption" color="text.secondary">
+                                                    <Typography
+                                                        variant="caption"
+                                                        color="text.secondary">
                                                         {t('timing.leitstand.results.notPushed')}
                                                     </Typography>
                                                 )}
@@ -471,7 +531,9 @@ const LeitstandResultsTab = ({
                                         <Tooltip title={t('timing.leitstand.results.edit.action')}>
                                             <IconButton
                                                 size="small"
-                                                aria-label={t('timing.leitstand.results.edit.action')}
+                                                aria-label={t(
+                                                    'timing.leitstand.results.edit.action',
+                                                )}
                                                 onClick={() =>
                                                     setEditTeamId(row.competitionMatchTeam)
                                                 }>
@@ -513,7 +575,9 @@ const LeitstandResultsTab = ({
                                     conflict.competitionMatchTeam,
                                 )}
                                 {' — '}
-                                {t(`timing.leitstand.results.push.conflictReason.${conflict.reason}`)}
+                                {t(
+                                    `timing.leitstand.results.push.conflictReason.${conflict.reason}`,
+                                )}
                             </Typography>
                         ))}
                     </Stack>

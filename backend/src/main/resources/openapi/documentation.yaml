@@ -24526,6 +24526,30 @@ components:
             Der Platz, wie er aktuell am Lauf steht - von der Übernahme aus den Zeiten abgeleitet
             (Gleichstände teilen sich den Platz) oder von Hand gesetzt. Vorläufig, solange der Lauf
             läuft.
+        teamResult:
+          $ref: '#/components/schemas/OfficialTimeTeamResultDto'
+
+    OfficialTimeTeamResultDto:
+      type: object
+      description: >-
+        Das Ergebnis, wie es am Lauf steht (Zeit, Strafe, Ausfall). Weicht es vom Zeitnahme-Stand
+        ab, hat es jemand außerhalb der Zeitnahme gesetzt, meist das Regattabüro.
+      required:
+        - failed
+      properties:
+        timeMillis:
+          type: integer
+          format: int64
+          description: Zeit am Lauf; enthält eine Strafe bereits (Ausweis, nie Verrechnung).
+        penaltySeconds:
+          type: integer
+          format: int32
+        penaltyNote:
+          type: string
+        failed:
+          type: boolean
+        failedReason:
+          type: string
 
     OfficialTimeOverrideRequest:
       type: object

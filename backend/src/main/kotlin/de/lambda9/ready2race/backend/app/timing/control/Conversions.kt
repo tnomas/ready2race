@@ -1,6 +1,7 @@
 package de.lambda9.ready2race.backend.app.timing.control
 
 import de.lambda9.ready2race.backend.app.App
+import de.lambda9.ready2race.backend.app.timing.boundary.TimingApplyLogic
 import de.lambda9.ready2race.backend.app.timing.boundary.TimingPrecisionLogic
 import de.lambda9.ready2race.backend.app.timing.entity.*
 import de.lambda9.ready2race.backend.app.timingConfig.entity.TimingPrecision
@@ -198,7 +199,7 @@ fun officialTimeDto(
     record: TimingOfficialTimeRecord,
     startMillis: Long?,
     finishMillis: Long?,
-    place: Int?,
+    teamResult: TimingApplyLogic.ResultState?,
 ): OfficialTimeDto = OfficialTimeDto(
     competitionMatchTeam = record.competitionMatchTeam,
     event = record.event,
@@ -212,7 +213,8 @@ fun officialTimeDto(
     effectiveMillis = effectiveMillis(record),
     dirty = record.dirty ?: false,
     pushedAt = record.pushedAt,
-    place = place,
+    place = teamResult?.place,
+    teamResult = teamResult?.toOfficialTimeTeamResultDto(),
 )
 
 /**
@@ -224,7 +226,7 @@ fun unpersistedOfficialTimeDto(
     eventId: UUID,
     startMillis: Long?,
     finishMillis: Long?,
-    place: Int?,
+    teamResult: TimingApplyLogic.ResultState?,
 ): OfficialTimeDto = OfficialTimeDto(
     competitionMatchTeam = teamId,
     event = eventId,
@@ -238,7 +240,16 @@ fun unpersistedOfficialTimeDto(
     effectiveMillis = null,
     dirty = false,
     pushedAt = null,
-    place = place,
+    place = teamResult?.place,
+    teamResult = teamResult?.toOfficialTimeTeamResultDto(),
+)
+
+private fun TimingApplyLogic.ResultState.toOfficialTimeTeamResultDto() = OfficialTimeTeamResultDto(
+    timeMillis = timeMillis,
+    penaltySeconds = penaltySeconds,
+    penaltyNote = penaltyNote,
+    failed = statusText != null,
+    failedReason = statusText?.ifEmpty { null },
 )
 
 /**
