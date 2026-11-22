@@ -472,10 +472,10 @@ aktiviert und der Abschnitt zeigt alle an, Speichern ist dort wirkungslos (das F
 | C1-2 | Leitung: Materialvermietung aus | Zeile „gespeichert“; „Anbieter einladen“ verschwindet; App-Umschalter und Startseite ohne Materialvermietung, ohne Neuladen | Darstellung 22.11. mit simulierter Antwort (`apps: [raceOffice, referee]`) gesehen: Schalter folgen, „Anbieter der Veranstaltung“ fehlt, Startseite nur Regattabüro und Schiedsrichter; Speichern offen |
 | C1-3 | Tiefer Link `/event/<DM>/material` bei abgeschalteter Materialvermietung (Admin bzw. Materialanbieter; die Leitung leitet der Routen-Guard wie vor C1 auf `/dashboard`, sie hält MATERIAL nicht) | „Materialvermietung ist für diese Veranstaltung nicht aktiviert“; Admin mit „Apps einrichten“, Materialanbieter ohne Knopf | offen |
 | C1-3a | Tiefer Link `/event/<DM>/timing/leitstand` als Leitung bei abgeschalteter Zeitnahme | Zustand „Zeitnahme ist für diese Veranstaltung nicht aktiviert“ mit „Apps einrichten“ → `/setup#apps` | 22.11. mit simulierter Antwort gesehen |
-| C1-4 | Zeitnahme aus: geteilter Posten-Link im zweiten Browser | Gerät zeigt „Link ungültig“; nach Einschalten derselbe Link wieder gültig | offen (per Test `EventAppsTest`) |
+| C1-4 | Zeitnahme aus: geteilter Posten-Link im zweiten Browser | Gerät zeigt „Link ungültig“; nach Einschalten derselbe Link wieder gültig | API 22.11. an 8141 belegt (`timing/state` mit Posten-Token 200 → aus 401 → an 200; mit Konto 200); Gerät selbst offen |
 | C1-5 | Anzeigen aus: geöffnetes Board per Geräte-Link | Board verliert die Verbindung bzw. zeigt beim nächsten Abruf „ungültig“; nach Einschalten wieder da | offen |
 | C1-6 | Livestream aus: Szene in Wirecast/OBS | Szene leer/ungültig; nach Einschalten ohne neuen Link wieder da | offen |
-| C1-7 | Materialvermietung aus: Verein öffnet den Meldeassistenten | keine Leihmaterial-Auswahl; vorhandene Anfragen bleiben (nach Einschalten wieder sichtbar) | offen |
+| C1-7 | Materialvermietung aus: Verein öffnet den Meldeassistenten | keine Leihmaterial-Auswahl; vorhandene Anfragen bleiben (nach Einschalten wieder sichtbar) | API 22.11. an 8141 belegt (`registrationTemplate` der DM: 4 → 0 → 4 Materialbedarfe); Formular offen |
 | C1-8 | Sprecher aus: `/speaker/event/<DM>` als Sprecher | Zustand „nicht aktiviert“ ohne Knopf | offen |
 | C1-9 | Neue Veranstaltung anlegen | danach nur Regattabüro aktiv; Apps direkt in „Einrichten › Apps“ einschalten | offen |
 | C1-10 | Zwei Schalter schnell nacheinander | beide Änderungen gespeichert (kein Zurückspringen des ersten) | offen |
