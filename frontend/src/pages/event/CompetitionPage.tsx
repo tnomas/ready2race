@@ -8,6 +8,7 @@ import {competitionIndexRoute, competitionRoute, eventRoute} from '@routes'
 import {getCompetition, getEvent, getEventDays} from '@api/sdk.gen.ts'
 import {CompetitionDto} from '@api/types.gen.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
+import {useAppActive} from './useAppActive.ts'
 import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
 import {a11yProps, getRegistrationState} from '@utils/helpers.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
@@ -61,6 +62,7 @@ const CompetitionPage = () => {
     const areaCrumb = useEventAreaCrumb()
     const feedback = useFeedback()
     const user = useUser()
+    const timingActive = useAppActive('timing')
     const navigate = useNavigate()
 
     const {eventId} = eventRoute.useParams()
@@ -133,9 +135,10 @@ const CompetitionPage = () => {
                           eventData,
                           competitionData.properties.lateRegistrationAllowed,
                       ),
+                      timingActive,
                   })
                 : [],
-        [user, eventData, competitionData],
+        [user, eventData, competitionData, timingActive],
     )
     const activeTab = resolveCompetitionTab(tab, visible)
 

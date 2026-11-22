@@ -61,6 +61,13 @@ describe('visibleCompetitionTabs', () => {
         ])
     })
 
+    test('Zeitnahme-Reiter nur mit eingeschalteter App Zeitnahme (ADR-0125)', () => {
+        expect(visibleCompetitionTabs(admin, {...closed, timingActive: false})).not.toContain(
+            'timing',
+        )
+        expect(visibleCompetitionTabs(admin, {...closed, timingActive: true})).toContain('timing')
+    })
+
     test('Anonym sieht nur Allgemein, auch bei offener Meldung', () => {
         const anonymous = {loggedIn: false, checkPrivilege: () => false}
         expect(

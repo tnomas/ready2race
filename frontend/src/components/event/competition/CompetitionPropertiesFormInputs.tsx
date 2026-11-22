@@ -4,6 +4,7 @@ import {useTranslation} from 'react-i18next'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {Box, Button, Card, Divider, IconButton, Stack, Tooltip, Typography} from '@mui/material'
 import {OrganizerCatalogNotice} from '@components/ui'
+import {useAppActive} from '../../../pages/event/useAppActive.ts'
 import DeleteIcon from '@mui/icons-material/Delete'
 import {CompetitionForm} from './common.ts'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
@@ -36,6 +37,7 @@ type Props = {
 
 export const CompetitionPropertiesFormInputs = (props: Props) => {
     const {t} = useTranslation()
+    const materialActive = useAppActive('material')
     const feedback = useFeedback()
     const query = catalogQuery(props.eventId)
 
@@ -81,6 +83,8 @@ export const CompetitionPropertiesFormInputs = (props: Props) => {
     const {data: materialTypesData, pending: materialTypesPending} = useFetch(
         signal => getMaterialTypes({signal, query: {limit: 200, ...query}}),
         {
+            preCondition: () => materialActive,
+            deps: [materialActive],
             onResponse: ({error}) => {
                 if (error) {
                     feedback.error(
@@ -571,67 +575,74 @@ export const CompetitionPropertiesFormInputs = (props: Props) => {
                     {t('event.competition.fee.add')}
                 </Button>
             </Box>
-            <Divider />
-            <FormInputLabel label={t('event.competition.material.demand')}>
-                {materialTypesError && (
-                    <Typography color={'error'}>{materialTypesError}</Typography>
-                )}
-                <Stack spacing={2}>
-                    {materialTypeFields.map((field, index) => (
-                        <Stack
-                            direction="row"
-                            spacing={2}
-                            alignItems={'center'}
-                            key={field.fieldId}>
-                            <Card
-                                sx={{
-                                    p: 2,
-                                    flex: 1,
-                                }}>
-                                <Stack direction="row" spacing={2}>
-                                    <Box sx={{flex: 2}}>
-                                        <FormInputAutocomplete
-                                            name={'materialTypes[' + index + '].materialType'}
-                                            options={materialTypeOptions}
-                                            label={t('material.type.type')}
-                                            loading={materialTypesPending}
-                                            required
-                                        />
-                                    </Box>
-                                    <FormInputNumber
-                                        name={'materialTypes[' + index + '].count'}
-                                        label={t('material.demand.count')}
-                                        min={1}
-                                        integer
-                                        required
-                                        sx={{flex: 1}}
-                                    />
+            {/* Bedarf an Leihmaterial nur mit Materialvermietung; Werte bleiben im Formular (ADR-0125). */}
+            {materialActive && (
+                <>
+                    <Divider />
+                    <FormInputLabel label={t('event.competition.material.demand')}>
+                        {materialTypesError && (
+                            <Typography color={'error'}>{materialTypesError}</Typography>
+                        )}
+                        <Stack spacing={2}>
+                            {materialTypeFields.map((field, index) => (
+                                <Stack
+                                    direction="row"
+                                    spacing={2}
+                                    alignItems={'center'}
+                                    key={field.fieldId}>
+                                    <Card
+                                        sx={{
+                                            p: 2,
+                                            flex: 1,
+                                        }}>
+                                        <Stack direction="row" spacing={2}>
+                                            <Box sx={{flex: 2}}>
+                                                <FormInputAutocomplete
+                                                    name={
+                                                        'materialTypes[' + index + '].materialType'
+                                                    }
+                                                    options={materialTypeOptions}
+                                                    label={t('material.type.type')}
+                                                    loading={materialTypesPending}
+                                                    required
+                                                />
+                                            </Box>
+                                            <FormInputNumber
+                                                name={'materialTypes[' + index + '].count'}
+                                                label={t('material.demand.count')}
+                                                min={1}
+                                                integer
+                                                required
+                                                sx={{flex: 1}}
+                                            />
+                                        </Stack>
+                                    </Card>
+                                    <Tooltip title={t('common.delete')}>
+                                        <IconButton
+                                            onClick={() => {
+                                                removeMaterialType(index)
+                                            }}>
+                                            <DeleteIcon />
+                                        </IconButton>
+                                    </Tooltip>
                                 </Stack>
-                            </Card>
-                            <Tooltip title={t('common.delete')}>
-                                <IconButton
-                                    onClick={() => {
-                                        removeMaterialType(index)
-                                    }}>
-                                    <DeleteIcon />
-                                </IconButton>
-                            </Tooltip>
+                            ))}
                         </Stack>
-                    ))}
-                </Stack>
-            </FormInputLabel>
-            <Box sx={{minWidth: 200, margin: 'auto'}}>
-                <Button
-                    onClick={() => {
-                        appendMaterialType({
-                            materialType: null,
-                            count: '1',
-                        })
-                    }}
-                    sx={{width: 1}}>
-                    {t('material.demand.add')}
-                </Button>
-            </Box>
+                    </FormInputLabel>
+                    <Box sx={{minWidth: 200, margin: 'auto'}}>
+                        <Button
+                            onClick={() => {
+                                appendMaterialType({
+                                    materialType: null,
+                                    count: '1',
+                                })
+                            }}
+                            sx={{width: 1}}>
+                            {t('material.demand.add')}
+                        </Button>
+                    </Box>
+                </>
+            )}
         </>
     )
 }

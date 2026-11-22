@@ -1,4 +1,5 @@
 import {Fragment} from 'react'
+import {useAppActive} from './useAppActive.ts'
 import {Box, Card, List, ListItem, Stack, Typography, useMediaQuery, useTheme} from '@mui/material'
 import {Info} from '@mui/icons-material'
 import {Trans, useTranslation} from 'react-i18next'
@@ -36,6 +37,7 @@ const CompetitionGeneralTab = ({
     reloadDays,
 }: Props) => {
     const {t} = useTranslation()
+    const materialActive = useAppActive('material')
     const formatMoney = useFormatMoney()
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
@@ -161,24 +163,28 @@ const CompetitionGeneralTab = ({
                         </List>
                     </Card>
                 )}
-                <Card sx={{p: 2, flex: 1}}>
-                    <Typography sx={{mb: 1}} variant="h6" component={'h2'}>
-                        {t('event.competition.material.demand')}
-                    </Typography>
-                    {properties.materialTypes.length > 0 ? (
-                        <List>
-                            {properties.materialTypes.map(m => (
-                                <ListItem key={m.materialType}>
-                                    <Typography>
-                                        {m.name} × {m.count}
-                                    </Typography>
-                                </ListItem>
-                            ))}
-                        </List>
-                    ) : (
-                        <Typography color="text.secondary">{t('material.demand.none')}</Typography>
-                    )}
-                </Card>
+                {materialActive && (
+                    <Card sx={{p: 2, flex: 1}}>
+                        <Typography sx={{mb: 1}} variant="h6" component={'h2'}>
+                            {t('event.competition.material.demand')}
+                        </Typography>
+                        {properties.materialTypes.length > 0 ? (
+                            <List>
+                                {properties.materialTypes.map(m => (
+                                    <ListItem key={m.materialType}>
+                                        <Typography>
+                                            {m.name} × {m.count}
+                                        </Typography>
+                                    </ListItem>
+                                ))}
+                            </List>
+                        ) : (
+                            <Typography color="text.secondary">
+                                {t('material.demand.none')}
+                            </Typography>
+                        )}
+                    </Card>
+                )}
                 {!event.challengeEvent && (
                     <Card sx={{p: 2, flex: 1}}>
                         {(dayOptions && assignedDayIds && (

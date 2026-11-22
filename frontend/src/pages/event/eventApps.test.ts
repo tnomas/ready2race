@@ -25,6 +25,7 @@ import {
     switchEventLink,
     visibleEventApps,
     workplaceBackLink,
+    roleOfInactiveApp,
 } from './eventApps.ts'
 
 // --- Testgerüst: dieselbe Rechte-Logik wie UserProvider (GLOBAL schließt OWN ein) --------------
@@ -649,5 +650,22 @@ describe('App-Verzeichnis: Aktivierung je Veranstaltung (ADR-0125)', () => {
         expect(
             inactiveAppAt({segment: 'streamPanel', tab: null}, only(readOnly, ['raceOffice'])),
         ).toBeNull()
+    })
+})
+
+describe('roleOfInactiveApp (Team, ADR-0125)', () => {
+    const only = (...apps: EventAppKey[]) => ({activeApps: apps})
+    test('Job einer abgeschalteten App ist markiert, einer eingeschalteten nicht', () => {
+        expect(roleOfInactiveApp({job: 'TIMEKEEPER'}, only('raceOffice'))).toBe(true)
+        expect(roleOfInactiveApp({job: 'TIMEKEEPER'}, only('raceOffice', 'timing'))).toBe(false)
+        expect(roleOfInactiveApp({job: 'HELPER_CHECK_IN'}, only('raceOffice'))).toBe(true)
+        expect(roleOfInactiveApp({job: 'STREAM_DIRECTOR'}, only('livestream'))).toBe(false)
+    })
+
+    test('Jobs ohne eigene App, eigene Rollen und unbekannte Auswahl bleiben unmarkiert', () => {
+        expect(roleOfInactiveApp({job: 'FINANCE'}, only())).toBe(false)
+        expect(roleOfInactiveApp({job: 'ORGANIZER_MANAGEMENT'}, only())).toBe(false)
+        expect(roleOfInactiveApp({}, only())).toBe(false)
+        expect(roleOfInactiveApp({job: 'TIMEKEEPER'}, {activeApps: undefined})).toBe(false)
     })
 })

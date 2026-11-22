@@ -27,6 +27,7 @@ import {LiveDashboardRequirementStatusDto, LiveDashboardTeamDto} from '@api/type
 import {getLiveDashboardTeamDetail} from '@api/sdk.gen.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
+import {useAppActive} from '../../../pages/event/useAppActive.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {updateLiveDashboardGlobal} from '@authorization/privileges.ts'
 import ParticipantTrackingDialog from '@components/event/participantTracking/ParticipantTrackingDialog.tsx'
@@ -97,6 +98,7 @@ const TeamDialog = ({
 }) => {
     const {t} = useTranslation()
     const user = useUser()
+    const materialActive = useAppActive('material')
     // Dieselben zwei Rechte wie im Backend (siehe participantForEvent.kt): der manuelle Nachtrag
     // steht Schiedsrichtern und Admins offen.
     const mayEditTracking = user.checkPrivilege(updateLiveDashboardGlobal)
@@ -299,7 +301,10 @@ const TeamDialog = ({
                             wie eine Ausnahme (Spec Abschnitt 11, siehe materialLabel.ts).
                         */}
                             {(() => {
-                                const materialInfo = materialLabel(team.material, 'always')
+                                const materialInfo = materialLabel(
+                                    materialActive ? team.material : null,
+                                    'always',
+                                )
                                 if (materialInfo === null) return null
                                 return (
                                     <Chip

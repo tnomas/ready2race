@@ -30,6 +30,7 @@ import {
     POLL_INTERVAL_OPTIONS_MS,
     POLL_INTERVAL_STORAGE_KEY,
 } from './common.ts'
+import {useAppActive} from '../../../pages/event/useAppActive.ts'
 
 type Props = {
     /** Für den je Veranstaltung eigenen Speicher-Schlüssel des Wettkampf-Filters. */
@@ -62,6 +63,7 @@ const DashboardDeviceSettings = ({
     setCompact,
 }: Props) => {
     const {t} = useTranslation()
+    const materialActive = useAppActive('material')
 
     // --- Fokus: dieselben Schlüssel, die LiveDashboardPage auf die Daten anwendet -------------
     const [competitionFilter, setCompetitionFilter] = useDeviceList(
@@ -212,15 +214,17 @@ const DashboardDeviceSettings = ({
                 />
                 {/* Aus zeigt nur echte Abweichungen von der Startnummer — der Regelfall
                     ("eigenes Boot") bleibt dann unsichtbar, weil er nichts Neues sagt. */}
-                <FormControlLabel
-                    control={
-                        <Switch
-                            checked={showMaterial}
-                            onChange={(_, checked) => setShowMaterial(checked)}
-                        />
-                    }
-                    label={t('event.liveDashboard.settings.showMaterial')}
-                />
+                {materialActive && (
+                    <FormControlLabel
+                        control={
+                            <Switch
+                                checked={showMaterial}
+                                onChange={(_, checked) => setShowMaterial(checked)}
+                            />
+                        }
+                        label={t('event.liveDashboard.settings.showMaterial')}
+                    />
+                )}
             </SettingSection>
             <SettingSection title={t('event.liveDashboard.settings.readability')}>
                 <FormControlLabel

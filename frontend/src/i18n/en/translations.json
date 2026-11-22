@@ -5949,7 +5949,8 @@
       "unexpected": "That did not work. Please try again."
     },
     "eventAssignmentsHint_one": "Plus {{count}} role at an event – managed in the team of that event (“Set up event”).",
-    "eventAssignmentsHint_other": "Plus {{count}} roles at events – managed in the team of each event (“Set up event”)."
+    "eventAssignmentsHint_other": "Plus {{count}} roles at events – managed in the team of each event (“Set up event”).",
+    "appInactive": "App not activated"
   },
   "organizerCatalog": {
     "open": "Go to Templates & Master Data",

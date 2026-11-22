@@ -621,6 +621,37 @@ export const isAppIdActive = (
     access: Pick<EventAppAccess, 'activeApps'>,
 ): boolean => isAppActive({id}, access)
 
+/**
+ * Jobs, die zu genau einer wählbaren App gehören (`Job.kt`). Kopien tragen den Job-Schlüssel mit;
+ * Jobs über mehrere Apps (Leitung, Wettkampfleitung, Meldestelle, Kasse) und eigene Rollen ohne Job
+ * gehören keiner einzelnen App.
+ */
+const JOB_APPS: Readonly<Record<string, EventAppKey>> = {
+    JUDGE: 'referee',
+    TIMEKEEPER: 'timing',
+    ANNOUNCER: 'speaker',
+    STREAM_DIRECTOR: 'livestream',
+    DISPLAYS: 'boards',
+    HELPER_COORDINATION: 'helpers',
+    HELPER_REQUIREMENTS: 'helpers',
+    HELPER_ACCESS_PASS: 'helpers',
+    HELPER_CHECK_IN: 'helpers',
+    HELPER_CATERING: 'helpers',
+    MATERIAL_PROVIDER: 'material',
+}
+
+/**
+ * Gehört die Rolle zu einer App, die in der Veranstaltung abgeschaltet ist? Das Team bietet sie dann
+ * nicht an und kennzeichnet vergebene (ADR-0125); ohne Auswahl (Ausrichter, Backend vor C1) nie.
+ */
+export const roleOfInactiveApp = (
+    role: {job?: string},
+    access: Pick<EventAppAccess, 'activeApps'>,
+): boolean => {
+    const app = role.job ? JOB_APPS[role.job] : undefined
+    return app !== undefined && !isAppIdActive(app, access)
+}
+
 export type VisibleEventApp = EventApp & {visibleAreas: EventArea[]}
 
 /** Die Apps, die eine Person in der Veranstaltung sieht, mit ihren sichtbaren Bereichen. */

@@ -54,6 +54,7 @@ import {rowCheckSignal} from './rowCheckSignal.ts'
 import {matchCallKeys} from '@components/event/match/matchCall.ts'
 import LiveDashboardSequenceStrip from './LiveDashboardSequenceStrip.tsx'
 import {showsFalseStart, teamSequenceMarker} from './liveDashboardSequence.ts'
+import {useAppActive} from '../../../pages/event/useAppActive.ts'
 
 /**
  * Ab dieser Kartenbreite ist Platz für die Langform des Status. Darunter würde sie die Spalte im
@@ -124,6 +125,8 @@ const LiveDashboardMatchCard = ({
     busy = false,
 }: Props) => {
     const {t} = useTranslation()
+    // Ohne Materialvermietung keine Materialzeile, auch wenn noch Zuteilungen bestehen (ADR-0125).
+    const materialActive = useAppActive('material')
 
     const running = match.state === 'RUNNING'
     // An den Start gerufen, aber noch nicht unterwegs — der Lauf, der als Nächstes losgeht.
@@ -551,7 +554,7 @@ const LiveDashboardMatchCard = ({
                     // Dashboard üblich nur, wenn wirklich eine Abweichung von der Startnummer
                     // vorliegt (siehe materialLabel.ts, Spec Abschnitt 11).
                     const materialInfo = materialLabel(
-                        team.material,
+                        materialActive ? team.material : null,
                         detail.showMaterial ? 'always' : 'deviationsOnly',
                     )
                     const heading = headingBeforeTeam.get(team.teamId)

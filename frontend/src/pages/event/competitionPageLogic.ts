@@ -72,6 +72,8 @@ export type CompetitionTabContext = {
     registrationCount: number
     /** Ergebnis von `getRegistrationState(event, competition.lateRegistrationAllowed)`. */
     registrationState: 'REGULAR' | 'LATE' | 'CLOSED'
+    /** App Zeitnahme eingeschaltet (`useAppActive('timing')`, ADR-0125); fehlt = ja. */
+    timingActive?: boolean
 }
 
 const readRegistrationAnyScope: Privilege = {action: 'READ', resource: 'REGISTRATION', scope: 'OWN'}
@@ -100,7 +102,7 @@ export function visibleCompetitionTabs(
                 context.registrationState !== 'CLOSED'),
         teams: can(readRegistrationGlobal),
         setup: work(updateCompetitionGlobal),
-        timing: work(updateTimingGlobal),
+        timing: work(updateTimingGlobal) && context.timingActive !== false,
         // Ersatzleute trägt man in der Durchführung ein; wer nur sie darf (Meldestelle), sieht den
         // Reiter ohne die Renntag-Aktionen (R-21, `canExecute` in der Durchführung).
         execution: work(updateExecutionGlobal) || work(createSubstitutionGlobal),

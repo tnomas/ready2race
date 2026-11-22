@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next'
 import {MaterialForTeamDto} from '@api/types.gen.ts'
 import {materialLabel} from '@components/material/materialLabel.ts'
 import {statusTextColor} from '../../../../theme/themeColors.ts'
+import {useAppActive} from '../../../../pages/event/useAppActive.ts'
 
 /**
  * Das zugeteilte Leihboot eines Teams in diesem Lauf, dezent unter dem Verein. Die Durchführung
@@ -13,7 +14,8 @@ import {statusTextColor} from '../../../../theme/themeColors.ts'
  */
 const ExecutionMaterialNote = ({material}: {material: MaterialForTeamDto | null | undefined}) => {
     const {t} = useTranslation()
-    const info = materialLabel(material, 'always')
+    // Ohne Materialvermietung keine Bootszeile, auch wenn noch Zuteilungen bestehen (ADR-0125).
+    const info = materialLabel(useAppActive('material') ? material : null, 'always')
     if (info === null || info === 'own') return null
     return (
         <Stack direction={'row'} spacing={0.5} alignItems={'center'} flexWrap={'wrap'} useFlexGap>

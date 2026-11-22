@@ -39,6 +39,7 @@ import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {readStaffGlobal, updateStaffGlobal} from '@authorization/privileges.ts'
 import {roleLabel} from '@authorization/roleLabels.ts'
+import {roleOfInactiveApp} from '../../pages/event/eventApps.ts'
 import {EmptyState, ErrorState, LoadingState} from '@components/ui'
 import {
     assignableRolesInContext,
@@ -165,12 +166,22 @@ const TeamPanel = ({target}: {target: TeamTarget}) => {
     }, [assignments, inheritedAssignments])
 
     // Jobs tragen übersetzte Namen (roleLabel), eigene Rollen ihren eigenen.
+    // Rollen abgeschalteter Apps (ADR-0125): nicht mehr angeboten, vergebene bleiben gekennzeichnet.
     const labelled = useMemo(
-        () => (roles.data?.data ?? []).map(r => ({...r, name: roleLabel(r, t)})),
-        [roles.data, t],
+        () =>
+            (roles.data?.data ?? []).map(r => ({
+                ...r,
+                name: roleOfInactiveApp(r, user)
+                    ? `${roleLabel(r, t)} · ${t('team.appInactive')}`
+                    : roleLabel(r, t),
+            })),
+        [roles.data, t, user],
     )
     const roleNames = useMemo(() => new Map(labelled.map(r => [r.id, r.name])), [labelled])
-    const offeredRoles = useMemo(() => assignableRolesInContext(labelled), [labelled])
+    const offeredRoles = useMemo(
+        () => assignableRolesInContext(labelled.filter(r => !roleOfInactiveApp(r, user))),
+        [labelled, user],
+    )
     const rows = useMemo(
         () => teamRows(assignments, people, roleNames),
         [assignments, people, roleNames],

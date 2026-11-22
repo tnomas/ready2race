@@ -39,6 +39,7 @@ import {runDownload} from '@utils/download.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {showExistingMatchesHint} from './finalizeRegistrationsLogic.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
+import {useAppActive} from '../../../../pages/event/useAppActive.ts'
 
 type Props = {
     registrationsFinalized: boolean
@@ -64,6 +65,7 @@ const FinalizeRegistrations = ({
     onFinalized,
 }: Props) => {
     const {t} = useTranslation()
+    const materialActive = useAppActive('material')
     const feedback = useFeedback()
     const confirmation = useConfirmation()
 
@@ -129,7 +131,10 @@ const FinalizeRegistrations = ({
     // nur zufällig).
     const {data: materialProviders} = useFetch(
         signal => getEventMaterialProviders({signal, path: {eventId}}),
-        {preCondition: () => canFinalize, deps: [eventId, canFinalize]},
+        {
+            preCondition: () => canFinalize && materialActive,
+            deps: [eventId, canFinalize, materialActive],
+        },
     )
     const openMaterialRequests =
         materialProviders?.reduce((sum, provider) => sum + provider.openRequests, 0) ?? 0

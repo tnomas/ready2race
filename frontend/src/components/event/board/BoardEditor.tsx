@@ -47,6 +47,7 @@ import {
     rowSizes,
     tileColor,
 } from './boardView'
+import {useAppActive} from '../../../pages/event/useAppActive.ts'
 
 /** Grenzen wie im Backend (BoardLimits) — die Maske soll zeigen, was tatsächlich gilt. */
 const MAX_OFFSET = 6
@@ -127,6 +128,10 @@ interface BoardEditorProps {
  */
 const BoardEditor = ({eventId, board, onSubmit, onCancel}: BoardEditorProps) => {
     const {t} = useTranslation()
+    // Spuren abgeschalteter Apps (ADR-0125): das Stream-Overlay gehört zum Livestream, die
+    // Materialzeile zur Materialvermietung. Schon gesetzte Elemente bleiben wählbar.
+    const livestreamActive = useAppActive('livestream')
+    const materialActive = useAppActive('material')
 
     const [name, setName] = useState(board?.name ?? '')
 
@@ -302,7 +307,8 @@ const BoardEditor = ({eventId, board, onSubmit, onCancel}: BoardEditorProps) => 
                     </MenuItem>
                     {/* Das Stream-Overlay füllt wie die Sprecher-Kachel immer das ganze
                         Board (Backend-Validierung) — dieselbe Sichtbarkeitsregel. */}
-                    {(config.tiles.length === 1 || element.type === 'STREAM') && (
+                    {((config.tiles.length === 1 && livestreamActive) ||
+                        element.type === 'STREAM') && (
                         <MenuItem value="STREAM">{t('event.boards.element.type.stream')}</MenuItem>
                     )}
                 </TextField>
@@ -406,7 +412,8 @@ const BoardEditor = ({eventId, board, onSubmit, onCancel}: BoardEditorProps) => 
                             ),
                         )}
                     </TextField>
-                    {booleanOption(tileIndex, elementIndex, element, 'showMaterial', false)}
+                    {materialActive &&
+                        booleanOption(tileIndex, elementIndex, element, 'showMaterial', false)}
                 </Stack>
             )}
 
@@ -510,7 +517,8 @@ const BoardEditor = ({eventId, board, onSubmit, onCancel}: BoardEditorProps) => 
                     {booleanOption(tileIndex, elementIndex, element, 'showAdvancement', false)}
                     {/* Die Overlay-Panels (laufend, Ergebnis, nächster Start) zeigen das Boot
                         wie die Sprecher-Kachel; Listenkacheln kennen kein Material. */}
-                    {booleanOption(tileIndex, elementIndex, element, 'showMaterial', false)}
+                    {materialActive &&
+                        booleanOption(tileIndex, elementIndex, element, 'showMaterial', false)}
                 </Stack>
             )}
 
