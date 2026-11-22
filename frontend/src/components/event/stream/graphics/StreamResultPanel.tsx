@@ -33,13 +33,12 @@ const StreamResultPanel = ({result, provisional, size, placement, showMaterial}:
     const form = formForPlacement(placement) === 'board' ? 'board' : 'band'
     const teams = [...result.teams].sort(byNullsLast(team => team.place))
     const winner = teams.find(team => team.place === 1) ?? null
-    const decimalPoint = t('decimal.point')
     const layout = form === 'board' ? boardLayout(teams.length) : {columns: 1 as const, mode: bandRowMode(teams.length)}
     const columns = splitColumns(teams, layout.columns)
 
     const gapFor = (team: AthleteBoardResultTeam): string | null =>
         team.place != null && team.place !== 1
-            ? winnerGap(team.timeString, winner?.timeString, decimalPoint)
+            ? winnerGap(team.timeString, winner?.timeString)
             : null
 
     return (

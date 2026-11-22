@@ -33,23 +33,33 @@ export const parseResultTimeMillis = (timeString: string): number | null => {
 }
 
 /**
- * Rückstand in Millisekunden als „+m:ss,cc" (führende Stunden-/Minutenblöcke entfallen, wenn
+ * Rückstand in Millisekunden als „+m:ss,cc" bzw. mit [digits] Nachkommastellen (führende Stunden-/Minutenblöcke entfallen, wenn
  * sie null sind — wie im Zeit-Format selbst). `null` ohne jeden Rückstand (Sieger, totes
  * Rennen) oder bei einem negativen Wert — der käme nur durch einen Parse-Fehler zustande, nie
  * durch ein echtes Ergebnis, und soll dann lieber leer bleiben als falsch aussehen.
  */
-export const formatGapMillis = (gapMillis: number, decimalPoint = ','): string | null => {
+export const formatGapMillis = (
+    gapMillis: number,
+    decimalPoint = ',',
+    digits: 0 | 1 | 2 | 3 = 2,
+): string | null => {
     if (gapMillis <= 0) return null
     const totalMillis = Math.round(gapMillis)
     const hours = Math.floor(totalMillis / 3_600_000)
     const minutes = Math.floor((totalMillis % 3_600_000) / 60_000)
     const seconds = Math.floor((totalMillis % 60_000) / 1000)
-    const hundredths = Math.floor((totalMillis % 1000) / 10)
+    const fraction = `${totalMillis % 1000}`.padStart(3, '0').slice(0, digits)
     const pad = (value: number) => `${value}`.padStart(2, '0')
-    const secondsPart = `${pad(seconds)}${decimalPoint}${pad(hundredths)}`
-    if (hours > 0) return `+${hours}:${pad(minutes)}:${secondsPart}`
-    if (minutes > 0) return `+${minutes}:${secondsPart}`
-    return `+${seconds}${decimalPoint}${pad(hundredths)}`
+    const frac = digits > 0 ? `${decimalPoint}${fraction}` : ''
+    if (hours > 0) return `+${hours}:${pad(minutes)}:${pad(seconds)}${frac}`
+    if (minutes > 0) return `+${minutes}:${pad(seconds)}${frac}`
+    return `+${seconds}${frac}`
+}
+
+/** Nachkommastellen einer Ergebniszeit (`[[h:]m:]s[.d…]`), höchstens drei. */
+const fractionDigits = (timeString: string): 0 | 1 | 2 | 3 => {
+    const fraction = timeString.trim().split('.')[1] ?? ''
+    return Math.min(fraction.length, 3) as 0 | 1 | 2 | 3
 }
 
 /**
@@ -60,11 +70,13 @@ export const formatGapMillis = (gapMillis: number, decimalPoint = ','): string |
 export const winnerGap = (
     teamTimeString: string | null | undefined,
     winnerTimeString: string | null | undefined,
-    decimalPoint = ',',
 ): string | null => {
     if (!teamTimeString || !winnerTimeString) return null
     const teamMillis = parseResultTimeMillis(teamTimeString)
     const winnerMillis = parseResultTimeMillis(winnerTimeString)
     if (teamMillis === null || winnerMillis === null) return null
-    return formatGapMillis(teamMillis - winnerMillis, decimalPoint)
+    // Im Format der Zeiten daneben (R-36): Punkt wie `Timecode.toString`, so viele Stellen wie die
+    // genauere der beiden Zeiten – sonst stünde „6:08.1“ neben „+2,00“.
+    const digits = Math.max(fractionDigits(teamTimeString), fractionDigits(winnerTimeString))
+    return formatGapMillis(teamMillis - winnerMillis, '.', digits as 0 | 1 | 2 | 3)
 }

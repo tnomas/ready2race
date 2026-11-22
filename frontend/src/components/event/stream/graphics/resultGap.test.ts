@@ -60,7 +60,14 @@ describe('formatGapMillis', () => {
 
 describe('winnerGap', () => {
     it('berechnet den Rückstand aus zwei Ergebniszeiten', () => {
-        expect(winnerGap('1:06.36', '1:05.50')).toBe('+0,86')
+        expect(winnerGap('1:06.36', '1:05.50')).toBe('+0.86')
+    })
+
+    it('schreibt den Rückstand im Format der Zeiten (R-36): Punkt, gleich viele Stellen', () => {
+        expect(winnerGap('6:08.1', '6:06.1')).toBe('+2.0')
+        expect(winnerGap('6:11.8', '6:06.1')).toBe('+5.7')
+        expect(winnerGap('1:02:03.4', '59:58.2')).toBe('+2:05.2')
+        expect(winnerGap('6:08', '6:06')).toBe('+2')
     })
 
     it('liefert null für den Sieger selbst', () => {
