@@ -434,4 +434,26 @@ Testdaten: Lauf-DB `r2r_apps_b2` (zweiter Ausrichter „Review-Ausrichter B“, 
 | B4a-12 | Leitung A: Konto bei A und B in Kontenliste und Einzelansicht | Rollen und Zuweisungen nur bei A bzw. ohne Kontext | per Test; Oberfläche offen |
 | B4a-13 | Leitung A mit `X-Organizer: <B>` auf `/fee`, `/bankAccount`, `/role`, `/user`, `/invoice`, `POST /fee` | 403 (kein Recht bei B); `/event`, `/ratingCategory` 200 mit öffentlicher Sicht von B | Review per API gegen 8141 gesehen |
 | B4a-14 | `X-Organizer` unbekannt bzw. kein UUID | unbekannt 404, unlesbar wie ohne Kopfzeile | Review per API gegen 8141 gesehen |
-| B4a-15 | Konto bei A und B öffnet eine Veranstaltung des nicht gewählten Ausrichters | heute 404 (Kopfzeile widerspricht dem Objekt) – Entscheidung offen, siehe Review B4a | offen |
+| B4a-15 | Konto bei A und B öffnet eine Veranstaltung des nicht gewählten Ausrichters | C2: das Objekt bestimmt den Kontext, die Veranstaltung öffnet mit den Rechten dort (Leitung A auf B: 403) | per Test (`OrganizerContextResolutionTest`); Oberfläche offen |
+
+## Block C2 – Team, Einladungen und Rechte der Oberfläche aus den Zuweisungen (ADR-0124, 22.11.2026)
+
+Vorschau 5179 gegen 8139 (Lauf-DB `r2r_apps_ausrichter`, ein Ausrichter); Konten aus `testkonten.tsv`.
+
+| Nr. | Schritt | Erwartung | Stand |
+|---|---|---|---|
+| C2-1 | `a3-nur-dm` (Wettkampfleitung nur an der DM): Verwaltung, Veranstaltungsliste | Seitenleiste nur „Übersicht“, „Veranstaltungen“; kein „Veranstaltung anlegen“, keine Vorlagen/Rollen | 22.11. in der App gesehen (`nurdm.localhost`) |
+| C2-2 | `a3-nur-dm`: `/config`, `/role`, `/event/<fremd>/setup` per Adresse | Weiterleitung auf die Übersicht | 22.11. gesehen |
+| C2-3 | `a3-nur-dm`: fremde Veranstaltung (Zeitnahme- und Streamtest) | „Für diese Veranstaltung hast du keine App“, nur öffentliche Seite | 22.11. gesehen |
+| C2-4 | `a3-nur-dm`: DM-Veranstaltung | Apps seiner Rolle, Veranstaltung einrichten; keine 403 im Netzwerk | 22.11. gesehen (Startseite, Renntag, Einrichten) |
+| C2-5 | Job-Konten Leitung, Kasse, Meldestelle, Schiedsrichter | dieselben Rechte wie vor C2 in Verwaltung und an der DM | 22.11. per Rechenprobe im Browser (Vereinigung = Verwaltung = DM je Konto); Seiten nur als Leitung angesehen |
+| C2-6 | Leitung: DM › Veranstaltung einrichten › Team | Zuweisungen der DM, darunter lesend „Arbeitet hier über den Ausrichter“ | 22.11. gesehen |
+| C2-7 | Leitung: Konto wählen + Rolle, zuweisen; Rolle wechseln; entfernen mit Rückfrage | Liste folgt, Meldungen „Rolle zugewiesen/geändert“, Zuweisung weg | 22.11. gesehen (A1 Beobachter: Zeitnahme → Regie → entfernt; Stand danach wie vorher) |
+| C2-8 | Leitung: per E-Mail einladen (neue Adresse, vorhandene Adresse) | Einladung verschickt; vorhandene Adresse: Mail führt auf „Anmelden und annehmen“ | offen |
+| C2-9 | Fehlerfälle: Rolle mit fremden Rechten, eigene Zuweisung, 409 im Kontext | verständliche Meldung (`team.error.*`) | offen (Vitest `teamLogic.test.ts`) |
+| C2-10 | Leitung: Konten › Team des Ausrichters | Zuweisungen beim Ausrichter, Rollen wechselbar | 22.11. gesehen (Anzeige); Ändern offen |
+| C2-11 | Admin: Konto-Dialog eines Kontos mit Rolle nur an der DM | Rolle an der DM nicht im Formular, Hinweis „Dazu 1 Rolle an einer Veranstaltung …“; Speichern hebt sie nicht auf den Ausrichter | offen (Vitest `dialogRoleIds`) |
+| C2-12 | Einladungs-Link angemeldet / abgemeldet | angemeldet „Einladung annehmen“ (ungültig: „keine offene Einladung“); abgemeldet Formular und „Anmelden und annehmen“ mit Rückkehr | 22.11. mit ungültigem Token gesehen; echte Einladung an ein vorhandenes Konto offen |
+| C2-13 | „Seit“ in der Team-Liste | Datum für neue Zuweisungen, „–“ für den Bestand | offen (braucht Backend mit V202611220900; per Test `StaffAssignmentTest`) |
+| C2-14 | Helfer-Koordination nur mit STAFF an einer Veranstaltung | „Veranstaltung einrichten“ öffnet, nur Team schreibbar | offen |
+

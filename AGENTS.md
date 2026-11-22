@@ -283,6 +283,13 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 
 - **Routing:** `src/routes.tsx`, code-basiert mit `createRoute` (keine Dateirouten). Guards prüfen
   Privilegien aus `authorization/privileges.ts`.
+- **Rechte der Oberfläche aus den Zuweisungen (ADR-0124):** `useUser()` und der Router-Kontext liefern den Nutzer
+  **verengt auf den Ort** – unter `/event/$eventId` auf die Veranstaltung (`eventRoute.beforeLoad`, `EventUserScope` im
+  `RootLayout`), sonst auf den Ausrichter der Verwaltung bzw. die Plattform (`mainLayoutRoute.beforeLoad`). Die Regeln
+  stehen an einer Stelle, `authorization/access.ts` (Spiegel von `Access.applies`, Tests mit den Fällen aus
+  `AccessTest.kt`); ändert sich `AccessScope.kt`/`Access.kt`, ändert sich `access.ts` mit. Prüfstellen brauchen keinen
+  eigenen Kontext; eine Seite außerhalb des Rahmens, die Rechte einer Veranstaltung prüft, ruft `scopeUserToEvent`.
+  Ohne `grants` gilt die Vereinigung; die Helfer-App prüft sie weiter.
 - **Kontexte statt Redux:** `contexts/user` (Session-Token in `localStorage` unter `session.admin`
   bzw. `session.app`), `contexts/theme` (Theme vom Server), `contexts/confirmation`, `contexts/app`.
 - **Komponenten** nach Domäne unter `components/`, Seiten unter `pages/`, generische Bausteine
@@ -477,7 +484,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Startseite der Veranstaltung | Einstieg in eine Veranstaltung mit Zustand je App (`EventStartPage`); „Betrieb“ gibt es nur noch als „Betrieb ab“ je Tag |
 | Zuweisung / Geltungsbereich | Konto + Rolle, plattformweit, beim Ausrichter oder an einer Veranstaltung; wirksamer Bereich = Minimum aus Privileg und Kontext: eigener (OWN) · Veranstaltung · Ausrichter · Plattform (ADR-0115) |
 | Betreiber | Konto mit plattformweiter Rolle mit Plattform-Rechten (Admin, Superadmin); arbeitet in jeder Veranstaltung |
-| Team | die Zuweisungen einer Veranstaltung bzw. eines Ausrichters (`/…/staff`) |
+| Team | die Zuweisungen einer Veranstaltung bzw. eines Ausrichters (`/…/staff`); Fläche `components/team/TeamPanel.tsx` in „Veranstaltung einrichten“ › Team bzw. Konten › Team des Ausrichters; Rolle wechseln = neu zuweisen, alte entfernen; der Konto-Dialog verwaltet nur Zuweisungen ohne Kontext und beim Ausrichter (ADR-0124) |
 | Job / Kopie | Job = statische Rolle aus `Job.kt` (u. a. Leitung des Ausrichters `…0013`: jedes volle Nicht-Plattform-Recht; Anzeigen `…0024`: Boards, Pausen, Hinweis für alle; Helfer-Koordination `…0034`: Aufgaben, Schichten, Team, Helfer-Apps; Sprecher nur lesend); Kopie = eigene Rolle eines Ausrichters mit Job-Schlüssel, Grundlinie in `role_job_baseline` (ADR-0119) |
 | Abschnitt der Veranstaltung | Teil der Einstellungen mit eigenem Endpunkt und dem Recht seines Bereichs: Einrichten, Planung, Meldungen, Renntag, Ergebnisse, Kasse, Anzeigen (ADR-0119) |
 | Vorgabe des Ausrichters | Bankverbindung bzw. Kontakt ohne Veranstaltung; gilt, solange die Veranstaltung keine eigene Zuordnung hat (`inherited`) |

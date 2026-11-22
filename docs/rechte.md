@@ -151,6 +151,21 @@ bekommen UPDATE TIMING. Beleg: `JobsRebundledMigrationTest`, `JobSeederTest`, `A
 
 Rollen verwalten: `ROLE`. Rollen zuweisen: `STAFF`. `UPDATE USER GLOBAL` bearbeitet nur Kontodaten.
 
+## Rechte in der Oberfläche und Team (ADR-0124)
+
+- Die Oberfläche prüft dieselben Regeln wie der Server, im Kontext des Orts: unter `/event/<id>` die Rechte an dieser
+  Veranstaltung, sonst die des Ausrichters der Verwaltung (gewählter Ausrichter bzw. einzige Bindung) oder der
+  Plattform. Eine Stelle: `frontend/src/authorization/access.ts` (Spiegel von `Access.applies`); der verengte Nutzer
+  kommt über den Router-Kontext und `EventUserScope` (`useUser()`).
+- Ein Konto nur an einer Veranstaltung sieht außerhalb keine Schreibknöpfe und keine Verwaltung, an anderen
+  Veranstaltungen „Für diese Veranstaltung hast du keine App“, an seiner genau seine Rolle ohne „nur beim Ausrichter“.
+- **Team der Veranstaltung:** „Veranstaltung einrichten“ › Team (READ STAFF zum Sehen, UPDATE STAFF zum Ändern, jeweils
+  an der Veranstaltung). **Team des Ausrichters:** Kontenverwaltung (`/user`) › Team des Ausrichters. Angeboten werden
+  die Rollen, die der Server als vergebbar meldet und die kein Plattform-Recht tragen; Rolle wechseln = neu zuweisen,
+  dann alte entfernen. Der Konto-Dialog verwaltet nur Zuweisungen ohne Kontext und beim Ausrichter.
+- Einladung an eine Adresse mit Konto: Die Annahme-Seite bietet „Anmelden und annehmen“; angemeldet bestätigt sie mit
+  dem Konto (`POST /user/invitation/confirm`).
+
 ## Systemverwaltete Rollen
 
 Drei Jobs vergibt nicht die Rollenverwaltung, sondern ein eigener Ablauf (`ROLES_MANAGED_ELSEWHERE`
