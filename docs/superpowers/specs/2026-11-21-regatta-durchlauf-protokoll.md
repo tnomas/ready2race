@@ -1046,3 +1046,174 @@ Durchführung (`7c654775`), Reiter der öffentlichen Ergebnisse in der Adresse (
 abgeschalteter Apps `65bfbd64`, offener Arbeitsplatz merkt das Abschalten `9ca4cb5f`) und Team-Einladungen im Kontext
 (`72e2a28b`, `61e30dff`). Weiter offen: R-8, R-9, R-13, R-14, R-29, R-41; Meldungsnummer im Boot-Dialog, „Intervall n s“.
 
+
+# Kurzregatta auf dem Endstand (22.11.2026)
+
+Eine kleine Regatta (ein Wettkampf, drei Vereine, vier Boote) von der Anlage bis zur Freigabe, 10:45–11:07, gegen
+Backend 8139 und Vorschau 5179 (Stand `df09d1a2` plus die beiden Korrekturen unten). Jede Handlung in der Rolle, die sie
+im Betrieb ausführt, je Rolle eigene Origin `http://<rolle>.localhost:5179`, Sitzung per `localStorage`. Der Pane war
+sichtbar (`document.visibilityState` = `visible`). Befunde K-1 bis K-7.
+
+### 1. Anlage (a1-leitung, `leitung.localhost`)
+
+- Veranstaltungen › „Veranstaltung anlegen“: Name „Kurzregatta 22.11.“, Apps Schiedsrichter, Zeitnahme, Anzeigen
+  angehakt (Beschriftung angeklickt), Speichern → Sprung auf „Veranstaltung einrichten“ · gesehen.
+- „Veröffentlicht“ eingeschaltet · gesehen. Abschnitt Apps: Regattabüro „an“ (fest), Schiedsrichter/Zeitnahme/Anzeigen
+  an, Sprecher/Livestream/Helfer/Materialvermietung aus · gesehen.
+- ⚙ Regattabüro › Planung › „Tag anlegen“ 22.11.2026 „Renntag“ · gesehen. Notiz: Ziffern ins Datumsfeld getippt kamen
+  nicht an, der Klick öffnet den Kalender; Tag dort gewählt.
+- ⚙ Regattabüro › Meldungen: Meldung ab 08:00, Meldeschluss 11:02, Nachmeldung bis 11:40, je „Übernehmen“ · gesehen
+  (per API gegengelesen).
+- Startseite zeigt Regattabüro, Schiedsrichter, Zeitnahme, Anzeigen; App-Umschalter dieselben vier plus „Startseite der
+  Veranstaltung“ · gesehen. Tiefer Link `…/streamPanel`: „Livestream ist für diese Veranstaltung nicht aktiviert …
+  Apps einrichten“ · gesehen.
+
+### 2. Team (a1-leitung, „Veranstaltung einrichten › Team“; a1-beobachter)
+
+- „Vorhandenes Konto“ → A1 Beobachter, Rolle Zeitnahme, „Zuweisen“ → Zeile „A1 Beobachter · Zeitnahme · 22.11.2026“ ·
+  gesehen. Angebotene Rollen: A1-Test: Beobachter, Anzeigen, Meldestelle, Schiedsrichter, Wettkampfleitung, Zeitnahme
+  (Rollen abgeschalteter Apps fehlen). Offen, nicht geprüft: warum „Kasse“ nicht angeboten wird.
+- „Per E-Mail einladen“ `kurzregatta@test.invalid`, Kira Kurz, Meldestelle → **K-1**, behoben; danach „Ausstehende
+  Einladungen: Kira Kurz · Meldestelle · Läuft ab am 29.11.2026“ · gesehen. „Einladung erneut verschicken“ → Rückfrage
+  („… neuer Link mit sieben Tagen Frist …“) → `PUT …/resend` 204 · gesehen. „Einladung zurückziehen“ → Rückfrage →
+  `DELETE` 204, Liste leer · gesehen. Dev-Postfach: zwei Mails an die Adresse (10:53:02 Einladung, 10:53:18 erneut),
+  Status „error“ (kein SMTP in dieser Umgebung).
+- **K-1 (blockiert, behoben `b2e90a19`):** `POST /event/{id}/staff/invitation` → 400 „Failed to convert request body to
+  class InviteRequest“. Der Rumpf trug neben `roles` das Formularfeld `roleId`; der Server lehnt unbekannte Felder ab.
+  Erwartet: Einladung kommt an. Gilt ebenso für das Team des Ausrichters (gleiche Stelle in `TeamPanel`). Nach der
+  Korrektur in der App nachgeprüft (204, Zeile in der Liste).
+- a1-beobachter (`beobachter.localhost`): Kurzregatta öffnet direkt Zeitnahme › Posten · gesehen. DM öffnet den Renntag
+  ohne einen einzigen Knopf in `main` (nur lesend) · gesehen. Verwaltung: Seitenleiste nur Übersicht und
+  Veranstaltungen, kein „anlegen“ · gesehen.
+
+### 3. Planung (a1-leitung)
+
+- Planung › „Wettkampf anlegen“: Kennung 1, „Männer-Einer“, M1x, Teilnehmertyp Ruderin/Ruderer 1 Mann, Gebühr
+  Meldegebühr 15 € verpflichtend, „Nachmeldung erlaubt“ · gesehen. Getippter Text kam in Kennung/Name/Kurzname nicht an
+  (Felder blieben leer), per `form_input` gesetzt. „Vorlage auswählen“ öffnete nichts Sichtbares (nicht weiter verfolgt).
+- Wettkampftage › Bearbeiten › Renntag; Speichern per `element.click()` (die offene Liste lag über dem Knopf) · gesehen.
+- Rundenstruktur › „Runde anlegen“: Vorgabe „Gesamtplatzierungen: **Nach Zieleinlauf** (Platz = Platz im Lauf, über
+  alle Läufe der Runde)“ · gesehen. Runde „Finale“, Partie „Finale A“, Teamanzahl 6, Speichern 204.
+- Hinweis zu Katalogen: Leitung (mit Recht) sieht auf der Planung die Links „Vorlagen“ und „hier“ zu den Stammdaten; im
+  Wettkampf-Dialog selbst kein Hinweis. Die Fassung ohne Recht ist auf der Kasse gesehen (Schritt 11).
+
+### 4. Vereine (verein-flensburg/kiel/gluecksburg, je eigene Origin)
+
+- Je „Zur Meldung“ → Teilnehmende → Einzelwettkämpfe → Männer-Einer anhaken → „Meldung abschicken“ → „Meldung
+  gespeichert … 15,00 €“, `POST …/register` 201: Bendix Sörensen (FRC), Sven Ingwersen (KRV), Jasper Clausen (GRG) ·
+  gesehen. Der Rückruf-Link scheitert unter Rollen-Origins nicht mehr (früher `CALLBACK_URL_NOT_ALLOWED`).
+- Meldeschluss von der Meldestelle über ⚙ Meldungen auf 10:58 vorgezogen (Zeit sparen).
+- Glücksburg, in der Nachmeldephase: Wettkampf › Meldungen › Zeilenmenü „Abmelden“ (vor Meldeschluss war es nicht
+  angeboten) → Begründung „Krankheit“ → `POST …/deregistration` 204, Zeile „Abgemeldet (Krankheit)“ bleibt stehen ·
+  gesehen.
+- Flensburg, Nachmeldung: Assistent zeigt „Nachmeldephase: …“, Bendix „Bereits verbindlich gemeldet“, Broder Matthiesen
+  angehakt → Prüfen: „Broder Matthiesen · Nachmeldung · 15,00 €“, „Nachmeldegeld 15,00 €“ → abgeschickt · gesehen.
+- **K-6 (hinderlich):** Bestätigung nach der Nachmeldung „2 Meldungen sind eingegangen. Meldegeld dieser Übertragung:
+  15,00 €“, obwohl nur eine neu ist. Im Prüfschritt steht „Programm 2026-11-22 Renntag“ (Datum roh). Erwartet: „1
+  Meldung“ bzw. „22.11.2026“.
+
+### 5. Meldestelle (a1-meldestelle)
+
+- Wettkampf › Meldungen: vier Zeilen, Glücksburg „Abgemeldet (Krankheit)“ · gesehen. Meldungen-Übersicht: Flensburg
+  „30,00 € – 15,00 € regulär + 15,00 € nachgemeldet“ · gesehen.
+- „Meldungen finalisieren“ → Rückfrage → **K-2**, behoben; danach Rückfrage mit „Regel: Startnummer je Lauf nach
+  Setzposition. Meldungsnummern werden fortlaufend vergeben.“ → „Finalisieren“ → „Vergeben wurden Meldungsnummern …“ ·
+  gesehen.
+- **K-2 (hinderlich, behoben `518ddd4e`):** Die Rückfrage nannte die Regel nicht; sie stand nur über dem Knopf.
+- Meldeergebnis per API (`GET /event/{id}/registrationResult`, 200 PDF), Text: „Stand 22.11.2026 11:00 · fixiert
+  22.11.2026 11:00“; Nr. 1 Broder Matthiesen „Nachmeldung / late entry“, Nr. 2 Jasper Clausen „ABGEMELDET / WITHDRAWN“,
+  Nr. 3 Sven Ingwersen, Nr. 4 Bendix Sörensen · gesehen. Notiz: Die Nachmeldung bekam Nr. 1 vor den regulären Meldungen.
+
+### 6. Runde, Zeitplan, abgemeldetes Boot (a1-leitung; Gast)
+
+- Wettkampf › Durchführung › „Erstelle nächste Runde“ → Finale A mit „1 abgemeldet“: Startnr. 1 Broder (Meldungsnr. 1),
+  2 Sven, 3 Bendix, 4 Jasper Clausen „Abgemeldet (Krankheit)“ am Ende, ohne Platz · gesehen. Die drei Starter haben 1–3,
+  das abgemeldete Boot verschiebt nichts.
+- **K-5 (hinderlich):** Intern zeigt die Durchführung beim abgemeldeten Boot die Startnummer „4“; öffentlich steht dort
+  „–“. Erwartet: intern ebenfalls keine Startnummer (oder „–“).
+- Renntag › „Nicht verplante Läufe“ › „Einplanen“ → Slot 11:01 · gesehen.
+- Gast (`gast.localhost/results/event/<id>?tab=live`): Finale A „Anstehend · 1 abgemeldet“; Startliste Startnr. 1–3,
+  dann „– Glücksburger Ruder-Gesellschaft · Abgemeldet“ **ohne** Grund · gesehen.
+
+### 7. Ergebnisse freigeben (a1-leitung, ⚙ Regattabüro › Ergebnisse)
+
+- Schalter „Ergebnisse freigeben“ mit Satz „Das Ergebnis eines beendeten Laufs wird erst öffentlich, wenn jemand aus dem
+  Bereich Ergebnisse es in der Durchführung freigibt.“ eingeschaltet; API `resultsRequireRelease: true` · gesehen.
+
+### 8. Zeitnahme (a1-beobachter mit Rolle Zeitnahme an der Veranstaltung; Gerät ohne Anmeldung)
+
+- Leitstand › Einrichten › Strecke: „Start hier einsetzen“, „Ziel hier einsetzen“ → Start 1, Ziel 1 · gesehen. Start 1 ›
+  „Gerät verbinden“: Dialog mit Link `#token=…` („braucht keine Anmeldung“) · gesehen. Grundlagen: Interne Zeitnahme;
+  Abläufe: Zeitnahmetyp „Regattastart Welle“ (Welle, Startsequenz durch die App, Countdown 10 s); Profile: ganze
+  Veranstaltung = Regattastart Welle, M1x „Erbt“ · gesehen.
+- Regattabüro (Leitung) › Renntag › „… aufrufen“ → „In Vorbereitung“ · gesehen.
+- Start-Posten per Geräte-Link in eigener Origin `posten.localhost` **ohne Sitzung** (`localStorage` nur
+  `timing.deviceSession`): Boote „#1 · Broder Matthiesen · Flensburger Ruderclub · #2 · Sven Ingwersen · Kieler
+  Ruderverein · #3 · Bendix Sörensen · Flensburger Ruderclub“, das abgemeldete Boot fehlt, kein „Ohne Partie“ · gesehen.
+  Großer Knopf „Start: 11:01 · 1 Männer-Einer · Finale Finale A“ → `POST …/timing/sequences` 201, `…/start` 204,
+  Countdown → „Sequenz abgeschlossen“, drei Boote mit Start 11:02:47.5 · gesehen. **Das Geräte-Token bedient seine
+  Sequenz** (R-26 erledigt).
+- **K-4 (hinderlich):** Während die Sequenz läuft („Sequenz läuft · 00:09 · 0/3 gestartet“) steht darüber „Alle
+  Partien sind gestartet — nichts mehr offen.“ Erwartet: der Satz erst, wenn wirklich nichts mehr offen ist.
+- Ziel 1 (Beobachter, angemeldet): Tasten 2, 3, 1 → Zeiten 11:03:15.7 / 17.7 / 19.7 sofort zugeordnet; Leitstand
+  „Automatische Übernahme“: Effektiv 0:28.1 / 0:30.2 / 0:32.2, Plätze 1/2/3 · gesehen.
+- a1-schiri › Dashboard: „Ergebnisse vollständig — wartet auf Beenden“ → „Lauf beenden“ (Rückgängig-Frist) → `PUT
+  …/finish` 204, „Beendet“ · gesehen.
+
+### 9. Freigabe (Gast; a1-leitung)
+
+- Gast, Reiter Ergebnisse: „Zuletzt beendet · Männer-Einer · Finale A · **Ergebnis folgt**“, kein Platz, keine Zeit,
+  Karte öffnet keine Details · gesehen. Reiter Live → Adresse `?tab=live` · gesehen (der Vorgabe-Reiter steht ohne `?tab`).
+- Leitung › Durchführung: „Beendet · 1 abgemeldet · **Ergebnis nicht freigegeben**“ → „Weitere Aktionen“ › „Ergebnis
+  freigeben“ → „Ergebnis freigegeben“ · gesehen.
+- Gast: 1. Kieler RV 28.1 · 2. Flensburger RC #1 30.2 · 3. Flensburger RC #2 32.2 · „– Glücksburger Ruder-Gesellschaft
+  Abgemeldet“ ohne Platz · gesehen.
+- „Ergebnis eintragen“: Zeit von Broder 32.2 → 33.0, Speichern → „Ergebnis nicht freigegeben“; Gast wieder „Ergebnis
+  folgt“ → erneut freigegeben → Gast zeigt 33.0 · gesehen.
+- **K-7 (hinderlich):** Der Ergebnis-Dialog sagt nicht, dass Speichern die Freigabe zurücknimmt. Erwartet: ein Satz im
+  Dialog, wenn das Ergebnis freigegeben ist. Notiz: Das Laufmenü bietet bei interner Zeitnahme „Ergebnis von RaceClocker
+  holen“ an.
+
+### 10. Apps abschalten (a1-leitung, „Veranstaltung einrichten › Apps“)
+
+- Zeitnahme-Schalter, während der Start-Posten im zweiten Tab offen war → Rückfrage „Zeitnahme abschalten? **Ob gerade
+  Geräte an Zeitnahme hängen, ließ sich nicht prüfen.** …“ → Abbrechen, Apps unverändert · gesehen. Zahlen laut API
+  `GET /event/{id}/appUsage` (200): timing 1 Link, 1 verbunden; boards 0/0; livestream 0/0.
+- Anzeigen (kein Board) → dieselbe „ließ sich nicht prüfen“-Rückfrage → Abschalten → wieder eingeschaltet, Apps wieder
+  `raceOffice, referee, timing, boards` · gesehen.
+- **K-3 (falsch):** Die Rückfrage nennt nie die Zahlen und fragt auch ohne Geräte. Ursache: Der Server liefert
+  `ApiResponse.ListDto` als nacktes Array, `documentation.yaml` beschreibt die Antwort als `{data: [...]}`; der generierte
+  Typ und `EventAppsSection` lesen `data?.data` → `undefined` → `switchOffWarning` meldet „unbekannt“. Erwartet: Zahlen
+  aus der Antwort, keine Rückfrage bei 0/0. Behebung: Schema der Route in `documentation.yaml` (und `api/src`) auf ein
+  Array, Client neu erzeugen – nicht im Durchspiel gemacht (Backend-Ressource).
+
+### 11. Kasse und Helfer
+
+- a1-kasse › ⚙ Regattabüro (Reiter Meldungen „Nur lesen – ändern darf die Meldestelle.“, Kasse): Bankverbindung
+  „Vorgabe des Ausrichters (keine)“ / „Geerbt vom Ausrichter: keine“, Kontakt „Geerbt vom Ausrichter: Regattabüro
+  Nachtregatta, buero@nachtregatta.test“ · gesehen. Kasse-Seite: „Bankverbindungen und Kontaktinformationen für
+  Rechnungen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Organisation an.“ ohne Link (Kasse hat das
+  Recht nicht), Link nur auf „⚙ Kasse“ · gesehen.
+- a1-helfer (`helfer.localhost/app/`, `session.app`): Scannen mit „Code von Hand eingeben“ und „Meine Einsätze“ ·
+  gesehen (Kamera im Pane gesperrt, Scannen selbst nicht geprüft).
+
+### Netzwerk
+
+Nach jedem Rollenwechsel geprüft: keine 403/500. Einziger Fehlerstatus war K-1 (400). Der Leitstand feuert beim Laden
+einen Schwall `POST /timing/serverTime` (Uhrabgleich), danach rund einer je 5 s.
+
+## Endstand
+
+- Veranstaltung „Kurzregatta 22.11.“, Kennung `867697e9-7e3e-4ab7-ac76-686dcb85fe87`, veröffentlicht, Apps
+  Regattabüro, Schiedsrichter, Zeitnahme, Anzeigen. Tag 22.11.2026 „Renntag“; Meldung bis 10:58, Nachmeldung bis 11:40;
+  Meldungen fixiert, Ergebnisse brauchen Freigabe.
+- Wettkampf 1 M1x Männer-Einer `d663822f-b4e6-439e-831f-7ea3a26e81fb`, Finale A beendet und freigegeben: 1. Sven
+  Ingwersen (KRV) 28.1, 2. Bendix Sörensen (FRC) 30.2, 3. Broder Matthiesen (FRC, Nachmeldung) 33.0, Jasper Clausen
+  (GRG) abgemeldet.
+- Team: A1 Beobachter mit Rolle Zeitnahme an der Veranstaltung; keine offene Einladung. Posten Start 1
+  (`b77de6a8-…`, ein Geräte-Link) und Ziel 1 (`0f8ecfb1-…`), Zeitnahmetyp „Regattastart Welle“.
+- Adressen: Verwaltung `http://localhost:5179/event/867697e9-7e3e-4ab7-ac76-686dcb85fe87`, öffentlich
+  `http://localhost:5179/results/event/867697e9-7e3e-4ab7-ac76-686dcb85fe87?tab=results`.
+- Korrekturen: `b2e90a19` (K-1), `518ddd4e` (K-2); je `tsc` ohne Fehler, Lint 0 Fehler, Vitest 2703 grün.
+- Nicht gespielt bzw. nicht belegt: Einladung annehmen (Mail nicht zustellbar), warum „Kasse“ im Team fehlt, Töne,
+  Startbildschirm, Boards/Sprecher/Stream (Apps aus bzw. ohne Board), Rechnungen erzeugen, Scannen in der Helfer-App.
