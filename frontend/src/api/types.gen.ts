@@ -4634,7 +4634,7 @@ export type RoleDto = {
     job?: string
     level: RoleLevel
     /**
-     * Ob der angemeldete Nutzer diese Rolle vergeben darf (Teilmengenregel)
+     * Ob der angemeldete Nutzer diese Rolle im Kontext der Anfrage vergeben darf (Teilmengenregel; mit ?event= zählen Rechte, die nur beim Ausrichter wirken, nicht mit)
      */
     assignable: boolean
     privileges: Array<PrivilegeDto>

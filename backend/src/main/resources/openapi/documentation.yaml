@@ -14760,7 +14760,7 @@ components:
           $ref: '#/components/schemas/RoleLevel'
         assignable:
           type: boolean
-          description: Ob der angemeldete Nutzer diese Rolle vergeben darf (Teilmengenregel)
+          description: Ob der angemeldete Nutzer diese Rolle im Kontext der Anfrage vergeben darf (Teilmengenregel; mit ?event= zählen Rechte, die nur beim Ausrichter wirken, nicht mit)
         privileges:
           type: array
           items:

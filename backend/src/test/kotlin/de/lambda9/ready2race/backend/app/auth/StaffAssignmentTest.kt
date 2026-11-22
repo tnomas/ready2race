@@ -197,6 +197,41 @@ class StaffAssignmentTest {
     }
 
     /**
+     * `GET /role?event=…` meldet `assignable` mit derselben Regel wie die Vergabe an der Veranstaltung
+     * (`checkRules(atEvent)`, Review C2): Rechte, die nur beim Ausrichter wirken, zählen dort nicht zur
+     * Teilmengenregel. Sonst bot die Team-Fläche einer Wettkampfleitung nur an A1 ihren eigenen Job
+     * nicht an, obwohl der Server die Vergabe annimmt. Ohne Veranstaltung bleibt die strenge Regel.
+     */
+    @Test
+    fun `vergebbare Rollen an einer Veranstaltung wie die Vergabe dort`() = testApplicationComprehension {
+        client.get("/api/health")
+        !Jooq.query {
+            execute("insert into event (id, name, organizer, published, created_at, updated_at) values (?, 'Regatta', ?, false, now(), now())", eventA1, FIRST_ORGANIZER)
+        }
+        val (_, lead) = !account("leitung-rollen@example.org", COMPETITION_MANAGEMENT_ROLE, event = eventA1)
+        val (otherId, _) = !account("rollen-ziel@example.org", null)
+        val mapper = com.fasterxml.jackson.module.kotlin.jacksonObjectMapper()
+
+        suspend fun assignable(query: String, role: UUID): Boolean? {
+            val response = client.get("/api/role?limit=500$query") { header("X-Api-Session", lead) }
+            assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
+            return mapper.readTree(response.bodyAsText())["data"]
+                .firstOrNull { it["id"].asText() == role.toString() }
+                ?.get("assignable")?.asBoolean()
+        }
+
+        assertEquals(true, assignable("&event=$eventA1", COMPETITION_MANAGEMENT_ROLE))
+        assertEquals(true, assignable("&event=$eventA1", JUDGE_ROLE))
+        // Die Vergabe an A1 nimmt der Server an (Gegenprobe zur Anzeige).
+        val created = client.post("/api/event/$eventA1/staff") {
+            header("X-Api-Session", lead)
+            contentType(ContentType.Application.Json)
+            setBody("""{"userId":"$otherId","roleId":"$COMPETITION_MANAGEMENT_ROLE"}""")
+        }
+        assertEquals(HttpStatusCode.Created, created.status, created.bodyAsText())
+    }
+
+    /**
      * Eine offene Einladung trägt nur, solange der Einladende das Recht im Kontext der Einladung
      * noch hält (Review B2); ein anderes Konto bestätigt sie nie.
      */

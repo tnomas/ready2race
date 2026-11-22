@@ -4,6 +4,7 @@ import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserHasRoleRepo
+import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.auth.control.PrivilegeRepo
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -137,8 +138,11 @@ object RoleService {
         val organizer = !OrganizerContext.ofRequest()
         val total = !RoleRepo.countWithPrivileges(organizer, params.search).orDie()
         val page = !RoleRepo.pageWithPrivileges(organizer, params).orDie()
+        // Im Kontext einer Veranstaltung (`?event=`, Team der Veranstaltung) gilt für `assignable`
+        // dieselbe Ausnahme wie bei der Vergabe dort (checkRules(atEvent)).
+        val atEvent = !KIO.access<JEnv, Boolean> { it.env.request?.context is RequestContext.Event }
 
-        page.traverse { it.toDto(requester) }.map {
+        page.traverse { it.toDto(requester, atEvent) }.map {
             ApiResponse.Page(
                 data = it,
                 pagination = params.toPagination(total)
