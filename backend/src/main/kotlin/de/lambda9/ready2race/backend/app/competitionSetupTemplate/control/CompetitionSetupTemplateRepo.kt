@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionSetupTemplate.control
 
+import java.util.UUID
 import de.lambda9.ready2race.backend.app.competitionSetupTemplate.entity.CompetitionSetupTemplateSort
 import de.lambda9.ready2race.backend.pagination.PaginationParameters
 import de.lambda9.ready2race.backend.database.*
@@ -27,19 +28,21 @@ object CompetitionSetupTemplateRepo {
     fun exists(id: UUID) = COMPETITION_SETUP_TEMPLATE.exists { ID.eq(id) }
 
     fun count(
+        organizer: UUID,
         search: String?
     ): JIO<Int> = Jooq.query {
         with(COMPETITION_SETUP_TEMPLATE) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())))
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<CompetitionSetupTemplateSort>
     ): JIO<List<CompetitionSetupTemplateRecord>> = Jooq.query {
         with(COMPETITION_SETUP_TEMPLATE) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }
@@ -54,9 +57,10 @@ object CompetitionSetupTemplateRepo {
         }
     }
 
-    fun get(): JIO<List<CompetitionSetupTemplateRecord>> = Jooq.query {
+    fun allOf(organizer: UUID): JIO<List<CompetitionSetupTemplateRecord>> = Jooq.query {
         with(COMPETITION_SETUP_TEMPLATE) {
             selectFrom(this)
+                .where(ORGANIZER.eq(organizer))
                 .fetch()
         }
     }

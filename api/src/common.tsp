@@ -189,6 +189,9 @@ enum ErrorCode {
   // 422: dasselbe Paar aus Stück und Lauf zweimal in einer Zuteilung.
   MATERIAL_DUPLICATE_ASSIGNMENT;
   CALLBACK_URL_NOT_ALLOWED;
+
+  /** Kein Ausrichter bestimmbar (mehrere Ausrichter, keine Kopfzeile `X-Organizer`, Zuweisungen nicht eindeutig); 400 (ADR-0123). */
+  ORGANIZER_REQUIRED;
 }
 
 model ApiResponse<Status, Body> {

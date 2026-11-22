@@ -36,8 +36,9 @@ object CompetitionCategoryService {
     fun page(
         params: PaginationParameters<CompetitionCategorySort>
     ): App<Nothing, ApiResponse.Page<CompetitionCategoryDto, CompetitionCategorySort>> = KIO.comprehension {
-        val total = !CompetitionCategoryRepo.count(params.search).orDie()
-        val page = !CompetitionCategoryRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !CompetitionCategoryRepo.count(organizer, params.search).orDie()
+        val page = !CompetitionCategoryRepo.page(organizer, params).orDie()
 
         page.traverse { it.competitionCategoryDto() }.map {
             ApiResponse.Page(

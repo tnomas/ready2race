@@ -1,5 +1,8 @@
 package de.lambda9.ready2race.backend.app.appuser.control
 
+import java.util.UUID
+import org.jooq.Field
+import org.jooq.Condition
 import de.lambda9.ready2race.backend.app.appuser.entity.AppUserWithRolesSort
 import de.lambda9.ready2race.backend.app.appuser.entity.EveryAppUserWithRolesSort
 import de.lambda9.ready2race.backend.database.*
@@ -119,7 +122,24 @@ object AppUserRepo {
         }
     }
 
+    /**
+     * Konten gehören der Plattform (B4a, ADR-0123): Ein Ausrichter sieht jedes Konto, das nicht
+     * ausschließlich an andere Ausrichter gebunden ist (Zuweisung bei ihm oder an seinen
+     * Veranstaltungen, oder gar keine Bindung - Vereinsvertreter, Anbieter, Nutzer). `null`: alle.
+     */
+    fun visibleTo(id: Field<UUID?>, organizer: UUID?): Condition =
+        if (organizer == null) DSL.trueCondition() else DSL.condition(
+            """{0} not in (select ahr.app_user
+                          from app_user_has_role ahr
+                                   left join event e on e.id = ahr.event
+                          where coalesce(ahr.organizer, e.organizer) is not null
+                          group by ahr.app_user
+                          having bool_and(coalesce(ahr.organizer, e.organizer) <> {1}))""",
+            id, DSL.value(organizer),
+        )
+
     fun countWithRoles(
+        organizer: UUID?,
         search: String?,
         noClub: Boolean?
     ): JIO<Int> = Jooq.query {
@@ -129,11 +149,12 @@ object AppUserRepo {
         } else DSL.trueCondition()
 
         with(APP_USER_WITH_ROLES) {
-            fetchCount(this, search.metaSearch(searchFields()).and(noClubCondition))
+            fetchCount(this, search.metaSearch(searchFields()).and(noClubCondition).and(visibleTo(ID, organizer)))
         }
     }
 
     fun pageWithRoles(
+        organizer: UUID?,
         params: PaginationParameters<AppUserWithRolesSort>,
         noClub: Boolean?
     ): JIO<List<AppUserWithRolesRecord>> = Jooq.query {
@@ -145,13 +166,14 @@ object AppUserRepo {
         with(APP_USER_WITH_ROLES) {
             selectFrom(this)
                 .page(params, searchFields()) {
-                    noClubCondition
+                    noClubCondition.and(visibleTo(ID, organizer))
                 }
                 .fetch()
         }
     }
 
     fun countWithRolesIncludingSuperadmins(
+        organizer: UUID?,
         search: String?,
         noClub: Boolean?
     ): JIO<Int> = Jooq.query {
@@ -161,11 +183,12 @@ object AppUserRepo {
         } else DSL.trueCondition()
 
         with(EVERY_APP_USER_WITH_ROLES) {
-            fetchCount(this, search.metaSearch(searchFields()).and(ID.ne(SYSTEM_USER).and(noClubCondition)))
+            fetchCount(this, search.metaSearch(searchFields()).and(ID.ne(SYSTEM_USER).and(noClubCondition)).and(visibleTo(ID, organizer)))
         }
     }
 
     fun pageWithRolesIncludingSuperadmins(
+        organizer: UUID?,
         params: PaginationParameters<EveryAppUserWithRolesSort>,
         noClub: Boolean?
     ): JIO<List<EveryAppUserWithRolesRecord>> = Jooq.query {
@@ -177,7 +200,7 @@ object AppUserRepo {
         with(EVERY_APP_USER_WITH_ROLES) {
             selectFrom(this)
                 .page(params, searchFields()) {
-                    ID.ne(SYSTEM_USER).and(noClubCondition)
+                    ID.ne(SYSTEM_USER).and(noClubCondition).and(visibleTo(ID, organizer))
                 }
                 .fetch()
         }

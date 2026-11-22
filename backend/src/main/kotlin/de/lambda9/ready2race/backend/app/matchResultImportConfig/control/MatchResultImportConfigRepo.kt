@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.matchResultImportConfig.control
 
+import org.jooq.impl.DSL
 import de.lambda9.ready2race.backend.app.matchResultImportConfig.entity.MatchResultImportConfigSort
 import de.lambda9.ready2race.backend.app.startListConfig.entity.StartListConfigSort
 import de.lambda9.ready2race.backend.pagination.PaginationParameters
@@ -30,22 +31,24 @@ object MatchResultImportConfigRepo {
     fun get(id: UUID) = MATCH_RESULT_IMPORT_CONFIG.selectOne { ID.eq(id) }
 
     fun count(
+        organizer: UUID,
         search: String?,
     ): JIO<Int> = Jooq.query {
         with(MATCH_RESULT_IMPORT_CONFIG) {
             fetchCount(
                 this,
-                search.metaSearch(searchFields())
+                DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields()))
             )
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<MatchResultImportConfigSort>,
     ): JIO<List<MatchResultImportConfigRecord>> = Jooq.query {
         with(MATCH_RESULT_IMPORT_CONFIG) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

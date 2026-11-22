@@ -195,4 +195,7 @@ enum class ErrorCode {
     MATERIAL_DUPLICATE_ASSIGNMENT,
 
     CALLBACK_URL_NOT_ALLOWED,
+
+    /** Kein Ausrichter bestimmbar: Kopfzeile `X-Organizer` senden (ADR-0123). */
+    ORGANIZER_REQUIRED,
 }

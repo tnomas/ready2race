@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.calls.requests
 
+import de.lambda9.ready2race.backend.app.auth.entity.level
+import de.lambda9.ready2race.backend.app.auth.entity.ResourceLevel
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.boundary.Access
 import de.lambda9.ready2race.backend.app.auth.boundary.AuthService
@@ -99,12 +101,33 @@ internal fun ApplicationCall.contextVerified(context: RequestContext) {
     }
 }
 
+/**
+ * Braucht die Anfrage einen Ausrichter, den die Auflösung nicht bestimmen konnte (ADR-0123)? Ja, wenn
+ * sie unbestimmt blieb und jedes tragende Recht ein volles auf einer Ressource des Ausrichters bzw. der
+ * Veranstaltung ist. Plattform-Rechte und OWN (Verein, Anbieter) arbeiten ohne Ausrichter.
+ */
+internal fun organizerRequired(
+    undetermined: Boolean,
+    user: AppUserWithPrivilegesRecord,
+    resources: Collection<Privilege.Resource>,
+): Boolean = undetermined && resources.isNotEmpty() && resources.all { resource ->
+    resource.level != ResourceLevel.PLATFORM && user.privileges!!.any {
+        it!!.resource == resource.name && it.scope == Privilege.Scope.GLOBAL.name
+    }
+}
+
 private fun ApplicationCall.checked(
+    privileges: List<Privilege>,
     condition: (AppUserWithPrivilegesRecord) -> Boolean,
 ): App<AuthError, AppUserWithPrivilegesRecord> = userInContext().andThen { (user, context) ->
     if (condition(user)) {
-        contextVerified(context)
-        KIO.ok(user)
+        val carrying = privileges.filter { user.hasPrivilege(it) }.map { it.resource }
+        if (organizerRequired(RequestContextResolver.isUndetermined(this), user, carrying)) {
+            KIO.fail(AuthError.OrganizerRequired)
+        } else {
+            contextVerified(context)
+            KIO.ok(user)
+        }
     } else {
         KIO.fail(AuthError.PrivilegeMissing)
     }
@@ -112,7 +135,7 @@ private fun ApplicationCall.checked(
 
 fun ApplicationCall.authenticate(
     privilege: Privilege,
-): App<AuthError, AppUserWithPrivilegesRecord> = checked { it.hasPrivilege(privilege) }
+): App<AuthError, AppUserWithPrivilegesRecord> = checked(listOf(privilege)) { it.hasPrivilege(privilege) }
 
 /**
  * Wie [authenticate], aber ohne Recht bzw. ohne Sitzung `null` (öffentliche Sicht). Die
@@ -132,12 +155,12 @@ private fun <A> ApplicationCall.optionally(auth: () -> App<AuthError, A>): App<A
 
 fun ApplicationCall.authenticateAny(
     vararg privileges: Privilege,
-): App<AuthError, AppUserWithPrivilegesRecord> = checked { user -> privileges.any { user.hasPrivilege(it) } }
+): App<AuthError, AppUserWithPrivilegesRecord> = checked(privileges.toList()) { user -> privileges.any { user.hasPrivilege(it) } }
 
 /** Wie [ApplicationCall.authenticate], verlangt aber **alle** genannten Rechte zugleich. */
 fun ApplicationCall.authenticateAll(
     vararg privileges: Privilege,
-): App<AuthError, AppUserWithPrivilegesRecord> = checked { user -> privileges.all { user.hasPrivilege(it) } }
+): App<AuthError, AppUserWithPrivilegesRecord> = checked(privileges.toList()) { user -> privileges.all { user.hasPrivilege(it) } }
 
 /**
  * Für Websocket-Handshakes, bei denen der Browser `X-Api-Session` nicht setzen kann und der Token im
@@ -171,6 +194,8 @@ fun ApplicationCall.authenticate(
             .maxByOrNull { it.level }
         if (scope == null) {
             KIO.fail(AuthError.PrivilegeMissing)
+        } else if (scope == Privilege.Scope.GLOBAL && organizerRequired(RequestContextResolver.isUndetermined(this), user, listOf(resource))) {
+            KIO.fail(AuthError.OrganizerRequired)
         } else {
             contextVerified(context)
             KIO.ok(user to scope)
@@ -273,9 +298,11 @@ fun ApplicationCall.authenticateIn(
 ): App<AuthError, AppUserWithPrivilegesRecord> = KIO.comprehension {
     val user = !AuthService.useSessionToken(sessions.get<UserSession>()?.token)
     val params = RequestContextResolver.contextParameters(this@authenticateIn) + bodyParams(bodyContext)
-    val context = !RequestContextResolver.resolve(params, request.path(), RequestContextResolver.headerOrganizer(this@authenticateIn), user)
+    val (context, undetermined) = !RequestContextResolver.resolveMarked(params, request.path(), RequestContextResolver.headerOrganizer(this@authenticateIn), user)
     val narrowed = Access.narrow(user, context)
-    if (narrowed.hasPrivilege(privilege)) {
+    if (narrowed.hasPrivilege(privilege) && organizerRequired(undetermined, narrowed, listOf(privilege.resource))) {
+        KIO.fail(AuthError.OrganizerRequired)
+    } else if (narrowed.hasPrivilege(privilege)) {
         contextVerified(context)
         KIO.ok(narrowed)
     } else {

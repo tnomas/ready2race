@@ -19,4 +19,6 @@ data class GrantDto(
     val scope: Privilege.Scope,
     val organizerId: UUID?,
     val eventId: UUID?,
+    /** Ausrichter der Veranstaltung bei einer Zuweisung an einer Veranstaltung (ADR-0123). */
+    val eventOrganizerId: UUID?,
 )

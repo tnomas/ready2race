@@ -95,6 +95,8 @@ model GrantDto {
   scope: string; // Scope des Privilegs an der Rolle: OWN oder GLOBAL ("voll")
   organizerId?: uuid;
   eventId?: uuid;
+  /** Ausrichter der Veranstaltung bei einer Zuweisung an einer Veranstaltung (ADR-0123): Nennen die Zuweisungen mehr als einen Ausrichter, sendet die Oberfläche `X-Organizer`. */
+  eventOrganizerId?: uuid;
 }
 
 @tag("Auth")

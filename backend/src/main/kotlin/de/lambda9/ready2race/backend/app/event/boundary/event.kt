@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.event.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.RequestContextResolver
 import de.lambda9.ready2race.backend.app.appUserWithQrCode.boundary.appUserWithQrCode
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.awardCeremony.boundary.awardCeremony
@@ -56,7 +57,7 @@ fun Route.event() {
             call.respondComprehension {
                 val optionalUserAndScope = !optionalAuthenticate(Privilege.Action.READ, Privilege.Resource.EVENT)
                 val params = !pagination<EventViewSort>()
-                EventService.page(params, optionalUserAndScope?.second, optionalUserAndScope?.first)
+                EventService.page(params, optionalUserAndScope?.second, optionalUserAndScope?.first, RequestContextResolver.headerOrganizer(call))
             }
 
         }
@@ -65,7 +66,7 @@ fun Route.event() {
             get {
                 call.respondComprehension {
                     val params = !pagination<EventPublicViewSort>()
-                    EventService.pagePublicView(params)
+                    EventService.pagePublicView(params, RequestContextResolver.headerOrganizer(call))
                 }
             }
         }

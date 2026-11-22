@@ -106,13 +106,13 @@ object EventRepo {
 
     fun count(
         search: String?,
-        scope: Privilege.Scope?,
+        filter: EventListFilter,
     ): JIO<Int> = Jooq.query {
         with(EVENT_VIEW) {
             fetchCount(
                 this,
                 DSL.and(
-                    filterScopeView(scope),
+                    filter.condition(),
                     search.metaSearch(searchFields())
                 )
 
@@ -122,12 +122,12 @@ object EventRepo {
 
     fun page(
         params: PaginationParameters<EventViewSort>,
-        scope: Privilege.Scope?,
+        filter: EventListFilter,
     ): JIO<List<EventViewRecord>> = Jooq.query {
         with(EVENT_VIEW) {
             selectFrom(this)
                 .page(params, searchFields()) {
-                    filterScopeView(scope)
+                    filter.condition()
                 }
                 .fetch()
         }
@@ -135,21 +135,23 @@ object EventRepo {
 
     fun countForPublicView(
         search: String?,
+        organizer: UUID?,
     ): JIO<Int> = Jooq.query {
         with(EVENT_PUBLIC_VIEW) {
             fetchCount(
                 this,
-                search.metaSearch(searchFields())
+                DSL.and(organizer?.let { ORGANIZER.eq(it) } ?: DSL.trueCondition(), search.metaSearch(searchFields()))
             )
         }
     }
 
     fun pageForPublicView(
-        params: PaginationParameters<EventPublicViewSort>
+        params: PaginationParameters<EventPublicViewSort>,
+        organizer: UUID?,
     ): JIO<List<EventPublicViewRecord>> = Jooq.query {
         with(EVENT_PUBLIC_VIEW) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { organizer?.let { ORGANIZER.eq(it) } ?: DSL.trueCondition() }
                 .fetch()
         }
     }
@@ -201,6 +203,20 @@ object EventRepo {
 
     fun isChallengeEvent(id: UUID) = EVENT.selectOne({ CHALLENGE_EVENT }) { ID.eq(id) }
 
+    /**
+     * Welche Veranstaltungen eine Liste zeigt (B4a, ADR-0123): mit vollem Lesrecht im Kontext alle
+     * des geprüften Ausrichters, sonst die veröffentlichten (aller Ausrichter oder des genannten);
+     * dazu immer die, an denen das Konto selbst eine Zuweisung hat.
+     */
+    data class EventListFilter(val scope: Privilege.Scope?, val organizer: UUID?, val ownEvents: Set<UUID>) {
+        fun condition(): Condition {
+            val visible = if (scope == Privilege.Scope.GLOBAL) DSL.trueCondition() else EVENT_VIEW.PUBLISHED.eq(true)
+            val ofOrganizer = organizer?.let { EVENT_VIEW.ORGANIZER.eq(it) } ?: DSL.trueCondition()
+            val own = if (ownEvents.isEmpty()) DSL.falseCondition() else EVENT_VIEW.ID.`in`(ownEvents)
+            return DSL.or(DSL.and(visible, ofOrganizer), own)
+        }
+    }
+
     private fun filterScopeView(
         scope: Privilege.Scope?,
     ): Condition = if (scope != Privilege.Scope.GLOBAL) EVENT_VIEW.PUBLISHED.eq(true) else DSL.trueCondition()
@@ -209,7 +225,7 @@ object EventRepo {
 
     fun insertJsonData(data: String) = EVENT.insertJsonData(data)
 
-    fun getEventsForExport() = EVENT_FOR_EXPORT.select()
+    fun getEventsForExport(organizer: UUID) = EVENT_FOR_EXPORT.select { ORGANIZER.eq(organizer) }
 
     fun getEventsForExportByIds(ids: List<UUID>) = EVENT_FOR_EXPORT.select { ID.`in`(ids) }
 

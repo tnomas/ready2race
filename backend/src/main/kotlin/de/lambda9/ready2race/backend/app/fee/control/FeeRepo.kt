@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.fee.control
 
+import java.util.UUID
 import de.lambda9.ready2race.backend.app.fee.entity.FeeSort
 import de.lambda9.ready2race.backend.database.*
 import de.lambda9.ready2race.backend.database.generated.tables.Fee
@@ -33,19 +34,21 @@ object FeeRepo{
     }
 
     fun count(
+        organizer: UUID,
         search: String?
     ): JIO<Int> = Jooq.query {
         with(FEE) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())))
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<FeeSort>
     ): JIO<List<FeeRecord>> = Jooq.query {
         with(FEE) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

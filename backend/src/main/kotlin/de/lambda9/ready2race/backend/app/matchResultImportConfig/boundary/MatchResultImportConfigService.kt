@@ -42,8 +42,9 @@ object MatchResultImportConfigService {
     fun page(
         params: PaginationParameters<MatchResultImportConfigSort>,
     ): App<Nothing, ApiResponse.Page<MatchResultImportConfigDto, MatchResultImportConfigSort>> = KIO.comprehension {
-        val total = !MatchResultImportConfigRepo.count(params.search).orDie()
-        val page = !MatchResultImportConfigRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !MatchResultImportConfigRepo.count(organizer, params.search).orDie()
+        val page = !MatchResultImportConfigRepo.page(organizer, params).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(

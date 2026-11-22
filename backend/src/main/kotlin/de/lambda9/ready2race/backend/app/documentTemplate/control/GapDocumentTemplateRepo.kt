@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.documentTemplate.control
 
+import org.jooq.impl.DSL
+import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT as EVENT_TABLE
 import de.lambda9.ready2race.backend.app.documentTemplate.entity.GapDocumentTemplateViewSort
 import de.lambda9.ready2race.backend.app.documentTemplate.entity.GapDocumentType
 import de.lambda9.ready2race.backend.database.delete
@@ -30,11 +32,13 @@ object GapDocumentTemplateRepo {
 
     fun get(id: UUID) = GAP_DOCUMENT_TEMPLATE_VIEW.selectOne { ID.eq(id) }
 
-    fun getAssigned(type: GapDocumentType) = GAP_DOCUMENT_TEMPLATE_ASSIGNMENT.selectOne {
-        TYPE.eq(type.name)
+    /** Die Urkundenvorlage des Ausrichters der Veranstaltung [eventId] (B4a). */
+    fun getAssigned(type: GapDocumentType, eventId: UUID) = GAP_DOCUMENT_TEMPLATE_ASSIGNMENT.selectOne {
+        TYPE.eq(type.name).and(ORGANIZER.eq(DSL.select(EVENT_TABLE.ORGANIZER).from(EVENT_TABLE).where(EVENT_TABLE.ID.eq(eventId))))
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<GapDocumentTemplateViewSort>,
-    ) = GAP_DOCUMENT_TEMPLATE_VIEW.page(params, { searchFields() })
+    ) = GAP_DOCUMENT_TEMPLATE_VIEW.page(params, { searchFields() }) { ORGANIZER.eq(organizer) }
 }

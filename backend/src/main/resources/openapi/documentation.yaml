@@ -13941,6 +13941,7 @@ components:
         - MATERIAL_ITEM_RETIRED
         - MATERIAL_DUPLICATE_ASSIGNMENT
         - CALLBACK_URL_NOT_ALLOWED
+        - ORGANIZER_REQUIRED
 
     Gender:
       type: string
@@ -14350,6 +14351,10 @@ components:
         eventId:
           type: string
           format: uuid
+        eventOrganizerId:
+          type: string
+          format: uuid
+          description: "Organizer of the event for an assignment at an event (ADR-0123). The client sends X-Organizer only if the grants name more than one organizer."
 
     RoleAssignmentDto:
       type: object

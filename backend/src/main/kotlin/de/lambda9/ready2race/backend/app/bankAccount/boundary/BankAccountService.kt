@@ -96,8 +96,9 @@ object BankAccountService {
         params: PaginationParameters<BankAccountSort>
     ): App<Nothing, ApiResponse.Page<BankAccountDto, BankAccountSort>> = KIO.comprehension {
 
-        val total = !BankAccountRepo.count(params.search).orDie()
-        val page = !BankAccountRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !BankAccountRepo.count(organizer, params.search).orDie()
+        val page = !BankAccountRepo.page(organizer, params).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(

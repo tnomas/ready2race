@@ -18,8 +18,18 @@ import java.util.UUID
 const val ORGANIZER_HEADER = "X-Organizer"
 
 /**
- * Löst den Kontext einer Anfrage einmal auf (Design 6.5): aus den Objekten in Pfad und Query
- * ([ContextParams]), sonst aus der Kopfzeile [ORGANIZER_HEADER], sonst aus dem Übergangs-Rückfall.
+ * Löst den Kontext einer Anfrage einmal auf (Design 6.5, ADR-0123), in dieser Reihenfolge:
+ *
+ * 1. aus den Objekten in Pfad und Query ([ContextParams]),
+ * 2. aus der Kopfzeile [ORGANIZER_HEADER],
+ * 3. aus den Zuweisungen des Kontos, wenn sie genau einen Ausrichter nennen (beim Ausrichter oder an
+ *    seinen Veranstaltungen),
+ * 4. aus der Installation, wenn sie genau einen Ausrichter hat (Regel der Ein-Ausrichter-Installation,
+ *    gilt auch für Betreiber und Konten ohne Ausrichter-Bezug),
+ * 5. sonst ist kein Ausrichter bestimmbar: [RequestContext.Platform], als "unbestimmt" markiert
+ *    ([isUndetermined]). Braucht die Anfrage dann ein volles Recht auf einer Ressource des Ausrichters
+ *    oder der Veranstaltung, antwortet die Prüfung 400 [AuthError.OrganizerRequired]; Plattform-Routen
+ *    und Konten, die nur im eigenen Bereich (Verein, Anbieter) arbeiten, laufen weiter.
  *
  * Zeigen zwei Objekte einer Anfrage auf verschiedene Veranstaltungen bzw. Ausrichter (etwa ein
  * Wettkampf einer anderen Veranstaltung unter `/event/{eventId}`), lehnt sie die Prüfung ab
@@ -28,14 +38,19 @@ const val ORGANIZER_HEADER = "X-Organizer"
 object RequestContextResolver {
 
     private val cacheKey = AttributeKey<RequestContext>("requestContext")
+    private val undeterminedKey = AttributeKey<Boolean>("organizerUndetermined")
 
     fun resolve(call: ApplicationCall, user: AppUserWithPrivilegesRecord): App<AuthError, RequestContext> {
         call.attributes.getOrNull(cacheKey)?.let { return KIO.ok(it) }
-        return resolve(contextParameters(call), call.request.path(), headerOrganizer(call), user).map {
-            call.attributes.put(cacheKey, it)
-            it
+        return resolveMarked(contextParameters(call), call.request.path(), headerOrganizer(call), user).map { (context, undetermined) ->
+            call.attributes.put(cacheKey, context)
+            call.attributes.put(undeterminedKey, undetermined)
+            context
         }
     }
+
+    /** Konnte für diese Anfrage kein Ausrichter bestimmt werden (Schritt 5)? */
+    fun isUndetermined(call: ApplicationCall): Boolean = call.attributes.getOrNull(undeterminedKey) ?: false
 
     /**
      * Dieselbe Auflösung ohne Ktor-Aufruf (Websocket-Handshake, Tests): [params] sind die
@@ -46,9 +61,17 @@ object RequestContextResolver {
         path: String,
         header: UUID?,
         user: AppUserWithPrivilegesRecord,
-    ): App<AuthError, RequestContext> = KIO.comprehension {
+    ): App<AuthError, RequestContext> = resolveMarked(params, path, header, user).map { it.first }
+
+    /** Wie [resolve], dazu ob der Ausrichter unbestimmt blieb (Schritt 5). */
+    fun resolveMarked(
+        params: List<Pair<String, String>>,
+        path: String,
+        header: UUID?,
+        user: AppUserWithPrivilegesRecord,
+    ): App<AuthError, Pair<RequestContext, Boolean>> = KIO.comprehension {
         val explicit = !fromObjects(params, path, header)
-        if (explicit != null) KIO.ok(explicit) else fromHeaderOrFallback(header, user)
+        if (explicit != null) KIO.ok(explicit to false) else fromHeaderOrAssignments(header, user)
     }
 
     /** Die Parameter einer Anfrage, die einen Kontext tragen können (Name → Wert). */
@@ -108,23 +131,22 @@ object RequestContextResolver {
     fun headerOrganizer(call: ApplicationCall): UUID? =
         call.request.headers[ORGANIZER_HEADER]?.let { runCatching { UUID.fromString(it.trim()) }.getOrNull() }
 
-    private fun fromHeaderOrFallback(
+    private fun fromHeaderOrAssignments(
         header: UUID?,
         user: AppUserWithPrivilegesRecord,
-    ): App<AuthError, RequestContext> = KIO.comprehension {
+    ): App<AuthError, Pair<RequestContext, Boolean>> = KIO.comprehension {
         if (header != null) {
             val exists = !organizerExists(header).orDie()
             !KIO.failOn(!exists) { AuthError.ContextMismatch }
-            KIO.ok(RequestContext.Organizer(header))
+            KIO.ok(RequestContext.Organizer(header) to false)
         } else {
-            // ÜBERGANG bis B4: Die Oberfläche sendet noch keinen Kontext. Genau ein Ausrichter-Bezug
-            // des Kontos, sonst genau ein Ausrichter in der Datenbank, gilt als Kontext.
+            // Ohne Angabe: eindeutig aus den Zuweisungen, sonst der einzige Ausrichter der Installation.
             val bonds = Access.bondOrganizers(user)
             if (bonds.size == 1) {
-                KIO.ok(RequestContext.Organizer(bonds.first()))
+                KIO.ok(RequestContext.Organizer(bonds.first()) to false)
             } else {
                 val single = !singleOrganizer().orDie()
-                KIO.ok(single?.let { RequestContext.Organizer(it) } ?: RequestContext.Platform)
+                KIO.ok(single?.let { RequestContext.Organizer(it) to false } ?: (RequestContext.Platform to true))
             }
         }
     }
@@ -151,7 +173,7 @@ object RequestContextResolver {
         fetchOne("select exists(select 1 from organizer where id = ?)", id)?.get(0) as Boolean? ?: false
     }
 
-    /** ÜBERGANG bis B4: der Ausrichter, wenn es genau einen gibt. */
+    /** Der Ausrichter, wenn die Installation genau einen hat (Regel der Ein-Ausrichter-Installation). */
     fun singleOrganizer(): JIO<UUID?> = Jooq.query {
         val ids = fetch("select id from organizer limit 2").map { it.get(0) as UUID }
         ids.singleOrNull()

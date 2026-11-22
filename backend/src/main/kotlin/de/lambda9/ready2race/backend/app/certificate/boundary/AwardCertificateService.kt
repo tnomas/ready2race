@@ -187,7 +187,7 @@ object AwardCertificateService {
         format: Format,
         fileBaseName: String,
     ): App<ServiceError, ApiResponse.File> = KIO.comprehension {
-        val template = !GapDocumentTemplateRepo.getAssigned(GapDocumentType.AWARD_CERTIFICATE).orDie()
+        val template = !GapDocumentTemplateRepo.getAssigned(GapDocumentType.AWARD_CERTIFICATE, event.id).orDie()
             .onNullFail { AwardCertificateError.MissingTemplate }
 
         val eventDays = !EventDayRepo.getByEvent(event.id!!).orDie()

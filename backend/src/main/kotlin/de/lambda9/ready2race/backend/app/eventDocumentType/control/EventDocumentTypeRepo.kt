@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.eventDocumentType.control
 
+import java.util.UUID
+import org.jooq.impl.DSL
 import de.lambda9.ready2race.backend.app.eventDocumentType.entity.EventDocumentTypeSort
 import de.lambda9.ready2race.backend.database.*
 import de.lambda9.ready2race.backend.database.generated.tables.EventDocumentType
@@ -27,19 +29,21 @@ object EventDocumentTypeRepo {
     fun delete(id: UUID) = EVENT_DOCUMENT_TYPE.delete { ID.eq(id) }
 
     fun count(
+        organizer: UUID,
         search: String?,
     ): JIO<Int> = Jooq.query {
         with(EVENT_DOCUMENT_TYPE) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())))
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<EventDocumentTypeSort>,
     ): JIO<List<EventDocumentTypeRecord>> = Jooq.query {
         with(EVENT_DOCUMENT_TYPE) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

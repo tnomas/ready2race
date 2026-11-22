@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.contactInformation.control
 
+import org.jooq.impl.DSL
 import de.lambda9.ready2race.backend.app.contactInformation.entity.ContactInformationSort
 import de.lambda9.ready2race.backend.pagination.PaginationParameters
 import de.lambda9.ready2race.backend.database.delete
@@ -31,19 +32,21 @@ object ContactInformationRepo {
     fun create(record: ContactInformationRecord) = CONTACT_INFORMATION.insertReturning(record) { ID }
 
     fun count(
+        organizer: UUID,
         search: String?
     ): JIO<Int> = Jooq.query {
         with(CONTACT_INFORMATION) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())))
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<ContactInformationSort>,
     ): JIO<List<ContactInformationRecord>> = Jooq.query {
         with(CONTACT_INFORMATION) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

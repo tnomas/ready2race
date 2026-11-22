@@ -26,16 +26,20 @@ object BankAccountRepo {
 
     fun delete(id: UUID) = BANK_ACCOUNT.delete { ID.eq(id) }
 
-    fun count(search: String?): JIO<Int> = Jooq.query {
+    fun count(
+        organizer: UUID,
+        search: String?): JIO<Int> = Jooq.query {
         with(BANK_ACCOUNT) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())))
         }
     }
 
-    fun page(params: PaginationParameters<BankAccountSort>): JIO<List<BankAccountRecord>> = Jooq.query {
+    fun page(
+        organizer: UUID,
+        params: PaginationParameters<BankAccountSort>): JIO<List<BankAccountRecord>> = Jooq.query {
         with(BANK_ACCOUNT) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

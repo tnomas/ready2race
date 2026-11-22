@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.workType.control
 
+import java.util.UUID
+import org.jooq.impl.DSL
 import de.lambda9.ready2race.backend.app.workType.entity.WorkTypeSort
 import de.lambda9.ready2race.backend.pagination.PaginationParameters
 import de.lambda9.ready2race.backend.database.*
@@ -27,23 +29,25 @@ object WorkTypeRepo {
     fun all() = WORK_TYPE.select()
 
     fun countByEvent(
+        organizer: UUID,
         search: String?
     ): JIO<Int> = Jooq.query {
         with(WORK_TYPE) {
             fetchCount(
                 this,
-                search.metaSearch(searchFields())
+                DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields()))
 
             )
         }
     }
 
     fun pageByEvent(
+        organizer: UUID,
         params: PaginationParameters<WorkTypeSort>,
     ): JIO<List<WorkTypeRecord>> = Jooq.query {
         with(WORK_TYPE) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

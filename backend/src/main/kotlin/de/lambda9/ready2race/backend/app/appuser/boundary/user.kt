@@ -35,10 +35,10 @@ fun Route.user() {
                 // Superadmin-Konten; für alle anderen blendet der View sie aus.
                 if (user.hasPrivilege(Privilege.UpdateSystemGlobal)) {
                     val params = !pagination<EveryAppUserWithRolesSort>()
-                    AppUserService.pageIncludingSuperadmins(params, noClub)
+                    AppUserService.pageIncludingSuperadmins(params, noClub, user)
                 } else {
                     val params = !pagination<AppUserWithRolesSort>()
-                    AppUserService.page(params, noClub)
+                    AppUserService.page(params, noClub, user)
                 }
             }
         }
@@ -174,9 +174,9 @@ fun Route.user() {
 
             get {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadUserGlobal)
+                    val user = !authenticate(Privilege.ReadUserGlobal)
                     val params = !pagination<AppUserInvitationWithRolesSort>()
-                    AppUserService.pageInvitations(params)
+                    AppUserService.pageInvitations(params, user)
                 }
             }
 

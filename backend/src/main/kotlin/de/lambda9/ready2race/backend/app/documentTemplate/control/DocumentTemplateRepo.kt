@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.documentTemplate.control
 
+import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT as EVENT_TABLE
 import de.lambda9.ready2race.backend.app.documentTemplate.entity.DocumentTemplateSort
 import de.lambda9.ready2race.backend.app.documentTemplate.entity.DocumentType
 import de.lambda9.ready2race.backend.pagination.PaginationParameters
@@ -30,6 +31,7 @@ object DocumentTemplateRepo {
 
     fun delete(id: UUID) = DOCUMENT_TEMPLATE.delete { ID.eq(id) }
 
+    /** Vorlage der Veranstaltung, sonst die Vorgabe ihres Ausrichters (B4a). */
     fun getAssigned(documentType: DocumentType, eventId: UUID) = DOCUMENT_TEMPLATE_ASSIGNMENT.selectOne {
         DSL.and(
             DOCUMENT_TYPE.eq(documentType.name),
@@ -37,6 +39,7 @@ object DocumentTemplateRepo {
                 EVENT.eq(eventId),
                 DSL.and(
                     EVENT.isNull,
+                    ORGANIZER.eq(DSL.select(EVENT_TABLE.ORGANIZER).from(EVENT_TABLE).where(EVENT_TABLE.ID.eq(eventId))),
                     DSL.notExists(
                         DSL.select().from(this).where(DOCUMENT_TYPE.eq(documentType.name)).and(EVENT.eq(eventId))
                     )
@@ -46,19 +49,21 @@ object DocumentTemplateRepo {
     }
 
     fun count(
+        organizer: UUID,
         search: String?,
     ): JIO<Int> = Jooq.query {
         with(DOCUMENT_TEMPLATE) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())))
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<DocumentTemplateSort>,
     ): JIO<List<DocumentTemplateRecord>> = Jooq.query {
         with(DOCUMENT_TEMPLATE) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

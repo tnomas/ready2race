@@ -134,7 +134,7 @@ object CertificateService {
     ): App<ServiceError, ApiResponse.File> = KIO.comprehension {
         val type = GapDocumentType.CERTIFICATE_OF_PARTICIPATION
 
-        val template = !GapDocumentTemplateRepo.getAssigned(type).orDie()
+        val template = !GapDocumentTemplateRepo.getAssigned(type, eventId).orDie()
             .onNullFail { CertificateError.MissingTemplate }
 
         val event = !EventRepo.get(eventId).orDie().onNullFail{ EventError.NotFound }
@@ -214,7 +214,7 @@ object CertificateService {
     ): App<ServiceError, ApiResponse.File> = KIO.comprehension {
         val type = GapDocumentType.CERTIFICATE_OF_PARTICIPATION
 
-        val template = !GapDocumentTemplateRepo.getAssigned(type).orDie()
+        val template = !GapDocumentTemplateRepo.getAssigned(type, eventId).orDie()
             .onNullFail { CertificateError.MissingTemplate }
 
         val participant = !ParticipantRepo.get(participantId).orDie().onNullFail { ParticipantError.ParticipantNotFound }
@@ -291,11 +291,12 @@ object CertificateService {
     fun sendNextCertificateOfParticipation(): App<CertificateJobError, Unit> = KIO.comprehension {
         val type = GapDocumentType.CERTIFICATE_OF_PARTICIPATION
 
-        val template = !GapDocumentTemplateRepo.getAssigned(type).orDie()
-            .onNullFail { CertificateJobError.MissingTemplate(type) }
-
         val job = !CertificateOfEventParticipationSendingJobRepo.getAndLockNext().orDie()
             .onNullFail { CertificateJobError.NoOpenJobs }
+
+        // Die Vorlage des Ausrichters der Veranstaltung des Auftrags (B4a).
+        val template = !GapDocumentTemplateRepo.getAssigned(type, job.event!!).orDie()
+            .onNullFail { CertificateJobError.MissingTemplate(type) }
 
         val participant = !ParticipantRepo.get(job.participant).orDie().onNullDie("fetching referenced row")
             .failIf({ it.email.isNullOrBlank() || !emailPattern.matches(it.email!!) }) { CertificateJobError.MissingParticipantEmail(job.participant) }
@@ -328,6 +329,7 @@ object CertificateService {
         val content = !EmailService.getTemplate(
             EmailTemplateKey.CERTIFICATE_OF_PARTICIPATION_PARTICIPANT,
             EmailLanguage.DE,
+            event.organizer,
         ).map { template ->
             template.toContent(
                 EmailTemplatePlaceholder.RECIPIENT to "${participant.firstname} ${participant.lastname}",

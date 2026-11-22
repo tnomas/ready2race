@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.participantRequirement.control
 
+import java.util.UUID
+import org.jooq.impl.DSL
 import de.lambda9.ready2race.backend.app.participantRequirement.entity.ParticipantRequirementSort
 import de.lambda9.ready2race.backend.pagination.PaginationParameters
 import de.lambda9.ready2race.backend.database.*
@@ -30,21 +32,23 @@ object ParticipantRequirementRepo {
     }
 
     fun count(
+        organizer: UUID,
         search: String?,
     ): JIO<Int> = Jooq.query {
         with(PARTICIPANT_REQUIREMENT) {
             fetchCount(
-                this, search.metaSearch(searchFields())
+                this, DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields()))
             )
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<ParticipantRequirementSort>,
     ): JIO<List<ParticipantRequirementRecord>> = Jooq.query {
         with(PARTICIPANT_REQUIREMENT) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

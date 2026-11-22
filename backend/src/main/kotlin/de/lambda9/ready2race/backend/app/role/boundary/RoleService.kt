@@ -134,8 +134,9 @@ object RoleService {
         params: PaginationParameters<RoleWithPrivilegesSort>,
         requester: AppUserWithPrivilegesRecord,
     ): App<Nothing, ApiResponse.Page<RoleDto, RoleWithPrivilegesSort>> = KIO.comprehension {
-        val total = !RoleRepo.countWithPrivileges(params.search).orDie()
-        val page = !RoleRepo.pageWithPrivileges(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !RoleRepo.countWithPrivileges(organizer, params.search).orDie()
+        val page = !RoleRepo.pageWithPrivileges(organizer, params).orDie()
 
         page.traverse { it.toDto(requester) }.map {
             ApiResponse.Page(

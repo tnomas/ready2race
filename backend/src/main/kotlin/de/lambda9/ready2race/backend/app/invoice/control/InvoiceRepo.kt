@@ -33,22 +33,24 @@ object InvoiceRepo {
     fun getByEvents(eventIds: List<UUID>) = INVOICE_DOWNLOAD_FOR_EVENT.select { EVENT.`in`(eventIds) }
 
     fun count(
+        organizer: UUID,
         search: String?,
     ): JIO<Int> = Jooq.query {
         with(INVOICE_FOR_EVENT_REGISTRATION) {
             fetchCount(
                 this,
-                search.metaSearch(searchFields()),
+                DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())),
             )
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<InvoiceForEventRegistrationSort>,
     ): JIO<List<InvoiceForEventRegistrationRecord>> = Jooq.query {
         with(INVOICE_FOR_EVENT_REGISTRATION) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

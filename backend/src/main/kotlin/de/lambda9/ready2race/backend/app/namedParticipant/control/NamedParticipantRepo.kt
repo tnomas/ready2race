@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.namedParticipant.control
 
+import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT as EVENT_TABLE
+import java.util.UUID
 import de.lambda9.ready2race.backend.app.namedParticipant.entity.NamedParticipantSort
 import de.lambda9.ready2race.backend.database.*
 import de.lambda9.ready2race.backend.database.generated.tables.NamedParticipant
@@ -34,27 +36,31 @@ object NamedParticipantRepo {
     }
 
     fun count(
+        organizer: UUID,
         search: String?
     ): JIO<Int> = Jooq.query {
         with(NAMED_PARTICIPANT) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())))
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<NamedParticipantSort>
     ): JIO<List<NamedParticipantRecord>> = Jooq.query {
         with(NAMED_PARTICIPANT) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }
 
     fun get(id: UUID) = NAMED_PARTICIPANT.selectOne { ID.eq(id) }
 
-    fun findAll(): JIO<List<NamedParticipantRecord>> = Jooq.query {
+    /** Die Teilnehmertypen des Ausrichters der Veranstaltung [eventId] (B4a). */
+    fun findAllForEvent(eventId: UUID): JIO<List<NamedParticipantRecord>> = Jooq.query {
         selectFrom(NAMED_PARTICIPANT)
+            .where(NAMED_PARTICIPANT.ORGANIZER.eq(DSL.select(EVENT_TABLE.ORGANIZER).from(EVENT_TABLE).where(EVENT_TABLE.ID.eq(eventId))))
             .orderBy(NAMED_PARTICIPANT.NAME)
             .fetch()
     }

@@ -51,9 +51,10 @@ object CompetitionSetupTemplateService {
         params: PaginationParameters<CompetitionSetupTemplateSort>
     ): App<Nothing, ApiResponse.Page<CompetitionSetupTemplateDto, CompetitionSetupTemplateSort>> =
         KIO.comprehension {
-            val total = !CompetitionSetupTemplateRepo.count(params.search).orDie()
+            val organizer = !OrganizerContext.ofRequest()
+            val total = !CompetitionSetupTemplateRepo.count(organizer, params.search).orDie()
 
-            val page = !CompetitionSetupTemplateRepo.page(params).orDie()
+            val page = !CompetitionSetupTemplateRepo.page(organizer, params).orDie()
 
             val dtos = !page.traverse {
                 val rounds = !getCompetitionSetupRoundsWithContent(it.id)
@@ -109,7 +110,7 @@ object CompetitionSetupTemplateService {
     }
 
     fun getOverview(): App<Nothing, ApiResponse.ListDto<CompetitionSetupTemplateOverviewDto>> = KIO.comprehension {
-        val records = !CompetitionSetupTemplateRepo.get().orDie()
+        val records = !CompetitionSetupTemplateRepo.allOf(!OrganizerContext.ofRequest()).orDie()
 
         val dtos = !records.traverse { it.toOverviewDto() }
 

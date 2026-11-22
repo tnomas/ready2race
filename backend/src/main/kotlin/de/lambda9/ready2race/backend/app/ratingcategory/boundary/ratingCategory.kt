@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.ratingcategory.boundary
 
+import de.lambda9.ready2race.backend.calls.requests.optionalAuthenticate
+import de.lambda9.ready2race.backend.app.auth.boundary.RequestContextResolver
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.ratingcategory.entity.RatingCategoryRequest
 import de.lambda9.ready2race.backend.app.ratingcategory.entity.RatingCategorySort
@@ -22,8 +24,10 @@ fun Route.ratingCategory() {
 
         get {
             call.respondComprehension {
+                // Öffentlich; eine Sitzung mit Lesrecht legt den Ausrichter fest (B4a).
+                !optionalAuthenticate(Privilege.ReadTemplateGlobal)
                 val params = !pagination<RatingCategorySort>()
-                RatingCategoryService.page(params)
+                RatingCategoryService.page(params, RequestContextResolver.headerOrganizer(call))
             }
         }
 

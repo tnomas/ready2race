@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.role.control
 
+import org.jooq.Condition
 import de.lambda9.ready2race.backend.app.role.entity.RoleWithPrivilegesSort
 import de.lambda9.ready2race.backend.database.*
 import de.lambda9.ready2race.backend.database.generated.tables.EveryRoleWithPrivileges
@@ -53,20 +54,28 @@ object RoleRepo {
         }
     }
 
+    /** Jobs (ohne Ausrichter) sieht jeder, eigene Rollen nur ihr Ausrichter (B4a). */
+    private fun visibleTo(organizer: UUID): Condition =
+        EVERY_ROLE_WITH_PRIVILEGES.ID.`in`(
+            DSL.select(ROLE.ID).from(ROLE).where(ROLE.ORGANIZER.isNull.or(ROLE.ORGANIZER.eq(organizer)))
+        )
+
     fun countWithPrivileges(
+        organizer: UUID,
         search: String?
     ): JIO<Int> = Jooq.query {
         with(EVERY_ROLE_WITH_PRIVILEGES) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, DSL.and(visibleTo(organizer), search.metaSearch(searchFields())))
         }
     }
 
     fun pageWithPrivileges(
+        organizer: UUID,
         params: PaginationParameters<RoleWithPrivilegesSort>
     ): JIO<List<EveryRoleWithPrivilegesRecord>> = Jooq.query {
         with(EVERY_ROLE_WITH_PRIVILEGES) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { visibleTo(organizer) }
                 .fetch()
         }
     }

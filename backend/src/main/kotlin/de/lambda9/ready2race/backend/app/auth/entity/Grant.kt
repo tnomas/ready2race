@@ -36,7 +36,7 @@ data class Grant(
     val effective: AccessScope
         get() = if (scope == Privilege.Scope.OWN.name) AccessScope.OWN else cap
 
-    /** Der Ausrichter, an den die Zuweisung bindet (für den Übergangs-Rückfall), sonst null. */
+    /** Der Ausrichter, an den die Zuweisung bindet (Kontextauflösung ohne Kopfzeile), sonst null. */
     val bondOrganizer: UUID?
         get() = organizer ?: eventOrganizer
 

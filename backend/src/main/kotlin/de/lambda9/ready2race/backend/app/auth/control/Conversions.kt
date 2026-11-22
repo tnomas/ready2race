@@ -34,6 +34,7 @@ fun AppUserWithPrivilegesRecord.loginDto(): App<Nothing, LoginDto> =
                         scope = Privilege.Scope.valueOf(g.scope),
                         organizerId = g.organizer,
                         eventId = g.event,
+                        eventOrganizerId = g.eventOrganizer,
                     )
                 },
         )

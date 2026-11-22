@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.competitionCategory.control
 
+import java.util.UUID
+import org.jooq.impl.DSL
 import de.lambda9.ready2race.backend.app.competitionCategory.entity.CompetitionCategorySort
 import de.lambda9.ready2race.backend.database.*
 import de.lambda9.ready2race.backend.database.generated.tables.CompetitionCategory
@@ -30,19 +32,21 @@ object CompetitionCategoryRepo {
     fun all() = COMPETITION_CATEGORY.select()
 
     fun count(
+        organizer: UUID,
         search: String?
     ): JIO<Int> = Jooq.query {
         with(COMPETITION_CATEGORY) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())))
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<CompetitionCategorySort>
     ): JIO<List<CompetitionCategoryRecord>> = Jooq.query {
         with(COMPETITION_CATEGORY) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

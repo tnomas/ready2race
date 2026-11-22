@@ -35,6 +35,7 @@ import de.lambda9.ready2race.backend.pagination.PaginationParameters
 import de.lambda9.ready2race.backend.pdf.checkValidFont
 import de.lambda9.ready2race.backend.pdf.checkValidPdf
 import de.lambda9.tailwind.core.KIO
+import de.lambda9.tailwind.core.extensions.kio.andThen
 import de.lambda9.tailwind.core.extensions.kio.failIf
 import de.lambda9.tailwind.core.extensions.kio.onNullFail
 import de.lambda9.tailwind.core.extensions.kio.orDie
@@ -43,7 +44,7 @@ import java.util.UUID
 object GapDocumentTemplateService {
 
     fun getTypes(): App<Nothing, ApiResponse.Dto<List<GapDocumentTypeDto>>> =
-        GapDocumentTemplateUsageRepo.all().orDie().map { all ->
+        OrganizerContext.ofRequest().andThen { GapDocumentTemplateUsageRepo.all(it).orDie() }.map { all ->
             val usages = all.associate { rec ->
                 rec.type to AssignedTemplateId(rec.template)
             }
@@ -62,7 +63,7 @@ object GapDocumentTemplateService {
     fun page(
         params: PaginationParameters<GapDocumentTemplateViewSort>
     ): App<Nothing, ApiResponse.Page<GapDocumentTemplateDto, GapDocumentTemplateViewSort>> =
-        GapDocumentTemplateRepo.page(params).orDie().pageResponse { it.toDto() }
+        OrganizerContext.ofRequest().andThen { GapDocumentTemplateRepo.page(it, params).orDie() }.pageResponse { it.toDto() }
 
     fun addTemplate(
         file: File,
@@ -269,7 +270,7 @@ object GapDocumentTemplateService {
             font = content.font,
         )
 
-        val assigned = !GapDocumentTemplateUsageRepo.all().orDie()
+        val assigned = !GapDocumentTemplateUsageRepo.all(!OrganizerContext.ofRequest()).orDie()
         if (assigned.none { it.type == request.type.name }) {
             !GapDocumentTemplateUsageRepo.upsert(
                 GapDocumentTemplateUsageRecord(
@@ -347,7 +348,7 @@ object GapDocumentTemplateService {
     ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
 
         if (request.template == null) {
-            !GapDocumentTemplateUsageRepo.delete(type).orDie()
+            !GapDocumentTemplateUsageRepo.delete(type, !OrganizerContext.ofRequest()).orDie()
         } else {
             val template = !GapDocumentTemplateRepo.get(request.template).orDie()
                 .onNullFail { GapDocumentTemplateError.NotFound }

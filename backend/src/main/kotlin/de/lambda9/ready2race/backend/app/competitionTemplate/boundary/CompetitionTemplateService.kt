@@ -70,8 +70,9 @@ object CompetitionTemplateService {
         params: PaginationParameters<CompetitionTemplateWithPropertiesSort>
     ): App<Nothing, ApiResponse.Page<CompetitionTemplateDto, CompetitionTemplateWithPropertiesSort>> =
         KIO.comprehension {
-            val total = !CompetitionTemplateRepo.countWithProperties(params.search).orDie()
-            val page = !CompetitionTemplateRepo.pageWithProperties(params).orDie()
+            val organizer = !OrganizerContext.ofRequest()
+            val total = !CompetitionTemplateRepo.countWithProperties(organizer, params.search).orDie()
+            val page = !CompetitionTemplateRepo.pageWithProperties(organizer, params).orDie()
 
             page.traverse { it.toDto() }.map {
                 ApiResponse.Page(

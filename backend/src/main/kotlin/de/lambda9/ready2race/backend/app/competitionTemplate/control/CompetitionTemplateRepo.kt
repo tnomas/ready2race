@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionTemplate.control
 
+import java.util.UUID
 import de.lambda9.ready2race.backend.app.competitionTemplate.entity.CompetitionTemplateWithPropertiesSort
 import de.lambda9.ready2race.backend.database.*
 import de.lambda9.ready2race.backend.database.generated.tables.CompetitionTemplateView
@@ -30,19 +31,21 @@ object CompetitionTemplateRepo {
     fun allIds() = COMPETITION_TEMPLATE.select({ ID }) { DSL.trueCondition() }
 
     fun countWithProperties(
+        organizer: UUID,
         search: String?
     ): JIO<Int> = Jooq.query {
         with(COMPETITION_TEMPLATE_VIEW) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())))
         }
     }
 
     fun pageWithProperties(
+        organizer: UUID,
         params: PaginationParameters<CompetitionTemplateWithPropertiesSort>
     ): JIO<List<CompetitionTemplateViewRecord>> = Jooq.query {
         with(COMPETITION_TEMPLATE_VIEW) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }

@@ -72,8 +72,9 @@ object WorkTypeService {
         params: PaginationParameters<WorkTypeSort>,
     ): App<Nothing, ApiResponse.Page<WorkTypeDto, WorkTypeSort>> =
         KIO.comprehension {
-            val total = !WorkTypeRepo.countByEvent(params.search).orDie()
-            val page = !WorkTypeRepo.pageByEvent(params).orDie()
+            val organizer = !OrganizerContext.ofRequest()
+            val total = !WorkTypeRepo.countByEvent(organizer, params.search).orDie()
+            val page = !WorkTypeRepo.pageByEvent(organizer, params).orDie()
 
             page.traverse { it.toDto() }.map {
                 ApiResponse.Page(

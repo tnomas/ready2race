@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.documentTemplate.control
 
+import java.util.UUID
 import de.lambda9.ready2race.backend.app.documentTemplate.entity.GapDocumentType
 import de.lambda9.ready2race.backend.database.delete
 import de.lambda9.ready2race.backend.database.generated.tables.records.GapDocumentTemplateUsageRecord
@@ -17,7 +18,8 @@ object GapDocumentTemplateUsageRepo {
     ) = GAP_DOCUMENT_TEMPLATE_USAGE.update(f = { template = record.template }) { TYPE.eq(record.type).and(ORGANIZER.eq(record.organizer)) }
         .onNull { GAP_DOCUMENT_TEMPLATE_USAGE.insertReturning(record) }
 
-    fun all() = GAP_DOCUMENT_TEMPLATE_USAGE.select { DSL.trueCondition() }
+    fun all(organizer: UUID) = GAP_DOCUMENT_TEMPLATE_USAGE.select { ORGANIZER.eq(organizer) }
 
-    fun delete(type: GapDocumentType) = GAP_DOCUMENT_TEMPLATE_USAGE.delete { TYPE.eq(type.name) }
+    fun delete(type: GapDocumentType, organizer: UUID) =
+        GAP_DOCUMENT_TEMPLATE_USAGE.delete { TYPE.eq(type.name).and(ORGANIZER.eq(organizer)) }
 }

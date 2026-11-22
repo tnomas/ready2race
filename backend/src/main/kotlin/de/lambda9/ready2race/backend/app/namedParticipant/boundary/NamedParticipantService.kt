@@ -37,8 +37,9 @@ object NamedParticipantService {
     fun page(
         params: PaginationParameters<NamedParticipantSort>
     ): App<Nothing, ApiResponse.Page<NamedParticipantDto, NamedParticipantSort>> = KIO.comprehension {
-        val total = !NamedParticipantRepo.count(params.search).orDie()
-        val page = !NamedParticipantRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !NamedParticipantRepo.count(organizer, params.search).orDie()
+        val page = !NamedParticipantRepo.page(organizer, params).orDie()
 
         page.traverse { it.namedParticipantDto() }.map {
             ApiResponse.Page(
@@ -126,7 +127,7 @@ object NamedParticipantService {
     fun getNamedParticipantsForEvent(
         eventId: UUID
     ): App<NamedParticipantError, ApiResponse.ListDto<NamedParticipantWithRequirementsDto>> = KIO.comprehension {
-        val namedParticipants = !NamedParticipantRepo.findAll().orDie()
+        val namedParticipants = !NamedParticipantRepo.findAllForEvent(eventId).orDie()
 
         val result = !namedParticipants.traverse { participant ->
             getNamedParticipantWithRequirements(participant.id, eventId)

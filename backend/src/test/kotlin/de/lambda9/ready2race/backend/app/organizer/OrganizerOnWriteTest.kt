@@ -88,7 +88,7 @@ class OrganizerOnWriteTest {
             SYSTEM_USER,
             EmailTemplateRequest(subject = "Willkommen 2", body = "Hallo", bodyIsHtml = false),
         )
-        val stored = !EmailIndividualTemplateRepo.get(EmailTemplateKey.USER_REGISTRATION, EmailLanguage.DE)
+        val stored = !EmailIndividualTemplateRepo.get(EmailTemplateKey.USER_REGISTRATION, EmailLanguage.DE, FIRST_ORGANIZER)
         assertEquals(FIRST_ORGANIZER, stored!!.organizer)
         assertEquals("Willkommen 2", stored.subject)
     }

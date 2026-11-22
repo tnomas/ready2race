@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.email.control
 
+import java.util.UUID
 import de.lambda9.ready2race.backend.app.email.entity.EmailLanguage
 import de.lambda9.ready2race.backend.app.email.entity.EmailTemplateKey
 import de.lambda9.ready2race.backend.database.delete
@@ -22,43 +23,49 @@ object EmailIndividualTemplateRepo {
 
     fun create(records: List<EmailIndividualTemplateRecord>) = EMAIL_INDIVIDUAL_TEMPLATE.insert(records)
 
-    fun getOverlapKeyLanguagePairs(keyLanguagePairs: List<Pair<String, String>>): JIO<List<Pair<String, String>>> = Jooq.query {
+    fun getOverlapKeyLanguagePairs(organizer: UUID, keyLanguagePairs: List<Pair<String, String>>): JIO<List<Pair<String, String>>> = Jooq.query {
         with(EMAIL_INDIVIDUAL_TEMPLATE) {
             val conditions = keyLanguagePairs.map { (key, language) ->
                 DSL.and(KEY.eq(key), LANGUAGE.eq(language))
             }
             selectFrom(this)
                 .where(DSL.or(conditions))
+                .and(ORGANIZER.eq(organizer))
                 .fetch()
                 .map { it.key to it.language }
         }
     }
 
-    fun delete(key: EmailTemplateKey, language: EmailLanguage) = EMAIL_INDIVIDUAL_TEMPLATE.delete {
+    fun delete(key: EmailTemplateKey, language: EmailLanguage, organizer: UUID) = EMAIL_INDIVIDUAL_TEMPLATE.delete {
         DSL.and(
             KEY.eq(key.name),
-            LANGUAGE.eq(language.name)
+            LANGUAGE.eq(language.name),
+            ORGANIZER.eq(organizer),
         )
     }
 
     fun get(
         key: EmailTemplateKey,
         language: EmailLanguage,
+        organizer: UUID,
     ): JIO<EmailIndividualTemplateRecord?> = Jooq.query {
         with(EMAIL_INDIVIDUAL_TEMPLATE) {
             selectFrom(this)
                 .where(KEY.eq(key.name))
                 .and(LANGUAGE.eq(language.name))
+                .and(ORGANIZER.eq(organizer))
                 .fetchOne()
         }
     }
 
     fun getAll(
         language: EmailLanguage,
+        organizer: UUID,
     ): JIO<List<EmailIndividualTemplateRecord>> = Jooq.query {
         with(EMAIL_INDIVIDUAL_TEMPLATE) {
             selectFrom(this)
                 .where(LANGUAGE.eq(language.name))
+                .and(ORGANIZER.eq(organizer))
                 .fetch()
         }
     }

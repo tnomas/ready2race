@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.appuser.boundary
 
+import de.lambda9.ready2race.backend.app.auth.entity.AccessScope
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
 import de.lambda9.ready2race.backend.app.auth.boundary.Access
 import de.lambda9.ready2race.backend.app.auth.boundary.RequestContextResolver
@@ -106,12 +107,30 @@ object AppUserService {
         }
     }
 
+    /**
+     * Wessen Konten eine Liste zeigt (B4a, ADR-0123): Betreiber (plattformweite Zuweisung mit vollem
+     * Lesen von Konten) alle - `null`; sonst die, die nicht ausschließlich an andere Ausrichter als den
+     * der Anfrage gebunden sind.
+     */
+    internal fun accountsOrganizerFilter(user: AppUserWithPrivilegesRecord): App<Nothing, UUID?> = KIO.comprehension {
+        val operator = Access.grantsOf(user).any {
+            it.cap == AccessScope.GLOBAL && it.resource == Privilege.Resource.USER.name &&
+                it.action == Privilege.Action.READ.name && it.scope == Privilege.Scope.GLOBAL.name
+        }
+        if (operator) KIO.ok(null) else {
+            // Ohne bestimmbaren Ausrichter nur die ungebundenen Konten (Kennung, die kein Ausrichter trägt).
+            KIO.ok((!OrganizerContext.ofRequestOrNull()) ?: UUID(0, 0))
+        }
+    }
+
     fun page(
         params: PaginationParameters<AppUserWithRolesSort>,
-        noClub: Boolean?
+        noClub: Boolean?,
+        user: AppUserWithPrivilegesRecord,
     ): App<Nothing, ApiResponse.Page<AppUserDto, AppUserWithRolesSort>> = KIO.comprehension {
-        val total = !AppUserRepo.countWithRoles(params.search, noClub).orDie()
-        val page = !AppUserRepo.pageWithRoles(params, noClub).orDie()
+        val organizer = !accountsOrganizerFilter(user)
+        val total = !AppUserRepo.countWithRoles(organizer, params.search, noClub).orDie()
+        val page = !AppUserRepo.pageWithRoles(organizer, params, noClub).orDie()
 
         page.traverse { it.appUserDto() }.map {
             ApiResponse.Page(
@@ -123,10 +142,12 @@ object AppUserService {
 
     fun pageIncludingSuperadmins(
         params: PaginationParameters<EveryAppUserWithRolesSort>,
-        noClub: Boolean?
+        noClub: Boolean?,
+        user: AppUserWithPrivilegesRecord,
     ): App<Nothing, ApiResponse.Page<AppUserDto, EveryAppUserWithRolesSort>> = KIO.comprehension {
-        val total = !AppUserRepo.countWithRolesIncludingSuperadmins(params.search, noClub).orDie()
-        val page = !AppUserRepo.pageWithRolesIncludingSuperadmins(params, noClub).orDie()
+        val organizer = !accountsOrganizerFilter(user)
+        val total = !AppUserRepo.countWithRolesIncludingSuperadmins(organizer, params.search, noClub).orDie()
+        val page = !AppUserRepo.pageWithRolesIncludingSuperadmins(organizer, params, noClub).orDie()
 
         page.traverse { it.appUserDto() }.map {
             ApiResponse.Page(
@@ -269,9 +290,11 @@ object AppUserService {
 
     fun pageInvitations(
         params: PaginationParameters<AppUserInvitationWithRolesSort>,
+        user: AppUserWithPrivilegesRecord,
     ): App<Nothing, ApiResponse.Page<AppUserInvitationDto, AppUserInvitationWithRolesSort>> = KIO.comprehension {
-        val total = !AppUserInvitationRepo.countWithRoles(params.search).orDie()
-        val page = !AppUserInvitationRepo.pageWithRoles(params).orDie()
+        val organizer = !accountsOrganizerFilter(user)
+        val total = !AppUserInvitationRepo.countWithRoles(organizer, params.search).orDie()
+        val page = !AppUserInvitationRepo.pageWithRoles(organizer, params).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(

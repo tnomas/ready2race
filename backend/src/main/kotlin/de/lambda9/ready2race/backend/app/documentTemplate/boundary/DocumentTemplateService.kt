@@ -43,7 +43,7 @@ object DocumentTemplateService {
     ): App<Nothing, ApiResponse.Dto<List<DocumentTypeDto>>> = KIO.comprehension {
 
         if (eventId == null) {
-            DocumentTemplateUsageRepo.all().orDie().map { all ->
+            DocumentTemplateUsageRepo.all(!OrganizerContext.ofRequest()).orDie().map { all ->
                 all.associate { rec ->
                     rec.documentType to AssignedTemplateId(rec.template)
                 }
@@ -468,7 +468,7 @@ object DocumentTemplateService {
                 ).orDie()
             }
         } else if (request.event == null) {
-            !DocumentTemplateUsageRepo.delete(docType).orDie()
+            !DocumentTemplateUsageRepo.delete(docType, !OrganizerContext.ofRequest()).orDie()
         } else {
             !EventRepo.exists(request.event).orDie().onFalseFail { EventError.NotFound }
 
@@ -487,8 +487,9 @@ object DocumentTemplateService {
     fun page(
         params: PaginationParameters<DocumentTemplateSort>
     ): App<Nothing, ApiResponse.Page<DocumentTemplateDto, DocumentTemplateSort>> = KIO.comprehension {
-        val total = !DocumentTemplateRepo.count(params.search).orDie()
-        val page = !DocumentTemplateRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !DocumentTemplateRepo.count(organizer, params.search).orDie()
+        val page = !DocumentTemplateRepo.page(organizer, params).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(

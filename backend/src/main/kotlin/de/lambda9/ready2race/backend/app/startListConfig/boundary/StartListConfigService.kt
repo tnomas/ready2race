@@ -35,8 +35,9 @@ object StartListConfigService {
     fun page(
         params: PaginationParameters<StartListConfigSort>,
     ): App<Nothing, ApiResponse.Page<StartListConfigDto, StartListConfigSort>> = KIO.comprehension {
-        val total = !StartListConfigRepo.count(params.search).orDie()
-        val page = !StartListConfigRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !StartListConfigRepo.count(organizer, params.search).orDie()
+        val page = !StartListConfigRepo.page(organizer, params).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(

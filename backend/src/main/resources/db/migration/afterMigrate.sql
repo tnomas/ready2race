@@ -456,7 +456,8 @@ select ct.id,
        cst.id                                 as setup_template_id,
        cst.name                               as setup_template_name,
        cst.description                        as setup_template_description,
-       cp.rating_category_required
+       cp.rating_category_required,
+       ct.organizer
 from competition_template ct
          left join competition_properties cp on ct.id = cp.competition_template
          left join competition_category cc on cp.competition_category = cc.id
@@ -561,6 +562,8 @@ from participant_requirement pr
          left join participant_requirement_named_participant prnp
                    on ehpr.event = prnp.event
                        and ehpr.participant_requirement = prnp.participant_requirement
+-- Nur Bedingungen des Ausrichters der Veranstaltung (B4a, ADR-0123).
+where pr.organizer = e.organizer
 group by pr.id, e.id;
 
 create view participant_id_for_event as
@@ -853,7 +856,8 @@ select dt.page_padding_top,
        dt.page_padding_bottom,
        dtd.data,
        usage.document_type,
-       usage.event
+       usage.event,
+       dt.organizer
 from document_template dt
          join document_template_data dtd on dt.id = dtd.template
          join (select edtu.document_type,
@@ -1594,10 +1598,11 @@ from competition c
 create view event_for_export as
 select e.id,
        e.name,
-       coalesce(array_agg(distinct cfe) filter ( where cfe.id is not null ), '{}') as competitions
+       coalesce(array_agg(distinct cfe) filter ( where cfe.id is not null ), '{}') as competitions,
+       e.organizer
 from event e
          left join competition_for_export cfe on cfe.event = e.id
-group by e.id, e.name;
+group by e.id, e.name, e.organizer;
 
 
 create view competition_match_team_result as
@@ -1704,7 +1709,8 @@ select gdt.id,
        gdt.type,
        gdt.font_name,
        (f.template is not null)                                            as has_font,
-       coalesce(array_agg(gdp) filter ( where gdp.id is not null ), '{}')   as placeholders
+       coalesce(array_agg(gdp) filter ( where gdp.id is not null ), '{}')   as placeholders,
+       gdt.organizer
 from gap_document_template gdt
          left join gap_document_template_font f on f.template = gdt.id
          left join gap_document_placeholder gdp on gdp.template = gdt.id
@@ -1716,13 +1722,14 @@ select u.type,
        td.data,
        gdt.font_name,
        f.data                                                            as font_data,
-       coalesce(array_agg(gdp) filter ( where gdp.id is not null ), '{}') as placeholders
+       coalesce(array_agg(gdp) filter ( where gdp.id is not null ), '{}') as placeholders,
+       u.organizer
 from gap_document_template_usage u
          join gap_document_template gdt on gdt.id = u.template
          join gap_document_template_data td on gdt.id = td.template
          left join gap_document_template_font f on f.template = gdt.id
          left join gap_document_placeholder gdp on gdt.id = gdp.template
-group by u.type, td.data, gdt.font_name, f.data
+group by u.type, td.data, gdt.font_name, f.data, u.organizer
 ;
 
 -- Materialstück mit Typ, Kategorie, Anbieter und Zahl offener Schäden (Flotte, Task 1.3).

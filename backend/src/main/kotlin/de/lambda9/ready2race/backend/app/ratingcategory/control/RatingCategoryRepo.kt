@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.ratingcategory.control
 
+import org.jooq.impl.DSL
 import de.lambda9.ready2race.backend.app.ratingcategory.entity.RatingCategorySort
 import de.lambda9.ready2race.backend.database.*
 import de.lambda9.ready2race.backend.pagination.PaginationParameters
@@ -27,22 +28,24 @@ object RatingCategoryRepo {
     fun all() = RATING_CATEGORY.select()
 
     fun count(
+        organizer: UUID?,
         search: String?,
     ): JIO<Int> = Jooq.query {
         with(RATING_CATEGORY) {
             fetchCount(
                 this,
-                search.metaSearch(searchFields())
+                DSL.and((organizer?.let { ORGANIZER.eq(it) } ?: DSL.trueCondition()), search.metaSearch(searchFields()))
             )
         }
     }
 
     fun page(
+        organizer: UUID?,
         params: PaginationParameters<RatingCategorySort>,
     ): JIO<List<RatingCategoryRecord>> = Jooq.query {
         with(RATING_CATEGORY) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { (organizer?.let { ORGANIZER.eq(it) } ?: DSL.trueCondition()) }
                 .fetch()
         }
     }

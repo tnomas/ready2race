@@ -90,8 +90,8 @@ object Access {
         ?.effective
 
     /**
-     * Die Ausrichter, an die das Konto über Zuweisungen mit Kontext gebunden ist - für den
-     * Übergangs-Rückfall "genau ein Ausrichter-Bezug" (fällt in B4).
+     * Die Ausrichter, an die das Konto über Zuweisungen mit Kontext gebunden ist - nennt sie genau
+     * einen, ist er der Kontext einer Anfrage ohne Objekt und ohne Kopfzeile (ADR-0123).
      */
     fun bondOrganizers(user: AppUserWithPrivilegesRecord): Set<UUID> =
         grantsOf(user).mapNotNull { it.bondOrganizer }.toSet()

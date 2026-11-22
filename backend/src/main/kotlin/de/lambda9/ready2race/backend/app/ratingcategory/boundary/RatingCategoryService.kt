@@ -33,9 +33,12 @@ object RatingCategoryService {
 
     fun page(
         params: PaginationParameters<RatingCategorySort>,
+        requestedOrganizer: UUID?,
     ): App<Nothing, ApiResponse.Page<RatingCategoryDto, RatingCategorySort>> = KIO.comprehension {
-        val total = !RatingCategoryRepo.count(params.search).orDie()
-        val page = !RatingCategoryRepo.page(params).orDie()
+        // Öffentliche Liste (B4a): geprüfter Ausrichter, sonst Kopfzeile, sonst der einzige; sonst alle.
+        val organizer = !OrganizerContext.forPublicList(requestedOrganizer)
+        val total = !RatingCategoryRepo.count(organizer, params.search).orDie()
+        val page = !RatingCategoryRepo.page(organizer, params).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(

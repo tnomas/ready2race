@@ -51,8 +51,9 @@ object ParticipantRequirementService {
     fun page(
         params: PaginationParameters<ParticipantRequirementSort>
     ): App<Nothing, ApiResponse.Page<ParticipantRequirementDto, ParticipantRequirementSort>> = KIO.comprehension {
-        val total = !ParticipantRequirementRepo.count(params.search).orDie()
-        val page = !ParticipantRequirementRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !ParticipantRequirementRepo.count(organizer, params.search).orDie()
+        val page = !ParticipantRequirementRepo.page(organizer, params).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(

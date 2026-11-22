@@ -37,8 +37,9 @@ object FeeService {
     fun page(
         params: PaginationParameters<FeeSort>
     ): App<Nothing, ApiResponse.Page<FeeDto, FeeSort>> = KIO.comprehension {
-        val total = !FeeRepo.count(params.search).orDie()
-        val page = !FeeRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !FeeRepo.count(organizer, params.search).orDie()
+        val page = !FeeRepo.page(organizer, params).orDie()
 
         page.traverse { it.feeDto() }.map {
             ApiResponse.Page(

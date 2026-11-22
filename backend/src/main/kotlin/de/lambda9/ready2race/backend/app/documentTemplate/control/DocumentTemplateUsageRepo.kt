@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.documentTemplate.control
 
+import java.util.UUID
 import de.lambda9.ready2race.backend.app.documentTemplate.entity.DocumentType
 import de.lambda9.ready2race.backend.database.delete
 import de.lambda9.ready2race.backend.database.generated.tables.records.DocumentTemplateUsageRecord
@@ -21,8 +22,9 @@ object DocumentTemplateUsageRepo {
                 DOCUMENT_TEMPLATE_USAGE.insertReturning(record)
             }
 
-    fun all() = DOCUMENT_TEMPLATE_USAGE.select { DSL.trueCondition() }
+    fun all(organizer: UUID) = DOCUMENT_TEMPLATE_USAGE.select { ORGANIZER.eq(organizer) }
 
-    fun delete(type: DocumentType) = DOCUMENT_TEMPLATE_USAGE.delete { DOCUMENT_TYPE.eq(type.name) }
+    fun delete(type: DocumentType, organizer: UUID) =
+        DOCUMENT_TEMPLATE_USAGE.delete { DOCUMENT_TYPE.eq(type.name).and(ORGANIZER.eq(organizer)) }
 
 }

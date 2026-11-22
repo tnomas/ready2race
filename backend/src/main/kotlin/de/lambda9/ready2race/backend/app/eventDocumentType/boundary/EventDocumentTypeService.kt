@@ -35,8 +35,9 @@ object EventDocumentTypeService {
     fun page(
         params: PaginationParameters<EventDocumentTypeSort>,
     ): App<Nothing, ApiResponse.Page<EventDocumentTypeDto, EventDocumentTypeSort>> = KIO.comprehension {
-        val total = !EventDocumentTypeRepo.count(params.search).orDie()
-        val page = !EventDocumentTypeRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !EventDocumentTypeRepo.count(organizer, params.search).orDie()
+        val page = !EventDocumentTypeRepo.page(organizer, params).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.invoice.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
 
 import de.lambda9.ready2race.backend.app.App
@@ -100,8 +101,9 @@ object InvoiceService {
         params: PaginationParameters<InvoiceForEventRegistrationSort>,
     ): App<InvoiceError, ApiResponse.Page<InvoiceDto, InvoiceForEventRegistrationSort>> = KIO.comprehension {
 
-        val total = !InvoiceRepo.count(params.search).orDie()
-        val page = !InvoiceRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !InvoiceRepo.count(organizer, params.search).orDie()
+        val page = !InvoiceRepo.page(organizer, params).orDie()
         val contacts = !contactsByClub(page)
         page.traverse { it.toDto(contacts[it.club] ?: emptyList()) }.map {
             ApiResponse.Page(
@@ -403,7 +405,8 @@ object InvoiceService {
                         KIO.comprehension {
                             val content = !EmailService.getTemplate(
                                 EmailTemplateKey.EVENT_REGISTRATION_INVOICE,
-                                EmailLanguage.fromStored(recipient.language)
+                                EmailLanguage.fromStored(recipient.language),
+                                event.organizer,
                             ).map { mailTemplate ->
                                 mailTemplate.toContent(
                                     EmailTemplatePlaceholder.EVENT to event.name,

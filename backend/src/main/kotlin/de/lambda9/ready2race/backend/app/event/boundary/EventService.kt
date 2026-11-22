@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.event.boundary
 
+import de.lambda9.ready2race.backend.app.auth.boundary.Access
 import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -47,12 +48,20 @@ object EventService {
     fun page(
         params: PaginationParameters<EventViewSort>,
         scope: Privilege.Scope?,
-        user: AppUserWithPrivilegesRecord?
+        user: AppUserWithPrivilegesRecord?,
+        requestedOrganizer: UUID?,
     ): App<Nothing, ApiResponse.Page<EventDto, EventViewSort>> = KIO.comprehension {
-        val total = !EventRepo.count(params.search, scope).orDie()
-        val page = !EventRepo.page(params, scope).orDie()
-
         val contextOrganizer = (!OrganizerContext.requestContext())?.organizerId
+        // Volles Lesen: die Veranstaltungen des geprüften Ausrichters; sonst die veröffentlichten
+        // (aller Ausrichter oder des per Kopfzeile genannten) und die eigenen (B4a, ADR-0123).
+        val filter = EventRepo.EventListFilter(
+            scope = scope,
+            organizer = if (scope == Privilege.Scope.GLOBAL) contextOrganizer else requestedOrganizer,
+            ownEvents = user?.let { Access.grantsOf(it).mapNotNull { g -> g.event }.toSet() } ?: emptySet(),
+        )
+        val total = !EventRepo.count(params.search, filter).orDie()
+        val page = !EventRepo.page(params, filter).orDie()
+
         page.traverse { it.eventDto(scope, user?.club, invoiceVisible(user, it.organizer, contextOrganizer)) }.map {
             ApiResponse.Page(
                 data = it,
@@ -63,9 +72,10 @@ object EventService {
 
     fun pagePublicView(
         params: PaginationParameters<EventPublicViewSort>,
+        requestedOrganizer: UUID?,
     ): App<Nothing, ApiResponse.Page<EventPublicDto, EventPublicViewSort>> = KIO.comprehension {
-        val total = !EventRepo.countForPublicView(params.search).orDie()
-        val page = !EventRepo.pageForPublicView(params).orDie()
+        val total = !EventRepo.countForPublicView(params.search, requestedOrganizer).orDie()
+        val page = !EventRepo.pageForPublicView(params, requestedOrganizer).orDie()
 
         page.traverse { it.eventPublicDto() }.map {
             ApiResponse.Page(
@@ -162,7 +172,7 @@ object EventService {
     }
 
     fun getEventsForExport(): App<Nothing, ApiResponse.ListDto<EventForExportDto>> =
-        EventRepo.getEventsForExport().orDie().andThen { list ->
+        OrganizerContext.ofRequest().andThen { EventRepo.getEventsForExport(it).orDie() }.andThen { list ->
             list.traverse {
                 it.toDto()
             }

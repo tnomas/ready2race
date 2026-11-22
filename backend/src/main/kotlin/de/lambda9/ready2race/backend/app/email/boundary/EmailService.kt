@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.email.boundary
 
+import java.util.UUID
 import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import com.fasterxml.jackson.module.kotlin.readValue
 import de.lambda9.ready2race.backend.app.App
@@ -229,20 +230,24 @@ object EmailService {
         EmailRepo.deleteSent().orDie()
 
 
+    /**
+     * Die Mailvorlage des Ausrichters [organizer] (ohne Angabe: der Ausrichter der Anfrage bzw. der
+     * einzige der Installation), sonst die der Plattform (B4a).
+     */
     fun getTemplate(
         key: EmailTemplateKey,
         language: EmailLanguage,
-    ): App<Nothing, EmailContentTemplate> =
-        EmailIndividualTemplateRepo.get(key, language).orDie()
-            .map {
-                it?.let { EmailContentTemplate.Individual(it) }
-                    ?: defaultTemplates[key to language]!!
-            }
+        organizer: UUID? = null,
+    ): App<Nothing, EmailContentTemplate> = KIO.comprehension {
+        val owner = organizer ?: !OrganizerContext.ofRequestOrNull()
+        val individual = if (owner == null) null else !EmailIndividualTemplateRepo.get(key, language, owner).orDie()
+        KIO.ok(individual?.let { EmailContentTemplate.Individual(it) } ?: defaultTemplates[key to language]!!)
+    }
 
     fun getTemplates(
         language: EmailLanguage,
     ): App<Nothing, ApiResponse.ListDto<EmailTemplateDto>> = KIO.comprehension {
-        val individuals = !EmailIndividualTemplateRepo.getAll(language).orDie()
+        val individuals = !EmailIndividualTemplateRepo.getAll(language, !OrganizerContext.ofRequest()).orDie()
             .map {
                 it.map { EmailContentTemplate.Individual(it).toDto() }
             }
@@ -260,8 +265,10 @@ object EmailService {
     fun deleteTemplate(
         key: EmailTemplateKey,
         language: EmailLanguage,
-    ): App<Nothing, ApiResponse.NoData> =
-        EmailIndividualTemplateRepo.delete(key, language).orDie().map { ApiResponse.NoData }
+    ): App<Nothing, ApiResponse.NoData> = KIO.comprehension {
+        !EmailIndividualTemplateRepo.delete(key, language, !OrganizerContext.ofRequest()).orDie()
+        KIO.ok(ApiResponse.NoData)
+    }
 
     fun setTemplate(
         key: EmailTemplateKey,

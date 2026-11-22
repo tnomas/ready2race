@@ -94,8 +94,9 @@ object ContactInformationService {
     fun page(
         params: PaginationParameters<ContactInformationSort>,
     ): App<Nothing, ApiResponse.Page<ContactInformationDto, ContactInformationSort>> = KIO.comprehension {
-        val total = !ContactInformationRepo.count(params.search).orDie()
-        val page = !ContactInformationRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !ContactInformationRepo.count(organizer, params.search).orDie()
+        val page = !ContactInformationRepo.page(organizer, params).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(

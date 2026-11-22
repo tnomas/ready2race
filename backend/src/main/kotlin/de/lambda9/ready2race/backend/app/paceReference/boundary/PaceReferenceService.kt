@@ -31,7 +31,7 @@ object PaceReferenceService {
         request: PaceReferenceRequest,
         userId: UUID,
     ): App<PaceReferenceError, ApiResponse.Created> = KIO.comprehension {
-        val nameTaken = !PaceReferenceRepo.existsByName(request.name).orDie()
+        val nameTaken = !PaceReferenceRepo.existsByName(!OrganizerContext.ofRequest(), request.name).orDie()
         !KIO.failOn(nameTaken) { PaceReferenceError.NameTaken }
 
         val record = !request.toRecord(userId)
@@ -42,8 +42,9 @@ object PaceReferenceService {
     fun page(
         params: PaginationParameters<PaceReferenceSort>,
     ): App<Nothing, ApiResponse.Page<PaceReferenceDto, PaceReferenceSort>> = KIO.comprehension {
-        val total = !PaceReferenceRepo.count(params.search).orDie()
-        val page = !PaceReferenceRepo.page(params).orDie()
+        val organizer = !OrganizerContext.ofRequest()
+        val total = !PaceReferenceRepo.count(organizer, params.search).orDie()
+        val page = !PaceReferenceRepo.page(organizer, params).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(
@@ -58,7 +59,7 @@ object PaceReferenceService {
         request: PaceReferenceRequest,
         userId: UUID,
     ): App<PaceReferenceError, ApiResponse.NoData> = KIO.comprehension {
-        val nameTaken = !PaceReferenceRepo.existsByName(request.name, excludingId = id).orDie()
+        val nameTaken = !PaceReferenceRepo.existsByName(!OrganizerContext.ofRequest(), request.name, excludingId = id).orDie()
         !KIO.failOn(nameTaken) { PaceReferenceError.NameTaken }
 
         !PaceReferenceRepo.update(id) {

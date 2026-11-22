@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.appuser.control
 
+import org.jooq.impl.DSL
+import org.jooq.Condition
 import de.lambda9.ready2race.backend.afterNow
 import de.lambda9.ready2race.backend.app.appuser.entity.AppUserInvitationWithRolesSort
 import de.lambda9.ready2race.backend.database.delete
@@ -44,20 +46,34 @@ object AppUserInvitationRepo {
         expiresAt = lifeTime.afterNow()
     }) { ID.eq(id) }
 
+    /** Wie bei Konten (B4a): verborgen sind nur Einladungen, deren Rollen alle bei anderen Ausrichtern liegen. */
+    private fun visibleTo(organizer: UUID?): Condition =
+        if (organizer == null) DSL.trueCondition() else DSL.condition(
+            """{0} not in (select ir.app_user_invitation
+                          from app_user_invitation_has_role ir
+                                   left join event e on e.id = ir.event
+                          where coalesce(ir.organizer, e.organizer) is not null
+                          group by ir.app_user_invitation
+                          having bool_and(coalesce(ir.organizer, e.organizer) <> {1}))""",
+            APP_USER_INVITATION_WITH_ROLES.ID, DSL.value(organizer),
+        )
+
     fun countWithRoles(
+        organizer: UUID?,
         search: String?,
     ): JIO<Int> = Jooq.query {
         with(APP_USER_INVITATION_WITH_ROLES) {
-            fetchCount(this, search.metaSearch(searchFields()))
+            fetchCount(this, search.metaSearch(searchFields()).and(visibleTo(organizer)))
         }
     }
 
     fun pageWithRoles(
+        organizer: UUID?,
         params: PaginationParameters<AppUserInvitationWithRolesSort>,
     ): JIO<List<AppUserInvitationWithRolesRecord>> = Jooq.query {
         with(APP_USER_INVITATION_WITH_ROLES) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { visibleTo(organizer) }
                 .fetch()
         }
     }

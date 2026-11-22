@@ -35,7 +35,7 @@ import kotlin.test.fail
  * - Beide Konten tragen die Admin-Rolle - aber beim Ausrichter B bzw. an der Veranstaltung A1. Ihre
  *   Plattform-Privilegien wirken dort nicht; alles andere dürfen sie in ihrem Kontext.
  * - Ablehnung heißt 401/403 oder 404 aus der Kontextprüfung (Objekte gehören nicht zusammen).
- * - Durchlauf 1 ohne Kopfzeile: Der Übergangs-Rückfall wählt den eigenen Ausrichter des Kontos; nur die
+ * - Durchlauf 1 ohne Kopfzeile: Die eine Zuweisung bestimmt den eigenen Ausrichter des Kontos; nur die
  *   Objekte im Pfad (Veranstaltung A1, Kataloge, Rolle, Rechnung, Band von A) schützen. Durchlauf 2
  *   mit `X-Organizer: A` für die Routen ohne Objekt. Durchlauf 3: eigene Veranstaltung im Pfad, aber
  *   Objekte aus A darunter (Wettkampf, Board, Tag …) - die Kontextprüfung muss 404 sagen.
@@ -69,11 +69,11 @@ class RouteSeparationTest {
         "POST /app/login" to "öffentlich: Anmeldung Helfer-App",
         "POST /captcha" to "öffentlich: Captcha",
         "GET /event/public" to "öffentlich: veröffentlichte Veranstaltungen",
-        "GET /event" to "Liste: ohne Recht im Kontext nur veröffentlichte (Filter je Ausrichter: B4)",
+        "GET /event" to "Liste: ohne Recht im Kontext nur veröffentlichte (Filter je Ausrichter: OrganizerListSeparationTest)",
         "GET /event/registration" to "öffentlich: Veranstaltungen mit offener Meldung",
         "GET /club" to "öffentlich: Vereine der Plattform",
         "GET /club/search" to "öffentlich: Vereine der Plattform",
-        "GET /ratingCategory" to "öffentlich: Wertungskategorien (Filter je Ausrichter: B4)",
+        "GET /ratingCategory" to "öffentlich: Wertungskategorien (Filter je Ausrichter: OrganizerListSeparationTest)",
         "GET /globalConfigurations/createClubOnRegistration" to "öffentlich: Schalter der Plattform",
         "GET /user/registration/singleCompetitionSelfRegistrationsAvailable" to "öffentlich",
         "POST /user/registration" to "öffentlich: Selbstregistrierung",

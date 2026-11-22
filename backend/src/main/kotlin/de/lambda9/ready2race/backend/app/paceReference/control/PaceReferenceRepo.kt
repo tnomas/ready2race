@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.paceReference.control
 
+import org.jooq.impl.DSL
 import de.lambda9.ready2race.backend.app.paceReference.entity.PaceReferenceDto
 import de.lambda9.ready2race.backend.app.paceReference.entity.PaceReferenceMode
 import de.lambda9.ready2race.backend.app.paceReference.entity.PaceReferenceSort
@@ -27,29 +28,31 @@ object PaceReferenceRepo {
 
     // Vorprüfung des Unique-Index auf dem Namen, damit ein Doppelname als Domänenfehler
     // auftaucht statt als roher Constraint-Defekt - dasselbe Muster wie TimingModeRepo.
-    fun existsByName(name: String, excludingId: UUID? = null) = PACE_REFERENCE.exists {
-        NAME.eq(name).let { cond ->
+    fun existsByName(organizer: UUID, name: String, excludingId: UUID? = null) = PACE_REFERENCE.exists {
+        NAME.eq(name).and(ORGANIZER.eq(organizer)).let { cond ->
             excludingId?.let { cond.and(ID.ne(it)) } ?: cond
         }
     }
 
     fun count(
+        organizer: UUID,
         search: String?,
     ): JIO<Int> = Jooq.query {
         with(PACE_REFERENCE) {
             fetchCount(
                 this,
-                search.metaSearch(searchFields())
+                DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields()))
             )
         }
     }
 
     fun page(
+        organizer: UUID,
         params: PaginationParameters<PaceReferenceSort>,
     ): JIO<List<PaceReferenceRecord>> = Jooq.query {
         with(PACE_REFERENCE) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
                 .fetch()
         }
     }
