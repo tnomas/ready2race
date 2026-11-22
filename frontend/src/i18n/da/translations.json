@@ -5544,7 +5544,7 @@
     },
     "inactive": {
       "title": "{{app}} er ikke aktiveret for dette stævne",
-      "canEdit": "Den kan slås til under „Opsæt stævne › Apps“.",
+      "canEdit": "Den kan slås til under „Indret arrangement › Apps“.",
       "ask": "Den, der opsætter stævnet, kan slå den til.",
       "action": "Opsæt apps"
     }
@@ -5869,12 +5869,21 @@
         "speaker": "Speaker-boardet. Fra: det forsvinder fra app-skifteren og startsiden.",
         "livestream": "Regi med scener og grafik til streamen. Fra: regien forsvinder, og scene-links til Wirecast eller OBS afvises, indtil appen slås til igen.",
         "helpers": "Teamoversigt og springet til hjælper-appen. Fra: appen forsvinder fra administrationen; hjælper-appen på telefonen kan stadig nås.",
-        "material": "Lejeudstyr fra udbydere: forespørgsler, tildeling, skader. Fra: appen og „Inviter udbydere“ forsvinder, tilmeldingsguiden tilbyder intet lejeudstyr; eksisterende forespørgsler gemmes."
+        "material": "Lejeudstyr fra udbydere: forespørgsler, tildeling, skader. Fra: appen og „Inviter udbydere“ forsvinder, tilmeldingsguiden tilbyder intet lejeudstyr; eksisterende forespørgsler gemmes.",
+        "confirmOff": {
+          "title": "Slå {{app}} fra?",
+          "content_one": "Lige nu afhænger {{count}} gyldigt enhedslink af den, heraf {{connected}} forbundet nu. Når du slår fra, afbrydes det straks og afvises, indtil {{app}} er slået til igen.",
+          "content_other": "Lige nu afhænger {{count}} gyldige enhedslinks af den, heraf {{connected}} forbundet nu. Når du slår fra, afbrydes de straks og afvises, indtil {{app}} er slået til igen.",
+          "unknown": "Det kunne ikke kontrolleres, om enheder afhænger af {{app}}. Når du slår fra, afbrydes og afvises alle enhedslinks for denne app straks, indtil den er slået til igen.",
+          "ok": "Slå fra"
+        }
       }
     },
     "create": {
       "hint": "Tilmeldingsperiode, offentliggørelse og alt andet indrettes bagefter.",
-      "distance": "Distance (m)"
+      "distance": "Distance (m)",
+      "apps": "Apps for dette arrangement",
+      "appsHint": "Kapsejladskontoret er altid med. Vælg, hvad arrangementet ellers har brug for; det kan til enhver tid ændres under „Indret arrangement › Apps“."
     }
   },
   "team": {

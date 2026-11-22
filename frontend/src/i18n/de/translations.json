@@ -5869,12 +5869,21 @@
         "speaker": "Das Sprecher-Board. Aus: es verschwindet aus App-Umschalter und Startseite.",
         "livestream": "Regie mit Szenen und Grafiken für den Stream. Aus: die Regie verschwindet, Szenen-Links für Wirecast oder OBS werden abgewiesen, bis die App wieder an ist.",
         "helpers": "Team-Übersicht und der Sprung in die Helfer-App. Aus: die App verschwindet aus der Verwaltung; die Helfer-App auf dem Telefon bleibt erreichbar.",
-        "material": "Leihmaterial der Anbieter: Anfragen, Zuteilung, Schäden. Aus: die App und „Anbieter einladen“ verschwinden, der Meldeassistent bietet kein Leihmaterial an; gestellte Anfragen bleiben gespeichert."
+        "material": "Leihmaterial der Anbieter: Anfragen, Zuteilung, Schäden. Aus: die App und „Anbieter einladen“ verschwinden, der Meldeassistent bietet kein Leihmaterial an; gestellte Anfragen bleiben gespeichert.",
+        "confirmOff": {
+          "title": "{{app}} abschalten?",
+          "content_one": "Daran hängt gerade {{count}} gültiger Geräte-Link, davon {{connected}} jetzt verbunden. Mit dem Abschalten wird er sofort getrennt und abgewiesen, bis {{app}} wieder an ist.",
+          "content_other": "Daran hängen gerade {{count}} gültige Geräte-Links, davon {{connected}} jetzt verbunden. Mit dem Abschalten werden sie sofort getrennt und abgewiesen, bis {{app}} wieder an ist.",
+          "unknown": "Ob gerade Geräte an {{app}} hängen, ließ sich nicht prüfen. Mit dem Abschalten werden alle Geräte-Links dieser App sofort getrennt und abgewiesen, bis sie wieder an ist.",
+          "ok": "Abschalten"
+        }
       }
     },
     "create": {
       "hint": "Meldezeitraum, Veröffentlichung und alles Weitere richten Sie danach ein.",
-      "distance": "Strecke (m)"
+      "distance": "Strecke (m)",
+      "apps": "Apps dieser Veranstaltung",
+      "appsHint": "Das Regattabüro ist immer dabei. Wählen Sie, was diese Veranstaltung außerdem braucht; ändern lässt es sich jederzeit unter „Veranstaltung einrichten › Apps“."
     }
   },
   "team": {

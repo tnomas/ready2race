@@ -1,5 +1,6 @@
-import {CreateEventRequest, MatchResultType} from '@api/types.gen.ts'
+import {CreateEventRequest, EventAppKey, MatchResultType} from '@api/types.gen.ts'
 import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
+import {nextApps} from './settings/eventAppsSectionLogic.ts'
 
 /** Was der knappe Anlegen-Dialog abfragt (ADR-0116). */
 export type EventCreateForm = {
@@ -8,6 +9,8 @@ export type EventCreateForm = {
     location: string
     challengeEvent: boolean
     challengeResultType: MatchResultType
+    /** Die gewählten Apps (ADR-0125); das Regattabüro ist immer dabei. */
+    apps: EventAppKey[]
 }
 
 /**
@@ -21,4 +24,5 @@ export const createEventRequest = (form: EventCreateForm): CreateEventRequest =>
     location: takeIfNotEmpty(form.location),
     challengeEvent: form.challengeEvent,
     challengeResultType: form.challengeEvent ? form.challengeResultType : undefined,
+    apps: nextApps(form.apps, 'raceOffice', true),
 })

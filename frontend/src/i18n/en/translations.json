@@ -5869,12 +5869,21 @@
         "speaker": "The announcer board. Off: it disappears from the app switcher and start page.",
         "livestream": "Director with scenes and graphics for the stream. Off: the director disappears and scene links for Wirecast or OBS are rejected until the app is switched on again.",
         "helpers": "Team overview and the jump to the helper app. Off: the app disappears from the administration; the helper app on the phone stays reachable.",
-        "material": "Rental equipment from providers: requests, assignment, damages. Off: the app and “Invite providers” disappear, the registration wizard offers no rental equipment; existing requests are kept."
+        "material": "Rental equipment from providers: requests, assignment, damages. Off: the app and “Invite providers” disappear, the registration wizard offers no rental equipment; existing requests are kept.",
+        "confirmOff": {
+          "title": "Switch off {{app}}?",
+          "content_one": "{{count}} valid device link currently depends on it, {{connected}} of them connected right now. Switching off disconnects it immediately and rejects it until {{app}} is on again.",
+          "content_other": "{{count}} valid device links currently depend on it, {{connected}} of them connected right now. Switching off disconnects them immediately and rejects them until {{app}} is on again.",
+          "unknown": "Could not check whether devices depend on {{app}}. Switching off immediately disconnects and rejects all device links of this app until it is on again.",
+          "ok": "Switch off"
+        }
       }
     },
     "create": {
       "hint": "Registration period, publication and everything else are set up afterwards.",
-      "distance": "Distance (m)"
+      "distance": "Distance (m)",
+      "apps": "Apps of this event",
+      "appsHint": "The race office is always included. Choose what else this event needs; you can change it at any time under “Set up event › Apps”."
     }
   },
   "team": {

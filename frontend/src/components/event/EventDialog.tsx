@@ -3,7 +3,7 @@ import {useTranslation} from 'react-i18next'
 import EntityDialog from '@components/EntityDialog.tsx'
 import {Alert, Box, Stack, Typography} from '@mui/material'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
-import {useForm} from 'react-hook-form-mui'
+import {CheckboxButtonGroup, useForm} from 'react-hook-form-mui'
 import {useCallback} from 'react'
 import {EventDto} from '@api/types.gen.ts'
 import {createEventRequest, EventCreateForm} from './eventCreateRequest.ts'
@@ -11,6 +11,7 @@ import {addEvent} from '@api/sdk.gen.ts'
 import {FormInputCheckbox} from '@components/form/input/FormInputCheckbox.tsx'
 import {FormInputSelect} from '@components/form/input/FormInputSelect.tsx'
 import {useNavigate} from '@tanstack/react-router'
+import {ACTIVATABLE_APPS} from '../../pages/event/eventApps.ts'
 
 const defaultValues: EventCreateForm = {
     name: '',
@@ -18,13 +19,16 @@ const defaultValues: EventCreateForm = {
     location: '',
     challengeEvent: false,
     challengeResultType: 'DISTANCE',
+    // ADR-0125: Apps werden je Veranstaltung gewählt; vorgewählt ist nichts außer dem Regattabüro.
+    apps: [],
 }
 
 const addAction = (formData: EventCreateForm) => addEvent({body: createEventRequest(formData)})
 
 /**
- * „Veranstaltung anlegen" (ADR-0116): nur das Nötigste — Name, Beschreibung, Ort und der
- * Challenge-Modus, der sich danach nicht mehr ändern lässt. Alles Weitere stellt man danach an
+ * „Veranstaltung anlegen" (ADR-0116): nur das Nötigste — Name, Beschreibung, Ort, die Apps
+ * (ADR-0125; ohne Auswahl nur das Regattabüro) und der Challenge-Modus, der sich danach nicht mehr
+ * ändern lässt. Alles Weitere stellt man danach an
  * seinem Ort ein: „Veranstaltung einrichten" (Stammdaten, Veröffentlichung) oder das Zahnrad der
  * App. Bearbeitet wird eine bestehende Veranstaltung nie mehr in diesem Dialog.
  */
@@ -49,6 +53,10 @@ const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
 
     const challengeEventWatch = formContext.watch('challengeEvent')
     const challengeResultTypes = [{id: 'DISTANCE', label: t('settings.create.distance')}]
+    const appOptions = ACTIVATABLE_APPS.filter(id => id !== 'raceOffice').map(id => ({
+        id,
+        label: t(`apps.ids.${id}.name`),
+    }))
 
     return (
         <EntityDialog
@@ -61,6 +69,13 @@ const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
                 <FormInputText name={'name'} label={t('event.name')} required />
                 <FormInputText name={'description'} label={t('event.description')} />
                 <FormInputText name={'location'} label={t('event.location')} />
+                <CheckboxButtonGroup
+                    name={'apps'}
+                    label={t('settings.create.apps')}
+                    helperText={t('settings.create.appsHint')}
+                    options={appOptions}
+                    row
+                />
                 <Box sx={{display: 'flex', justifyContent: 'space-between', gap: 4}}>
                     <FormInputCheckbox
                         name={`challengeEvent`}
