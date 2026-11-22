@@ -1,0 +1,75 @@
+# Umbau „Apps, Einstellungen, Ausrichter“ – Stand am 22.11.2026 und nächste Schritte
+
+Design: `docs/superpowers/specs/2026-11-14-apps-einstellungen-ausrichter-design.md`. Zweig
+`claude/apps-ausrichter-05a36e` (aus `claude/materialvermietung-uebernahme-9cf945` @ `05a36e46`), nicht gepusht.
+Dieses Dokument hält fest, was fertig ist und was offen bleibt, damit die nächste Runde nicht auf Arbeitsdateien
+einer Session angewiesen ist.
+
+## Fertig (gebaut und je unabhängig reviewt)
+
+| Stufe | Inhalt | ADR | Migration |
+|---|---|---|---|
+| A1, A2, A3a, A3b, A4 | Rahmen und App-Verzeichnis, Renntag mit Band „Jetzt“, Einstellungen an einem Ort, Einrichten im Arbeitsplatz, Oberfläche prüft das Recht des Bereichs | 0112, 0114, 0116, 0118, 0120 | – |
+| B1, B2 | Ausrichter im Schema, Geltungsbereiche und zentrale Prüfung im Kontext | 0113, 0115 | V202611142100, …2110, …2300, …2310 |
+| B3a, B3b, B3c | Rechte je App, Abschnitte der Veranstaltung, Jobs neu gebündelt, alter Voll-Schreibweg entfernt | 0117, 0119 | V202611202100, V202611202210 |
+| Regatta-Durchlauf | ganze Regatta im Browser, 45 Befunde, zwei Korrekturrunden, fünf Entscheidungen des Besitzers | 0121, 0122 | V202611210752 |
+| B4a | Listen nach Ausrichter gefiltert, Kontext ohne Übergang, `X-Organizer` | 0123 | – |
+| C2 | Rechte der Oberfläche aus den Zuweisungen, Team-Flächen, Einladungen | 0124 | V202611220900, V202611221000 |
+| C1 | Apps je Veranstaltung aktivieren, Außenwirkung ruht, Rückfrage beim Abschalten | 0125 | V202611221100 |
+| Restposten 22.11. | Helfer-App (Handeingabe, „Meine Einsätze“), Hinweise zu Katalogen des Ausrichters, Spuren abgeschalteter Apps, Team-Einladungen im Kontext | – | – |
+
+Protokoll des Durchlaufs mit allen Befunden, Korrekturen und Reviews:
+`docs/superpowers/specs/2026-11-21-regatta-durchlauf-protokoll.md`. Offene Handtests:
+`docs/superpowers/specs/2026-11-14-apps-ausrichter-testkatalog.md` (Blöcke A1 bis C2, „Regatta-Durchlauf“ RD-01 bis
+RD-65). Nächste ADR-Nummer: 0126.
+
+## Offen – Stufen
+
+1. **B4a-Rest: Spalten-Vorgaben abbauen.** 23 Spalten `organizer` tragen noch die Vorgabe auf `FIRST_ORGANIZER`.
+   Betroffen sind rund 85 Testdateien, 24 SQL-Inserts in Tests, sieben Seeds und der WebDAV-Import älterer Exporte.
+   Reine Fleißarbeit, der Compiler führt; Umbau und Abbau getrennt migrieren.
+2. **B4b: Auftritt je Ausrichter.** Einstiegsseite, Erscheinungsbild und Absender der Mails je Ausrichter. Bekannte
+   Lücken aus B4a: `/event/registration` grenzt nicht per Kopfzeile ein; der WebDAV-Export liest alle Ausrichter; die
+   Mailvorlagen-Routen verlangen ein Plattform-Recht, obwohl die Daten dem Ausrichter gehören.
+3. **C3: Bereiche „Ausrichter“ und „Plattform“.** Ausrichter anlegen und auswählen, plattformweite Zuweisungen
+   sichtbar machen und herabstufen. Erst damit wird ein zweiter Ausrichter freigelegt (heutige Admins bleiben
+   plattformweit). Hier zu lösen: Der Konto-Dialog hebt bei mehreren Ausrichtern Rollen beim Ausrichter auf die
+   Plattform, wenn ein Betreiber ohne gewählten Ausrichter speichert (C2-Review, Befund 6); Betreiber bekommen bei
+   mehreren Ausrichtern ohne Auswahl 400 `ORGANIZER_REQUIRED`.
+4. **C4: Person und Konto verbinden.**
+5. **Schlussreview über den ganzen Zweig**, danach Abschlussbericht und die Frage nach Merge und Push.
+
+## Offen – Entscheidungen des Besitzers
+
+- Sollen RaceClocker-Abruf und Startsequenzen ruhen, solange die Zeitnahme abgeschaltet ist? (heute: laufen weiter)
+- Soll ein geteiltes Board mit Sprecher-Kacheln ruhen, wenn „Anzeigen“ aus und „Sprecher“ an ist? (heute: ruht)
+- Siegerehrungsbogen ohne abgemeldete Boote (Abweichung von „taucht mit auf“) – so lassen?
+- Bekommt ein Boot, das im Vorlauf nicht antritt (DNS), einen Platz? (heute: teilt sich den Platz der Ausgeschiedenen)
+- R-13: Wertungskategorie unabhängig vom Jahrgang wählbar – prüfen oder sperren?
+- R-14: Personen anderer Vereine auch im Meldeassistenten melden, nicht nur auf der Wettkampfseite?
+
+## Offen – bekannte Lücken ohne Korrektur
+
+- R-8 Generator für Vorläufe plus Finale; R-9 Verein von Hand anlegen und Vertretung zuordnen; R-29 Posten-Meter je
+  Wettkampf doppelt; R-41 Platzhalter Wertungskategorie in Siegerurkunden.
+- Ergebnis-Freigabe: Ein laufender, schon vollständig gewerteter Lauf zeigt öffentlich seinen Zwischenstand;
+  Challenge-Ranglisten sind nicht angebunden.
+- Apps: Öffentliche Boards und Stream-Szenen zeigen Material weiter, auch wenn die Materialvermietung aus ist; die
+  Helfer-App kennt die Aktivierung nicht und prüft die Vereinigung der Rechte; „Kasse“ ist nicht abschaltbar.
+- Team: Ein Einladungs-Link, mit einem anderen angemeldeten Konto geöffnet, zeigt nur „abgelaufen/benutzt“.
+- Zeitnahme: Meldungsnummer im Titel des Boot-Dialogs fehlt (Feld nicht im DTO); „Intervall n s“ ist ein deutscher
+  Servertext.
+- Rechnungs-PDF ohne Zeilensumme je Position.
+- Vorbestehend: `GET /event/{id}/invoicingInfo` antwortet 404, solange es keine Rechnungen gibt; `LocalDateTime`
+  nimmt `…Z` an und verwirft die Zone; das Kontakt-Modell fehlt in der TypeSpec; der Redirect nach der Anmeldung
+  ist nicht auf interne Ziele geprüft worden.
+- Dänisch ist nirgends gegengelesen.
+
+## Für den Betrieb vor einem Update der Produktion
+
+- Dump ziehen; die Migrationen seit `V202611142100` laufen beim Start. `V202611202210` (Jobs neu gebündelt) ist in
+  Schritt 3 nicht wiederholungsfest.
+- Messabfragen und Migrationen wurden nie an einem Produktionsabzug gefahren.
+- Nach dem Update: Jede bestehende Veranstaltung hat alle acht Apps; neue Veranstaltungen starten nur mit dem
+  Regattabüro und den im Dialog gewählten Apps.
+- `FRONTEND_ORIGINS` setzen (Rückruf-Adressen der Mails).
