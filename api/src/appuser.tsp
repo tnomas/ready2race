@@ -30,6 +30,8 @@ model RoleAssignmentDto {
   roleId: string; // UUID
   organizerId?: string; // UUID
   eventId?: string; // UUID
+  /** Seit wann die Zuweisung gilt (ADR-0124); fehlt bei älteren Zuweisungen und in Kontolisten. */
+  createdAt?: utcDateTime;
 }
 
 model AssignRoleRequest {

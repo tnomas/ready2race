@@ -33,6 +33,7 @@ object StaffService {
         roleId = role!!,
         organizerId = organizer,
         eventId = event,
+        createdAt = createdAt,
     )
 
     private fun RequestContext.target(): Pair<UUID?, UUID?> = when (this) {

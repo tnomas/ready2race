@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.appuser.entity
 
 import de.lambda9.ready2race.backend.validation.Validatable
 import de.lambda9.ready2race.backend.validation.ValidationResult
+import java.time.LocalDateTime
 import java.util.UUID
 
 /**
@@ -14,6 +15,8 @@ data class RoleAssignmentDto(
     val roleId: UUID,
     val organizerId: UUID?,
     val eventId: UUID?,
+    /** Seit wann die Zuweisung gilt; fehlt bei Zuweisungen vor ADR-0124 und in Kontolisten. */
+    val createdAt: LocalDateTime? = null,
 )
 
 /** Rolle an ein Konto im Kontext der Route geben (Veranstaltung bzw. Ausrichter im Pfad). */

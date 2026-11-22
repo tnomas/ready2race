@@ -78,6 +78,8 @@ class StaffAssignmentTest {
         val staff = get(lead, "/event/$eventA1/staff")
         assertEquals(HttpStatusCode.OK, staff.status)
         assertTrue(staff.bodyAsText().contains(judgeId.toString()))
+        // Seit wann (ADR-0124): jede neue Zuweisung trägt ihren Anlagezeitpunkt.
+        assertTrue(Regex("\"createdAt\"\\s*:\\s*\"\\d{4}-").containsMatchIn(staff.bodyAsText()), staff.bodyAsText())
 
         // Die Nutzer-Auskunft trägt die Zuweisung mit Kontext.
         val login = get(judge, "/login").bodyAsText()

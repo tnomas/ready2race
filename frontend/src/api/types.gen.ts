@@ -4620,6 +4620,10 @@ export type RoleAssignmentDto = {
     roleId: string
     organizerId?: string
     eventId?: string
+    /**
+     * Since when the assignment applies (ADR-0124). Missing for assignments created before and in account lists.
+     */
+    createdAt?: string
 }
 
 export type RoleDto = {

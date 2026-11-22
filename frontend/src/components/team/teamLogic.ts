@@ -48,7 +48,7 @@ export const teamRows = (
                 email: person?.email,
                 roleId: a.roleId,
                 roleName: roleNames.get(a.roleId) ?? a.roleId,
-                createdAt: (a as RoleAssignmentDto & {createdAt?: string}).createdAt,
+                createdAt: a.createdAt,
             }
         })
         .sort((a, b) => a.name.localeCompare(b.name) || a.roleName.localeCompare(b.roleName))

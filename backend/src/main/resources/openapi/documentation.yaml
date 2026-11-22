@@ -14379,6 +14379,10 @@ components:
         eventId:
           type: string
           format: uuid
+        createdAt:
+          type: string
+          format: date-time
+          description: "Since when the assignment applies (ADR-0124). Missing for assignments created before and in account lists."
 
     AssignRoleRequest:
       type: object
