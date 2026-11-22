@@ -213,9 +213,18 @@ const FinalizeRegistrations = ({
                                                 title: t(
                                                     'event.action.finalizeRegistrations.confirm.title',
                                                 ),
-                                                content: t(
+                                                // Die Rückfrage nennt die Regel, nach der vergeben wird.
+                                                content: `${t(
                                                     'event.action.finalizeRegistrations.confirm.content',
-                                                ),
+                                                )} ${
+                                                    teamNumbersAsStartNumbers
+                                                        ? t(
+                                                              'event.action.finalizeRegistrations.rule.on',
+                                                          )
+                                                        : t(
+                                                              'event.action.finalizeRegistrations.rule.off',
+                                                          )
+                                                }`,
                                                 okText: t(
                                                     'event.action.finalizeRegistrations.confirm.ok',
                                                 ),
