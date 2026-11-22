@@ -412,3 +412,21 @@ Fälle brauchen das Jar `api-entscheidungen.jar` (Migration `V202611210752`), ni
 | RD-45 (E) | Ergebnis-PDF und Wettkampf › Platzierungen anonym bzw. als Vereinskonto bei nicht freigegebenem Lauf | Wettkampf fehlt im PDF, Platzierungen leer; nach Freigabe da | PDF per API: anonym kleiner als Admin (Wettkampf fehlt); Platzierungen nur Test (`ResultReleaseGapsTest`), Inhalt des PDFs nicht angesehen |
 | RD-46 (E) | RaceClocker-Abruf nach Freigabe: unveränderter Feed, dann neue Zeit | Freigabe bleibt beim unveränderten Feed, geht bei neuer Zeit zurück | offen (Test `RaceClockerResultReleaseTest`) |
 | RD-47 (E) | Leitstand „Zeiten übernehmen“ (ohne Echtzeit-Übernahme) an einem freigegebenen Lauf | Freigabe geht zurück | offen (Test `TimingPushResultReleaseTest`) |
+
+## Block B4a – Trennung nach außen: Listen nach Ausrichter, Kontext ohne Übergang (ADR-0123, 22.11.2026)
+
+Testdaten: Lauf-DB `r2r_apps_b2` (zweiter Ausrichter „Review-Ausrichter B“, Präfix `b2fe`), Belegkonten Präfix `b4a0`
+(Leitung A und Leitung B mit Admin-Rolle beim Ausrichter, Gebühr, Bankverbindung und eigene Rolle von B).
+
+| Nr. | Schritt | Erwartung | Stand |
+|---|---|---|---|
+| B4a-1 | Leitung B: Gebühren, Bankverbindungen, Kontakte, Vorlagen, Arbeitsarten öffnen | nur Einträge von B | per API (`/fee`, `/bankAccount`) gegen 8141 gesehen; Oberfläche offen |
+| B4a-2 | Leitung B: Veranstaltungsliste der Verwaltung | nur Veranstaltungen von B (auch unveröffentlichte) | per API gesehen; Oberfläche offen |
+| B4a-3 | Leitung B: Rechnungen, Rollen | nur Rechnungen von B; Jobs plus eigene Rollen von B | per API gesehen; Oberfläche offen |
+| B4a-4 | Leitung B: Konten und Einladungen | Mitglieder von B und Konten ohne Ausrichter-Bindung; keine Mitglieder nur von A | per API gesehen; Oberfläche offen |
+| B4a-5 | Installation mit einem Ausrichter (8139/Produktion): jede Liste als Admin, Leitung, Vereinskonto | wie vor B4a, keine Kopfzeile im Netzwerk-Tab | offen |
+| B4a-6 | Betreiber bei zwei Ausrichtern ohne Kopfzeile: `/fee` bzw. Katalogseite | 400 `ORGANIZER_REQUIRED`; `/club` und `/user` gehen | per Test (`OrganizerListSeparationTest`); Oberfläche zeigt allgemeine Fehlermeldung, offen |
+| B4a-7 | Konto mit Zuweisungen bei A und B: Anfragen im Netzwerk-Tab | `X-Organizer` = gemerkte Auswahl (`localStorage['organizer.selected']`), sonst der erste | offen (Vitest `organizerHeader.test.ts`) |
+| B4a-8 | Startseite anonym; dieselbe Liste mit `X-Organizer: <B>` | alle veröffentlichten Veranstaltungen beider Ausrichter; mit Kopfzeile nur B | per Test; Oberfläche offen |
+| B4a-9 | Konto nur an einer unveröffentlichten Veranstaltung: Veranstaltungsliste | die eigene Veranstaltung erscheint | offen |
+| B4a-10 | Rechnung, Startliste, Urkunde einer Veranstaltung von B erzeugen | Vorlage bzw. Vorgabe von B, nicht von A | offen |

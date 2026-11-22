@@ -142,9 +142,10 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   `pathParam`, `queryParam`, `pagination<S>()`, `checkCaptcha()`.
 - **Zentrale Prüfung im Kontext (ADR-0115):** Jedes `authenticate…` löst den Kontext der Anfrage einmal auf
   (`app/auth/boundary/RequestContextResolver.kt`): Veranstaltung bzw. Ausrichter der Objekte in Pfad/Query (Registry
-  `ContextParams`, Parametername → Objekt → Veranstaltung/Ausrichter), sonst Kopfzeile `X-Organizer`, sonst
-  **Übergang bis B4** der eine Ausrichter des Kontos bzw. der Installation. Objekte, die nicht zusammengehören, ergeben
-  404. Die Route bekommt den Nutzer **auf den Kontext verengt** (`Access.narrow`): `privileges` enthält nur, was dort
+  `ContextParams`, Parametername → Objekt → Veranstaltung/Ausrichter), sonst Kopfzeile `X-Organizer`, sonst der eine
+  Ausrichter aus den Zuweisungen des Kontos, sonst der einzige der Installation (ADR-0123); bleibt er unbestimmt und
+  trägt nur ein volles Recht des Ausrichters/der Veranstaltung die Anfrage, antwortet sie 400 `ORGANIZER_REQUIRED`
+  (Plattform-Routen und OWN laufen weiter). Objekte, die nicht zusammengehören, ergeben 404. Die Route bekommt den Nutzer **auf den Kontext verengt** (`Access.narrow`): `privileges` enthält nur, was dort
   gilt, `GLOBAL` heißt „voll im geprüften Kontext“. Eine neue Route mit neuem Pfadparameter trägt ihn in
   `ContextParams` ein (sonst rot im `RouteSeparationTest`). **Objekt-Kennungen im Rumpf** (Wettkampf, Tag, Katalog,
   Station …) prüft die Route selbst mit `requireInContext` (Pfad trägt den Kontext) bzw. `authenticateIn` (Kontext
@@ -178,7 +179,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Kataloge und Vorlagen des Ausrichters TEMPLATE (R/U). Lesen der Veranstaltung bleibt READ EVENT, Helfer bedienen
   über APP_*. UPDATE EVENT heißt nur noch „Veranstaltung einrichten“ (Dokumente, Anbieter einladen; Sperrklinke im
   `AppRightsMatrixTest`). **Kataloge im Veranstaltungskontext:** Ein Konto nur an einer Veranstaltung liest Kataloge
-  mit `?event=<id>` (READ TEMPLATE oder das Recht seines Bereichs); Listen filtern erst ab B4 nach Ausrichter.
+  mit `?event=<id>` (READ TEMPLATE oder das Recht seines Bereichs); Listen zeigen nur den Ausrichter der Anfrage.
   Jede Route mit einem App-Recht steht in `testing/RouteRights.kt` (vorher/nachher); der Matrixtest prüft je Job
   an einer Veranstaltung genau diese Tabelle, ein Vollständigkeitstest meldet neue Routen ohne Zeile. Routen, die den
   Rumpf vor der Prüfung lesen, sieht er nicht: von Hand mit `bodyFirst = true` eintragen.
@@ -205,8 +206,12 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 - **Ausrichter einer Anfrage:** genau eine Stelle, `OrganizerContext.ofRequest()` (`app/organizer/boundary/`).
   Wer einen Katalogeintrag, eine Vorlage, einen Standard (Bankkonto/Kontakt ohne Veranstaltung, Vorlagen-Zuordnung,
   Mailvorlage), eine eigene Rolle oder eine Veranstaltung anlegt, setzt `organizer` von dort; was an einer
-  Veranstaltung hängt (Rechnung, Rechnungszähler), nimmt den Ausrichter der Veranstaltung. Die Pflichtspalten haben bis
-  Stufe B4 einen Übergangs-Default auf `FIRST_ORGANIZER`; Lesen filtert noch nicht (ADR-0113). Der WebDAV-Import
+  Veranstaltung hängt (Rechnung, Rechnungszähler), nimmt den Ausrichter der Veranstaltung. **Lesen filtert** (ADR-0123):
+  jede Liste und Zuordnung des Ausrichters über `OrganizerContext.ofRequest()`, an einer Veranstaltung über deren
+  Ausrichter; eine neue GET-Liste ohne Pfadparameter braucht eine Zeile im `OrganizerListSeparationTest`. Konten
+  gehören der Plattform: Betreiber sehen alle, ein Ausrichter alle, die nicht nur an andere Ausrichter gebunden sind;
+  öffentliche Listen zeigen alle Ausrichter (`X-Organizer` grenzt ein). Die Pflichtspalten haben noch einen Default auf
+  `FIRST_ORGANIZER` (Abbau offen, B4b); neuer Code setzt `organizer` trotzdem immer ausdrücklich. Der WebDAV-Import
   übernimmt keine Ausrichter-Kennung aus dem Export, sondern setzt den Zielausrichter (`webDAV/entity/ImportOrganizer.kt`).
   Seit B2 kommt der Ausrichter aus dem geprüften Kontext (`Env.request`, je Anfrage eine Kopie der Umgebung);
   Hintergrundjobs bringen ihn mit (`RequestScope.forOrganizer`, WebDAV-Import: `webdav_import_process.organizer`).

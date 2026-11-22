@@ -26,8 +26,16 @@ Kontext – außer Lesen von USER und CLUB. Eine Rolle mit einem solchen Privile
 deshalb nur plattformweit zugewiesen; das ist der **Betreiber**.
 
 **Kontext einer Anfrage:** die Veranstaltung im Pfad bzw. die Veranstaltung/der Ausrichter eines Objekts im Pfad,
-in der Query oder im Rumpf; sonst die Kopfzeile `X-Organizer`; sonst (Übergang bis B4) der eine Ausrichter des Kontos
-bzw. der Installation. Gehören die Objekte einer Anfrage nicht zusammen, antwortet sie 404. Die Route nennt nur das
+in der Query oder im Rumpf; sonst die Kopfzeile `X-Organizer`; sonst der eine Ausrichter aus den Zuweisungen des Kontos;
+sonst der einzige Ausrichter der Installation (ADR-0123). Bleibt er unbestimmt (mehrere Ausrichter, keine Angabe) und
+trägt nur ein volles Recht des Ausrichters oder der Veranstaltung die Anfrage, antwortet sie 400 `ORGANIZER_REQUIRED`;
+Plattform-Routen und Rechte im eigenen Bereich laufen ohne Ausrichter. Gehören die Objekte einer Anfrage nicht
+zusammen, antwortet sie 404.
+
+**Sichtbarkeit in Listen (ADR-0123):** Kataloge, Vorlagen, Standards, Mailvorlagen, Rechnungen und eigene Rollen nur des
+Ausrichters der Anfrage; Jobs für alle. Veranstaltungen: mit vollem Lesrecht die des Ausrichters, sonst die
+veröffentlichten, dazu immer die mit eigener Zuweisung. Konten und Einladungen: Betreiber alle, sonst alle, die nicht
+ausschließlich an andere Ausrichter gebunden sind. Öffentliche Listen zeigen alle Ausrichter, `X-Organizer` grenzt ein. Die Route nennt nur das
 Recht; `authenticate…` prüft im Kontext und reicht den darauf verengten Nutzer weiter.
 
 **Team:** `/event/{eventId}/staff` und `/organizer/{organizerId}/staff` (Liste, Zuweisen, Entziehen, Einladen).
