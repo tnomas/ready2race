@@ -38,3 +38,10 @@ export const initialResultsTab = (value: ResultsTabSearchValue | undefined): Res
           : value === 'my-event'
             ? 'my-event'
             : 'latest-results'
+
+/**
+ * Der Reiter als Wert für die Adresse (Gegenstück zu `initialResultsTab`): Ein geteilter Link landet
+ * auf dem Reiter, den man sah. Der Standard-Reiter steht ohne Parameter in der Adresse.
+ */
+export const resultsTabSearchValue = (tab: ResultsTab): ResultsTabSearchValue | undefined =>
+    tab === 'latest-results' ? undefined : tab

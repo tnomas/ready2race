@@ -25,7 +25,7 @@ import PublicPageHeader, {PublicMetaItem} from '@components/results/PublicPageHe
 import ResultsClubRanking from '@components/results/ResultsClubRanking.tsx'
 import ResultsIndividualRanking from '@components/results/ResultsIndividualRanking.tsx'
 import {MyEventPanel} from '@components/results/myEvent/MyEventPanel.tsx'
-import {initialResultsTab, ResultsTab} from './resultsTab.ts'
+import {initialResultsTab, ResultsTab, resultsTabSearchValue} from './resultsTab.ts'
 import {formatEventDateRange} from './publicEventsLogic.ts'
 
 export type ChallengeResultsTab = 'club' | 'individual' | 'relative'
@@ -60,9 +60,16 @@ const ResultsPage = () => {
     const [activeResultsTab, setActiveResultsTab] = useState<ResultsTab>(
         initialResultsTab(tabFromSearch),
     )
+    // Der Reiter steht in der Adresse (?tab=…), damit ein geteilter Link dort landet, wo man war;
+    // replace wie beim Wettkampf, der Zurück-Knopf verlässt die Seite.
     const switchResultsTab = (tab: ResultsTab) => {
-        selectCompetition(null)
+        setCompetitionSelected(null)
         setActiveResultsTab(tab)
+        void navigate({
+            to: '.',
+            search: prev => ({...prev, competition: undefined, tab: resultsTabSearchValue(tab)}),
+            replace: true,
+        })
     }
 
     const [activeChallengeTab, setActiveChallengeTab] = useState<ChallengeResultsTab>('club')

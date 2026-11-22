@@ -1,5 +1,10 @@
 import {describe, expect, it} from 'vitest'
-import {initialResultsTab, parseResultsTabSearch} from './resultsTab.ts'
+import {
+    initialResultsTab,
+    parseResultsTabSearch,
+    RESULTS_TABS,
+    resultsTabSearchValue,
+} from './resultsTab.ts'
 
 describe('parseResultsTabSearch', () => {
     it('lässt die bekannten Werte durch', () => {
@@ -34,5 +39,15 @@ describe('initialResultsTab', () => {
     it('landet für ?tab=results und ohne Parameter auf den aktuellen Ergebnissen', () => {
         expect(initialResultsTab('results')).toBe('latest-results')
         expect(initialResultsTab(undefined)).toBe('latest-results')
+    })
+})
+
+describe('resultsTabSearchValue', () => {
+    it('schreibt den Reiter so in die Adresse, dass initialResultsTab ihn wiederfindet', () => {
+        RESULTS_TABS.forEach(tab => expect(initialResultsTab(resultsTabSearchValue(tab))).toBe(tab))
+    })
+
+    it('der Standard-Reiter steht ohne Parameter in der Adresse', () => {
+        expect(resultsTabSearchValue('latest-results')).toBeUndefined()
     })
 })
