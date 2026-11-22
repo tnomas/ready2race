@@ -430,6 +430,7 @@ const UserProvider = ({children}: PropsWithChildren) => {
             id: userData.userInfo.id,
             clubId: userData.userInfo.clubId,
             materialProviderId: userData.userInfo.materialProviderId,
+            grants: userData.userInfo.grants,
             login: userLogin,
             logout: userLogoutAction,
             checkPrivilege,

@@ -1,5 +1,6 @@
 import {createContext, useContext} from 'react'
-import {Action, LoginDto, Privilege, Resource, Scope} from '@api/types.gen.ts'
+import {Action, GrantDto, LoginDto, Privilege, Resource, Scope} from '@api/types.gen.ts'
+import type {AccessContext} from '@authorization/access.ts'
 import {Language} from '@i18n/config.ts'
 
 export type AuthenticatedUser = {
@@ -13,6 +14,10 @@ export type AuthenticatedUser = {
     logout: (isInApp?: boolean) => void
     getPrivilegeScope: (action: Action, resource: Resource) => Scope | undefined
     checkPrivilege: (privilege: Privilege) => boolean
+    /** Die Zuweisungen mit Kontext; fehlt bei einem Backend vor ADR-0115 (dann gilt die Vereinigung). */
+    grants?: GrantDto[]
+    /** Der Kontext, auf den `checkPrivilege` verengt ist (ADR-0124); ohne Angabe die Vereinigung. */
+    accessContext?: AccessContext
 }
 
 export type AnonymousUser = {

@@ -30,6 +30,7 @@ import AppSwitcher from '@components/appbar/AppSwitcher.tsx'
 import AppSettingsButton from '@components/appbar/AppSettingsButton.tsx'
 import {AppSettingsProvider} from '@components/appbar/AppSettingsSheet.tsx'
 import {useEventPlace} from '../pages/event/useEventPlace.ts'
+import EventUserScope from '@contexts/user/EventUserScope.tsx'
 
 /** Innere Inhaltsbreite des Verwaltungsrahmens (der Rahmen selbst ist vollflächig). */
 const CONTENT_MAX_WIDTH = 1600
@@ -63,7 +64,9 @@ const useIsLegacyThemeRoute = (): boolean => {
  */
 const RootLayout = () => (
     <AdminThemeScope>
-        <RootLayoutFrame />
+        <EventUserScope>
+            <RootLayoutFrame />
+        </EventUserScope>
     </AdminThemeScope>
 )
 

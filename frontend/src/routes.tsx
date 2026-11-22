@@ -1,4 +1,6 @@
 import {ComponentType, lazy, useEffect} from 'react'
+import {scopeUserOutside, scopeUserToEvent} from '@contexts/user/scopeUser.ts'
+import {readStoredOrganizer} from '@utils/organizerHeader.ts'
 import {
     createRootRouteWithContext,
     createRoute,
@@ -210,6 +212,9 @@ export const mainLayoutRoute = createRoute({
     getParentRoute: () => rootRoute,
     id: 'main-layout',
     component: RootLayout,
+    // Rechte aus den Zuweisungen (ADR-0124): Im Rahmen prüfen alle Guards im Kontext des Ausrichters
+    // (Verwaltung); `eventRoute` verengt darunter auf die Veranstaltung.
+    beforeLoad: ({context}) => scopeUserOutside(context, readStoredOrganizer()),
 })
 
 export const mobileRoute = createRoute({
@@ -387,6 +392,8 @@ export const eventsIndexRoute = createRoute({
 export const eventRoute = createRoute({
     getParentRoute: () => eventsRoute,
     path: '$eventId',
+    // Alle Guards unter der Veranstaltung prüfen die Rechte, die dort gelten (ADR-0124).
+    beforeLoad: ({context, params}) => scopeUserToEvent(context, params.eventId),
 })
 
 export const eventIndexRoute = createRoute({
