@@ -56,8 +56,9 @@ fun Route.event() {
         get {
             call.respondComprehension {
                 val optionalUserAndScope = !optionalAuthenticate(Privilege.Action.READ, Privilege.Resource.EVENT)
+                val sessionUser = optionalUserAndScope?.first ?: !optionalAuthenticate()
                 val params = !pagination<EventViewSort>()
-                EventService.page(params, optionalUserAndScope?.second, optionalUserAndScope?.first, RequestContextResolver.headerOrganizer(call))
+                EventService.page(params, optionalUserAndScope?.second, optionalUserAndScope?.first, RequestContextResolver.headerOrganizer(call), sessionUser)
             }
 
         }

@@ -211,6 +211,32 @@ class OrganizerListSeparationTest {
         assertTrue(all.contains(roleB.toString()) && all.contains(eventB.toString()), all)
     }
 
+    @Test
+    fun `Konto nur an einer unveröffentlichten Veranstaltung sieht sie in der Veranstaltungsliste`() = testApplicationComprehension {
+        client.get("/api/health")
+        !seed(FIRST_ORGANIZER, "a")
+        !seed(orgB, "b")
+        val (session, draft) = !Jooq.query {
+            val user = UUID.randomUUID()
+            val draft = UUID.randomUUID()
+            execute("insert into event (id, name, organizer, published, created_at, updated_at) values (?, 'Nur intern', ?, false, now(), now())", draft, orgB)
+            execute(
+                "insert into app_user (id, email, password, firstname, lastname, language, created_at, updated_at) values (?, ?, 'x', 'Kasse', 'Intern', 'de', now(), now())",
+                user, "$user@example.org",
+            )
+            execute("insert into app_user_has_role (app_user, role, event) values (?, ?, ?)", user, ADMIN_ROLE, draft)
+            val token = user.toString().replace("-", "").take(30)
+            execute("insert into app_user_session (token, app_user, expires_at, created_at) values (?, ?, now() + interval '1 day', now())", token, user)
+            """{"token":"$token"}""" to draft
+        }
+        val events = client.get("/api/event?limit=200") { header("X-Api-Session", session) }
+        assertEquals(HttpStatusCode.OK, events.status)
+        assertTrue(events.bodyAsText().contains(draft.toString()), "eigene unveröffentlichte Veranstaltung fehlt: ${events.bodyAsText().take(300)}")
+        // Fremde Entwürfe bleiben verborgen.
+        val foreignDrafts = !Jooq.query { fetch("select id from event where published = false and id <> ?", draft).map { it.get(0).toString() } }
+        assertTrue(foreignDrafts.none { events.bodyAsText().contains(it) }, "fremder Entwurf sichtbar")
+    }
+
     // ---------------------------------------------------------------------------------------------
 
     /** Betreiber: Admin-Rolle ohne Kontext (plattformweit). */

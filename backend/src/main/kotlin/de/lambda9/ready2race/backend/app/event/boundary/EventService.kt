@@ -50,6 +50,7 @@ object EventService {
         scope: Privilege.Scope?,
         user: AppUserWithPrivilegesRecord?,
         requestedOrganizer: UUID?,
+        sessionUser: AppUserWithPrivilegesRecord? = user,
     ): App<Nothing, ApiResponse.Page<EventDto, EventViewSort>> = KIO.comprehension {
         val contextOrganizer = (!OrganizerContext.requestContext())?.organizerId
         // Volles Lesen: die Veranstaltungen des geprüften Ausrichters; sonst die veröffentlichten
@@ -57,7 +58,9 @@ object EventService {
         val filter = EventRepo.EventListFilter(
             scope = scope,
             organizer = if (scope == Privilege.Scope.GLOBAL) contextOrganizer else requestedOrganizer,
-            ownEvents = user?.let { Access.grantsOf(it).mapNotNull { g -> g.event }.toSet() } ?: emptySet(),
+            // Aus der Sitzung, nicht aus dem Lesrecht: Ein Konto nur an einer Veranstaltung hat im Kontext
+            // seines Ausrichters kein READ EVENT und sähe seine eigene Veranstaltung sonst nicht.
+            ownEvents = sessionUser?.let { Access.grantsOf(it).mapNotNull { g -> g.event }.toSet() } ?: emptySet(),
         )
         val total = !EventRepo.count(params.search, filter).orDie()
         val page = !EventRepo.page(params, filter).orDie()
