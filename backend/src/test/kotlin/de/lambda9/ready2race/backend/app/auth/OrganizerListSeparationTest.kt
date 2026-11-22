@@ -169,6 +169,13 @@ class OrganizerListSeparationTest {
         val feeB = client.get("/api/fee") { header("X-Api-Session", operator); header(ORGANIZER_HEADER, orgB.toString()) }
         assertEquals(HttpStatusCode.OK, feeB.status)
         assertTrue(objects.getValue(orgB).any { feeB.bodyAsText().contains(it) })
+        // Mailvorlagen gehören dem Ausrichter, die Route verlangt ein Plattform-Recht: ohne Angabe 400, nicht 500.
+        val templates = client.get("/api/email/templates?language=DE") { header("X-Api-Session", operator) }
+        assertEquals(HttpStatusCode.BadRequest, templates.status, templates.bodyAsText())
+        assertTrue(templates.bodyAsText().contains("ORGANIZER_REQUIRED"), templates.bodyAsText())
+        val templatesB = client.get("/api/email/templates?language=DE") { header("X-Api-Session", operator); header(ORGANIZER_HEADER, orgB.toString()) }
+        assertEquals(HttpStatusCode.OK, templatesB.status)
+        assertTrue(objects.getValue(orgB).any { templatesB.bodyAsText().contains(it) }, "Mailvorlage von B")
         // Plattform-Routen brauchen keinen Ausrichter; Betreiber sehen alle Konten.
         assertEquals(HttpStatusCode.OK, client.get("/api/club") { header("X-Api-Session", operator) }.status)
         val users = client.get("/api/user") { header("X-Api-Session", operator) }
@@ -292,7 +299,7 @@ class OrganizerListSeparationTest {
         execute("insert into gap_document_template_usage (type, template, organizer) values ('CERTIFICATE_OF_PARTICIPATION', ?, ?)", gapTemplate, org)
         val subject = "Betreff-${UUID.randomUUID()}"
         execute(
-            "insert into email_individual_template (key, language, subject, body, body_is_html, organizer, created_at, updated_at) values ('USER_INVITATION', 'de', ?, 'Text', false, ?, now(), now())",
+            "insert into email_individual_template (key, language, subject, body, body_is_html, organizer, created_at, updated_at) values ('USER_INVITATION', 'DE', ?, 'Text', false, ?, now(), now())",
             subject, org,
         )
         ids += subject

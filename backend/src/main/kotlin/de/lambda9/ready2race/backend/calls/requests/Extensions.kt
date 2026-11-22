@@ -116,6 +116,14 @@ internal fun organizerRequired(
     }
 }
 
+/**
+ * Für Routen, die ein Plattform-Recht verlangen, deren Daten aber einem Ausrichter gehören (Mailvorlagen,
+ * ADR-0123): Blieb der Ausrichter nach der Prüfung unbestimmt, antwortet die Route 400
+ * [AuthError.OrganizerRequired] statt im Dienst ohne Ausrichter abzustürzen. Nach `authenticate…` rufen.
+ */
+fun ApplicationCall.requireOrganizer(): App<AuthError, Unit> =
+    if (RequestContextResolver.isUndetermined(this)) KIO.fail(AuthError.OrganizerRequired) else KIO.unit
+
 private fun ApplicationCall.checked(
     privileges: List<Privilege>,
     condition: (AppUserWithPrivilegesRecord) -> Boolean,

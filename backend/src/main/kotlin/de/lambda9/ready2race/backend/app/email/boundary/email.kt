@@ -8,6 +8,7 @@ import de.lambda9.ready2race.backend.app.email.entity.EmailTemplateRequest
 import de.lambda9.ready2race.backend.app.email.entity.SmtpConfigOverrideDto
 import de.lambda9.ready2race.backend.calls.requests.RequestError
 import de.lambda9.ready2race.backend.calls.requests.authenticate
+import de.lambda9.ready2race.backend.calls.requests.requireOrganizer
 import de.lambda9.ready2race.backend.calls.requests.queryParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
@@ -52,6 +53,7 @@ fun Route.email() {
             get() {
                 call.respondComprehension {
                     !authenticate(Privilege.ReadAdministrationConfigGlobal)
+                    !requireOrganizer()
                     val language = !queryParam("language", enum<EmailLanguage>())
                     EmailService.getTemplates(language)
                 }
@@ -60,6 +62,7 @@ fun Route.email() {
             delete() {
                 call.respondComprehension {
                     !authenticate(Privilege.UpdateAdministrationConfigGlobal)
+                    !requireOrganizer()
                     val key = !queryParam("key", enum<EmailTemplateKey>())
                     val language = !queryParam("language", enum<EmailLanguage>())
                     EmailService.deleteTemplate(key, language)
@@ -69,6 +72,7 @@ fun Route.email() {
             put {
                 call.respondComprehension {
                     val user = !authenticate(Privilege.UpdateAdministrationConfigGlobal)
+                    !requireOrganizer()
                     val key = !queryParam("key", enum<EmailTemplateKey>())
                     val language = !queryParam("language", enum<EmailLanguage>())
                     val template = !receiveKIO(EmailTemplateRequest.example)
