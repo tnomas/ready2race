@@ -73,6 +73,15 @@ unbemerkt weiterlaufen, wenn die App aus der Oberfläche verschwindet.
   Apps im Team ausblenden, „Zeitnahme-System nicht gesetzt“ als inaktive Zeitnahme, Bereich „Kasse“ abschaltbar,
   Auswahl der Apps im Anlegen-Dialog.
 
+- **Nachtrag aus dem Review (22.11.2026):** Die Rückfrage beim Abschalten kam doch, aber ohne Sperre: Wer
+  Zeitnahme, Anzeigen oder Livestream abschaltet, während gültige Geräte-Links daran hängen, bestätigt eine
+  Rückfrage mit deren Zahl und den offenen Verbindungen (`GET /event/{id}/appUsage`, UPDATE EVENT,
+  `TimingDeviceTokenService.appUsage`). Abschalten bleibt jederzeit möglich; die verworfene Alternative
+  („nur, solange nichts daran hängt“) bleibt verworfen. Grund: Ein Klick legte sonst die Posten einer laufenden
+  Regatta still, ohne dass es jemand sah. Laufende Startsequenzen und Läufe zählt die Rückfrage nicht; sie hängen
+  an Konten, nicht an Geräte-Links.
+- Der Anlegen-Dialog fragt die Apps ab (nichts vorgewählt außer dem Regattabüro); die API-Vorgabe bleibt.
+
 ## Quellen
 
 - Commits: `7fcc7f5d` (Plan), `a6041a20` (Schema, Vertrag, Außenwirkung), `03958d9c` (Oberfläche)

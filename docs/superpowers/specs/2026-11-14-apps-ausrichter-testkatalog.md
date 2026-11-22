@@ -468,7 +468,7 @@ aktiviert und der Abschnitt zeigt alle an, Speichern ist dort wirkungslos (das F
 
 | Nr. | Fall | Erwartung | Stand |
 |---|---|---|---|
-| C1-1 | Leitung: DM › Veranstaltung einrichten › Apps | acht Zeilen mit Satz, Regattabüro ohne Schalter („An“), übrige mit Schalter; Bestand: alle an | 22.11. an 5179 gegen 8139 (vor C1) gesehen: acht Zeilen, sieben Schalter alle an; Speichern gegen ein Backend ab C1 offen |
+| C1-1 | Leitung: DM › Veranstaltung einrichten › Apps | acht Zeilen mit Satz, Regattabüro ohne Schalter („An“), übrige mit Schalter; Bestand: alle an | ✓ Review 22.11. an 5179/8139 (Stand C1): sieben Schalter an; Zeitnahme und Livestream abgeschaltet und gespeichert (`GET /event` danach ohne beide), per API wieder alle acht |
 | C1-2 | Leitung: Materialvermietung aus | Zeile „gespeichert“; „Anbieter einladen“ verschwindet; App-Umschalter und Startseite ohne Materialvermietung, ohne Neuladen | Darstellung 22.11. mit simulierter Antwort (`apps: [raceOffice, referee]`) gesehen: Schalter folgen, „Anbieter der Veranstaltung“ fehlt, Startseite nur Regattabüro und Schiedsrichter; Speichern offen |
 | C1-3 | Tiefer Link `/event/<DM>/material` bei abgeschalteter Materialvermietung (Admin bzw. Materialanbieter; die Leitung leitet der Routen-Guard wie vor C1 auf `/dashboard`, sie hält MATERIAL nicht) | „Materialvermietung ist für diese Veranstaltung nicht aktiviert“; Admin mit „Apps einrichten“, Materialanbieter ohne Knopf | offen |
 | C1-3a | Tiefer Link `/event/<DM>/timing/leitstand` als Leitung bei abgeschalteter Zeitnahme | Zustand „Zeitnahme ist für diese Veranstaltung nicht aktiviert“ mit „Apps einrichten“ → `/setup#apps` | 22.11. mit simulierter Antwort gesehen |
@@ -477,7 +477,10 @@ aktiviert und der Abschnitt zeigt alle an, Speichern ist dort wirkungslos (das F
 | C1-6 | Livestream aus: Szene in Wirecast/OBS | Szene leer/ungültig; nach Einschalten ohne neuen Link wieder da | offen |
 | C1-7 | Materialvermietung aus: Verein öffnet den Meldeassistenten | keine Leihmaterial-Auswahl; vorhandene Anfragen bleiben (nach Einschalten wieder sichtbar) | API 22.11. an 8141 belegt (`registrationTemplate` der DM: 4 → 0 → 4 Materialbedarfe); Formular offen |
 | C1-8 | Sprecher aus: `/speaker/event/<DM>` als Sprecher | Zustand „nicht aktiviert“ ohne Knopf | offen |
-| C1-9 | Neue Veranstaltung anlegen | danach nur Regattabüro aktiv; Apps direkt in „Einrichten › Apps“ einschalten | offen |
+| C1-9 | Neue Veranstaltung anlegen | Dialog fragt „Apps dieser Veranstaltung“ ab (nichts vorgewählt, Regattabüro immer); danach Einrichten mit genau der Auswahl | ✓ Review 22.11.: „C1-Review Wegwerf“ (`09fad97e-…`) mit Zeitnahme + Anzeigen angelegt, Sprung auf Einrichten, `apps = [raceOffice, timing, boards]` |
 | C1-10 | Zwei Schalter schnell nacheinander | beide Änderungen gespeichert (kein Zurückspringen des ersten) | offen |
 | C1-11 | Ohne UPDATE EVENT (etwa Helfer-Koordination mit READ STAFF) auf Einrichten | Abschnitt Apps ohne Schalter | offen |
+| C1-12 | Leitung schaltet Zeitnahme, Anzeigen oder Livestream ab | Rückfrage „<App> abschalten?“ nennt gültige Geräte-Links und offene Verbindungen (`GET /event/{id}/appUsage`); ohne Links keine Rückfrage; Abbrechen lässt die App an | Dialog 22.11. gegen 8139 gesehen – dort ohne die neue Route, also in der Fassung „ließ sich nicht prüfen“; Zählung nur im Backend-Test belegt, mit Zahlen offen (Jar `api-c1-review.jar`) |
+| C1-13 | Zeitnahme-Konto bzw. Regie öffnet die Startseite der DM bei abgeschalteter Zeitnahme/Livestream | Weiterleitung nicht in die abgeschaltete App, sondern auf den Renntag | ✓ Review 22.11.: vor dem Fix landete die Zeitnahme auf `?tab=stations` mit „nicht aktiviert“ (Weiterleitung vor dem Laden der Apps), danach beide auf `?tab=schedule`; App-Umschalter ohne Zeitnahme; tiefer Link `?tab=stations` bzw. `/streamPanel` zeigt „… nicht aktiviert“ ohne Knopf |
+| C1-14 | Sprecher aus: Auswahlseite `/speaker` | die Veranstaltung fehlt in der Liste | offen (nur Code) |
 

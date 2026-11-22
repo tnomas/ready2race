@@ -318,8 +318,10 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Verein immer). Ob eine App zu sehen ist, entscheidet nur `isAppActive` im App-Verzeichnis („aktiviert und
   sichtbar“); `EventUserScope` setzt `activeApps` am verengten Nutzer, fehlt das Feld, gilt jede App. Keine eigene
   Prüfung in Komponenten; Spuren einer App in anderen Apps fragen `isAppIdActive`. Tiefer Link in eine abgeschaltete
-  App zeigt der Rahmen als `AppNotActivatedState` (`inactiveAppAt`). Gewählt wird auf „Veranstaltung einrichten ›
-  Apps“ (`EventAppsSection`, Feld `apps` im Abschnitt Einrichten). Der Server weist nur ab, was ohne Konto wirkt
+  App zeigt der Rahmen als `AppNotActivatedState` (`inactiveAppAt`). Gewählt wird beim Anlegen (Dialog, nichts
+  vorgewählt außer Regattabüro) und auf „Veranstaltung einrichten › Apps“ (`EventAppsSection`, Feld `apps` im
+  Abschnitt Einrichten); Abschalten von Zeitnahme, Anzeigen, Livestream fragt nach, wenn Geräte-Links daran hängen
+  (`GET /event/{id}/appUsage`). Weiterleitungen nach `activeApps` erst, wenn die Apps geladen sind. Der Server weist nur ab, was ohne Konto wirkt
   (Geräte-Links von Posten/Boards/Szenen in `TimingDeviceTokenService.validate*`, Leihmaterial im Meldeassistenten);
   eine neue App braucht Enum, YAML, tsp, `ACTIVATABLE_APPS` und `settings.setup.apps.<id>`.
 - **Einstellungen:** genau ein Ort je Einstellung – `/event/$eventId/setup` („Veranstaltung einrichten“) oder das
