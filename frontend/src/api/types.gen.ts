@@ -6878,9 +6878,7 @@ export type GetEventAppUsageData = {
     }
 }
 
-export type GetEventAppUsageResponse = {
-    data: Array<EventAppUsageDto>
-}
+export type GetEventAppUsageResponse = Array<EventAppUsageDto>
 
 export type GetEventAppUsageError = ApiError
 

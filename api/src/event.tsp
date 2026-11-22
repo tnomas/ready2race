@@ -136,7 +136,7 @@ interface EventRoutes {
   @put @route("/{eventId}/setup") updateEventSetup(@path eventId: string, @body request: EventSetupRequest): void;
   // Was an den Apps mit Geräte-Links hängt (ADR-0125), UPDATE EVENT: gültige Geräte-Links je App
   // (Zeitnahme, Anzeigen, Livestream) und davon offene Verbindungen; die Rückfrage vor dem Abschalten.
-  @get @route("/{eventId}/appUsage") getEventAppUsage(@path eventId: string): { data: EventAppUsageDto[] };
+  @get @route("/{eventId}/appUsage") getEventAppUsage(@path eventId: string): EventAppUsageDto[];
   @put @route("/{eventId}/settings/planning") updateEventPlanningSettings(@path eventId: string, @body request: EventPlanningSettingsRequest): void;
   @put @route("/{eventId}/settings/registration") updateEventRegistrationSettings(@path eventId: string, @body request: EventRegistrationSettingsRequest): void;
   @put @route("/{eventId}/settings/raceDay") updateEventRaceDaySettings(@path eventId: string, @body request: EventRaceDaySettingsRequest): void;

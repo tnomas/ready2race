@@ -45,7 +45,7 @@ const EventAppsSection = () => {
     const toggle = async (id: EventAppKey, on: boolean) => {
         if (on) return write(id, on)
         const {data} = await getEventAppUsage({path: {eventId: event.id}})
-        const warning = switchOffWarning(id, on, data?.data)
+        const warning = switchOffWarning(id, on, data)
         if (warning === null) return write(id, on)
         const app = t(`apps.ids.${id}.name`)
         confirmAction(() => void write(id, on), {
