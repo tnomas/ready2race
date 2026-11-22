@@ -314,6 +314,14 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Reiter sind `?tab=` mit `validateSearch` und reiner Logik in `*Logic.ts`; ungültige Werte fallen auf die
   Startseite zurück (ADR-0103, ADR-0112). Bereiche im App-Verzeichnis: `visible` bedient, `read` lesend sichtbar,
   `writes` schreibend gehalten; Einstieg ist der erste schreibend gehaltene Bereich (ADR-0114).
+- **Apps je Veranstaltung (ADR-0125):** `event.apps` (Kennungen `EventAppKey` = `ACTIVATABLE_APPS`, Regattabüro und
+  Verein immer). Ob eine App zu sehen ist, entscheidet nur `isAppActive` im App-Verzeichnis („aktiviert und
+  sichtbar“); `EventUserScope` setzt `activeApps` am verengten Nutzer, fehlt das Feld, gilt jede App. Keine eigene
+  Prüfung in Komponenten; Spuren einer App in anderen Apps fragen `isAppIdActive`. Tiefer Link in eine abgeschaltete
+  App zeigt der Rahmen als `AppNotActivatedState` (`inactiveAppAt`). Gewählt wird auf „Veranstaltung einrichten ›
+  Apps“ (`EventAppsSection`, Feld `apps` im Abschnitt Einrichten). Der Server weist nur ab, was ohne Konto wirkt
+  (Geräte-Links von Posten/Boards/Szenen in `TimingDeviceTokenService.validate*`, Leihmaterial im Meldeassistenten);
+  eine neue App braucht Enum, YAML, tsp, `ACTIVATABLE_APPS` und `settings.setup.apps.<id>`.
 - **Einstellungen:** genau ein Ort je Einstellung – `/event/$eventId/setup` („Veranstaltung einrichten“) oder das
   ⚙ der App (Seitenfläche `AppSettingsSheet`, Abschnitte im App-Verzeichnis, Adresse
   `?settings=<app>[.<abschnitt>][&pane=device]` auf der Veranstaltungsseite); jede Einstellung der Veranstaltung
@@ -482,7 +490,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 |---|---|
 | Ausrichter (`organizer`) | Mandant: richtet Veranstaltungen aus und besitzt Kataloge, Vorlagen, Standards, eigene Rollen, Mailvorlagen, Rechnungen und den Rechnungszähler; Konten, Vereine, Personen und Materialanbieter gehören keinem Ausrichter. Der Bestand ist der erste Ausrichter (`FIRST_ORGANIZER`, ADR-0113) |
 | Veranstaltung (`event`) | Regatta/Wettkampftage mit Wettkämpfen, Meldungen, Dokumenten, Boards |
-| App | Arbeitsplatz in der Veranstaltung (Regattabüro, Zeitnahme, Schiedsrichter …); App-Verzeichnis `pages/event/eventApps.ts` (ADR-0112) |
+| App | Arbeitsplatz in der Veranstaltung (Regattabüro, Zeitnahme, Schiedsrichter …); App-Verzeichnis `pages/event/eventApps.ts` (ADR-0112); je Veranstaltung aktiviert (`event.apps`, ADR-0125): eine abgeschaltete App erscheint nirgends, ihre Geräte-Links ruhen, ihre Daten bleiben |
 | Startseite der Veranstaltung | Einstieg in eine Veranstaltung mit Zustand je App (`EventStartPage`); „Betrieb“ gibt es nur noch als „Betrieb ab“ je Tag |
 | Zuweisung / Geltungsbereich | Konto + Rolle, plattformweit, beim Ausrichter oder an einer Veranstaltung; wirksamer Bereich = Minimum aus Privileg und Kontext: eigener (OWN) · Veranstaltung · Ausrichter · Plattform (ADR-0115) |
 | Betreiber | Konto mit plattformweiter Rolle mit Plattform-Rechten (Admin, Superadmin); arbeitet in jeder Veranstaltung |
@@ -498,7 +506,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Band „Jetzt“ | Kopf des Renntags: In Vorbereitung · Läuft · Klärung, Als Nächstes, Handgriffe (ADR-0114) |
 | Zahnrad der App (⚙) | die Einstellungen einer App als Seitenfläche über dem Arbeitsbild, Reiter „Für die Veranstaltung“ und „Dieses Gerät“ (ADR-0116); bei Zeitnahme und Livestream stattdessen „Einrichten“ |
 | Einrichten (Leitstand, Regie) | Zustand des Arbeitsplatzes, in dem man die App am Gegenstand einstellt: Posten auf der Strecke, Abläufe als Band mit Tönen, Profile, Grundlagen bzw. Szene und Grafiken neben der Vorschau; jede Änderung gilt sofort (ADR-0118) |
-| Veranstaltung einrichten | Seite `/event/$eventId/setup`: Stammdaten und Veröffentlichung (später Apps, Team); ersetzt „Veranstaltung bearbeiten“ |
+| Veranstaltung einrichten | Seite `/event/$eventId/setup`: Stammdaten, Veröffentlichung, Apps (ADR-0125), Anbieter (nur mit aktiver Materialvermietung), Team; ersetzt „Veranstaltung bearbeiten“ |
 | Dieses Gerät | geräte-lokale Einstellungen (`localStorage`), wirken nur in diesem Browser; im ⚙ der zweite Reiter |
 | Welle/Kette | Startgruppe im Zeitplan; Name `HH:MM \| Kennung Kurzname \| Rundenkürzel` |
 | Meldung (`eventRegistration`, `competitionRegistration`) | Verein meldet Athleten/Teams; Ersatzleute über `substitution` |

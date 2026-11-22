@@ -461,3 +461,23 @@ Vorschau 5179 gegen 8139 (Lauf-DB `r2r_apps_ausrichter`, ein Ausrichter); Konten
 | C2-17 | `a3-nur-dm` (Wettkampfleitung nur an der DM): Rollen zur Vergabe | „Wettkampfleitung“ wird angeboten (wie die Vergabe an der DM erlaubt) | offen in der App (braucht Backend ab `8dcf770c`; per Test `StaffAssignmentTest`) |
 | C2-18 | Einladungs-Link eines neuen Kontos, angemeldet mit einem anderen Konto geöffnet | Hinweis statt „keine offene Einladung“ (heute: Bestätigen endet in 404-Text „abgelaufen/benutzt“) | offen, Befund Review C2 (Abmelden nötig) |
 
+## Block C1 – Apps je Veranstaltung aktivieren (ADR-0125, 22.11.2026)
+
+Voraussetzung: Backend ab `a6041a20` (Migration `V202611221100`); gegen ein älteres Backend gelten alle Apps als
+aktiviert und der Abschnitt zeigt alle an, Speichern ist dort wirkungslos (das Feld kennt der Server nicht).
+
+| Nr. | Fall | Erwartung | Stand |
+|---|---|---|---|
+| C1-1 | Leitung: DM › Veranstaltung einrichten › Apps | acht Zeilen mit Satz, Regattabüro ohne Schalter („An“), übrige mit Schalter; Bestand: alle an | 22.11. an 5179 gegen 8139 (vor C1) gesehen: acht Zeilen, sieben Schalter alle an; Speichern gegen ein Backend ab C1 offen |
+| C1-2 | Leitung: Materialvermietung aus | Zeile „gespeichert“; „Anbieter einladen“ verschwindet; App-Umschalter und Startseite ohne Materialvermietung, ohne Neuladen | Darstellung 22.11. mit simulierter Antwort (`apps: [raceOffice, referee]`) gesehen: Schalter folgen, „Anbieter der Veranstaltung“ fehlt, Startseite nur Regattabüro und Schiedsrichter; Speichern offen |
+| C1-3 | Tiefer Link `/event/<DM>/material` bei abgeschalteter Materialvermietung (Admin bzw. Materialanbieter; die Leitung leitet der Routen-Guard wie vor C1 auf `/dashboard`, sie hält MATERIAL nicht) | „Materialvermietung ist für diese Veranstaltung nicht aktiviert“; Admin mit „Apps einrichten“, Materialanbieter ohne Knopf | offen |
+| C1-3a | Tiefer Link `/event/<DM>/timing/leitstand` als Leitung bei abgeschalteter Zeitnahme | Zustand „Zeitnahme ist für diese Veranstaltung nicht aktiviert“ mit „Apps einrichten“ → `/setup#apps` | 22.11. mit simulierter Antwort gesehen |
+| C1-4 | Zeitnahme aus: geteilter Posten-Link im zweiten Browser | Gerät zeigt „Link ungültig“; nach Einschalten derselbe Link wieder gültig | offen (per Test `EventAppsTest`) |
+| C1-5 | Anzeigen aus: geöffnetes Board per Geräte-Link | Board verliert die Verbindung bzw. zeigt beim nächsten Abruf „ungültig“; nach Einschalten wieder da | offen |
+| C1-6 | Livestream aus: Szene in Wirecast/OBS | Szene leer/ungültig; nach Einschalten ohne neuen Link wieder da | offen |
+| C1-7 | Materialvermietung aus: Verein öffnet den Meldeassistenten | keine Leihmaterial-Auswahl; vorhandene Anfragen bleiben (nach Einschalten wieder sichtbar) | offen |
+| C1-8 | Sprecher aus: `/speaker/event/<DM>` als Sprecher | Zustand „nicht aktiviert“ ohne Knopf | offen |
+| C1-9 | Neue Veranstaltung anlegen | danach nur Regattabüro aktiv; Apps direkt in „Einrichten › Apps“ einschalten | offen |
+| C1-10 | Zwei Schalter schnell nacheinander | beide Änderungen gespeichert (kein Zurückspringen des ersten) | offen |
+| C1-11 | Ohne UPDATE EVENT (etwa Helfer-Koordination mit READ STAFF) auf Einrichten | Abschnitt Apps ohne Schalter | offen |
+
