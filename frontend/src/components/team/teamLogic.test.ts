@@ -1,7 +1,8 @@
 import {describe, expect, it} from 'vitest'
-import type {PrivilegeDto, RoleAssignmentDto, RoleDto} from '@api/types.gen.ts'
+import type {GrantDto, PrivilegeDto, RoleAssignmentDto, RoleDto} from '@api/types.gen.ts'
 import {
     assignableRolesInContext,
+    canReadOrganizerTeam,
     dialogRoleIds,
     eventAssignmentCount,
     peopleToLoad,
@@ -158,5 +159,26 @@ describe('dialogRoleIds', () => {
         expect(dialogRoleIds(list, 'org-a')).toEqual(['platform', 'lead'])
         expect(dialogRoleIds(list, undefined)).toEqual(['platform', 'lead', 'other'])
         expect(eventAssignmentCount(list)).toBe(1)
+    })
+})
+
+describe('Team des Ausrichters lesend unter der Veranstaltung', () => {
+    const staff = (where: Partial<GrantDto>): GrantDto => ({
+        privilegeId: 'read-staff',
+        action: 'READ',
+        resource: 'STAFF',
+        scope: 'GLOBAL',
+        ...where,
+    })
+    it('nur mit READ STAFF beim Ausrichter oder plattformweit (sonst 403 beim Abruf)', () => {
+        expect(canReadOrganizerTeam([staff({organizerId: 'org-a'})], 'org-a')).toBe(true)
+        expect(canReadOrganizerTeam([staff({})], 'org-a')).toBe(true)
+        expect(
+            canReadOrganizerTeam([staff({eventId: 'ev-1', eventOrganizerId: 'org-a'})], 'org-a'),
+        ).toBe(false)
+        expect(canReadOrganizerTeam([staff({organizerId: 'org-b'})], 'org-a')).toBe(false)
+    })
+    it('ohne grants (älteres Backend) wie bisher: abrufen', () => {
+        expect(canReadOrganizerTeam(undefined, 'org-a')).toBe(true)
     })
 })

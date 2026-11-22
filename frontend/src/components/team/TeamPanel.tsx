@@ -42,6 +42,7 @@ import {roleLabel} from '@authorization/roleLabels.ts'
 import {EmptyState, ErrorState, LoadingState} from '@components/ui'
 import {
     assignableRolesInContext,
+    canReadOrganizerTeam,
     peopleToLoad,
     roleChangeSteps,
     rowEditable,
@@ -118,7 +119,12 @@ const TeamPanel = ({target}: {target: TeamTarget}) => {
     })
     // Wer beim Ausrichter zugewiesen ist, arbeitet an jeder seiner Veranstaltungen: lesend, nur
     // wenn der Betrachter das Team des Ausrichters sehen darf (sonst bleibt der Block weg).
-    const inheritedOrganizer = target.kind === 'event' ? target.organizerId : undefined
+    const inheritedOrganizer =
+        target.kind === 'event' &&
+        target.organizerId !== undefined &&
+        canReadOrganizerTeam(user.grants, target.organizerId)
+            ? target.organizerId
+            : undefined
     const inherited = useFetch(
         signal => getOrganizerStaff({signal, path: {organizerId: inheritedOrganizer ?? ''}}),
         {

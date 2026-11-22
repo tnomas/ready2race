@@ -1,5 +1,5 @@
-import type {RoleAssignmentDto, RoleDto} from '@api/types.gen.ts'
-import {isPlatformOnly} from '@authorization/access.ts'
+import type {GrantDto, RoleAssignmentDto, RoleDto} from '@api/types.gen.ts'
+import {hasPrivilege, isPlatformOnly, privilegesIn} from '@authorization/access.ts'
 
 /**
  * Reine Regeln der Team-Fläche (ADR-0124): wer an einer Veranstaltung bzw. beim Ausrichter welche
@@ -124,3 +124,19 @@ export const dialogRoleIds = (
 /** Wie viele Zuweisungen an Veranstaltungen das Konto hat (Hinweis im Konto-Dialog). */
 export const eventAssignmentCount = (assignments: RoleAssignmentDto[]): number =>
     assignments.filter(a => a.eventId).length
+
+/**
+ * Darf der Betrachter das Team des Ausrichters lesen? Die Team-Fläche einer Veranstaltung zeigt es
+ * lesend darunter; wer STAFF nur an der Veranstaltung hält, bekäme beim Abruf 403 - dann bleibt der
+ * Block weg, ohne zu fragen. Ohne `grants` (älteres Backend) entscheidet weiter der Server.
+ */
+export const canReadOrganizerTeam = (
+    grants: GrantDto[] | undefined,
+    organizerId: string,
+): boolean =>
+    grants === undefined ||
+    hasPrivilege(privilegesIn(grants, {kind: 'organizer', organizerId}), {
+        action: 'READ',
+        resource: 'STAFF',
+        scope: 'GLOBAL',
+    })
