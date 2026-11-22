@@ -752,6 +752,7 @@ object EventInfoService {
                         )
                     },
                     material = materialForTeam(first),
+                    ratingCategory = ratingCategoryRef(first),
                 )
             }
 
@@ -807,6 +808,7 @@ object EventInfoService {
                         )
                     },
                     material = materialForTeam(first),
+                    ratingCategory = ratingCategoryRef(first),
                 )
             }
 

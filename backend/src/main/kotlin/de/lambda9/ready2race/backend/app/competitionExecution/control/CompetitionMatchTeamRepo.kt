@@ -206,6 +206,10 @@ object CompetitionMatchTeamRepo {
                 // Aufstellung, und am Steg war nicht zu erkennen, dass es nicht kommt.
                 COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.isNotNull.`as`("deregistered"),
                 COMPETITION_DEREGISTRATION.REASON.`as`("deregistration_reason"),
+                // Wertungskategorie schon vor dem Ergebnis (Befund R-35, Sprecher-Startliste).
+                RATING_CATEGORY.ID.`as`(RATING_CATEGORY_ID),
+                RATING_CATEGORY.NAME.`as`(RATING_CATEGORY_NAME),
+                EVENT_RATING_CATEGORY.SORT_ORDER.`as`(RATING_CATEGORY_SORT_ORDER),
                 EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.NUMBER.`as`(MATERIAL_NUMBER),
                 EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.LABEL.`as`(MATERIAL_LABEL),
                 EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.CATEGORY.`as`(MATERIAL_CATEGORY),
@@ -230,6 +234,12 @@ object CompetitionMatchTeamRepo {
                 )
                 .leftJoin(EVENT_REGISTRATION).on(EVENT_REGISTRATION.ID.eq(COMPETITION_REGISTRATION.EVENT_REGISTRATION))
                 .leftJoin(EVENT).on(EVENT_REGISTRATION.EVENT.eq(EVENT.ID))
+                .leftJoin(RATING_CATEGORY).on(RATING_CATEGORY.ID.eq(COMPETITION_REGISTRATION.RATING_CATEGORY))
+                .leftJoin(EVENT_RATING_CATEGORY)
+                .on(
+                    EVENT_RATING_CATEGORY.EVENT.eq(EVENT_REGISTRATION.EVENT)
+                        .and(EVENT_RATING_CATEGORY.RATING_CATEGORY.eq(RATING_CATEGORY.ID))
+                )
                 .leftJoin(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM)
                 .on(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.COMPETITION_MATCH_TEAM.eq(COMPETITION_MATCH_TEAM.ID))
                 .where(COMPETITION_MATCH_TEAM.COMPETITION_MATCH.eq(matchId))
@@ -292,6 +302,10 @@ object CompetitionMatchTeamRepo {
                 TIMECODE.TIME,
                 TIMECODE.BASE_UNIT,
                 TIMECODE.MILLISECOND_PRECISION,
+                // Wertungskategorie schon vor dem Ergebnis (Befund R-35, Sprecher-Startliste).
+                RATING_CATEGORY.ID.`as`(RATING_CATEGORY_ID),
+                RATING_CATEGORY.NAME.`as`(RATING_CATEGORY_NAME),
+                EVENT_RATING_CATEGORY.SORT_ORDER.`as`(RATING_CATEGORY_SORT_ORDER),
                 EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.NUMBER.`as`(MATERIAL_NUMBER),
                 EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.LABEL.`as`(MATERIAL_LABEL),
                 EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.CATEGORY.`as`(MATERIAL_CATEGORY),
@@ -316,6 +330,12 @@ object CompetitionMatchTeamRepo {
                 )
                 .leftJoin(EVENT_REGISTRATION).on(EVENT_REGISTRATION.ID.eq(COMPETITION_REGISTRATION.EVENT_REGISTRATION))
                 .leftJoin(EVENT).on(EVENT_REGISTRATION.EVENT.eq(EVENT.ID))
+                .leftJoin(RATING_CATEGORY).on(RATING_CATEGORY.ID.eq(COMPETITION_REGISTRATION.RATING_CATEGORY))
+                .leftJoin(EVENT_RATING_CATEGORY)
+                .on(
+                    EVENT_RATING_CATEGORY.EVENT.eq(EVENT_REGISTRATION.EVENT)
+                        .and(EVENT_RATING_CATEGORY.RATING_CATEGORY.eq(RATING_CATEGORY.ID))
+                )
                 .leftJoin(TIMECODE).on(COMPETITION_MATCH_TEAM.TIMECODE.eq(TIMECODE.ID))
                 .leftJoin(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM)
                 .on(EFFECTIVE_MATERIAL_FOR_MATCH_TEAM.COMPETITION_MATCH_TEAM.eq(COMPETITION_MATCH_TEAM.ID))

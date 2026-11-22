@@ -19898,6 +19898,11 @@ components:
             - $ref: '#/components/schemas/MaterialForTeamDto'
           nullable: true
           description: "the effective material item of this team in this match; null without a confirmed boat request"
+        ratingCategory:
+          allOf:
+            - $ref: '#/components/schemas/RatingCategoryRefDto'
+          nullable: true
+          description: "the rating category of this boat, already before the result (speaker start list); null when it has none"
 
     UpcomingMatchParticipantInfo:
       type: object
@@ -22628,6 +22633,11 @@ components:
             - $ref: '#/components/schemas/MaterialForTeamDto'
           nullable: true
           description: "the effective material item of this team in this match; null without a confirmed boat request"
+        ratingCategory:
+          allOf:
+            - $ref: '#/components/schemas/RatingCategoryRefDto'
+          nullable: true
+          description: "the rating category of this boat, already before the result (speaker start list); null when it has none"
 
     ProduceInvoicesRequest:
       type: object

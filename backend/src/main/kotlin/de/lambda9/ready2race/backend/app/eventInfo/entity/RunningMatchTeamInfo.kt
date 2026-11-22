@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.eventInfo.entity
 
 import de.lambda9.ready2race.backend.app.competitionExecution.entity.MatchTeamLapDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialForTeamDto
+import de.lambda9.ready2race.backend.app.ratingcategory.entity.RatingCategoryRef
 import java.util.UUID
 
 data class RunningMatchTeamInfo(
@@ -53,4 +54,9 @@ data class RunningMatchTeamInfo(
      * `effective_material_for_match_team`, Task 6.1) - null ohne bestätigte Boots-Anfrage.
      */
     val material: MaterialForTeamDto? = null,
+    /**
+     * Die Wertungskategorie des Bootes (Befund R-35): die Moderation sagt sie schon vor dem Lauf an.
+     * Null ohne Kategorie.
+     */
+    val ratingCategory: RatingCategoryRef? = null,
 )

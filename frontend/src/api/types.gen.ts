@@ -4773,6 +4773,10 @@ export type RunningMatchTeamInfo = {
      * the effective material item of this team in this match; null without a confirmed boat request
      */
     material?: MaterialForTeamDto | null
+    /**
+     * the rating category of this boat, already before the result (speaker start list); null when it has none
+     */
+    ratingCategory?: RatingCategoryRefDto | null
 }
 
 export type ScheduleImportResultDto = {
@@ -6005,6 +6009,10 @@ export type UpcomingMatchTeamInfo = {
      * the effective material item of this team in this match; null without a confirmed boat request
      */
     material?: MaterialForTeamDto | null
+    /**
+     * the rating category of this boat, already before the result (speaker start list); null when it has none
+     */
+    ratingCategory?: RatingCategoryRefDto | null
 }
 
 export type UpdateAppUserRequest = {

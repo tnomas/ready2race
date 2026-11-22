@@ -110,6 +110,8 @@ const fromUpcoming = (match: UpcomingCompetitionMatchInfo): SpeakerMatch => ({
         clubsFull: team.clubsFull,
         participants: team.participants,
         material: team.material,
+        // Schon in der Startliste (Befund R-35): die Moderation sagt die Kategorie vor dem Lauf an.
+        ratingCategory: team.ratingCategory?.name ?? null,
     })),
 })
 
@@ -137,6 +139,8 @@ const fromRunning = (match: RunningMatchInfo): SpeakerMatch => ({
         failedReason: team.failedReason,
         participants: team.participants,
         material: team.material,
+        // Schon in der Startliste (Befund R-35): die Moderation sagt die Kategorie vor dem Lauf an.
+        ratingCategory: team.ratingCategory?.name ?? null,
     })),
 })
 
