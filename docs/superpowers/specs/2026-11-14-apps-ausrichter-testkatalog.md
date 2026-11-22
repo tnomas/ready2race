@@ -424,9 +424,14 @@ Testdaten: Lauf-DB `r2r_apps_b2` (zweiter Ausrichter „Review-Ausrichter B“, 
 | B4a-2 | Leitung B: Veranstaltungsliste der Verwaltung | nur Veranstaltungen von B (auch unveröffentlichte) | per API gesehen; Oberfläche offen |
 | B4a-3 | Leitung B: Rechnungen, Rollen | nur Rechnungen von B; Jobs plus eigene Rollen von B | per API gesehen; Oberfläche offen |
 | B4a-4 | Leitung B: Konten und Einladungen | Mitglieder von B und Konten ohne Ausrichter-Bindung; keine Mitglieder nur von A | per API gesehen; Oberfläche offen |
-| B4a-5 | Installation mit einem Ausrichter (8139/Produktion): jede Liste als Admin, Leitung, Vereinskonto | wie vor B4a, keine Kopfzeile im Netzwerk-Tab | offen |
-| B4a-6 | Betreiber bei zwei Ausrichtern ohne Kopfzeile: `/fee` bzw. Katalogseite | 400 `ORGANIZER_REQUIRED`; `/club` und `/user` gehen | per Test (`OrganizerListSeparationTest`); Oberfläche zeigt allgemeine Fehlermeldung, offen |
+| B4a-5 | Installation mit einem Ausrichter (8139/Produktion): jede Liste als Admin, Leitung, Vereinskonto | wie vor B4a, keine Kopfzeile im Netzwerk-Tab | Review 22.11.: 16 Konten × 22 Routen per API gegen 8139 ohne 400/500; im Browser Admin, nur-DM, Vereinskonto, Anbieter, Kasse, anonym durch Startseite, Liste, DM/Nachtregatta, Vorlagen, Rollen, Konten, Rechnungen: keine 400/500, 403 nur auf Seiten außerhalb des Rechts (nur-DM per direkter Adresse), 404 `invoicingInfo` der DM für Kasse und Admin (vorbestehend, Sicht ohne Zeile) |
+| B4a-6 | Betreiber bei zwei Ausrichtern ohne Kopfzeile: `/fee` bzw. Katalogseite, Mailvorlagen | 400 `ORGANIZER_REQUIRED` (auch Mailvorlagen, vorher 500); `/club` und `/user` gehen; Oberfläche zeigt einmal „Für diese Ansicht ist kein Ausrichter gewählt …“ | per Test (`OrganizerListSeparationTest`); Hinweis der Oberfläche offen (nur mit zwei Ausrichtern im Frontend sichtbar) |
 | B4a-7 | Konto mit Zuweisungen bei A und B: Anfragen im Netzwerk-Tab | `X-Organizer` = gemerkte Auswahl (`localStorage['organizer.selected']`), sonst der erste | offen (Vitest `organizerHeader.test.ts`) |
 | B4a-8 | Startseite anonym; dieselbe Liste mit `X-Organizer: <B>` | alle veröffentlichten Veranstaltungen beider Ausrichter; mit Kopfzeile nur B | per Test; Oberfläche offen |
-| B4a-9 | Konto nur an einer unveröffentlichten Veranstaltung: Veranstaltungsliste | die eigene Veranstaltung erscheint | offen |
+| B4a-9 | Konto nur an einer unveröffentlichten Veranstaltung: Veranstaltungsliste | die eigene Veranstaltung erscheint | Review: vor der Behebung fehlte sie (8141, Konto Kasse B); behoben, per Test; Oberfläche offen |
 | B4a-10 | Rechnung, Startliste, Urkunde einer Veranstaltung von B erzeugen | Vorlage bzw. Vorgabe von B, nicht von A | offen |
+| B4a-11 | Leitung A: `GET /user/<Konto nur bei B>` | 404 | Review: vorher 200 mit E-Mail und Rollen (8141); behoben, per Test |
+| B4a-12 | Leitung A: Konto bei A und B in Kontenliste und Einzelansicht | Rollen und Zuweisungen nur bei A bzw. ohne Kontext | per Test; Oberfläche offen |
+| B4a-13 | Leitung A mit `X-Organizer: <B>` auf `/fee`, `/bankAccount`, `/role`, `/user`, `/invoice`, `POST /fee` | 403 (kein Recht bei B); `/event`, `/ratingCategory` 200 mit öffentlicher Sicht von B | Review per API gegen 8141 gesehen |
+| B4a-14 | `X-Organizer` unbekannt bzw. kein UUID | unbekannt 404, unlesbar wie ohne Kopfzeile | Review per API gegen 8141 gesehen |
+| B4a-15 | Konto bei A und B öffnet eine Veranstaltung des nicht gewählten Ausrichters | heute 404 (Kopfzeile widerspricht dem Objekt) – Entscheidung offen, siehe Review B4a | offen |

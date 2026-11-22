@@ -145,7 +145,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   `ContextParams`, Parametername → Objekt → Veranstaltung/Ausrichter), sonst Kopfzeile `X-Organizer`, sonst der eine
   Ausrichter aus den Zuweisungen des Kontos, sonst der einzige der Installation (ADR-0123); bleibt er unbestimmt und
   trägt nur ein volles Recht des Ausrichters/der Veranstaltung die Anfrage, antwortet sie 400 `ORGANIZER_REQUIRED`
-  (Plattform-Routen und OWN laufen weiter). Objekte, die nicht zusammengehören, ergeben 404. Die Route bekommt den Nutzer **auf den Kontext verengt** (`Access.narrow`): `privileges` enthält nur, was dort
+  (Plattform-Routen und OWN laufen weiter; eine Route mit Plattform-Recht, deren Daten dem Ausrichter gehören, ruft nach
+  der Prüfung `requireOrganizer()`, sonst stirbt `ofRequest()` mit 500). Objekte, die nicht zusammengehören, ergeben 404. Die Route bekommt den Nutzer **auf den Kontext verengt** (`Access.narrow`): `privileges` enthält nur, was dort
   gilt, `GLOBAL` heißt „voll im geprüften Kontext“. Eine neue Route mit neuem Pfadparameter trägt ihn in
   `ContextParams` ein (sonst rot im `RouteSeparationTest`). **Objekt-Kennungen im Rumpf** (Wettkampf, Tag, Katalog,
   Station …) prüft die Route selbst mit `requireInContext` (Pfad trägt den Kontext) bzw. `authenticateIn` (Kontext
@@ -209,7 +210,9 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Veranstaltung hängt (Rechnung, Rechnungszähler), nimmt den Ausrichter der Veranstaltung. **Lesen filtert** (ADR-0123):
   jede Liste und Zuordnung des Ausrichters über `OrganizerContext.ofRequest()`, an einer Veranstaltung über deren
   Ausrichter; eine neue GET-Liste ohne Pfadparameter braucht eine Zeile im `OrganizerListSeparationTest`. Konten
-  gehören der Plattform: Betreiber sehen alle, ein Ausrichter alle, die nicht nur an andere Ausrichter gebunden sind;
+  gehören der Plattform: Betreiber sehen alle, ein Ausrichter alle, die nicht nur an andere Ausrichter gebunden sind (Liste
+  und Einzelabruf `GET /user/{id}`, Zuweisungen und Rollen anderer Ausrichter ausgeblendet; `userId` ist ein
+  Plattform-Parameter, die Kontextprüfung sieht solche Einzelabrufe nicht);
   öffentliche Listen zeigen alle Ausrichter (`X-Organizer` grenzt ein). Die Pflichtspalten haben noch einen Default auf
   `FIRST_ORGANIZER` (Abbau offen, B4b); neuer Code setzt `organizer` trotzdem immer ausdrücklich. Der WebDAV-Import
   übernimmt keine Ausrichter-Kennung aus dem Export, sondern setzt den Zielausrichter (`webDAV/entity/ImportOrganizer.kt`).

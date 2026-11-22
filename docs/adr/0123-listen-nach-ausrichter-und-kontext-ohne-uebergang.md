@@ -74,6 +74,14 @@ mehr als einen Ausrichter nennen (`organizerId` bzw. `eventOrganizerId`); die Au
   Ausrichter gebunden sind, zeigen in der Kontenliste auch Rollen des anderen; die Spalten-Vorgaben auf
   `FIRST_ORGANIZER` bestehen weiter (B4b).
 
+- Review B4a (22.11.2026): Der Einzelabruf eines Kontos (`GET /user/{userId}`) folgt der Kontenregel der Liste (404
+  sonst), und Liste wie Einzelabruf eines Ausrichters blenden Zuweisungen und Rollen anderer Ausrichter aus – der Punkt
+  „zeigen auch Rollen des anderen“ ist damit geschlossen. Routen mit Plattform-Recht, deren Daten dem Ausrichter gehören
+  (Mailvorlagen), antworten bei unbestimmtem Ausrichter ebenfalls 400 `ORGANIZER_REQUIRED` (`requireOrganizer()`).
+  „Dazu immer die, an denen das Konto eine Zuweisung hat“ gilt jetzt auch ohne READ EVENT im Kontext (aus der Sitzung).
+  Offen: Die Oberfläche sendet `X-Organizer` auch bei Anfragen mit Objekt; für ein Konto bei mehreren Ausrichtern
+  widerspricht die Kopfzeile dann den Objekten des anderen Ausrichters (404, ADR-0115) – zu entscheiden mit C3.
+
 ## Quellen
 
 - Commits: `aed39f8a` (Filter und Kontextauflösung), `4295c74b` (Kopfzeile in der Oberfläche), `2394cdc3` (tote Batch-Schreiber)
