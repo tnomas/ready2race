@@ -314,6 +314,10 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Reiter sind `?tab=` mit `validateSearch` und reiner Logik in `*Logic.ts`; ungültige Werte fallen auf die
   Startseite zurück (ADR-0103, ADR-0112). Bereiche im App-Verzeichnis: `visible` bedient, `read` lesend sichtbar,
   `writes` schreibend gehalten; Einstieg ist der erste schreibend gehaltene Bereich (ADR-0114).
+  Spuren einer App in anderen Apps (Knöpfe, Spalten, Hinweise) fragen `useAppActive(id)` aus dem App-Verzeichnis
+  (`pages/event/useAppActive.ts`; außerhalb einer Veranstaltung gilt jede App als aktiv). Auswahlen aus Katalogen des
+  Ausrichters zeigen bei leerem Katalog `OrganizerCatalogNotice` (`@components/ui`), das den Weg zur Pflege nur mit
+  dem Recht beim Ausrichter anbietet.
 - **Apps je Veranstaltung (ADR-0125):** `event.apps` (Kennungen `EventAppKey` = `ACTIVATABLE_APPS`, Regattabüro und
   Verein immer). Ob eine App zu sehen ist, entscheidet nur `isAppActive` im App-Verzeichnis („aktiviert und
   sichtbar“); `EventUserScope` setzt `activeApps` am verengten Nutzer, fehlt das Feld, gilt jede App. Keine eigene
