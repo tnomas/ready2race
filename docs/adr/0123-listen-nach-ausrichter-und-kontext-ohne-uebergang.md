@@ -82,6 +82,13 @@ mehr als einen Ausrichter nennen (`organizerId` bzw. `eventOrganizerId`); die Au
   Offen: Die Oberfläche sendet `X-Organizer` auch bei Anfragen mit Objekt; für ein Konto bei mehreren Ausrichtern
   widerspricht die Kopfzeile dann den Objekten des anderen Ausrichters (404, ADR-0115) – zu entscheiden mit C3.
 
+- C2 (22.11.2026): **Das Objekt bestimmt den Kontext, die Kopfzeile wählt nur ohne Objekt.** Trägt eine Anfrage ein
+  Objekt in Pfad oder Query, beachtet `RequestContextResolver.fromObjects` `X-Organizer` nicht mehr (vorher 404
+  `ContextMismatch` bei Widerspruch); die Rechte kommen weiter allein aus den Zuweisungen im Kontext des Objekts. Die
+  Leitung von B mit Kopfzeile A erreicht so ihre eigene Veranstaltung, die Leitung von A mit Kopfzeile A auf einer
+  Veranstaltung von B bekommt wie zuvor keine Rechte (403 statt 404). Widersprechen sich zwei Objekte, bleibt es bei
+  404. Test: `OrganizerContextResolutionTest` („das Objekt bestimmt den Kontext …“).
+
 ## Quellen
 
 - Commits: `aed39f8a` (Filter und Kontextauflösung), `4295c74b` (Kopfzeile in der Oberfläche), `2394cdc3` (tote Batch-Schreiber)

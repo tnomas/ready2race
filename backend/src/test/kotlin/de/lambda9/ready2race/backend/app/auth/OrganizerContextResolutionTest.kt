@@ -1,6 +1,7 @@
 package de.lambda9.ready2race.backend.app.auth
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import de.lambda9.ready2race.backend.app.auth.boundary.Access
 import de.lambda9.ready2race.backend.app.auth.boundary.RequestContextResolver
 import de.lambda9.ready2race.backend.app.auth.entity.Grant
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
@@ -80,5 +81,35 @@ class OrganizerContextResolutionTest {
         // Nur eigener Bereich (Vereinsvertreter): kein Ausrichter nötig.
         val clubRep = user(grant(Privilege.ReadEventOwn))
         assertFalse(organizerRequired(true, clubRep, listOf(Privilege.Resource.EVENT)))
+    }
+
+    @Test
+    fun `das Objekt bestimmt den Kontext, eine abweichende Kopfzeile waehlt nichts`() = testComprehension {
+        !addOrganizerB()
+        val eventA = UUID.randomUUID()
+        val eventB = UUID.randomUUID()
+        !Jooq.query {
+            execute("insert into event (id, name, organizer, published, created_at, updated_at) values (?, 'A', ?, true, now(), now())", eventA, FIRST_ORGANIZER)
+            execute("insert into event (id, name, organizer, published, created_at, updated_at) values (?, 'B', ?, true, now(), now())", eventB, orgB)
+        }
+        fun onEvent(event: UUID, header: UUID?, user: AppUserWithPrivilegesRecord) =
+            RequestContextResolver.resolve(listOf("eventId" to event.toString()), "/api/event/$event", header, user)
+
+        // Leitung von B, deren Oberfläche Kopfzeile A sendet (Konto bei mehreren Ausrichtern), auf ihre
+        // eigene Veranstaltung: Kontext ist die Veranstaltung von B, ihre Rechte gelten dort.
+        val leaderOfB = user(grant(Privilege.ReadEventGlobal, organizer = orgB), grant(Privilege.ReadEventGlobal, event = eventA, eventOrganizer = FIRST_ORGANIZER))
+        val own = !onEvent(eventB, FIRST_ORGANIZER, leaderOfB)
+        assertEquals(eventB, (own as RequestContext.Event).id)
+        assertEquals(orgB, own.organizer)
+        assertTrue(Access.narrow(leaderOfB, own).privileges!!.isNotEmpty())
+
+        // Leitung von A mit Kopfzeile A auf die Veranstaltung von B: Kontext B, keine Rechte von A dort.
+        val leaderOfA = user(grant(Privilege.ReadEventGlobal, organizer = FIRST_ORGANIZER))
+        val foreign = !onEvent(eventB, FIRST_ORGANIZER, leaderOfA)
+        assertEquals(orgB, foreign.organizerId)
+        assertTrue(Access.narrow(leaderOfA, foreign).privileges!!.isEmpty())
+
+        // Ohne Objekt wählt die Kopfzeile weiter.
+        assertEquals(RequestContext.Organizer(orgB) to false, !resolve(leaderOfA, header = orgB))
     }
 }

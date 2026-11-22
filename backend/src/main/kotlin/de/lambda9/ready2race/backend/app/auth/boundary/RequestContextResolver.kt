@@ -20,8 +20,8 @@ const val ORGANIZER_HEADER = "X-Organizer"
 /**
  * Löst den Kontext einer Anfrage einmal auf (Design 6.5, ADR-0123), in dieser Reihenfolge:
  *
- * 1. aus den Objekten in Pfad und Query ([ContextParams]),
- * 2. aus der Kopfzeile [ORGANIZER_HEADER],
+ * 1. aus den Objekten in Pfad und Query ([ContextParams]); eine Kopfzeile wird dann nicht beachtet,
+ * 2. ohne Objekt aus der Kopfzeile [ORGANIZER_HEADER],
  * 3. aus den Zuweisungen des Kontos, wenn sie genau einen Ausrichter nennen (beim Ausrichter oder an
  *    seinen Veranstaltungen),
  * 4. aus der Installation, wenn sie genau einen Ausrichter hat (Regel der Ein-Ausrichter-Installation,
@@ -70,7 +70,7 @@ object RequestContextResolver {
         header: UUID?,
         user: AppUserWithPrivilegesRecord,
     ): App<AuthError, Pair<RequestContext, Boolean>> = KIO.comprehension {
-        val explicit = !fromObjects(params, path, header)
+        val explicit = !fromObjects(params, path)
         if (explicit != null) KIO.ok(explicit to false) else fromHeaderOrAssignments(header, user)
     }
 
@@ -82,7 +82,7 @@ object RequestContextResolver {
 
     /** Gehören die Objekte dieser Parameter zusammen? Unabhängig von einer Sitzung. */
     fun checkConsistent(params: List<Pair<String, String>>, path: String): App<AuthError, Unit> =
-        fromObjects(params, path, null).map { }
+        fromObjects(params, path).map { }
 
     /** Wem gehören die Objekte dieser Parameter? */
     fun ownersOf(params: List<Pair<String, String>>, path: String): App<Nothing, List<ContextParams.Owner>> =
@@ -93,10 +93,16 @@ object RequestContextResolver {
             })
         }
 
+    /**
+     * Der Kontext aus den Objekten der Anfrage. Eine Kopfzeile `X-Organizer` spielt hier keine Rolle
+     * (ADR-0123, Konsequenzen C2): Die Oberfläche sendet sie bei jeder Anfrage eines Kontos mit
+     * mehreren Ausrichtern; trägt die Anfrage ein Objekt, bestimmt dieses den Kontext, und die Rechte
+     * kommen allein aus den Zuweisungen dort. Eine widersprechende Kopfzeile abzulehnen machte jedes
+     * Objekt des nicht gewählten Ausrichters unerreichbar, ohne etwas zu schützen.
+     */
     private fun fromObjects(
         params: List<Pair<String, String>>,
         path: String,
-        header: UUID?,
     ): App<AuthError, RequestContext?> = KIO.comprehension {
         val owners = params.mapNotNull { (name, value) ->
             val param = ContextParams.lookup(name, path) ?: return@mapNotNull null
@@ -116,12 +122,9 @@ object RequestContextResolver {
                 KIO.ok(RequestContext.Platform)
             } else {
                 !KIO.failOn(organizer != null && organizer != event.organizer) { AuthError.ContextMismatch }
-                !KIO.failOn(header != null && header != event.organizer) { AuthError.ContextMismatch }
                 KIO.ok(event)
             }
         } else if (organizer != null) {
-            // Eine Kopfzeile, die einem Objekt der Anfrage widerspricht, ist ein Fehler, kein Hinweis.
-            !KIO.failOn(header != null && header != organizer) { AuthError.ContextMismatch }
             KIO.ok(RequestContext.Organizer(organizer))
         } else {
             KIO.ok(null)
