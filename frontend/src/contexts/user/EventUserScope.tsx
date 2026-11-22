@@ -16,7 +16,8 @@ import {EventAppsReloadContext} from './eventAppsReload.ts'
  *
  * In der Veranstaltung trägt der Nutzer auch ihre aktivierten Apps (`activeApps`, ADR-0125): das
  * App-Verzeichnis entscheidet damit „aktiviert und sichtbar" an einer Stelle. Bis die Antwort da ist
- * und bei einem Backend ohne das Feld gelten alle Apps als aktiviert.
+ * und bei einem Backend ohne das Feld gelten alle Apps als aktiviert; die Weiterleitung von der
+ * Startseite (`EventPage`) wartet deshalb auf die Antwort.
  */
 const EventUserScope = ({children}: PropsWithChildren) => {
     const user = useUser()

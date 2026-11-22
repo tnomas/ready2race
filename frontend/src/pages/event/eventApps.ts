@@ -607,14 +607,19 @@ const isActivatable = (id: EventAppId): id is EventAppKey =>
  * Ob eine App in der Veranstaltung eingeschaltet ist (ADR-0125): Regattabüro und Verein immer, sonst
  * laut Auswahl der Veranstaltung; ohne Angabe (Backend vor C1) jede.
  */
-export const isAppActive = (app: Pick<EventApp, 'id'>, access: EventAppAccess): boolean =>
+export const isAppActive = (
+    app: Pick<EventApp, 'id'>,
+    access: Pick<EventAppAccess, 'activeApps'>,
+): boolean =>
     ALWAYS_ACTIVE_APPS.includes(app.id) ||
     access.activeApps === undefined ||
     (isActivatable(app.id) && access.activeApps.includes(app.id))
 
 /** Ob die App mit der Kennung `id` in der Veranstaltung eingeschaltet ist (für Spuren in anderen Apps). */
-export const isAppIdActive = (id: EventAppId, access: EventAppAccess): boolean =>
-    isAppActive({id}, access)
+export const isAppIdActive = (
+    id: EventAppId,
+    access: Pick<EventAppAccess, 'activeApps'>,
+): boolean => isAppActive({id}, access)
 
 export type VisibleEventApp = EventApp & {visibleAreas: EventArea[]}
 

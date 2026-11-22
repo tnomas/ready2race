@@ -5,6 +5,7 @@ import {speakerColors} from '@components/speaker/speakerData.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useTranslation} from 'react-i18next'
 import {ButtonLink} from '@components/ui'
+import {isAppIdActive} from '../event/eventApps.ts'
 
 const SelectSpeakerEventPage = () => {
     const {t} = useTranslation()
@@ -18,6 +19,11 @@ const SelectSpeakerEventPage = () => {
         },
         deps: [],
     })
+    // Nur Veranstaltungen, in denen die App Sprecher an ist (ADR-0125); die Rechte prüft die
+    // Sprecherseite selbst.
+    const events = (data?.data ?? []).filter(event =>
+        isAppIdActive('speaker', {activeApps: event.apps}),
+    )
 
     return (
         <Box
@@ -35,8 +41,8 @@ const SelectSpeakerEventPage = () => {
                 </Typography>
                 {pending && !data ? (
                     <Throbber />
-                ) : (data?.data.length ?? 0) > 0 ? (
-                    data?.data
+                ) : events.length > 0 ? (
+                    events
                         .sort((a, b) => (a.name > b.name ? 1 : -1))
                         .map(event => (
                             <ButtonLink

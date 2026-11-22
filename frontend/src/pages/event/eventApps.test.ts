@@ -620,7 +620,34 @@ describe('App-Verzeichnis: Aktivierung je Veranstaltung (ADR-0125)', () => {
         expect(inactiveAppAt({segment: 'material', tab: 'requests'}, admin)).toBeNull()
     })
 
+    test('jeder Bereich jeder abschaltbaren App führt abgeschaltet auf „nicht aktiviert“', () => {
+        const misses: string[] = []
+        for (const app of EVENT_APPS) {
+            if (app.id === 'raceOffice' || app.id === 'club') continue
+            const without = only(
+                admin,
+                ACTIVATABLE_APPS.filter(id => id !== app.id),
+            )
+            for (const area of app.areas) {
+                const t = area.target
+                const loc =
+                    t.kind === 'tab'
+                        ? {segment: null, tab: t.tab}
+                        : t.kind === 'page'
+                          ? {segment: t.page, tab: t.materialTab ?? null}
+                          : null
+                if (loc === null) continue
+                // Gemeinsame Adressen, die eine aktive App trägt, bleiben bei ihr.
+                if (locateInEvent(loc, without) !== null) continue
+                if (inactiveAppAt(loc, without)?.id !== app.id) misses.push(`${app.id}/${area.id}`)
+            }
+        }
+        expect(misses).toEqual([])
+    })
+
     test('tiefer Link ohne Recht bleibt, was er war (kein Hinweis auf die App)', () => {
-        expect(inactiveAppAt({segment: 'streamPanel', tab: null}, only(readOnly, ['raceOffice']))).toBeNull()
+        expect(
+            inactiveAppAt({segment: 'streamPanel', tab: null}, only(readOnly, ['raceOffice'])),
+        ).toBeNull()
     })
 })

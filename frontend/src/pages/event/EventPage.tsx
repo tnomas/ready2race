@@ -100,8 +100,13 @@ const EventPage = () => {
             ? workplaceTarget
             : null
     // Wer nur eine App bedient, wird von der Startseite in sie weitergeleitet. Der Sprung ins
-    // Einrichten hat Vorrang – sonst überholte die Weiterleitung ihn.
-    const redirectArea = activeTab === null && !workplaceSetup ? startPageRedirect(user) : null
+    // Einrichten hat Vorrang – sonst überholte die Weiterleitung ihn. Erst mit den Apps der
+    // Veranstaltung (`activeApps`, ADR-0125): vorher gälten alle als aktiviert, und die Weiterleitung
+    // führte in eine abgeschaltete App („nicht aktiviert“) statt auf die Startseite.
+    const redirectArea =
+        activeTab === null && !workplaceSetup && user.activeApps !== undefined
+            ? startPageRedirect(user)
+            : null
     useEffect(() => {
         if (!settingsRequest || !appSettings.available) return
         if (workplaceTarget) {
