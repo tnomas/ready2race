@@ -3873,6 +3873,20 @@
       "account": {
         "title": "Konto"
       }
+    },
+    "assignments": {
+      "title": "Mine opgaver",
+      "entry": "Vagter og opgaver, du er sat på",
+      "now": "Nu",
+      "next": "Som det næste",
+      "past": "Overstået",
+      "tasks": "Åbne opgaver",
+      "due": "Frist: {{when}}",
+      "error": "Dine opgaver kunne ikke indlæses.",
+      "empty": {
+        "title": "Ingen opgaver",
+        "description": "Du er ikke sat på nogen kommende vagt eller åben opgave. Hjælperkoordinationen fordeler opgaverne."
+      }
     }
   },
   "timing": {

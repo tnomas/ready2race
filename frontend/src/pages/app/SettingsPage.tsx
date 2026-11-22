@@ -1,6 +1,7 @@
 import {Button, Divider, Stack, ToggleButton, ToggleButtonGroup, Typography} from '@mui/material'
 import LogoutIcon from '@mui/icons-material/Logout'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
+import EventNoteIcon from '@mui/icons-material/EventNote'
 import {useNavigate} from '@tanstack/react-router'
 import {useTranslation} from 'react-i18next'
 import AppHeader from '@components/qrApp/AppHeader.tsx'
@@ -52,6 +53,14 @@ const SettingsPage = () => {
                     startIcon={<SwapHorizIcon />}
                     onClick={() => void navigate({to: '/app/veranstaltung'})}>
                     {t('app.settings.event.switch')}
+                </Button>
+                <Button
+                    variant="outlined"
+                    size="large"
+                    fullWidth
+                    startIcon={<EventNoteIcon />}
+                    onClick={() => void navigate({to: '/app/einsaetze'})}>
+                    {t('app.assignments.title')}
                 </Button>
             </Stack>
             {scanRights.length > 1 && (

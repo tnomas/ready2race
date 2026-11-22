@@ -3873,6 +3873,20 @@
       "account": {
         "title": "Account"
       }
+    },
+    "assignments": {
+      "title": "My assignments",
+      "entry": "Shifts and tasks you are assigned to",
+      "now": "Now",
+      "next": "Up next",
+      "past": "Past",
+      "tasks": "Open tasks",
+      "due": "Due: {{when}}",
+      "error": "Your assignments could not be loaded.",
+      "empty": {
+        "title": "No assignments",
+        "description": "You are not assigned to any upcoming shift or open task. Assignments are made by the helper coordination."
+      }
     }
   },
   "timing": {

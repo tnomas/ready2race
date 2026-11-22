@@ -1,5 +1,6 @@
 import {Button, Chip, Stack, TextField} from '@mui/material'
 import {useState} from 'react'
+import EventNoteIcon from '@mui/icons-material/EventNote'
 import {useNavigate} from '@tanstack/react-router'
 import {useTranslation} from 'react-i18next'
 import QrNimiqScanner from '@components/qrApp/QrNimiqScanner.tsx'
@@ -95,6 +96,12 @@ const ScanPage = () => {
                     {t('app.scan.manual.open')}
                 </Button>
             )}
+            <Button
+                onClick={() => void navigate({to: '/app/einsaetze'})}
+                startIcon={<EventNoteIcon />}
+                fullWidth>
+                {t('app.assignments.title')}
+            </Button>
             {(Config.mode === 'development' || Config.mode === 'test') && (
                 <Button
                     onClick={() => handleScan('b294a2e0-039d-4ede-bd84-c61a47dd9c04')}

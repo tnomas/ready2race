@@ -3873,6 +3873,20 @@
       "account": {
         "title": "Konto"
       }
+    },
+    "assignments": {
+      "title": "Meine Einsätze",
+      "entry": "Schichten und Aufgaben, für die du eingeteilt bist",
+      "now": "Jetzt",
+      "next": "Als Nächstes",
+      "past": "Vorbei",
+      "tasks": "Offene Aufgaben",
+      "due": "Fällig: {{when}}",
+      "error": "Deine Einsätze konnten nicht geladen werden.",
+      "empty": {
+        "title": "Keine Einsätze",
+        "description": "Du bist für keine kommende Schicht und keine offene Aufgabe eingeteilt. Eingeteilt wird von der Helfer-Koordination."
+      }
     }
   },
   "timing": {

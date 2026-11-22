@@ -131,6 +131,7 @@ const AppEntryPage = lazyPage(() => import('./pages/app/AppEntryPage.tsx'))
 const EventChoicePage = lazyPage(() => import('./pages/app/EventChoicePage.tsx'))
 const WorldsPage = lazyPage(() => import('./pages/app/WorldsPage.tsx'))
 const ScanPage = lazyPage(() => import('./pages/app/ScanPage.tsx'))
+const MyAssignmentsPage = lazyPage(() => import('./pages/app/MyAssignmentsPage.tsx'))
 const ScanResultPage = lazyPage(() => import('./pages/app/ScanResultPage.tsx'))
 const SettingsPage = lazyPage(() => import('./pages/app/SettingsPage.tsx'))
 const ForbiddenPage = lazyPage(() => import('./pages/app/ForbiddenPage.tsx'))
@@ -927,6 +928,16 @@ export const appSettingsRoute = createRoute({
     },
 })
 
+export const appAssignmentsRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: 'einsaetze',
+    component: MyAssignmentsPage,
+    beforeLoad: ({context}) => {
+        checkAuthApp(context)
+        requireAppEvent()
+    },
+})
+
 export const appDashboardRoute = createRoute({
     getParentRoute: () => appRoute,
     path: 'dashboard',
@@ -1297,6 +1308,7 @@ const routeTree = rootRoute.addChildren([
         appScanRoute,
         appScanResultRoute,
         appSettingsRoute,
+        appAssignmentsRoute,
         appDashboardRoute,
         appTimingRoute.addChildren([
             appTimingIndexRoute,

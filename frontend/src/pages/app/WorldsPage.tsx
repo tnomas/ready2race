@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner'
 import SportsIcon from '@mui/icons-material/Sports'
+import EventNoteIcon from '@mui/icons-material/EventNote'
 import AppHeader from '@components/qrApp/AppHeader.tsx'
 import AppColumn from '@components/qrApp/AppColumn.tsx'
 import AppEntryCard from '@components/qrApp/AppEntryCard.tsx'
@@ -56,6 +57,12 @@ const WorldsPage = () => {
                 />
             )}
             {worlds.includes('TIMING') && <TimingStationList heading={t('app.world.TIMING')} />}
+            <AppEntryCard
+                icon={<EventNoteIcon />}
+                title={t('app.assignments.title')}
+                description={t('app.assignments.entry')}
+                onClick={() => void navigate({to: '/app/einsaetze'})}
+            />
         </AppColumn>
     )
 }
