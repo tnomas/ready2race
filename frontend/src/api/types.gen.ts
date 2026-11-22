@@ -6464,6 +6464,16 @@ export type RemoveEventRoleResponse = void
 
 export type RemoveEventRoleError = ApiError
 
+export type GetEventStaffInvitationsData = {
+    path: {
+        eventId: string
+    }
+}
+
+export type GetEventStaffInvitationsResponse = Array<AppUserInvitationDto>
+
+export type GetEventStaffInvitationsError = ApiError
+
 export type InviteEventStaffData = {
     body: InviteRequest
     path: {
@@ -6474,6 +6484,29 @@ export type InviteEventStaffData = {
 export type InviteEventStaffResponse = void
 
 export type InviteEventStaffError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type DeleteEventStaffInvitationData = {
+    path: {
+        eventId: string
+        invitationId: string
+    }
+}
+
+export type DeleteEventStaffInvitationResponse = void
+
+export type DeleteEventStaffInvitationError = ApiError
+
+export type ResendEventStaffInvitationData = {
+    body: ResendInvitationRequest
+    path: {
+        eventId: string
+        invitationId: string
+    }
+}
+
+export type ResendEventStaffInvitationResponse = void
+
+export type ResendEventStaffInvitationError = BadRequestError | ApiError | UnprocessableEntityError
 
 export type GetOrganizerStaffData = {
     path: {
@@ -6507,6 +6540,16 @@ export type RemoveOrganizerRoleResponse = void
 
 export type RemoveOrganizerRoleError = ApiError
 
+export type GetOrganizerStaffInvitationsData = {
+    path: {
+        organizerId: string
+    }
+}
+
+export type GetOrganizerStaffInvitationsResponse = Array<AppUserInvitationDto>
+
+export type GetOrganizerStaffInvitationsError = ApiError
+
 export type InviteOrganizerStaffData = {
     body: InviteRequest
     path: {
@@ -6517,6 +6560,32 @@ export type InviteOrganizerStaffData = {
 export type InviteOrganizerStaffResponse = void
 
 export type InviteOrganizerStaffError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type DeleteOrganizerStaffInvitationData = {
+    path: {
+        invitationId: string
+        organizerId: string
+    }
+}
+
+export type DeleteOrganizerStaffInvitationResponse = void
+
+export type DeleteOrganizerStaffInvitationError = ApiError
+
+export type ResendOrganizerStaffInvitationData = {
+    body: ResendInvitationRequest
+    path: {
+        invitationId: string
+        organizerId: string
+    }
+}
+
+export type ResendOrganizerStaffInvitationResponse = void
+
+export type ResendOrganizerStaffInvitationError =
+    | BadRequestError
+    | ApiError
+    | UnprocessableEntityError
 
 export type AcceptUserInvitationData = {
     body: AcceptInvitationRequest

@@ -137,6 +137,75 @@ class StaffAssignmentTest {
     }
 
     /**
+     * Offene Einladungen im Team (Restposten 22.11.): sehen, zurückziehen und erneut senden nur im
+     * Kontext der Einladung. Eine Einladung an A1 erscheint nicht bei A2, A2 zieht sie nicht zurück,
+     * und eine Einladung ohne Kontext (Verwaltung) erreicht das Team gar nicht.
+     */
+    @Test
+    fun `offene Einladungen im Team sehen, erneut senden und zurueckziehen`() = testApplicationComprehension {
+        client.get("/api/health")
+        !Jooq.query {
+            listOf(eventA1, eventA2).forEach {
+                execute("insert into event (id, name, organizer, published, created_at, updated_at) values (?, 'Regatta', ?, false, now(), now())", it, FIRST_ORGANIZER)
+            }
+        }
+        val (_, lead) = !account("leitung-einl@example.org", COMPETITION_MANAGEMENT_ROLE, organizer = FIRST_ORGANIZER)
+        val (_, judgeA1) = !account("schiri-einl@example.org", JUDGE_ROLE, event = eventA1)
+
+        val invited = client.post("/api/event/$eventA1/staff/invitation") {
+            header("X-Api-Session", lead)
+            contentType(ContentType.Application.Json)
+            setBody("""{"email":"neu-einl@example.org","firstname":"N","lastname":"E","language":"DE","roles":["$JUDGE_ROLE"],"callbackUrl":"http://localhost/accept/"}""")
+        }
+        assertEquals(HttpStatusCode.NoContent, invited.status, invited.bodyAsText())
+        val invitationId = !Jooq.query {
+            fetchOne("select id from app_user_invitation where email = 'neu-einl@example.org'")!!.get(0) as UUID
+        }
+        // Einladung ohne Kontext, wie die Verwaltung sie anlegt.
+        val platformInvitation = !Jooq.query {
+            val id = UUID.randomUUID()
+            execute(
+                "insert into app_user_invitation (id, email, firstname, lastname, language, token, expires_at, created_at) values (?, 'plattform-einl@example.org', 'P', 'E', 'de', 'tok-plattform-einl', now() + interval '1 day', now())",
+                id,
+            )
+            execute("insert into app_user_invitation_has_role (app_user_invitation, role) values (?, ?)", id, JUDGE_ROLE)
+            id
+        }
+
+        suspend fun get(session: String, path: String) = client.get("/api$path") { header("X-Api-Session", session) }
+        suspend fun resend(session: String, path: String) = client.put("/api$path") {
+            header("X-Api-Session", session)
+            contentType(ContentType.Application.Json)
+            setBody("""{"callbackUrl":"http://localhost/accept/"}""")
+        }
+        suspend fun delete(session: String, path: String) = client.delete("/api$path") { header("X-Api-Session", session) }
+
+        val listA1 = get(lead, "/event/$eventA1/staff/invitation")
+        assertEquals(HttpStatusCode.OK, listA1.status, listA1.bodyAsText())
+        assertTrue(listA1.bodyAsText().contains(invitationId.toString()), listA1.bodyAsText())
+        assertFalse(listA1.bodyAsText().contains(platformInvitation.toString()))
+        assertFalse(get(lead, "/event/$eventA2/staff/invitation").bodyAsText().contains(invitationId.toString()))
+        // Ohne STAFF keine Liste.
+        assertEquals(HttpStatusCode.Forbidden, get(judgeA1, "/event/$eventA1/staff/invitation").status)
+
+        // Fremder Kontext und Einladung ohne Kontext: nicht über dieses Team.
+        assertEquals(HttpStatusCode.NotFound, delete(lead, "/event/$eventA2/staff/invitation/$invitationId").status)
+        assertEquals(HttpStatusCode.NotFound, delete(lead, "/event/$eventA1/staff/invitation/$platformInvitation").status)
+        assertEquals(HttpStatusCode.NotFound, resend(lead, "/event/$eventA1/staff/invitation/$platformInvitation/resend").status)
+
+        val tokenBefore = !Jooq.query { fetchOne("select token from app_user_invitation where id = ?", invitationId)!!.get(0) as String }
+        val resent = resend(lead, "/event/$eventA1/staff/invitation/$invitationId/resend")
+        assertEquals(HttpStatusCode.NoContent, resent.status, resent.bodyAsText())
+        val tokenAfter = !Jooq.query { fetchOne("select token from app_user_invitation where id = ?", invitationId)!!.get(0) as String }
+        assertTrue(tokenBefore != tokenAfter)
+
+        val revoked = delete(lead, "/event/$eventA1/staff/invitation/$invitationId")
+        assertEquals(HttpStatusCode.NoContent, revoked.status, revoked.bodyAsText())
+        assertFalse(get(lead, "/event/$eventA1/staff/invitation").bodyAsText().contains(invitationId.toString()))
+        assertEquals(1L, !Jooq.query { fetchOne("select count(*) from app_user_invitation where id = ?", platformInvitation)!!.get(0) as Long })
+    }
+
+    /**
      * Rechteausweitung über das Team (Review B2): Ein Konto mit STAFF nur an A1 vergibt nichts an
      * A2, beim Ausrichter oder plattformweit, keine Plattform- oder systemverwalteten Rollen, nichts
      * an sich selbst, entzieht keine Zuweisung beim Ausrichter und legt keine eigene Rolle an.

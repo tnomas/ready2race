@@ -10,6 +10,7 @@ import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserIn
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserInvitationWithRolesRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER_INVITATION
 import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER_INVITATION_WITH_ROLES
+import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER_INVITATION_HAS_ROLE
 import de.lambda9.ready2race.backend.database.insertReturning
 import de.lambda9.ready2race.backend.database.metaSearch
 import de.lambda9.ready2race.backend.database.page
@@ -76,6 +77,38 @@ object AppUserInvitationRepo {
                 .page(params, searchFields()) { visibleTo(organizer) }
                 .fetch()
         }
+    }
+
+    /**
+     * Einladungen mit Rollen in genau diesem Kontext (Team, ADR-0115): an der Veranstaltung [event]
+     * bzw. beim Ausrichter [organizer] ohne Veranstaltung. Eine Einladung hat genau einen Kontext
+     * (`AppUserService.invite`); eine ohne Kontext gehört keinem Team.
+     */
+    private fun inContext(id: org.jooq.Field<UUID?>, event: UUID?, organizer: UUID?): Condition =
+        DSL.exists(
+            DSL.selectOne().from(APP_USER_INVITATION_HAS_ROLE)
+                .where(APP_USER_INVITATION_HAS_ROLE.APP_USER_INVITATION.eq(id))
+                .and(
+                    if (event != null) APP_USER_INVITATION_HAS_ROLE.EVENT.eq(event)
+                    else APP_USER_INVITATION_HAS_ROLE.EVENT.isNull
+                        .and(APP_USER_INVITATION_HAS_ROLE.ORGANIZER.eq(organizer))
+                )
+        )
+
+    fun getInContext(event: UUID?, organizer: UUID?): JIO<List<AppUserInvitationWithRolesRecord>> = Jooq.query {
+        with(APP_USER_INVITATION_WITH_ROLES) {
+            selectFrom(this)
+                .where(inContext(ID, event, organizer))
+                .orderBy(CREATED_AT.desc())
+                .fetch()
+        }
+    }
+
+    fun existsInContext(invitationId: UUID, event: UUID?, organizer: UUID?): JIO<Boolean> = Jooq.query {
+        fetchExists(
+            APP_USER_INVITATION,
+            APP_USER_INVITATION.ID.eq(invitationId).and(inContext(APP_USER_INVITATION.ID, event, organizer)),
+        )
     }
 
     fun consumeWithRoles(

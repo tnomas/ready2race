@@ -467,6 +467,26 @@ paths:
   /event/{eventId}/staff/invitation:
     parameters:
       - $ref: '#/components/parameters/eventId'
+    get:
+      operationId: getEventStaffInvitations
+      description: "Open (also expired) invitations into roles of this context, newest first. Requires READ STAFF here. Invitations without a context (administration) are not listed."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppUserInvitationDto'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
     post:
       operationId: inviteEventStaff
       description: "Invites an e-mail address into roles of this context. Requires UPDATE STAFF here (not CREATE USER). If the address already has an account, the invitation is bound to it and confirmed via /user/invitation/confirm."
@@ -487,6 +507,62 @@ paths:
           $ref: '#/components/responses/403'
         409:
           $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/staff/invitation/{invitationId}:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      operationId: deleteEventStaffInvitation
+      description: "Revokes an invitation of this context. Requires UPDATE STAFF here; 404 for invitations of another or no context."
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/staff/invitation/{invitationId}/resend:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: resendEventStaffInvitation
+      description: "Sends the invitation again with a new token and full lifetime; the previous link becomes invalid. Requires UPDATE STAFF here; 404 for invitations of another or no context."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendInvitationRequest'
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
         422:
           $ref: '#/components/responses/422'
         500:
@@ -566,6 +642,26 @@ paths:
   /organizer/{organizerId}/staff/invitation:
     parameters:
       - $ref: '#/components/parameters/organizerId'
+    get:
+      operationId: getOrganizerStaffInvitations
+      description: "Open (also expired) invitations into roles of this context, newest first. Requires READ STAFF here. Invitations without a context (administration) are not listed."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppUserInvitationDto'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
     post:
       operationId: inviteOrganizerStaff
       description: "Invites an e-mail address into roles of this context. Requires UPDATE STAFF here (not CREATE USER). If the address already has an account, the invitation is bound to it and confirmed via /user/invitation/confirm."
@@ -586,6 +682,62 @@ paths:
           $ref: '#/components/responses/403'
         409:
           $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /organizer/{organizerId}/staff/invitation/{invitationId}:
+    parameters:
+      - $ref: '#/components/parameters/organizerId'
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      operationId: deleteOrganizerStaffInvitation
+      description: "Revokes an invitation of this context. Requires UPDATE STAFF here; 404 for invitations of another or no context."
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+  /organizer/{organizerId}/staff/invitation/{invitationId}/resend:
+    parameters:
+      - $ref: '#/components/parameters/organizerId'
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: resendOrganizerStaffInvitation
+      description: "Sends the invitation again with a new token and full lifetime; the previous link becomes invalid. Requires UPDATE STAFF here; 404 for invitations of another or no context."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendInvitationRequest'
+      responses:
+        204:
+          $ref: '#/components/responses/204'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
         422:
           $ref: '#/components/responses/422'
         500:

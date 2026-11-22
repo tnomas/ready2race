@@ -73,6 +73,11 @@ model AppUserRegistrationDto {
   assignedEmail?: AssignedEmailDto;
 }
 
+// Erneut senden: Rückruf-Adresse wie beim Einladen (Allowlist FRONTEND_ORIGINS, ADR-0106).
+model ResendInvitationRequest {
+  callbackUrl: string;
+}
+
 model AppUserInvitationDto {
   id: string; // UUID
   email: string;
@@ -279,6 +284,17 @@ interface EventStaffRoutes {
   @delete @route("/{assignmentId}") remove(@path eventId: string, @path assignmentId: string): void;
   // Einladen in Rollen dieser Veranstaltung: braucht UPDATE STAFF hier, nicht CREATE USER.
   @post @route("/invitation") invite(@path eventId: string, @body request: InviteRequest): void;
+  // Offene (auch abgelaufene) Einladungen in Rollen dieser Veranstaltung, jüngste zuerst; READ STAFF hier.
+  // Einladungen ohne Kontext (Verwaltung) erscheinen nicht.
+  @get @route("/invitation") listInvitations(@path eventId: string): AppUserInvitationDto[];
+  // Zurückziehen bzw. erneut senden (neuer Token, volle Laufzeit): UPDATE STAFF hier; eine Einladung
+  // eines anderen oder keines Kontexts antwortet 404.
+  @delete @route("/invitation/{invitationId}") deleteInvitation(@path eventId: string, @path invitationId: string): void;
+  @put @route("/invitation/{invitationId}/resend") resendInvitation(
+    @path eventId: string,
+    @path invitationId: string,
+    @body request: ResendInvitationRequest,
+  ): void;
 }
 
 // Team eines Ausrichters: wie EventStaffRoutes, Zuweisungen gelten für alle seine Veranstaltungen.
@@ -288,6 +304,13 @@ interface OrganizerStaffRoutes {
   @post assign(@path organizerId: string, @body request: AssignRoleRequest): string;
   @delete @route("/{assignmentId}") remove(@path organizerId: string, @path assignmentId: string): void;
   @post @route("/invitation") invite(@path organizerId: string, @body request: InviteRequest): void;
+  @get @route("/invitation") listInvitations(@path organizerId: string): AppUserInvitationDto[];
+  @delete @route("/invitation/{invitationId}") deleteInvitation(@path organizerId: string, @path invitationId: string): void;
+  @put @route("/invitation/{invitationId}/resend") resendInvitation(
+    @path organizerId: string,
+    @path invitationId: string,
+    @body request: ResendInvitationRequest,
+  ): void;
 }
 
 @route("/user/resetPassword")

@@ -3,6 +3,10 @@ package de.lambda9.ready2race.backend.app.appuser.boundary
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserHasRoleRepo
+import de.lambda9.ready2race.backend.app.appuser.control.AppUserInvitationRepo
+import de.lambda9.ready2race.backend.app.appuser.control.toDto
+import de.lambda9.ready2race.backend.app.appuser.entity.AppUserInvitationDto
+import de.lambda9.ready2race.backend.app.appuser.entity.ResendInvitationRequest
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserRepo
 import de.lambda9.ready2race.backend.app.appuser.entity.AppUserError
 import de.lambda9.ready2race.backend.app.appuser.entity.AssignRoleRequest
@@ -17,6 +21,7 @@ import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWi
 import de.lambda9.tailwind.core.KIO
 import de.lambda9.tailwind.core.extensions.kio.onNullFail
 import de.lambda9.tailwind.core.extensions.kio.orDie
+import de.lambda9.tailwind.core.extensions.kio.traverse
 import java.util.UUID
 
 /**
@@ -49,6 +54,51 @@ object StaffService {
             RequestContext.Platform -> emptyList()
         }
         KIO.ok(ApiResponse.ListDto(records.map { it.toDto() }))
+    }
+
+    /** Offene (auch abgelaufene) Einladungen in Rollen dieses Kontexts, jüngste zuerst. */
+    fun listInvitations(
+        context: RequestContext,
+    ): App<Nothing, ApiResponse.ListDto<AppUserInvitationDto>> = KIO.comprehension {
+        val records = if (context == RequestContext.Platform) emptyList() else {
+            val (organizer, event) = context.target()
+            !AppUserInvitationRepo.getInContext(event, organizer).orDie()
+        }
+        records.traverse { it.toDto() }.map { ApiResponse.ListDto(it) }
+    }
+
+    /**
+     * Die zentrale Prüfung ordnet `invitationId` ihrem Kontext zu; eine Einladung ohne Kontext
+     * (Verwaltung) bindet sie an nichts. Deshalb prüft das Team selbst, dass die Einladung hierher
+     * gehört – sonst zöge ein Team Einladungen der Verwaltung zurück.
+     */
+    private fun requireInvitationHere(
+        invitationId: UUID,
+        context: RequestContext,
+    ): App<ServiceError, Unit> = KIO.comprehension {
+        val here = context != RequestContext.Platform && run {
+            val (organizer, event) = context.target()
+            !AppUserInvitationRepo.existsInContext(invitationId, event, organizer).orDie()
+        }
+        KIO.failOn(!here) { AppUserError.InvitationNotFound }
+    }
+
+    fun deleteInvitation(
+        invitationId: UUID,
+        context: RequestContext,
+    ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
+        !requireInvitationHere(invitationId, context)
+        AppUserService.deleteInvitation(invitationId)
+    }
+
+    fun resendInvitation(
+        request: ResendInvitationRequest,
+        invitationId: UUID,
+        sender: AppUserWithPrivilegesRecord,
+        context: RequestContext,
+    ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
+        !requireInvitationHere(invitationId, context)
+        AppUserService.resendInvitation(request, invitationId, sender)
     }
 
     fun assign(

@@ -57,9 +57,18 @@ import type {
     RemoveEventRoleData,
     RemoveEventRoleError,
     RemoveEventRoleResponse,
+    GetEventStaffInvitationsData,
+    GetEventStaffInvitationsError,
+    GetEventStaffInvitationsResponse,
     InviteEventStaffData,
     InviteEventStaffError,
     InviteEventStaffResponse,
+    DeleteEventStaffInvitationData,
+    DeleteEventStaffInvitationError,
+    DeleteEventStaffInvitationResponse,
+    ResendEventStaffInvitationData,
+    ResendEventStaffInvitationError,
+    ResendEventStaffInvitationResponse,
     GetOrganizerStaffData,
     GetOrganizerStaffError,
     GetOrganizerStaffResponse,
@@ -69,9 +78,18 @@ import type {
     RemoveOrganizerRoleData,
     RemoveOrganizerRoleError,
     RemoveOrganizerRoleResponse,
+    GetOrganizerStaffInvitationsData,
+    GetOrganizerStaffInvitationsError,
+    GetOrganizerStaffInvitationsResponse,
     InviteOrganizerStaffData,
     InviteOrganizerStaffError,
     InviteOrganizerStaffResponse,
+    DeleteOrganizerStaffInvitationData,
+    DeleteOrganizerStaffInvitationError,
+    DeleteOrganizerStaffInvitationResponse,
+    ResendOrganizerStaffInvitationData,
+    ResendOrganizerStaffInvitationError,
+    ResendOrganizerStaffInvitationResponse,
     AcceptUserInvitationData,
     AcceptUserInvitationError,
     AcceptUserInvitationResponse,
@@ -1617,6 +1635,22 @@ export const removeEventRole = <ThrowOnError extends boolean = false>(
 }
 
 /**
+ * Open (also expired) invitations into roles of this context, newest first. Requires READ STAFF here. Invitations without a context (administration) are not listed.
+ */
+export const getEventStaffInvitations = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetEventStaffInvitationsData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetEventStaffInvitationsResponse,
+        GetEventStaffInvitationsError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/staff/invitation',
+    })
+}
+
+/**
  * Invites an e-mail address into roles of this context. Requires UPDATE STAFF here (not CREATE USER). If the address already has an account, the invitation is bound to it and confirmed via /user/invitation/confirm.
  */
 export const inviteEventStaff = <ThrowOnError extends boolean = false>(
@@ -1629,6 +1663,38 @@ export const inviteEventStaff = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/event/{eventId}/staff/invitation',
+    })
+}
+
+/**
+ * Revokes an invitation of this context. Requires UPDATE STAFF here; 404 for invitations of another or no context.
+ */
+export const deleteEventStaffInvitation = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<DeleteEventStaffInvitationData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        DeleteEventStaffInvitationResponse,
+        DeleteEventStaffInvitationError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/staff/invitation/{invitationId}',
+    })
+}
+
+/**
+ * Sends the invitation again with a new token and full lifetime; the previous link becomes invalid. Requires UPDATE STAFF here; 404 for invitations of another or no context.
+ */
+export const resendEventStaffInvitation = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ResendEventStaffInvitationData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        ResendEventStaffInvitationResponse,
+        ResendEventStaffInvitationError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/staff/invitation/{invitationId}/resend',
     })
 }
 
@@ -1681,6 +1747,22 @@ export const removeOrganizerRole = <ThrowOnError extends boolean = false>(
 }
 
 /**
+ * Open (also expired) invitations into roles of this context, newest first. Requires READ STAFF here. Invitations without a context (administration) are not listed.
+ */
+export const getOrganizerStaffInvitations = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetOrganizerStaffInvitationsData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetOrganizerStaffInvitationsResponse,
+        GetOrganizerStaffInvitationsError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}/staff/invitation',
+    })
+}
+
+/**
  * Invites an e-mail address into roles of this context. Requires UPDATE STAFF here (not CREATE USER). If the address already has an account, the invitation is bound to it and confirmed via /user/invitation/confirm.
  */
 export const inviteOrganizerStaff = <ThrowOnError extends boolean = false>(
@@ -1693,6 +1775,38 @@ export const inviteOrganizerStaff = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/organizer/{organizerId}/staff/invitation',
+    })
+}
+
+/**
+ * Revokes an invitation of this context. Requires UPDATE STAFF here; 404 for invitations of another or no context.
+ */
+export const deleteOrganizerStaffInvitation = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<DeleteOrganizerStaffInvitationData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        DeleteOrganizerStaffInvitationResponse,
+        DeleteOrganizerStaffInvitationError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}/staff/invitation/{invitationId}',
+    })
+}
+
+/**
+ * Sends the invitation again with a new token and full lifetime; the previous link becomes invalid. Requires UPDATE STAFF here; 404 for invitations of another or no context.
+ */
+export const resendOrganizerStaffInvitation = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ResendOrganizerStaffInvitationData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        ResendOrganizerStaffInvitationResponse,
+        ResendOrganizerStaffInvitationError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}/staff/invitation/{invitationId}/resend',
     })
 }
 
