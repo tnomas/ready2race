@@ -6228,6 +6228,10 @@ export type GetPrivilegesError = BadRequestError | ApiError
 export type GetUsersData = {
     query?: {
         /**
+         * Optional. Prüft im Kontext dieser Veranstaltung (Team der Veranstaltung, ADR-0124): Ein Konto mit Rolle nur dort liest die Konten mit READ USER von dort. Filtert nicht.
+         */
+        event?: string
+        /**
          * Page size for pagination
          */
         limit?: number

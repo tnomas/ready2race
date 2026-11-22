@@ -152,6 +152,8 @@ interface UserRoutes {
   @route("")
   listUsers(
     @query noClub?: boolean,
+    /** Kontext der Prüfung (Team einer Veranstaltung, ADR-0124): READ USER aus einer Rolle nur dort. Filtert nicht. */
+    @query event?: string, // UUID
     // Pagination parameters
   ): AppUserDto[];
 

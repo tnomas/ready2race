@@ -95,6 +95,15 @@ paths:
             type: boolean
           description: Optional parameter that filters users that have a club assigned to them
           required: false
+        - name: event
+          in: query
+          description: >-
+            Optional. Prüft im Kontext dieser Veranstaltung (Team der Veranstaltung, ADR-0124): Ein Konto mit Rolle
+            nur dort liest die Konten mit READ USER von dort. Filtert nicht.
+          required: false
+          schema:
+            type: string
+            format: uuid
       responses:
         200:
           description: User page successfully retrieved

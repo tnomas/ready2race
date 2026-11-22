@@ -317,6 +317,7 @@ const TeamPanel = ({target}: {target: TeamTarget}) => {
 
             {canWrite && (
                 <AddMember
+                    contextEventId={target.kind === 'event' ? target.eventId : undefined}
                     busy={busy}
                     roles={offeredRoles}
                     onAssign={async (userId, roleId) => {
@@ -375,11 +376,14 @@ type InviteFields = {
 const AddMember = ({
     busy,
     roles,
+    contextEventId,
     onAssign,
     onInvite,
 }: {
     busy: boolean
     roles: {id: string; name: string}[]
+    /** Veranstaltung des Teams: Kontext der Kontosuche. */
+    contextEventId?: string
     onAssign: (userId: string, roleId: string) => Promise<boolean>
     onInvite: (fields: InviteFields) => Promise<boolean>
 }) => {
@@ -391,8 +395,14 @@ const AddMember = ({
     const [invite, setInvite] = useState({email: '', firstname: '', lastname: ''})
 
     const candidates = useFetch(
-        signal => getUsers({signal, query: {limit: 20, search: search.trim() || undefined}}),
-        {preCondition: () => mode === 'account', deps: [search, mode]},
+        // Im Team einer Veranstaltung in deren Kontext lesen: Wer das Team nur dort pflegt, hat
+        // READ USER nur dort (sonst 403 und keine Auswahl).
+        signal =>
+            getUsers({
+                signal,
+                query: {limit: 20, search: search.trim() || undefined, event: contextEventId},
+            }),
+        {preCondition: () => mode === 'account', deps: [search, mode, contextEventId]},
     )
     const options = (candidates.data?.data ?? []).map(personOf)
     const language: EmailLanguage = i18n.language.startsWith('en')

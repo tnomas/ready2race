@@ -229,6 +229,13 @@ class StaffAssignmentTest {
             setBody("""{"userId":"$otherId","roleId":"$COMPETITION_MANAGEMENT_ROLE"}""")
         }
         assertEquals(HttpStatusCode.Created, created.status, created.bodyAsText())
+
+        // Konten zur Auswahl: im Kontext der Veranstaltung (`?event=`) mit READ USER von dort,
+        // ohne Angabe gilt der Ausrichter - dort hat das Konto nichts (Review C2).
+        val withEvent = client.get("/api/user?limit=20&event=$eventA1") { header("X-Api-Session", lead) }
+        assertEquals(HttpStatusCode.OK, withEvent.status, withEvent.bodyAsText())
+        val withoutEvent = client.get("/api/user?limit=20") { header("X-Api-Session", lead) }
+        assertEquals(HttpStatusCode.Forbidden, withoutEvent.status)
     }
 
     /**
