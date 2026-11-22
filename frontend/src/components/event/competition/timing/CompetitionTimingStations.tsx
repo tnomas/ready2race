@@ -141,6 +141,12 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
     const duplicateDistance = new Set(validValues).size !== validValues.length
 
     const save = async () => {
+        // Nichts angehakt und nichts gespeichert: kein Erfolg melden, wo nichts geschah (Notiz
+        // Regatta-Durchlauf 21.11.: getippte Meter kamen nicht an, „Speichern“ meldete trotzdem Erfolg).
+        if (checkedEntries.length === 0 && (assignedData?.length ?? 0) === 0) {
+            feedback.info(t('event.competition.timing.stations.nothingEntered'))
+            return
+        }
         setSubmitting(true)
         try {
             const {error} = await setCompetitionTimingStations({
@@ -156,7 +162,13 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
             if (error) {
                 feedback.error(t('common.error.unexpected'))
             } else {
-                feedback.success(t('event.competition.timing.stations.saved'))
+                feedback.success(
+                    t(
+                        checkedEntries.length === 0
+                            ? 'event.competition.timing.stations.cleared'
+                            : 'event.competition.timing.stations.saved',
+                    ),
+                )
                 reloadAssigned()
             }
         } finally {

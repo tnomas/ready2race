@@ -1450,7 +1450,9 @@
             "overDistance": "Mindst én post står længere ude end konkurrencens samlede distance ({{distance}} m).",
             "duplicateDistance": "To poster står ved samme meter.",
             "orphaned": "En tildeling ved {{distance}} m peger på en post, der ikke længere findes eller siden er blevet en tavlepost. Den skrives ikke længere med, når der gemmes."
-          }
+          },
+          "nothingEntered": "Intet indtastet: Sæt hak ved posterne på denne bane, og indtast deres meter.",
+          "cleared": "Alle poster fjernet fra denne bane"
         }
       },
       "places": {

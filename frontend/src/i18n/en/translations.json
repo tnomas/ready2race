@@ -1450,7 +1450,9 @@
             "overDistance": "At least one station stands beyond the competition's total distance ({{distance}} m).",
             "duplicateDistance": "Two stations stand at the same metre.",
             "orphaned": "An assignment at {{distance}} m points to a station that no longer exists or has since become a display station. It is no longer written when saving."
-          }
+          },
+          "nothingEntered": "Nothing entered: tick the stations on this course and enter their metres.",
+          "cleared": "All stations removed from this course"
         }
       },
       "places": {
