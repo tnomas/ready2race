@@ -20,7 +20,15 @@ model EventDto {
   organizerId?: string; // UUID, immer gesendet; optional nur für bestehende Clients
   // Ergebnisse erst nach „Ergebnis freigeben“ öffentlich (ADR-0122); Vorgabe aus.
   resultsRequireRelease?: boolean;
+  // Aktivierte Apps (ADR-0125), Regattabüro immer dabei; immer gesendet, optional nur für den Stand vor C1
+  // (dann gelten alle als aktiviert).
+  apps?: EventAppKey[];
 }
+
+// Wählbare Apps einer Veranstaltung: die Kennungen des App-Verzeichnisses (ADR-0125). Aktivierung ist
+// Darstellung; was ohne Konto nach außen wirkt (Geräte-Links von Posten, Boards, Szenen; Leihmaterial im
+// Meldeassistenten), ruht, solange die App aus ist.
+enum EventAppKey { raceOffice, referee, timing, boards, speaker, livestream, helpers, material }
 
 // Anlegen: Pflicht sind nur name und challengeEvent (bei Challenge challengeResultType); alle Schalter
 // haben Vorgaben (aus bzw. FINISHED_ONLY), damit ein knapper Dialog nicht an Feldern scheitert, die erst die
@@ -28,6 +36,8 @@ model EventDto {
 model CreateEventRequest {
   name: string;
   challengeEvent: boolean;
+  // Ohne Angabe nur das Regattabüro (Design 8); das Regattabüro ist immer dabei.
+  apps?: EventAppKey[];
   // weitere Felder optional, siehe documentation.yaml
 }
 
@@ -40,6 +50,8 @@ model EventSetupRequest { // UPDATE EVENT
   location?: string;
   published?: boolean;
   challengeResultType?: string; // MatchResultType, nur bei Challenge-Veranstaltungen (sonst 400)
+  // Vollständige Liste; fehlend/null = unverändert. Abschalten trennt die Geräte-Links der App.
+  apps?: EventAppKey[];
   clear?: ("description" | "location")[];
 }
 model EventPlanningSettingsRequest { // UPDATE COMPETITION

@@ -1568,6 +1568,10 @@ export type CreateEventRequest = {
      */
     allowCrossClubRegistration?: boolean
     publicResultsVisibility?: PublicResultsVisibility
+    /**
+     * Apps der neuen Veranstaltung (ADR-0125); ohne Angabe nur das Regattabüro, das immer dabei ist.
+     */
+    apps?: Array<EventAppKey>
 }
 
 export type CreateSequenceRequest = {
@@ -1845,6 +1849,19 @@ export type ErrorCode =
     | 'CALLBACK_URL_NOT_ALLOWED'
     | 'ORGANIZER_REQUIRED'
 
+/**
+ * Wählbare App einer Veranstaltung; Kennungen des App-Verzeichnisses (ADR-0125). Die App Verein ist nicht wählbar.
+ */
+export type EventAppKey =
+    | 'raceOffice'
+    | 'referee'
+    | 'timing'
+    | 'boards'
+    | 'speaker'
+    | 'livestream'
+    | 'helpers'
+    | 'material'
+
 export type EventCashSettingsRequest = {
     invoicePrefix?: string
     paymentDueBy?: string
@@ -1978,6 +1995,10 @@ export type EventDto = {
      * Always sent. Organizer of the event; the context for organizer-wide role assignments (ADR-0115)
      */
     organizerId?: string
+    /**
+     * Immer gesendet. Aktivierte Apps der Veranstaltung (ADR-0125), Regattabüro immer dabei. Fehlt das Feld (Stand vor C1), gelten alle Apps als aktiviert.
+     */
+    apps?: Array<EventAppKey>
 }
 
 export type EventExportBundleItemDto = {
@@ -2307,6 +2328,10 @@ export type EventScheduleSlotDto = {
 export type EventScheduleSlotState = 'FREE' | 'WAITING' | 'LINKED' | 'OBSOLETE' | 'SKIPPED'
 
 export type EventSetupRequest = {
+    /**
+     * Aktivierte Apps als vollständige Liste (ADR-0125); fehlend oder null = unverändert. Das Regattabüro bleibt immer. Abschalten trennt die Geräte-Links der App (sie ruhen bis zum Einschalten); Daten bleiben.
+     */
+    apps?: Array<EventAppKey>
     name?: string
     description?: string
     location?: string

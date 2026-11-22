@@ -33,6 +33,7 @@ import de.lambda9.ready2race.backend.app.eventRegistration.control.*
 import de.lambda9.ready2race.backend.app.eventRegistration.entity.*
 import de.lambda9.ready2race.backend.app.eventInfo.boundary.EventChangeMarker
 import de.lambda9.ready2race.backend.app.material.boundary.MaterialService
+import de.lambda9.ready2race.backend.app.event.entity.EventAppKey
 import de.lambda9.ready2race.backend.app.material.boundary.TeamNumberAlignment
 import de.lambda9.ready2race.backend.app.material.entity.MaterialCapacityLevel
 import de.lambda9.ready2race.backend.app.namedParticipant.entity.NamedParticipantRequirements
@@ -134,10 +135,23 @@ object EventRegistrationService {
         // in SQL berechnet.
         val capacityLevels = !MaterialService.capacityLevels(eventId)
 
+        // Ohne Materialvermietung bietet der Meldeassistent kein Leihmaterial an (ADR-0125: die
+        // Außenwirkung einer abgeschalteten App ruht). Bestehende Anfragen bleiben unberührt: das
+        // Formular sendet nur geänderte Auswahlen.
+        val materialActive = !EventRepo.get(eventId).orDie().map { event ->
+            event != null && EventAppKey.material in EventAppKey.fromColumn(event.apps)
+        }
+        val shownInfo = info.withMaterialCapacity(capacityLevels).let { if (materialActive) it else it.withoutMaterial() }
+
         ok(
-            EventRegistrationTemplateDto(info.withMaterialCapacity(capacityLevels), upsertableRegistration, lockedRegistration)
+            EventRegistrationTemplateDto(shownInfo, upsertableRegistration, lockedRegistration)
         ).map { ApiResponse.Dto(it) }
     }
+
+    private fun EventRegistrationInfoDto.withoutMaterial(): EventRegistrationInfoDto = copy(
+        competitionsSingle = competitionsSingle.map { it.copy(materialDemands = emptyList()) },
+        competitionsTeam = competitionsTeam.map { it.copy(materialDemands = emptyList()) },
+    )
 
     private fun EventRegistrationInfoDto.withMaterialCapacity(
         levels: Map<UUID, MaterialCapacityLevel>,

@@ -83,4 +83,9 @@ data class EventDto(
     val lastEventDay: LocalDate?,
     /** Ausrichter der Veranstaltung (ADR-0113/0115): Kontext für Rechte je Veranstaltung. */
     val organizerId: UUID,
+    /**
+     * Die aktivierten Apps (ADR-0125), Regattabüro immer dabei. Was nicht darin steht, zeigt die Oberfläche
+     * in dieser Veranstaltung nirgends.
+     */
+    val apps: List<EventAppKey>,
 )

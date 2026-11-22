@@ -33,6 +33,11 @@ data class EventSetupRequest(
     val published: Boolean? = null,
     /** Nur bei Challenge-Veranstaltungen; sonst 400. Leeren lässt es sich nicht. */
     val challengeResultType: MatchResultType? = null,
+    /**
+     * Die aktivierten Apps als vollständige Liste (ADR-0125); `null` = unverändert. Das Regattabüro ist
+     * immer dabei, auch wenn es fehlt.
+     */
+    val apps: List<EventAppKey>? = null,
     val clear: List<Clearable>? = null,
 ) : Validatable {
     enum class Clearable { description, location }

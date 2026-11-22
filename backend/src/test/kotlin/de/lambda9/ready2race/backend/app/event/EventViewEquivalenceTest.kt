@@ -27,6 +27,7 @@ class EventViewEquivalenceTest {
                    e.registration_available_from,
                    e.registration_available_to,
                    e.late_registration_available_to,
+                   e.apps,
                    e.invoice_prefix,
                    e.published,
                    e.invoices_produced,

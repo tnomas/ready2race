@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.event.control
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.competition.entity.CompetitionForExportDto
+import de.lambda9.ready2race.backend.app.event.entity.EventAppKey
 import de.lambda9.ready2race.backend.app.event.entity.EventDto
 import de.lambda9.ready2race.backend.app.event.entity.EventForExportDto
 import de.lambda9.ready2race.backend.app.event.entity.EventPublicDto
@@ -48,6 +49,7 @@ fun CreateEventRequest.toRecord(userId: UUID): App<Nothing, EventRecord> =
                 showBreaksOnPublicBoards = showBreaksOnPublicBoards,
                 publicResultsVisibility = publicResultsVisibility.name,
                 crossClubRegistration = allowCrossClubRegistration,
+                apps = EventAppKey.toColumn(apps ?: EventAppKey.DEFAULT_FOR_NEW),
                 executionAutoRefresh = true,
                 executionAutoRefreshSeconds = ExecutionAutoRefresh.DEFAULT_SECONDS,
                 createdAt = now,
@@ -107,6 +109,7 @@ fun EventViewRecord.eventDto(scope: Privilege.Scope?, userClubId: UUID?, invoice
         firstEventDay = firstEventDay,
         lastEventDay = lastEventDay,
         organizerId = organizer!!,
+        apps = EventAppKey.fromColumn(apps),
     )
 )
 

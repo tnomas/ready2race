@@ -45,6 +45,11 @@ data class CreateEventRequest(
      * Migration V202608142000.
      */
     val allowCrossClubRegistration: Boolean = false,
+    /**
+     * Die Apps der neuen Veranstaltung (ADR-0125); ohne Angabe nur das Regattabüro (Design 8). Das
+     * Regattabüro ist immer dabei.
+     */
+    val apps: List<EventAppKey>? = null,
 
     // chainProgressionMode, autoCreateFollowingRounds, executionAutoRefresh und
     // executionAutoRefreshSeconds fehlen bewusst: Sie leben erst im Einstellungen-Tab einer

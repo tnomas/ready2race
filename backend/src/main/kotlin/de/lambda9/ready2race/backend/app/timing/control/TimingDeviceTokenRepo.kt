@@ -22,6 +22,9 @@ object TimingDeviceTokenRepo {
      * nur verwirrend; wichtiger noch: `TimingDeviceTokenRecord.toDto()` liest station als
      * gesetzt. Dieser Filter ist die Zusage, die das dortige `!!` trägt.
      */
+    /** Alle Tokens der Veranstaltung (Posten, Boards, Szenen), etwa zum Trennen beim Abschalten einer App. */
+    fun getAllByEvent(eventId: UUID) = TIMING_DEVICE_TOKEN.select { EVENT.eq(eventId) }
+
     fun getStationTokensByEvent(eventId: UUID) =
         TIMING_DEVICE_TOKEN.select { EVENT.eq(eventId).and(STATION.isNotNull) }
 

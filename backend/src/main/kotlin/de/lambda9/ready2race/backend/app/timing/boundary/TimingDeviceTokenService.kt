@@ -4,6 +4,8 @@ import de.lambda9.ready2race.backend.calls.responses.AfterCommit
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
+import de.lambda9.ready2race.backend.app.event.control.EventRepo
+import de.lambda9.ready2race.backend.app.event.entity.EventAppKey
 import de.lambda9.ready2race.backend.app.eventDay.control.EventDayRepo
 import de.lambda9.ready2race.backend.app.eventInfo.control.BoardRepo
 import de.lambda9.ready2race.backend.app.eventInfo.entity.BoardShareLinkDto
@@ -368,6 +370,7 @@ object TimingDeviceTokenService {
         ) && record.isLive() && record.event == eventId && record.station == stationId
 
         !KIO.failOn(!valid) { TimingError.DeviceTokenInvalid }
+        !requireAppActive(record)
         KIO.ok(record)
     }
 
@@ -405,6 +408,7 @@ object TimingDeviceTokenService {
         ) && record.isLive() && record.event == eventId && record.station != null
 
         !KIO.failOn(!valid) { TimingError.DeviceTokenInvalid }
+        !requireAppActive(record)
         KIO.ok(record)
     }
 
@@ -434,6 +438,7 @@ object TimingDeviceTokenService {
         ) && record.isLive() && record.event == eventId && record.board == boardId
 
         !KIO.failOn(!valid) { TimingError.DeviceTokenInvalid }
+        !requireAppActive(record)
         KIO.ok(record)
     }
 
@@ -462,6 +467,7 @@ object TimingDeviceTokenService {
         ) && record.isLive() && record.event == eventId && record.streamScene == sceneId
 
         !KIO.failOn(!valid) { TimingError.DeviceTokenInvalid }
+        !requireAppActive(record)
         KIO.ok(record)
     }
 
@@ -489,6 +495,7 @@ object TimingDeviceTokenService {
         ) && record.isLive() && record.event == eventId && record.board != null
 
         !KIO.failOn(!valid) { TimingError.DeviceTokenInvalid }
+        !requireAppActive(record)
         KIO.ok(record)
     }
 
@@ -504,6 +511,29 @@ object TimingDeviceTokenService {
                 ?.atStartOfDay()
                 ?.takeIf { it.isAfter(now) }
                 ?: now.plusDays(LINK_FALLBACK_TTL_DAYS)
+        }
+
+    /**
+     * Die Außenwirkung einer abgeschalteten App ruht (ADR-0125): Ein Geräte-Link ihrer App wird
+     * abgewiesen wie ein ungültiger - mit demselben einen Fehler, ohne etwas zu verraten. Das Token
+     * bleibt; nach dem Einschalten gilt der Link wieder.
+     */
+    private fun requireAppActive(record: TimingDeviceTokenRecord): App<TimingError, Unit> = KIO.comprehension {
+        val event = !EventRepo.get(record.event!!).orDie()
+        val active = event != null && record.app() in EventAppKey.fromColumn(event.apps)
+        KIO.failOn(!active) { TimingError.DeviceTokenInvalid }
+    }
+
+    /**
+     * Trennt die offenen Verbindungen aller Geräte-Links der Veranstaltung, deren App gerade
+     * abgeschaltet wurde (nach dem Commit, wie ein Widerruf). Neue Abrufe weist [requireAppActive] ab.
+     */
+    fun disconnectApps(eventId: UUID, apps: Set<EventAppKey>): App<Nothing, Unit> =
+        if (apps.isEmpty()) KIO.unit
+        else TimingDeviceTokenRepo.getAllByEvent(eventId).orDie().map { tokens ->
+            tokens.filter { it.app() in apps }.forEach { token ->
+                AfterCommit.register { DeviceTokenRevocation.notify(token.id!!) }
+            }
         }
 
     /** Nicht widerrufen und (falls befristet) noch nicht abgelaufen. */
@@ -530,4 +560,11 @@ object TimingDeviceTokenService {
         MessageDigest.getInstance("SHA-256")
             .digest(plain.toByteArray(Charsets.UTF_8))
             .joinToString("") { byte -> "%02x".format(byte) }
+}
+
+/** Die App, deren Außenwirkung ein Geräte-Token trägt (ADR-0125): Szene, Board oder Posten. */
+fun TimingDeviceTokenRecord.app(): EventAppKey = when {
+    streamScene != null -> EventAppKey.livestream
+    board != null -> EventAppKey.boards
+    else -> EventAppKey.timing
 }

@@ -36,8 +36,12 @@ class EventSettingsSectionsTest {
     private val sections = listOf(
         Section(
             "setup", Privilege.UpdateEventGlobal,
-            """{"name":"Neuer Name","description":"Neue Beschreibung","location":"Kiel","published":false}""",
-            mapOf("name" to "Neuer Name", "description" to "Neue Beschreibung", "location" to "Kiel", "published" to false),
+            """{"name":"Neuer Name","description":"Neue Beschreibung","location":"Kiel","published":false,"apps":["timing","boards"]}""",
+            mapOf(
+                "name" to "Neuer Name", "description" to "Neue Beschreibung", "location" to "Kiel", "published" to false,
+                // ADR-0125: vollständige Liste, Regattabüro immer dabei.
+                "apps" to listOf("raceOffice", "timing", "boards"),
+            ),
         ),
         Section(
             "settings/planning", Privilege.UpdateCompetitionGlobal,
@@ -205,7 +209,10 @@ class EventSettingsSectionsTest {
     private suspend fun TestApplicationComprehensionScope<*>.finalize(session: String, query: String): HttpResponse =
         client.post("/api/event/$eventId/finalizeRegistrations$query") { header("X-Api-Session", session) }
 
-    private fun row() = Jooq.query { fetchOne(EVENT, EVENT.ID.eq(eventId))!!.intoMap() }
+    /** Arrays (`apps`, ADR-0125) als Liste, damit Vergleiche den Inhalt prüfen statt der Referenz. */
+    private fun row() = Jooq.query {
+        fetchOne(EVENT, EVENT.ID.eq(eventId))!!.intoMap().mapValues { (_, v) -> if (v is Array<*>) v.toList() else v }
+    }
 
     /** Veranstaltung mit Werten in jedem Abschnitt (Stand „A“). */
     private fun seedEvent() = Jooq.query {

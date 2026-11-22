@@ -14940,6 +14940,16 @@ components:
           type: string
           format: uuid
           description: "Always sent. Organizer of the event; the context for organizer-wide role assignments (ADR-0115)"
+        apps:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventAppKey'
+          description: "Immer gesendet. Aktivierte Apps der Veranstaltung (ADR-0125), Regattabüro immer dabei. Fehlt das Feld (Stand vor C1), gelten alle Apps als aktiviert."
+
+    EventAppKey:
+      type: string
+      enum: [raceOffice, referee, timing, boards, speaker, livestream, helpers, material]
+      description: "Wählbare App einer Veranstaltung; Kennungen des App-Verzeichnisses (ADR-0125). Die App Verein ist nicht wählbar."
 
     EventNoticeSeverity:
       type: string
@@ -15176,10 +15186,20 @@ components:
           description: "Lets registrants search and register participants of other clubs; master data stays with the home club"
         publicResultsVisibility:
           $ref: '#/components/schemas/PublicResultsVisibility'
+        apps:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventAppKey'
+          description: "Apps der neuen Veranstaltung (ADR-0125); ohne Angabe nur das Regattabüro, das immer dabei ist."
 
     EventSetupRequest:
       type: object
       properties:
+        apps:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventAppKey'
+          description: "Aktivierte Apps als vollständige Liste (ADR-0125); fehlend oder null = unverändert. Das Regattabüro bleibt immer. Abschalten trennt die Geräte-Links der App (sie ruhen bis zum Einschalten); Daten bleiben."
         name:
           type: string
         description:

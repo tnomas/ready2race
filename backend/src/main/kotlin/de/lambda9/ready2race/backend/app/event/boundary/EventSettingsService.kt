@@ -5,6 +5,7 @@ import de.lambda9.ready2race.backend.app.competitionExecution.control.ResultRele
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.event.entity.*
 import de.lambda9.ready2race.backend.app.eventInfo.boundary.EventChangeMarker
+import de.lambda9.ready2race.backend.app.timing.boundary.TimingDeviceTokenService
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse.Companion.noData
 import de.lambda9.ready2race.backend.database.generated.tables.records.EventRecord
@@ -39,7 +40,29 @@ object EventSettingsService {
         noData
     }
 
-    fun updateSetup(eventId: UUID, userId: UUID, request: EventSetupRequest) = write(
+    /**
+     * Mit den Apps (ADR-0125): Was abgeschaltet wird, verschwindet aus der Oberfläche; seine Geräte-Links
+     * ruhen, offene Verbindungen trennt der Commit. Daten bleiben.
+     */
+    fun updateSetup(
+        eventId: UUID,
+        userId: UUID,
+        request: EventSetupRequest,
+    ): App<EventError, ApiResponse.NoData> = KIO.comprehension {
+        var switchedOff = emptySet<EventAppKey>()
+        val response = !writeSetup(eventId, userId, request) { before, after ->
+            switchedOff = before.toSet() - after.toSet()
+        }
+        !TimingDeviceTokenService.disconnectApps(eventId, switchedOff)
+        KIO.ok(response)
+    }
+
+    private fun writeSetup(
+        eventId: UUID,
+        userId: UUID,
+        request: EventSetupRequest,
+        appsChanged: (List<EventAppKey>, List<EventAppKey>) -> Unit,
+    ) = write(
         eventId, userId,
         check = { record ->
             if (request.challengeResultType != null && record.challengeEvent != true) {
@@ -55,6 +78,11 @@ object EventSettingsService {
         request.location?.let { location = it }
         request.published?.let { published = it }
         request.challengeResultType?.let { challengeMatchResultType = it.name }
+        request.apps?.let {
+            val before = EventAppKey.fromColumn(apps)
+            apps = EventAppKey.toColumn(it)
+            appsChanged(before, EventAppKey.fromColumn(apps))
+        }
         if (EventSetupRequest.Clearable.description in clear) description = null
         if (EventSetupRequest.Clearable.location in clear) location = null
     }
