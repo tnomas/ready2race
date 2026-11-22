@@ -463,11 +463,12 @@ const TeamPanel = ({target}: {target: TeamTarget}) => {
                         staff.reload()
                         return ok
                     }}
-                    onInvite={async (body: InviteFields) => {
+                    onInvite={async ({roleId, ...body}: InviteFields) => {
+                        // `roleId` gehört nicht in den Rumpf: Der Server lehnt unbekannte Felder ab (400).
                         const ok = await run(() =>
                             api.invite({
                                 ...body,
-                                roles: [body.roleId],
+                                roles: [roleId],
                                 callbackUrl,
                             }),
                         )
