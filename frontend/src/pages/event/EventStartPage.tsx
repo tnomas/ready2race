@@ -38,7 +38,7 @@ import {requestFilterCounts} from '@components/material/materialWorkplace.ts'
 import {primaryTextColor, statusTextColor} from '../../theme/themeColors.ts'
 import {appPrimaryArea, appReadOnly, VisibleEventApp} from './eventApps.ts'
 import {livestreamStatus, raceOfficePhase, raceOfficeStatus} from './eventAppStatus.ts'
-import {canEditEvent, eventDateRange} from './eventPageLogic.ts'
+import {canOpenSetup, eventDateRange} from './eventPageLogic.ts'
 
 type Props = {
     event: EventDto
@@ -103,9 +103,9 @@ const EventStartPage = ({event, eventDays, apps, hasOwnRegistration}: Props) => 
     )
 
     const actions =
-        canRegister || canEditEvent(user.checkPrivilege) ? (
+        canRegister || canOpenSetup(user.checkPrivilege) ? (
             <>
-                {canEditEvent(user.checkPrivilege) && (
+                {canOpenSetup(user.checkPrivilege) && (
                     <ButtonLink
                         to={'/event/$eventId/setup'}
                         params={{eventId: event.id}}

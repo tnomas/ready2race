@@ -5814,7 +5814,8 @@
       "subtitle": "What makes up the event as a whole. Each app is set up at its gear.",
       "sections": {
         "basics": "Basic data",
-        "publication": "Publication"
+        "publication": "Publication",
+        "team": "Team"
       },
       "name": {
         "label": "Name",
@@ -5847,6 +5848,51 @@
     "create": {
       "hint": "Registration period, publication and everything else are set up afterwards.",
       "distance": "Distance (m)"
+    }
+  },
+  "team": {
+    "title": "Team",
+    "effect": "Who holds which role at this event. A role here applies to this event only.",
+    "account": "Account",
+    "role": "Role",
+    "since": "Since",
+    "empty": "Nobody is assigned to this event yet.",
+    "add": "Add",
+    "mode": {
+      "account": "Existing account",
+      "invite": "Invite by e-mail"
+    },
+    "assign": "Assign",
+    "invite": "Invite",
+    "inviteHint": "If the address already has an account, the person confirms the invitation after signing in; otherwise they create an account.",
+    "noAccounts": "No matching account",
+    "noAssignableRoles": "You cannot assign any role here.",
+    "assigned": "Role assigned",
+    "changed": "Role changed",
+    "removed": "Assignment removed",
+    "invited": "Invitation sent to {{email}}",
+    "remove": "Remove",
+    "removeTitle": "Remove assignment?",
+    "removeQuestion": "{{name}} loses the role “{{role}}” here.",
+    "removeOf": "Remove role {{role}} from {{name}}",
+    "changeRoleOf": "Role of {{name}}",
+    "inherited": {
+      "title": "Works here through the organizer",
+      "hint": "Assignments at the organizer apply to all of its events; change them in the organizer team."
+    },
+    "organizer": {
+      "title": "Organizer team",
+      "effect": "Who holds which role at the organizer. A role here applies to all of its events."
+    },
+    "error": {
+      "load": "The team could not be loaded.",
+      "self": "Nobody changes their own assignments.",
+      "subset": "This role carries rights you do not hold here yourself.",
+      "context": "This role cannot be assigned here (for instance a role with platform rights or a role of another organizer).",
+      "forbidden": "You lack the right to change the team here.",
+      "notFound": "The account or assignment no longer exists. Please reload.",
+      "emailInUse": "An invitation for this address is already pending or an account exists.",
+      "unexpected": "That did not work. Please try again."
     }
   }
 }

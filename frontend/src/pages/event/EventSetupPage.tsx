@@ -19,15 +19,17 @@ import {
 import {useEventSettings} from '@components/event/settings/eventSettingsContext.ts'
 import {canEditEvent} from './eventPageLogic.ts'
 import {startPageLink} from './eventApps.ts'
+import TeamPanel from '@components/team/TeamPanel.tsx'
+import {readStaffGlobal} from '@authorization/privileges.ts'
 
 /**
  * „Veranstaltung einrichten" (Design 7.1/7.3, ADR-0116): was die Veranstaltung als Ganzes
  * ausmacht. Ersetzt den Dialog „Veranstaltung bearbeiten"; alles, was die Arbeit einer App
  * bestimmt, liegt im Zahnrad der App.
  *
- * Abschnitte: Stammdaten, Veröffentlichung. Vorgesehen, aber noch nicht gezeigt: „Apps" (Stufe
- * C1, aktive Apps je Veranstaltung) und „Team" (Stufe C2, wer welche App bedient) — sie kommen
- * als weitere `SettingSection` unter „Veröffentlichung" in diese Seite.
+ * Abschnitte: Stammdaten, Veröffentlichung, Anbieter, Team (ADR-0124, wer an dieser Veranstaltung
+ * welche Rolle hat). Vorgesehen, aber noch nicht gezeigt: „Apps" (Stufe C1, aktive Apps je
+ * Veranstaltung) als weitere `SettingSection`.
  */
 const EventSetupPage = () => {
     const {eventId} = eventSetupRoute.useParams()
@@ -43,6 +45,7 @@ const EventSetupPage = () => {
 
 const SetupBody = () => {
     const {t} = useTranslation()
+    const user = useUser()
     const {event} = useEventSettings()
     useDocumentTitle(event.name, t('settings.setup.title'))
     const documents = useEntityAdministration<EventDocumentDto>(t('event.document.document'))
@@ -146,6 +149,22 @@ const SetupBody = () => {
                         <EventMaterialProvidersCard eventId={event.id} />
                     </Box>
                 </SettingSection>
+                {/* Team (ADR-0124): Zuweisungen an dieser Veranstaltung; sichtbar mit READ STAFF hier. */}
+                {user.checkPrivilege(readStaffGlobal) && (
+                    <SettingSection
+                        id={'team'}
+                        title={t('settings.setup.sections.team')}
+                        description={t('team.effect')}
+                        wide>
+                        <TeamPanel
+                            target={{
+                                kind: 'event',
+                                eventId: event.id,
+                                organizerId: event.organizerId,
+                            }}
+                        />
+                    </SettingSection>
+                )}
             </Stack>
         </Box>
     )

@@ -5814,7 +5814,8 @@
       "subtitle": "Was die Veranstaltung als Ganzes ausmacht. Die Arbeit der Apps richtet man an ihrem Zahnrad ein.",
       "sections": {
         "basics": "Stammdaten",
-        "publication": "Veröffentlichung"
+        "publication": "Veröffentlichung",
+        "team": "Team"
       },
       "name": {
         "label": "Name",
@@ -5847,6 +5848,51 @@
     "create": {
       "hint": "Meldezeitraum, Veröffentlichung und alles Weitere richten Sie danach ein.",
       "distance": "Strecke (m)"
+    }
+  },
+  "team": {
+    "title": "Team",
+    "effect": "Wer an dieser Veranstaltung welche Rolle hat. Eine Rolle hier gilt nur für diese Veranstaltung.",
+    "account": "Konto",
+    "role": "Rolle",
+    "since": "Seit",
+    "empty": "Noch niemand ist dieser Veranstaltung zugewiesen.",
+    "add": "Hinzufügen",
+    "mode": {
+      "account": "Vorhandenes Konto",
+      "invite": "Per E-Mail einladen"
+    },
+    "assign": "Zuweisen",
+    "invite": "Einladen",
+    "inviteHint": "Hat die Adresse schon ein Konto, bestätigt die Person die Einladung nach dem Anmelden; sonst legt sie ein Konto an.",
+    "noAccounts": "Kein passendes Konto",
+    "noAssignableRoles": "Du kannst hier keine Rolle vergeben.",
+    "assigned": "Rolle zugewiesen",
+    "changed": "Rolle geändert",
+    "removed": "Zuweisung entfernt",
+    "invited": "Einladung an {{email}} verschickt",
+    "remove": "Entfernen",
+    "removeTitle": "Zuweisung entfernen?",
+    "removeQuestion": "{{name}} verliert die Rolle „{{role}}“ an dieser Stelle.",
+    "removeOf": "Rolle {{role}} von {{name}} entfernen",
+    "changeRoleOf": "Rolle von {{name}}",
+    "inherited": {
+      "title": "Arbeitet hier über den Ausrichter",
+      "hint": "Zuweisungen beim Ausrichter gelten für alle seine Veranstaltungen; ändern lassen sie sich im Team des Ausrichters."
+    },
+    "organizer": {
+      "title": "Team des Ausrichters",
+      "effect": "Wer beim Ausrichter welche Rolle hat. Eine Rolle hier gilt für alle seine Veranstaltungen."
+    },
+    "error": {
+      "load": "Das Team konnte nicht geladen werden.",
+      "self": "Die eigenen Zuweisungen ändert niemand selbst.",
+      "subset": "Diese Rolle trägt Rechte, die du hier nicht selbst hast.",
+      "context": "Diese Rolle lässt sich hier nicht vergeben (etwa eine Rolle mit Plattform-Rechten oder eine Rolle eines anderen Ausrichters).",
+      "forbidden": "Dir fehlt hier das Recht, das Team zu ändern.",
+      "notFound": "Konto oder Zuweisung gibt es nicht mehr. Bitte neu laden.",
+      "emailInUse": "Für diese Adresse läuft schon eine Einladung oder es gibt ein Konto.",
+      "unexpected": "Das hat nicht geklappt. Bitte erneut versuchen."
     }
   }
 }

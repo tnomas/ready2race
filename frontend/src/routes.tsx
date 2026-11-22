@@ -51,7 +51,7 @@ import {browserStore, readLastEvent} from './utils/navigation/lastEvent.ts'
 import {startPageRedirect, workplaceBackLink} from './pages/event/eventApps.ts'
 import {legacySettingsTarget} from './pages/event/appSettingsLogic.ts'
 import {parseLeitstandSetup} from './components/timing/leitstand/setup/leitstandSetup.ts'
-import {updateEventAnyScope} from './pages/event/eventPageLogic.ts'
+import {canOpenSetup} from './pages/event/eventPageLogic.ts'
 import {scanRightsOf} from './components/qrApp/appAccess.ts'
 import {parseResultsTabSearch} from './pages/results/resultsTab.ts'
 import {Outlet} from '@tanstack/react-router'
@@ -461,7 +461,8 @@ export const eventSetupRoute = createRoute({
     path: '/setup',
     component: EventSetupPage,
     beforeLoad: ({context, location}) => {
-        checkAuth(context, location, updateEventAnyScope)
+        checkAuth(context, location)
+        if (!canOpenSetup(context.checkPrivilege)) throw redirect({to: '/dashboard'})
     },
 })
 

@@ -5814,7 +5814,8 @@
       "subtitle": "Det, der kendetegner arrangementet som helhed. Hver app indrettes ved sit tandhjul.",
       "sections": {
         "basics": "Stamdata",
-        "publication": "Offentliggørelse"
+        "publication": "Offentliggørelse",
+        "team": "Team"
       },
       "name": {
         "label": "Navn",
@@ -5847,6 +5848,51 @@
     "create": {
       "hint": "Tilmeldingsperiode, offentliggørelse og alt andet indrettes bagefter.",
       "distance": "Distance (m)"
+    }
+  },
+  "team": {
+    "title": "Team",
+    "effect": "Hvem har hvilken rolle ved dette arrangement. En rolle her gælder kun for dette arrangement.",
+    "account": "Konto",
+    "role": "Rolle",
+    "since": "Siden",
+    "empty": "Ingen er tilknyttet dette arrangement endnu.",
+    "add": "Tilføj",
+    "mode": {
+      "account": "Eksisterende konto",
+      "invite": "Inviter via e-mail"
+    },
+    "assign": "Tildel",
+    "invite": "Inviter",
+    "inviteHint": "Har adressen allerede en konto, bekræfter personen invitationen efter login; ellers opretter den en konto.",
+    "noAccounts": "Ingen passende konto",
+    "noAssignableRoles": "Du kan ikke tildele nogen rolle her.",
+    "assigned": "Rolle tildelt",
+    "changed": "Rolle ændret",
+    "removed": "Tildeling fjernet",
+    "invited": "Invitation sendt til {{email}}",
+    "remove": "Fjern",
+    "removeTitle": "Fjern tildeling?",
+    "removeQuestion": "{{name}} mister rollen “{{role}}” her.",
+    "removeOf": "Fjern rollen {{role}} fra {{name}}",
+    "changeRoleOf": "Rolle for {{name}}",
+    "inherited": {
+      "title": "Arbejder her via arrangøren",
+      "hint": "Tildelinger hos arrangøren gælder for alle dens arrangementer; de ændres i arrangørens team."
+    },
+    "organizer": {
+      "title": "Arrangørens team",
+      "effect": "Hvem har hvilken rolle hos arrangøren. En rolle her gælder for alle dens arrangementer."
+    },
+    "error": {
+      "load": "Teamet kunne ikke indlæses.",
+      "self": "Ingen ændrer sine egne tildelinger.",
+      "subset": "Denne rolle har rettigheder, som du ikke selv har her.",
+      "context": "Denne rolle kan ikke tildeles her (f.eks. en rolle med platformsrettigheder eller en rolle fra en anden arrangør).",
+      "forbidden": "Du mangler retten til at ændre teamet her.",
+      "notFound": "Kontoen eller tildelingen findes ikke længere. Genindlæs venligst.",
+      "emailInUse": "Der er allerede en invitation til denne adresse, eller der findes en konto.",
+      "unexpected": "Det lykkedes ikke. Prøv igen."
     }
   }
 }

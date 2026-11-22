@@ -1,6 +1,6 @@
 import {describe, expect, test} from 'vitest'
 import {Privilege} from '@api/types.gen.ts'
-import {canEditEvent, eventDateRange, visibleResultActions} from './eventPageLogic.ts'
+import {canEditEvent, canOpenSetup, eventDateRange, visibleResultActions} from './eventPageLogic.ts'
 
 const scopeLevel = {OWN: 1, GLOBAL: 2} as const
 
@@ -26,6 +26,15 @@ const regatta = {published: true, challengeEvent: false}
 const draft = {published: false, challengeEvent: false}
 const challengeDone = {published: true, challengeEvent: true, challengesFinished: true}
 const challengeRunning = {published: true, challengeEvent: true, challengesFinished: false}
+
+describe('canOpenSetup', () => {
+    test('einrichten oder Team sehen', () => {
+        expect(canOpenSetup(checkOf())).toBe(false)
+        expect(canOpenSetup(checkOf(p('READ', 'EVENT')))).toBe(false)
+        expect(canOpenSetup(checkOf(p('UPDATE', 'EVENT', 'OWN')))).toBe(true)
+        expect(canOpenSetup(checkOf(p('READ', 'STAFF')))).toBe(true)
+    })
+})
 
 describe('canEditEvent', () => {
     test('wie das ⋮-Menü der Liste: UPDATE EVENT ab OWN', () => {
