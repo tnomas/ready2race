@@ -20,7 +20,7 @@ fällt weg, `UPDATE EVENT` bleibt als Recht bestehen.
 - **B3b – Abschnitte und Jobs:** `PUT /event` in Abschnitte, Schreibweg Meldungsnummern-Regel, Anlegen-Vertrag,
   `invoicePrefix`, Rechnungsvorlage je Veranstaltung lesbar, Anbieter-Auswahl, Jobs neu gebündelt (+ Migration),
   die 30 OWN-Stellen.
-- **B3c – Aufräumen nach Spur A** (klein, nach der Frontend-Umstellung): alter Voll-Schreibweg `PUT /event/{id}` und
+- **B3c – Aufräumen nach Spur A** (erledigt am 22.11.2026): alter Voll-Schreibweg `PUT /event/{id}` und
   Schalter `alignMaterialNumbers` der Fixierung entfallen.
 
 ## Global Constraints
@@ -732,8 +732,10 @@ gleiche Entscheidung), Testkatalog Block B3b, Übergabe an Spur A (Abschnitt 8).
 
 ### B3c – nach der Umstellung in Spur A
 
-`PUT E` und `UpdateEventRequest` entfernen, `alignMaterialNumbers` aus der Fixierung entfernen, Sperrklinke auf die
-Endliste, Vertrag + generate.
+**Erledigt (22.11.2026):** `PUT E`, `UpdateEventRequest`, `EventService.updateEvent` und `alignMaterialNumbers` der
+Fixierung sind entfernt; die Sperrklinke zählt in `event.kt` nur noch das `PUT …/setup` (1), `material.kt` bleibt bei 3
+(Anbieter einladen/auswählen); Vertrag und `npm run generate` nachgezogen; die Tests nutzen die Abschnitte
+(`teamNumberRule`, `EventSettingsService`).
 
 **Vertragsänderungen:** B3a (Resource-Enum, Query `event` an Katalog-GETs), B3b (Abschnitts-Routen, Kandidaten,
 `event` an `documentTemplateType`, optionale Felder `CreateEventRequest`, optionaler Fixierungs-Parameter,

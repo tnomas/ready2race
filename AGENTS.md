@@ -186,8 +186,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   (UPDATE EVENT) bzw. `…/settings/{planning,registration,raceDay,results,cash,displays}` mit dem Recht ihres Bereichs
   (`EventSettingsService`): Teil-Update, fehlend/`null` = unverändert, Leeren nur über `clear`, beides zugleich 422,
   fremde Felder 400. Ein neues Feld der Veranstaltung gehört in genau einen Abschnitt. `invoicePrefix` und der
-  Rechnungsstand stehen nur mit READ/UPDATE INVOICE in `GET /event…`. Die Fixierung ohne `alignMaterialNumbers` folgt
-  der Meldungsnummern-Regel aus dem Abschnitt Meldungen und schreibt sie nicht.
+  Rechnungsstand stehen nur mit READ/UPDATE INVOICE in `GET /event…`. Die Fixierung folgt der
+  Meldungsnummern-Regel aus dem Abschnitt Meldungen und schreibt sie nicht (kein Parameter, ADR-0119).
 - **Vorgaben des Ausrichters** (Bankverbindung, Kontakt ohne Veranstaltung) liest, löscht und erbt jede Stelle nur für
   den eigenen Ausrichter (`getDefault(organizer)`); `GET /assignedBankAccount|assignedContact?event=` liefert die
   geerbte Vorgabe als `inherited`.

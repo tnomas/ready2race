@@ -75,8 +75,8 @@ Wer die Rolle einer App hat, **bedient sie und richtet sie ein**; die Trennung l
 
 Lesen der Veranstaltung bleibt `READ EVENT`. Wer Ergebnisse aus RaceClocker holt, braucht EXECUTION **oder** TIMING;
 den Hinweis für alle setzt EXECUTION oder BOARD; Klärung und manuelle Check-ins LIVE_DASHBOARD oder EXECUTION.
-Das alte `PUT /event/{id}` verlangt bis B3c alle Abschnittsrechte (EVENT, COMPETITION, REGISTRATION, EXECUTION,
-RESULT, INVOICE, BOARD) zugleich.
+Den alten Voll-Schreibweg `PUT /event/{id}` (alle Abschnittsrechte zugleich) gibt es seit B3c nicht mehr; geschrieben wird
+über die Abschnitte.
 
 **Nur beim Ausrichter:** `CREATE EVENT`, `DELETE EVENT` und jedes Schreiben auf `TEMPLATE` und `ROLE` wirken nie aus
 einer Zuweisung an einer Veranstaltung – auch nicht mit `?event=` in der Query (`isOrganizerOnly`, geprüft in
