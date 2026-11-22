@@ -84,56 +84,9 @@ object EventService {
         event.eventDto(scope, user?.club, invoiceAccess(user)).map { ApiResponse.Dto(it) }
     }
 
-    // challenge_event can not be updated - this would have too many consequences for an event
-    fun updateEvent(
-        request: UpdateEventRequest,
-        userId: UUID,
-        eventId: UUID,
-    ): App<EventError, ApiResponse.NoData> = KIO.comprehension {
-
-        val eventRecord = !EventRepo.get(eventId).orDie().onNullFail { EventError.NotFound }
-
-        !KIO.failOn(eventRecord.challengeEvent == false && request.challengeResultType != null) { EventError.ChallengeResultTypeNotAllowed }
-        !KIO.failOn(eventRecord.challengeEvent == true && request.challengeResultType == null) { EventError.NoChallengeResultTypeProvided }
-
-        !EventRepo.update(eventRecord) {
-            name = request.name
-            description = request.description
-            location = request.location
-            registrationAvailableFrom = request.registrationAvailableFrom
-            registrationAvailableTo = request.registrationAvailableTo
-            lateRegistrationAvailableTo = request.lateRegistrationAvailableTo
-            invoicePrefix = request.invoicePrefix
-            published = request.published
-            paymentDueBy = request.paymentDueBy
-            latePaymentDueBy = request.latePaymentDueBy
-            mixedTeamTerm = request.mixedTeamTerm
-            challengeMatchResultType = request.challengeResultType?.name
-            selfSubmission = request.allowSelfSubmission
-            submissionNeedsVerification = request.submissionNeedsVerification
-            participantSelfRegistration = request.allowParticipantSelfRegistration
-            chainProgressionMode = request.chainProgressionMode.name
-            autoCreateFollowingRounds = request.autoCreateFollowingRounds
-            showBreaksOnPublicBoards = request.showBreaksOnPublicBoards
-            publicResultsVisibility = request.publicResultsVisibility.name
-            executionAutoRefresh = request.executionAutoRefresh
-            executionAutoRefreshSeconds = request.executionAutoRefreshSeconds
-            crossClubRegistration = request.allowCrossClubRegistration
-            updatedBy = userId
-            updatedAt = LocalDateTime.now()
-        }.orDie()
-
-        // Name, Veröffentlichung, Ergebnis-Sichtbarkeit und Pausenanzeige speisen Boards und
-        // öffentliche Anzeigen; ohne Bump sähen verbundene Boards die Änderung erst nach dem
-        // Sicherheits-Polling.
-        EventChangeMarker.bump(eventId)
-
-        KIO.ok(ApiResponse.NoData)
-    }
-
     /**
      * Setzt oder löscht den veranstaltungsweiten Hinweis - der schmale Handgriff am Renntag,
-     * bewusst getrennt vom großen [updateEvent] (siehe [UpdateEventNoticeRequest]).
+     * bewusst getrennt von den Abschnitten der Veranstaltung (siehe [UpdateEventNoticeRequest]).
      *
      * Sichtbar wird die Änderung mit dem nächsten Poll der Geräte (bis 15 Sekunden): die
      * Zwischenspeicher der gepollten Antworten (MyEventService, BoardService,

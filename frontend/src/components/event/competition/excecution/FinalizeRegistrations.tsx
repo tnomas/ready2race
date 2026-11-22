@@ -76,7 +76,7 @@ const FinalizeRegistrations = ({
     const [finalizing, setFinalizing] = useState(false)
     // Nach einer Fixierung in dieser Sitzung: sagen, was vergeben wurde und wo es steht.
     const [justFinalized, setJustFinalized] = useState(false)
-    // Ohne `alignMaterialNumbers` wendet der Server die Regel der Veranstaltung an (ADR-0119).
+    // Der Server wendet die Regel der Veranstaltung an (ADR-0119); der Dialog stellt sie nicht.
     const handleFinalizeRegistrations = async (keepNumbers: boolean) => {
         if (finalizing) return
         const {error} = await runRequest(setFinalizing, () =>

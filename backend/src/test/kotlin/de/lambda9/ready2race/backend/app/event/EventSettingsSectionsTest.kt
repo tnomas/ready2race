@@ -139,17 +139,18 @@ class EventSettingsSectionsTest {
     }
 
     @Test
-    fun `Fixierung ohne Parameter bestaetigt die Meldungsnummern-Regel, mit Parameter schreibt sie sie`() = testApplicationComprehension {
+    fun `Fixierung folgt der Meldungsnummern-Regel und schreibt sie nicht`() = testApplicationComprehension {
         client.get("/api/health")
         !seedEvent()
         val registration = !session(Privilege.UpdateRegistrationGlobal)
 
         assertEquals(HttpStatusCode.NoContent, put("settings/registration", registration, """{"teamNumbersAsStartNumbers":true}""").status)
         assertEquals(HttpStatusCode.NoContent, finalize(registration, "").status)
-        assertEquals(true, (!row())["team_numbers_as_start_numbers"], "ohne Parameter: Regel bleibt")
+        assertEquals(true, (!row())["team_numbers_as_start_numbers"], "Regel an: bleibt an")
 
-        assertEquals(HttpStatusCode.NoContent, finalize(registration, "?alignMaterialNumbers=false").status)
-        assertEquals(false, (!row())["team_numbers_as_start_numbers"], "mit Parameter: wie bisher geschrieben")
+        assertEquals(HttpStatusCode.NoContent, put("settings/registration", registration, """{"teamNumbersAsStartNumbers":false}""").status)
+        assertEquals(HttpStatusCode.NoContent, finalize(registration, "").status)
+        assertEquals(false, (!row())["team_numbers_as_start_numbers"], "Regel aus: bleibt aus")
     }
 
     @Test

@@ -1,7 +1,7 @@
 package de.lambda9.ready2race.backend.app.event
 
 import de.lambda9.ready2race.backend.app.event.entity.ExecutionAutoRefresh
-import de.lambda9.ready2race.backend.app.event.entity.UpdateEventRequest
+import de.lambda9.ready2race.backend.app.event.entity.EventRaceDaySettingsRequest
 import de.lambda9.ready2race.backend.validation.ValidationResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,7 +15,7 @@ import kotlin.test.assertIs
 class ExecutionAutoRefreshTest {
 
     private fun request(seconds: Int, enabled: Boolean = true) =
-        UpdateEventRequest.example.copy(
+        EventRaceDaySettingsRequest(
             executionAutoRefresh = enabled,
             executionAutoRefreshSeconds = seconds,
         )

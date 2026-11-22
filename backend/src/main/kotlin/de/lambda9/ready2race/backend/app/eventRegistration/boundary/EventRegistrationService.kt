@@ -1144,13 +1144,11 @@ object EventRegistrationService {
         userId: UUID,
         eventId: UUID,
         keepNumbers: Boolean,
-        alignMaterialNumbers: Boolean?,
     ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
 
         val event = !EventRepo.get(eventId).orDie().onNullFail { EventError.NotFound }
-        // Ohne Parameter gilt die Regel der Veranstaltung (ADR-0119); mit Parameter schreibt die
-        // Fixierung sie wie bisher (Übergang für den alten Fixieren-Dialog, entfällt in B3c).
-        val align = alignMaterialNumbers ?: (event.teamNumbersAsStartNumbers == true)
+        // Es gilt die Regel der Veranstaltung aus dem Abschnitt Meldungen (ADR-0119); die Fixierung wendet sie an.
+        val align = event.teamNumbersAsStartNumbers == true
 
         val registrations = !CompetitionRegistrationRepo.allForEvent(eventId).orDie()
 
@@ -1215,18 +1213,6 @@ object EventRegistrationService {
                     assign(record, next)
                 }
             }
-        }
-
-        // Der Schalter bleibt an der Veranstaltung stehen, weil die Rundenanlage erst später läuft:
-        // Mit ihm übernimmt sie die Meldungsnummer als Startnummer (ADR-0111). Nur eine Fixierung mit
-        // Parameter schreibt ihn (Übergang); ohne bestätigt sie die Regel aus dem Abschnitt Meldungen.
-        // Bestehende Läufe bleiben unverändert.
-        if (alignMaterialNumbers != null && event.teamNumbersAsStartNumbers != align) {
-            !EventRepo.update(event) {
-                teamNumbersAsStartNumbers = align
-                updatedBy = userId
-                updatedAt = LocalDateTime.now()
-            }.orDie()
         }
 
         !EventRegistrationReportRepo.delete(eventId).orDie()

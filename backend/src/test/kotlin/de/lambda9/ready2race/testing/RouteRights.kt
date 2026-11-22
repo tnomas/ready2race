@@ -265,7 +265,6 @@ object RouteRights {
         Entry("PUT /contact/{contactId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         Entry("PUT /documentTemplate/{documentTemplateId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         Entry("PUT /documentTemplateType/{documentType}/assignTemplate", listOf(UpdateEventGlobal), listOf(UpdateInvoiceGlobal, UpdateRegistrationGlobal, UpdateExecutionGlobal, UpdateTemplateGlobal), mode = Mode.ALL_VARIANTS, bodyFirst = true),
-        Entry("PUT /event/{eventId}", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal, UpdateCompetitionGlobal, UpdateRegistrationGlobal, UpdateExecutionGlobal, UpdateResultGlobal, UpdateInvoiceGlobal, UpdateBoardGlobal), mode = Mode.ALL),
         Entry("PUT /event/{eventId}/boards/{boardId}", listOf(UpdateBoardGlobal, UpdateEventGlobal), listOf(UpdateBoardGlobal)),
         Entry("PUT /event/{eventId}/checkSeverity", listOf(UpdateEventGlobal), listOf(UpdateLiveDashboardGlobal)),
         Entry("PUT /event/{eventId}/competition/{competitionId}", listOf(UpdateEventGlobal), listOf(UpdateCompetitionGlobal)),

@@ -21,6 +21,7 @@ import de.lambda9.ready2race.backend.database.selectOne
 import de.lambda9.ready2race.backend.database.update
 import de.lambda9.tailwind.core.extensions.kio.orDie
 import de.lambda9.ready2race.testing.testComprehension
+import de.lambda9.ready2race.testing.teamNumberRule
 import java.time.LocalDateTime
 import java.util.UUID
 import kotlin.test.Test
@@ -28,7 +29,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Fixierung mit `alignMaterialNumbers` (Task 4.2, Spec Abschnitt 8): Der [TeamNumberAlignment]-
+ * Fixierung bei gesetzter Regel der Veranstaltung (Task 4.2, Spec Abschnitt 8): Der [TeamNumberAlignment]-
  * Algorithmus wird hier nicht erneut geprüft (siehe [TeamNumberAlignmentTest], reine Funktion ohne
  * DB) - dieser Test prüft nur, dass [EventRegistrationService.finalizeRegistrations] die richtigen
  * Daten (Bootsnummern aus [MaterialService.boatNumbersForRegistrations], vorhandene Nummern) daran
@@ -93,8 +94,9 @@ class FinalizeAlignmentTest {
             )
         )
 
+        !teamNumberRule(seeded.eventId, on = true)
         !EventRegistrationService.finalizeRegistrations(
-            seeded.user.id!!, seeded.eventId, keepNumbers = false, alignMaterialNumbers = true,
+            seeded.user.id!!, seeded.eventId, keepNumbers = false,
         )
 
         val rentedReg = !COMPETITION_REGISTRATION.selectOne { ID.eq(rentedRegId) }
@@ -105,22 +107,20 @@ class FinalizeAlignmentTest {
     }
 
     /**
-     * Der Schalter bleibt an der Veranstaltung stehen (die Rundenanlage läuft später) - und jede
-     * Fixierung schreibt ihn: mit Schalter an, ohne wieder aus (ADR-0111).
+     * Die Fixierung folgt der Regel der Veranstaltung und schreibt sie nicht: Der Schalter bleibt, wie ihn
+     * der Abschnitt Meldungen gestellt hat (ADR-0111, ADR-0119).
      */
     @Test
-    fun everyFinalizationStoresTheSwitchOnTheEvent() = testComprehension {
+    fun finalizationLeavesTheSwitchOnTheEventAlone() = testComprehension {
         val seeded = seedOpenTeamEvent()
         assertEquals(false, (!EVENT.selectOne { ID.eq(seeded.eventId) })!!.teamNumbersAsStartNumbers, "Vorgabe: aus")
 
-        !EventRegistrationService.finalizeRegistrations(
-            seeded.user.id!!, seeded.eventId, keepNumbers = false, alignMaterialNumbers = true,
-        )
-        assertEquals(true, (!EVENT.selectOne { ID.eq(seeded.eventId) })!!.teamNumbersAsStartNumbers, "Fixieren mit Schalter setzt ihn")
+        !teamNumberRule(seeded.eventId, on = true)
+        !EventRegistrationService.finalizeRegistrations(seeded.user.id!!, seeded.eventId, keepNumbers = false)
+        assertEquals(true, (!EVENT.selectOne { ID.eq(seeded.eventId) })!!.teamNumbersAsStartNumbers, "Regel an: bleibt an")
 
-        !EventRegistrationService.finalizeRegistrations(
-            seeded.user.id!!, seeded.eventId, keepNumbers = true, alignMaterialNumbers = false,
-        )
-        assertEquals(false, (!EVENT.selectOne { ID.eq(seeded.eventId) })!!.teamNumbersAsStartNumbers, "Refinalisieren ohne Schalter nimmt ihn zurück")
+        !teamNumberRule(seeded.eventId, on = false)
+        !EventRegistrationService.finalizeRegistrations(seeded.user.id!!, seeded.eventId, keepNumbers = true)
+        assertEquals(false, (!EVENT.selectOne { ID.eq(seeded.eventId) })!!.teamNumbersAsStartNumbers, "Regel aus: bleibt aus")
     }
 }

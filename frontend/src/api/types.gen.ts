@@ -1924,7 +1924,7 @@ export type EventDto = {
     registrationCount?: number
     registrationsFinalized: boolean
     /**
-     * Set by the last finalization with alignMaterialNumbers: rounds created from now on use the team number as the start number in every race (rented boat number = start number). Each race keeps the rule it was created with; the RaceClocker sync decides by that per-race stamp, so existing races are not changed.
+     * Rule of the event (PUT /event/{eventId}/settings/registration; the finalization applies it): rounds created from now on use the team number as the start number in every race (rented boat number = start number). Each race keeps the rule it was created with; the RaceClocker sync decides by that per-race stamp, so existing races are not changed.
      */
     teamNumbersAsStartNumbers: boolean
     mixedTeamTerm?: string
@@ -6013,46 +6013,6 @@ export type UpdateEventNoticeRequest = {
     severity?: EventNoticeSeverity
 }
 
-export type UpdateEventRequest = {
-    name: string
-    description?: string
-    location?: string
-    registrationAvailableFrom?: string
-    registrationAvailableTo?: string
-    lateRegistrationAvailableTo?: string
-    invoicePrefix?: string
-    published: boolean
-    paymentDueBy?: string
-    latePaymentDueBy?: string
-    mixedTeamTerm?: string
-    challengeResultType?: MatchResultType
-    allowSelfSubmission: boolean
-    submissionNeedsVerification: boolean
-    allowParticipantSelfRegistration: boolean
-    chainProgressionMode?: ChainProgressionMode
-    /**
-     * Creates the pairings of the following round automatically once a round is fully finished
-     */
-    autoCreateFollowingRounds?: boolean
-    /**
-     * Shows breaks/schedule placeholders from the timeline on the kiosk and athlete board too
-     */
-    showBreaksOnPublicBoards?: boolean
-    /**
-     * Lets registrants search and register participants of other clubs; master data stays with the home club
-     */
-    allowCrossClubRegistration?: boolean
-    publicResultsVisibility?: PublicResultsVisibility
-    /**
-     * Whether the execution page keeps itself up to date in the background
-     */
-    executionAutoRefresh: boolean
-    /**
-     * Interval of that background sync in seconds; only in effect while executionAutoRefresh is set
-     */
-    executionAutoRefreshSeconds: number
-}
-
 export type UpdateGlobalConfigurationsRequest = {
     allowClubCreationOnRegistration: boolean
 }
@@ -6763,17 +6723,6 @@ export type GetEventData = {
 export type GetEventResponse = EventDto
 
 export type GetEventError = BadRequestError | ApiError
-
-export type UpdateEventData = {
-    body: UpdateEventRequest
-    path: {
-        eventId: string
-    }
-}
-
-export type UpdateEventResponse = void
-
-export type UpdateEventError = BadRequestError | ApiError | UnprocessableEntityError
 
 export type DeleteEventData = {
     path: {
@@ -8687,10 +8636,6 @@ export type FinalizeRegistrationsData = {
         eventId: string
     }
     query?: {
-        /**
-         * Whether team numbers should match the rented boat's number where possible. Optional since B3b (ADR-0119): without it, the finalization uses the rule of the event (set in PUT /event/{eventId}/settings/registration) and does not write it. With it, the value is stored on the event (EventDto.teamNumbersAsStartNumbers) as before (transition until B3c): when set, every later round creation uses the team number as the start number in each race. Round creation stamps the rule on every race it creates; the RaceClocker sync decides by that stamp (no list positions written into races created with the rule), so existing races are not changed by a later finalization.
-         */
-        alignMaterialNumbers?: boolean
         /**
          * Whether already set team numbers should be kept. Registrations that already take part in at least one race always keep their team number, with or without this flag; only registrations without a race are numbered anew, avoiding the kept numbers.
          */

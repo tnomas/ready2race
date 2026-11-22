@@ -17,7 +17,7 @@ import java.util.UUID
 /**
  * Die Abschnitte der Veranstaltung (ADR-0119). Jeder Abschnitt setzt nur die Spalten seines Bereichs
  * (jOOQ schreibt nur geänderte Felder des Records); fehlende Felder bleiben unverändert, geleert wird
- * nur über `clear`. Jeder Abschnitt bumpt den [EventChangeMarker] wie das frühere `updateEvent` –
+ * nur über `clear`. Jeder Abschnitt bumpt den [EventChangeMarker] –
  * die Felder speisen Anzeigen.
  */
 object EventSettingsService {

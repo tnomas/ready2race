@@ -4,8 +4,8 @@ import java.util.UUID
 import kotlin.random.Random
 
 /**
- * Verteilt Startnummern innerhalb EINES Wettkampfs bei der Fixierung, wenn `alignMaterialNumbers`
- * gesetzt ist (Spec Abschnitt 8): Mietteams sollen möglichst die Bootsnummer ihres zugeteilten
+ * Verteilt Startnummern innerhalb EINES Wettkampfs bei der Fixierung, wenn der Schalter der
+ * Veranstaltung („Meldungsnummern nach Bootsnummern vergeben“) gesetzt ist (Spec Abschnitt 8): Mietteams sollen möglichst die Bootsnummer ihres zugeteilten
  * Bootsanbieters als Startnummer bekommen, damit Startnummer und Rumpfnummer übereinstimmen.
  *
  * Reine Funktion ohne DB-Zugriff, damit der komplette Algorithmus per JUnit ohne Testcontainer

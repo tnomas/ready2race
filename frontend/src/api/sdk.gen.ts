@@ -119,9 +119,6 @@ import type {
     GetEventData,
     GetEventError,
     GetEventResponse,
-    UpdateEventData,
-    UpdateEventError,
-    UpdateEventResponse,
     DeleteEventData,
     DeleteEventError,
     DeleteEventResponse,
@@ -1865,19 +1862,6 @@ export const getEvent = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<GetEventData, ThrowOnError>,
 ) => {
     return (options?.client ?? client).get<GetEventResponse, GetEventError, ThrowOnError>({
-        ...options,
-        url: '/event/{eventId}',
-    })
-}
-
-/**
- * @deprecated
- * Übergang bis B3c: schreibt alle Abschnitte auf einmal und verlangt deshalb alle Abschnittsrechte (UPDATE EVENT, COMPETITION, REGISTRATION, EXECUTION, RESULT, INVOICE, BOARD). Neue Aufrufer nutzen `PUT /event/{eventId}/setup` und `PUT /event/{eventId}/settings/...` (ADR-0119).
- */
-export const updateEvent = <ThrowOnError extends boolean = false>(
-    options: OptionsLegacyParser<UpdateEventData, ThrowOnError>,
-) => {
-    return (options?.client ?? client).put<UpdateEventResponse, UpdateEventError, ThrowOnError>({
         ...options,
         url: '/event/{eventId}',
     })

@@ -174,8 +174,8 @@ class AppRightsMatrixTest {
                 "eventDocument/boundary/eventDocument.kt" to 3,
                 "material/boundary/material.kt" to 3,
                 "eventDocumentType/boundary/eventDocumentType.kt" to 1,
-                // Übergang bis B3c: altes PUT /event/{id} mit allen Abschnittsrechten.
-                "event/boundary/event.kt" to 2,
+                // Veranstaltung einrichten: PUT /event/{id}/setup.
+                "event/boundary/event.kt" to 1,
                 "auth/entity/Privilege.kt" to 1,
                 "role/entity/Job.kt" to 1,
             ),

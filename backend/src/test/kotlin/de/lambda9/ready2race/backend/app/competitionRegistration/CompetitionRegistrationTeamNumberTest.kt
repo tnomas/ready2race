@@ -50,7 +50,7 @@ class CompetitionRegistrationTeamNumberTest {
         assertNull(before.teamNumber)
 
         !EventRegistrationService.finalizeRegistrations(
-            seeded.user.id!!, seeded.eventId, keepNumbers = false, alignMaterialNumbers = false,
+            seeded.user.id!!, seeded.eventId, keepNumbers = false,
         )
 
         val stored = (!COMPETITION_REGISTRATION.selectOne { ID.eq(registrationId) })!!.teamNumber

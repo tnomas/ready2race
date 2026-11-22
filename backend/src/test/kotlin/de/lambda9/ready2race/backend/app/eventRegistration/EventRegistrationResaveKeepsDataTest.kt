@@ -99,7 +99,7 @@ class EventRegistrationResaveKeepsDataTest {
         !EventRegistrationService.upsertRegistrationForEvent(
             seeded.eventId, frontendPayload(seeded, listOf(teamA to crews[0], teamB to crews[1])), seeded.user,
         )
-        !EventRegistrationService.finalizeRegistrations(adminId, seeded.eventId, keepNumbers = false, alignMaterialNumbers = false)
+        !EventRegistrationService.finalizeRegistrations(adminId, seeded.eventId, keepNumbers = false)
         val fixed = registrations(seeded)
         assertEquals(setOf(1, 2), fixed.values.map { it.teamNumber }.toSet())
 
@@ -120,7 +120,7 @@ class EventRegistrationResaveKeepsDataTest {
         assertEquals(fixed.getValue(teamA).teamNumber, withC.getValue(teamA).teamNumber)
         assertEquals(fixed.getValue(teamB).teamNumber, withC.getValue(teamB).teamNumber)
         assertNull(withC.getValue(teamC).teamNumber, "ein neues Team hat bis zur Fixierung keine Nummer")
-        !EventRegistrationService.finalizeRegistrations(adminId, seeded.eventId, keepNumbers = true, alignMaterialNumbers = false)
+        !EventRegistrationService.finalizeRegistrations(adminId, seeded.eventId, keepNumbers = true)
         val refixed = registrations(seeded)
         assertEquals(fixed.getValue(teamA).teamNumber, refixed.getValue(teamA).teamNumber)
         assertEquals(fixed.getValue(teamB).teamNumber, refixed.getValue(teamB).teamNumber)
@@ -147,7 +147,7 @@ class EventRegistrationResaveKeepsDataTest {
         !EventRegistrationService.upsertRegistrationForEvent(
             seeded.eventId, frontendPayload(seeded, listOf(teamA to crews[0], teamB to crews[1])), seeded.user,
         )
-        !EventRegistrationService.finalizeRegistrations(adminId, seeded.eventId, keepNumbers = false, alignMaterialNumbers = false)
+        !EventRegistrationService.finalizeRegistrations(adminId, seeded.eventId, keepNumbers = false)
         val before = registrations(seeded)
 
         // Ein anderes Konto des Vereins speichert: Ersteller bleibt, die Reihenfolge im Template

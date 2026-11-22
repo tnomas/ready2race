@@ -23,6 +23,7 @@ import de.lambda9.ready2race.backend.calls.responses.ApiResponse
 import de.lambda9.ready2race.backend.database.generated.tables.records.CompetitionPropertiesHasMaterialTypeRecord
 import de.lambda9.ready2race.testing.kio.TestComprehensionScope
 import de.lambda9.ready2race.testing.testComprehension
+import de.lambda9.ready2race.testing.teamNumberRule
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -229,8 +230,9 @@ class MaterialChangeMarkerTest {
     fun finalizingRegistrationsBumps() = testComprehension {
         val s = setupScenario()
 
+        !teamNumberRule(s.eventId, on = true)
         assertEquals(1, bumpsOf(s.eventId) {
-            !EventRegistrationService.finalizeRegistrations(s.userId, s.eventId, keepNumbers = false, alignMaterialNumbers = true)
+            !EventRegistrationService.finalizeRegistrations(s.userId, s.eventId, keepNumbers = false)
         }, "Fixierung vergibt die Nummern neu")
     }
 }

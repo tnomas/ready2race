@@ -14,7 +14,6 @@ import de.lambda9.ready2race.backend.app.competitionExecution.boundary.Competiti
 import de.lambda9.ready2race.backend.app.event.entity.*
 import de.lambda9.ready2race.backend.app.event.entity.CreateEventRequest
 import de.lambda9.ready2race.backend.app.event.entity.EventViewSort
-import de.lambda9.ready2race.backend.app.event.entity.UpdateEventRequest
 import de.lambda9.ready2race.backend.app.eventDay.boundary.eventDay
 import de.lambda9.ready2race.backend.app.eventDocument.boundary.eventDocument
 import de.lambda9.ready2race.backend.app.eventExportBundle.boundary.eventExportBundle
@@ -156,16 +155,6 @@ fun Route.event() {
                     val optionalUserAndScope = !optionalAuthenticate(Privilege.Action.READ, Privilege.Resource.EVENT)
                     val id = !pathParam("eventId", uuid)
                     EventService.getEvent(id, optionalUserAndScope?.second, optionalUserAndScope?.first)
-                }
-            }
-
-            put {
-                call.respondComprehension {
-                    val user = !authenticateAll(Privilege.UpdateEventGlobal, Privilege.UpdateCompetitionGlobal, Privilege.UpdateRegistrationGlobal, Privilege.UpdateExecutionGlobal, Privilege.UpdateResultGlobal, Privilege.UpdateInvoiceGlobal, Privilege.UpdateBoardGlobal)
-                    val id = !pathParam("eventId", uuid)
-
-                    val body = !receiveKIO(UpdateEventRequest.example)
-                    EventService.updateEvent(body, user.id!!, id)
                 }
             }
 

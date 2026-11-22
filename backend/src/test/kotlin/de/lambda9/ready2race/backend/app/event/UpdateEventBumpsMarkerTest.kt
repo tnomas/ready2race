@@ -7,15 +7,16 @@ import de.lambda9.ready2race.backend.app.competitionRegistration.seedClubWithUse
 import de.lambda9.ready2race.backend.app.competitionRegistration.seedEvent
 import de.lambda9.ready2race.backend.app.competitionRegistration.seedNamedParticipant
 import de.lambda9.ready2race.backend.app.competitionRegistration.seedSingleCompetition
-import de.lambda9.ready2race.backend.app.event.boundary.EventService
-import de.lambda9.ready2race.backend.app.event.entity.UpdateEventRequest
+import de.lambda9.ready2race.backend.app.event.boundary.EventSettingsService
+import de.lambda9.ready2race.backend.app.event.entity.EventRaceDaySettingsRequest
+import de.lambda9.ready2race.backend.app.event.entity.EventSetupRequest
 import de.lambda9.ready2race.backend.app.eventInfo.boundary.EventChangeMarker
 import de.lambda9.ready2race.testing.testComprehension
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Das große PUT der Veranstaltung schreibt Name, Veröffentlichung und Ergebnis-Sichtbarkeit - das
+ * Die Abschnitte der Veranstaltung schreiben Name, Veröffentlichung und Ergebnis-Sichtbarkeit - das
  * speist Boards und öffentliche Anzeigen, also muss der Marker steigen.
  */
 class UpdateEventBumpsMarkerTest {
@@ -26,8 +27,12 @@ class UpdateEventBumpsMarkerTest {
         val user = seedClubWithUser(eventId, "A").user.id!!
 
         val before = EventChangeMarker.current(eventId)
-        !EventService.updateEvent(UpdateEventRequest.example.copy(challengeResultType = null), user, eventId)
-        assertTrue(EventChangeMarker.current(eventId) > before)
+        !EventSettingsService.updateSetup(eventId, user, EventSetupRequest(name = "Neuer Name"))
+        val afterSetup = EventChangeMarker.current(eventId)
+        assertTrue(afterSetup > before, "Einrichten")
+
+        !EventSettingsService.updateRaceDay(eventId, user, EventRaceDaySettingsRequest(executionAutoRefresh = false))
+        assertTrue(EventChangeMarker.current(eventId) > afterSetup, "Renntag")
     }
 
     @Test

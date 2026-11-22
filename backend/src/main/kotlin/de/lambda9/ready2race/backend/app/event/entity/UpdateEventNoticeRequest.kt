@@ -5,8 +5,8 @@ import de.lambda9.ready2race.backend.validation.ValidationResult
 
 /**
  * Setzt oder löscht den veranstaltungsweiten Hinweis — beide Felder gesetzt heißt setzen,
- * beide null heißt löschen. Bewusst ein eigener, schmaler Request und kein Feld am großen
- * [UpdateEventRequest]: der Handgriff am Renntag ("Wetterwarnung raus") soll nicht das ganze
+ * beide null heißt löschen. Bewusst ein eigener, schmaler Request und kein Feld an den Abschnitten
+ * der Veranstaltung: der Handgriff am Renntag ("Wetterwarnung raus") soll nicht das ganze
  * Veranstaltungsformular mitschicken müssen (dasselbe Muster wie die timing-config-PUTs).
  *
  * [severity] kommt als String und wird hier gegen [EventNoticeSeverity] geprüft, statt Jackson

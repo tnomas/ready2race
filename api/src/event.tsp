@@ -31,11 +31,6 @@ model CreateEventRequest {
   // weitere Felder optional, siehe documentation.yaml
 }
 
-// Übergang bis B3c: ganzes Objekt, verlangt alle Abschnittsrechte. Veraltet.
-model UpdateEventRequest {
-  // Event update data
-}
-
 // Abschnitte der Veranstaltung (ADR-0119). Teil-Update: fehlend oder null = unverändert; nullbare Felder leert
 // nur `clear` (gesetzt und zugleich in clear: 422). Jeder Abschnitt schreibt nur seine Spalten und bumpt den
 // Änderungsmarker.
@@ -120,14 +115,6 @@ interface EventRoutes {
     @path eventId: string, // UUID
   ): EventDto;
 
-  // Update event - veraltet (Übergang bis B3c), verlangt alle Abschnittsrechte.
-  @put
-  @route("/{eventId}")
-  updateEvent(
-    @path eventId: string, // UUID
-    @body request: UpdateEventRequest,
-  ): EventDto;
-
   @put @route("/{eventId}/setup") updateEventSetup(@path eventId: string, @body request: EventSetupRequest): void;
   @put @route("/{eventId}/settings/planning") updateEventPlanningSettings(@path eventId: string, @body request: EventPlanningSettingsRequest): void;
   @put @route("/{eventId}/settings/registration") updateEventRegistrationSettings(@path eventId: string, @body request: EventRegistrationSettingsRequest): void;
@@ -146,13 +133,12 @@ interface EventRoutes {
   // Fixiert die Meldungen: vergibt je Wettkampf die Meldungsnummern (team_number), aus denen die
   // erste Runde ihre Setzliste ordnet. keepNumbers behält vergebene Nummern; Meldungen, die schon
   // in mindestens einem Lauf stehen, behalten ihre Nummer immer (auch ohne keepNumbers), neu
-  // vergeben werden nur Meldungen ohne Lauf, ohne eine feste Nummer zu treffen. alignMaterialNumbers
+  // vergeben werden nur Meldungen ohne Lauf, ohne eine feste Nummer zu treffen. Die Fixierung folgt der
+  // Regel der Veranstaltung (Abschnitt Meldungen, ADR-0119) und schreibt sie nicht. Ist sie gesetzt
   // (Materialvermietung): Teams mit bestätigter Bootsanfrage bekommen zuerst eine Nummer aus dem
   // Bootsbestand ihres Anbieters, Teams mit eigenem Boot danach die übrigen Nummern ab 1, die keine
-  // Bootsnummer sind; überzählige Mietteams Nummern oberhalb des Bestands. Ohne alignMaterialNumbers gilt
-  // seit B3b die Regel der Veranstaltung (Abschnitt Meldungen, ADR-0119), und die Fixierung schreibt sie nicht;
-  // mit Parameter speichert sie den Wert an der Veranstaltung (EventDto.teamNumbersAsStartNumbers, Übergang bis B3c):
-  // Gesetzt übernimmt jede spätere Rundenanlage (erste Runde, Folgerunden, Automatik) die
+  // Bootsnummer sind; überzählige Mietteams Nummern oberhalb des Bestands.
+  // Gesetzt übernimmt außerdem jede spätere Rundenanlage (erste Runde, Folgerunden, Automatik) die
   // Meldungsnummer als Startnummer im Lauf (competition_match_team.start_number); ohne ihn ist die
   // Startnummer die Setzposition bzw. der Rang. Die Rundenanlage stempelt die Regel an jeden Lauf
   // (competition_match.team_numbers_as_start_numbers); der RaceClocker-Abgleich entscheidet am
@@ -164,6 +150,5 @@ interface EventRoutes {
   finalizeRegistrations(
     @path eventId: string, // UUID
     @query keepNumbers?: boolean,
-    @query alignMaterialNumbers?: boolean,
   ): void;
 }

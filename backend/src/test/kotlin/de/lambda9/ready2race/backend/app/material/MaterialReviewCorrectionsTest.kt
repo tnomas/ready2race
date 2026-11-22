@@ -37,6 +37,7 @@ import de.lambda9.ready2race.backend.database.select
 import de.lambda9.ready2race.backend.database.selectOne
 import de.lambda9.ready2race.testing.kio.TestComprehensionScope
 import de.lambda9.ready2race.testing.testComprehension
+import de.lambda9.ready2race.testing.teamNumberRule
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -199,8 +200,9 @@ class MaterialReviewCorrectionsTest {
         // Grundzuteilung Boot 5 vor der Fixierung; ohne die Korrektur wäre 3, 5 oder 7 verlost worden.
         !assign(s, MaterialAssignmentEntry(s.item5, null))
 
+        !teamNumberRule(s.seeded.eventId, on = true)
         repeat(5) {
-            !EventRegistrationService.finalizeRegistrations(s.seeded.user.id!!, s.seeded.eventId, keepNumbers = false, alignMaterialNumbers = true)
+            !EventRegistrationService.finalizeRegistrations(s.seeded.user.id!!, s.seeded.eventId, keepNumbers = false)
             assertEquals(5, (!COMPETITION_REGISTRATION.selectOne { ID.eq(s.teamId) })!!.teamNumber)
         }
     }

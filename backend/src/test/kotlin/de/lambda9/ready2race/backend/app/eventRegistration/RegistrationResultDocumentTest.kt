@@ -51,7 +51,7 @@ class RegistrationResultDocumentTest {
             boat(m.team, listOf(m.seeded.participant1, m.foreign)) + "," + boat(second, listOf(m.seeded.participant2, extra)) +
             """]}],"callbackUrl":"http://localhost:5123/challenge/"}"""
         !EventRegistrationService.upsertRegistrationForEvent(m.seeded.eventId, jsonMapper.readValue(json), m.seeded.user)
-        !EventRegistrationService.finalizeRegistrations(adminId, m.seeded.eventId, keepNumbers = false, alignMaterialNumbers = false)
+        !EventRegistrationService.finalizeRegistrations(adminId, m.seeded.eventId, keepNumbers = false)
 
         // Nach der Fixierung: das zweite Boot ist Nachmeldung, das erste wird abgemeldet.
         !Jooq.query {

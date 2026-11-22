@@ -39,6 +39,7 @@ import de.lambda9.ready2race.backend.database.insert
 import de.lambda9.ready2race.backend.database.selectOne
 import de.lambda9.ready2race.testing.kio.TestComprehensionScope
 import de.lambda9.ready2race.testing.testComprehension
+import de.lambda9.ready2race.testing.teamNumberRule
 import de.lambda9.tailwind.core.extensions.kio.orDie
 import de.lambda9.tailwind.jooq.Jooq
 import java.time.LocalDateTime
@@ -389,8 +390,9 @@ class StartNumbersFromTeamNumbersTest {
         !CompetitionExecutionService.createNewRound(seeded.eventId, seeded.competitionId, SYSTEM_USER)
         val heatNumbersBefore = seeded.heatSetupMatchIds.associateWith { startNumbersOf(it) }
 
+        !teamNumberRule(seeded.eventId, on = false)
         !EventRegistrationService.finalizeRegistrations(
-            SYSTEM_USER, seeded.eventId, keepNumbers = false, alignMaterialNumbers = false,
+            SYSTEM_USER, seeded.eventId, keepNumbers = false,
         )
 
         assertEquals(false, eventSwitch(seeded.eventId), "Refinalisieren ohne Haken schaltet die Veranstaltung aus")
@@ -425,8 +427,9 @@ class StartNumbersFromTeamNumbersTest {
         val seeded = seed(teamNumbersAsStartNumbers = false)
         !CompetitionExecutionService.createNewRound(seeded.eventId, seeded.competitionId, SYSTEM_USER)
 
+        !teamNumberRule(seeded.eventId, on = true)
         !EventRegistrationService.finalizeRegistrations(
-            SYSTEM_USER, seeded.eventId, keepNumbers = false, alignMaterialNumbers = true,
+            SYSTEM_USER, seeded.eventId, keepNumbers = false,
         )
         assertEquals(true, eventSwitch(seeded.eventId))
         assertEquals(seeded.heatSetupMatchIds.associateWith { false }, stamps(seeded.heatSetupMatchIds))
@@ -470,7 +473,7 @@ class StartNumbersFromTeamNumbersTest {
         )
 
         !EventRegistrationService.finalizeRegistrations(
-            SYSTEM_USER, seeded.eventId, keepNumbers = false, alignMaterialNumbers = true,
+            SYSTEM_USER, seeded.eventId, keepNumbers = false,
         )
 
         val numbers = teamNumbers(seeded.registrationByTeamNumber.values + newcomer)
@@ -504,7 +507,7 @@ class StartNumbersFromTeamNumbersTest {
         )
 
         !EventRegistrationService.finalizeRegistrations(
-            SYSTEM_USER, seeded.eventId, keepNumbers = false, alignMaterialNumbers = false,
+            SYSTEM_USER, seeded.eventId, keepNumbers = false,
         )
 
         val numbers = teamNumbers(seeded.registrationByTeamNumber.values + newcomer)
