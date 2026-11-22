@@ -63,6 +63,12 @@ RD-65). Nächste ADR-Nummer: 0126.
 - Vorbestehend: `GET /event/{id}/invoicingInfo` antwortet 404, solange es keine Rechnungen gibt; `LocalDateTime`
   nimmt `…Z` an und verwirft die Zone; das Kontakt-Modell fehlt in der TypeSpec; der Redirect nach der Anmeldung
   ist nicht auf interne Ziele geprüft worden.
+- Aus der Kurzregatta vom 22.11. (Befunde K-1 bis K-7 im Protokoll; K-1, K-2, K-3 behoben): K-4 der Start-Posten
+  meldet „Alle Partien sind gestartet“, während die Sequenz noch läuft; K-5 die Durchführung zeigt beim
+  abgemeldeten Boot weiter eine Startnummer; K-6 nach einer Nachmeldung nennt der Hinweis alle Meldungen statt der
+  neuen, und der Meldeassistent zeigt das Datum des Tages roh; K-7 der Ergebnis-Dialog sagt nicht, dass Speichern
+  die Freigabe zurücknimmt. Dazu: Das Laufmenü bietet bei interner Zeitnahme „Ergebnis von RaceClocker holen“ an;
+  eine Nachmeldung bekam Meldungsnummer 1; warum „Kasse“ im Team nicht als Rolle angeboten wird, ist ungeklärt.
 - Dänisch ist nirgends gegengelesen.
 
 ## Für den Betrieb vor einem Update der Produktion
