@@ -67,8 +67,8 @@ import {isMaterialTab, MaterialTab} from '../material/materialDashboardLogic.ts'
  * COMPETITION, Renntag UPDATE EXECUTION, Ergebnisse UPDATE RESULT, Anzeigen UPDATE BOARD … —, nicht
  * mit dem Leserecht READ EVENT, das jeder Job trägt (sonst sähe jeder jede App), und nicht mehr mit
  * UPDATE EVENT: das richtet die Veranstaltung ein, nicht ihre Apps. Wer lesen darf, sieht einen
- * Bereich lesend (`read`). Geprüft wird die flache Privilegienliste des Kontos; die Rechte je
- * Veranstaltung aus `grants` folgen in Stufe C2.
+ * Bereich lesend (`read`). Geprüft wird der auf die Veranstaltung verengte Nutzer (ADR-0124:
+ * Rechte aus den Zuweisungen dort, `EventUserScope`, `eventRoute.beforeLoad`).
  *
  * Aktivierung (Stufe C1): `isAppActive` ist die Stelle, an der die Auswahl der Veranstaltung
  * dazukommt; heute ist jede App aktiv.
