@@ -3845,7 +3845,13 @@
     "scan": {
       "title": "Scan",
       "modeChip": "Tilstand: {{mode}}",
-      "modeUnset": "Tilstand: spørges ved første scanning"
+      "modeUnset": "Tilstand: spørges ved første scanning",
+      "manual": {
+        "open": "Indtast kode manuelt",
+        "label": "Båndets kode",
+        "hint": "Id'et, der står på båndet, eller teksten i QR-koden",
+        "submit": "Videre"
+      }
     },
     "event": {
       "title": "Vælg stævne",

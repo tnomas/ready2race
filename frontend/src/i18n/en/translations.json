@@ -3845,7 +3845,13 @@
     "scan": {
       "title": "Scan",
       "modeChip": "Mode: {{mode}}",
-      "modeUnset": "Mode: asked on first scan"
+      "modeUnset": "Mode: asked on first scan",
+      "manual": {
+        "open": "Enter code manually",
+        "label": "Band code",
+        "hint": "The ID printed on the band, or the text of the QR code",
+        "submit": "Continue"
+      }
     },
     "event": {
       "title": "Choose event",

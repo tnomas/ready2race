@@ -1,4 +1,5 @@
-import {Button, Chip} from '@mui/material'
+import {Button, Chip, Stack, TextField} from '@mui/material'
+import {useState} from 'react'
 import {useNavigate} from '@tanstack/react-router'
 import {useTranslation} from 'react-i18next'
 import QrNimiqScanner from '@components/qrApp/QrNimiqScanner.tsx'
@@ -7,8 +8,7 @@ import AppColumn from '@components/qrApp/AppColumn.tsx'
 import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
 import {useFeedback} from '@utils/hooks.ts'
 import Config from '../../Config.ts'
-
-const uuidRegex = /([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/
+import {parseBandCode} from './scanCodeLogic.ts'
 
 /** Die Startseite der Scan-Welt. Sie ruft nichts ab: das Ergebnis lädt sich selbst. */
 const ScanPage = () => {
@@ -16,14 +16,17 @@ const ScanPage = () => {
     const {event, scanRights, scanMode, worlds} = useAppSession()
     const navigate = useNavigate()
     const feedback = useFeedback()
+    const [manualOpen, setManualOpen] = useState(false)
+    const [manualCode, setManualCode] = useState('')
 
+    // Scan und Handeingabe nehmen denselben Weg: eine Auswertung, dann die Ergebnisseite.
     const handleScan = (content: string) => {
-        const match = content.match(uuidRegex)
-        if (!match) {
+        const code = parseBandCode(content)
+        if (!code) {
             feedback.error(t('qrAssign.invalidQrFormat'))
             return
         }
-        void navigate({to: '/app/scan/$qrCodeId', params: {qrCodeId: match[1]}})
+        void navigate({to: '/app/scan/$qrCodeId', params: {qrCodeId: code}})
     }
 
     return (
@@ -47,6 +50,51 @@ const ScanPage = () => {
                 )}
             </AppHeader>
             <QrNimiqScanner callback={handleScan} />
+            {manualOpen ? (
+                <Stack
+                    component="form"
+                    spacing={1}
+                    onSubmit={e => {
+                        e.preventDefault()
+                        handleScan(manualCode)
+                    }}>
+                    <TextField
+                        autoFocus
+                        fullWidth
+                        label={t('app.scan.manual.label')}
+                        helperText={t('app.scan.manual.hint')}
+                        value={manualCode}
+                        onChange={e => setManualCode(e.target.value)}
+                        slotProps={{
+                            htmlInput: {
+                                autoCapitalize: 'off',
+                                autoCorrect: 'off',
+                                spellCheck: false,
+                            },
+                        }}
+                    />
+                    <Stack direction="row" spacing={1}>
+                        <Button onClick={() => setManualOpen(false)} fullWidth>
+                            {t('common.cancel')}
+                        </Button>
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            fullWidth
+                            disabled={manualCode.trim() === ''}>
+                            {t('app.scan.manual.submit')}
+                        </Button>
+                    </Stack>
+                </Stack>
+            ) : (
+                <Button
+                    onClick={() => setManualOpen(true)}
+                    fullWidth
+                    size="large"
+                    variant="outlined">
+                    {t('app.scan.manual.open')}
+                </Button>
+            )}
             {(Config.mode === 'development' || Config.mode === 'test') && (
                 <Button
                     onClick={() => handleScan('b294a2e0-039d-4ede-bd84-c61a47dd9c04')}

@@ -3845,7 +3845,13 @@
     "scan": {
       "title": "Scannen",
       "modeChip": "Modus: {{mode}}",
-      "modeUnset": "Modus: wird beim ersten Scan gefragt"
+      "modeUnset": "Modus: wird beim ersten Scan gefragt",
+      "manual": {
+        "open": "Code von Hand eingeben",
+        "label": "Code des Bands",
+        "hint": "Die Kennung, die auf dem Band steht, oder der Text des QR-Codes",
+        "submit": "Weiter"
+      }
     },
     "event": {
       "title": "Veranstaltung wählen",
