@@ -3216,6 +3216,15 @@
           "notFound": "Für diesen Link gibt es keine offene Einladung. Bitte überprüfen Sie, ob der Link korrekt ist.",
           "unexpected": "Ihr Konto konnte nicht angelegt werden. Bitte versuchen Sie es später erneut."
         }
+      },
+      "existingAccount": {
+        "text": "Für diese Adresse gibt es schon ein Konto. Melde dich damit an; danach bestätigst du die Einladung hier.",
+        "login": "Anmelden und annehmen",
+        "alreadyHint": "Du hast schon ein Konto mit dieser Adresse?",
+        "confirmHint": "Du bist angemeldet. Die Einladung gibt diesem Konto die Rollen, zu denen du eingeladen wurdest.",
+        "confirm": "Einladung annehmen",
+        "confirmed": "Die Einladung ist angenommen; die Rollen gelten ab sofort.",
+        "toStart": "Zur Startseite"
       }
     },
     "registration": {

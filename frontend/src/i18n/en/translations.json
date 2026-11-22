@@ -3216,6 +3216,15 @@
           "notFound": "There is no open invitation for this link. Please check that the link is correct.",
           "unexpected": "Your could not be created. Please try again later."
         }
+      },
+      "existingAccount": {
+        "text": "An account already exists for this address. Sign in with it; afterwards you confirm the invitation here.",
+        "login": "Sign in and accept",
+        "alreadyHint": "Already have an account with this address?",
+        "confirmHint": "You are signed in. The invitation gives this account the roles you were invited to.",
+        "confirm": "Accept invitation",
+        "confirmed": "The invitation is accepted; the roles apply right away.",
+        "toStart": "To the start page"
       }
     },
     "registration": {

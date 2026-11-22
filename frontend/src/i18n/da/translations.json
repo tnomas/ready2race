@@ -3216,6 +3216,15 @@
           "notFound": "Der findes ingen åben invitation for dette link. Kontrollér venligst, om linket er korrekt.",
           "unexpected": "Din konto kunne ikke oprettes. Prøv venligst igen senere."
         }
+      },
+      "existingAccount": {
+        "text": "Der findes allerede en konto til denne adresse. Log ind med den; derefter bekræfter du invitationen her.",
+        "login": "Log ind og accepter",
+        "alreadyHint": "Har du allerede en konto med denne adresse?",
+        "confirmHint": "Du er logget ind. Invitationen giver denne konto de roller, du er inviteret til.",
+        "confirm": "Accepter invitation",
+        "confirmed": "Invitationen er accepteret; rollerne gælder med det samme.",
+        "toStart": "Til startsiden"
       }
     },
     "registration": {
