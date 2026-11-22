@@ -1035,3 +1035,14 @@ Karte „Ergebnis folgt“ und Mein Event in der Oberfläche (5179 hängt an 813
 Platzierungen mit Freigabe in einer echten Endrunde (71ed hat keine); RaceClocker/Leitstand-Rücknahme nur per Test;
 Posten-Ansicht (Start-Posten) nicht geöffnet; Board/Stream mit Schalter nicht angesehen.
 
+## Restposten vom 22.11.
+
+Behandelt auf `claude/apps-ausrichter-05a36e` (Handtests RD-48 bis RD-65 im Testkatalog):
+R-44 Code von Hand eingeben (`24459436`); R-43 „Meine Einsätze“ in der Helfer-App (`0b64b2f2`); R-38/R-42 Kataloge des
+Ausrichters sagen, wer sie pflegt, Rechte unverändert (`76f2a489`); R-36 Rückstand im Format der Zeiten (`65851fa6`);
+R-35 Wertungskategorie in der Startliste, Backend (`44d0239c`); R-6 Bedingungstabelle passt in die Seitenfläche
+(`9e58627b`). Notizen: Ton-Satz-Dialog (`ed3d5364`), Posten-Meter ohne Eintrag (`5262fb92`), Strafen in der
+Durchführung (`7c654775`), Reiter der öffentlichen Ergebnisse in der Adresse (`3ef43643`). Dazu C1-Reste (Spuren
+abgeschalteter Apps `65bfbd64`, offener Arbeitsplatz merkt das Abschalten `9ca4cb5f`) und Team-Einladungen im Kontext
+(`72e2a28b`, `61e30dff`). Weiter offen: R-8, R-9, R-13, R-14, R-29, R-41; Meldungsnummer im Boot-Dialog, „Intervall n s“.
+

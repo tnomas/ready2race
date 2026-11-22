@@ -412,6 +412,24 @@ Fälle brauchen das Jar `api-entscheidungen.jar` (Migration `V202611210752`), ni
 | RD-45 (E) | Ergebnis-PDF und Wettkampf › Platzierungen anonym bzw. als Vereinskonto bei nicht freigegebenem Lauf | Wettkampf fehlt im PDF, Platzierungen leer; nach Freigabe da | PDF per API: anonym kleiner als Admin (Wettkampf fehlt); Platzierungen nur Test (`ResultReleaseGapsTest`), Inhalt des PDFs nicht angesehen |
 | RD-46 (E) | RaceClocker-Abruf nach Freigabe: unveränderter Feed, dann neue Zeit | Freigabe bleibt beim unveränderten Feed, geht bei neuer Zeit zurück | offen (Test `RaceClockerResultReleaseTest`) |
 | RD-47 (E) | Leitstand „Zeiten übernehmen“ (ohne Echtzeit-Übernahme) an einem freigegebenen Lauf | Freigabe geht zurück | offen (Test `TimingPushResultReleaseTest`) |
+| RD-48 (Restposten) | Helfer-App › Scannen › „Code von Hand eingeben“ mit Unsinn, dann mit einer Band-Kennung ohne Bindestriche | Unsinn: „Ungültiges QR-Code Format“; Kennung: dieselbe Ergebnisseite wie nach einem Scan | ✓ 22.11. (Dev-Server, a1-helfer, Nachtregatta); gebaute PWA auf dem Telefon offen |
+| RD-49 (Restposten) | Helfer-App › „Meine Einsätze“ (von Scannen, Startseite, Einstellungen) | Jetzt / Als Nächstes / offene Aufgaben / Vorbei (12 h); leer: „Keine Einsätze“ | ✓ 22.11. Aufgabe gesehen, Schicht nur mit 48-h-Fenster (vorübergehend) als „Vorbei“; „Jetzt“/„Als Nächstes“ nur Vitest |
+| RD-50 (Restposten) | ⚙ Kasse ohne Bankverbindung/Kontakt beim Ausrichter, als Kasse und als Leitung | leerer Zustand „Noch keine Bankverbindung angelegt“ + wer es anlegt; Knopf „Zu Vorlagen & Stammdaten“ nur bei der Leitung | ✓ 22.11. mit erzwungen leerem Katalog (vorübergehende Änderung); echter leerer Katalog offen |
+| RD-51 (Restposten) | Helfer-Koordination ohne Arbeitsart: Schichtplan und „Schicht anlegen“ | leerer Zustand mit Satz statt leerer Auswahl, kein „Verwalten“ ohne UPDATE TEMPLATE | offen (kein Konto, kein leerer Katalog) |
+| RD-52 (Restposten) | Leer: Gebühren (Wettkampf-Formular), Wertungskategorien der Veranstaltung, Teilnahmebedingungen | jeweils leerer Zustand mit Satz | offen |
+| RD-53 (Restposten) | Team einer Veranstaltung mit abgeschalteten Apps (Wegwerf: nur Regattabüro, Zeitnahme, Anzeigen) | Rollenauswahl ohne Schiedsrichter/Sprecher/Regie/Helfer; vergebene mit „· App nicht aktiviert“ | ✓ 22.11. |
+| RD-54 (Restposten) | Board-Editor bei abgeschaltetem Livestream, eine Kachel | kein „Stream-Overlay“ im Elementtyp | ✓ 22.11. (Wegwerf, nicht gespeichert) |
+| RD-55 (Restposten) | Materialvermietung aus: Schiedsrichter-Dashboard, Durchführung, Wettkampf „Bedarf“, Board-Option „Material zeigen“ | keine Materialzeile/-option | offen (nur Code) |
+| RD-56 (Restposten) | Zeitnahme aus: Wettkampf öffnen | kein Reiter „Zeitnahme“ | offen (Vitest) |
+| RD-57 (Restposten) | Leitstand offen, Zeitnahme in einem zweiten Tab abschalten | Leitstand zeigt ohne Neuladen „Zeitnahme ist … nicht aktiviert“ | ✓ 22.11. (Wegwerf, Abschalten per API, danach wieder an) |
+| RD-58 (Restposten) | Team › offene Einladungen: einladen, erneut senden, zurückziehen (Veranstaltung und Ausrichter) | Liste mit Ablauf; neuer Link per Mail; zurückgezogen verschwindet; fremder Kontext 404 | offen in der App (8139 kennt die Routen nicht; Jar `api-reste.jar`), Backend-Test grün |
+| RD-59 (Restposten) | Ton-Satz-Dialog, Klick daneben | Dialog bleibt offen | offen |
+| RD-60 (Restposten) | Wettkampf › Zeitnahme › Speichern ohne angehakte Posten | „Nichts eingetragen …“, kein Aufruf | offen |
+| RD-61 (Restposten) | Durchführung, Lauf mit Strafe | „inkl. 10 s Strafe · Grund“ unter der Zeit | ✓ 22.11. (Nachtregatta W1x, lesend) |
+| RD-62 (Restposten) | Öffentliche Ergebnisse: Reiter wechseln, neu laden; `?tab=bogus` | Reiter steht in der Adresse und bleibt; Unsinn → Ergebnisse | ✓ 22.11. |
+| RD-63 (Restposten) | Regie › Ergebnisgrafik (Probemodus) | Rückstand im Format der Zeiten („+2.0“ neben „6:08.1“) | offen (Vitest) |
+| RD-64 (Restposten) | Sprecher-Board, anstehender Lauf mit Wertungskategorien | Chip „Masters“/„Junioren“ schon in der Startliste | offen (Backend-Test; 8139 liefert das Feld noch nicht) |
+| RD-65 (Restposten) | ⚙ Regattabüro › Meldungen › Teilnahmebedingungen bei 1280 px | kein waagrechtes Scrollen, Beschreibung unter dem Namen | ✓ 22.11. gemessen (563 px Spalten auf 563 px) |
 
 ## Block B4a – Trennung nach außen: Listen nach Ausrichter, Kontext ohne Übergang (ADR-0123, 22.11.2026)
 
