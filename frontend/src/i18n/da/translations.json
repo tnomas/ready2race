@@ -1245,7 +1245,7 @@
             "DNF": "Ikke fuldført",
             "DSQ": "Diskvalificeret"
           },
-          "penalty": "Tidsstraf inkl. {{seconds}} s",
+          "penalty": "inkl. {{seconds}} s straf",
           "penaltySeconds": "Straf (s)",
           "penaltyShort": "Straf",
           "penaltyNote": "Årsag til straf",

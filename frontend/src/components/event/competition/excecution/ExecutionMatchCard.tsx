@@ -347,6 +347,15 @@ const MatchTeamsTable = ({
                                 </TableCell>
                                 <TableCell width="20%">
                                     {team.timeString}
+                                    {/* Strafe ausgewiesen, nie verrechnet (Zeit enthält sie). */}
+                                    {team.penaltySeconds != null && (
+                                        <Typography variant="body2" color="warning.dark">
+                                            {t('event.competition.execution.results.penalty', {
+                                                seconds: team.penaltySeconds,
+                                            })}
+                                            {team.penaltyNote ? ` · ${team.penaltyNote}` : ''}
+                                        </Typography>
+                                    )}
                                     {/*
                                         Zwischenzeiten unter der Endzeit statt in eigenen Spalten:
                                         die Zahl der Marken ist je Rennen frei (0-4) und die Namen

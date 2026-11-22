@@ -1245,7 +1245,7 @@
             "DNF": "Did not finish",
             "DSQ": "Disqualified"
           },
-          "penalty": "Time penalty incl. {{seconds}} s",
+          "penalty": "incl. {{seconds}} s penalty",
           "penaltySeconds": "Penalty (s)",
           "penaltyShort": "Penalty",
           "penaltyNote": "Penalty reason",

@@ -1245,7 +1245,7 @@
             "DNF": "Nicht beendet",
             "DSQ": "Disqualifiziert"
           },
-          "penalty": "Zeitstrafe inkl. {{seconds}} s",
+          "penalty": "inkl. {{seconds}} s Strafe",
           "penaltySeconds": "Strafe (s)",
           "penaltyShort": "Strafe",
           "penaltyNote": "Grund der Strafe",
