@@ -199,7 +199,15 @@ const ToneSetDialog = ({
     }
 
     return (
-        <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+        <Dialog
+            open={open}
+            // Ein Klick daneben (etwa auf die Erfolgsmeldung über „Speichern“) verwirft sonst Name
+            // und Töne ohne Rückfrage; schließen nur bewusst: Abbrechen oder Escape (wie BaseDialog).
+            onClose={(_, reason) => {
+                if (reason !== 'backdropClick') onClose()
+            }}
+            fullWidth
+            maxWidth="sm">
             <DialogTitle>
                 {t(entity === undefined ? 'event.timing.toneSets.add' : 'event.timing.toneSets.edit')}
             </DialogTitle>
