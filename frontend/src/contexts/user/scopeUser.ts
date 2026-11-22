@@ -35,7 +35,10 @@ export const outsideOrganizer = (
     stored: string | null,
 ): string | undefined => {
     const organizers = organizersOfGrants(grants)
-    return organizerHeaderValue(grants, stored) ?? (organizers.length === 1 ? organizers[0] : undefined)
+    return (
+        organizerHeaderValue(grants, stored) ??
+        (organizers.length === 1 ? organizers[0] : undefined)
+    )
 }
 
 /** Verengt auf die Verwaltung außerhalb einer Veranstaltung. */

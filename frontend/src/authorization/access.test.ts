@@ -68,12 +68,21 @@ describe('Regeln der zentralen Prüfung (Spiegel von AccessTest.kt)', () => {
     })
 
     it('Plattform-Rechte wirken nur ohne Kontext, Lesen von Konten und Vereinen auch beim Ausrichter', () => {
-        expect(grantApplies(grant('UPDATE', 'USER', 'GLOBAL', {organizer: orgA}), org(orgA))).toBe(false)
-        expect(grantApplies(grant('UPDATE', 'SYSTEM', 'GLOBAL', {organizer: orgA}), org(orgA))).toBe(false)
+        expect(grantApplies(grant('UPDATE', 'USER', 'GLOBAL', {organizer: orgA}), org(orgA))).toBe(
+            false,
+        )
         expect(
-            grantApplies(grant('UPDATE', 'MATERIAL', 'GLOBAL', {organizer: orgA}), ev(eventA1, orgA)),
+            grantApplies(grant('UPDATE', 'SYSTEM', 'GLOBAL', {organizer: orgA}), org(orgA)),
         ).toBe(false)
-        expect(grantApplies(grant('READ', 'CLUB', 'GLOBAL', {organizer: orgA}), org(orgA))).toBe(true)
+        expect(
+            grantApplies(
+                grant('UPDATE', 'MATERIAL', 'GLOBAL', {organizer: orgA}),
+                ev(eventA1, orgA),
+            ),
+        ).toBe(false)
+        expect(grantApplies(grant('READ', 'CLUB', 'GLOBAL', {organizer: orgA}), org(orgA))).toBe(
+            true,
+        )
         expect(
             grantApplies(
                 grant('READ', 'USER', 'GLOBAL', {event: eventA1, eventOrganizer: orgA}),
@@ -99,8 +108,10 @@ describe('Regeln der zentralen Prüfung (Spiegel von AccessTest.kt)', () => {
     })
 
     it('nur beim Ausrichter – welche Privilegien', () => {
-        const all: [Action, Resource][] = (['CREATE', 'READ', 'UPDATE', 'DELETE'] as Action[]).flatMap(
-            a => (['EVENT', 'TEMPLATE', 'ROLE', 'STAFF', 'COMPETITION'] as Resource[]).map(
+        const all: [Action, Resource][] = (
+            ['CREATE', 'READ', 'UPDATE', 'DELETE'] as Action[]
+        ).flatMap(a =>
+            (['EVENT', 'TEMPLATE', 'ROLE', 'STAFF', 'COMPETITION'] as Resource[]).map(
                 r => [a, r] as [Action, Resource],
             ),
         )
@@ -127,7 +138,9 @@ describe('Regeln der zentralen Prüfung (Spiegel von AccessTest.kt)', () => {
         ]
         for (const [a, r] of organizerOnly) {
             const atEvent = grant(a, r, 'GLOBAL', {event: eventA1, eventOrganizer: orgA})
-            expect(grantApplies(atEvent, ev(eventA1, orgA)), `${a} ${r} an der Veranstaltung`).toBe(false)
+            expect(grantApplies(atEvent, ev(eventA1, orgA)), `${a} ${r} an der Veranstaltung`).toBe(
+                false,
+            )
             expect(grantApplies(atEvent, org(orgA)), `${a} ${r} beim Ausrichter`).toBe(false)
             const atOrganizer = grant(a, r, 'GLOBAL', {organizer: orgA})
             expect(grantApplies(atOrganizer, ev(eventA1, orgA))).toBe(true)
@@ -145,7 +158,10 @@ describe('Regeln der zentralen Prüfung (Spiegel von AccessTest.kt)', () => {
         ]
         for (const [a, r] of stillAtEvent) {
             expect(
-                grantApplies(grant(a, r, 'GLOBAL', {event: eventA1, eventOrganizer: orgA}), ev(eventA1, orgA)),
+                grantApplies(
+                    grant(a, r, 'GLOBAL', {event: eventA1, eventOrganizer: orgA}),
+                    ev(eventA1, orgA),
+                ),
                 `${a} ${r} an der Veranstaltung`,
             ).toBe(true)
         }
@@ -174,16 +190,24 @@ describe('privilegesIn und Prüfung', () => {
 
     it('Konto nur an einer Veranstaltung: dort seine Rolle ohne „nur beim Ausrichter“', () => {
         const here = privilegesIn(nurDm, eventContext(nurDm, eventA1))
-        expect(hasPrivilege(here, {action: 'UPDATE', resource: 'COMPETITION', scope: 'GLOBAL'})).toBe(true)
-        expect(hasPrivilege(here, {action: 'UPDATE', resource: 'TEMPLATE', scope: 'GLOBAL'})).toBe(false)
-        expect(hasPrivilege(here, {action: 'CREATE', resource: 'EVENT', scope: 'GLOBAL'})).toBe(false)
+        expect(
+            hasPrivilege(here, {action: 'UPDATE', resource: 'COMPETITION', scope: 'GLOBAL'}),
+        ).toBe(true)
+        expect(hasPrivilege(here, {action: 'UPDATE', resource: 'TEMPLATE', scope: 'GLOBAL'})).toBe(
+            false,
+        )
+        expect(hasPrivilege(here, {action: 'CREATE', resource: 'EVENT', scope: 'GLOBAL'})).toBe(
+            false,
+        )
     })
 
     it('Konto nur an einer Veranstaltung: anderswo und in der Verwaltung nur das Eigene', () => {
         const other = privilegesIn(nurDm, eventContext(nurDm, eventA2))
         expect(other.map(p => `${p.action} ${p.resource} ${p.scope}`)).toEqual(['READ USER OWN'])
         const outside = privilegesIn(nurDm, outsideContext(orgA))
-        expect(hasPrivilege(outside, {action: 'READ', resource: 'EVENT', scope: 'GLOBAL'})).toBe(false)
+        expect(hasPrivilege(outside, {action: 'READ', resource: 'EVENT', scope: 'GLOBAL'})).toBe(
+            false,
+        )
         expect(privilegeScope(outside, 'READ', 'USER')).toBe('OWN')
     })
 

@@ -175,11 +175,9 @@ export const privilegeScope = (
 ): Scope | undefined =>
     privileges
         .filter(p => p.action === action && p.resource === resource)
-        .reduce<Scope | undefined>(
-            (scope, p) =>
-                scope === undefined || scopeLevel[p.scope] > scopeLevel[scope] ? p.scope : scope,
-            undefined,
-        )
+        .reduce<
+            Scope | undefined
+        >((scope, p) => (scope === undefined || scopeLevel[p.scope] > scopeLevel[scope] ? p.scope : scope), undefined)
 
 /**
  * Der Kontext an einer Veranstaltung. Den Ausrichter kennt die Oberfläche aus einer Zuweisung an
