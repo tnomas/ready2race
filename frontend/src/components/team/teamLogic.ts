@@ -101,3 +101,26 @@ export const teamErrorKey = (status: number | undefined, errorCode?: string): Te
 /** Darf der Betrachter die Zeile ändern? Die eigene Zuweisung nie (Regel 2 des Servers). */
 export const rowEditable = (row: Pick<TeamRow, 'userId'>, viewerId: string, canWrite: boolean) =>
     canWrite && row.userId !== viewerId
+
+/**
+ * Die Rollen, die der Konto-Dialog (`PUT /user/{id}`) verwaltet: Zuweisungen ohne Kontext und beim
+ * Ausrichter der Verwaltung, nie die an einer Veranstaltung (die pflegt deren Team). Ohne bekannten
+ * Ausrichter zählen alle Zuweisungen beim Ausrichter (Installation mit einem Ausrichter). Wer hier
+ * die Vereinigung aller Rollen vorbelegte, höbe beim Speichern eine Rolle nur an einer
+ * Veranstaltung auf den ganzen Ausrichter.
+ */
+export const dialogRoleIds = (
+    assignments: RoleAssignmentDto[],
+    organizerId: string | undefined,
+): string[] => [
+    ...new Set(
+        assignments
+            .filter(a => !a.eventId)
+            .filter(a => !a.organizerId || !organizerId || a.organizerId === organizerId)
+            .map(a => a.roleId),
+    ),
+]
+
+/** Wie viele Zuweisungen an Veranstaltungen das Konto hat (Hinweis im Konto-Dialog). */
+export const eventAssignmentCount = (assignments: RoleAssignmentDto[]): number =>
+    assignments.filter(a => a.eventId).length

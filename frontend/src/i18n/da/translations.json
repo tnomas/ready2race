@@ -5856,7 +5856,7 @@
     "account": "Konto",
     "role": "Rolle",
     "since": "Siden",
-    "empty": "Ingen er tilknyttet dette arrangement endnu.",
+    "empty": "Ingen er tilknyttet her endnu.",
     "add": "Tilføj",
     "mode": {
       "account": "Eksisterende konto",
@@ -5893,6 +5893,8 @@
       "notFound": "Kontoen eller tildelingen findes ikke længere. Genindlæs venligst.",
       "emailInUse": "Der er allerede en invitation til denne adresse, eller der findes en konto.",
       "unexpected": "Det lykkedes ikke. Prøv igen."
-    }
+    },
+    "eventAssignmentsHint_one": "Desuden {{count}} rolle ved et arrangement – den styres i arrangementets team („Opsæt arrangement“).",
+    "eventAssignmentsHint_other": "Desuden {{count}} roller ved arrangementer – de styres i det enkelte arrangements team („Opsæt arrangement“)."
   }
 }

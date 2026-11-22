@@ -45,6 +45,9 @@ import RolesSelect from '@components/user/RolesSelect.tsx'
 import {RoleDto, UpdateAppUserRequest} from '@api/types.gen.ts'
 import PendingClubRepresentativeAlert from '@components/user/PendingClubRepresentativeAlert.tsx'
 import {roleLabel} from '@authorization/roleLabels.ts'
+import {dialogRoleIds, eventAssignmentCount} from '@components/team/teamLogic.ts'
+import {outsideOrganizer} from '@contexts/user/scopeUser.ts'
+import {readStoredOrganizer} from '@utils/organizerHeader.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 
 const NO_PROVIDER = ''
@@ -96,8 +99,20 @@ const UserPage = () => {
                     lastname: data.lastname,
                     // Systemverwaltete Rollen stehen nicht in der Auswahl (RolesSelect) und
                     // werden vom Nutzer-Update ohnehin nicht angefasst; im Formular erschienen
-                    // sie sonst als nackte IDs.
-                    roles: data.roles.filter(r => !isManagedRole(r)).map(r => r.id),
+                    // sie sonst als nackte IDs. Rollen an Veranstaltungen verwaltet deren Team
+                    // (ADR-0124): Sie stünden sonst im Formular und würden beim Speichern zu
+                    // Rollen beim ganzen Ausrichter.
+                    roles: data.roles
+                        .filter(r => !isManagedRole(r))
+                        .map(r => r.id)
+                        .filter(id =>
+                            dialogRoleIds(
+                                data.assignments,
+                                user.loggedIn
+                                    ? outsideOrganizer(user.grants, readStoredOrganizer())
+                                    : undefined,
+                            ).includes(id),
+                        ),
                 })
                 setMaterialProviderId(
                     keepProviderSelection.current ?? data.materialProviderId ?? NO_PROVIDER,
@@ -229,6 +244,17 @@ const UserPage = () => {
                                     ? (data?.data.length ?? 0) > 0 && (
                                           <Stack spacing={0.5}>
                                               <RolesSelect availableRoles={data?.data} />
+                                              {eventAssignmentCount(userData.assignments) > 0 && (
+                                                  <Typography
+                                                      variant={'body2'}
+                                                      color={'text.secondary'}>
+                                                      {t('team.eventAssignmentsHint', {
+                                                          count: eventAssignmentCount(
+                                                              userData.assignments,
+                                                          ),
+                                                      })}
+                                                  </Typography>
+                                              )}
                                               {userData.roles.some(isManagedRole) && (
                                                   <Typography
                                                       variant={'body2'}

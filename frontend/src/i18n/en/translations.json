@@ -5856,7 +5856,7 @@
     "account": "Account",
     "role": "Role",
     "since": "Since",
-    "empty": "Nobody is assigned to this event yet.",
+    "empty": "Nobody is assigned here yet.",
     "add": "Add",
     "mode": {
       "account": "Existing account",
@@ -5893,6 +5893,8 @@
       "notFound": "The account or assignment no longer exists. Please reload.",
       "emailInUse": "An invitation for this address is already pending or an account exists.",
       "unexpected": "That did not work. Please try again."
-    }
+    },
+    "eventAssignmentsHint_one": "Plus {{count}} role at an event – managed in the team of that event (“Set up event”).",
+    "eventAssignmentsHint_other": "Plus {{count}} roles at events – managed in the team of each event (“Set up event”)."
   }
 }

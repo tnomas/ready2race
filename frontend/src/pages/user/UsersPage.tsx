@@ -6,10 +6,22 @@ import {useTranslation} from 'react-i18next'
 import UserInvitationTable from '@components/user/UserInvitationTable.tsx'
 import UserRegistrationTable from '@components/user/UserRegistrationTable.tsx'
 import UserInvitationDialog from '@components/user/UserInvitationDialog.tsx'
-import {PageHeader} from '@components/ui'
+import {PageHeader, SectionHeader} from '@components/ui'
+import TeamPanel from '@components/team/TeamPanel.tsx'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {outsideOrganizer} from '@contexts/user/scopeUser.ts'
+import {readStoredOrganizer} from '@utils/organizerHeader.ts'
+import {readStaffGlobal} from '@authorization/privileges.ts'
 
 const UsersPage = () => {
     const {t} = useTranslation()
+    const user = useUser()
+    // Team des Ausrichters (ADR-0124): der Ausrichter der Verwaltung (Kopfzeilen-Auswahl bzw. einzige
+    // Bindung). Konten ohne Ausrichter-Bezug (Betreiber) wählen ihn erst mit C3.
+    const organizerId = user.loggedIn
+        ? outsideOrganizer(user.grants, readStoredOrganizer())
+        : undefined
+    const showOrganizerTeam = organizerId !== undefined && user.checkPrivilege(readStaffGlobal)
     const userAdministrationProps = useEntityAdministration<AppUserDto>(t('user.user'), {
         entityCreate: false,
         entityUpdate: false,
@@ -42,6 +54,15 @@ const UsersPage = () => {
                 {...registrationAdministrationProps.table}
                 title={t('user.registration.pendingRegistrations')}
             />
+            {showOrganizerTeam && (
+                <section>
+                    <SectionHeader
+                        title={t('team.organizer.title')}
+                        description={t('team.organizer.effect')}
+                    />
+                    <TeamPanel target={{kind: 'organizer', organizerId}} />
+                </section>
+            )}
         </Stack>
     )
 }

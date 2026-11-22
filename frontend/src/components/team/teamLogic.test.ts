@@ -2,6 +2,8 @@ import {describe, expect, it} from 'vitest'
 import type {PrivilegeDto, RoleAssignmentDto, RoleDto} from '@api/types.gen.ts'
 import {
     assignableRolesInContext,
+    dialogRoleIds,
+    eventAssignmentCount,
     peopleToLoad,
     roleChangeSteps,
     rowEditable,
@@ -133,5 +135,28 @@ describe('rowEditable', () => {
         expect(rowEditable({userId: 'me'}, 'me', true)).toBe(false)
         expect(rowEditable({userId: 'u1'}, 'me', true)).toBe(true)
         expect(rowEditable({userId: 'u1'}, 'me', false)).toBe(false)
+    })
+})
+
+describe('dialogRoleIds', () => {
+    const a = (
+        roleId: string,
+        where: {organizerId?: string; eventId?: string},
+    ): RoleAssignmentDto => ({
+        id: `${roleId}-${where.organizerId ?? ''}-${where.eventId ?? ''}`,
+        userId: 'u1',
+        roleId,
+        ...where,
+    })
+    it('ohne Kontext und beim Ausrichter der Verwaltung, nie an einer Veranstaltung', () => {
+        const list = [
+            a('platform', {}),
+            a('lead', {organizerId: 'org-a'}),
+            a('other', {organizerId: 'org-b'}),
+            a('judge', {eventId: 'event-1'}),
+        ]
+        expect(dialogRoleIds(list, 'org-a')).toEqual(['platform', 'lead'])
+        expect(dialogRoleIds(list, undefined)).toEqual(['platform', 'lead', 'other'])
+        expect(eventAssignmentCount(list)).toBe(1)
     })
 })

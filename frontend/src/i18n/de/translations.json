@@ -5856,7 +5856,7 @@
     "account": "Konto",
     "role": "Rolle",
     "since": "Seit",
-    "empty": "Noch niemand ist dieser Veranstaltung zugewiesen.",
+    "empty": "Noch niemand ist hier zugewiesen.",
     "add": "Hinzufügen",
     "mode": {
       "account": "Vorhandenes Konto",
@@ -5893,6 +5893,8 @@
       "notFound": "Konto oder Zuweisung gibt es nicht mehr. Bitte neu laden.",
       "emailInUse": "Für diese Adresse läuft schon eine Einladung oder es gibt ein Konto.",
       "unexpected": "Das hat nicht geklappt. Bitte erneut versuchen."
-    }
+    },
+    "eventAssignmentsHint_one": "Dazu {{count}} Rolle an einer Veranstaltung – sie pflegt das Team der Veranstaltung („Veranstaltung einrichten“).",
+    "eventAssignmentsHint_other": "Dazu {{count}} Rollen an Veranstaltungen – sie pflegt das Team der jeweiligen Veranstaltung („Veranstaltung einrichten“)."
   }
 }
