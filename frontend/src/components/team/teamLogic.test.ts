@@ -1,6 +1,13 @@
 import {describe, expect, it} from 'vitest'
-import type {GrantDto, PrivilegeDto, RoleAssignmentDto, RoleDto} from '@api/types.gen.ts'
+import type {
+    AppUserInvitationDto,
+    GrantDto,
+    PrivilegeDto,
+    RoleAssignmentDto,
+    RoleDto,
+} from '@api/types.gen.ts'
 import {
+    invitationRows,
     assignableRolesInContext,
     canReadOrganizerTeam,
     dialogRoleIds,
@@ -180,5 +187,48 @@ describe('Team des Ausrichters lesend unter der Veranstaltung', () => {
     })
     it('ohne grants (älteres Backend) wie bisher: abrufen', () => {
         expect(canReadOrganizerTeam(undefined, 'org-a')).toBe(true)
+    })
+})
+
+describe('invitationRows (offene Einladungen im Team)', () => {
+    const invitation = (
+        id: string,
+        expiresAt: string,
+        roleIds: string[],
+    ): AppUserInvitationDto => ({
+        id,
+        email: `${id}@example.org`,
+        firstname: 'Neu',
+        lastname: id,
+        language: 'DE',
+        expiresAt,
+        createdAt: '2026-11-20T10:00:00',
+        roles: roleIds.map(r => ({
+            id: r,
+            name: `db-${r}`,
+            static: true,
+            level: 'EVENT',
+            assignable: true,
+            privileges: [],
+        })),
+    })
+    const now = new Date('2026-11-22T12:00:00')
+    const names = new Map([['judge', 'Schiedsrichter']])
+
+    it('gültige vor abgelaufenen, Rollen mit Anzeigenamen', () => {
+        const rows = invitationRows(
+            [
+                invitation('alt', '2026-11-21T12:00:00', ['judge']),
+                invitation('neu', '2026-11-29T12:00:00', ['judge', 'other']),
+            ],
+            names,
+            now,
+        )
+        expect(rows.map(r => [r.id, r.expired])).toEqual([
+            ['neu', false],
+            ['alt', true],
+        ])
+        expect(rows[0].name).toBe('Neu neu')
+        expect(rows[0].roles).toBe('Schiedsrichter, db-other')
     })
 })

@@ -18,13 +18,17 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material'
-import {Delete} from '@mui/icons-material'
+import {Delete, Send} from '@mui/icons-material'
 import {useRouter} from '@tanstack/react-router'
 import {
     assignEventRole,
     assignOrganizerRole,
+    deleteEventStaffInvitation,
+    deleteOrganizerStaffInvitation,
     getEventStaff,
+    getEventStaffInvitations,
     getOrganizerStaff,
+    getOrganizerStaffInvitations,
     getRoles,
     getUser,
     getUsers,
@@ -32,6 +36,8 @@ import {
     inviteOrganizerStaff,
     removeEventRole,
     removeOrganizerRole,
+    resendEventStaffInvitation,
+    resendOrganizerStaffInvitation,
 } from '@api/sdk.gen.ts'
 import type {ApiError, AppUserDto, EmailLanguage, RoleAssignmentDto} from '@api/types.gen.ts'
 import {useAuthenticatedUser} from '@contexts/user/UserContext.ts'
@@ -44,6 +50,8 @@ import {EmptyState, ErrorState, LoadingState} from '@components/ui'
 import {
     assignableRolesInContext,
     canReadOrganizerTeam,
+    InvitationRow,
+    invitationRows,
     peopleToLoad,
     roleChangeSteps,
     rowEditable,
@@ -71,6 +79,15 @@ const staffApi = (target: TeamTarget) =>
                   removeEventRole({path: {eventId: target.eventId, assignmentId}}),
               invite: (body: Parameters<typeof inviteEventStaff>[0]['body']) =>
                   inviteEventStaff({path: {eventId: target.eventId}, body}),
+              invitations: (signal: AbortSignal) =>
+                  getEventStaffInvitations({signal, path: {eventId: target.eventId}}),
+              revokeInvitation: (invitationId: string) =>
+                  deleteEventStaffInvitation({path: {eventId: target.eventId, invitationId}}),
+              resendInvitation: (invitationId: string, callbackUrl: string) =>
+                  resendEventStaffInvitation({
+                      path: {eventId: target.eventId, invitationId},
+                      body: {callbackUrl},
+                  }),
               rolesQuery: {limit: 500, event: target.eventId},
           }
         : {
@@ -85,6 +102,17 @@ const staffApi = (target: TeamTarget) =>
                   removeOrganizerRole({path: {organizerId: target.organizerId, assignmentId}}),
               invite: (body: Parameters<typeof inviteOrganizerStaff>[0]['body']) =>
                   inviteOrganizerStaff({path: {organizerId: target.organizerId}, body}),
+              invitations: (signal: AbortSignal) =>
+                  getOrganizerStaffInvitations({signal, path: {organizerId: target.organizerId}}),
+              revokeInvitation: (invitationId: string) =>
+                  deleteOrganizerStaffInvitation({
+                      path: {organizerId: target.organizerId, invitationId},
+                  }),
+              resendInvitation: (invitationId: string, callbackUrl: string) =>
+                  resendOrganizerStaffInvitation({
+                      path: {organizerId: target.organizerId, invitationId},
+                      body: {callbackUrl},
+                  }),
               rolesQuery: {limit: 500},
           }
 
@@ -133,6 +161,17 @@ const TeamPanel = ({target}: {target: TeamTarget}) => {
             deps: [inheritedOrganizer, canRead],
         },
     )
+    // Offene Einladungen dieses Kontexts (READ STAFF hier, nicht READ USER der Plattform).
+    const invitations = useFetch(signal => api.invitations(signal), {
+        preCondition: () => canRead,
+        deps: [targetKey, canRead],
+    })
+    const callbackUrl =
+        location.origin +
+        (router.basepath && router.basepath !== '/'
+            ? `/${router.basepath.replace(/^\/+|\/+$/g, '')}`
+            : '') +
+        '/invitation/'
     const roles = useFetch(signal => getRoles({signal, query: {...api.rolesQuery}}), {
         preCondition: () => canRead,
         deps: [targetKey, canRead],
@@ -186,6 +225,10 @@ const TeamPanel = ({target}: {target: TeamTarget}) => {
         () => teamRows(assignments, people, roleNames),
         [assignments, people, roleNames],
     )
+    const pendingInvitations = useMemo(
+        () => invitationRows(invitations.data ?? [], roleNames, new Date()),
+        [invitations.data, roleNames],
+    )
     const inheritedRows = useMemo(
         () => teamRows(inheritedAssignments, people, roleNames),
         [inheritedAssignments, people, roleNames],
@@ -233,6 +276,35 @@ const TeamPanel = ({target}: {target: TeamTarget}) => {
                 content: t('team.removeQuestion', {name: row.name, role: row.roleName}),
                 okText: t('team.remove'),
                 destructive: true,
+            },
+        )
+
+    const revokeInvitation = (inv: InvitationRow) =>
+        confirmAction(
+            async () => {
+                if (await run(() => api.revokeInvitation(inv.id))) {
+                    feedback.success(t('user.invitation.withdrawSuccess'))
+                }
+                invitations.reload()
+            },
+            {
+                content: t('user.invitation.withdrawConfirm', {email: inv.email}),
+                okText: t('user.invitation.withdraw'),
+                destructive: true,
+            },
+        )
+
+    const resendInvitation = (inv: InvitationRow) =>
+        confirmAction(
+            async () => {
+                if (await run(() => api.resendInvitation(inv.id, callbackUrl))) {
+                    feedback.success(t('user.invitation.resendSuccess'))
+                }
+                invitations.reload()
+            },
+            {
+                content: t('user.invitation.resendConfirm', {email: inv.email}),
+                okText: t('user.invitation.resend'),
             },
         )
 
@@ -326,6 +398,60 @@ const TeamPanel = ({target}: {target: TeamTarget}) => {
                 </Table>
             )}
 
+            {pendingInvitations.length > 0 && (
+                <Box>
+                    <Typography variant={'subtitle2'}>
+                        {t('user.invitation.pendingInvitations')}
+                    </Typography>
+                    <Table size={'small'} aria-label={t('user.invitation.pendingInvitations')}>
+                        <TableBody>
+                            {pendingInvitations.map(inv => (
+                                <TableRow key={inv.id}>
+                                    <TableCell>
+                                        <Typography variant={'body2'}>{inv.name}</Typography>
+                                        <Typography variant={'caption'} color={'text.secondary'}>
+                                            {inv.email}
+                                        </Typography>
+                                    </TableCell>
+                                    <TableCell>{inv.roles}</TableCell>
+                                    <TableCell>
+                                        {inv.expired
+                                            ? t('team.invitationExpired')
+                                            : `${t('user.invitation.expiresAt')} ${new Date(
+                                                  inv.expiresAt,
+                                              ).toLocaleDateString(i18n.language)}`}
+                                    </TableCell>
+                                    <TableCell align={'right'}>
+                                        {canWrite && (
+                                            <>
+                                                <Tooltip title={t('user.invitation.resend')}>
+                                                    <IconButton
+                                                        aria-label={t('user.invitation.resend')}
+                                                        disabled={busy}
+                                                        onClick={() => resendInvitation(inv)}
+                                                        sx={{cursor: 'pointer'}}>
+                                                        <Send fontSize={'small'} />
+                                                    </IconButton>
+                                                </Tooltip>
+                                                <Tooltip title={t('user.invitation.withdraw')}>
+                                                    <IconButton
+                                                        aria-label={t('user.invitation.withdraw')}
+                                                        disabled={busy}
+                                                        onClick={() => revokeInvitation(inv)}
+                                                        sx={{cursor: 'pointer'}}>
+                                                        <Delete fontSize={'small'} />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            </>
+                                        )}
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </Box>
+            )}
+
             {canWrite && (
                 <AddMember
                     contextEventId={target.kind === 'event' ? target.eventId : undefined}
@@ -342,15 +468,11 @@ const TeamPanel = ({target}: {target: TeamTarget}) => {
                             api.invite({
                                 ...body,
                                 roles: [body.roleId],
-                                callbackUrl:
-                                    location.origin +
-                                    (router.basepath && router.basepath !== '/'
-                                        ? `/${router.basepath.replace(/^\/+|\/+$/g, '')}`
-                                        : '') +
-                                    '/invitation/',
+                                callbackUrl,
                             }),
                         )
                         if (ok) feedback.success(t('team.invited', {email: body.email}))
+                        invitations.reload()
                         return ok
                     }}
                 />

@@ -5950,7 +5950,8 @@
     },
     "eventAssignmentsHint_one": "Dazu {{count}} Rolle an einer Veranstaltung – sie pflegt das Team der Veranstaltung („Veranstaltung einrichten“).",
     "eventAssignmentsHint_other": "Dazu {{count}} Rollen an Veranstaltungen – sie pflegt das Team der jeweiligen Veranstaltung („Veranstaltung einrichten“).",
-    "appInactive": "App nicht aktiviert"
+    "appInactive": "App nicht aktiviert",
+    "invitationExpired": "Abgelaufen – erneut senden"
   },
   "organizerCatalog": {
     "open": "Zu Vorlagen & Stammdaten",

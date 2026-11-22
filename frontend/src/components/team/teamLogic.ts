@@ -1,4 +1,4 @@
-import type {GrantDto, RoleAssignmentDto, RoleDto} from '@api/types.gen.ts'
+import type {AppUserInvitationDto, GrantDto, RoleAssignmentDto, RoleDto} from '@api/types.gen.ts'
 import {hasPrivilege, isPlatformOnly, privilegesIn} from '@authorization/access.ts'
 
 /**
@@ -140,3 +140,31 @@ export const canReadOrganizerTeam = (
         resource: 'STAFF',
         scope: 'GLOBAL',
     })
+
+/** Eine offene Einladung im Team. */
+export type InvitationRow = {
+    id: string
+    name: string
+    email: string
+    /** Anzeigenamen der Rollen (Jobs übersetzt), mit Komma. */
+    roles: string
+    expiresAt: string
+    expired: boolean
+}
+
+/** Offene Einladungen des Kontexts: gültige zuerst (Reihenfolge des Servers), abgelaufene danach. */
+export const invitationRows = (
+    invitations: AppUserInvitationDto[],
+    roleNames: ReadonlyMap<string, string>,
+    now: Date,
+): InvitationRow[] => {
+    const rows = invitations.map(i => ({
+        id: i.id,
+        name: `${i.firstname} ${i.lastname}`.trim(),
+        email: i.email,
+        roles: i.roles.map(r => roleNames.get(r.id) ?? r.name).join(', '),
+        expiresAt: i.expiresAt,
+        expired: new Date(i.expiresAt).getTime() <= now.getTime(),
+    }))
+    return [...rows.filter(r => !r.expired), ...rows.filter(r => r.expired)]
+}

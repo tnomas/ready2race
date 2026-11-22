@@ -5950,7 +5950,8 @@
     },
     "eventAssignmentsHint_one": "Desuden {{count}} rolle ved et arrangement – den styres i arrangementets team („Opsæt arrangement“).",
     "eventAssignmentsHint_other": "Desuden {{count}} roller ved arrangementer – de styres i det enkelte arrangements team („Opsæt arrangement“).",
-    "appInactive": "App ikke aktiveret"
+    "appInactive": "App ikke aktiveret",
+    "invitationExpired": "Udløbet – send igen"
   },
   "organizerCatalog": {
     "open": "Til Skabeloner og stamdata",
