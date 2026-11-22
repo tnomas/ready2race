@@ -24,6 +24,7 @@ import {
     REQUIREMENT_COMPETITION_KEY,
     SCAN_MODE_KEY,
 } from '@components/qrApp/appMemory.ts'
+import {ORGANIZER_HEADER, organizerHeaderValue, readStoredOrganizer} from '@utils/organizerHeader.ts'
 import {
     classifyLoginCheck,
     isDisplayPath,
@@ -173,8 +174,13 @@ const UserProvider = ({children}: PropsWithChildren) => {
             }
         }
         if (userData.token) {
+            // Ausrichter nur bei mehreren zur Wahl (ADR-0123); mit einem sendet die Oberfläche nichts.
+            const organizer = organizerHeaderValue(userData.userInfo?.grants, readStoredOrganizer())
             const f = async (req: Request) => {
                 req.headers.set('X-Api-Session', JSON.stringify({token: userData.token}))
+                if (organizer && !req.headers.has(ORGANIZER_HEADER)) {
+                    req.headers.set(ORGANIZER_HEADER, organizer)
+                }
                 return req
             }
 

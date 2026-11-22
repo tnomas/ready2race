@@ -1843,6 +1843,7 @@ export type ErrorCode =
     | 'MATERIAL_ITEM_RETIRED'
     | 'MATERIAL_DUPLICATE_ASSIGNMENT'
     | 'CALLBACK_URL_NOT_ALLOWED'
+    | 'ORGANIZER_REQUIRED'
 
 export type EventCashSettingsRequest = {
     invoicePrefix?: string
@@ -2542,6 +2543,10 @@ export type GrantDto = {
     scope: Scope
     organizerId?: string
     eventId?: string
+    /**
+     * Organizer of the event for an assignment at an event (ADR-0123). The client sends X-Organizer only if the grants name more than one organizer.
+     */
+    eventOrganizerId?: string
 }
 
 export type GroupedParticipantQrAssignmentDto = {
