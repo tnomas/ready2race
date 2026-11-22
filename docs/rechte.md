@@ -161,7 +161,8 @@ Rollen verwalten: `ROLE`. Rollen zuweisen: `STAFF`. `UPDATE USER GLOBAL` bearbei
   Veranstaltungen „Für diese Veranstaltung hast du keine App“, an seiner genau seine Rolle ohne „nur beim Ausrichter“.
 - **Team der Veranstaltung:** „Veranstaltung einrichten“ › Team (READ STAFF zum Sehen, UPDATE STAFF zum Ändern, jeweils
   an der Veranstaltung). **Team des Ausrichters:** Kontenverwaltung (`/user`) › Team des Ausrichters. Angeboten werden
-  die Rollen, die der Server als vergebbar meldet und die kein Plattform-Recht tragen; Rolle wechseln = neu zuweisen,
+  die Rollen, die der Server als vergebbar meldet und die kein Plattform-Recht tragen (an einer Veranstaltung zählen
+  Rechte „nur beim Ausrichter“ dabei nicht mit, wie bei der Vergabe dort); Rolle wechseln = neu zuweisen,
   dann alte entfernen. Der Konto-Dialog verwaltet nur Zuweisungen ohne Kontext und beim Ausrichter.
 - Einladung an eine Adresse mit Konto: Die Annahme-Seite bietet „Anmelden und annehmen“; angemeldet bestätigt sie mit
   dem Konto (`POST /user/invitation/confirm`).

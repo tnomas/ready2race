@@ -67,6 +67,10 @@ Befund R-3: nur per SQL), obwohl die Team-Routen seit B2 bereitstanden.
   Helfer-App prüft weiter die Vereinigung; ein Team-Mitglied nur an einer Veranstaltung bekommt `assignable` für Rollen
   mit „nur beim Ausrichter“-Rechten vom Server als `false`, obwohl die Vergabe dort erlaubt wäre (`GET /role` kennt
   die Ausnahme von `checkRules(atEvent)` nicht); Einladungen im Kontext zurückziehen/erneut senden fehlt.
+- Review C2 (22.11.2026): `GET /role` rechnet `assignable` im Kontext einer Veranstaltung jetzt mit der Ausnahme von
+  `checkRules(atEvent)` (der offene Punkt oben ist damit erledigt). Abrufe ohne Objekt, die eine Fläche an einer
+  Veranstaltung braucht (Kontosuche im Team), senden `?event=<id>`; das Team des Ausrichters fragt die Team-Fläche nur
+  mit READ STAFF beim Ausrichter. Der Anlagezeitpunkt folgt seit V202611221000 der Zone der App (`localtimestamp`).
 
 ## Quellen
 

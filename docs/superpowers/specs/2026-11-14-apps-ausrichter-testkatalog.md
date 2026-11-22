@@ -454,6 +454,10 @@ Vorschau 5179 gegen 8139 (Lauf-DB `r2r_apps_ausrichter`, ein Ausrichter); Konten
 | C2-10 | Leitung: Konten › Team des Ausrichters | Zuweisungen beim Ausrichter, Rollen wechselbar | 22.11. gesehen (Anzeige); Ändern offen |
 | C2-11 | Admin: Konto-Dialog eines Kontos mit Rolle nur an der DM | Rolle an der DM nicht im Formular, Hinweis „Dazu 1 Rolle an einer Veranstaltung …“; Speichern hebt sie nicht auf den Ausrichter | offen (Vitest `dialogRoleIds`) |
 | C2-12 | Einladungs-Link angemeldet / abgemeldet | angemeldet „Einladung annehmen“ (ungültig: „keine offene Einladung“); abgemeldet Formular und „Anmelden und annehmen“ mit Rückkehr | 22.11. mit ungültigem Token gesehen; echte Einladung an ein vorhandenes Konto offen |
-| C2-13 | „Seit“ in der Team-Liste | Datum für neue Zuweisungen, „–“ für den Bestand | offen (braucht Backend mit V202611220900; per Test `StaffAssignmentTest`) |
+| C2-13 | „Seit“ in der Team-Liste | Datum für neue Zuweisungen, „–“ für den Bestand | 22.11. (Review) gesehen: neue Zuweisung „22.11.2026“, Bestand „–“; nach Rollenwechsel trägt die Zeile das Datum der neuen Zuweisung |
 | C2-14 | Helfer-Koordination nur mit STAFF an einer Veranstaltung | „Veranstaltung einrichten“ öffnet, nur Team schreibbar | offen |
+| C2-15 | Review: je Rolle Startseite der DM, App, tiefer Link (Admin, Meldestelle, Kasse, Schiedsrichter, Zeitnahme `?setup=course`, Regie `?setup=scene`, Sprecher, Helfer, Beobachter, Verein Flensburg, Materialanbieter, a3-nur-dm) | Einstieg wie vor C2, keine 403/400 im Netzwerk (Ausnahme: `invoicingInfo` 404 der Kasse, Datenstand) | 22.11. (Review) gesehen, Netzwerk-Liste je Seite |
+| C2-16 | `a3-nur-dm`: Einrichten › Team, Konto wählen | Kontoliste lädt (`GET /user?event=…` 200), kein Abruf des Teams des Ausrichters | 22.11. (Review) nach Fix `54fafc0e`/`dee7be59` gesehen; vorher 403 auf `GET /user` |
+| C2-17 | `a3-nur-dm` (Wettkampfleitung nur an der DM): Rollen zur Vergabe | „Wettkampfleitung“ wird angeboten (wie die Vergabe an der DM erlaubt) | offen in der App (braucht Backend ab `8dcf770c`; per Test `StaffAssignmentTest`) |
+| C2-18 | Einladungs-Link eines neuen Kontos, angemeldet mit einem anderen Konto geöffnet | Hinweis statt „keine offene Einladung“ (heute: Bestätigen endet in 404-Text „abgelaufen/benutzt“) | offen, Befund Review C2 (Abmelden nötig) |
 
