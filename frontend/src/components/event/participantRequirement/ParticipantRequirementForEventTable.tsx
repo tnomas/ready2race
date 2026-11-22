@@ -20,7 +20,7 @@ import {eventRoute} from '@routes'
 import {Cancel, Check, CheckCircle, Person} from '@mui/icons-material'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
-import {Box, Chip} from '@mui/material'
+import {Box, Chip, Typography} from '@mui/material'
 import {useMemo, useState} from 'react'
 import AssignParticipantModal from './AssignParticipantModal.tsx'
 
@@ -72,6 +72,9 @@ const ParticipantRequirementForEventTable = (
         {
             field: 'active',
             headerName: t('participantRequirement.active'),
+            // Die Tabelle steht in der Seitenfläche des ⚙ (rund 560 px): schmale Spalten für die
+            // Symbole, die Beschreibung unter dem Namen statt als eigene Spalte (R-6).
+            width: 64,
             sortable: false,
             renderCell: ({value}) =>
                 value ? <CheckCircle color={'success'}/> : <Cancel color={'error'}/>,
@@ -79,25 +82,32 @@ const ParticipantRequirementForEventTable = (
         {
             field: 'name',
             headerName: t('entity.name'),
-            minWidth: 150,
-            flex: 1,
-        },
-        {
-            field: 'description',
-            headerName: t('entity.description'),
+            minWidth: 120,
             flex: 2,
-            sortable: false,
+            renderCell: ({row}) => (
+                <Box sx={{lineHeight: 1.3, py: 0.5, minWidth: 0}} title={row.description ?? undefined}>
+                    <Typography variant={'body2'} noWrap>
+                        {row.name}
+                    </Typography>
+                    {row.description && (
+                        <Typography variant={'caption'} color={'text.secondary'} noWrap component={'div'}>
+                            {row.description}
+                        </Typography>
+                    )}
+                </Box>
+            ),
         },
         {
             field: 'optional',
             headerName: t('entity.optional'),
+            width: 80,
             sortable: false,
             renderCell: ({value}) => (value ? <Check/> : <></>),
         },
         {
             field: 'checkInApp',
             headerName: t('participantRequirement.checkInApp'),
-            flex: 1,
+            width: 90,
             sortable: false,
             renderCell: ({value}) => (value ? <Check/> : <></>),
         },
@@ -105,6 +115,7 @@ const ParticipantRequirementForEventTable = (
             field: 'namedParticipantAssignments',
             headerName: t('participantRequirement.namedParticipantAssignments'),
             flex: 1,
+            minWidth: 90,
             sortable: false,
             renderCell: ({row}) => {
                 if (!row.active) return null
