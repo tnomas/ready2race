@@ -3073,8 +3073,7 @@
     "type": {
       "type": "Work Type",
       "types": "Work Types",
-      "tableHint": "Enable the planning of work shifts for an event.",
-      "noneAvailable": "No work types exist yet."
+      "tableHint": "Enable the planning of work shifts for an event."
     },
     "shift": {
       "shift": "Shift",
@@ -3608,7 +3607,7 @@
     "email": "Email",
     "information": "Contact information",
     "contacts": "Contacts information",
-    "global": "Globally assigned contact information",
+    "global": "Contact information – organizer default",
     "tableHint": {
       "1": "Used as sender for invoicing.",
       "2": "The assignments can be made in the ",
@@ -3627,9 +3626,8 @@
     "paid": "Paid",
     "tableHint": {
       "1": "Invoices can be produced here once for all registrations of a event.",
-      "2": "You can provide payee bank account information and sender contact information ",
-      "3": "here",
-      "4": ".",
+      "2": "Bank accounts and contact information for invoices are created by the organizer's management under Templates & Master Data › Organisation.",
+      "3": "Go to Templates & Master Data",
       "5": "Which bank account and contact appear on the invoices is set in ",
       "6": "⚙ Payments",
       "7": "; without a choice of its own the organiser's default applies. Without both, no invoices can be produced."
@@ -3668,7 +3666,7 @@
       },
       "account": "Bank account",
       "accounts": "Bank accounts",
-      "global": "Globally assigned bank account",
+      "global": "Bank account – organizer default",
       "tableHint": {
         "1": "Used as payee for invoicing.",
         "2": "The assignments can be made in the ",
@@ -5952,5 +5950,36 @@
     },
     "eventAssignmentsHint_one": "Plus {{count}} role at an event – managed in the team of that event (“Set up event”).",
     "eventAssignmentsHint_other": "Plus {{count}} roles at events – managed in the team of each event (“Set up event”)."
+  },
+  "organizerCatalog": {
+    "open": "Go to Templates & Master Data",
+    "bankAccount": {
+      "who": "Bank accounts are created by the organizer's management under Templates & Master Data › Organisation.",
+      "empty": "No bank account yet"
+    },
+    "contact": {
+      "who": "Contact information is created by the organizer's management under Templates & Master Data › Organisation.",
+      "empty": "No contact information yet"
+    },
+    "workType": {
+      "who": "Work types are created by the organizer's management under Templates & Master Data › Organisation.",
+      "empty": "No work type yet"
+    },
+    "fee": {
+      "who": "Fees are created by the organizer's management under Templates & Master Data › Competition elements.",
+      "empty": "No fee yet"
+    },
+    "ratingCategory": {
+      "who": "Rating categories are created by the organizer's management under Templates & Master Data › Competition elements.",
+      "empty": "No rating category yet"
+    },
+    "participantRequirement": {
+      "who": "Participant requirements are created by the organizer's management under Templates & Master Data › Documents & requirements.",
+      "empty": "No participant requirement yet"
+    },
+    "documentTemplate": {
+      "who": "Document templates are created by the organizer's management under Templates & Master Data › Documents & requirements.",
+      "empty": "No document template yet"
+    }
   }
 }

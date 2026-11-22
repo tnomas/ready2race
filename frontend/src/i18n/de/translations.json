@@ -3073,8 +3073,7 @@
     "type": {
       "type": "Arbeitsart",
       "types": "Arbeitsarten",
-      "tableHint": "Ermöglichen das Planen von Schichten für eine Veranstaltung.",
-      "noneAvailable": "Es wurden noch keine Arbeitsarten angelegt."
+      "tableHint": "Ermöglichen das Planen von Schichten für eine Veranstaltung."
     },
     "shift": {
       "shift": "Schicht",
@@ -3608,7 +3607,7 @@
     "email": "E-Mail",
     "information": "Kontaktinformation",
     "contacts": "Kontaktinformationen",
-    "global": "Global zugewiesene Kontaktinformation",
+    "global": "Kontaktinformation – Vorgabe des Ausrichters",
     "tableHint": {
       "1": "Werden für die Rechnungsstellung als Absender verwendet.",
       "2": "In den ",
@@ -3627,9 +3626,8 @@
     "paid": "Bezahlt",
     "tableHint": {
       "1": "Rechnungen können hier einmalig für alle Meldungen eines Events erstellt werden.",
-      "2": "Konten für Zahlungsempfänger und Absenderdaten können ",
-      "3": "hier",
-      "4": " definiert werden.",
+      "2": "Bankverbindungen und Kontaktinformationen für Rechnungen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Organisation an.",
+      "3": "Zu Vorlagen & Stammdaten",
       "5": "Welche Bankverbindung und welcher Kontakt auf den Rechnungen stehen, legen Sie im ",
       "6": "⚙ Kasse",
       "7": " fest; ohne eigene Wahl gilt die Vorgabe des Ausrichters. Ohne beides lassen sich keine Rechnungen erstellen."
@@ -3668,7 +3666,7 @@
       },
       "account": "Bankverbindung",
       "accounts": "Bankverbindungen",
-      "global": "Global zugewiesene Bankverbindung",
+      "global": "Bankverbindung – Vorgabe des Ausrichters",
       "tableHint": {
         "1": "Werden für die Rechnungsstellung als Empfängerkonto verwendet.",
         "2": "In den ",
@@ -5952,5 +5950,36 @@
     },
     "eventAssignmentsHint_one": "Dazu {{count}} Rolle an einer Veranstaltung – sie pflegt das Team der Veranstaltung („Veranstaltung einrichten“).",
     "eventAssignmentsHint_other": "Dazu {{count}} Rollen an Veranstaltungen – sie pflegt das Team der jeweiligen Veranstaltung („Veranstaltung einrichten“)."
+  },
+  "organizerCatalog": {
+    "open": "Zu Vorlagen & Stammdaten",
+    "bankAccount": {
+      "who": "Bankverbindungen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Organisation an.",
+      "empty": "Noch keine Bankverbindung angelegt"
+    },
+    "contact": {
+      "who": "Kontaktinformationen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Organisation an.",
+      "empty": "Noch keine Kontaktinformation angelegt"
+    },
+    "workType": {
+      "who": "Arbeitsarten legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Organisation an.",
+      "empty": "Noch keine Arbeitsart angelegt"
+    },
+    "fee": {
+      "who": "Gebühren legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Wettkampf-Bausteine an.",
+      "empty": "Noch keine Gebühr angelegt"
+    },
+    "ratingCategory": {
+      "who": "Wertungskategorien legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Wettkampf-Bausteine an.",
+      "empty": "Noch keine Wertungskategorie angelegt"
+    },
+    "participantRequirement": {
+      "who": "Teilnahmebedingungen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Dokumente & Bedingungen an.",
+      "empty": "Noch keine Teilnahmebedingung angelegt"
+    },
+    "documentTemplate": {
+      "who": "Dokumentvorlagen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Dokumente & Bedingungen an.",
+      "empty": "Noch keine Dokumentvorlage angelegt"
+    }
   }
 }

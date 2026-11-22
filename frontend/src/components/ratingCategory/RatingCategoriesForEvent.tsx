@@ -30,6 +30,7 @@ import {
 } from '@api/sdk.gen'
 import {RatingCategoryToEventDto} from '@api/types.gen'
 import Throbber from '@components/Throbber'
+import {OrganizerCatalogNotice} from '@components/ui'
 import {eventRoute} from '@routes'
 import BaseDialog from '@components/BaseDialog'
 import {FormContainer, useForm} from 'react-hook-form-mui'
@@ -198,6 +199,9 @@ const RatingCategoriesForEvent = ({embedded = false}: {embedded?: boolean}) => {
                             {t('event.ratingCategory.add.title')}
                         </Button>
                     </Box>
+                )}
+                {canEdit && allCategories?.data.length === 0 && (
+                    <OrganizerCatalogNotice catalog={'ratingCategory'} empty />
                 )}
                 {canEdit && assignedCategories && assignedCategories.length > 1 && (
                     <Typography variant={'body2'} color={'text.secondary'}>

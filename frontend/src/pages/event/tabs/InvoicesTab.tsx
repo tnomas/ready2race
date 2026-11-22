@@ -15,7 +15,11 @@ import {
     produceInvoicesForEventRegistrations,
 } from '@api/sdk.gen.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {createInvoiceGlobal, readInvoiceGlobal} from '@authorization/privileges.ts'
+import {
+    createInvoiceGlobal,
+    readInvoiceGlobal,
+    updateTemplateGlobal,
+} from '@authorization/privileges.ts'
 import CatererTransactionTable from '@components/caterertransaction/CatererTransactionTable.tsx'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {arrayOfNotNull, getRegistrationState} from '@utils/helpers.ts'
@@ -150,12 +154,18 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                     checkPrivilege(createInvoiceGlobal)
                         ? [
                               t('invoice.tableHint.1'),
+                              // Wer die Kataloge pflegt, sagt der Hinweis allen; den Weg dorthin
+                              // bekommt nur, wer beim Ausrichter Vorlagen schreibt (R-38).
                               <>
                                   {t('invoice.tableHint.2')}
-                                  <InlineLink to={'/config'} search={{tab: 'organisation'}}>
-                                      {t('invoice.tableHint.3')}
-                                  </InlineLink>
-                                  {t('invoice.tableHint.4')}
+                                  {checkPrivilege(updateTemplateGlobal) && (
+                                      <>
+                                          {' '}
+                                          <InlineLink to={'/config'} search={{tab: 'organisation'}}>
+                                              {t('invoice.tableHint.3')}
+                                          </InlineLink>
+                                      </>
+                                  )}
                               </>,
                               <>
                                   {t('invoice.tableHint.5')}

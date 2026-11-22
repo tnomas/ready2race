@@ -16,6 +16,7 @@ import {useFeedback, useFetch} from '@utils/hooks.ts'
 import FormInputAutocomplete from '@components/form/input/FormInputAutocomplete.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {updateTaskGlobal} from '@authorization/privileges.ts'
+import {OrganizerCatalogNotice} from '@components/ui'
 import {catalogQuery} from '@utils/catalogQuery.ts'
 
 const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>) => {
@@ -94,6 +95,9 @@ const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>
             addAction={addAction}
             editAction={editAction}>
             <Stack spacing={4}>
+                {workTypes?.data.length === 0 && (
+                    <OrganizerCatalogNotice catalog={'workType'} empty />
+                )}
                 <FormInputAutocomplete
                     label={t('work.type.type')}
                     required

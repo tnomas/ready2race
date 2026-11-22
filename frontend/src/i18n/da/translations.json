@@ -3073,8 +3073,7 @@
     "type": {
       "type": "Arbejdstype",
       "types": "Arbejdstyper",
-      "tableHint": "Muliggør planlægning af vagter til et arrangement.",
-      "noneAvailable": "Der er endnu ikke oprettet nogen arbejdstyper."
+      "tableHint": "Muliggør planlægning af vagter til et arrangement."
     },
     "shift": {
       "shift": "Vagt",
@@ -3608,7 +3607,7 @@
     "email": "E-mail",
     "information": "Kontaktinformation",
     "contacts": "Kontaktinformationer",
-    "global": "Globalt tildelt kontaktinformation",
+    "global": "Kontaktoplysninger – arrangørens standard",
     "tableHint": {
       "1": "Bruges som afsender til fakturering.",
       "2": "I de ",
@@ -3627,9 +3626,8 @@
     "paid": "Betalt",
     "tableHint": {
       "1": "Fakturaer kan oprettes her én gang for alle tilmeldinger til et arrangement.",
-      "2": "Konti for betalingsmodtager og afsenderdata kan ",
-      "3": "her",
-      "4": " defineres.",
+      "2": "Bankforbindelser og kontaktoplysninger til fakturaer oprettes af arrangørens ledelse under Skabeloner og stamdata › Organisation.",
+      "3": "Til Skabeloner og stamdata",
       "5": "Hvilken bankkonto og hvilken kontakt der står på fakturaerne, vælger du under ",
       "6": "⚙ Kasse",
       "7": "; uden eget valg gælder arrangørens standard. Uden begge kan der ikke oprettes fakturaer."
@@ -3668,7 +3666,7 @@
       },
       "account": "Bankforbindelse",
       "accounts": "Bankforbindelser",
-      "global": "Globalt tildelt bankforbindelse",
+      "global": "Bankforbindelse – arrangørens standard",
       "tableHint": {
         "1": "Bruges som modtagerkonto ved fakturering.",
         "2": "I de ",
@@ -5952,5 +5950,36 @@
     },
     "eventAssignmentsHint_one": "Desuden {{count}} rolle ved et arrangement – den styres i arrangementets team („Opsæt arrangement“).",
     "eventAssignmentsHint_other": "Desuden {{count}} roller ved arrangementer – de styres i det enkelte arrangements team („Opsæt arrangement“)."
+  },
+  "organizerCatalog": {
+    "open": "Til Skabeloner og stamdata",
+    "bankAccount": {
+      "who": "Bankforbindelser oprettes af arrangørens ledelse under Skabeloner og stamdata › Organisation.",
+      "empty": "Ingen bankforbindelse oprettet endnu"
+    },
+    "contact": {
+      "who": "Kontaktoplysninger oprettes af arrangørens ledelse under Skabeloner og stamdata › Organisation.",
+      "empty": "Ingen kontaktoplysninger oprettet endnu"
+    },
+    "workType": {
+      "who": "Arbejdstyper oprettes af arrangørens ledelse under Skabeloner og stamdata › Organisation.",
+      "empty": "Ingen arbejdstype oprettet endnu"
+    },
+    "fee": {
+      "who": "Gebyrer oprettes af arrangørens ledelse under Skabeloner og stamdata › Konkurrenceelementer.",
+      "empty": "Intet gebyr oprettet endnu"
+    },
+    "ratingCategory": {
+      "who": "Pointkategorier oprettes af arrangørens ledelse under Skabeloner og stamdata › Konkurrenceelementer.",
+      "empty": "Ingen pointkategori oprettet endnu"
+    },
+    "participantRequirement": {
+      "who": "Deltagerkrav oprettes af arrangørens ledelse under Skabeloner og stamdata › Dokumenter og krav.",
+      "empty": "Intet deltagerkrav oprettet endnu"
+    },
+    "documentTemplate": {
+      "who": "Dokumentskabeloner oprettes af arrangørens ledelse under Skabeloner og stamdata › Dokumenter og krav.",
+      "empty": "Ingen dokumentskabelon oprettet endnu"
+    }
   }
 }

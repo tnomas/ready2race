@@ -15,7 +15,13 @@ import {
 } from '@api/sdk.gen.ts'
 import {EventDayDto, ParticipantRequirementForEventDto} from '@api/types.gen.ts'
 import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
-import {SettingRow, SettingSection, SettingStatus, TextLink} from '@components/ui'
+import {
+    OrganizerCatalogNotice,
+    SettingRow,
+    SettingSection,
+    SettingStatus,
+    TextLink,
+} from '@components/ui'
 import EventDayTable from '@components/event/eventDay/EventDayTable.tsx'
 import EventDayDialog from '@components/event/eventDay/EventDayDialog.tsx'
 import RatingCategoriesForEvent from '@components/ratingCategory/RatingCategoriesForEvent.tsx'
@@ -508,7 +514,10 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
                     : undefined
             }
             control={
-                editable && options && own !== undefined ? (
+                options?.length === 0 ? (
+                    // Leerer Katalog: sagen, wer ihn pflegt, statt einer Auswahl ohne Einträge (R-38).
+                    <OrganizerCatalogNotice catalog={kind} empty />
+                ) : editable && options && own !== undefined ? (
                     <TextField
                         select
                         size={'small'}

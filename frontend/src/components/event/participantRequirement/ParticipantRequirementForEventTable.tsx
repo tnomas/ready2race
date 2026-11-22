@@ -15,6 +15,7 @@ import {updateRegistrationGlobal} from '@authorization/privileges.ts'
 import {BaseEntityTableProps, EntityAction} from '@utils/types.ts'
 import {useTranslation} from 'react-i18next'
 import EntityTable from '@components/EntityTable.tsx'
+import {OrganizerCatalogNotice} from '@components/ui'
 import {eventRoute} from '@routes'
 import {Cancel, Check, CheckCircle, Person} from '@mui/icons-material'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
@@ -325,6 +326,10 @@ const ParticipantRequirementForEventTable = (
 
     return (
         <>
+            {/* Der Katalog gehört dem Ausrichter; leer sagt die Tabelle, wer ihn füllt. */}
+            {modalData?.data.length === 0 && (
+                <OrganizerCatalogNotice catalog={'participantRequirement'} empty />
+            )}
             <EntityTable
                 {...props}
                 customEntityActions={customEntityActions}

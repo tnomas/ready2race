@@ -33,7 +33,8 @@ import {WorkShiftWithAssignedUsersDto, WorkTypeDto} from '@api/types.gen.ts'
 import InlineLink from '@components/InlineLink.tsx'
 import {Add, CheckCircleOutlined, FilterAlt} from '@mui/icons-material'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateTaskGlobal} from '@authorization/privileges.ts'
+import {updateTaskGlobal, updateTemplateGlobal} from '@authorization/privileges.ts'
+import {OrganizerCatalogNotice} from '@components/ui'
 import {catalogQuery} from '@utils/catalogQuery.ts'
 
 const DragAndDropCalendar = withDragAndDrop<WorkShiftWithAssignedUsersDto, WorkTypeDto>(
@@ -325,17 +326,21 @@ export const Shiftplan = () => {
                     <Stack>
                         <Stack direction={'row'} spacing={1} alignItems={'center'}>
                             <Typography variant={'h6'}>{t('work.type.types')}</Typography>
-                            <InlineLink
-                                to={'/config'}
-                                search={{tab: 'organisation'}}
-                                hash={'worktypes'}>
-                                {t('common.manage')}
-                            </InlineLink>
+                            {workTypes?.data.length !== 0 &&
+                                user.checkPrivilege(updateTemplateGlobal) && (
+                                    <InlineLink
+                                        to={'/config'}
+                                        search={{tab: 'organisation'}}
+                                        hash={'worktypes'}>
+                                        {t('common.manage')}
+                                    </InlineLink>
+                                )}
                         </Stack>
+                        {/* Arbeitsarten pflegt der Ausrichter; die Helfer-Koordination legt keine an (R-42). */}
+                        {workTypes?.data.length === 0 && (
+                            <OrganizerCatalogNotice catalog={'workType'} empty />
+                        )}
                         <FormGroup row>
-                            {workTypes?.data.length == 0 && (
-                                <Typography>{t('work.type.noneAvailable')}</Typography>
-                            )}
                             {workTypes?.data.map(wt => (
                                 <FormControlLabel
                                     key={wt.id}

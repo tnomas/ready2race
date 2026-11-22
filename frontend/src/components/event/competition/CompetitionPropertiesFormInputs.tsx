@@ -3,6 +3,7 @@ import {ErrorOption, FieldValues, useFieldArray, UseFormReturn} from 'react-hook
 import {useTranslation} from 'react-i18next'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {Box, Button, Card, Divider, IconButton, Stack, Tooltip, Typography} from '@mui/material'
+import {OrganizerCatalogNotice} from '@components/ui'
 import DeleteIcon from '@mui/icons-material/Delete'
 import {CompetitionForm} from './common.ts'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
@@ -506,6 +507,7 @@ export const CompetitionPropertiesFormInputs = (props: Props) => {
             <Divider />
             <FormInputLabel label={t('event.competition.fee.fees')}>
                 {feesError && <Typography color={'error'}>{feesError}</Typography>}
+                {feesData?.data.length === 0 && <OrganizerCatalogNotice catalog={'fee'} empty />}
                 <Stack spacing={2}>
                     {feeFields.map((field, index) => (
                         <Stack
