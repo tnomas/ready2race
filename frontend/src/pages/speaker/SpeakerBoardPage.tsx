@@ -43,6 +43,7 @@ import {useParams} from '@tanstack/react-router'
 import {IconButtonLink} from '@components/ui/links.tsx'
 import NoticeJumpLink from '@components/eventNotice/NoticeJumpLink.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
+import {scopeUserToEvent} from '@contexts/user/scopeUser.ts'
 import {visibleEventApps, workplaceBackLink} from '../event/eventApps.ts'
 import {format} from 'date-fns'
 import {useEffect, useMemo, useRef, useState} from 'react'
@@ -68,7 +69,9 @@ const POLL_BASE_MS = 30_000
 const SpeakerBoardPage = () => {
     const {t} = useTranslation()
     const {eventId} = useParams({from: '/speaker/event/$eventId'})
-    const user = useUser()
+    // Außerhalb des Rahmens: Rechte dieser Veranstaltung selbst verengen (ADR-0124).
+    const unscoped = useUser()
+    const user = useMemo(() => scopeUserToEvent(unscoped, eventId), [unscoped, eventId])
     const hasOtherApps = user.loggedIn && visibleEventApps(user).length > 1
 
     const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null)
