@@ -18,7 +18,8 @@ import {
 } from '@components/event/settings/EventSettingFields.tsx'
 import {useEventSettings} from '@components/event/settings/eventSettingsContext.ts'
 import {canEditEvent} from './eventPageLogic.ts'
-import {startPageLink} from './eventApps.ts'
+import {isAppIdActive, startPageLink} from './eventApps.ts'
+import EventAppsSection from '@components/event/settings/EventAppsSection.tsx'
 import TeamPanel from '@components/team/TeamPanel.tsx'
 import {readStaffGlobal} from '@authorization/privileges.ts'
 
@@ -27,9 +28,9 @@ import {readStaffGlobal} from '@authorization/privileges.ts'
  * ausmacht. Ersetzt den Dialog „Veranstaltung bearbeiten"; alles, was die Arbeit einer App
  * bestimmt, liegt im Zahnrad der App.
  *
- * Abschnitte: Stammdaten, Veröffentlichung, Anbieter, Team (ADR-0124, wer an dieser Veranstaltung
- * welche Rolle hat). Vorgesehen, aber noch nicht gezeigt: „Apps" (Stufe C1, aktive Apps je
- * Veranstaltung) als weitere `SettingSection`.
+ * Abschnitte: Stammdaten, Veröffentlichung, Apps (ADR-0125, welche Apps die Veranstaltung
+ * benutzt), Anbieter (nur mit aktiver Materialvermietung), Team (ADR-0124, wer an dieser
+ * Veranstaltung welche Rolle hat).
  */
 const EventSetupPage = () => {
     const {eventId} = eventSetupRoute.useParams()
@@ -140,15 +141,19 @@ const SetupBody = () => {
                         <DocumentDialog {...documents.dialog} />
                     </SettingRow>
                 </SettingSection>
+                <EventAppsSection />
                 {/* Anbieter einladen ist Einrichten der Veranstaltung (UPDATE EVENT); im Zahnrad der
-                    Materialvermietung erreichte es nur, wer auch Material-Rechte hält (R-45). */}
-                <SettingSection
-                    title={t('settings.sections.providers')}
-                    description={t('settings.material.providers.effect')}>
-                    <Box sx={{py: 2}}>
-                        <EventMaterialProvidersCard eventId={event.id} />
-                    </Box>
-                </SettingSection>
+                    Materialvermietung erreichte es nur, wer auch Material-Rechte hält (R-45). Nur mit
+                    aktiver Materialvermietung (Design 8, ADR-0125). */}
+                {isAppIdActive('material', user) && (
+                    <SettingSection
+                        title={t('settings.sections.providers')}
+                        description={t('settings.material.providers.effect')}>
+                        <Box sx={{py: 2}}>
+                            <EventMaterialProvidersCard eventId={event.id} />
+                        </Box>
+                    </SettingSection>
+                )}
                 {/* Team (ADR-0124): Zuweisungen an dieser Veranstaltung; sichtbar mit READ STAFF hier. */}
                 {user.checkPrivilege(readStaffGlobal) && (
                     <SettingSection

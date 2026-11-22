@@ -44,7 +44,10 @@ import {IconButtonLink} from '@components/ui/links.tsx'
 import NoticeJumpLink from '@components/eventNotice/NoticeJumpLink.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {scopeUserToEvent} from '@contexts/user/scopeUser.ts'
-import {visibleEventApps, workplaceBackLink} from '../event/eventApps.ts'
+import {EVENT_APPS, isAppIdActive, visibleEventApps, workplaceBackLink} from '../event/eventApps.ts'
+import AppNotActivatedState from '@components/event/AppNotActivatedState.tsx'
+
+const inactiveSpeaker = EVENT_APPS.find(a => a.id === 'speaker')!
 import {format} from 'date-fns'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
@@ -71,7 +74,15 @@ const SpeakerBoardPage = () => {
     const {eventId} = useParams({from: '/speaker/event/$eventId'})
     // Außerhalb des Rahmens: Rechte dieser Veranstaltung selbst verengen (ADR-0124).
     const unscoped = useUser()
-    const user = useMemo(() => scopeUserToEvent(unscoped, eventId), [unscoped, eventId])
+    const {data: eventData} = useFetch(signal => getEvent({signal, path: {eventId}}), {
+        deps: [eventId],
+    })
+    // Mit den aktivierten Apps der Veranstaltung (ADR-0125), wie `EventUserScope` im Rahmen.
+    const activeApps = eventData?.apps
+    const user = useMemo(
+        () => ({...scopeUserToEvent(unscoped, eventId), activeApps}),
+        [unscoped, eventId, activeApps],
+    )
     const hasOtherApps = user.loggedIn && visibleEventApps(user).length > 1
 
     const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null)
@@ -107,10 +118,6 @@ const SpeakerBoardPage = () => {
             document.documentElement.requestFullscreen().catch(() => {})
         }
     }
-
-    const {data: eventData} = useFetch(signal => getEvent({signal, path: {eventId}}), {
-        deps: [eventId],
-    })
 
     // Push-Kanal der Veranstaltung: Änderungen laden alle drei Listen sofort (entprellt) nach.
     // Der Rückruf hängt an einer Ref, weil reloadAll erst unterhalb der drei Abrufe entsteht.
@@ -310,6 +317,11 @@ const SpeakerBoardPage = () => {
     const matchLabelOf = (matchId: string): string | null => {
         const match = matches.find(candidate => candidate.matchId === matchId)
         return match ? matchLabel(match) : null
+    }
+
+    // Tiefer Link, während die App Sprecher abgeschaltet ist (ADR-0125).
+    if (eventData && !isAppIdActive('speaker', user)) {
+        return <AppNotActivatedState eventId={eventId} app={inactiveSpeaker} />
     }
 
     return (

@@ -24,7 +24,7 @@ import VideocamOutlined from '@mui/icons-material/VideocamOutlined'
 import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined'
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined'
 import WorkspacesOutlined from '@mui/icons-material/WorkspacesOutlined'
-import {Action, Privilege, Resource, Scope} from '@api/types.gen.ts'
+import {Action, EventAppKey, Privilege, Resource, Scope} from '@api/types.gen.ts'
 import {
     createInvoiceGlobal,
     readBoardGlobal,
@@ -70,8 +70,11 @@ import {isMaterialTab, MaterialTab} from '../material/materialDashboardLogic.ts'
  * Bereich lesend (`read`). Geprüft wird der auf die Veranstaltung verengte Nutzer (ADR-0124:
  * Rechte aus den Zuweisungen dort, `EventUserScope`, `eventRoute.beforeLoad`).
  *
- * Aktivierung (Stufe C1): `isAppActive` ist die Stelle, an der die Auswahl der Veranstaltung
- * dazukommt; heute ist jede App aktiv.
+ * Aktivierung (ADR-0125): `isAppActive` ist die eine Stelle, an der die Auswahl der Veranstaltung
+ * (`EventAppAccess.activeApps`, von `EventUserScope` aus `GET /event/{id}`) dazukommt. Sichtbar ist
+ * eine App, wenn sie aktiviert ist **und** die Person einen ihrer Bereiche sieht. Eine abgeschaltete
+ * App erscheint nirgends; ein tiefer Link in sie zeigt den Zustand „nicht aktiviert"
+ * (`inactiveAppAt`).
  */
 
 // --- Bausteine ----------------------------------------------------------------------------------
@@ -128,6 +131,11 @@ export type EventAppAccess = {
     clubId?: string
     checkPrivilege: (privilege: Privilege) => boolean
     getPrivilegeScope: (action: Action, resource: Resource) => Scope | undefined
+    /**
+     * Die aktivierten Apps der Veranstaltung (ADR-0125). Fehlt die Angabe (Backend vor C1, Seite ohne
+     * Veranstaltung), gelten alle als aktiviert.
+     */
+    activeApps?: readonly EventAppKey[]
 }
 
 /** Wie eine Adresse zu einem Bereich passt: Unterseite und/oder Reiter. */
@@ -574,18 +582,45 @@ export const MAX_AREAS_PER_APP = 5
 // --- Regeln -------------------------------------------------------------------------------------
 
 /**
- * Ob eine App für die Veranstaltung eingeschaltet ist. Stufe C1 ergänzt hier die Auswahl der
- * Veranstaltung; bis dahin sind alle Apps aktiv (bestehende Veranstaltungen behalten nach C1 ohnehin
- * alle Apps, Design 8).
+ * Die wählbaren Apps in Anzeigereihenfolge (ADR-0125): jede Kennung des Servers (`EventAppKey`)
+ * genau einmal. Der Typ erzwingt die Vollständigkeit, `eventApps.test.ts` die Übereinstimmung mit dem
+ * Verzeichnis. Die App „Verein" ist nicht wählbar.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const isAppActive = (_app: EventApp): boolean => true
+export const ACTIVATABLE_APPS = [
+    'raceOffice',
+    'referee',
+    'timing',
+    'boards',
+    'speaker',
+    'livestream',
+    'helpers',
+    'material',
+] as const satisfies readonly EventAppKey[]
+
+/** Immer aktiv: das Regattabüro (Design 5.4) und die Vereins-App. */
+export const ALWAYS_ACTIVE_APPS: readonly EventAppId[] = ['raceOffice', 'club']
+
+const isActivatable = (id: EventAppId): id is EventAppKey =>
+    (ACTIVATABLE_APPS as readonly string[]).includes(id)
+
+/**
+ * Ob eine App in der Veranstaltung eingeschaltet ist (ADR-0125): Regattabüro und Verein immer, sonst
+ * laut Auswahl der Veranstaltung; ohne Angabe (Backend vor C1) jede.
+ */
+export const isAppActive = (app: Pick<EventApp, 'id'>, access: EventAppAccess): boolean =>
+    ALWAYS_ACTIVE_APPS.includes(app.id) ||
+    access.activeApps === undefined ||
+    (isActivatable(app.id) && access.activeApps.includes(app.id))
+
+/** Ob die App mit der Kennung `id` in der Veranstaltung eingeschaltet ist (für Spuren in anderen Apps). */
+export const isAppIdActive = (id: EventAppId, access: EventAppAccess): boolean =>
+    isAppActive({id}, access)
 
 export type VisibleEventApp = EventApp & {visibleAreas: EventArea[]}
 
 /** Die Apps, die eine Person in der Veranstaltung sieht, mit ihren sichtbaren Bereichen. */
 export function visibleEventApps(access: EventAppAccess): VisibleEventApp[] {
-    return EVENT_APPS.filter(isAppActive)
+    return EVENT_APPS.filter(a => isAppActive(a, access))
         .map(a => ({
             ...a,
             visibleAreas: a.areas.filter(ar => ar.visible(access) || (ar.read?.(access) ?? false)),
@@ -693,6 +728,21 @@ export function locateInEvent(
         }
     }
     return null
+}
+
+/**
+ * Gehört die Adresse zu einer App, die die Person sähe, die aber in der Veranstaltung abgeschaltet ist?
+ * Dann diese App (der Rahmen zeigt statt der Seite „nicht aktiviert", ADR-0125), sonst `null`. Eine
+ * Adresse, die eine aktive App trägt (gemeinsame Reiter wie Wettkämpfe), gehört nie dazu.
+ */
+export function inactiveAppAt(
+    loc: Pick<EventLocation, 'segment' | 'tab'>,
+    access: EventAppAccess,
+): EventApp | null {
+    if (access.activeApps === undefined || locateInEvent(loc, access) !== null) return null
+    const located = locateInEvent(loc, {...access, activeApps: undefined})
+    if (located === null || isAppActive(located.app, access)) return null
+    return EVENT_APPS.find(a => a.id === located.app.id) ?? null
 }
 
 /**

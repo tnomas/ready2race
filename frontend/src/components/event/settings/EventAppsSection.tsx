@@ -1,0 +1,71 @@
+import {useRef} from 'react'
+import {Switch} from '@mui/material'
+import {useTranslation} from 'react-i18next'
+import type {EventAppKey} from '@api/types.gen.ts'
+import {SettingRow, SettingSection} from '@components/ui'
+import {useReloadEventApps} from '@contexts/user/eventAppsReload.ts'
+import {ACTIVATABLE_APPS, ALWAYS_ACTIVE_APPS} from '../../../pages/event/eventApps.ts'
+import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
+
+/**
+ * „Veranstaltung einrichten › Apps" (ADR-0125): je wählbare App ein Schalter mit einem Satz, wofür
+ * sie da ist und was mit ihr verschwindet bzw. ruht. Schreibt die vollständige Liste über den
+ * Abschnitt Einrichten (`writeEventSettings`) und lädt danach die Apps des Rahmens neu, damit
+ * Umschalter, Startseite und Seitenleiste sofort folgen.
+ *
+ * Schalter sperren während des Speicherns nicht; zwei schnelle Klicks bauen auf dem zuletzt
+ * gewünschten Stand auf (`wanted`), nicht auf dem noch alten der Veranstaltung.
+ */
+const EventAppsSection = () => {
+    const {t} = useTranslation()
+    const {event, save, statusOf} = useEventSettings()
+    const editable = useSettingsEditable()
+    const reloadApps = useReloadEventApps()
+    // Ohne Feld (Backend vor C1) ist jede App aktiv.
+    const active: readonly EventAppKey[] = event.apps ?? ACTIVATABLE_APPS
+    const wanted = useRef<readonly EventAppKey[] | null>(null)
+
+    const toggle = async (id: EventAppKey, on: boolean) => {
+        const base = wanted.current ?? active
+        const next = ACTIVATABLE_APPS.filter(a =>
+            a === id ? on : ALWAYS_ACTIVE_APPS.includes(a) || base.includes(a),
+        )
+        wanted.current = next
+        const ok = await save(`apps.${id}`, {apps: next})
+        if (wanted.current === next) wanted.current = null
+        if (ok) reloadApps()
+    }
+
+    return (
+        <SettingSection
+            id={'apps'}
+            title={t('settings.setup.sections.apps')}
+            description={t('settings.setup.apps.effect')}>
+            {ACTIVATABLE_APPS.map(id => {
+                const on = ALWAYS_ACTIVE_APPS.includes(id) || active.includes(id)
+                const fixed = ALWAYS_ACTIVE_APPS.includes(id)
+                const label = t(`apps.ids.${id}.name`)
+                return (
+                    <SettingRow
+                        key={id}
+                        label={label}
+                        effect={t(`settings.setup.apps.${id}`)}
+                        status={statusOf(`apps.${id}`)}
+                        value={on ? t('settings.value.on') : t('settings.value.off')}
+                        control={
+                            editable && !fixed ? (
+                                <Switch
+                                    checked={on}
+                                    onChange={(_, checked) => void toggle(id, checked)}
+                                    inputProps={{'aria-label': label}}
+                                />
+                            ) : undefined
+                        }
+                    />
+                )
+            })}
+        </SettingSection>
+    )
+}
+
+export default EventAppsSection

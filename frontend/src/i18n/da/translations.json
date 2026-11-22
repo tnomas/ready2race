@@ -5541,6 +5541,12 @@
       "setupHint": "Opret og indstil poster: i kontrolrummet under Opsæt › Bane.",
       "setupLink": "Åbn bane",
       "hintOpen": "Åbn registreringen for en post."
+    },
+    "inactive": {
+      "title": "{{app}} er ikke aktiveret for dette stævne",
+      "canEdit": "Den kan slås til under „Opsæt stævne › Apps“.",
+      "ask": "Den, der opsætter stævnet, kan slå den til.",
+      "action": "Opsæt apps"
     }
   },
   "settings": {
@@ -5824,7 +5830,8 @@
       "sections": {
         "basics": "Stamdata",
         "publication": "Offentliggørelse",
-        "team": "Team"
+        "team": "Team",
+        "apps": "Apps"
       },
       "name": {
         "label": "Navn",
@@ -5852,6 +5859,17 @@
       "documents": {
         "label": "Arrangementets dokumenter",
         "effect": "Udbud og andre filer til download."
+      },
+      "apps": {
+        "effect": "Hvilke apps dette stævne bruger. En slået fra app forsvinder for alle fra app-skifteren, startsiden, navigationen og indstillingerne; dens data bliver og er tilbage, når den slås til igen.",
+        "raceOffice": "Planlægning, tilmeldinger, løbsdag, resultater og kasse. Altid slået til.",
+        "referee": "Dommer-dashboardet ved broen. Fra: dashboardet og dets indstillinger forsvinder.",
+        "timing": "Kontrolrum, poster og mobil registrering. Fra: tidtagningen forsvinder, og delte post-links afvises, indtil den slås til igen.",
+        "boards": "Boards til skærme på stedet. Fra: boardsene forsvinder, og delte board-links afvises, indtil appen slås til igen.",
+        "speaker": "Speaker-boardet. Fra: det forsvinder fra app-skifteren og startsiden.",
+        "livestream": "Regi med scener og grafik til streamen. Fra: regien forsvinder, og scene-links til Wirecast eller OBS afvises, indtil appen slås til igen.",
+        "helpers": "Teamoversigt og springet til hjælper-appen. Fra: appen forsvinder fra administrationen; hjælper-appen på telefonen kan stadig nås.",
+        "material": "Lejeudstyr fra udbydere: forespørgsler, tildeling, skader. Fra: appen og „Inviter udbydere“ forsvinder, tilmeldingsguiden tilbyder intet lejeudstyr; eksisterende forespørgsler gemmes."
       }
     },
     "create": {

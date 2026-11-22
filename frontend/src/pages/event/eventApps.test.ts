@@ -3,7 +3,9 @@ import {Action, Privilege, Resource, Scope} from '@api/types.gen.ts'
 import deTranslations from '@i18n/de/translations.json'
 import enTranslations from '@i18n/en/translations.json'
 import daTranslations from '@i18n/da/translations.json'
+import type {EventAppKey} from '@api/types.gen.ts'
 import {
+    ACTIVATABLE_APPS,
     appEntryArea,
     appPrimaryArea,
     appReadOnly,
@@ -14,6 +16,8 @@ import {
     EVENT_APPS,
     EventAppAccess,
     eventLocation,
+    inactiveAppAt,
+    isAppActive,
     locateInEvent,
     MAX_AREAS_PER_APP,
     resolveEventTab,
@@ -563,5 +567,60 @@ describe('App-Verzeichnis: Ziele', () => {
             to: '/event/$eventId',
             params: {eventId: 'e1'},
         })
+    })
+})
+
+describe('App-Verzeichnis: Aktivierung je Veranstaltung (ADR-0125)', () => {
+    const only = (access: EventAppAccess, activeApps: EventAppKey[]): EventAppAccess => ({
+        ...access,
+        activeApps,
+    })
+
+    test('die wählbaren Apps sind genau die Apps des Verzeichnisses außer Verein', () => {
+        expect([...ACTIVATABLE_APPS]).toEqual(EVENT_APPS.map(a => a.id).filter(id => id !== 'club'))
+    })
+
+    test('ohne Angabe (Backend vor C1) ist jede App aktiv', () => {
+        expect(appIds(admin)).toEqual(appIds(only(admin, [...ACTIVATABLE_APPS])))
+        expect(EVENT_APPS.every(a => isAppActive(a, admin))).toBe(true)
+    })
+
+    test('eine abgeschaltete App sieht niemand, das Regattabüro bleibt immer', () => {
+        const access = only(admin, ['referee'])
+        expect(appIds(access)).toEqual(['raceOffice', 'referee'])
+        // Auch eine leere Liste lässt das Regattabüro stehen.
+        expect(appIds(only(admin, []))).toEqual(['raceOffice'])
+    })
+
+    test('die Vereins-App ist nicht abschaltbar', () => {
+        expect(appIds(only(clubRep, []))).toEqual(appIds(clubRep))
+    })
+
+    test('aktiviert und sichtbar: Aktivierung gibt niemandem eine App, die er nicht sieht', () => {
+        expect(appIds(only(timekeeper, [...ACTIVATABLE_APPS]))).toEqual(appIds(timekeeper))
+        expect(appIds(only(timekeeper, ['raceOffice']))).not.toContain('timing')
+    })
+
+    test('Startseite: wer nur eine abgeschaltete App bedient, wird nicht in sie geleitet', () => {
+        expect(startPageRedirect(only(streamDirector, [...ACTIVATABLE_APPS]))?.id).toBe('director')
+        expect(startPageRedirect(only(streamDirector, ['raceOffice']))?.id).not.toBe('director')
+    })
+
+    test('tiefer Link in eine abgeschaltete App: nicht aktiviert statt Startseite', () => {
+        const access = only(admin, ['raceOffice', 'referee'])
+        expect(inactiveAppAt({segment: 'material', tab: 'requests'}, access)?.id).toBe('material')
+        expect(inactiveAppAt({segment: 'timing', tab: null}, access)?.id).toBe('timing')
+        expect(inactiveAppAt({segment: null, tab: 'stations'}, access)?.id).toBe('timing')
+        expect(inactiveAppAt({segment: 'streamPanel', tab: null}, access)?.id).toBe('livestream')
+        expect(resolveEventTab('stations', access)).toBeNull()
+        // Aktive Apps und gemeinsame Reiter des Regattabüros bleiben unberührt.
+        expect(inactiveAppAt({segment: 'liveDashboard', tab: null}, access)).toBeNull()
+        expect(inactiveAppAt({segment: null, tab: 'competitions'}, access)).toBeNull()
+        // Ohne Angabe nie.
+        expect(inactiveAppAt({segment: 'material', tab: 'requests'}, admin)).toBeNull()
+    })
+
+    test('tiefer Link ohne Recht bleibt, was er war (kein Hinweis auf die App)', () => {
+        expect(inactiveAppAt({segment: 'streamPanel', tab: null}, only(readOnly, ['raceOffice']))).toBeNull()
     })
 })

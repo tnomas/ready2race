@@ -5541,6 +5541,12 @@
       "setupHint": "Create and adjust stations: in the control desk under Set up › Course.",
       "setupLink": "Open course",
       "hintOpen": "Open the capture of a station."
+    },
+    "inactive": {
+      "title": "{{app}} is not activated for this event",
+      "canEdit": "You can switch it on under “Set up event › Apps”.",
+      "ask": "Whoever sets up the event can switch it on.",
+      "action": "Set up apps"
     }
   },
   "settings": {
@@ -5824,7 +5830,8 @@
       "sections": {
         "basics": "Basic data",
         "publication": "Publication",
-        "team": "Team"
+        "team": "Team",
+        "apps": "Apps"
       },
       "name": {
         "label": "Name",
@@ -5852,6 +5859,17 @@
       "documents": {
         "label": "Event documents",
         "effect": "Announcement and further files to download."
+      },
+      "apps": {
+        "effect": "Which apps this event uses. A switched-off app disappears for everyone from the app switcher, start page, navigation and settings; its data stays and is back once the app is switched on again.",
+        "raceOffice": "Planning, registrations, race day, results and cash desk. Always on.",
+        "referee": "The referee dashboard on the pontoon. Off: the dashboard and its settings disappear.",
+        "timing": "Control room, stations and mobile capture. Off: timing disappears and shared station links are rejected until it is switched on again.",
+        "boards": "Boards for screens on site. Off: the boards disappear and shared board links are rejected until the app is switched on again.",
+        "speaker": "The announcer board. Off: it disappears from the app switcher and start page.",
+        "livestream": "Director with scenes and graphics for the stream. Off: the director disappears and scene links for Wirecast or OBS are rejected until the app is switched on again.",
+        "helpers": "Team overview and the jump to the helper app. Off: the app disappears from the administration; the helper app on the phone stays reachable.",
+        "material": "Rental equipment from providers: requests, assignment, damages. Off: the app and “Invite providers” disappear, the registration wizard offers no rental equipment; existing requests are kept."
       }
     },
     "create": {

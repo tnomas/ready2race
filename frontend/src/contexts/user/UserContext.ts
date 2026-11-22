@@ -1,5 +1,5 @@
 import {createContext, useContext} from 'react'
-import {Action, GrantDto, LoginDto, Privilege, Resource, Scope} from '@api/types.gen.ts'
+import {Action, EventAppKey, GrantDto, LoginDto, Privilege, Resource, Scope} from '@api/types.gen.ts'
 import type {AccessContext} from '@authorization/access.ts'
 import {Language} from '@i18n/config.ts'
 
@@ -18,6 +18,8 @@ export type AuthenticatedUser = {
     grants?: GrantDto[]
     /** Der Kontext, auf den `checkPrivilege` verengt ist (ADR-0124); ohne Angabe die Vereinigung. */
     accessContext?: AccessContext
+    /** In einer Veranstaltung: ihre aktivierten Apps (ADR-0125, `EventUserScope`); fehlt = alle. */
+    activeApps?: readonly EventAppKey[]
 }
 
 export type AnonymousUser = {
@@ -27,6 +29,8 @@ export type AnonymousUser = {
     login: (data: LoginDto, headers: Headers, isInApp?: boolean) => void
     getPrivilegeScope: (action: Action, resource: Resource) => undefined
     checkPrivilege: (privilege: Privilege) => false
+    /** In einer Veranstaltung: ihre aktivierten Apps (ADR-0125, `EventUserScope`); fehlt = alle. */
+    activeApps?: readonly EventAppKey[]
 }
 
 export type User = AuthenticatedUser | AnonymousUser

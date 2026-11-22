@@ -5541,6 +5541,12 @@
       "setupHint": "Posten anlegen und einstellen: im Leitstand unter Einrichten › Strecke.",
       "setupLink": "Strecke öffnen",
       "hintOpen": "Die Erfassung eines Postens öffnen."
+    },
+    "inactive": {
+      "title": "{{app}} ist für diese Veranstaltung nicht aktiviert",
+      "canEdit": "Einschalten lässt sie sich unter „Veranstaltung einrichten › Apps“.",
+      "ask": "Einschalten kann, wer die Veranstaltung einrichtet.",
+      "action": "Apps einrichten"
     }
   },
   "settings": {
@@ -5824,7 +5830,8 @@
       "sections": {
         "basics": "Stammdaten",
         "publication": "Veröffentlichung",
-        "team": "Team"
+        "team": "Team",
+        "apps": "Apps"
       },
       "name": {
         "label": "Name",
@@ -5852,6 +5859,17 @@
       "documents": {
         "label": "Dokumente der Veranstaltung",
         "effect": "Ausschreibung und weitere Dateien zum Herunterladen."
+      },
+      "apps": {
+        "effect": "Welche Apps diese Veranstaltung benutzt. Eine abgeschaltete App verschwindet für alle aus App-Umschalter, Startseite, Navigation und Einstellungen; ihre Daten bleiben und sind nach dem Einschalten wieder da.",
+        "raceOffice": "Planung, Meldungen, Renntag, Ergebnisse und Kasse. Immer an.",
+        "referee": "Das Schiedsrichter-Dashboard am Steg. Aus: Dashboard und seine Einstellungen verschwinden.",
+        "timing": "Leitstand, Posten und mobile Erfassung. Aus: die Zeitnahme verschwindet, geteilte Posten-Links werden abgewiesen, bis sie wieder an ist.",
+        "boards": "Boards für Bildschirme vor Ort. Aus: die Boards verschwinden, geteilte Board-Links werden abgewiesen, bis die App wieder an ist.",
+        "speaker": "Das Sprecher-Board. Aus: es verschwindet aus App-Umschalter und Startseite.",
+        "livestream": "Regie mit Szenen und Grafiken für den Stream. Aus: die Regie verschwindet, Szenen-Links für Wirecast oder OBS werden abgewiesen, bis die App wieder an ist.",
+        "helpers": "Team-Übersicht und der Sprung in die Helfer-App. Aus: die App verschwindet aus der Verwaltung; die Helfer-App auf dem Telefon bleibt erreichbar.",
+        "material": "Leihmaterial der Anbieter: Anfragen, Zuteilung, Schäden. Aus: die App und „Anbieter einladen“ verschwinden, der Meldeassistent bietet kein Leihmaterial an; gestellte Anfragen bleiben gespeichert."
       }
     },
     "create": {

@@ -15,7 +15,7 @@ describe('EVENT_SETTINGS_SECTIONS', () => {
                 seen.set(field, key)
             }
         }
-        expect(seen.size).toBe(24)
+        expect(seen.size).toBe(25) // + apps (Einrichten, ADR-0125)
     })
 
     it('leerbar ist nur, was der Abschnitt kennt', () => {

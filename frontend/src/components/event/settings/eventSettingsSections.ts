@@ -74,7 +74,7 @@ export type EventSettingsSection<S extends EventSettingsSectionKey> = {
 
 export const EVENT_SETTINGS_SECTIONS: {[S in EventSettingsSectionKey]: EventSettingsSection<S>} = {
     setup: {
-        fields: ['name', 'description', 'location', 'published', 'challengeResultType'],
+        fields: ['name', 'description', 'location', 'published', 'challengeResultType', 'apps'],
         clearable: ['description', 'location'],
         privilege: updateEventGlobal,
     },

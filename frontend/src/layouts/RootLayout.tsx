@@ -30,6 +30,8 @@ import AppSwitcher from '@components/appbar/AppSwitcher.tsx'
 import AppSettingsButton from '@components/appbar/AppSettingsButton.tsx'
 import {AppSettingsProvider} from '@components/appbar/AppSettingsSheet.tsx'
 import {useEventPlace} from '../pages/event/useEventPlace.ts'
+import {inactiveAppAt} from '../pages/event/eventApps.ts'
+import AppNotActivatedState from '@components/event/AppNotActivatedState.tsx'
 import EventUserScope from '@contexts/user/EventUserScope.tsx'
 
 /** Innere Inhaltsbreite des Verwaltungsrahmens (der Rahmen selbst ist vollflächig). */
@@ -81,6 +83,8 @@ const RootLayoutFrame = () => {
     const eventId = eventLoc?.eventId ?? null
     // In der Veranstaltung gibt es eine Seitenleiste nur in einer App (nicht auf der Startseite).
     const showSidebar = eventId === null || place !== null
+    // Tiefer Link in eine abgeschaltete App (ADR-0125): der Rahmen zeigt den Zustand statt der Seite.
+    const inactiveApp = eventLoc ? inactiveAppAt(eventLoc, user) : null
 
     const location = useLocation()
     const matchRoute = useMatchRoute()
@@ -287,7 +291,9 @@ const RootLayoutFrame = () => {
                                     flex: 1,
                                     justifyContent: 'space-between',
                                 }}>
-                                {legacyTheme ? (
+                                {eventId !== null && inactiveApp !== null ? (
+                                    <AppNotActivatedState eventId={eventId} app={inactiveApp} />
+                                ) : legacyTheme ? (
                                     <LegacyThemeScope>
                                         <Outlet />
                                     </LegacyThemeScope>
