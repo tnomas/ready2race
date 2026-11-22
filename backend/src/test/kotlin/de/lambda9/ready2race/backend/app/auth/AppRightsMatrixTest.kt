@@ -174,8 +174,9 @@ class AppRightsMatrixTest {
                 "eventDocument/boundary/eventDocument.kt" to 3,
                 "material/boundary/material.kt" to 3,
                 "eventDocumentType/boundary/eventDocumentType.kt" to 1,
-                // Veranstaltung einrichten: PUT /event/{id}/setup.
-                "event/boundary/event.kt" to 1,
+                // Veranstaltung einrichten: PUT /event/{id}/setup und die Rückfrage vor dem Abschalten
+                // einer App (GET /event/{id}/appUsage, ADR-0125).
+                "event/boundary/event.kt" to 2,
                 "auth/entity/Privilege.kt" to 1,
                 "role/entity/Job.kt" to 1,
             ),

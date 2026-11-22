@@ -494,7 +494,7 @@ internal object DeviceTokenBoundSockets {
         return Binding(tokenId, session)
     }
 
-    /** Für Tests sichtbar: offene Verbindungen dieses Tokens. */
+    /** Offene Verbindungen dieses Tokens (Tests; Rückfrage beim Abschalten einer App, ADR-0125). */
     internal fun boundCount(tokenId: UUID): Int = sessions[tokenId]?.size ?: 0
 
     /**

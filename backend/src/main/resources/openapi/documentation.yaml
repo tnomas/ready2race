@@ -1074,6 +1074,36 @@ paths:
           $ref: '#/components/responses/422'
         500:
           $ref: '#/components/responses/500'
+  /event/{eventId}/appUsage:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    get:
+      operationId: getEventAppUsage
+      description: >-
+        Was an den Apps mit Geräte-Links hängt (ADR-0125), Recht UPDATE EVENT: je App (timing, boards,
+        livestream) die gültigen Geräte-Links und davon die offenen Verbindungen. Die Oberfläche nennt es
+        in der Rückfrage, bevor sie eine solche App abschaltet.
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EventAppUsageDto'
+                required: [data]
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
   /event/{eventId}/settings/planning:
     parameters:
       - $ref: '#/components/parameters/eventId'
@@ -14945,6 +14975,21 @@ components:
           items:
             $ref: '#/components/schemas/EventAppKey'
           description: "Immer gesendet. Aktivierte Apps der Veranstaltung (ADR-0125), Regattabüro immer dabei. Fehlt das Feld (Stand vor C1), gelten alle Apps als aktiviert."
+
+    EventAppUsageDto:
+      type: object
+      properties:
+        app:
+          $ref: '#/components/schemas/EventAppKey'
+        deviceLinks:
+          type: integer
+          format: int32
+          description: Gültige Geräte-Links (nicht widerrufen, nicht abgelaufen) der App.
+        connectedDevices:
+          type: integer
+          format: int32
+          description: Davon jetzt offene Verbindungen auf diesem Server.
+      required: [app, deviceLinks, connectedDevices]
 
     EventAppKey:
       type: string

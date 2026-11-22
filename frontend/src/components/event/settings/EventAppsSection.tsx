@@ -4,8 +4,11 @@ import {useTranslation} from 'react-i18next'
 import type {EventAppKey} from '@api/types.gen.ts'
 import {SettingRow, SettingSection} from '@components/ui'
 import {useReloadEventApps} from '@contexts/user/eventAppsReload.ts'
+import {getEventAppUsage} from '@api/sdk.gen.ts'
+import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {ACTIVATABLE_APPS, ALWAYS_ACTIVE_APPS} from '../../../pages/event/eventApps.ts'
 import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
+import {nextApps, switchOffWarning} from './eventAppsSectionLogic.ts'
 
 /**
  * „Veranstaltung einrichten › Apps" (ADR-0125): je wählbare App ein Schalter mit einem Satz, wofür
@@ -15,6 +18,10 @@ import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
  *
  * Schalter sperren während des Speicherns nicht; zwei schnelle Klicks bauen auf dem zuletzt
  * gewünschten Stand auf (`wanted`), nicht auf dem noch alten der Veranstaltung.
+ *
+ * Abschalten im Betrieb: Zeitnahme, Anzeigen und Livestream legen ihre Geräte-Links still. Hängt
+ * gerade etwas daran (`GET /event/{id}/appUsage`), nennt eine Rückfrage die Zahl der Links und
+ * der offenen Verbindungen; erst die Bestätigung schaltet ab.
  */
 const EventAppsSection = () => {
     const {t} = useTranslation()
@@ -25,15 +32,35 @@ const EventAppsSection = () => {
     const active: readonly EventAppKey[] = event.apps ?? ACTIVATABLE_APPS
     const wanted = useRef<readonly EventAppKey[] | null>(null)
 
-    const toggle = async (id: EventAppKey, on: boolean) => {
-        const base = wanted.current ?? active
-        const next = ACTIVATABLE_APPS.filter(a =>
-            a === id ? on : ALWAYS_ACTIVE_APPS.includes(a) || base.includes(a),
-        )
+    const {confirmAction} = useConfirmation()
+
+    const write = async (id: EventAppKey, on: boolean) => {
+        const next = nextApps(wanted.current ?? active, id, on)
         wanted.current = next
         const ok = await save(`apps.${id}`, {apps: next})
         if (wanted.current === next) wanted.current = null
         if (ok) reloadApps()
+    }
+
+    const toggle = async (id: EventAppKey, on: boolean) => {
+        if (on) return write(id, on)
+        const {data} = await getEventAppUsage({path: {eventId: event.id}})
+        const warning = switchOffWarning(id, on, data?.data)
+        if (warning === null) return write(id, on)
+        const app = t(`apps.ids.${id}.name`)
+        confirmAction(() => void write(id, on), {
+            title: t('settings.setup.apps.confirmOff.title', {app}),
+            content:
+                warning.deviceLinks < 0
+                    ? t('settings.setup.apps.confirmOff.unknown', {app})
+                    : t('settings.setup.apps.confirmOff.content', {
+                          app,
+                          count: warning.deviceLinks,
+                          connected: warning.connectedDevices,
+                      }),
+            okText: t('settings.setup.apps.confirmOff.ok'),
+            destructive: true,
+        })
     }
 
     return (

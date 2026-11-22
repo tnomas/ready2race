@@ -1862,6 +1862,18 @@ export type EventAppKey =
     | 'helpers'
     | 'material'
 
+export type EventAppUsageDto = {
+    app: EventAppKey
+    /**
+     * Gültige Geräte-Links (nicht widerrufen, nicht abgelaufen) der App.
+     */
+    deviceLinks: number
+    /**
+     * Davon jetzt offene Verbindungen auf diesem Server.
+     */
+    connectedDevices: number
+}
+
 export type EventCashSettingsRequest = {
     invoicePrefix?: string
     paymentDueBy?: string
@@ -6782,6 +6794,18 @@ export type UpdateEventSetupData = {
 export type UpdateEventSetupResponse = void
 
 export type UpdateEventSetupError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type GetEventAppUsageData = {
+    path: {
+        eventId: string
+    }
+}
+
+export type GetEventAppUsageResponse = {
+    data: Array<EventAppUsageDto>
+}
+
+export type GetEventAppUsageError = ApiError
 
 export type UpdateEventPlanningSettingsData = {
     body: EventPlanningSettingsRequest

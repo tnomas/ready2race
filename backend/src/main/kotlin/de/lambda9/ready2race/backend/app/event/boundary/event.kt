@@ -31,11 +31,13 @@ import de.lambda9.ready2race.backend.app.task.boundary.task
 import de.lambda9.ready2race.backend.app.participantTracking.boundary.participantTracking
 import de.lambda9.ready2race.backend.app.raceclocker.boundary.raceClockerRace
 import de.lambda9.ready2race.backend.app.timing.boundary.timing
+import de.lambda9.ready2race.backend.app.timing.boundary.TimingDeviceTokenService
 import de.lambda9.ready2race.backend.app.ratingcategory.boundary.RatingCategoryService
 import de.lambda9.ready2race.backend.app.ratingcategory.entity.RatingCategoriesToEventRequest
 import de.lambda9.ready2race.backend.app.ratingcategory.entity.RatingCategoryOrderRequest
 import de.lambda9.ready2race.backend.app.workShift.boundary.workShift
 import de.lambda9.ready2race.backend.calls.requests.*
+import de.lambda9.ready2race.backend.calls.responses.ApiResponse
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.boolean
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.uuid
@@ -167,6 +169,15 @@ fun Route.event() {
                     val id = !pathParam("eventId", uuid)
                     val body = !receiveKIO(EventSetupRequest.example)
                     EventSettingsService.updateSetup(id, user.id!!, body)
+                }
+            }
+
+            // Was an den Apps mit Geräte-Links hängt (ADR-0125): die Rückfrage vor dem Abschalten.
+            get("/appUsage") {
+                call.respondComprehension {
+                    !authenticate(Privilege.UpdateEventGlobal)
+                    val id = !pathParam("eventId", uuid)
+                    TimingDeviceTokenService.appUsage(id).map { ApiResponse.ListDto(it) }
                 }
             }
 

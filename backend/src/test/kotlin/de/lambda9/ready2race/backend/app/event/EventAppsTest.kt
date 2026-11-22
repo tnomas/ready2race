@@ -1,6 +1,16 @@
 package de.lambda9.ready2race.backend.app.event
 
+import de.lambda9.ready2race.backend.app.bankAccount.control.PayeeBankAccountRepo
+import de.lambda9.ready2race.backend.app.contactInformation.control.ContactInformationUsageRepo
+import de.lambda9.ready2race.backend.app.event.boundary.EventService
 import de.lambda9.ready2race.backend.app.event.boundary.EventSettingsService
+import de.lambda9.ready2race.backend.app.eventDay.control.EventDayRepo
+import de.lambda9.ready2race.backend.app.eventInfo.control.BoardRepo
+import de.lambda9.ready2race.backend.app.participantRequirement.control.EventHasParticipantRequirementRepo
+import de.lambda9.ready2race.backend.app.webDAV.entity.DataEventExport
+import de.lambda9.ready2race.backend.calls.serialization.jsonMapper
+import de.lambda9.ready2race.backend.database.delete
+import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.event.control.toRecord
 import de.lambda9.ready2race.backend.app.event.entity.CreateEventRequest
@@ -94,6 +104,50 @@ class EventAppsTest {
         !EventSettingsService.updateSetup(eventId, userId, EventSetupRequest(apps = all))
         val record = !TimingDeviceTokenService.validate(issued.token, eventId, stationId)
         assertEquals(issued.deviceToken.id, record.id)
+    }
+
+    @Test
+    fun `Was an einer App hängt - gültige Geräte-Links je App, widerrufene zählen nicht`() = testComprehension {
+        val (eventId, userId) = !createTestEventWithAdmin()
+        val stationId = !addTestStation(eventId, userId)
+        !TimingDeviceTokenService.issue(eventId, TimingDeviceTokenRequest("Ziel", stationId), userId)
+        val revoked = (!TimingDeviceTokenService.issue(eventId, TimingDeviceTokenRequest("Start", stationId), userId)).dto
+        !TimingDeviceTokenService.revoke(eventId, revoked.deviceToken.id)
+
+        val usage = (!TimingDeviceTokenService.appUsage(eventId)).associateBy { it.app }
+        assertEquals(
+            listOf(EventAppKey.timing, EventAppKey.boards, EventAppKey.livestream),
+            usage.keys.toList(),
+        )
+        assertEquals(1, usage.getValue(EventAppKey.timing).deviceLinks)
+        assertEquals(0, usage.getValue(EventAppKey.timing).connectedDevices)
+        assertEquals(0, usage.getValue(EventAppKey.boards).deviceLinks)
+        assertEquals(0, usage.getValue(EventAppKey.livestream).deviceLinks)
+    }
+
+    @Test
+    fun `WebDAV-Export und -Import behalten die Apps der Veranstaltung`() = testComprehension {
+        val (_, userId) = !createTestEventWithAdmin()
+        val event = !EventService.addEvent(
+            CreateEventRequest.example.copy(apps = listOf(EventAppKey.timing, EventAppKey.material)),
+            userId,
+        )
+        val export = DataEventExport(
+            event = jsonMapper.readTree(!EventRepo.getAsJson(event.id)),
+            contactInformationUsage = jsonMapper.readTree(!ContactInformationUsageRepo.getAsJson(event.id)),
+            payeeBankAccount = jsonMapper.readTree(!PayeeBankAccountRepo.getAsJson(event.id)),
+            eventDays = jsonMapper.readTree(!EventDayRepo.getAsJson(event.id)),
+            eventHasParticipantRequirements = jsonMapper.readTree(!EventHasParticipantRequirementRepo.getAsJson(event.id)),
+            boards = jsonMapper.readTree(!BoardRepo.getAsJson(event.id)),
+        )
+        !EVENT.delete { ID.eq(event.id) }
+
+        !DataEventExport.importData(export)
+
+        assertEquals(
+            listOf(EventAppKey.raceOffice, EventAppKey.timing, EventAppKey.material),
+            !appsOf(event.id),
+        )
     }
 
     @Test

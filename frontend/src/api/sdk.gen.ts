@@ -125,6 +125,9 @@ import type {
     UpdateEventSetupData,
     UpdateEventSetupError,
     UpdateEventSetupResponse,
+    GetEventAppUsageData,
+    GetEventAppUsageError,
+    GetEventAppUsageResponse,
     UpdateEventPlanningSettingsData,
     UpdateEventPlanningSettingsError,
     UpdateEventPlanningSettingsResponse,
@@ -1889,6 +1892,22 @@ export const updateEventSetup = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/event/{eventId}/setup',
+    })
+}
+
+/**
+ * Was an den Apps mit Geräte-Links hängt (ADR-0125), Recht UPDATE EVENT: je App (timing, boards, livestream) die gültigen Geräte-Links und davon die offenen Verbindungen. Die Oberfläche nennt es in der Rückfrage, bevor sie eine solche App abschaltet.
+ */
+export const getEventAppUsage = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetEventAppUsageData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetEventAppUsageResponse,
+        GetEventAppUsageError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/appUsage',
     })
 }
 

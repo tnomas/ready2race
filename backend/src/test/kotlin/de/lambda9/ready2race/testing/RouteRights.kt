@@ -331,6 +331,7 @@ object RouteRights {
         Entry("PUT /worktype/{workTypeId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         // B3b (ADR-0119): Abschnitte der Veranstaltung und Anbieter-Auswahl - neue Routen, vorher = nachher.
         Entry("PUT /event/{eventId}/setup", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
+        Entry("GET /event/{eventId}/appUsage", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
         Entry("PUT /event/{eventId}/settings/planning", listOf(UpdateCompetitionGlobal), listOf(UpdateCompetitionGlobal)),
         Entry("PUT /event/{eventId}/settings/registration", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
         Entry("PUT /event/{eventId}/settings/raceDay", listOf(UpdateExecutionGlobal), listOf(UpdateExecutionGlobal)),

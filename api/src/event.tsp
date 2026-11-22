@@ -44,6 +44,12 @@ model CreateEventRequest {
 // Abschnitte der Veranstaltung (ADR-0119). Teil-Update: fehlend oder null = unverändert; nullbare Felder leert
 // nur `clear` (gesetzt und zugleich in clear: 422). Jeder Abschnitt schreibt nur seine Spalten und bumpt den
 // Änderungsmarker.
+model EventAppUsageDto {
+  app: EventAppKey;
+  deviceLinks: int32; // gültige Geräte-Links (nicht widerrufen, nicht abgelaufen)
+  connectedDevices: int32; // davon jetzt offene Verbindungen
+}
+
 model EventSetupRequest { // UPDATE EVENT
   name?: string;
   description?: string;
@@ -128,6 +134,9 @@ interface EventRoutes {
   ): EventDto;
 
   @put @route("/{eventId}/setup") updateEventSetup(@path eventId: string, @body request: EventSetupRequest): void;
+  // Was an den Apps mit Geräte-Links hängt (ADR-0125), UPDATE EVENT: gültige Geräte-Links je App
+  // (Zeitnahme, Anzeigen, Livestream) und davon offene Verbindungen; die Rückfrage vor dem Abschalten.
+  @get @route("/{eventId}/appUsage") getEventAppUsage(@path eventId: string): { data: EventAppUsageDto[] };
   @put @route("/{eventId}/settings/planning") updateEventPlanningSettings(@path eventId: string, @body request: EventPlanningSettingsRequest): void;
   @put @route("/{eventId}/settings/registration") updateEventRegistrationSettings(@path eventId: string, @body request: EventRegistrationSettingsRequest): void;
   @put @route("/{eventId}/settings/raceDay") updateEventRaceDaySettings(@path eventId: string, @body request: EventRaceDaySettingsRequest): void;

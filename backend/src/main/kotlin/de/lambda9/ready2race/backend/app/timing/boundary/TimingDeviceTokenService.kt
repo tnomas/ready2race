@@ -6,6 +6,8 @@ import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.event.entity.EventAppKey
+import de.lambda9.ready2race.backend.app.event.entity.EventAppUsageDto
+import de.lambda9.ready2race.backend.plugins.DeviceTokenBoundSockets
 import de.lambda9.ready2race.backend.app.eventDay.control.EventDayRepo
 import de.lambda9.ready2race.backend.app.eventInfo.control.BoardRepo
 import de.lambda9.ready2race.backend.app.eventInfo.entity.BoardShareLinkDto
@@ -533,6 +535,26 @@ object TimingDeviceTokenService {
         else TimingDeviceTokenRepo.getAllByEvent(eventId).orDie().map { tokens ->
             tokens.filter { it.app() in apps }.forEach { token ->
                 AfterCommit.register { DeviceTokenRevocation.notify(token.id!!) }
+            }
+        }
+
+    /** Die Apps, deren Außenwirkung Geräte-Links tragen, in Anzeigereihenfolge. */
+    private val DEVICE_APPS = listOf(EventAppKey.timing, EventAppKey.boards, EventAppKey.livestream)
+
+    /**
+     * Was an den Apps mit Geräte-Links hängt (ADR-0125): gültige Links und davon offene Verbindungen.
+     * Die Oberfläche fragt damit nach, bevor sie eine solche App im Betrieb abschaltet.
+     */
+    fun appUsage(eventId: UUID): App<Nothing, List<EventAppUsageDto>> =
+        TimingDeviceTokenRepo.getAllByEvent(eventId).orDie().map { tokens ->
+            val live = tokens.filter { it.isLive() }
+            DEVICE_APPS.map { app ->
+                val ofApp = live.filter { it.app() == app }
+                EventAppUsageDto(
+                    app = app,
+                    deviceLinks = ofApp.size,
+                    connectedDevices = ofApp.sumOf { DeviceTokenBoundSockets.boundCount(it.id!!) },
+                )
             }
         }
 
