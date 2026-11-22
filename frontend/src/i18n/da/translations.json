@@ -33,6 +33,7 @@
     "error": {
       "unexpected": "Der opstod en uventet fejl. Prøv venligst igen senere.",
       "network": "Ingen forbindelse til serveren. Kontroller internetforbindelsen, og prøv igen.",
+      "organizerRequired": "Der er ikke valgt en arrangør til denne visning: Din konto arbejder for flere arrangører eller for hele platformen. Vælg den arrangør, du arbejder for her.",
       "tooManyRequests": "For mange forsøg. Prøv igen om {{val, relativetime(minute)}}.",
       "upload": {
         "unsupportedType": "Denne filtype understøttes ikke.",

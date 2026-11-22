@@ -42,3 +42,14 @@ export const readStoredOrganizer = (): string | null => {
         return null
     }
 }
+
+/**
+ * Hat der Server die Anfrage abgelehnt, weil kein Ausrichter bestimmbar war (400 `ORGANIZER_REQUIRED`,
+ * ADR-0123)? Das betrifft Konten ohne eindeutigen Ausrichter (Betreiber, mehrere Ausrichter) in einer
+ * Installation mit mehreren Ausrichtern; die Oberfläche zeigt dann einen eigenen Hinweis.
+ */
+export const isOrganizerRequired = (status: number, body: unknown): boolean =>
+    status === 400 &&
+    typeof body === 'object' &&
+    body !== null &&
+    (body as {errorCode?: unknown}).errorCode === 'ORGANIZER_REQUIRED'

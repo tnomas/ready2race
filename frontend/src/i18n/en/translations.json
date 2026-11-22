@@ -33,6 +33,7 @@
     "error": {
       "unexpected": "An unexpected error has occurred. Please try again later.",
       "network": "No connection to the server. Please check your internet connection and try again.",
+      "organizerRequired": "No organizer is selected for this view: your account works for several organizers or for the whole platform. Please select the organizer you are working for here.",
       "tooManyRequests": "Too many requests. Try again in {{val, relativetime(minute)}}.",
       "upload": {
         "unsupportedType": "This file type is not supported.",

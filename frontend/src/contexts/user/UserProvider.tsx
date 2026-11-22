@@ -24,7 +24,13 @@ import {
     REQUIREMENT_COMPETITION_KEY,
     SCAN_MODE_KEY,
 } from '@components/qrApp/appMemory.ts'
-import {ORGANIZER_HEADER, organizerHeaderValue, readStoredOrganizer} from '@utils/organizerHeader.ts'
+import {
+    isOrganizerRequired,
+    ORGANIZER_HEADER,
+    organizerHeaderValue,
+    readStoredOrganizer,
+} from '@utils/organizerHeader.ts'
+import {enqueueSnackbar} from 'notistack'
 import {
     classifyLoginCheck,
     isDisplayPath,
@@ -110,6 +116,21 @@ const UserProvider = ({children}: PropsWithChildren) => {
                     loggingOutRef.current = true
                     void logoutRef.current(current.isInApp)
                 }
+            } else if (res.status === 400) {
+                // Kein Ausrichter bestimmbar (ADR-0123): ein verständlicher Hinweis statt des
+                // allgemeinen Fehlers der aufrufenden Seite; eine Meldung, auch bei vielen Abrufen.
+                void res
+                    .clone()
+                    .json()
+                    .then((body: unknown) => {
+                        if (isOrganizerRequired(res.status, body)) {
+                            enqueueSnackbar(i18next.t('common.error.organizerRequired'), {
+                                variant: 'error',
+                                preventDuplicate: true,
+                            })
+                        }
+                    })
+                    .catch(() => undefined)
             } else if (res.ok) {
                 // Beide Sitzungen liegen inzwischen mit Gleitfrist in localStorage, also schiebt
                 // jede erfolgreiche Antwort beide Fristen nach vorn - auch die der jeweils

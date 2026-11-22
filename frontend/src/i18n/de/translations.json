@@ -33,6 +33,7 @@
     "error": {
       "unexpected": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
       "network": "Keine Verbindung zum Server. Bitte prüfen Sie die Internetverbindung und versuchen Sie es erneut.",
+      "organizerRequired": "Für diese Ansicht ist kein Ausrichter gewählt: Ihr Konto arbeitet für mehrere Ausrichter oder für die ganze Plattform. Bitte wählen Sie den Ausrichter, für den Sie hier arbeiten.",
       "tooManyRequests": "Zu viele Versuche. Versuchen Sie es in {{val, relativetime(minute)}} erneut.",
       "upload": {
         "unsupportedType": "Dieser Dateityp wird nicht unterstützt.",

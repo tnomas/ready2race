@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import type {GrantDto} from '@api/types.gen.ts'
-import {organizerHeaderValue, organizersOfGrants} from './organizerHeader.ts'
+import {isOrganizerRequired, organizerHeaderValue, organizersOfGrants} from './organizerHeader.ts'
 
 const grant = (g: Partial<GrantDto>): GrantDto => ({
     privilegeId: 'p',
@@ -26,5 +26,17 @@ describe('organizerHeader', () => {
         expect(organizerHeaderValue(grants, 'b')).toBe('b')
         expect(organizerHeaderValue(grants, 'x')).toBe('a')
         expect(organizerHeaderValue(grants, null)).toBe('a')
+    })
+})
+
+describe('isOrganizerRequired', () => {
+    it('erkennt die Antwort ORGANIZER_REQUIRED', () => {
+        expect(isOrganizerRequired(400, {message: 'x', errorCode: 'ORGANIZER_REQUIRED'})).toBe(true)
+    })
+    it('übergeht andere Fehler und Rümpfe', () => {
+        expect(isOrganizerRequired(400, {message: 'x', errorCode: 'CAPTCHA_WRONG'})).toBe(false)
+        expect(isOrganizerRequired(403, {errorCode: 'ORGANIZER_REQUIRED'})).toBe(false)
+        expect(isOrganizerRequired(400, null)).toBe(false)
+        expect(isOrganizerRequired(400, 'ORGANIZER_REQUIRED')).toBe(false)
     })
 })
