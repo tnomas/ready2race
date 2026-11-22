@@ -350,4 +350,76 @@ class StaffAssignmentTest {
         assertEquals(HttpStatusCode.NotFound, accept.status, accept.bodyAsText())
         assertFalse(!Jooq.query { fetchOne("select exists(select 1 from app_user_has_role where role = ? and event = ?)", JUDGE_ROLE, eventA1)!!.get(0) as Boolean })
     }
+
+    /**
+     * Einladungen beim Ausrichter (Review Restposten 22.11.): Das Team des Ausrichters sieht, sendet und
+     * zieht sie über `/organizer/{id}/staff/invitation` zurück. Ein Team nur an einer Veranstaltung erreicht
+     * sie weder über seine Veranstaltung (404) noch über den Ausrichter (403), und die Leitung eines fremden
+     * Ausrichters erreicht sie über ihren eigenen Pfad nicht.
+     */
+    @Test
+    fun `Einladungen beim Ausrichter nur im Team des Ausrichters`() = testApplicationComprehension {
+        client.get("/api/health")
+        val orgB = UUID.randomUUID()
+        !Jooq.query {
+            execute("insert into event (id, name, organizer, published, created_at, updated_at) values (?, 'Regatta', ?, false, now(), now())", eventA1, FIRST_ORGANIZER)
+            execute("insert into organizer (id, name, short_name, created_at, updated_at) values (?, 'Fremder Ausrichter', 'fremd-einl', now(), now())", orgB)
+        }
+        val (_, lead) = !account("leitung-org-einl@example.org", COMPETITION_MANAGEMENT_ROLE, organizer = FIRST_ORGANIZER)
+        val (_, eventLead) = !account("leitung-ver-einl@example.org", COMPETITION_MANAGEMENT_ROLE, event = eventA1)
+        val (_, leadB) = !account("leitung-b-einl@example.org", COMPETITION_MANAGEMENT_ROLE, organizer = orgB)
+
+        val invited = client.post("/api/organizer/$FIRST_ORGANIZER/staff/invitation") {
+            header("X-Api-Session", lead)
+            contentType(ContentType.Application.Json)
+            setBody("""{"email":"neu-org-einl@example.org","firstname":"N","lastname":"E","language":"DE","roles":["$JUDGE_ROLE"],"callbackUrl":"http://localhost/accept/"}""")
+        }
+        assertEquals(HttpStatusCode.NoContent, invited.status, invited.bodyAsText())
+        val invitationId = !Jooq.query {
+            fetchOne("select id from app_user_invitation where email = 'neu-org-einl@example.org'")!!.get(0) as UUID
+        }
+
+        suspend fun get(session: String, path: String) = client.get("/api$path") { header("X-Api-Session", session) }
+        suspend fun resend(session: String, path: String) = client.put("/api$path") {
+            header("X-Api-Session", session)
+            contentType(ContentType.Application.Json)
+            setBody("""{"callbackUrl":"http://localhost/accept/"}""")
+        }
+        suspend fun delete(session: String, path: String) = client.delete("/api$path") { header("X-Api-Session", session) }
+        val org = "/organizer/$FIRST_ORGANIZER/staff/invitation"
+
+        val list = get(lead, org)
+        assertEquals(HttpStatusCode.OK, list.status, list.bodyAsText())
+        assertTrue(list.bodyAsText().contains(invitationId.toString()), list.bodyAsText())
+        assertFalse(list.bodyAsText().contains("\"token\""), list.bodyAsText())
+        // Die Liste der Veranstaltung zeigt die Einladung des Ausrichters nicht.
+        assertFalse(get(lead, "/event/$eventA1/staff/invitation").bodyAsText().contains(invitationId.toString()))
+
+        // Team nur an der Veranstaltung: über die Veranstaltung 404, über den Ausrichter 403.
+        assertEquals(HttpStatusCode.NotFound, delete(eventLead, "/event/$eventA1/staff/invitation/$invitationId").status)
+        assertEquals(HttpStatusCode.NotFound, resend(eventLead, "/event/$eventA1/staff/invitation/$invitationId/resend").status)
+        assertEquals(HttpStatusCode.Forbidden, get(eventLead, org).status)
+        assertEquals(HttpStatusCode.Forbidden, delete(eventLead, "$org/$invitationId").status)
+        // Fremder Ausrichter über seinen eigenen Pfad: nicht erreichbar.
+        val foreign = "/organizer/$orgB/staff/invitation"
+        assertFalse(get(leadB, foreign).bodyAsText().contains(invitationId.toString()))
+        assertEquals(HttpStatusCode.NotFound, delete(leadB, "$foreign/$invitationId").status)
+        assertEquals(HttpStatusCode.NotFound, resend(leadB, "$foreign/$invitationId/resend").status)
+
+        val tokenBefore = !Jooq.query { fetchOne("select token from app_user_invitation where id = ?", invitationId)!!.get(0) as String }
+        assertEquals(HttpStatusCode.NoContent, resend(lead, "$org/$invitationId/resend").status)
+        val tokenAfter = !Jooq.query { fetchOne("select token from app_user_invitation where id = ?", invitationId)!!.get(0) as String }
+        assertTrue(tokenBefore != tokenAfter)
+        // Rückruf-Adresse außerhalb der Allowlist: abgelehnt, kein neuer Token.
+        val evil = client.put("/api$org/$invitationId/resend") {
+            header("X-Api-Session", lead)
+            contentType(ContentType.Application.Json)
+            setBody("""{"callbackUrl":"https://evil.example.com/accept/"}""")
+        }
+        assertFalse(evil.status == HttpStatusCode.NoContent, evil.bodyAsText())
+        assertEquals(tokenAfter, !Jooq.query { fetchOne("select token from app_user_invitation where id = ?", invitationId)!!.get(0) as String })
+
+        assertEquals(HttpStatusCode.NoContent, delete(lead, "$org/$invitationId").status)
+        assertEquals(0L, !Jooq.query { fetchOne("select count(*) from app_user_invitation where id = ?", invitationId)!!.get(0) as Long })
+    }
 }
