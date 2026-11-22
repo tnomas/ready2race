@@ -29,7 +29,7 @@ import kotlin.test.assertTrue
 class AssignmentScopeMigrationTest {
 
     /** Migrationen nach B2, die nur Spalten anlegen, die afterMigrate.sql liest (ADR-0122). */
-    private val LATER_COLUMNS_READ_BY_VIEWS = listOf("V202611210752__ergebnis_freigabe.sql")
+    private val LATER_COLUMNS_READ_BY_VIEWS = listOf("V202611210752__ergebnis_freigabe.sql", "V202611221100__event_apps.sql")
 
     private val eventId = UUID.randomUUID()
     private val clubId = UUID.randomUUID()
