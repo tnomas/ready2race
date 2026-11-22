@@ -20,7 +20,6 @@ object EventDocumentTypeRepo {
 
     fun create(record: EventDocumentTypeRecord) = EVENT_DOCUMENT_TYPE.insertReturning(record) { ID }
 
-    fun create(records: List<EventDocumentTypeRecord>) = EVENT_DOCUMENT_TYPE.insert(records)
 
     fun getOverlapIds(ids: List<UUID>) = EVENT_DOCUMENT_TYPE.select({ ID }) { ID.`in`(ids) }
 

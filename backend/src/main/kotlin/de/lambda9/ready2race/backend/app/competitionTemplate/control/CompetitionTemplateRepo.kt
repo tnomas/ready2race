@@ -20,7 +20,6 @@ object CompetitionTemplateRepo {
 
     fun create(record: CompetitionTemplateRecord) = COMPETITION_TEMPLATE.insertReturning(record) { ID }
 
-    fun create(records: List<CompetitionTemplateRecord>) = COMPETITION_TEMPLATE.insert(records)
 
     fun exists(id: UUID) = COMPETITION_TEMPLATE.exists { ID.eq(id) }
 

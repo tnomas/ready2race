@@ -55,7 +55,6 @@ object MatchResultImportConfigRepo {
 
     fun create(record: MatchResultImportConfigRecord) = MATCH_RESULT_IMPORT_CONFIG.insertReturning(record) { ID }
 
-    fun create(records: List<MatchResultImportConfigRecord>) = MATCH_RESULT_IMPORT_CONFIG.insert(records)
 
     fun getOverlapIds(ids: List<UUID>) = MATCH_RESULT_IMPORT_CONFIG.select({ ID }) { ID.`in`(ids) }
 

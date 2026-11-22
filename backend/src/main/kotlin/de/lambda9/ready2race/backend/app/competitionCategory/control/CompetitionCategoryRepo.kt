@@ -19,7 +19,6 @@ object CompetitionCategoryRepo {
 
     fun create(record: CompetitionCategoryRecord) = COMPETITION_CATEGORY.insertReturning(record) { ID }
 
-    fun create(records: List<CompetitionCategoryRecord>) = COMPETITION_CATEGORY.insert(records)
 
     fun getOverlapIds(ids: List<UUID>) = COMPETITION_CATEGORY.select({ ID }) { ID.`in`(ids) }
 

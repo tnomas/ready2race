@@ -67,7 +67,6 @@ object CompetitionSetupTemplateRepo {
 
     fun allIds() = COMPETITION_SETUP_TEMPLATE.select({ ID }) { DSL.trueCondition() }
 
-    fun create(records: Collection<CompetitionSetupTemplateRecord>) = COMPETITION_SETUP_TEMPLATE.insert(records)
 
     fun getOverlapIds(ids: List<UUID>) = COMPETITION_SETUP_TEMPLATE.select({ ID }) { ID.`in`(ids) }
 

@@ -24,7 +24,6 @@ object RoleRepo {
     fun exists(id: UUID) = ROLE.exists { ID.eq(id) }
 
     fun create(record: RoleRecord) = ROLE.insertReturning(record) { ID }
-    fun create(records: Collection<RoleRecord>) = ROLE.insert(records)
 
     fun update(record: RoleRecord, f: RoleRecord.() -> Unit) = ROLE.update(record, f)
 

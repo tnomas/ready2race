@@ -41,7 +41,6 @@ object PayeeBankAccountRepo {
 
     fun deleteDefault(organizerId: UUID) = PAYEE_BANK_ACCOUNT.delete { EVENT.isNull.and(ORGANIZER.eq(organizerId)) }
 
-    fun create(record: PayeeBankAccountRecord) = PAYEE_BANK_ACCOUNT.insert(record)
 
     fun getAsJson(eventId: UUID) = PAYEE_BANK_ACCOUNT.selectAsJson { EVENT.eq(eventId) }
 

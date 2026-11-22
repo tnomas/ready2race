@@ -17,7 +17,6 @@ object RatingCategoryRepo {
 
     fun create(record: RatingCategoryRecord) = RATING_CATEGORY.insertReturning(record) { ID }
 
-    fun create(records: List<RatingCategoryRecord>) = RATING_CATEGORY.insert(records)
 
     fun getOverlapIds(ids: List<UUID>) = RATING_CATEGORY.select({ ID }) { ID.`in`(ids) }
 

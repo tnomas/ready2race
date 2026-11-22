@@ -46,7 +46,6 @@ object BankAccountRepo {
 
     fun getOverlapIds(ids: List<UUID>) = BANK_ACCOUNT.select({ ID }) { ID.`in`(ids) }
 
-    fun create(records: List<BankAccountRecord>) = BANK_ACCOUNT.insert(records)
 
     fun allAsJson() = BANK_ACCOUNT.selectAsJson()
 

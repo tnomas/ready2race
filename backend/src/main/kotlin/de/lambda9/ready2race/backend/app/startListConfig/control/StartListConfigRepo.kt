@@ -51,7 +51,6 @@ object StartListConfigRepo {
 
     fun create(record: StartlistExportConfigRecord) = STARTLIST_EXPORT_CONFIG.insertReturning(record) { ID }
 
-    fun create(records: List<StartlistExportConfigRecord>) = STARTLIST_EXPORT_CONFIG.insert(records)
 
     fun getOverlapIds(ids: List<UUID>) = STARTLIST_EXPORT_CONFIG.select({ ID }) { ID.`in`(ids) }
 

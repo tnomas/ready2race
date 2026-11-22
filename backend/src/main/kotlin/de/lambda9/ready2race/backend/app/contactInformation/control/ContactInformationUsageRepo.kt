@@ -43,7 +43,6 @@ object ContactInformationUsageRepo {
     fun deleteDefault(organizerId: UUID) =
         CONTACT_INFORMATION_USAGE.delete { EVENT.isNull.and(ORGANIZER.eq(organizerId)) }
 
-    fun create(record: ContactInformationUsageRecord) = CONTACT_INFORMATION_USAGE.insert(record)
 
     fun getAsJson(eventId: UUID) = CONTACT_INFORMATION_USAGE.selectAsJson { EVENT.eq(eventId) }
 

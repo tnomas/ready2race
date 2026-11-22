@@ -21,7 +21,6 @@ object EmailIndividualTemplateRepo {
 
     fun create(record: EmailIndividualTemplateRecord) = EMAIL_INDIVIDUAL_TEMPLATE.insert(record)
 
-    fun create(records: List<EmailIndividualTemplateRecord>) = EMAIL_INDIVIDUAL_TEMPLATE.insert(records)
 
     fun getOverlapKeyLanguagePairs(organizer: UUID, keyLanguagePairs: List<Pair<String, String>>): JIO<List<Pair<String, String>>> = Jooq.query {
         with(EMAIL_INDIVIDUAL_TEMPLATE) {

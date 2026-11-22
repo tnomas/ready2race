@@ -57,7 +57,6 @@ object ContactInformationRepo {
 
     fun getOverlapIds(ids: List<UUID>) = CONTACT_INFORMATION.select({ ID }) { ID.`in`(ids) }
 
-    fun create(records: List<ContactInformationRecord>) = CONTACT_INFORMATION.insert(records)
 
     fun allAsJson() = CONTACT_INFORMATION.selectAsJson()
 
