@@ -104,6 +104,9 @@ class OrganizerListSeparationTest {
     /** Kennungen der Objekte je Ausrichter, die der jeweils andere nie sehen darf. */
     private val objects = mutableMapOf<UUID, MutableList<String>>()
 
+    /** Je Ausrichter: Konto nur an seiner Veranstaltung, seine eigene Rolle, seine veröffentlichte Veranstaltung. */
+    private val members = mutableMapOf<UUID, Triple<UUID, UUID, UUID>>()
+
     @Test
     fun `Listen ohne Objekt zeigen nur den eigenen Ausrichter`() = testApplicationComprehension {
         var routes: List<String> = emptyList()
@@ -171,6 +174,34 @@ class OrganizerListSeparationTest {
         val users = client.get("/api/user") { header("X-Api-Session", operator) }
         assertEquals(HttpStatusCode.OK, users.status)
         assertTrue(objects.getValue(orgB).any { users.bodyAsText().contains(it) }, "Betreiber sieht Konten von B")
+    }
+
+    @Test
+    fun `Konten über Kennung zeigen nur, was auch die Liste zeigt`() = testApplicationComprehension {
+        client.get("/api/health")
+        !seed(FIRST_ORGANIZER, "a")
+        !seed(orgB, "b")
+        val leaderA = !leader(FIRST_ORGANIZER)
+        val operator = !operatorSession()
+        val (memberA, _, _) = members.getValue(FIRST_ORGANIZER)
+        val (memberB, roleB, eventB) = members.getValue(orgB)
+
+        // Ein Konto nur bei B ist für A nicht da - wie in der Liste.
+        assertEquals(HttpStatusCode.OK, client.get("/api/user/$memberA") { header("X-Api-Session", leaderA) }.status)
+        assertEquals(HttpStatusCode.NotFound, client.get("/api/user/$memberB") { header("X-Api-Session", leaderA) }.status)
+        assertEquals(HttpStatusCode.OK, client.get("/api/user/$memberB") { header("X-Api-Session", operator) }.status)
+
+        // Ein Konto bei A und B: A sieht es, aber nicht seine Rolle und Veranstaltung bei B.
+        !Jooq.query { execute("insert into app_user_has_role (app_user, role, event) values (?, ?, ?)", memberA, roleB, eventB) }
+        val single = client.get("/api/user/$memberA") { header("X-Api-Session", leaderA) }.bodyAsText()
+        val list = client.get("/api/user?limit=500") { header("X-Api-Session", leaderA) }.bodyAsText()
+        listOf("Einzelabruf" to single, "Liste" to list).forEach { (what, body) ->
+            assertTrue(body.contains(memberA.toString()), "$what: Konto fehlt")
+            assertTrue(!body.contains(roleB.toString()) && !body.contains(eventB.toString()), "$what zeigt Zuweisung bei B: $body")
+        }
+        // Der Betreiber sieht alle Zuweisungen.
+        val all = client.get("/api/user/$memberA") { header("X-Api-Session", operator) }.bodyAsText()
+        assertTrue(all.contains(roleB.toString()) && all.contains(eventB.toString()), all)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -274,6 +305,7 @@ class OrganizerListSeparationTest {
         )
         execute("insert into app_user_has_role (app_user, role, event) values (?, ?, ?)", member, role, published)
         ids += member.toString()
+        members[org] = Triple(member, role, published)
         val invitation = UUID.randomUUID()
         execute(
             "insert into app_user_invitation (id, token, email, firstname, lastname, language, expires_at, created_at) values (?, ?, ?, 'Neu', ?, 'de', now() + interval '1 day', now())",

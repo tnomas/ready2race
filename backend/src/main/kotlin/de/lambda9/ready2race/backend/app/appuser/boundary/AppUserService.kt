@@ -77,14 +77,43 @@ object AppUserService {
     private val invitationLifeTime = 7.days
     private val passwordResetLifeTime = 1.days
 
+    /**
+     * Ein Konto über seine Kennung - nur, wenn es auch in der Kontenliste des Betrachters [viewer] stünde
+     * (B4a, ADR-0123), und mit den Zuweisungen, die dessen Ausrichter betreffen.
+     */
     fun get(
         id: UUID,
+        viewer: AppUserWithPrivilegesRecord,
     ): App<AppUserError, ApiResponse.Dto<AppUserDto>> = KIO.comprehension {
+        val organizer = !accountsOrganizerFilter(viewer)
         val record = !AppUserRepo.getWithRoles(id).orDie().onNullFail { AppUserError.NotFound }
-        record.appUserDto().map {
-            ApiResponse.Dto(it)
-        }
+        val visible = organizer == null || !AppUserRepo.isVisibleTo(id, organizer).orDie()
+        !KIO.failOn(!visible) { AppUserError.NotFound }
+        val dto = !record.appUserDto()
+        KIO.ok(ApiResponse.Dto(!onlyAssignmentsOf(listOf(dto), organizer).map { it.single() }))
     }
+
+    /**
+     * Zuweisungen und Rollen eines Kontos, die einen anderen Ausrichter betreffen, zeigt die Kontenansicht
+     * eines Ausrichters nicht (B4a): nur Zuweisungen ohne Kontext, beim Ausrichter [organizer] oder an
+     * seinen Veranstaltungen. `null` (Betreiber): alles.
+     */
+    internal fun onlyAssignmentsOf(accounts: List<AppUserDto>, organizer: UUID?): App<Nothing, List<AppUserDto>> =
+        if (organizer == null) KIO.ok(accounts) else KIO.comprehension {
+            val events = accounts.flatMap { a -> a.assignments.mapNotNull { it.eventId } }.toSet()
+            val ownEvents = !AppUserRepo.eventsOfOrganizer(events, organizer).orDie()
+            KIO.ok(accounts.map { account ->
+                val kept = account.assignments.filter {
+                    when {
+                        it.eventId != null -> it.eventId in ownEvents
+                        it.organizerId != null -> it.organizerId == organizer
+                        else -> true
+                    }
+                }
+                val keptRoles = kept.map { it.roleId }.toSet()
+                account.copy(assignments = kept, roles = account.roles.filter { it.id in keptRoles })
+            })
+        }
 
     fun getIncludingSuperadmins(
         id: UUID,
@@ -132,12 +161,8 @@ object AppUserService {
         val total = !AppUserRepo.countWithRoles(organizer, params.search, noClub).orDie()
         val page = !AppUserRepo.pageWithRoles(organizer, params, noClub).orDie()
 
-        page.traverse { it.appUserDto() }.map {
-            ApiResponse.Page(
-                data = it,
-                pagination = params.toPagination(total)
-            )
-        }
+        val accounts = !page.traverse { it.appUserDto() }
+        KIO.ok(ApiResponse.Page(data = !onlyAssignmentsOf(accounts, organizer), pagination = params.toPagination(total)))
     }
 
     fun pageIncludingSuperadmins(
@@ -149,12 +174,8 @@ object AppUserService {
         val total = !AppUserRepo.countWithRolesIncludingSuperadmins(organizer, params.search, noClub).orDie()
         val page = !AppUserRepo.pageWithRolesIncludingSuperadmins(organizer, params, noClub).orDie()
 
-        page.traverse { it.appUserDto() }.map {
-            ApiResponse.Page(
-                data = it,
-                pagination = params.toPagination(total)
-            )
-        }
+        val accounts = !page.traverse { it.appUserDto() }
+        KIO.ok(ApiResponse.Page(data = !onlyAssignmentsOf(accounts, organizer), pagination = params.toPagination(total)))
     }
 
     fun update(

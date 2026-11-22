@@ -10,6 +10,7 @@ import de.lambda9.ready2race.backend.database.generated.tables.AppUserWithRoles
 import de.lambda9.ready2race.backend.database.generated.tables.EveryAppUserWithRoles
 import de.lambda9.ready2race.backend.database.generated.tables.records.*
 import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER
+import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT
 import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER_HAS_ROLE
 import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER_WITH_PRIVILEGES
 import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER_WITH_ROLES
@@ -137,6 +138,18 @@ object AppUserRepo {
                           having bool_and(coalesce(ahr.organizer, e.organizer) <> {1}))""",
             id, DSL.value(organizer),
         )
+
+    /** Ist das Konto für den Ausrichter [organizer] sichtbar ([visibleTo])? */
+    fun isVisibleTo(id: UUID, organizer: UUID): JIO<Boolean> = Jooq.query {
+        fetchExists(DSL.selectOne().from(APP_USER).where(APP_USER.ID.eq(id)).and(visibleTo(APP_USER.ID, organizer)))
+    }
+
+    /** Welche der Veranstaltungen [events] gehören dem Ausrichter [organizer]? */
+    fun eventsOfOrganizer(events: Collection<UUID>, organizer: UUID): JIO<Set<UUID>> = Jooq.query {
+        if (events.isEmpty()) emptySet() else
+            select(EVENT.ID).from(EVENT).where(EVENT.ID.`in`(events)).and(EVENT.ORGANIZER.eq(organizer))
+                .fetch { it.value1()!! }.toSet()
+    }
 
     fun countWithRoles(
         organizer: UUID?,

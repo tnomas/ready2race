@@ -53,7 +53,7 @@ fun Route.user() {
                     } else if (user.hasPrivilege(Privilege.UpdateSystemGlobal) || user.id == id) {
                         AppUserService.getIncludingSuperadmins(id)
                     } else {
-                        AppUserService.get(id)
+                        AppUserService.get(id, user)
                     }
                 }
             }
