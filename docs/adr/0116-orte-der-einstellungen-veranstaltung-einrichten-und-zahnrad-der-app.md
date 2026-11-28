@@ -1,6 +1,6 @@
 # ADR-0116: Jede Einstellung hat genau einen Ort: „Veranstaltung einrichten“ oder das Zahnrad ihrer App
 
-- Status: angenommen
+- Status: angenommen; in Teilen ersetzt durch ADR-0131 (Seitenfläche, „Übernehmen“, Reiter „Dieses Gerät“; „ein Ort je Einstellung“ und die Schreibstelle gelten weiter)
 - Datum: 2026-11-15
 - Bereich: frontend
 

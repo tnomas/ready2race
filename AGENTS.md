@@ -43,7 +43,9 @@ und steuert Helfer über eine QR-basierte App.
 | `frontend/src/api/*.gen.ts` | generierter Client, eingecheckt, nie von Hand ändern |
 | `frontend/src/theme/` | MUI-Theme und Geltungsbereiche (`AdminThemeScope`, `LegacyThemeScope`), Kontrasthilfen (`readableColor`) |
 | `frontend/src/pages/material/`, `frontend/src/components/material/` | Materialvermietung: Anbieter-Dashboard (Anfragen, Zuteilung, Schäden, Einstellungen), Flotte, Verwaltung; Entscheidungslogik in `*Logic.ts`/`materialNumbers.ts`/`materialWorkplace.ts` mit Tests |
-| `frontend/src/pages/event/eventApps.ts` | App-Verzeichnis der Veranstaltung (ADR-0112): Apps, Bereiche, Sichtbarkeit, Zahnrad, Rückwege; die Materialvermietung liegt unter `/event/$eventId/material` |
+| `frontend/src/pages/event/eventApps.ts` | App-Verzeichnis der Veranstaltung (ADR-0112): Apps, Bereiche, Sichtbarkeit, Arbeitsplätze, Abschnitte der Einstellungsseite (`settingsNav`); die Materialvermietung liegt unter `/event/$eventId/material` |
+| `frontend/src/pages/event/EventSettingsPage.tsx`, `frontend/src/components/event/settings/` | Einstellungsseite der Veranstaltung (ADR-0131): Abschnitte, Listen-Unterseiten, Katalog `settingsCatalog.ts` mit Suche, Feld `CommitTextField`, Schreibstelle `eventSettingsWrite.ts` |
+| `frontend/src/components/workplace/` | Arbeitsplätze im eigenen Fenster (ADR-0132): Fensterlogik `workplaceWindow.ts`, gemeinsamer Kopf `WorkplaceBar` |
 | `frontend/src/components/timing/leitstand/setup/`, `frontend/src/components/event/stream/director/setup/` | Einrichten im Arbeitsplatz (ADR-0118): Leitstand › Strecke, Abläufe, Profile, Grundlagen; Regie › Szene und Grafiken mit Platz-Raster über der Vorschau; Schreibstellen `stationWrite.ts`, `streamSetupWrite.ts` |
 | `frontend/src/components/ui/` | gemeinsame Seitenbausteine (`PageHeader`, `EmptyState`, `ErrorState`, `LoadingState`, Link-Varianten), Import über `@components/ui` |
 | `frontend/src/pwa/` | Helfer-App als PWA unter `/app/` (eigener Service Worker) |
@@ -339,7 +341,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Installation. Kontext bestimmt nur `themeScopeOf` (`contexts/theme/themeScopeLogic.ts`), angewendet wird nur im
   `ThemeProvider` (erst wenn geladen); Logo und Schrift über `useThemeConfig().logoUrl`, nie selbst aus `Config` bauen.
   Das Theme der Installation bearbeitet `ThemeConfigForm`, das eines Ausrichters derselbe Baustein `ThemeEditor` auf
-  der Seite „Erscheinungsbild & Absender“ (`/organizer`, dort auch die Mailvorlagen).
+  der Seite „Erscheinungsbild“ (`/organizer/appearance`); „Stammdaten & Absender“ liegt auf `/organizer`, die
+  Mailvorlagen auf `/organizer/mails` (nur mit UPDATE TEMPLATE). Menüname und Überschrift sind gleich (ADR-0131).
 - **Bereiche der Verwaltung (ADR-0127):** außerhalb einer Veranstaltung „Ausrichter“ (`/organizer`, `/organizer/members`,
   `/organizer/templates[/timing|/helpers]`, `/organizer/data`) und „Plattform“ nur für Betreiber (`/platform/organizers`,
   `/user`, `/club`, `/material/admin`, `/administration`); welcher Eintrag wo steht, sagt nur
@@ -349,8 +352,9 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   `OrganizerGate` (Auswahl statt 400). Alte Adressen `/config` und `/role` leiten um.
 - **Bausteine:** Seitenköpfe, Leer-, Lade- und Fehlerzustände kommen aus `@components/ui`. `PageHeader` ist
   das **einzige `h1`** einer Seite (Breadcrumbs über `utils/navigation/breadcrumbs.ts`). Apps, ihre Bereiche,
-  Sichtbarkeit, Zahnrad und Rückwege stehen nur in `pages/event/eventApps.ts` (ADR-0112); Kopfleiste (Veranstaltung ▾,
-  App ▾, ⚙), Seitenleiste, Startseite, Schnellsprung und Breadcrumbs (`useEventAreaCrumb`) rufen dessen Funktionen.
+  Sichtbarkeit, Arbeitsplätze und die Abschnitte der Einstellungsseite stehen nur in `pages/event/eventApps.ts`
+  (ADR-0112); Kopfleiste (Veranstaltung ▾, App ▾, ⚙), Seitenleiste, Startseite, Schnellsprung, Einstellungsseite und
+  Breadcrumbs (`useEventAreaCrumb`) rufen dessen Funktionen.
   Die zuletzt geöffnete Veranstaltung merkt `utils/navigation/lastEvent.ts`, geschrieben erst nach erfolgreichem Laden
   (EventSwitcher). Links auf App-Bereiche über `areaLink` mit `areaCarryFrom(search)`, damit `?provider=` mitreist.
   Reiter sind `?tab=` mit `validateSearch` und reiner Logik in `*Logic.ts`; ungültige Werte fallen auf die
@@ -365,29 +369,47 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   sichtbar“); `EventUserScope` setzt `activeApps` am verengten Nutzer, fehlt das Feld, gilt jede App. Keine eigene
   Prüfung in Komponenten; Spuren einer App in anderen Apps fragen `isAppIdActive`. Tiefer Link in eine abgeschaltete
   App zeigt der Rahmen als `AppNotActivatedState` (`inactiveAppAt`). Gewählt wird beim Anlegen (Dialog, nichts
-  vorgewählt außer Regattabüro) und auf „Veranstaltung einrichten › Apps“ (`EventAppsSection`, Feld `apps` im
+  vorgewählt außer Regattabüro) und unter Einstellungen › Apps (`EventAppsSection`, Feld `apps` im
   Abschnitt Einrichten); Abschalten von Zeitnahme, Anzeigen, Livestream fragt nach, wenn Geräte-Links daran hängen
   (`GET /event/{id}/appUsage`). Weiterleitungen nach `activeApps` erst, wenn die Apps geladen sind. Der Server weist nur ab, was ohne Konto wirkt
   (Geräte-Links von Posten/Boards/Szenen in `TimingDeviceTokenService.validate*`: nach voller Prüfung des Tokens 403
   `EVENT_APP_INACTIVE`, ein ungültiges Token weiter 401, ADR-0130; Leihmaterial im Meldeassistenten);
   eine neue App braucht Enum, YAML, tsp, `ACTIVATABLE_APPS` und `settings.setup.apps.<id>`.
-- **Einstellungen:** genau ein Ort je Einstellung – `/event/$eventId/setup` („Veranstaltung einrichten“) oder das
-  ⚙ der App (Seitenfläche `AppSettingsSheet`, Abschnitte im App-Verzeichnis, Adresse
-  `?settings=<app>[.<abschnitt>][&pane=device]` auf der Veranstaltungsseite); jede Einstellung der Veranstaltung
-  schreibt über `writeEventSettings` (`components/event/settings/eventSettingsWrite.ts`), nie direkt `updateEvent`
-  (ADR-0116): je Abschnitt ein `PUT` mit nur den geänderten Feldern und `clear`, ohne frisches Lesen; welches Feld in
-  welchen Abschnitt gehört und welches Recht er verlangt, steht in `eventSettingsSections.ts`. Zeilen aus `SettingRow`/`SettingSection` (`@components/ui`): ein Satz Wirkung, „Wirkt auf“, „Mehr
-  dazu“; der Satz sagt, was der Server tut (gegen den Code lesen, nicht gegen die alte Hilfe). Ein Abschnitt, den
-  jemand nur liest, lädt nichts, was dessen Recht nicht trägt (sonst 403 beim Öffnen der Fläche). Neue Pflichtfelder
-  im `CreateEventRequest` gehören in `components/event/eventCreateRequest.ts` (der generierte Typ nennt sie optional).
-- **Einrichten im Arbeitsplatz:** Zeitnahme und Livestream haben keine Seitenfläche; ihr ⚙ ist der Zustand
-  „Einrichten“ des Arbeitsplatzes (`/timing/leitstand?setup=course|flows|profiles|basics`, `/streamPanel?setup=scene`,
-  ADR-0118), `?settings=timing|livestream` führt nur dorthin, wer das Zahnrad sieht. Jede Änderung gilt sofort und
-  schreibt über eine Schreibstelle, die frisch liest, nur das Feld ersetzt und je Gegenstand nacheinander schreibt
-  (`keyedQueue`): `writeTimingConfig` (einziger Aufrufer von `updateEventTimingConfig`), `writeStation`,
-  `writeSceneGraphic`/`writeSceneSettings`. Bedienelemente sperren während des Speicherns nicht (ein gesperrtes
-  Element verschluckt den zweiten Klick). Felder mit „Übernehmen“ in der Seitenfläche melden ihren Entwurf über
-  `useSettingsDraft`; Schließen und Reiterwechsel fragen dann nach.
+- **Einstellungen (ADR-0131):** genau ein Ort je Einstellung, und alle Einstellungen einer Veranstaltung auf einer
+  Seite: `/event/$eventId/settings/$section` (Listen unter `…/$section/$list`), Navigation in Gruppen aus dem
+  App-Verzeichnis (`settingsNav`, `resolveSettingsSection`; Gruppe „Veranstaltung“ mit Stammdaten, Veröffentlichung,
+  Apps, Anbieter, Team; je App ihre Abschnitte; „Arbeitsplätze“; „Dieses Gerät“). Das ⚙ der Kopfleiste ist ein Link in
+  den Abschnitt des Bereichs, in dem man ist (`settingsLinkFor`), und verlässt die Hauptanwendung nie; `/setup`,
+  `?settings=…` und `?tab=settings` leiten nur noch weiter. Jede Einstellung der Veranstaltung schreibt über
+  `writeEventSettings` (`components/event/settings/eventSettingsWrite.ts`), nie direkt `updateEvent`: je Abschnitt ein
+  `PUT` mit nur den geänderten Feldern und `clear`, ohne frisches Lesen; welches Feld in welchen Abschnitt gehört und
+  welches Recht er verlangt, steht in `eventSettingsSections.ts`. **Ein Speicherverhalten:** alles sofort; Text-, Zahl-
+  und Datumsfelder beim Verlassen oder mit Enter, Esc verwirft (`CommitTextField`) – kein „Übernehmen“, kein eigener
+  Speichern-Knopf; ein abgelehnter Wert bleibt stehen, die Zeile nennt Grund und gespeicherten Wert. Zeilen aus
+  `SettingRow` in `SettingGroup`/`SettingSection` (`@components/ui`): Bezeichnung und ein Satz, „Wirkt auf“ und „Mehr
+  dazu“ im Info-Popover; Zusammengehöriges ist eine Zeile mit mehreren Feldern (Meldezeitraum, Zahlungsziele). Eine
+  Liste ist eine Unterseite (`SETTINGS_LISTS`), im Abschnitt steht nur ihr Zustand in Worten. **Jede Einstellung steht
+  einmal im Katalog** (`settingsCatalog.ts`: Abschnitt, Text-Schlüssel, Stichwörter); Zeilen holen Bezeichnung und Satz
+  von dort (`useSettingText`), die Suche der Seite und der Schnellsprung durchsuchen ihn. Der Satz hat höchstens 90
+  Zeichen, nennt weder „Server“ noch Feldnamen und duzt nicht (`i18n/settingsTexts.test.ts`); er muss stimmen (gegen
+  den Code lesen), Längeres gehört in „Mehr dazu“. Ein Abschnitt, den jemand nur liest, lädt nichts, was dessen Recht
+  nicht trägt (sonst 403 beim Öffnen). Neue Pflichtfelder im `CreateEventRequest` gehören in
+  `components/event/eventCreateRequest.ts` (der generierte Typ nennt sie optional).
+- **Einrichten im Arbeitsplatz (ADR-0118):** Zeitnahme und Livestream stellt man im Zustand „Einrichten“ ihres
+  Arbeitsplatzes ein (`/timing/leitstand?setup=course|flows|profiles|basics`, `/streamPanel?setup=scene`), erreichbar
+  über das Zahnrad im Kopf des Arbeitsplatzes und über „Zeitnahme einrichten“/„Livestream einrichten“ auf der
+  Einstellungsseite. Jede Änderung gilt sofort und schreibt über eine Schreibstelle, die frisch liest, nur das Feld
+  ersetzt und je Gegenstand nacheinander schreibt (`keyedQueue`): `writeTimingConfig` (einziger Aufrufer von
+  `updateEventTimingConfig`), `writeStation`, `writeSceneGraphic`/`writeSceneSettings`. Bedienelemente sperren während
+  des Speicherns nicht (ein gesperrtes Element verschluckt den zweiten Klick).
+- **Arbeitsplätze (ADR-0132):** Leitstand, Regie, Sprecher und die Posten-Seite (`/event/$eventId/timing/stations`,
+  für Konten mit APP_TIMING ohne UPDATE TIMING) öffnen aus jedem Weg im eigenen, benannten Fenster: Links über
+  `areaLinkProps`/`useOpenWorkplace` (`components/workplace/workplaceWindow.ts`), nie `navigate` in einen Arbeitsplatz.
+  Ein zweiter Klick lädt das offene Fenster nicht neu; Reiter im Arbeitsplatz schreiben die Adresse deshalb nicht. Alle
+  tragen den Kopf `WorkplaceBar` (Zustand, Zahnrad, Vollbild, Schließen); das Zahnrad ist der einzige Weg zu den
+  Einstellungen des Arbeitsplatzes, „Schließen“ entscheidet `closeDecision`. Die Zeitnahme hat keine Bereiche im
+  Rahmen; Posten öffnen und teilen liegt im Leitstand unter „Geräte“ (`StationCaptureList`). Ein neuer Arbeitsplatz
+  braucht `EventWorkplace`, `WORKPLACE_NAME_KEYS`, sein Ziel in `areaLink` und `WorkplaceBar`.
 - **Renntag** ist der Zeitplan mit dem Band „Jetzt“ (`components/event/schedule/raceDayBandLogic.ts`); den Hinweis
   für alle schaltet man dort („Hinweis schalten“, `?tab=schedule&notice=true`).
 - **Anfragen:** Absende-Handler laufen über `runRequest` (`utils/request.ts`), Netzfehler erkennt
@@ -410,13 +432,13 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   (`useMaterialOverview`); Schreibaktionen prüft `useMaterialWrite` (GLOBAL überall, OWN beim eigenen Anbieter),
   nach jeder Mutation lädt die Übersicht neu (`reloadGate` sperrt bis dahin). Zwei Zahlen nie vermischen:
   „Meldungsnr. n“ (`teamNumberOf`, Grundzuteilung) und „Startnr. n“ (`startNumberInMatch`, je Lauf). Angebote,
-  „Vergabe geschlossen“ stehen im ⚙ der Materialvermietung, Anbieter einladen auf „Veranstaltung einrichten“
-  (UPDATE EVENT); die Anbieter-Sicht ist die App
+  „Vergabe geschlossen“ stehen unter Einstellungen › Materialvermietung › Angebote, Anbieter einladen unter
+  Einstellungen › Anbieter (UPDATE EVENT); die Anbieter-Sicht ist die App
   Materialvermietung (`/event/$eventId/material`). Lauftitel „Runde · Lauf“ in Material-Dialogen kommen aus `utils/roundMatchLabel.ts`
   (keine Dopplung wie „Finale · Finale“).
 - **Sonderseiten:** Boards (`/board/$eventId/$boardId`), Stream-Szenen (`/event/$eventId/stream/$sceneId`,
   Browserquelle für Wirecast/OBS), Regie (`…/streamPanel`), Sprecher (`/speaker/…`), Helfer-App (`/app/…`).
-  Regie, Leitstand und Sprecher führen zurück in ihre App (`workplaceBackLink`).
+  Regie, Leitstand, Sprecher und die Posten-Seite sind Arbeitsplätze im eigenen Fenster (ADR-0132).
 
 ## 6. API-Änderung Schritt für Schritt
 
@@ -543,7 +565,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Startseite der Veranstaltung | Einstieg in eine Veranstaltung mit Zustand je App (`EventStartPage`); „Betrieb“ gibt es nur noch als „Betrieb ab“ je Tag |
 | Zuweisung / Geltungsbereich | Konto + Rolle, plattformweit, beim Ausrichter oder an einer Veranstaltung; wirksamer Bereich = Minimum aus Privileg und Kontext: eigener (OWN) · Veranstaltung · Ausrichter · Plattform (ADR-0115) |
 | Betreiber | Konto (außer dem Systemkonto) mit plattformweiter Rolle mit vollem Plattform-Recht (Admin, Superadmin); arbeitet in jeder Veranstaltung, erreicht jeden Ausrichter, sieht den Bereich „Plattform“; der letzte lässt sich nicht herabstufen (ADR-0127) |
-| Team | die Zuweisungen einer Veranstaltung bzw. eines Ausrichters (`/…/staff`); Fläche `components/team/TeamPanel.tsx` in „Veranstaltung einrichten“ › Team bzw. Ausrichter › Mitglieder & Rollen; Rolle wechseln = neu zuweisen, alte entfernen; der Konto-Dialog verwaltet nur Zuweisungen ohne Kontext und beim Ausrichter (ADR-0124) |
+| Team | die Zuweisungen einer Veranstaltung bzw. eines Ausrichters (`/…/staff`); Fläche `components/team/TeamPanel.tsx` unter Einstellungen › Team bzw. Ausrichter › Mitglieder & Rollen; Rolle wechseln = neu zuweisen, alte entfernen; der Konto-Dialog verwaltet nur Zuweisungen ohne Kontext und beim Ausrichter (ADR-0124) |
 | Job / Kopie | Job = statische Rolle aus `Job.kt` (u. a. Leitung des Ausrichters `…0013`: jedes volle Nicht-Plattform-Recht; Anzeigen `…0024`: Boards, Pausen, Hinweis für alle; Helfer-Koordination `…0034`: Aufgaben, Schichten, Team, Helfer-Apps; Sprecher nur lesend); Kopie = eigene Rolle eines Ausrichters mit Job-Schlüssel, Grundlinie in `role_job_baseline` (ADR-0119) |
 | Abschnitt der Veranstaltung | Teil der Einstellungen mit eigenem Endpunkt und dem Recht seines Bereichs: Einrichten, Planung, Meldungen, Renntag, Ergebnisse, Kasse, Anzeigen (ADR-0119) |
 | Vorgabe des Ausrichters | Bankverbindung bzw. Kontakt ohne Veranstaltung; gilt, solange die Veranstaltung keine eigene Zuordnung hat (`inherited`) |
@@ -554,10 +576,11 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Aufrufen | setzt `activated_at`, der Lauf ist „In Vorbereitung“; „Aufruf zurücknehmen“ ist das Gegenstück. Die Wörter „aktivieren“, „Am Start“ und „Laufende Läufe“ gibt es nicht mehr |
 | Start erfassen | den Ist-Start eines Laufs festhalten |
 | Band „Jetzt“ | Kopf des Renntags: In Vorbereitung · Läuft · Klärung, Als Nächstes, Handgriffe (ADR-0114) |
-| Zahnrad der App (⚙) | die Einstellungen einer App als Seitenfläche über dem Arbeitsbild, Reiter „Für die Veranstaltung“ und „Dieses Gerät“ (ADR-0116); bei Zeitnahme und Livestream stattdessen „Einrichten“ |
+| Einstellungen (⚙) | die eine Seite je Veranstaltung mit allen Einstellungen (`/event/$eventId/settings`, ADR-0131): Gruppen Veranstaltung, je App, Arbeitsplätze, Dieses Gerät; das ⚙ der Kopfleiste führt in den Abschnitt des Bereichs, in dem man ist; Suche über alle Einstellungen |
+| Arbeitsplatz | Vollbild-Anwendung im eigenen Fenster: Leitstand, Regie, Sprecher, Posten-Seite; ein Kopf mit Zustand, Zahnrad, Vollbild, Schließen (ADR-0132) |
 | Einrichten (Leitstand, Regie) | Zustand des Arbeitsplatzes, in dem man die App am Gegenstand einstellt: Posten auf der Strecke, Abläufe als Band mit Tönen, Profile, Grundlagen bzw. Szene und Grafiken neben der Vorschau; jede Änderung gilt sofort (ADR-0118) |
-| Veranstaltung einrichten | Seite `/event/$eventId/setup`: Stammdaten, Veröffentlichung, Apps (ADR-0125), Anbieter (nur mit aktiver Materialvermietung), Team; ersetzt „Veranstaltung bearbeiten“ |
-| Dieses Gerät | geräte-lokale Einstellungen (`localStorage`), wirken nur in diesem Browser; im ⚙ der zweite Reiter |
+| Veranstaltung einrichten | heute die Gruppe „Veranstaltung“ der Einstellungsseite: Stammdaten, Veröffentlichung, Apps (ADR-0125), Anbieter (nur mit aktiver Materialvermietung), Team; die alte Adresse `/event/$eventId/setup` leitet weiter; als Recht bleibt UPDATE EVENT „Veranstaltung einrichten“ |
+| Dieses Gerät | geräte-lokale Einstellungen (`localStorage`), wirken nur in diesem Browser; ein eigener Abschnitt der Einstellungsseite, beim Sprecher hinter dem Zahnrad seines Arbeitsplatzes |
 | Welle/Kette | Startgruppe im Zeitplan; Name `HH:MM \| Kennung Kurzname \| Rundenkürzel` |
 | Meldung (`eventRegistration`, `competitionRegistration`) | Verein meldet Athleten/Teams; Ersatzleute über `substitution` |
 | Vereinskette | die Vereine der Athleten eines Boots in Bootsreihenfolge (`ClubComposition`); ersetzt den früheren Begriff Renngemeinschaft; Kurzformen aus `club_short_name` (je Namensschlüssel) und `club_name_rule` |

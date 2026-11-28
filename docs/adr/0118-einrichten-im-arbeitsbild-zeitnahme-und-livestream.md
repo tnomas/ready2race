@@ -1,6 +1,6 @@
 # ADR-0118: Zeitnahme und Livestream richtet man in ihrem Arbeitsplatz ein, nicht in einer Formularfläche
 
-- Status: angenommen
+- Status: angenommen; in einem Punkt ersetzt durch ADR-0132 (das Zahnrad der Kopfleiste als Weg ins „Einrichten“; der Zustand „Einrichten“ selbst gilt weiter)
 - Datum: 2026-11-20
 - Bereich: frontend
 

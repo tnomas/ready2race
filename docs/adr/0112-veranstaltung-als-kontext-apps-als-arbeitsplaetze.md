@@ -1,6 +1,6 @@
 # ADR-0112: Veranstaltung als Kontext, Apps als Arbeitsplätze
 
-- Status: angenommen (ersetzt in ADR-0103 das Bereichsmodell, den Veranstaltungsblock der Seitenleiste und die Rückwege nach „Betrieb"; Suchparameter, Seitenkopf und Schnellsprung aus ADR-0103 gelten weiter; ersetzt ADR-0093, den Reiter „Betrieb“)
+- Status: angenommen (ersetzt in ADR-0103 das Bereichsmodell, den Veranstaltungsblock der Seitenleiste und die Rückwege nach „Betrieb"; Suchparameter, Seitenkopf und Schnellsprung aus ADR-0103 gelten weiter; ersetzt ADR-0093, den Reiter „Betrieb“; die Rückwege der Arbeitsplätze und ihr Öffnen im selben Fenster ersetzt ADR-0132)
 - Datum: 2026-11-14
 - Bereich: frontend
 
