@@ -158,10 +158,10 @@ where id::text like 'a4f1%';
 -- ============================================================================================
 
 insert into event (id, name, description, location, published, chain_progression_mode,
-                    mixed_team_term, created_at, created_by, updated_at, updated_by)
+                    mixed_team_term, created_at, created_by, updated_at, updated_by, organizer)
 values ('a4f10001-0000-0000-0000-000000000001', 'Auflagen-Testregatta 2026',
         'Seed für Auflagen (D6), Ersatzleute (D7) und Renngemeinschaften (G6)', 'Kappeln',
-        true, 'SCHIEDSRICHTER', 'Renngemeinschaft', now(), null, now(), null);
+        true, 'SCHIEDSRICHTER', 'Renngemeinschaft', now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 insert into event_day (id, event, date, name, description, created_at, created_by, updated_at, updated_by)
 values ('a4f10002-0000-0000-0000-000000000001', 'a4f10001-0000-0000-0000-000000000001', '2026-08-06',
@@ -171,10 +171,10 @@ values ('a4f10002-0000-0000-0000-000000000001', 'a4f10001-0000-0000-0000-0000000
 -- Rollen im Boot
 -- ============================================================================================
 
-insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by)
+insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by, organizer)
 values
-    ('a4f10003-0000-0000-0000-000000000001', 'Ruderer:in', null, now(), null, now(), null),
-    ('a4f10003-0000-0000-0000-000000000002', 'Steuerperson', null, now(), null, now(), null);
+    ('a4f10003-0000-0000-0000-000000000001', 'Ruderer:in', null, now(), null, now(), null, '00000000-0000-0000-0001-000000000001'),
+    ('a4f10003-0000-0000-0000-000000000002', 'Steuerperson', null, now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 -- ============================================================================================
 -- Auflagen (participant_requirement ist global, nicht je Veranstaltung)
@@ -185,20 +185,20 @@ values
 
 insert into participant_requirement (id, name, description, optional, check_in_app,
                                       check_earliest_minutes_before, check_latest_minutes_before,
-                                      created_at, created_by, updated_at, updated_by)
+                                      created_at, created_by, updated_at, updated_by, organizer)
 values
     ('a4f10004-0000-0000-0000-000000000001', 'Startberechtigung Coastal 2026',
      'Gültige Startberechtigung des Landesruderverbands', false, true, null, null,
-     now(), null, now(), null),
+     now(), null, now(), null, '00000000-0000-0000-0001-000000000001'),
     ('a4f10004-0000-0000-0000-000000000002', 'Rettungswesten-Kontrolle',
      'Sichtprüfung der Rettungsweste am Steg', false, true, null, null,
-     now(), null, now(), null),
+     now(), null, now(), null, '00000000-0000-0000-0001-000000000001'),
     ('a4f10004-0000-0000-0000-000000000003', 'Bootsausrüstung geprüft',
      'Freiwillige Zusatzkontrolle von Bugball, Leine und Schuhwerk', true, true, null, null,
-     now(), null, now(), null),
+     now(), null, now(), null, '00000000-0000-0000-0001-000000000001'),
     ('a4f10004-0000-0000-0000-000000000004', 'Steuerpersonen-Wiegen',
      'Verwiegung der Steuerperson, gültig 120 bis 15 Minuten vor dem Start', false, true, 120, 15,
-     now(), null, now(), null);
+     now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 -- Zuordnung an die Veranstaltung. named_participant = null heißt "gilt für alle";
 -- "Steuerpersonen-Wiegen" hängt an der Rolle Steuerperson und deckt damit den rollenbezogenen

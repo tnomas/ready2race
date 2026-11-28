@@ -106,8 +106,8 @@ values ('5eed0001-0001-0000-0000-000000000001', '5eed0001-0000-0000-0000-0000000
        ('5eed0001-0001-0000-0000-000000000002', '5eed0001-0000-0000-0000-000000000001', '2026-08-15', 'FördeSPRINT', '500-m-Sprint im K.-o.-Modus', now(), null, now(), null),
        ('5eed0001-0001-0000-0000-000000000003', '5eed0001-0000-0000-0000-000000000001', '2026-08-16', 'FördeRACE', 'Finals 6 km Rundkurs, Vorläufe 4 km Rundkurs', now(), null, now(), null);
 
-insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by)
-values ('5eed0001-00c0-0000-0000-000000000001', 'Crew', 'Ruderin/Ruderer oder Steuerperson', now(), null, now(), null);
+insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by, organizer)
+values ('5eed0001-00c0-0000-0000-000000000001', 'Crew', 'Ruderin/Ruderer oder Steuerperson', now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 -- ----------------------------------------------------------------------------------------
 -- Rennen 1 - CF 2x (Frauen-Doppelzweier), 6 Boote

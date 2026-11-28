@@ -267,15 +267,15 @@ delete from pace_reference where id::text like '71ed%';
 -- ==========================================================================================
 
 -- Tempo im Rudern: Zeit je 500 m. Veranstaltungsübergreifend gepflegt, deshalb ohne Event-Bezug.
-insert into pace_reference (id, name, mode, reference_meters, created_at, created_by, updated_at, updated_by)
+insert into pace_reference (id, name, mode, reference_meters, created_at, created_by, updated_at, updated_by, organizer)
 values ('71ed0090-0000-0000-0000-000000000001', 'Rudern (500 m)', 'TIME_PER_DISTANCE', 500,
-        now(), null, now(), null);
+        now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 insert into event (id, name, description, location, published,
                    public_results_visibility, chain_progression_mode, auto_create_following_rounds,
                    timing_system, timing_auto_apply, timing_precision,
                    timing_show_manual_capture, timing_start_display,
-                   created_at, created_by, updated_at, updated_by)
+                   created_at, created_by, updated_at, updated_by, organizer)
 values ('71ed0000-0000-0000-0000-000000000001',
         'Zeitnahme- und Streamtest',
         'Teststand für die interne Zeitnahme (Posten, Profile, Startsequenzen, Zwischenzeiten) und die Livestream-Szenen',
@@ -291,7 +291,7 @@ values ('71ed0000-0000-0000-0000-000000000001',
         '{"showPosition": true, "showStartNumber": true, "showTeamName": true, "showClubName": true,
           "showAthleteNames": false, "clockScale": 1.2, "countdownScale": 1.6, "listScale": 1.0,
           "followingCount": 5}'::jsonb,
-        now(), null, now(), null);
+        now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 insert into event_day (id, event, date, name, description, created_at, created_by, updated_at, updated_by)
 values ('71ed0001-0000-0000-0000-000000000001', '71ed0000-0000-0000-0000-000000000001',
@@ -312,8 +312,8 @@ select ('71ed0003-0000-0000-0000-00000000000' || n)::uuid,
        null, now(), null, now(), null
 from generate_series(1, 6) as n;
 
-insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by)
-values ('71ed0004-0000-0000-0000-000000000001', 'Crew', 'Ruderin/Ruderer', now(), null, now(), null);
+insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by, organizer)
+values ('71ed0004-0000-0000-0000-000000000001', 'Crew', 'Ruderin/Ruderer', now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 -- ==========================================================================================
 -- Personen (32) -- zwei je Boot

@@ -7,11 +7,11 @@ begin;
 
 -- Vier Kategorien. Die Sortierung ist absichtlich NICHT alphabetisch, damit L2 etwas beweist:
 -- alphabetisch waere Breitensport, Junioren, Masters, Meisterschaften.
-insert into rating_category (id, name, description, created_at, created_by, updated_at, updated_by)
-values ('1a000000-0000-0000-0000-000000000001', 'Meisterschaften', 'Offene Wertung', now(), null, now(), null),
-       ('1a000000-0000-0000-0000-000000000002', 'Breitensport', null, now(), null, now(), null),
-       ('1a000000-0000-0000-0000-000000000003', 'Masters', 'ab Jahrgang 1985', now(), null, now(), null),
-       ('1a000000-0000-0000-0000-000000000004', 'Junioren', 'bleibt leer - Fall L20', now(), null, now(), null)
+insert into rating_category (id, name, description, created_at, created_by, updated_at, updated_by, organizer)
+values ('1a000000-0000-0000-0000-000000000001', 'Meisterschaften', 'Offene Wertung', now(), null, now(), null, '00000000-0000-0000-0001-000000000001'),
+       ('1a000000-0000-0000-0000-000000000002', 'Breitensport', null, now(), null, now(), null, '00000000-0000-0000-0001-000000000001'),
+       ('1a000000-0000-0000-0000-000000000003', 'Masters', 'ab Jahrgang 1985', now(), null, now(), null, '00000000-0000-0000-0001-000000000001'),
+       ('1a000000-0000-0000-0000-000000000004', 'Junioren', 'bleibt leer - Fall L20', now(), null, now(), null, '00000000-0000-0000-0001-000000000001')
 on conflict (id) do nothing;
 
 insert into event_rating_category (event, rating_category, year_restriction_from, year_restriction_to,

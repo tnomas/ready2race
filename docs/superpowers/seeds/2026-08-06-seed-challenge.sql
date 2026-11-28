@@ -235,14 +235,14 @@ insert into event (id, name, description, location, published,
                     registration_available_from, registration_available_to,
                     challenge_event, challenge_match_result_type,
                     self_submission, submission_needs_verification,
-                    chain_progression_mode, created_at, created_by, updated_at, updated_by)
+                    chain_progression_mode, created_at, created_by, updated_at, updated_by, organizer)
 values ('c4a10001-0000-0000-0000-000000000001', 'Winter-Challenge 2026',
         'Seed für die Teilnahmeurkunde (G15, G16, G18, G22): Challenge-Event mit abgelaufenem Wertungszeitraum',
         'Flensburger Förde', true,
         '2025-11-01 00:00:00', '2025-11-30 23:59:00',
         true, 'DISTANCE',
         true, true,
-        'DEAKTIVIERT', now(), null, now(), null);
+        'DEAKTIVIERT', now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 -- Ein Renntag, damit die Veranstaltung in den Übersichten ein Datum trägt. Fachlich ist das der
 -- Wertungsschluss der Challenge, kein Renntag am Steg.
@@ -257,8 +257,8 @@ values ('c4a10002-0000-0000-0000-000000000001', 'c4a10001-0000-0000-0000-0000000
 -- participant -> competition_registration_named_participant -> competition_registration.
 -- ============================================================================================
 
-insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by)
-values ('c4a10003-0000-0000-0000-000000000001', 'Ruderer:in', null, now(), null, now(), null);
+insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by, organizer)
+values ('c4a10003-0000-0000-0000-000000000001', 'Ruderer:in', null, now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 -- ============================================================================================
 -- Vereine + Meldungen

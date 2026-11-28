@@ -85,10 +85,10 @@ where id::text like '7e57%';
 -- ============================================================================================
 
 insert into event (id, name, description, location, published, chain_progression_mode,
-                    created_at, created_by, updated_at, updated_by)
+                    created_at, created_by, updated_at, updated_by, organizer)
 values ('7e570000-0000-0000-0000-000000000001', 'Schiedsrichter-Testrennen',
         'Übungsrennen für die Schiedsrichter: Vorlauf setzen, durchführen, beenden — dann zeigt das Finale die Progression',
-        'Flensburg', true, 'SCHIEDSRICHTER', now(), null, now(), null);
+        'Flensburg', true, 'SCHIEDSRICHTER', now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 insert into event_day (id, event, date, name, description, created_at, created_by, updated_at, updated_by)
 values ('7e570000-0000-0000-0000-000000000002', '7e570000-0000-0000-0000-000000000001', '2026-08-13', 'Testabend',
@@ -165,8 +165,8 @@ values
     ('7e570000-0000-0000-0000-000000000015', '7e570000-0000-0000-0000-000000000009', '7e570000-0000-0000-0000-00000000000b', '7e570000-0000-0000-0000-000000000005', 'Ost 1', 3, now(), null, now(), null),
     ('7e570000-0000-0000-0000-000000000016', '7e570000-0000-0000-0000-00000000000a', '7e570000-0000-0000-0000-00000000000b', '7e570000-0000-0000-0000-000000000006', 'West 1', 4, now(), null, now(), null);
 
-insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by)
-values ('7e570000-0000-0000-0000-000000000017', 'Crew', 'Ruderin/Ruderer', now(), null, now(), null);
+insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by, organizer)
+values ('7e570000-0000-0000-0000-000000000017', 'Crew', 'Ruderin/Ruderer', now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 insert into participant (id, club, firstname, lastname, year, gender, external, created_at, created_by, updated_at, updated_by)
 values

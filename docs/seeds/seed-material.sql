@@ -343,8 +343,8 @@ on conflict (event, material_provider, material_type) do nothing;
 -- Wettkampf "M1 Materialtest" mit Vorlauf (2 Läufe) und Finale, alle Läufe angelegt
 -- =========================================================================================
 
-insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by)
-values ('5eed0009-0012-0000-0000-000000000001', 'Ruderer:in (Materialtest)', null, now(), null, now(), null);
+insert into named_participant (id, name, description, created_at, created_by, updated_at, updated_by, organizer)
+values ('5eed0009-0012-0000-0000-000000000001', 'Ruderer:in (Materialtest)', null, now(), null, now(), null, '00000000-0000-0000-0001-000000000001');
 
 insert into competition (id, event, created_at, created_by, updated_at, updated_by)
 values ('5eed0009-0010-0000-0000-000000000001', '5eed0001-0000-0000-0000-000000000001', now(), null, now(), null);
