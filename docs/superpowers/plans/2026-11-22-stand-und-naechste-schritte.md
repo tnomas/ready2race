@@ -1,7 +1,8 @@
 # Umbau „Apps, Einstellungen, Ausrichter“ – Stand am 22.11.2026 und nächste Schritte
 
 Design: `docs/superpowers/specs/2026-11-14-apps-einstellungen-ausrichter-design.md`. Zweig
-`claude/apps-ausrichter-05a36e` (aus `claude/materialvermietung-uebernahme-9cf945` @ `05a36e46`), nicht gepusht.
+`claude/apps-ausrichter-05a36e` (aus `claude/materialvermietung-uebernahme-9cf945` @ `05a36e46`), seit dem 28.11.2026
+per Fast-Forward im lokalen `main`, nicht gepusht.
 Dieses Dokument hält fest, was fertig ist und was offen bleibt, damit die nächste Runde nicht auf Arbeitsdateien
 einer Session angewiesen ist.
 
@@ -26,7 +27,7 @@ einer Session angewiesen ist.
 Protokoll des Durchlaufs mit allen Befunden, Korrekturen und Reviews:
 `docs/superpowers/specs/2026-11-21-regatta-durchlauf-protokoll.md`. Offene Handtests:
 `docs/superpowers/specs/2026-11-14-apps-ausrichter-testkatalog.md` (Blöcke A1 bis C2, „Regatta-Durchlauf“ RD-01 bis
-RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
+RD-65, B4b, C3, „Entscheidungen 28.11.“, C4, S). Nächste ADR-Nummer: 0131.
 
 ## Offen – Stufen
 
@@ -42,7 +43,8 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
    Produktivcode; Seeds, TypeSpec, ein veralteter `*HttpIT`-Test und Doku korrigiert; keine Migration. Teil 2: eine
    ganze Regatta im Browser („Abschlussregatta 28.11.“, Befunde S-1 bis S-21 im Protokoll
    `docs/superpowers/specs/2026-11-21-regatta-durchlauf-protokoll.md`), danach Korrekturrunde (ADR-0130). `fork/main`
-   (Docker-Betrieb, README) ist hereingemergt. Offen bleibt nur die Frage nach Merge und Push – und die Handtests in
+   (Docker-Betrieb, README) ist hereingemergt, der Zweig steht per Fast-Forward im lokalen `main`. Offen bleiben der
+   Push nach `fork` (nur auf Zuruf; `main` folgt `origin/main`, deshalb nie ein Push ohne Ziel) und die Handtests in
    Block S des Testkatalogs, die nach der Korrekturrunde noch niemand in der App gesehen hat.
 
 ## Offen – Entscheidungen des Besitzers
