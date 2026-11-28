@@ -190,7 +190,8 @@ class BoardPrivilegeHttpIT {
     /**
      * Der Kern der Trennung: Wer Boards pflegen darf, darf deshalb noch lange nicht die
      * Veranstaltung ändern. Ginge das durch, wäre das neue Recht nur ein zweiter Name für
-     * UPDATE EVENT und die ganze Umstellung sinnlos.
+     * UPDATE EVENT und die ganze Umstellung sinnlos. Seit B3c schreibt man die Veranstaltung nur
+     * noch in Abschnitten (ADR-0119); geprüft wird der Abschnitt „Einrichten“ (UPDATE EVENT).
      */
     @Test
     fun theBoardPrivilegeDoesNotUnlockTheEventItself() = testApplicationComprehension {
@@ -201,10 +202,10 @@ class BoardPrivilegeHttpIT {
             password,
         )
 
-        val response = client.put("/api/event/${seeded.eventId}") {
+        val response = client.put("/api/event/${seeded.eventId}/setup") {
             header("X-Api-Session", session)
             contentType(ContentType.Application.Json)
-            setBody("""{"name":"Umbenannt","description":null,"location":null}""")
+            setBody("""{"name":"Umbenannt"}""")
         }
 
         assertEquals(HttpStatusCode.Forbidden, response.status, response.bodyAsText())
