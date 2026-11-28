@@ -3,12 +3,9 @@ package de.lambda9.ready2race.backend.app.organizer
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.RequestScope
-import de.lambda9.ready2race.backend.app.appuser.boundary.AppUserService
-import de.lambda9.ready2race.backend.app.appuser.entity.PasswordResetInitRequest
 import de.lambda9.ready2race.backend.app.email.boundary.EmailService
 import de.lambda9.ready2race.backend.app.email.entity.EmailBody
 import de.lambda9.ready2race.backend.app.email.entity.EmailContent
-import de.lambda9.ready2race.backend.app.email.entity.EmailLanguage
 import de.lambda9.ready2race.backend.app.email.entity.MailSender
 import de.lambda9.ready2race.backend.app.role.entity.Job
 import de.lambda9.ready2race.backend.app.withRequestScope
@@ -28,8 +25,8 @@ import kotlin.test.assertEquals
 
 /**
  * Absender je Ausrichter (B4b, ADR-0126): Mails im Namen einer Veranstaltung oder eines Ausrichters
- * tragen Absendername und Antwortadresse ihres Ausrichters, Konto-Mails der Plattform die der
- * Installation (`null`). Zwei Ausrichter mit verschiedenen Absendern.
+ * tragen Absendername und Antwortadresse ihres Ausrichters; ohne Ausrichter die der Installation (`null`).
+ * Zwei Ausrichter mit verschiedenen Absendern. Konto-Mails: [AccountMailSenderTest].
  */
 class OrganizerMailSenderTest {
 
@@ -63,39 +60,25 @@ class OrganizerMailSenderTest {
     private val content = EmailContent("Betreff", EmailBody.Text("Text"))
 
     @Test
-    fun `die eine Stelle - Ausrichter des Kontexts, ausdrücklicher Ausrichter, Plattform`() = testComprehension {
+    fun `die eine Stelle - Ausrichter des Kontexts, ausdrücklicher Ausrichter, Installation`() = testComprehension {
         !seed()
         !EmailService.enqueue("ctx-a@example.org", content).inOrganizer(FIRST_ORGANIZER)
         !EmailService.enqueue("ctx-b@example.org", content).inOrganizer(organizerB)
         // Hintergrundjob ohne Kontext (Rechnung, Urkunde): der Ausrichter der Veranstaltung ausdrücklich.
         !EmailService.enqueue("job-b@example.org", content, sender = MailSender.Organizer(organizerB))
-        !EmailService.enqueue("plattform@example.org", content, sender = MailSender.Platform).inOrganizer(organizerB)
+        // Rückfall einer Konto-Mail ohne bestimmten Ausrichter (ADR-0128).
+        !EmailService.enqueue("installation@example.org", content, sender = MailSender.Platform).inOrganizer(organizerB)
 
         assertEquals("Büro A" to "a@a.example", !senderOf("ctx-a@example.org"))
         assertEquals("Büro B" to "b@b.example", !senderOf("ctx-b@example.org"))
         assertEquals("Büro B" to "b@b.example", !senderOf("job-b@example.org"))
-        assertEquals(null to null, !senderOf("plattform@example.org"))
+        assertEquals(null to null, !senderOf("installation@example.org"))
     }
 
     @Test
     fun `Ausrichter ohne eigenen Absender - wie die Installation`() = testComprehension {
         !EmailService.enqueue("ohne@example.org", content).inOrganizer(FIRST_ORGANIZER)
         assertEquals(null to null, !senderOf("ohne@example.org"))
-    }
-
-    @Test
-    fun `Passwort-Mail bleibt beim Absender der Installation, auch im Kontext eines Ausrichters`() = testComprehension {
-        !seed()
-        !Jooq.query {
-            execute(
-                "insert into app_user (id, email, password, firstname, lastname, language, created_at, updated_at) values (?, 'pw@example.org', 'x', 'P', 'W', 'de', now(), now())",
-                UUID.randomUUID(),
-            )
-        }
-        !AppUserService.initPasswordReset(
-            PasswordResetInitRequest(email = "pw@example.org", language = EmailLanguage.DE, callbackUrl = "http://localhost/reset/"),
-        ).inOrganizer(organizerB)
-        assertEquals(null to null, !senderOf("pw@example.org"))
     }
 
     @Test

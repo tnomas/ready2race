@@ -13,7 +13,10 @@ sealed interface MailSender {
     /** Ein bestimmter Ausrichter, wenn kein geprüfter Kontext ihn trägt (Hintergrundjobs). */
     data class Organizer(val id: UUID) : MailSender
 
-    /** Konto-Mails der Plattform (Registrierung, Passwort, Vereinsfreigabe): immer der Absender der Installation. */
+    /**
+     * Der Absender der Installation: nur der Rückfall einer Konto-Mail, deren Anfrage keinen Ausrichter
+     * bestimmt (`EmailService.accountMail`, ADR-0128) - dann ist auch die Vorlage die der Installation.
+     */
     data object Platform : MailSender
 }
 

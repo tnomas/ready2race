@@ -266,7 +266,29 @@ object EmailService {
         language: EmailLanguage,
         organizer: UUID? = null,
     ): App<Nothing, EmailContentTemplate> = KIO.comprehension {
-        val owner = organizer ?: !OrganizerContext.ofRequestOrNull()
+        templateOf(key, language, organizer ?: !OrganizerContext.ofRequestOrNull())
+    }
+
+    /**
+     * Vorlage und Absender einer Konto-Mail (Registrierung, Passwort zurücksetzen, Vereinsfreigabe; ADR-0128)
+     * aus EINER Auflösung: Bestimmt die Anfrage einen Ausrichter (Kontext der Anfrage, sonst der einzige der
+     * Installation), gehen Vorlage und Absender auf ihn; sonst beide auf die Installation. So fallen Vorlage
+     * und Absender nie auseinander.
+     */
+    fun accountMail(
+        key: EmailTemplateKey,
+        language: EmailLanguage,
+    ): App<Nothing, Pair<EmailContentTemplate, MailSender>> = KIO.comprehension {
+        val organizer = !OrganizerContext.ofRequestOrNull()
+        val template = !templateOf(key, language, organizer)
+        KIO.ok(template to (organizer?.let { MailSender.Organizer(it) } ?: MailSender.Platform))
+    }
+
+    private fun templateOf(
+        key: EmailTemplateKey,
+        language: EmailLanguage,
+        owner: UUID?,
+    ): App<Nothing, EmailContentTemplate> = KIO.comprehension {
         val individual = if (owner == null) null else !EmailIndividualTemplateRepo.get(key, language, owner).orDie()
         KIO.ok(individual?.let { EmailContentTemplate.Individual(it) } ?: defaultTemplates[key to language]!!)
     }

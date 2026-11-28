@@ -1,6 +1,5 @@
 package de.lambda9.ready2race.backend.app.appuser.boundary
 
-import de.lambda9.ready2race.backend.app.email.entity.MailSender
 import de.lambda9.ready2race.backend.app.auth.entity.AccessScope
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
 import de.lambda9.ready2race.backend.app.auth.boundary.PlatformOperators
@@ -671,21 +670,20 @@ object AppUserService {
             noData
         }
 
-        val content = !EmailService.getTemplate(
+        val (template, sender) = !EmailService.accountMail(
             EmailTemplateKey.USER_REGISTRATION,
             request.language,
-        ).map { template ->
-            template.toContent(
-                EmailTemplatePlaceholder.RECIPIENT to request.firstname + " " + request.lastname,
-                EmailTemplatePlaceholder.LINK to request.callbackUrl + record.token
-            )
-        }
+        )
+        val content = template.toContent(
+            EmailTemplatePlaceholder.RECIPIENT to request.firstname + " " + request.lastname,
+            EmailTemplatePlaceholder.LINK to request.callbackUrl + record.token
+        )
 
         val emailId = !EmailService.enqueue(
             recipient = request.email,
             content = content,
             priority = EmailPriority.HIGH,
-            sender = MailSender.Platform,
+            sender = sender,
         )
 
         !AppUserRegistrationToEmailRepo.create(
@@ -941,21 +939,20 @@ object AppUserService {
                 )
             ).orDie()
 
-            val content = !EmailService.getTemplate(
+            val (template, sender) = !EmailService.accountMail(
                 EmailTemplateKey.USER_RESET_PASSWORD,
                 request.language,
-            ).map { template ->
-                template.toContent(
-                    EmailTemplatePlaceholder.RECIPIENT to appUser.firstname + " " + appUser.lastname,
-                    EmailTemplatePlaceholder.LINK to request.callbackUrl + token
-                )
-            }
+            )
+            val content = template.toContent(
+                EmailTemplatePlaceholder.RECIPIENT to appUser.firstname + " " + appUser.lastname,
+                EmailTemplatePlaceholder.LINK to request.callbackUrl + token
+            )
 
             !EmailService.enqueue(
                 recipient = request.email,
                 content = content,
                 // todo: Email Priority = high?
-                sender = MailSender.Platform,
+                sender = sender,
             )
         }
         noData
@@ -1086,7 +1083,7 @@ object AppUserService {
         noData
     }
 
-    private fun notifyClubRepresentativesAboutPendingApproval(
+    internal fun notifyClubRepresentativesAboutPendingApproval(
         clubId: UUID,
         requesterFullName: String,
     ): App<Nothing, Unit> = KIO.comprehension {
@@ -1095,21 +1092,20 @@ object AppUserService {
 
         !representatives.traverse { representative ->
             KIO.comprehension {
-                val content = !EmailService.getTemplate(
+                val (template, sender) = !EmailService.accountMail(
                     EmailTemplateKey.CLUB_REPRESENTATIVE_APPROVAL_REQUESTED,
                     EmailLanguage.fromStored(representative.language),
-                ).map { template ->
-                    template.toContent(
-                        EmailTemplatePlaceholder.RECIPIENT to representative.fullName(),
-                        EmailTemplatePlaceholder.SENDER to requesterFullName,
-                        EmailTemplatePlaceholder.CLUB to clubName,
-                    )
-                }
+                )
+                val content = template.toContent(
+                    EmailTemplatePlaceholder.RECIPIENT to representative.fullName(),
+                    EmailTemplatePlaceholder.SENDER to requesterFullName,
+                    EmailTemplatePlaceholder.CLUB to clubName,
+                )
 
                 EmailService.enqueue(
                     recipient = representative.email,
                     content = content,
-                    sender = MailSender.Platform,
+                    sender = sender,
                 )
             }
         }
