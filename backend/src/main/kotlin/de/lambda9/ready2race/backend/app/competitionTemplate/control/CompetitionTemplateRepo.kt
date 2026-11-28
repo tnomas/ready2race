@@ -62,7 +62,7 @@ object CompetitionTemplateRepo {
     fun getOverlapIds(ids: List<UUID>) = COMPETITION_TEMPLATE.select({ ID }) { ID.`in`(ids) }
 
     /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
-    fun allAsJson(organizer: java.util.UUID?) = COMPETITION_TEMPLATE.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
+    fun allAsJson(organizer: java.util.UUID) = COMPETITION_TEMPLATE.selectAsJson { ORGANIZER.eq(organizer) }
 
     fun insertJsonData(data: String) = COMPETITION_TEMPLATE.insertJsonData(data)
 }

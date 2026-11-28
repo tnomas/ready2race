@@ -52,7 +52,7 @@ object WorkTypeRepo {
     }
 
     /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
-    fun allAsJson(organizer: java.util.UUID?) = WORK_TYPE.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
+    fun allAsJson(organizer: java.util.UUID) = WORK_TYPE.selectAsJson { ORGANIZER.eq(organizer) }
 
     fun insertJsonData(data: String) = WORK_TYPE.insertJsonData(data)
 }

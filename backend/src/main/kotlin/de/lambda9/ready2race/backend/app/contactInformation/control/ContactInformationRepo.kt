@@ -59,7 +59,7 @@ object ContactInformationRepo {
 
 
     /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
-    fun allAsJson(organizer: java.util.UUID?) = CONTACT_INFORMATION.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
+    fun allAsJson(organizer: java.util.UUID) = CONTACT_INFORMATION.selectAsJson { ORGANIZER.eq(organizer) }
 
     fun insertJsonData(data: String) = CONTACT_INFORMATION.insertJsonData(data)
 }

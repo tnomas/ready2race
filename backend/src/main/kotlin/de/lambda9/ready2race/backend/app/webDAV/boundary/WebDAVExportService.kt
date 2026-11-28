@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.webDAV.boundary
 
+import de.lambda9.ready2race.backend.kio.onNullDie
 import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import com.fasterxml.jackson.databind.JsonNode
 import de.lambda9.ready2race.backend.app.App
@@ -877,13 +878,13 @@ object WebDAVExportService {
     }
 
     /**
-     * Ausrichter des Export-Auftrags einer Datenzeile (B4b): Kataloge und Vorlagen nur dieses Ausrichters.
-     * `null` bei Aufträgen von vor B4b - die exportieren wie damals alles.
+     * Ausrichter des Export-Auftrags einer Datenzeile (B4b): Kataloge und Vorlagen nur dieses Ausrichters. Jeder
+     * Auftrag hat einen (alte Aufträge seit V202611281300 den ersten Ausrichter, ADR-0128).
      */
-    fun organizerOf(record: WebdavExportDataRecord): App<Nothing, UUID?> = KIO.comprehension {
-        val processId = record.webdavExportProcess
-        if (processId == null) KIO.ok(null)
-        else WebDAVExportProcessRepo.organizerOf(processId).orDie()
+    fun organizerOf(record: WebdavExportDataRecord): App<Nothing, UUID> = KIO.comprehension {
+        val processId = !KIO.ok(record.webdavExportProcess).onNullDie("Export-Datenzeile ${record.id} ohne Auftrag")
+        WebDAVExportProcessRepo.organizerOf(processId).orDie()
+            .onNullDie("Export-Auftrag $processId ohne Ausrichter")
     }
 
     fun getExportStatus(): App<Nothing, ApiResponse.ListDto<WebDAVExportStatusDto>> = KIO.comprehension {

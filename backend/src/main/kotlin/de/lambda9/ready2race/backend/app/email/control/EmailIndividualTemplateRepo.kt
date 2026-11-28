@@ -70,7 +70,7 @@ object EmailIndividualTemplateRepo {
     }
 
     /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
-    fun allAsJson(organizer: java.util.UUID?) = EMAIL_INDIVIDUAL_TEMPLATE.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
+    fun allAsJson(organizer: java.util.UUID) = EMAIL_INDIVIDUAL_TEMPLATE.selectAsJson { ORGANIZER.eq(organizer) }
 
     fun insertJsonData(data: String) = EMAIL_INDIVIDUAL_TEMPLATE.insertJsonData(data)
 

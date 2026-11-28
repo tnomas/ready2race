@@ -14,11 +14,11 @@ object WebDAVExportProcessRepo {
 
     fun create(record: WebdavExportProcessRecord) = WEBDAV_EXPORT_PROCESS.insertReturning(record) { ID }
 
-    /** Aufträge des Ausrichters [organizer] (B4b); Aufträge von vor B4b ohne Ausrichter sehen alle. */
+    /** Nur die Aufträge des Ausrichters [organizer] (B4b, ADR-0128). */
     fun all(organizer: UUID) = WEBDAV_EXPORT_PROCESS_STATUS.select {
         ID.`in`(
             DSL.select(WEBDAV_EXPORT_PROCESS.ID).from(WEBDAV_EXPORT_PROCESS)
-                .where(WEBDAV_EXPORT_PROCESS.ORGANIZER.eq(organizer).or(WEBDAV_EXPORT_PROCESS.ORGANIZER.isNull))
+                .where(WEBDAV_EXPORT_PROCESS.ORGANIZER.eq(organizer))
         )
     }
 

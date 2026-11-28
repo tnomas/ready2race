@@ -57,7 +57,7 @@ object FeeRepo{
 
 
     /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
-    fun allAsJson(organizer: java.util.UUID?) = FEE.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
+    fun allAsJson(organizer: java.util.UUID) = FEE.selectAsJson { ORGANIZER.eq(organizer) }
 
     fun insertJsonData(data: String) = FEE.insertJsonData(data)
 }

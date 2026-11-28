@@ -125,6 +125,29 @@ class OrganizerB4aGapsTest {
         assertTrue(names.any { "Gebühr A" in it } && names.none { "Gebühr B" in it }, "nur A: $names")
     }
 
+    /** ADR-0128: Die Statusliste zeigt nur Aufträge des Ausrichters der Anfrage, keinen ohne Ausrichter mehr. */
+    @Test
+    fun `WebDAV-Statusliste - nur Auftraege des Ausrichters der Anfrage`() = testApplicationComprehension {
+        !seed()
+        val ofA = UUID.randomUUID()
+        val ofB = UUID.randomUUID()
+        !Jooq.query {
+            execute("insert into webdav_export_process (id, name, created_at, organizer) values (?, 'Export A', now(), ?)", ofA, FIRST_ORGANIZER)
+            execute("insert into webdav_export_process (id, name, created_at, organizer) values (?, 'Export B', now(), ?)", ofB, organizerB)
+        }
+        val admin = !session(ADMIN_ROLE)
+        suspend fun processes(organizer: UUID): Set<String> {
+            val response = client.get("/api/webDAV/export") {
+                header("X-Api-Session", admin)
+                header("X-Organizer", organizer.toString())
+            }
+            assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
+            return jsonMapper.readTree(response.bodyAsText()).map { it["processId"].asText() }.toSet()
+        }
+        assertEquals(setOf(ofA.toString()), processes(FIRST_ORGANIZER))
+        assertEquals(setOf(ofB.toString()), processes(organizerB))
+    }
+
     @Test
     fun `Migration gibt Rollen mit ADMINISTRATION das Recht auf Vorlagen - wiederholbar`() = testComprehension {
         val role = UUID.randomUUID()
