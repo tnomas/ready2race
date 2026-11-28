@@ -54,8 +54,19 @@ class AppRightsMatrixTest {
         "qrCodeId" to "qr-unbekannt",
     )
 
+    /*
+     * Die Matrix läuft in zwei Hälften der Jobs (je eigener Test): Jede Hälfte braucht rund 2250 Aufrufe und bleibt
+     * auch unter Last des Rechners unter der festen 60-s-Grenze von testApplication; zusammen prüfen sie dasselbe.
+     */
     @Test
-    fun `jeder Job erreicht an seiner Veranstaltung genau die Routen seiner Rechte`() = testApplicationComprehension {
+    fun `jeder Job erreicht an seiner Veranstaltung genau die Routen seiner Rechte (erste Hälfte)`() =
+        matrix(jobs.take(jobs.size / 2))
+
+    @Test
+    fun `jeder Job erreicht an seiner Veranstaltung genau die Routen seiner Rechte (zweite Hälfte)`() =
+        matrix(jobs.drop(jobs.size / 2))
+
+    private fun matrix(jobs: List<Job>) = testApplicationComprehension {
         var routes: Set<String> = emptySet()
         extendApplication {
             routes = plugin(RoutingRoot).getAllRoutes().mapNotNull { routeKey(it.toString()) }.toSet()
