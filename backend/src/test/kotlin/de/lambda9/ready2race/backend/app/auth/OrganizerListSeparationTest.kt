@@ -42,6 +42,9 @@ class OrganizerListSeparationTest {
      */
     private enum class Kind { ORGANIZER, PLATFORM, PUBLIC, OWN, EVENT }
 
+    /** Pflicht-Query einer Liste, ohne die sie 400 antwortet (sie wird trotzdem auf Lecks geprüft). */
+    private val requiredQuery: Map<String, String> = mapOf("GET /email/templates" to "?language=DE")
+
     /** Jede GET-Route ohne Pfadparameter (ohne `/api`) mit ihrer Einordnung. */
     private val listRoutes: Map<String, Kind> = linkedMapOf(
         "GET /assignedBankAccount" to Kind.ORGANIZER,
@@ -54,12 +57,14 @@ class OrganizerListSeparationTest {
         "GET /contact" to Kind.ORGANIZER,
         "GET /documentTemplate" to Kind.ORGANIZER,
         "GET /documentTemplateType" to Kind.ORGANIZER,
-        // Mailvorlagen gehören dem Ausrichter, die Route verlangt aber ein Plattform-Recht (offen für C3).
-        "GET /email/templates" to Kind.PLATFORM,
+        // Mailvorlagen gehören dem Ausrichter; seit B4b mit READ TEMPLATE beim Ausrichter (ADR-0126).
+        "GET /email/templates" to Kind.ORGANIZER,
         "GET /event" to Kind.ORGANIZER,
         "GET /event/export" to Kind.ORGANIZER,
         "GET /eventDocumentType" to Kind.ORGANIZER,
         "GET /fee" to Kind.ORGANIZER,
+        // Auftritt des Ausrichters des Kontexts (B4b, ADR-0126).
+        "GET /organizer" to Kind.ORGANIZER,
         "GET /gapDocumentTemplate" to Kind.ORGANIZER,
         "GET /gapDocumentTemplateType" to Kind.ORGANIZER,
         "GET /invoice" to Kind.ORGANIZER,
@@ -127,7 +132,7 @@ class OrganizerListSeparationTest {
         lists.forEach { route ->
             val path = route.removePrefix("GET ")
             listOf(Triple("A", leaderA, orgB), Triple("B", leaderB, FIRST_ORGANIZER)).forEach { (who, token, other) ->
-                val r = client.get("/api$path") { header("X-Api-Session", token) }
+                val r = client.get("/api$path${requiredQuery[route] ?: ""}") { header("X-Api-Session", token) }
                 val body = r.bodyAsText()
                 val seen = objects.getValue(other).filter { body.contains(it) }
                 if (seen.isNotEmpty() && listRoutes[route] != Kind.PUBLIC) leaks += "$route als $who: ${r.status.value}, fremd: $seen"
