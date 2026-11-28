@@ -343,6 +343,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Das Theme der Installation bearbeitet `ThemeConfigForm`, das eines Ausrichters derselbe Baustein `ThemeEditor` auf
   der Seite „Erscheinungsbild“ (`/organizer/appearance`); „Stammdaten & Absender“ liegt auf `/organizer`, die
   Mailvorlagen auf `/organizer/mails` (nur mit UPDATE TEMPLATE). Menüname und Überschrift sind gleich (ADR-0131).
+  Die Stammdaten nimmt der Server als Ganzes: ein Feld schreibt nur über `writeOrganizerField`
+  (`pages/organizer/organizerWrite.ts`: frisch lesen, Feld ersetzen, nacheinander).
 - **Bereiche der Verwaltung (ADR-0127):** außerhalb einer Veranstaltung „Ausrichter“ (`/organizer`, `/organizer/members`,
   `/organizer/templates[/timing|/helpers]`, `/organizer/data`) und „Plattform“ nur für Betreiber (`/platform/organizers`,
   `/user`, `/club`, `/material/admin`, `/administration`); welcher Eintrag wo steht, sagt nur
@@ -409,7 +411,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   tragen den Kopf `WorkplaceBar` (Zustand, Zahnrad, Vollbild, Schließen); das Zahnrad ist der einzige Weg zu den
   Einstellungen des Arbeitsplatzes, „Schließen“ entscheidet `closeDecision`. Die Zeitnahme hat keine Bereiche im
   Rahmen; Posten öffnen und teilen liegt im Leitstand unter „Geräte“ (`StationCaptureList`). Ein neuer Arbeitsplatz
-  braucht `EventWorkplace`, `WORKPLACE_NAME_KEYS`, sein Ziel in `areaLink` und `WorkplaceBar`.
+  braucht `EventWorkplace`, `WORKPLACE_NAME_KEYS`, sein Ziel in `areaLink` und `WorkplaceBar`. Unter einem
+  Arbeitsplatz rendert der Rahmen der Hauptanwendung nicht (`workplaceCoversFrame` in `layouts/frameLogic.ts`).
 - **Renntag** ist der Zeitplan mit dem Band „Jetzt“ (`components/event/schedule/raceDayBandLogic.ts`); den Hinweis
   für alle schaltet man dort („Hinweis schalten“, `?tab=schedule&notice=true`).
 - **Anfragen:** Absende-Handler laufen über `runRequest` (`utils/request.ts`), Netzfehler erkennt

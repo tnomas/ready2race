@@ -47,6 +47,29 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4, S). Nächste ADR-Nummer: 0131.
    Push nach `fork` (nur auf Zuruf; `main` folgt `origin/main`, deshalb nie ein Push ohne Ziel) und die Handtests in
    Block S des Testkatalogs, die nach der Korrekturrunde noch niemand in der App gesehen hat.
 
+## Nachtrag 28.11.2026 abends – Einstellungen auf einer Seite, Arbeitsplätze im eigenen Fenster
+
+Auf den Umbau folgte am selben Tag eine zweite Runde nach dem Urteil des Besitzers („Einstellungen irre komplex“,
+der Wechsel in Regie und Zeitnahme „fühlt sich falsch an“). Spec
+`docs/superpowers/specs/2026-11-28-einstellungen-und-arbeitsplaetze-design.md`, Plan
+`docs/superpowers/plans/2026-11-28-einstellungen-und-arbeitsplaetze.md` mit Stufenplänen E1–E3, W1, W2; ADR-0131 und
+ADR-0132. Zweig `claude/einstellungen-arbeitsplaetze-845799` (ab `845799f1`), nur Frontend, keine Migration, kein
+neuer Endpunkt. Nächste ADR-Nummer: 0133.
+
+- **Einstellungsseite** `/event/$eventId/settings/$section` ersetzt Seitenfläche und „Veranstaltung einrichten“;
+  kompakte Zeilen in Gruppen, Listen als Unterseiten, ein Speicherverhalten, Katalog mit Suche, Regeln für die Sätze
+  per Test. Die Ausrichter-Seite ist in drei geteilt.
+- **Arbeitsplätze** (Leitstand, Regie, Sprecher, Posten-Seite) öffnen im eigenen, benannten Fenster, tragen einen
+  gemeinsamen Kopf mit dem Zahnrad; die Zeitnahme hat keine Seiten mehr im Rahmen.
+- **Schlussreview:** drei Fehler behoben (Stammdaten des Ausrichters überschrieben sich bei zwei Feldern kurz
+  nacheinander; die Suche fand unter „Dieses Gerät“ fremde Zeilen; sechs Hinweise führten an entfernte Orte), dazu
+  ein alter: Unter einem Arbeitsplatz lag der Rahmen der Hauptanwendung unsichtbar im Zugänglichkeitsbaum.
+- **Offen:** Handtests in Block T des Testkatalogs (Safari/Firefox, Popup-Sperre, Rolle nur mit APP_TIMING,
+  Englisch/Dänisch). Fragen an den Besitzer: Soll die Suche den Veranstaltungstyp kennen (T-14)? Der Editor des
+  Erscheinungsbilds und die Mailvorlagen behalten ihren Knopf „Speichern“ (Grund in ADR-0131) – recht so? Bekannte
+  Kleinigkeiten: Die Auswahlfelder der Prüfungen haben keinen zugänglichen Namen; `app.stations.emptyHint` der Helfer-App nennt
+  noch die „Verwaltung der Veranstaltung“.
+
 ## Offen – Entscheidungen des Besitzers
 
 - Sollen RaceClocker-Abruf und Startsequenzen ruhen, solange die Zeitnahme abgeschaltet ist? (heute: laufen weiter)

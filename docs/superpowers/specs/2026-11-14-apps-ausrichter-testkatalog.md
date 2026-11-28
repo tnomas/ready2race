@@ -637,3 +637,54 @@ Nach den Korrekturen offen nachzuklicken (Backend erst nach dem Tausch auf `api-
 | S-18 | Person nur per Ummeldung im Boot, verbunden | „Meine Personen“ bietet „Mein Event“ dieser Veranstaltung an | per Test; in der App offen |
 | S-19 | Zeitnahme aus, Sprecher öffnen | kein Feld „Zeitnahme“, keine Abrufe `timing/*` | 28.11. im Browser gesehen (Endstand): mit Zeitnahme Feld „Zeitnahme“ mit Startsequenzen und Zieleinlauf, nach dem Abschalten ohne; die Abrufe `timing/*` nicht einzeln gezählt |
 | S-20 | Posten-Link offen, Zeitnahme ab- und wieder einschalten | „Die Zeitnahme ist … abgeschaltet“ statt „Sitzung abgelaufen“; nach dem Einschalten binnen etwa 30 s wieder bereit ohne Neuladen | per Test (Server); in der App offen (braucht neues Jar und einen neu geteilten Geräte-Link) |
+
+## Block T – Einstellungen auf einer Seite, Arbeitsplätze im eigenen Fenster (ADR-0131, ADR-0132, 28.11.2026)
+
+Gebaut in den Stufen E1–E4, W1, W2 mit Schlussreview. Die Zeilen S-2 und S-3 aus Block S gelten in neuer Form: Die
+alten Adressen `?settings=…` öffnen keine Seitenfläche mehr, sondern leiten auf die Einstellungsseite.
+
+Im Browser belegt (Vorschau auf 5179 gegen 8139, Veranstaltung „Abschlussregatta 28.11.“, für Material die DM):
+
+- **Einstellungsseite je Rolle:** Leitung, Kasse, Beobachter, Konto nur an der DM (Stufe E2); Meldestelle,
+  Schiedsrichter, Sprecher, Helfer, Materialanbieter (Schlussreview): Zahnrad ja/nein, sichtbare Gruppen und
+  Abschnitte, kein 4xx, je ein Schreiben mit Rückstellung, ein nicht sichtbarer Abschnitt per Adresse.
+- **Alte Adressen:** `/setup`, `?settings=raceOffice.cash`, `?settings=referee&pane=device`, `?settings=timing`,
+  `?tab=settings`, `?tab=stations`, unbekannte Kennungen (Leitung, Kasse, Meldestelle, Beobachter, Helfer).
+- **Speichern:** Feld unverändert verlassen (kein Schreiben), Esc (keines), geändert verlassen (eines), Abschnitt
+  gewechselt mit Fokus im geänderten Feld (eines, Wert nach Neuladen da), Prüfung ändern ohne Knopf (eines).
+- **Maße bei 1440 × 900:** längster Abschnitt „Dieses Gerät“ rund 1300 px, „Meldungen“ 380 px, „Kasse“ 621 px;
+  höchste Schalter-Zeile je Abschnitt 54–71 px. Bei 375 px kein seitlicher Überlauf (Seite, Listen, Suche,
+  Ausrichter-Seiten, Köpfe der Arbeitsplätze).
+- **Suche:** Stichwort („Deadline“), Umlaut-Ersatz („veroeffentlicht“), Sprung mit Hervorhebung, dieselben Treffer
+  im Schnellsprung; Kasse, Meldestelle und Schiedsrichter finden nur Eigenes.
+- **Ausrichter:** drei Seiten; Speichern je Feld (zwei PUT 204 für Setzen und Leeren), ungültige Kurzadresse wird
+  nicht geschickt und nennt den Grund, Esc verwirft; zwei Felder direkt nacheinander behalten beide Werte; Sprecher
+  (nur READ TEMPLATE) liest zwei Seiten, kein Menüpunkt „Mailvorlagen“, `/organizer/mails` leitet weg.
+- **Arbeitsplätze im echten Chrome (Leitung):** „Leitstand öffnen“ öffnet einen zweiten Tab mit festem Namen; ein
+  zweiter Klick öffnet keinen dritten, lädt nicht neu (Marke im Fenster überlebt) und holt den Tab nach vorn; nach
+  einem Neuladen der Hauptanwendung wird das Fenster wiedergefunden; „Zeitnahme einrichten“ öffnet „Einrichten“,
+  „Leitstand öffnen“ danach schaltet dasselbe Fenster in den Betrieb; „Schließen“ schließt den Tab.
+- **Köpfe:** Leitstand, Regie, Sprecher, Posten-Seite mit derselben Reihenfolge rechts, kein Rückpfeil; Zahnrad
+  schaltet „Einrichten“/„Fertig“ bzw. öffnet den Sprecher-Dialog; direkt aufgerufen führt „Schließen“ auf die
+  Startseite; Regie- und Zeitnahme-Konto landen im selben Fenster im Arbeitsplatz und sehen das Konto-Menü.
+- **Kein Rahmen unter dem Arbeitsplatz:** Leitstand, Regie, Posten-Seite ohne Kopf- und Seitenleiste der
+  Hauptanwendung im Zugänglichkeitsbaum.
+
+Offen nachzuklicken:
+
+| Nr. | Schritt | Erwartung | Stand |
+|---|---|---|---|
+| T-1 | Safari und Firefox: Arbeitsplatz aus dem Umschalter öffnen, zweiter Klick, „Schließen“ | wie in Chrome: ein Fenster je Arbeitsplatz, kein Neuladen, Fenster schließt | offen |
+| T-2 | Mittelklick bzw. Strg-Klick auf einen Arbeitsplatz-Link, dort „Schließen“ | neuer Hintergrund-Tab; „Schließen“ führt auf die Startseite | offen |
+| T-3 | Browser mit Popup-Sperre | der Link mit Ziel-Fenster öffnet trotzdem | offen |
+| T-4 | Eigene Rolle nur mit APP_TIMING (ohne UPDATE TIMING) an einer Veranstaltung | Startseite führt auf die Posten-Seite im selben Fenster, Konto-Menü statt „Schließen“, kein „Auf Gerät teilen“ | nur per Test (`eventApps.test.ts`); keine Rolle der Vorschau ist so geschnitten |
+| T-5 | Leitstand › Geräte: „Erfassung öffnen“, „Startbildschirm“, „Mobile Erfassung“ | je ein neues Fenster | Ziele geprüft, Fenster nicht gesehen |
+| T-6 | Zeitnahme abschalten, Leitstand per Adresse öffnen | Rahmen mit Hinweis „App nicht aktiviert“ | nur per Test (`frameLogic`) |
+| T-7 | Ausrichter: Kurzadresse eines anderen Ausrichters eintragen | Zeile zeigt „schon vergeben“ und die gespeicherte Adresse | offen (ein Ausrichter in der Vorschau) |
+| T-8 | Meldeschluss vor „Meldung ab“ setzen | der Satz unter dem Meldezeitraum nennt den Widerspruch (der Server weist ihn nicht ab) | Logik per Test; Ablehnung nur simuliert |
+| T-9 | Info-Symbol einer Zeile per Tastatur öffnen und schließen | Popover mit „Wirkt auf“ und „Mehr dazu“, Fokus kehrt zurück | offen |
+| T-10 | Englisch und Dänisch: Einstellungsseite, Ausrichter-Seiten, Köpfe der Arbeitsplätze | Texte passen, nichts abgeschnitten | offen; Dänisch nicht gegengelesen |
+| T-11 | Material an einer Veranstaltung mit aktiver Materialvermietung als Leitung: Apps-Zeile, Abschnitt „Anbieter“ | Texte und Liste wie beschrieben | Anbieter als Konto nur an der DM gesehen, Apps-Zeile nicht |
+| T-12 | Sprecher-Board ohne Anmeldung öffnen, „Schließen“ | führt auf `/speaker` | offen |
+| T-13 | Leitstand der Helfer-App (`/app/timing/leitstand`) | neuer Kopf, „Schließen“ führt zur Postenwahl | offen |
+| T-14 | Suche „Veranstaltungstage“ an einer Challenge bzw. „Selbst einreichen“ an einer Regatta | Treffer öffnet den Abschnitt, die Zeile fehlt dort (Katalog kennt den Typ nicht) | bekannt, offen ob gewünscht |

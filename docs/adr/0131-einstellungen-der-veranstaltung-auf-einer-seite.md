@@ -77,6 +77,13 @@ wird über `writeEventSettings` je Abschnitt als Teil-Update.
 - „Dieses Gerät“ des Schiedsrichters lädt die Wettkämpfe für seinen Filter mit einem Abruf des Dashboards; das
   Portal aus dem Dashboard in die Seitenfläche gibt es nicht mehr.
 - Der Knopf „Veranstaltung einrichten“ auf der Startseite ist entfallen; das Zahnrad steht dort.
+- Die Seiten des Ausrichters folgen denselben Regeln (`/organizer` „Stammdaten & Absender“, `/organizer/appearance`,
+  `/organizer/mails`; Menüname gleich Überschrift). Seine Stammdaten nimmt der Server als Ganzes: Ein Feld schreibt
+  über `writeOrganizerField` (frisch lesen, nur das Feld ersetzen, nacheinander), sonst überschreiben sich zwei
+  Felder. Der Editor des Erscheinungsbilds und die Editoren der Mailvorlagen behalten ihren Knopf „Speichern“:
+  Farben, Schrift und Logo gehören zusammen, ein halb geändertes Theme soll nicht öffentlich erscheinen.
+- Die Suche kennt den Veranstaltungstyp nicht: Sie findet auch Zeilen, die es an dieser Veranstaltung nicht gibt
+  (Challenge gegen Regatta), und öffnet dann nur den Abschnitt.
 - Der Server weist einen Meldeschluss vor „Meldung ab“ nicht ab; den Widerspruch nennt der abgeleitete Satz der
   Gruppe „Meldezeitraum“.
 
