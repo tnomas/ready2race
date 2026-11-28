@@ -32,13 +32,30 @@ höchstens 90 Zeichen, was an der Regatta geschieht, ohne „Server“ und ohne 
 
 ## Aufgaben
 
-- [ ] `settingsSearchLogic.test.ts` rot: Rangfolge, Umlaute/Groß-Klein, nur sichtbare Abschnitte, leere Eingabe,
+- [x] `settingsSearchLogic.test.ts` rot: Rangfolge, Umlaute/Groß-Klein, nur sichtbare Abschnitte, leere Eingabe,
       Arbeitsplätze; Katalogtest (Schlüssel in de/en/da, bekannter Abschnitt, eindeutige Kennungen).
-- [ ] `settingsCatalog.ts`, `settingsSearchLogic.ts` grün.
-- [ ] `i18n/settingsTexts.test.ts` rot: kein „Server“ unter `settings.*` (de/en/da), kein deutscher Satz > 90 Zeichen
+- [x] `settingsCatalog.ts`, `settingsSearchLogic.ts` grün.
+- [x] `i18n/settingsTexts.test.ts` rot: kein „Server“ unter `settings.*` (de/en/da), kein deutscher Satz > 90 Zeichen
       (Katalog-Sätze, Abschnittsbeschreibungen, Meldezeitraum mit eingesetzten Daten), kein Duzen in `settings.*` (de).
-- [ ] Textrunde de/en/da, Test grün; jede inhaltliche Änderung gegen den Code geprüft.
-- [ ] Zeilen auf den Katalog umstellen (`useSettingText`, `settingId`), Fokus/Hervorhebung (`SettingFocusContext`,
+- [x] Textrunde de/en/da, Test grün; jede inhaltliche Änderung gegen den Code geprüft.
+- [x] Zeilen auf den Katalog umstellen (`useSettingText`, `settingId`), Fokus/Hervorhebung (`SettingFocusContext`,
       `SettingAnchor`, Aufklappen von „Erweitert“), `?focus=` in der Suche der Route.
-- [ ] Suchfeld im Kopf der Seite (`SettingsSearch`), Schnellsprung-Gruppe.
-- [ ] Prüfbefehle, Belege im Browser (Leitung: fünf Suchen; Kasse: kein Treffer; Schnellsprung; Zeilenhöhen; 375 px).
+- [x] Suchfeld im Kopf der Seite (`SettingsSearch`), Schnellsprung-Gruppe.
+- [x] Prüfbefehle, Belege im Browser (Leitung: fünf Suchen; Kasse: kein Treffer; Schnellsprung; Zeilenhöhen; 375 px).
+
+## Stand nach der Umsetzung (28.11.2026)
+
+Commits: `ae8860033` (Plan), `b1b2881cf` (Katalog, Suche, Texte, Hervorhebung), `38c3f37a7` (Schnellsprung).
+Prüfung: tsc 0, Lint 0 Fehler / 80 Warnungen, 228 Dateien / 2799 Tests, Build grün.
+
+Abweichungen vom Plan: `searchSettings` hat zwei zusätzliche optionale Argumente (sichtbare Arbeitsplätze; Katalog
+für Tests). Treffer mitten im Wort stehen hinter allen Treffern am Wortanfang (im Browser schlug „Kontakt“ sonst
+„Takt“). Die Material-Zeile „Vergabe geschlossen“ behält ihre Schlüssel unter `material.settings.*`.
+
+Belege (Vorschau 5179, Abschlussregatta): Leitung – „Deadline“ → Meldezeitraum (Stichwort), „veroeffentlicht“ →
+Veröffentlicht (Umlaut-Ersatz), „takt“ → Durchführung aktualisiert sich selbst („Erweitert“ klappt auf),
+„IBAN“ → Bankverbindung, „pruefungen“ → Schweregrad der Prüfungen (Anker); jeweils Adresse mit `?focus=`, Zeile mit
+2-px-Rahmen im Bild. Kasse – „Folgerunde“ ohne Treffer, im Schnellsprung ebenso; „IBAN“ und „rechnungspraefix“ im
+Schnellsprung → Kasse mit Rückweg. Höchste Schalter-Zeile je Abschnitt bei 1440 × 900: Apps 69, Anzeigen 71,
+Meldungen 71, Veröffentlichung 54, Renntag 54, Ergebnisse 54, Dieses Gerät 54 px. 375 px: Feld 16–359 px, Trefferliste
+16–359 px, `scrollWidth` 375.
