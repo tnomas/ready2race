@@ -75,6 +75,9 @@ alles Eigene.
   nicht mehr; in der Personenliste eines Vereins sieht es nur dort Gemeldete.
 - Ersatzleute (Ummeldung) zählen für die Sicht des Ausrichters nicht als Meldung; wer nur als Ersatz in einem
   Boot eines Ausrichters saß, erscheint dort nicht in der Vereinsliste (die Veranstaltungslisten bleiben).
+- Die Einladung ist je Person begrenzt (drei in zehn Minuten, danach 429; Rate-Limit `participantLinkInvite`
+  nach dem Muster des Passwort-Resets), damit „Erneut senden“ keine Adresse flutet. Eine Obergrenze je Verein
+  gibt es nicht.
 - WebDAV-Export/-Import übertragen Verbindungen nicht.
 - Neuregistrierung über den Link verliert den Rückweg: Nach Anlegen und Bestätigen des Kontos öffnet die Person
   den Link erneut.
