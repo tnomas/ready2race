@@ -1,7 +1,6 @@
 import {ReactNode, useState} from 'react'
 import {Stack} from '@mui/material'
 import {useTranslation} from 'react-i18next'
-import {updateOrganizer} from '@api/sdk.gen.ts'
 import type {OrganizerDto} from '@api/types.gen.ts'
 import {PageHeader, SettingGroup, SettingRow, SettingStatus, TextLink} from '@components/ui'
 import {useUser} from '@contexts/user/UserContext.ts'
@@ -11,15 +10,16 @@ import {
     OrganizerField,
     organizerEntryPath,
     organizerFieldProblem,
-    organizerFieldRequest,
     organizerFormOf,
 } from './organizerSettingsLogic.ts'
+import {writeOrganizerField} from './organizerWrite.ts'
 import {CurrentOrganizer, ReadOnlyNote} from './CurrentOrganizer.tsx'
 
 /**
  * Stammdaten und Absender des Ausrichters (ADR-0126, ADR-0131): Name, Kurzadresse der
  * Einstiegsseite, Absendername und Antwortadresse der Mails. Lesen mit READ TEMPLATE, Ändern mit
- * UPDATE TEMPLATE beim Ausrichter – wie der Server. Jedes Feld speichert für sich beim Verlassen.
+ * UPDATE TEMPLATE beim Ausrichter – wie der Server. Jedes Feld speichert für sich beim Verlassen
+ * über `writeOrganizerField`.
  */
 const OrganizerSettingsPage = () => {
     const {t} = useTranslation()
@@ -94,7 +94,7 @@ type FieldRowProps = {
 
 /**
  * Ein Feld der Stammdaten mit dem einen Speicherverhalten (Verlassen oder Enter schreibt, Esc
- * verwirft). Der Server nimmt die Stammdaten als Ganzes; hinaus geht der gespeicherte Stand mit
+ * verwirft). Der Server nimmt die Stammdaten als Ganzes; hinaus geht der frisch gelesene Stand mit
  * genau diesem Feld geändert. Eine abgelehnte Eingabe bleibt stehen, die Zeile nennt den Grund.
  */
 const FieldRow = ({
@@ -127,11 +127,11 @@ const FieldRow = ({
         if (problem === 'nameRequired') return fail(t('settings.row.required'))
         if (problem === 'shortNameInvalid') return fail(t('organizer.settings.shortName.invalid'))
         setStatus('saving')
-        const {error} = await updateOrganizer({
-            path: {organizerId: organizer.id},
-            body: organizerFieldRequest(organizer, field, value),
-        })
-        if (error) {
+        // Frisch gelesen und nacheinander geschrieben: ein zweites Feld kurz nach dem ersten setzt
+        // es nicht mit dem Ladestand der Seite zurück (`writeOrganizerField`).
+        const result = await writeOrganizerField(organizer.id, field, value)
+        if (!result.ok) {
+            const error = result.error
             const taken =
                 typeof error === 'object' &&
                 error !== null &&
