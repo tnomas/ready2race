@@ -52,6 +52,10 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“). Nächste ADR-Nummer: 0129.
   Rollen mitkopiert werden? Soll das Systemkonto als Betreiber zählen (heute nicht: die Sperre „letzter Betreiber“ gilt
   für persönliche Konten)? Plattform-Seiten „Benutzer:innen“ und „Materialvermietung“ im Menü in „Konten“ bzw.
   „Material“ umbenennen?
+- Review C3 (28.11.): Soll ein Passwort-Reset für ein Konto, das nur einem Ausrichter angehört, in dessen Namen gehen
+  (heute: bei mehreren Ausrichtern Installation)? Soll die Vereinsfreigabe nach einer Registrierung mit Wettkämpfen im
+  Namen des Ausrichters der Veranstaltung gehen? Soll „Betreiber“ auf Konten mit UPDATE ADMINISTRATION eingeengt
+  werden (heute hält jede Rolle mit einem vollen Plattform-Recht die Sperre „letzter Betreiber“ offen)?
 
 ## Offen – bekannte Lücken ohne Korrektur
 
