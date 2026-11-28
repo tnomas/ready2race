@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import {
+    canManageAccountLink,
     clubLinkActions,
     confirmOutcome,
     parsePersonSearch,
@@ -52,5 +53,21 @@ describe('personLinkCallbackUrl', () => {
         expect(personLinkCallbackUrl('https://r2r.example', 'app')).toBe(
             'https://r2r.example/app/personLink/',
         )
+    })
+})
+
+describe('canManageAccountLink', () => {
+    const granted =
+        (...keys: string[]) =>
+        (p: {action: string; resource: string; scope: string}) =>
+            keys.includes(`${p.action}.${p.resource}.${p.scope}`)
+    it('Vereinsvertretung (UPDATE CLUB OWN) und Betreiber (GLOBAL) pflegen die Verbindung', () => {
+        expect(canManageAccountLink(granted('UPDATE.CLUB.OWN'))).toBe(true)
+        expect(canManageAccountLink(granted('UPDATE.CLUB.GLOBAL'))).toBe(true)
+    })
+    it('ein Ausrichter-Konto, das den Verein nur liest, bekommt den Eintrag nicht angeboten', () => {
+        expect(
+            canManageAccountLink(granted('READ.CLUB.GLOBAL', 'UPDATE.REGISTRATION.GLOBAL')),
+        ).toBe(false)
     })
 })

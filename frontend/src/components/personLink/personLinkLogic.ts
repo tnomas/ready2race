@@ -1,4 +1,5 @@
-import {ParticipantLinkState} from '@api/types.gen.ts'
+import {ParticipantLinkState, Privilege} from '@api/types.gen.ts'
+import {updateClubGlobal, updateClubOwn} from '@authorization/privileges.ts'
 
 /**
  * Verbindung Person–Konto (ADR-0129): die Entscheidungen der Oberfläche an einer Stelle.
@@ -29,6 +30,14 @@ export const clubLinkActions = (
             return {invite: null, release: 'release'}
     }
 }
+
+/**
+ * Bietet die Personenliste „Verbindung zum Konto“ an? Nur wer die Person pflegt: Vereinsvertretung des
+ * Stammvereins (UPDATE CLUB OWN) oder Betreiber (GLOBAL), wie der Server es verlangt. Ein Ausrichter-Konto,
+ * das den Verein nur liest, bekäme sonst einen Dialog, der mit 403 endet.
+ */
+export const canManageAccountLink = (checkPrivilege: (privilege: Privilege) => boolean): boolean =>
+    checkPrivilege(updateClubGlobal) || checkPrivilege(updateClubOwn)
 
 export type ConfirmOutcome = 'linked' | 'notFound' | 'personTaken' | 'accountTaken' | 'unexpected'
 

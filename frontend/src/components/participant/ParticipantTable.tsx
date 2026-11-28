@@ -11,6 +11,7 @@ import ParticipantImportDialog from '@components/participant/ParticipantImportDi
 import ParticipantClubsDialog from '@components/participant/ParticipantClubsDialog.tsx'
 import {useState} from 'react'
 import ParticipantAccountLinkDialog from '@components/personLink/ParticipantAccountLinkDialog.tsx'
+import {canManageAccountLink} from '@components/personLink/personLinkLogic.ts'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
@@ -105,7 +106,7 @@ const ParticipantTable = (props: BaseEntityTableProps<ParticipantDto>) => {
                 {...props}
                 deletableIf={p => !p.usedInRegistration && isHomeClub(p)}
                 editableIf={isHomeClub}
-                customEntityActions={entity =>
+                customEntityActions={(entity, checkPrivilege) =>
                     isHomeClub(entity)
                         ? [
                               <GridActionsCellItem
@@ -114,13 +115,17 @@ const ParticipantTable = (props: BaseEntityTableProps<ParticipantDto>) => {
                                   onClick={() => setClubsDialogFor(entity)}
                                   showInMenu={true}
                               />,
-                              // Verbindung mit einem Konto (ADR-0129): nur der Stammverein.
-                              <GridActionsCellItem
-                                  icon={<LinkIcon />}
-                                  label={t('personLink.club.menu')}
-                                  onClick={() => setLinkDialogFor(entity)}
-                                  showInMenu={true}
-                              />,
+                              // Verbindung mit einem Konto (ADR-0129): nur wer die Person pflegt.
+                              ...(canManageAccountLink(checkPrivilege)
+                                  ? [
+                                        <GridActionsCellItem
+                                            icon={<LinkIcon />}
+                                            label={t('personLink.club.menu')}
+                                            onClick={() => setLinkDialogFor(entity)}
+                                            showInMenu={true}
+                                        />,
+                                    ]
+                                  : []),
                           ]
                         : []
                 }
