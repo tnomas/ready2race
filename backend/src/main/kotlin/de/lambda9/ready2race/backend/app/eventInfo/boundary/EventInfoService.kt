@@ -130,8 +130,8 @@ object EventInfoService {
             val matchId = match[COMPETITION_MATCH.COMPETITION_SETUP_MATCH]!!
             // „Beendet – Ergebnis folgt“ (ADR-0122): der Lauf steht mit seinen Booten da, aber ohne
             // Platz, Zeit, Strafe und Ausscheidung. Abgemeldet bleibt sichtbar – das ist kein Ergebnis.
-            val pending = release == ResultReleaseView.WITH_PENDING &&
-                match.get("result_released", Boolean::class.java) == false
+            val unreleased = match.get("result_released", Boolean::class.java) == false
+            val pending = release == ResultReleaseView.WITH_PENDING && unreleased
             val teams = (!getMatchResultTeams(matchId, clubShortNames)).let { teams ->
                 if (!pending) teams else teams.map { it.withoutResult() }
             }
@@ -153,6 +153,7 @@ object EventInfoService {
                 timingProviderUrl = match[COMPETITION_MATCH.TIMING_PROVIDER_URL],
                 teams = teams,
                 resultPending = pending,
+                awaitingRelease = release == ResultReleaseView.ALL && unreleased,
             )
         }
 

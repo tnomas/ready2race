@@ -4978,6 +4978,8 @@
       "CANCELLED": "Cancelled",
       "CLARIFICATION": "Under review",
       "clarificationShort": "Review",
+      "awaitingRelease": "Finished · not released yet",
+      "awaitingReleaseShort": "not released",
       "PREPARING": "Preparing",
       "preparingShort": "Prep."
     },

@@ -20619,6 +20619,9 @@ components:
         resultPending:
           type: boolean
           description: "Finished, but the result waits for its release (ADR-0122): teams come without place, time, penalty, elimination and laps; shown as 'result to follow'"
+        awaitingRelease:
+          type: boolean
+          description: "Only with includeUnreleased (READ RESULT GLOBAL, ADR-0122): the result comes with its values but is not publicly released yet; workplaces mark it as provisional"
         timingProviderName:
           type: string
           nullable: true

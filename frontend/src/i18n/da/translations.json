@@ -4978,6 +4978,8 @@
       "CANCELLED": "Aflyst",
       "CLARIFICATION": "Under afklaring",
       "clarificationShort": "Afklaring",
+      "awaitingRelease": "Afsluttet · endnu ikke frigivet",
+      "awaitingReleaseShort": "ikke frigivet",
       "PREPARING": "Forbereder",
       "preparingShort": "Forb."
     },

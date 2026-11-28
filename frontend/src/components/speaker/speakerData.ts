@@ -75,6 +75,12 @@ export type SpeakerMatch = {
      */
     clarification?: boolean
     /**
+     * Beendet mit Ergebnis, aber noch nicht öffentlich freigegeben (ADR-0122). Der Sprecher sieht die
+     * Plätze (READ RESULT GLOBAL); die Kennzeichnung verhindert, dass ein unbestätigtes Ergebnis
+     * angesagt wird wie ein freigegebenes.
+     */
+    awaitingRelease?: boolean
+    /**
      * Der Lauf ist an den Start gerufen, aber noch nicht unterwegs (`state === 'PREPARING'` aus
      * der einen Zustandsableitung im Backend). Er kommt über den Running-Feed, ist aber nicht
      * „● Live" - bis zum 13.11.2026 stand er genau so da.
@@ -173,6 +179,7 @@ const fromResult = (match: LatestMatchResultInfo): SpeakerMatch => ({
     startTime: parseDate(match.startTime),
     updatedAt: parseDate(match.updatedAt),
     clarification: match.clarification ?? undefined,
+    awaitingRelease: match.awaitingRelease ?? undefined,
     teams: match.teams.map(fromResultTeam),
 })
 

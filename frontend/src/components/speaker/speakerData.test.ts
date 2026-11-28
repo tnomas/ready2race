@@ -36,6 +36,19 @@ const result = (teams: MatchResultTeamInfo[]): LatestMatchResultInfo => ({
     updatedAt: '2026-08-14T10:30:00',
 })
 
+describe('Ergebnis ohne Freigabe', () => {
+    it('trägt die Kennzeichnung des Servers in den Lauf (ADR-0122)', () => {
+        const [pending] = mergeSpeakerMatches(
+            [],
+            [],
+            [{...result([resultTeam({place: 1})]), awaitingRelease: true}],
+        )
+        expect(pending.awaitingRelease).toBe(true)
+        const [released] = mergeSpeakerMatches([], [], [result([resultTeam({place: 1})])])
+        expect(released.awaitingRelease).toBeFalsy()
+    })
+})
+
 describe('fromResultTeam', () => {
     it('nimmt die Startnummer aus startNumber, nicht aus der Mannschaftsnummer', () => {
         const [match] = mergeSpeakerMatches([], [], [result([resultTeam({})])])

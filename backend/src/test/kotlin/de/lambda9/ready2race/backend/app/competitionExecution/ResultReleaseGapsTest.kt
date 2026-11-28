@@ -122,10 +122,17 @@ class ResultReleaseGapsTest {
         )).data.single()
         assertFalse(workplace.resultPending)
         assertTrue(workplace.teams.any { it.place != null }, "Arbeitsplatz (Sprecher) sieht das Ergebnis")
+        // … aber gekennzeichnet: noch nicht freigegeben, nicht ansagen wie ein bestätigtes.
+        assertTrue(workplace.awaitingRelease, "Arbeitsplatz erfährt, dass die Freigabe fehlt")
+        assertFalse(public.awaitingRelease, "die öffentliche Sicht sagt „Ergebnis folgt“, nicht mehr")
 
         !ResultReleaseService.release(seeded.eventId, seeded.competitionId, seeded.setupMatchId, SYSTEM_USER)
         val released = (!EventInfoService.getLatestMatchResults(seeded.eventId, 10, null)).data.single()
         assertFalse(released.resultPending)
         assertTrue(released.teams.any { it.place != null })
+        val workplaceAfter = (!EventInfoService.getLatestMatchResults(
+            seeded.eventId, 10, null, includeUnreleased = true
+        )).data.single()
+        assertFalse(workplaceAfter.awaitingRelease)
     }
 }

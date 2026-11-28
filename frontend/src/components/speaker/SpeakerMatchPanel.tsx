@@ -245,7 +245,9 @@ const SpeakerMatchPanel = ({
                                     : match.status === 'RUNNING'
                                       ? `● ${t('speaker.status.RUNNING')}`
                                       : match.status === 'FINISHED'
-                                        ? `✓ ${t('speaker.status.FINISHED')}`
+                                        ? match.awaitingRelease
+                                            ? `⏳ ${t('speaker.status.awaitingRelease')}`
+                                            : `✓ ${t('speaker.status.FINISHED')}`
                                         : t('speaker.status.UPCOMING')
                         }
                         sx={{

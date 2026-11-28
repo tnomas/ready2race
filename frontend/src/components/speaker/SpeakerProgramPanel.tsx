@@ -319,6 +319,13 @@ const SpeakerProgramPanel = ({
                                         sx={{color: colors.gold, whiteSpace: 'nowrap'}}>
                                         ⚖ {t('speaker.status.clarificationShort')}
                                     </Typography>
+                                ) : match.awaitingRelease ? (
+                                    <Typography
+                                        variant={'caption'}
+                                        fontWeight={'bold'}
+                                        sx={{color: colors.gold, whiteSpace: 'nowrap'}}>
+                                        ⏳ {t('speaker.status.awaitingReleaseShort')}
+                                    </Typography>
                                 ) : starting ? (
                                     <Typography
                                         variant={'caption'}

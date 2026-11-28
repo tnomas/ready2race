@@ -2741,6 +2741,10 @@ export type LatestMatchResultInfo = {
      * Finished, but the result waits for its release (ADR-0122): teams come without place, time, penalty, elimination and laps; shown as 'result to follow'
      */
     resultPending?: boolean
+    /**
+     * Only with includeUnreleased (READ RESULT GLOBAL, ADR-0122): the result comes with its values but is not publicly released yet; workplaces mark it as provisional
+     */
+    awaitingRelease?: boolean
     timingProviderName?: string | null
     timingProviderUrl?: string | null
     teams: Array<MatchResultTeamInfo>

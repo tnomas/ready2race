@@ -105,8 +105,8 @@ interface EventInfoRoutes {
     @query competitionId?: uuid,
     @query matchId?: uuid,
     // ADR-0122: only honoured with READ RESULT GLOBAL (speaker board) - unreleased results come
-    // with their values. Everyone else gets a finished, unreleased match as resultPending without
-    // place, time, penalty, elimination and laps.
+    // with their values and awaitingRelease = true. Everyone else gets a finished, unreleased match
+    // as resultPending without place, time, penalty, elimination and laps.
     @query includeUnreleased?: boolean,
   ): unknown[];
 

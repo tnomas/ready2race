@@ -4978,6 +4978,8 @@
       "CANCELLED": "Abgesagt",
       "CLARIFICATION": "In Klärung",
       "clarificationShort": "Klärung",
+      "awaitingRelease": "Beendet · noch nicht freigegeben",
+      "awaitingReleaseShort": "nicht freigegeben",
       "PREPARING": "In Vorbereitung",
       "preparingShort": "Vorb."
     },

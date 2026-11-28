@@ -39,6 +39,12 @@ data class LatestMatchResultInfo(
      * Platz, Zeit, Strafe, Ausscheidung und Zwischenzeiten da; die Anzeige sagt „Ergebnis folgt“.
      */
     val resultPending: Boolean = false,
+    /**
+     * Nur in der Sicht der Arbeitsplätze (`includeUnreleased`, READ RESULT GLOBAL, ADR-0122): Das
+     * Ergebnis steht mit Plätzen und Zeiten da, ist aber noch nicht öffentlich freigegeben. Der Sprecher
+     * kennzeichnet es, damit niemand ein unbestätigtes Ergebnis ansagt.
+     */
+    val awaitingRelease: Boolean = false,
 )
 
 data class MatchResultTeamInfo(
