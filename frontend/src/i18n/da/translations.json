@@ -6091,6 +6091,13 @@
         "emailInUse": "Adressen er allerede i brug – vælg den som konto i stedet for at invitere.",
         "forbidden": "Du mangler en platformsrettighed til dette.",
         "unexpected": "Det lykkedes ikke. Prøv igen."
+      },
+      "copy": {
+        "label": "Start",
+        "empty": "Tom, uden skabeloner",
+        "from": "Kopiér skabeloner fra {{name}}",
+        "emptyEffect": "Den nye arrangør vedligeholder selv kataloger og skabeloner.",
+        "effect": "Serveren kopierer kataloger, dokument- og diplomskabeloner, mailskabeloner og standarder; ikke konkurrence- og forløbsskabeloner eller egne roller."
       }
     },
     "assignments": {

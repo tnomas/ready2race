@@ -11,6 +11,7 @@ import {
     DialogContent,
     DialogTitle,
     Link,
+    MenuItem,
     Stack,
     TextField,
     ToggleButton,
@@ -108,6 +109,7 @@ const PlatformOrganizersPage = () => {
             )}
             {creating && (
                 <CreateOrganizerDialog
+                    organizers={data ?? []}
                     onClose={() => setCreating(false)}
                     onCreated={async () => {
                         setCreating(false)
@@ -229,9 +231,11 @@ const OrganizerCard = ({
 type Person = {id: string; label: string}
 
 const CreateOrganizerDialog = ({
+    organizers,
     onClose,
     onCreated,
 }: {
+    organizers: OrganizerOverviewDto[]
     onClose: () => void
     onCreated: () => Promise<void>
 }) => {
@@ -315,6 +319,25 @@ const CreateOrganizerDialog = ({
                             setForm(f => ({...f, shortName: e.target.value}))
                         }}
                     />
+                    <TextField
+                        select
+                        label={t('platform.organizers.copy.label')}
+                        value={form.copyFrom ?? ''}
+                        helperText={
+                            form.copyFrom
+                                ? t('platform.organizers.copy.effect')
+                                : t('platform.organizers.copy.emptyEffect')
+                        }
+                        onChange={e =>
+                            setForm(f => ({...f, copyFrom: e.target.value || undefined}))
+                        }>
+                        <MenuItem value={''}>{t('platform.organizers.copy.empty')}</MenuItem>
+                        {organizers.map(o => (
+                            <MenuItem key={o.id} value={o.id}>
+                                {t('platform.organizers.copy.from', {name: o.name})}
+                            </MenuItem>
+                        ))}
+                    </TextField>
                     <Typography variant={'subtitle2'}>
                         {t('platform.organizers.lead.title')}
                     </Typography>

@@ -62,6 +62,11 @@ describe('Leitung und Anfrage', () => {
             'http://localhost/invitation/',
         )
         expect(withAccount.leadUserId).toBe('u')
+        expect(withAccount.copyFrom).toBeUndefined()
+        expect(
+            createOrganizerRequest(form({copyFrom: 'org-a'}), 'DE', 'http://localhost/invitation/')
+                .copyFrom,
+        ).toBe('org-a')
         expect(withAccount.leadInvitation).toBeUndefined()
 
         const invite = createOrganizerRequest(

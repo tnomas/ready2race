@@ -124,6 +124,30 @@ class PlatformOrganizerTest {
     }
 
     @Test
+    fun `Start als Kopie eines bestehenden Ausrichters`() = testApplicationComprehension {
+        val operator = !session(ADMIN_ROLE)
+        !Jooq.query {
+            execute("insert into fee (id, name, organizer, created_at, updated_at) values (?, 'Meldegeld C3', ?, now(), now())", UUID.randomUUID(), FIRST_ORGANIZER)
+        }
+        val unknown = request(
+            HttpMethod.Post, "/platform/organizer", operator,
+            """{"name":"Kopie","shortName":"kopie-x","copyFrom":"${UUID.randomUUID()}"}""",
+        )
+        assertEquals(HttpStatusCode.NotFound, unknown.status)
+
+        val id = createdId(
+            request(
+                HttpMethod.Post, "/platform/organizer", operator,
+                """{"name":"Kopie","shortName":"kopie","copyFrom":"$FIRST_ORGANIZER"}""",
+            )
+        )
+        val fees = !Jooq.query {
+            fetch("select name from fee where organizer = ?", UUID.fromString(id)).map { it.get(0, String::class.java) }
+        }
+        assertTrue("Meldegeld C3" in fees)
+    }
+
+    @Test
     fun `Betreiber ändert Name und Kurzadresse`() = testApplicationComprehension {
         val operator = !session(ADMIN_ROLE)
         val id = createdId(request(HttpMethod.Post, "/platform/organizer", operator, """{"name":"Alt","shortName":"alt"}"""))

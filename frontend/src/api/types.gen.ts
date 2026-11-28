@@ -1582,6 +1582,10 @@ export type CreateOrganizerRequest = {
     shortName: string
     leadUserId?: string
     leadInvitation?: OrganizerLeadInvitationRequest
+    /**
+     * Start as a copy of the templates and catalogs of this organizer (ADR-0127): flat catalogs, document and certificate templates with files and placeholders, mail templates, defaults for bank account, contact and templates. Not copied: competition and setup templates, custom roles, appearance, sender, events, invoices. 404 if unknown.
+     */
+    copyFrom?: string
 }
 
 export type CreateSequenceRequest = {

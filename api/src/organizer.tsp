@@ -95,6 +95,11 @@ model CreateOrganizerRequest {
   shortName: string;
   leadUserId?: string;
   leadInvitation?: OrganizerLeadInvitationRequest;
+  // Start als Kopie der Vorlagen dieses Ausrichters (Festlegung 5): flache Kataloge, Dokument- und
+  // Urkundenvorlagen samt Dateien und Platzhaltern, Mailvorlagen, Vorgaben (Bankverbindung, Kontakt,
+  // Vorlagen-Zuordnung); Fremdschlüssel zeigen auf die Kopien. Nicht: Wettkampf- und Ablauf-Vorlagen, eigene
+  // Rollen, Auftritt, Veranstaltungen, Rechnungen. Unbekannt: 404.
+  copyFrom?: string;
 }
 
 model UpdatePlatformOrganizerRequest {

@@ -42,6 +42,8 @@ export type CreateOrganizerForm = {
     leadMode: LeadMode
     leadUserId?: string
     invite: {email: string; firstname: string; lastname: string}
+    /** Start als Kopie der Vorlagen dieses Ausrichters; leer = ohne Vorlagen. */
+    copyFrom?: string
 }
 
 /** Kann der Dialog absenden? */
@@ -68,6 +70,7 @@ export const createOrganizerRequest = (
 ): CreateOrganizerRequest => ({
     name: form.name.trim(),
     shortName: form.shortName.trim(),
+    copyFrom: form.copyFrom || undefined,
     leadUserId: form.leadMode === 'account' ? form.leadUserId : undefined,
     leadInvitation:
         form.leadMode === 'invite'

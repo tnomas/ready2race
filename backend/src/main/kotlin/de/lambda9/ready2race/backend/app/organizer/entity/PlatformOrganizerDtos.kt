@@ -49,13 +49,16 @@ data class OrganizerLeadInvitationRequest(
 
 /**
  * Ausrichter anlegen (Betreiber, Festlegung 3): Name, Kurzadresse, wahlweise die erste Leitung (bestehendes
- * Konto **oder** Einladung).
+ * Konto **oder** Einladung) und wahlweise der Ausrichter, dessen Vorlagen und Kataloge kopiert werden
+ * (Festlegung 5; Umfang in `OrganizerTemplateCopy`).
  */
 data class CreateOrganizerRequest(
     val name: String,
     val shortName: String,
     val leadUserId: UUID?,
     val leadInvitation: OrganizerLeadInvitationRequest?,
+    /** Start als Kopie der Vorlagen dieses Ausrichters; `null` = leer. */
+    val copyFrom: UUID? = null,
 ) : Validatable {
     override fun validate(): ValidationResult = ValidationResult.allOf(
         this::name validate notBlank,

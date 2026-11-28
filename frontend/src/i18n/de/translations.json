@@ -6091,6 +6091,13 @@
         "emailInUse": "Diese Adresse ist schon vergeben – als Konto wählen statt einladen.",
         "forbidden": "Dafür fehlt Ihnen ein Recht der Plattform.",
         "unexpected": "Das hat nicht geklappt. Bitte erneut versuchen."
+      },
+      "copy": {
+        "label": "Start",
+        "empty": "Leer, ohne Vorlagen",
+        "from": "Vorlagen kopieren von {{name}}",
+        "emptyEffect": "Der neue Ausrichter pflegt Kataloge und Vorlagen selbst.",
+        "effect": "Der Server kopiert Kataloge, Dokument- und Urkundenvorlagen, Mailvorlagen und Vorgaben; Wettkampf- und Ablauf-Vorlagen und eigene Rollen nicht."
       }
     },
     "assignments": {

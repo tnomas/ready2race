@@ -6091,6 +6091,13 @@
         "emailInUse": "This address is already in use – choose it as an account instead of inviting.",
         "forbidden": "You lack a platform right for this.",
         "unexpected": "That did not work. Please try again."
+      },
+      "copy": {
+        "label": "Start",
+        "empty": "Empty, without templates",
+        "from": "Copy templates from {{name}}",
+        "emptyEffect": "The new organizer maintains catalogs and templates itself.",
+        "effect": "The server copies catalogs, document and certificate templates, mail templates and defaults; not competition and setup templates or custom roles."
       }
     },
     "assignments": {

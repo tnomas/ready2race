@@ -8,6 +8,7 @@ import de.lambda9.ready2race.backend.app.appuser.entity.AssignRoleRequest
 import de.lambda9.ready2race.backend.app.appuser.entity.InviteRequest
 import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
 import de.lambda9.ready2race.backend.app.organizer.control.OrganizerRepo
+import de.lambda9.ready2race.backend.app.organizer.control.OrganizerTemplateCopy
 import de.lambda9.ready2race.backend.app.organizer.entity.CreateOrganizerRequest
 import de.lambda9.ready2race.backend.app.organizer.entity.OrganizerError
 import de.lambda9.ready2race.backend.app.organizer.entity.OrganizerOptionDto
@@ -55,7 +56,8 @@ object PlatformOrganizerService {
     }
 
     /**
-     * Legt den Ausrichter an und, wenn verlangt, seine erste Leitung – in derselben Transaktion: Scheitert
+     * Legt den Ausrichter an – leer oder mit einer Kopie der Vorlagen eines bestehenden – und, wenn verlangt,
+     * seine erste Leitung, alles in derselben Transaktion: Scheitert
      * die Zuweisung oder Einladung (Vergaberegeln, Adresse belegt), gibt es auch den Ausrichter nicht.
      * Die Leitung wird mit den Regeln des Teams vergeben (`StaffService`, Kontext = neuer Ausrichter).
      */
@@ -66,6 +68,12 @@ object PlatformOrganizerService {
         val shortName = request.shortName.trim()
         val taken = !OrganizerRepo.shortNameTaken(shortName, UUID(0, 0)).orDie()
         !KIO.failOn(taken) { OrganizerError.ShortNameTaken }
+
+        val source = request.copyFrom
+        if (source != null) {
+            val sourceExists = !OrganizerRepo.exists(source).orDie()
+            !KIO.failOn(!sourceExists) { OrganizerError.NotFound }
+        }
 
         val id = UUID.randomUUID()
         val now = LocalDateTime.now()
@@ -81,6 +89,10 @@ object PlatformOrganizerService {
             )
         ).orDie()
         !KIO.failOn(!created) { OrganizerError.ShortNameTaken }
+
+        if (source != null) {
+            !OrganizerTemplateCopy.copy(source, id).orDie()
+        }
 
         val context = RequestContext.Organizer(id)
         val inContext = StaffService.narrowedTo(requester, context)
