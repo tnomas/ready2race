@@ -188,9 +188,11 @@ Rollen verwalten: `ROLE`. Rollen zuweisen: `STAFF`. `UPDATE USER GLOBAL` bearbei
   ADMINISTRATION (nur ohne Kontext). Die erste Leitung eines neuen Ausrichters bekommt den Job „Leitung des Ausrichters“
   nach den Regeln des Teams; Herabstufen prüft die drei Vergaberegeln.
 - **Herabstufen:** Zuweisung ohne Kontext → beim gewählten Ausrichter; eine Betreiber-Rolle wird dort zur Leitung des
-  Ausrichters, jede andere bleibt dieselbe.
+  Ausrichters, jede andere bleibt dieselbe. Herabstufen weitet nie aus: Trägt eine Betreiber-Rolle nicht jedes Recht der
+  Leitung (etwa eine eigene Rolle nur für Vereine), antwortet die Anfrage 409 `DEMOTE_WOULD_WIDEN`.
 - **Letzter Betreiber:** Bliebe nach Konto-Dialog, Herabstufen oder Rollenänderung kein Betreiber, antwortet die Anfrage
-  409 `LAST_OPERATOR` (`PlatformOperators.requireRemaining`, eine Stelle).
+  409 `LAST_OPERATOR` (`PlatformOperators.requireRemaining`, eine Stelle; eine Transaktionssperre reiht gleichzeitige
+  Änderungen hintereinander).
 - **Erreichbare Ausrichter:** `GET /login` liefert `organizers` (Betreiber alle, sonst die der Zuweisungen); bei mehreren
   wählt die Oberfläche einen aus und sendet ihn als `X-Organizer`, ohne Auswahl zeigt sie die Auswahl statt der Seite.
 - **Konto-Dialog und Einladung:** Eine Rolle ohne Plattform-Recht landet beim Ausrichter der Anfrage; ohne

@@ -20,7 +20,9 @@ der Statusliste jedes Kontexts.
    (`EmailService.accountMail`): Bestimmt die Anfrage einen Ausrichter (`OrganizerContext.ofRequestOrNull` – geprüfter
    Kontext, sonst der einzige der Installation), gehen Absendername und Antwortadresse auf ihn, sonst beide (Vorlage
    und Absender) auf die Installation (`MailSender.Platform`, nur noch dieser Rückfall). Die Kopfzeile `X-Organizer`
-   zählt bei diesen unangemeldeten Routen nicht. Es bleibt bei der einen Stelle `EmailService.senderOf`; die
+   zählt bei diesen unangemeldeten Routen nicht. Ergänzt im Review vom 28.11.: Eine Registrierung mit Wettkämpfen
+   nimmt den Ausrichter ihrer Veranstaltung (vom Server aus den geprüften Wettkämpfen abgeleitet, nicht vom
+   Anfragenden gewählt). Es bleibt bei der einen Stelle `EmailService.senderOf`; die
    technische Absenderadresse ist weiter die des SMTP-Kontos, ein Ausrichter ohne eigenen Absendernamen heißt wie die
    Installation.
 2. **Einladung eines Betreibers ohne Kontext bei genau einem Ausrichter geht in dessen Namen** (Absender und Ort der
@@ -50,8 +52,9 @@ der Statusliste jedes Kontexts.
 ## Konsequenzen
 
 - In einer Ein-Ausrichter-Installation tragen Konto-Mails ab jetzt dessen Absendernamen und Antwortadresse (wenn
-  gesetzt). Mit mehreren Ausrichtern kommen Registrierung, Passwort und Vereinsfreigabe heute ohne Kontext an und gehen
-  daher im Namen der Installation – auch bei einer Selbstregistrierung mit Wettkämpfen einer Veranstaltung.
+  gesetzt). Mit mehreren Ausrichtern kommen Passwort, Vereinsfreigabe und eine Registrierung ohne Wettkämpfe ohne
+  Kontext an und gehen daher im Namen der Installation; eine Registrierung mit Wettkämpfen geht im Namen des Ausrichters
+  ihrer Veranstaltung.
 - Rollen, die nur READ TEMPLATE halten, lesen keine Mailvorlagen mehr: die Jobs Meldestelle, Kasse, Schiedsrichter,
   Zeitnahme, Sprecher, Anzeigen, Regie, Helfer-Koordination und eigene Rollen, die über V202611281200 nur READ TEMPLATE
   (aus READ ADMINISTRATION) bekamen. Wettkampfleitung und Leitung des Ausrichters (UPDATE TEMPLATE) lesen und schreiben.

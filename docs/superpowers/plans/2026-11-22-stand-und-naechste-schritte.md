@@ -76,8 +76,9 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“). Nächste ADR-Nummer: 0129.
   eine Nachmeldung bekam Meldungsnummer 1; warum „Kasse“ im Team nicht als Rolle angeboten wird, ist ungeklärt.
 - B4b (Review vom 28.11.): eine unbekannte Kurzadresse lädt einige Sekunden, bevor „gibt es nicht“ erscheint.
   (Kurzadresse im Wettlauf und Dialogtext „Installation“ mit C3 behoben, WebDAV-Statusliste mit ADR-0128.)
-- Konto-Mails bei mehreren Ausrichtern: Registrierung, Passwort und Vereinsfreigabe kommen ohne Kontext an und gehen
-  im Namen der Installation, auch eine Selbstregistrierung mit Wettkämpfen eines Ausrichters (ADR-0128, Konsequenzen).
+- Konto-Mails bei mehreren Ausrichtern: Passwort, Vereinsfreigabe und Registrierung ohne Wettkämpfe kommen ohne Kontext
+  an und gehen im Namen der Installation (ADR-0128); eine Registrierung mit Wettkämpfen geht seit dem C3-Review im Namen
+  des Ausrichters ihrer Veranstaltung. Offen (Besitzer): Passwort eines Kontos, das nur einem Ausrichter angehört.
 - Dänisch ist nirgends gegengelesen.
 
 ## Für den Betrieb vor einem Update der Produktion

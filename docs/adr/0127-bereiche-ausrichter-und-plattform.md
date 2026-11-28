@@ -49,7 +49,10 @@ ohnehin niemand herab (Vergaberegel 2); die Sperre greift damit vor allem, wenn 
 **Herabstufen** (`POST /platform/assignment/{id}/demote`, `{organizerId}`): Die Zuweisung ohne Kontext wird zu einer
 beim gewählten Ausrichter. Eine Betreiber-Rolle wird dort zur **Leitung des Ausrichters** (dieselben Rechte beim
 Ausrichter, keine auf der Plattform), jede andere Rolle bleibt dieselbe. Systemverwaltete Rollen und das Systemkonto
-erscheinen nicht in der Liste.
+erscheinen nicht in der Liste. Ergänzt im Review vom 28.11.: Herabstufen weitet nie aus – eine Betreiber-Rolle, die nicht
+jedes Recht der Leitung trägt (etwa eine Kopie des Admin-Jobs nur für Vereine), wird abgewiesen (409
+`DEMOTE_WOULD_WIDEN`); `requireRemaining` nimmt vor dem Lesen eine Transaktionssperre, damit zwei gleichzeitige
+Herabstufungen nicht beide den jeweils anderen als verbleibenden Betreiber zählen.
 
 **Ausrichter anlegen** (`POST /platform/organizer`): Name, Kurzadresse, wahlweise erste Leitung als bestehendes Konto
 **oder** Einladung (Job „Leitung des Ausrichters“ beim neuen Ausrichter, nach den Regeln des Teams) und wahlweise
