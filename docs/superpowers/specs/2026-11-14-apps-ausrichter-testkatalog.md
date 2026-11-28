@@ -630,10 +630,10 @@ Nach den Korrekturen offen nachzuklicken (Backend erst nach dem Tausch auf `api-
 | S-8 | Leitstand › Einrichten › Profile | Hinweis nennt Abläufe/Grundlagen; Felder „Profil für …“ | Namen 28.11. gesehen; Hinweis (leere Veranstaltung) offen |
 | S-9 | Sprecher vor der Freigabe eines beendeten Laufs | „⏳ Beendet · noch nicht freigegeben“, im Programm „⏳ nicht freigegeben“; nach Freigabe „✓ Beendet“ | offen (braucht neues Jar) |
 | S-10 | Szene mit Grafik „Ergebnis“ (AUTO), Freigabe Minuten nach dem Beenden | Ergebnis kommt mit der Freigabe für die eingestellte Dauer auf Sendung | offen (braucht neues Jar) |
-| S-14 | Admin › Daten › Daten importieren ohne erreichbaren WebDAV-Server | Dialog zeigt „Der WebDAV-Server antwortet nicht …“, Server 502 `WEBDAV_UNREACHABLE` | per Test (`WebDAVImportOptionsHttpIT`); in der App offen |
+| S-14 | Admin › Daten › Daten importieren ohne erreichbaren WebDAV-Server | Dialog zeigt „Der WebDAV-Server antwortet nicht …“, Server 502 `WEBDAV_UNREACHABLE` | per Test (`WebDAVImportOptionsHttpIT`); am Endstand per Abruf 28.11.: 502 mit Meldung statt 500 mit Stapel (dort „Ordner nicht lesbar“, der Server war erreichbar); Dialog in der App offen |
 | S-15 | Plattform › Ausrichter ohne Leitung | „Noch niemand mit der Rolle ‚Leitung des Ausrichters‘“ | offen |
 | S-16 | Mein Konto › Meine Personen, Bestätigungsseite `/personLink/<token>` | Anrede „Sie“ | offen |
 | S-17 | Verein › Person bearbeiten, E-Mail leeren | `participant.email` ist NULL | per Test; in der App offen |
 | S-18 | Person nur per Ummeldung im Boot, verbunden | „Meine Personen“ bietet „Mein Event“ dieser Veranstaltung an | per Test; in der App offen |
-| S-19 | Zeitnahme aus, Sprecher öffnen | kein Feld „Zeitnahme“, keine Abrufe `timing/*` | offen |
+| S-19 | Zeitnahme aus, Sprecher öffnen | kein Feld „Zeitnahme“, keine Abrufe `timing/*` | 28.11. im Browser gesehen (Endstand): mit Zeitnahme Feld „Zeitnahme“ mit Startsequenzen und Zieleinlauf, nach dem Abschalten ohne; die Abrufe `timing/*` nicht einzeln gezählt |
 | S-20 | Posten-Link offen, Zeitnahme ab- und wieder einschalten | „Die Zeitnahme ist … abgeschaltet“ statt „Sitzung abgelaufen“; nach dem Einschalten binnen etwa 30 s wieder bereit ohne Neuladen | per Test (Server); in der App offen (braucht neues Jar und einen neu geteilten Geräte-Link) |

@@ -1,6 +1,6 @@
 # ADR-0125: Apps werden je Veranstaltung aktiviert; die Aktivierung ist Darstellung, die Außenwirkung einer abgeschalteten App ruht
 
-- Status: angenommen
+- Status: angenommen; in einem Punkt ersetzt durch [ADR-0130](0130-ruhende-app-am-geraete-link-und-freigabe-als-juengste-aenderung.md) (ein gültiger Geräte-Link einer abgeschalteten App bekommt den eigenen Fehler `EVENT_APP_INACTIVE` statt desselben wie ein ungültiges Token)
 - Datum: 2026-11-22
 - Bereich: domäne
 - Rekonstruiert: nein

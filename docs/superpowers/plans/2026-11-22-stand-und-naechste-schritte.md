@@ -38,9 +38,12 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
 4. ~~C4: Person und Konto verbinden~~ – erledigt 28.11.2026 (ADR-0129, Plan `2026-11-28-c4-person-und-konto.md`).
    Offen daraus: Ersatzleute zählen für die Sicht des Ausrichters nicht als Meldung; WebDAV überträgt Verbindungen
    nicht; nach einer Neuregistrierung über den Einladungslink muss die Person den Link erneut öffnen.
-5. **Schlussreview über den ganzen Zweig**: Teil 1 (Code) am 28.11.2026 erledigt (Seeds, TypeSpec, Doku korrigiert;
-   keine Migration); Teil 2 (Abschluss-Durchlauf im Browser) offen. Danach Abschlussbericht und die Frage nach Merge
-   und Push.
+5. ~~Schlussreview über den ganzen Zweig~~ – erledigt 28.11.2026. Teil 1 (Code): kein Fehler zwischen den Stufen im
+   Produktivcode; Seeds, TypeSpec, ein veralteter `*HttpIT`-Test und Doku korrigiert; keine Migration. Teil 2: eine
+   ganze Regatta im Browser („Abschlussregatta 28.11.“, Befunde S-1 bis S-21 im Protokoll
+   `docs/superpowers/specs/2026-11-21-regatta-durchlauf-protokoll.md`), danach Korrekturrunde (ADR-0130). `fork/main`
+   (Docker-Betrieb, README) ist hereingemergt. Offen bleibt nur die Frage nach Merge und Push – und die Handtests in
+   Block S des Testkatalogs, die nach der Korrekturrunde noch niemand in der App gesehen hat.
 
 ## Offen – Entscheidungen des Besitzers
 
@@ -66,6 +69,16 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
   in zehn Minuten, je Verein keine)? Die Einladung geht vom Verein aus, trägt bei genau einem Ausrichter aber dessen
   Absender und Vorlage – so lassen? Soll das Menü „Weitere Vereine verwalten“ an der Person wie „Verbindung mit
   Konto“ nur mit dem Recht erscheinen (heute sehen es auch Konten des Ausrichters und laufen in 403)?
+- Schlussreview (28.11.): Soll `GET /event/{id}/theme` bei unveröffentlichten Veranstaltungen 404 liefern (heute
+  nennt es Ausrichter-Kennung und Erscheinungsbild, wenn man die UUID kennt)? Brauchen Einstiegsseite, Logo und
+  Schrift ein Rate-Limit? Soll Leihmaterial auf Boards, Stream-Grafiken und „Mein Event“ verschwinden, solange die
+  Materialvermietung aus ist (serverseitige Prüfung in mehreren Sichten)? Sollen Boards das Erscheinungsbild des
+  Ausrichters übernehmen (heute eigene Farben aus ihrer Konfiguration)? Sollen Boards und Stream-Szenen bei
+  ruhender App einen eigenen Zustand zeigen wie der Posten (heute „nicht berechtigt“)? Soll die Plattform-Rolle
+  „Admin“ in der Rollenliste eines Ausrichters stehen? Soll der Betreff der Einladungsmail den Absendernamen des
+  Ausrichters tragen (heute fest aus der Mailvorlage)? Sollen die schon vor dem Umbau verwaisten Texte `event.tabs.*`
+  weg; sollen die ADRs 0010, 0032, 0045, 0048 einen Hinweis auf ihre Erweiterung durch 0119, 0126, 0122, 0128
+  bekommen?
 
 ## Offen – bekannte Lücken ohne Korrektur
 
@@ -93,6 +106,11 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
 - Konto-Mails bei mehreren Ausrichtern: Passwort, Vereinsfreigabe und Registrierung ohne Wettkämpfe kommen ohne Kontext
   an und gehen im Namen der Installation (ADR-0128); eine Registrierung mit Wettkämpfen geht seit dem C3-Review im Namen
   des Ausrichters ihrer Veranstaltung. Offen (Besitzer): Passwort eines Kontos, das nur einem Ausrichter angehört.
+- Aus dem Abschluss-Durchlauf vom 28.11. ohne Korrektur: zwei gleichnamige Teilnehmertypen „Crew“ in den Daten der
+  Testinstallation (die Auswahl zeigt die Beschreibung nicht); ein Vereinskonto erreicht `/club` direkt und sieht
+  „Vereine importieren“ (vorbestehend, `GET /club` ist offen); das Team-Panel holt jedes Mitglied einzeln;
+  `user.invitation.existingAccount.*` duzt auf der sonst siezenden Einladungsseite. Verfallene Seeds (nur gelistet):
+  Block-L, Auflagen, Challenge.
 - Dänisch ist nirgends gegengelesen.
 
 ## Für den Betrieb vor einem Update der Produktion
@@ -108,10 +126,11 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
   statische Sprecher verliert UPDATE BOARD wie in ADR-0119 vorgesehen (keine Sprecher-Zuweisung im Bestand). Der Bestand
   enthält weder eine eigene Rolle mit UPDATE EVENT noch eine Sprecher-Zuweisung: die Umbuchungen aus `V202611202100`
   und `V202611202210` sind dort nur durch die Migrationstests belegt, nicht an Daten.
-- Dieser Zweig enthält das Docker-Setup aus `fork/main` (`40b5df08`, `2295e2f9`, README) nicht. Vor einem Update
-  `fork/main` hereinholen; beide Seiten ändern `Application.kt` (fork/main: `.env` optional). Der nginx-Rückfall
+- Das Docker-Setup aus `fork/main` ist seit dem 28.11. im Zweig (Merge `fce1f613`, konfliktfrei; `Application.kt`
+  liest die Konfiguration ohne Env-Datei aus der Umgebung). Der nginx-Rückfall
   `location / { try_files $uri /index.html; }` trägt die neuen Adressen `/o/…`, `/personLink/…`, `/platform/…`,
-  `/organizer/…` ohne Änderung; neue Betriebsschlüssel bringt der Zweig nicht.
+  `/organizer/…` ohne Änderung; neue Betriebsschlüssel bringt der Zweig nicht. Ein Docker-Build des Endstands wurde
+  nicht gefahren.
 - Nach dem Update: Jede bestehende Veranstaltung hat alle acht Apps; neue Veranstaltungen starten nur mit dem
   Regattabüro und den im Dialog gewählten Apps.
 - `FRONTEND_ORIGINS` setzen (Rückruf-Adressen der Mails).

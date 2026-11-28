@@ -296,7 +296,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
     Boards und Stream `RELEASED_ONLY`, öffentliche Liste und Mein Event `WITH_PENDING` („Ergebnis folgt“), Sprecher
     `ALL` nur mit READ RESULT GLOBAL; Platzierungen und Ergebnis-PDF über
     `ResultRelease.competitionHasUnreleasedResults`. Was beim Einschalten des Schalters schon beendet ist, gilt als
-    freigegeben.
+    freigegeben. Die Freigabe stempelt `updated_at` des Laufs (daran hängen „das jüngste Ergebnis“ und das Fenster
+    der Stream-Grafik); die Sicht `ALL` trägt `awaitingRelease`, der Sprecher kennzeichnet damit (ADR-0130).
   - Optionale Request-Felder mit Bedeutung: `null` heißt „unverändert", sonst setzt jedes PUT still zurück.
   - Schreiben zwei Oberflächen dieselbe Spalte, darf keine davon sie „aufräumen".
   - Externe Feeds werden ohne Redirect-Folge geholt (SSRF-Schutz).
@@ -367,7 +368,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   vorgewählt außer Regattabüro) und auf „Veranstaltung einrichten › Apps“ (`EventAppsSection`, Feld `apps` im
   Abschnitt Einrichten); Abschalten von Zeitnahme, Anzeigen, Livestream fragt nach, wenn Geräte-Links daran hängen
   (`GET /event/{id}/appUsage`). Weiterleitungen nach `activeApps` erst, wenn die Apps geladen sind. Der Server weist nur ab, was ohne Konto wirkt
-  (Geräte-Links von Posten/Boards/Szenen in `TimingDeviceTokenService.validate*`, Leihmaterial im Meldeassistenten);
+  (Geräte-Links von Posten/Boards/Szenen in `TimingDeviceTokenService.validate*`: nach voller Prüfung des Tokens 403
+  `EVENT_APP_INACTIVE`, ein ungültiges Token weiter 401, ADR-0130; Leihmaterial im Meldeassistenten);
   eine neue App braucht Enum, YAML, tsp, `ACTIVATABLE_APPS` und `settings.setup.apps.<id>`.
 - **Einstellungen:** genau ein Ort je Einstellung – `/event/$eventId/setup` („Veranstaltung einrichten“) oder das
   ⚙ der App (Seitenfläche `AppSettingsSheet`, Abschnitte im App-Verzeichnis, Adresse

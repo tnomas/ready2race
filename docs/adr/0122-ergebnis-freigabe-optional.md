@@ -1,6 +1,6 @@
 # ADR-0122: Ergebnisse brauchen eine Freigabe nur, wenn die Veranstaltung es einschaltet
 
-- Status: angenommen
+- Status: angenommen; ergänzt durch [ADR-0130](0130-ruhende-app-am-geraete-link-und-freigabe-als-juengste-aenderung.md) (die Freigabe stempelt `updated_at`, der Sprecher kennzeichnet nicht Freigegebenes)
 - Datum: 2026-11-21
 - Bereich: backend | frontend | datenbank | api | domäne
 
