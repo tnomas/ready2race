@@ -252,8 +252,11 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
         own: string | null | undefined,
         emptyLabel: string,
         path: Omit<TimingProfileAssignmentRequest, 'profile'>,
+        /** Wofür das Feld gilt (Veranstaltung, Wettkampf, Runde, Partie) – sein zugänglicher Name. */
+        target: string,
     ) => (
         <Select
+            inputProps={{'aria-label': t('event.timing.profiles.selectFor', {name: target})}}
             size={'small'}
             displayEmpty
             fullWidth
@@ -404,11 +407,17 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
                         'root',
                         0,
                         t('event.timing.profiles.event'),
-                        profileSelect('root', tree.ownProfile, t('event.timing.profiles.unset'), {
-                            competition: null,
-                            competitionSetupRound: null,
-                            competitionSetupMatch: null,
-                        }),
+                        profileSelect(
+                            'root',
+                            tree.ownProfile,
+                            t('event.timing.profiles.unset'),
+                            {
+                                competition: null,
+                                competitionSetupRound: null,
+                                competitionSetupMatch: null,
+                            },
+                            t('event.timing.profiles.event'),
+                        ),
                     )}
 
                 {competitions.map(competition => {
@@ -430,6 +439,7 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
                                         competitionSetupRound: null,
                                         competitionSetupMatch: null,
                                     },
+                                    `${competition.identifier} ${competition.name}`,
                                 ),
                                 competition.rounds.length > 0
                                     ? competition.competitionId
@@ -479,6 +489,7 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
                                                         competitionSetupRound: round.roundId,
                                                         competitionSetupMatch: null,
                                                     },
+                                                    `${competition.identifier} ${competition.name} · ${round.name}`,
                                                 ),
                                                 round.matches.length > 0
                                                     ? round.roundId
@@ -504,6 +515,7 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
                                                                 competitionSetupMatch:
                                                                     match.matchId,
                                                             },
+                                                            `${competition.identifier} ${competition.name} · ${round.name} · ${match.name}`,
                                                         ),
                                                     )
                                                 })}
