@@ -17,7 +17,7 @@ einer Session angewiesen ist.
 | C2 | Rechte der Oberfläche aus den Zuweisungen, Team-Flächen, Einladungen | 0124 | V202611220900, V202611221000 |
 | C1 | Apps je Veranstaltung aktivieren, Außenwirkung ruht, Rückfrage beim Abschalten | 0125 | V202611221100 |
 | B4a-Rest | Spalten-Vorgaben auf `FIRST_ORGANIZER` abgebaut (23 Spalten) | 0113, 0123 | V202611281000 |
-| B4b | Auftritt je Ausrichter: Stammdaten und Kurzadresse, Einstiegsseite `/o/{Kurzadresse}`, Erscheinungsbild im Kontext, Absendername/Antwortadresse; Lücken aus B4a (Meldungsliste, WebDAV-Export, Mailvorlagen) | 0126 | V202611281100, V202611281200 |
+| B4b (reviewt) | Auftritt je Ausrichter: Stammdaten und Kurzadresse, Einstiegsseite `/o/{Kurzadresse}`, Erscheinungsbild im Kontext, Absendername/Antwortadresse; Lücken aus B4a (Meldungsliste, WebDAV-Export, Mailvorlagen) | 0126 | V202611281100, V202611281200 |
 | Restposten 22.11. | Helfer-App (Handeingabe, „Meine Einsätze“), Hinweise zu Katalogen des Ausrichters, Spuren abgeschalteter Apps, Team-Einladungen im Kontext | – | – |
 
 Protokoll des Durchlaufs mit allen Befunden, Korrekturen und Reviews:
@@ -46,6 +46,12 @@ RD-65, B4b). Nächste ADR-Nummer: 0127.
 - Bekommt ein Boot, das im Vorlauf nicht antritt (DNS), einen Platz? (heute: teilt sich den Platz der Ausgeschiedenen)
 - R-13: Wertungskategorie unabhängig vom Jahrgang wählbar – prüfen oder sperren?
 - R-14: Personen anderer Vereine auch im Meldeassistenten melden, nicht nur auf der Wettkampfseite?
+- B4b: Plattform-Mails (Registrierung, Passwort, Vereinsfreigabe) gehen mit dem Absender der Installation, nehmen
+  aber die Mailvorlage des Ausrichters der Anfrage. Soll die Seite „Ausrichter“ diese Vorlagen überhaupt anbieten?
+- B4b: Die Einladung eines Betreibers ohne Ausrichter-Kontext geht bei genau einem Ausrichter in dessen Namen – gewollt?
+- B4b: Mailvorlagen sind über die API für jeden Job mit READ TEMPLATE lesbar (Sprecher, Schiedsrichter …) – so lassen?
+- B4b: Alte WebDAV-Aufträge ohne Ausrichter per Folge-Migration dem ersten Ausrichter zuordnen?
+- Eigener Mailserver je Ausrichter (Design 6.6): Zugangsdaten lägen in der Datenbank; bisher nicht gebaut.
 
 ## Offen – bekannte Lücken ohne Korrektur
 
@@ -68,6 +74,10 @@ RD-65, B4b). Nächste ADR-Nummer: 0127.
   neuen, und der Meldeassistent zeigt das Datum des Tages roh; K-7 der Ergebnis-Dialog sagt nicht, dass Speichern
   die Freigabe zurücknimmt. Dazu: Das Laufmenü bietet bei interner Zeitnahme „Ergebnis von RaceClocker holen“ an;
   eine Nachmeldung bekam Meldungsnummer 1; warum „Kasse“ im Team nicht als Rolle angeboten wird, ist ungeklärt.
+- B4b (Review vom 28.11.): Zwei gleichzeitige Speichervorgänge mit derselben Kurzadresse enden in 500 statt 409;
+  die WebDAV-Statusliste zeigt alte Aufträge ohne Ausrichter in jedem Kontext (nur Betreiber sehen sie); der Dialog
+  zum Zurücksetzen des Erscheinungsbilds eines Ausrichters sagt „Standardeinstellungen“ statt „Installation“; eine
+  unbekannte Kurzadresse lädt einige Sekunden, bevor „gibt es nicht“ erscheint.
 - Dänisch ist nirgends gegengelesen.
 
 ## Für den Betrieb vor einem Update der Produktion
