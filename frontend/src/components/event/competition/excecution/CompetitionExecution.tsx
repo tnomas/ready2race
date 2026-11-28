@@ -101,6 +101,8 @@ import {
     useCompetitionScope,
 } from '@components/event/competition/excecution/competitionScope.ts'
 import {centeredScrollTop, scrollContainerOf} from '@components/event/liveDashboard/common.ts'
+import WorkplaceWindowIcon from '@components/workplace/WorkplaceWindowIcon.tsx'
+import {workplaceLinkProps} from '@components/workplace/workplaceWindow.ts'
 
 type EnterResultsTeam = {
     registrationId: string
@@ -1156,8 +1158,10 @@ const CompetitionExecution = ({
                     <InlineLink
                         to={'/event/$eventId/timing/leitstand'}
                         params={{eventId}}
-                        search={{setup: 'basics'}}>
-                        <Trans i18nKey={'event.competition.timing.incomplete.link'} />
+                        search={{setup: 'basics'}}
+                        {...workplaceLinkProps(eventId, 'leitstand')}>
+                        <Trans i18nKey={'event.competition.timing.incomplete.link'} />{' '}
+                        <WorkplaceWindowIcon />
                     </InlineLink>
                 </Alert>
             )}

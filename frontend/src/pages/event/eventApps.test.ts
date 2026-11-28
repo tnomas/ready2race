@@ -24,7 +24,10 @@ import {
     startPageRedirect,
     switchEventLink,
     visibleEventApps,
-    workplaceBackLink,
+    appSwitcherEntries,
+    areaNameKey,
+    soleWorkplace,
+    workplaceOf,
     roleOfInactiveApp,
     resolveSettingsSection,
     settingsLinkFor,
@@ -557,21 +560,45 @@ describe('App-Verzeichnis: Ziele', () => {
         })
     })
 
-    test('Rückweg der Arbeitsplätze in ihre App, sonst Startseite', () => {
-        expect(workplaceBackLink('e1', 'leitstand', admin)).toEqual({
-            to: '/event/$eventId',
-            params: {eventId: 'e1'},
-            search: {tab: 'stations'},
-        })
-        // Die Regie hat keinen Bereich im Rahmen mehr: zurück auf die Startseite.
-        expect(workplaceBackLink('e1', 'director', admin)).toEqual({
-            to: '/event/$eventId',
-            params: {eventId: 'e1'},
-        })
-        expect(workplaceBackLink('e1', 'speaker', admin)).toEqual({
-            to: '/event/$eventId',
-            params: {eventId: 'e1'},
-        })
+    test('Arbeitsplätze im App-Umschalter: eigene Gruppe, Apps im Rahmen darüber (Spec 5.1)', () => {
+        const {apps, workplaces} = appSwitcherEntries(competitionManagement)
+        expect(workplaces.map(w => w.workplace)).toEqual(['leitstand', 'speaker', 'director'])
+        // Sprecher und Livestream haben nur einen Arbeitsplatz: oben erscheinen sie nicht.
+        expect(apps.map(a => a.app.id)).not.toContain('speaker')
+        expect(apps.map(a => a.app.id)).not.toContain('livestream')
+        // Die Zeitnahme behält bis W2 ihre Seiten im Rahmen: oben mit den Posten.
+        const timing = apps.find(a => a.app.id === 'timing')
+        expect(timing?.entry.id).toBe('stations')
+        // Kein Eintrag oben führt in einen Arbeitsplatz.
+        expect(apps.every(a => workplaceOf(a.entry.target) === null)).toBe(true)
+
+        // Nur Posten (APP_TIMING): kein Leitstand.
+        expect(appSwitcherEntries(capturing).workplaces).toEqual([])
+        const director = appSwitcherEntries(streamDirector)
+        expect(director.workplaces.map(w => w.workplace)).toEqual(['director'])
+        expect(director.apps.map(a => a.app.id)).not.toContain('livestream')
+    })
+
+    test('workplaceOf: nur Ziele vom Typ Arbeitsplatz', () => {
+        expect(workplaceOf({kind: 'workplace', workplace: 'leitstand', setup: true})).toBe(
+            'leitstand',
+        )
+        expect(workplaceOf({kind: 'workplace', workplace: 'speaker'})).toBe('speaker')
+        expect(workplaceOf({kind: 'tab', tab: 'stations'})).toBeNull()
+        expect(workplaceOf({kind: 'external', external: 'helperApp'})).toBeNull()
+        const speakerArea = EVENT_APPS.flatMap(a => a.areas).find(a => a.id === 'speakerBoard')!
+        expect(areaNameKey(speakerArea)).toBe('workplace.names.speaker')
+        const stationsArea = EVENT_APPS.flatMap(a => a.areas).find(a => a.id === 'stations')!
+        expect(areaNameKey(stationsArea)).toBe('apps.areas.stations')
+    })
+
+    test('soleWorkplace: wer nur einen Arbeitsplatz bedient, bleibt im selben Fenster', () => {
+        expect(soleWorkplace(streamDirector)).toBe('director')
+        expect(soleWorkplace(announcer)).toBe('speaker')
+        // Die Zeitnahme landet auf den Posten im Rahmen, nicht im Leitstand.
+        expect(soleWorkplace(timekeeper)).toBeNull()
+        expect(soleWorkplace(admin)).toBeNull()
+        expect(soleWorkplace(judge)).toBeNull()
     })
 })
 

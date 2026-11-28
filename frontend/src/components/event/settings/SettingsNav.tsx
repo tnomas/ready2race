@@ -1,8 +1,9 @@
 import {Box, List, ListItemIcon, ListItemText, ListSubheader, Typography} from '@mui/material'
-import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded'
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded'
 import {useTranslation} from 'react-i18next'
 import {ListItemButtonLink} from '@components/ui'
+import WorkplaceWindowIcon from '@components/workplace/WorkplaceWindowIcon.tsx'
+import {workplaceLinkProps} from '@components/workplace/workplaceWindow.ts'
 import type {EventSettingsSearch} from '@utils/navigation/searchParams.ts'
 import {areaLink, SettingsNavGroup, SettingsSectionId} from '../../../pages/event/eventApps.ts'
 import {settingsSectionLink} from '../../../pages/event/eventSettingsPageLogic.ts'
@@ -21,7 +22,7 @@ type Props = {
 /**
  * Die Navigation der Einstellungsseite (Spec 4.2): Gruppen aus dem App-Verzeichnis, je Abschnitt
  * ein Eintrag; „… einrichten ↗“ öffnet den Arbeitsplatz im Zustand „Einrichten“ in einem eigenen
- * Fenster (das Verhalten des Fensters verfeinert W1).
+ * Fenster – demselben benannten wie aus dem App-Umschalter (Spec 5.1).
  */
 const SettingsNav = ({eventId, groups, current, search, asPage = false}: Props) => {
     const {t} = useTranslation()
@@ -77,7 +78,8 @@ const SettingsNav = ({eventId, groups, current, search, asPage = false}: Props) 
                                     workplace: entry.workplace,
                                     setup: true,
                                 })}
-                                target={'_blank'}
+                                {...workplaceLinkProps(eventId, entry.workplace)}
+                                aria-description={t('workplace.opensWindow')}
                                 sx={{
                                     borderRadius: 1,
                                     cursor: 'pointer',
@@ -89,10 +91,7 @@ const SettingsNav = ({eventId, groups, current, search, asPage = false}: Props) 
                                     )}
                                 />
                                 <ListItemIcon sx={{minWidth: 0}}>
-                                    <OpenInNewRounded
-                                        fontSize={'small'}
-                                        titleAccess={t('settings.nav.opensWindow')}
-                                    />
+                                    <WorkplaceWindowIcon decorative sx={{fontSize: 20}} />
                                 </ListItemIcon>
                             </ListItemButtonLink>
                         ),

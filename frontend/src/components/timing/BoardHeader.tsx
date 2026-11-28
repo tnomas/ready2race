@@ -45,6 +45,102 @@ const STATUS_CHIP_SX = {
     '& .MuiChip-icon': {ml: {xs: '6px', sm: '4px'}, mr: {xs: '6px', sm: '-4px'}},
 } as const
 
+/**
+ * Die laufende Wanduhr (HH:MM:SS.d) nach der Server-Uhr. Geschrieben wird per
+ * `requestAnimationFrame` direkt in das Element (nie per `setState`), damit der Rest der Seite nicht
+ * 60-mal je Sekunde neu rendert; `now` wird über einen Ref gelesen, die Schleife startet einmal.
+ */
+export const ServerClockText = ({
+    now,
+    clockScale = 1,
+}: {
+    now: () => number | null
+    clockScale?: number
+}) => {
+    const clockRef = useRef<HTMLSpanElement | null>(null)
+    const nowRef = useRef(now)
+
+    useEffect(() => {
+        nowRef.current = now
+    })
+
+    useEffect(() => {
+        let rafId: number
+
+        const tick = () => {
+            const ms = nowRef.current()
+            if (clockRef.current) {
+                clockRef.current.textContent = ms === null ? CLOCK_PLACEHOLDER : formatClock(ms)
+            }
+            rafId = requestAnimationFrame(tick)
+        }
+
+        rafId = requestAnimationFrame(tick)
+        return () => cancelAnimationFrame(rafId)
+    }, [])
+
+    return (
+        <Typography
+            ref={clockRef}
+            component="span"
+            sx={{
+                fontFamily: 'monospace',
+                fontVariantNumeric: 'tabular-nums',
+                // Auf Telefon-Breite etwas kleiner als das Theme-h3 (1.5rem), damit
+                // Name, Uhr und Status-Chips höchstens zweizeilig bleiben. Beide Stufen
+                // gehen durch denselben Faktor, damit die Vergrößerung die
+                // Bildschirmabhängigkeit erhält statt sie zu ersetzen; bei Faktor 1 kommen
+                // exakt diese beiden Werte unverändert heraus.
+                fontSize: {
+                    xs: scaledFontSize('1.25rem', clockScale),
+                    sm: scaledFontSize('1.5rem', clockScale),
+                },
+            }}
+            variant="h3">
+            {CLOCK_PLACEHOLDER}
+        </Typography>
+    )
+}
+
+/**
+ * Verbindung des Kanals und Güte der Uhr als Marken. Auf dem Telefon nur die Symbole in
+ * Statusfarbe (Text als aria-label und Tooltip): Störungen meldet ohnehin der Balken darunter im
+ * Klartext, die Kopfzeile bleibt dadurch einzeilig.
+ */
+export const TimingStatusChips = ({
+    wsStatus,
+    clockQuality,
+}: {
+    wsStatus: TimingWsStatus
+    clockQuality: ClockQuality
+}) => {
+    const {t} = useTranslation()
+    const wsLabel = t(`timing.board.wsStatus.${wsStatus}`)
+    const clockLabel = t(`timing.board.clockQuality.${clockQuality}`)
+    return (
+        <>
+            <Chip
+                size="small"
+                color={WS_STATUS_COLOR[wsStatus]}
+                icon={wsStatus === 'OPEN' ? <WifiIcon /> : <WifiOffIcon />}
+                label={wsLabel}
+                aria-label={wsLabel}
+                title={wsLabel}
+                sx={STATUS_CHIP_SX}
+            />
+            <Chip
+                size="small"
+                color={CLOCK_QUALITY_COLOR[clockQuality]}
+                icon={<AccessTimeIcon />}
+                label={clockLabel}
+                aria-label={clockLabel}
+                title={clockLabel}
+                sx={STATUS_CHIP_SX}
+            />
+        </>
+    )
+}
+
 export type BoardHeaderProps = {
     stationName: string | undefined
     wsStatus: TimingWsStatus
@@ -71,13 +167,10 @@ export type BoardHeaderProps = {
 }
 
 /**
- * Fixed board header: station name, a big running wall clock (HH:MM:SS.d) driven by the server
- * clock, a websocket status chip and a clock-sync quality chip.
- *
- * The clock is rendered via a `requestAnimationFrame` loop writing directly into a ref'd element's
- * `textContent` — never via `setState` — so the rest of the board doesn't re-render 60 times a
- * second. `now` is read through a ref updated every render so the loop itself only needs to start
- * once and is cancelled on unmount.
+ * Fixed board header of the station boards: station name, a big running wall clock (HH:MM:SS.d)
+ * driven by the server clock (`ServerClockText`), a websocket status chip and a clock-sync quality
+ * chip (`TimingStatusChips`). Der Leitstand trägt stattdessen den Kopf der Arbeitsplätze mit
+ * denselben Bausteinen.
  */
 const BoardHeader = ({
     stationName,
@@ -90,31 +183,8 @@ const BoardHeader = ({
     actions,
 }: BoardHeaderProps) => {
     const {t} = useTranslation()
-    const clockRef = useRef<HTMLSpanElement | null>(null)
-    const nowRef = useRef(now)
-
-    useEffect(() => {
-        nowRef.current = now
-    })
-
-    useEffect(() => {
-        let rafId: number
-
-        const tick = () => {
-            const ms = nowRef.current()
-            if (clockRef.current) {
-                clockRef.current.textContent = ms === null ? CLOCK_PLACEHOLDER : formatClock(ms)
-            }
-            rafId = requestAnimationFrame(tick)
-        }
-
-        rafId = requestAnimationFrame(tick)
-        return () => cancelAnimationFrame(rafId)
-    }, [])
 
     const typeLabel = stationType ? t(`timing.station.types.${stationType}`) : undefined
-    const wsLabel = t(`timing.board.wsStatus.${wsStatus}`)
-    const clockLabel = t(`timing.board.clockQuality.${clockQuality}`)
 
     return (
         <Box
@@ -171,48 +241,10 @@ const BoardHeader = ({
                         )}
                     </Stack>
                 </Stack>
-                <Typography
-                    ref={clockRef}
-                    component="span"
-                    sx={{
-                        fontFamily: 'monospace',
-                        fontVariantNumeric: 'tabular-nums',
-                        // Auf Telefon-Breite etwas kleiner als das Theme-h3 (1.5rem), damit
-                        // Name, Uhr und Status-Chips höchstens zweizeilig bleiben. Beide Stufen
-                        // gehen durch denselben Faktor, damit die Vergrößerung die
-                        // Bildschirmabhängigkeit erhält statt sie zu ersetzen; bei Faktor 1 kommen
-                        // exakt diese beiden Werte unverändert heraus.
-                        fontSize: {
-                            xs: scaledFontSize('1.25rem', clockScale),
-                            sm: scaledFontSize('1.5rem', clockScale),
-                        },
-                    }}
-                    variant="h3">
-                    {CLOCK_PLACEHOLDER}
-                </Typography>
+                <ServerClockText now={now} clockScale={clockScale} />
                 <Stack direction="row" spacing={1} alignItems="center">
                     {actions}
-                    {/* Auf dem Telefon nur die Symbole in Statusfarbe (Text als aria-label und
-                        Tooltip): Störungen meldet ohnehin der Balken darunter im Klartext, die
-                        Kopfzeile bleibt dadurch einzeilig. */}
-                    <Chip
-                        size="small"
-                        color={WS_STATUS_COLOR[wsStatus]}
-                        icon={wsStatus === 'OPEN' ? <WifiIcon /> : <WifiOffIcon />}
-                        label={wsLabel}
-                        aria-label={wsLabel}
-                        title={wsLabel}
-                        sx={STATUS_CHIP_SX}
-                    />
-                    <Chip
-                        size="small"
-                        color={CLOCK_QUALITY_COLOR[clockQuality]}
-                        icon={<AccessTimeIcon />}
-                        label={clockLabel}
-                        aria-label={clockLabel}
-                        title={clockLabel}
-                        sx={STATUS_CHIP_SX}
-                    />
+                    <TimingStatusChips wsStatus={wsStatus} clockQuality={clockQuality} />
                 </Stack>
             </Stack>
         </Box>

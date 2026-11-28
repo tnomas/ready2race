@@ -15,7 +15,6 @@ import {
     Close,
     EmojiEventsOutlined,
     Event as EventIcon,
-    OpenInNewRounded,
     Search,
     SettingsOutlined,
 } from '@mui/icons-material'
@@ -36,12 +35,15 @@ import {
     QuickJumpOption,
     quickJumpSettingOptions,
     quickJumpTarget,
+    quickJumpWorkplace,
     rankQuickJumpCompetitions,
     rankQuickJumpEvents,
     rankQuickJumpSections,
     shouldSearchQuickJumpEvents,
 } from '@utils/navigation/quickJump.ts'
-import {EVENT_APPS, visibleEventApps} from '../../pages/event/eventApps.ts'
+import {areaNameKey, EVENT_APPS, visibleEventApps} from '../../pages/event/eventApps.ts'
+import WorkplaceWindowIcon from '@components/workplace/WorkplaceWindowIcon.tsx'
+import {useOpenWorkplace} from '@components/workplace/useOpenWorkplace.ts'
 import {rememberForHelperApp} from '@components/event/apps/areaLinks.ts'
 import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
 import {useSettingsSearch} from '@components/event/settings/useSettingsSearch.ts'
@@ -82,6 +84,7 @@ const QuickJump = () => {
     const user = useUser()
     const navigate = useNavigate()
     const router = useRouter()
+    const openWorkplace = useOpenWorkplace()
     const location = useLocation()
     const inputRef = useRef<HTMLInputElement | null>(null)
 
@@ -153,7 +156,7 @@ const QuickJump = () => {
                 : visibleEventApps(user).flatMap(app =>
                       app.visibleAreas.map(area => ({
                           key: area.id,
-                          label: `${t(app.nameKey)} › ${t(area.labelKey)}`,
+                          label: `${t(app.nameKey)} › ${t(areaNameKey(area))}`,
                           target: area.target,
                       })),
                   ),
@@ -244,9 +247,10 @@ const QuickJump = () => {
         const target = quickJumpTarget(option, context)
         if (option.kind === 'section') rememberForHelperApp(option.eventId, option.target)
         close()
-        // „… einrichten ↗“: der Arbeitsplatz im eigenen Fenster, wie in der Navigation.
-        if (option.kind === 'setting' && option.newWindow) {
-            window.open(router.buildLocation(target).href, '_blank')
+        // Arbeitsplätze und „… einrichten ↗“: im eigenen, benannten Fenster wie überall (Spec 5.1).
+        const workplace = quickJumpWorkplace(option)
+        if (workplace !== null) {
+            openWorkplace(option.eventId, workplace, target)
             return
         }
         void navigate(target)
@@ -433,6 +437,7 @@ const QuickJump = () => {
 
 const OptionIcon = ({option}: {option: QuickJumpOption}) => {
     const sx = {color: 'text.secondary', fontSize: 20, flexShrink: 0}
+    if (quickJumpWorkplace(option) !== null) return <WorkplaceWindowIcon sx={sx} />
     if (option.kind === 'section') {
         const Icon = EVENT_APPS.flatMap(app => app.areas).find(
             area => area.id === option.section,
@@ -441,7 +446,7 @@ const OptionIcon = ({option}: {option: QuickJumpOption}) => {
     }
     if (option.kind === 'competition') return <EmojiEventsOutlined sx={sx} />
     if (option.kind === 'setting')
-        return option.newWindow ? <OpenInNewRounded sx={sx} /> : <SettingsOutlined sx={sx} />
+        return <SettingsOutlined sx={sx} />
     return <EventIcon sx={sx} />
 }
 

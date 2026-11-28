@@ -4,6 +4,8 @@ import {competitionRoute, eventRoute} from '@routes'
 import InlineLink from '@components/InlineLink.tsx'
 import TimingProfileTree from '@components/event/timing/TimingProfileTree.tsx'
 import CompetitionTimingStations from '@components/event/competition/timing/CompetitionTimingStations.tsx'
+import WorkplaceWindowIcon from '@components/workplace/WorkplaceWindowIcon.tsx'
+import {workplaceLinkProps} from '@components/workplace/workplaceWindow.ts'
 
 /**
  * Der Zeitnahme-Tab eines Wettkampfs: nur noch der Ausschnitt des Zeitnahmeprofil-Baums, der zu
@@ -35,8 +37,10 @@ const CompetitionTimingConfig = () => {
                         <InlineLink
                             to={'/event/$eventId/timing/leitstand'}
                             params={{eventId}}
-                            search={{setup: 'basics'}}>
-                            <Trans i18nKey={'event.competition.timing.inheritedHint.2'} />
+                            search={{setup: 'basics'}}
+                            {...workplaceLinkProps(eventId, 'leitstand')}>
+                            <Trans i18nKey={'event.competition.timing.inheritedHint.2'} />{' '}
+                            <WorkplaceWindowIcon />
                         </InlineLink>
                         <Trans i18nKey={'event.competition.timing.inheritedHint.3'} />
                     </Typography>

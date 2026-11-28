@@ -1,9 +1,5 @@
-import {Box, ButtonBase, Collapse, IconButton, Stack, Typography} from '@mui/material'
-import FullscreenIcon from '@mui/icons-material/Fullscreen'
-import FullscreenExitIcon from '@mui/icons-material/FullscreenExit'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import {Box, ButtonBase, Collapse, IconButton, Typography} from '@mui/material'
 import RefreshIcon from '@mui/icons-material/Refresh'
-import SettingsIcon from '@mui/icons-material/Settings'
 import ViewTimelineIcon from '@mui/icons-material/ViewTimeline'
 import {
     getEvent,
@@ -44,11 +40,12 @@ import {useFetch} from '@utils/hooks.ts'
 import {stretchedPollMs} from '@utils/eventChange/eventChangePush.ts'
 import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket.ts'
 import {useParams} from '@tanstack/react-router'
-import {IconButtonLink} from '@components/ui/links.tsx'
+import WorkplaceBar from '@components/workplace/WorkplaceBar.tsx'
+import {useWorkplaceClose} from '@components/workplace/useWorkplaceClose.ts'
 import NoticeJumpLink from '@components/eventNotice/NoticeJumpLink.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {scopeUserToEvent} from '@contexts/user/scopeUser.ts'
-import {EVENT_APPS, isAppIdActive, visibleEventApps, workplaceBackLink} from '../event/eventApps.ts'
+import {EVENT_APPS, EventAppAccess, isAppIdActive} from '../event/eventApps.ts'
 import AppNotActivatedState from '@components/event/AppNotActivatedState.tsx'
 
 const inactiveSpeaker = EVENT_APPS.find(a => a.id === 'speaker')!
@@ -87,7 +84,6 @@ const SpeakerBoardPage = () => {
         () => ({...scopeUserToEvent(unscoped, eventId), activeApps}),
         [unscoped, eventId, activeApps],
     )
-    const hasOtherApps = user.loggedIn && visibleEventApps(user).length > 1
 
     // Die Einstellungen stehen hier oben, weil die Zeitnahme-Quelle (unten) die Länge des
     // Zieleinlauf-Tickers braucht und unterhalb der Wahl zwischen beiden Zweigen liegt.
@@ -118,7 +114,6 @@ const SpeakerBoardPage = () => {
         eventId,
         eventName: eventData?.name,
         user,
-        hasOtherApps,
         settings,
         updateSettings,
     }
@@ -134,8 +129,7 @@ const SpeakerBoardPage = () => {
 type SpeakerBoardProps = {
     eventId: string
     eventName: string | undefined
-    user: Parameters<typeof workplaceBackLink>[2] & Parameters<typeof visibleEventApps>[0]
-    hasOtherApps: boolean
+    user: EventAppAccess
     settings: SpeakerSettings
     updateSettings: (update: Partial<SpeakerSettings>) => void
 }
@@ -150,7 +144,6 @@ const SpeakerBoard = ({
     eventId,
     eventName,
     user,
-    hasOtherApps,
     settings,
     updateSettings,
     timing: liveTiming,
@@ -165,6 +158,14 @@ const SpeakerBoard = ({
     const [settingsOpen, setSettingsOpen] = useState(false)
     const [fullscreen, setFullscreen] = useState(false)
     const [now, setNow] = useState(new Date())
+    // „Schließen“ (Spec 5.3): Fenster schließen, sonst Startseite der Veranstaltung; ohne
+    // Anmeldung die Auswahl der Sprecher-Boards; wer nur den Sprecher bedient, sieht das Konto-Menü.
+    const close = useWorkplaceClose(
+        'speaker',
+        eventId,
+        user,
+        user.loggedIn ? undefined : {to: '/speaker'},
+    )
 
     const colors = useMemo(() => resolveSpeakerColors(settings), [settings])
 
@@ -395,79 +396,60 @@ const SpeakerBoard = ({
                     overflow: {xs: 'auto', lg: 'hidden'},
                 }}>
                 {/*
-                    Kopfzeile (13.11.2026): Zurück, Veranstaltung, Verbindung in Worten, „Als
-                    Nächstes" zum Antippen, Uhr und Werkzeuge. Schmal bricht sie in zwei Zeilen
-                    um, statt den Titel Wort für Wort zu stapeln; die Knöpfe haben 48 px.
+                    Kopf der Arbeitsplätze (Spec 5.3): Name und Veranstaltung, in der Mitte der
+                    Hinweis für alle, „Als Nächstes" zum Antippen, Uhr, Zeitstrahl und Neu laden;
+                    rechts Verbindung in Worten, Zahnrad (Einstellungen dieses Geräts), Vollbild,
+                    Schließen. Schmal rückt die Mitte in eine eigene Zeile; Knöpfe 48 px.
                 */}
-                <Stack
-                    direction={'row'}
-                    alignItems={'center'}
-                    flexWrap={'wrap'}
-                    useFlexGap
-                    columnGap={1.5}
-                    rowGap={0.5}
+                <WorkplaceBar
+                    title={t('workplace.names.speaker')}
+                    eventName={eventName}
+                    status={
+                        // Verbindung des Push-Kanals in Worten: ohne ihn lädt das Board nur im
+                        // 30-s-Takt nach (siehe POLL_BASE_MS).
+                        <Typography
+                            component={'span'}
+                            variant={'caption'}
+                            fontWeight={'bold'}
+                            noWrap
+                            sx={{color: pushConnected ? colors.running : colors.now}}>
+                            {pushConnected
+                                ? t('speaker.connection.live')
+                                : t('speaker.connection.polling')}
+                            {runningCount > 0 && (
+                                <Box
+                                    component={'span'}
+                                    sx={{
+                                        color: colors.running,
+                                        display: {xs: 'none', sm: 'inline'},
+                                    }}>
+                                    {' '}
+                                    · ● {t('speaker.liveCount', {count: runningCount})}
+                                </Box>
+                            )}
+                        </Typography>
+                    }
+                    // Der Sprecher hat keinen Zustand „Einrichten“: das Zahnrad öffnet seine
+                    // Einstellungen (sie gelten für dieses Gerät).
+                    settings={{
+                        active: false,
+                        onToggle: () => setSettingsOpen(true),
+                        label: t('workplace.settings'),
+                    }}
+                    fullscreen={{active: fullscreen, onToggle: toggleFullscreen}}
+                    close={close}
                     sx={{
                         px: {xs: 1, sm: 2},
                         py: 1,
+                        color: colors.text,
                         borderBottom: `1px solid ${colors.border}`,
+                        borderColor: colors.border,
                         position: 'sticky',
                         top: 0,
                         bgcolor: colors.background,
                         zIndex: 10,
-                        flexShrink: 0,
                         '& .MuiIconButton-root': {width: 48, height: 48},
                     }}>
-                    {/* Zurück in die Veranstaltung (Startseite, ADR-0112) für Personen mit mehr
-                        als dieser App; wer nur die App Sprecher hat (die Startseite schickte ihn
-                        gleich wieder her) und Anonyme gehen zur Auswahl der Sprecher-Boards. */}
-                    {hasOtherApps ? (
-                        <IconButtonLink
-                            {...workplaceBackLink(eventId, 'speaker', user)}
-                            aria-label={t('common.back')}
-                            sx={{color: colors.textSecondary}}>
-                            <ArrowBackIcon />
-                        </IconButtonLink>
-                    ) : (
-                        <IconButtonLink
-                            to={'/speaker'}
-                            aria-label={t('common.back')}
-                            sx={{color: colors.textSecondary}}>
-                            <ArrowBackIcon />
-                        </IconButtonLink>
-                    )}
-                    <Box sx={{minWidth: 0, flex: '1 1 200px'}}>
-                        <Typography component={'h1'} variant={'h6'} noWrap fontWeight={'bold'}>
-                            🎙️ {eventName ?? t('speaker.title')}
-                        </Typography>
-                        <Typography
-                            variant={'caption'}
-                            noWrap
-                            sx={{color: colors.textSecondary, display: 'block'}}>
-                            {t('speaker.title')}
-                            {/* Verbindung des Push-Kanals in Worten: ohne ihn lädt das Board nur
-                                im 30-s-Takt nach (siehe POLL_BASE_MS). */}
-                            {' · '}
-                            <Typography
-                                component={'span'}
-                                variant={'caption'}
-                                fontWeight={'bold'}
-                                sx={{color: pushConnected ? colors.running : colors.now}}>
-                                {pushConnected
-                                    ? t('speaker.connection.live')
-                                    : t('speaker.connection.polling')}
-                            </Typography>
-                            {runningCount > 0 && (
-                                <Typography
-                                    component={'span'}
-                                    variant={'caption'}
-                                    fontWeight={'bold'}
-                                    sx={{color: colors.running}}>
-                                    {' '}
-                                    · ● {t('speaker.liveCount', {count: runningCount})}
-                                </Typography>
-                            )}
-                        </Typography>
-                    </Box>
                     <NoticeJumpLink
                         eventId={eventId}
                         variant={'icon'}
@@ -486,6 +468,7 @@ const SpeakerBoard = ({
                                 maxWidth: {xs: '100%', md: 360},
                                 order: {xs: 3, md: 0},
                                 flex: {xs: '1 1 100%', md: '0 1 auto'},
+                                minWidth: 0,
                                 cursor: 'pointer',
                                 '&:hover': {borderColor: colors.upcoming},
                             }}>
@@ -501,46 +484,30 @@ const SpeakerBoard = ({
                             </Typography>
                         </ButtonBase>
                     )}
-                    <Stack direction={'row'} alignItems={'center'} spacing={0.5}>
-                        <Typography
-                            variant={'h6'}
-                            fontWeight={'bold'}
-                            sx={{fontVariantNumeric: 'tabular-nums', mx: 1}}>
-                            {format(now, t('format.time'))}
-                        </Typography>
-                        <IconButton
-                            onClick={() => updateSettings({showTimeline: !settings.showTimeline})}
-                            title={t('speaker.tabs.timeline')}
-                            aria-label={t('speaker.tabs.timeline')}
-                            aria-pressed={settings.showTimeline}
-                            sx={{
-                                color: settings.showTimeline
-                                    ? colors.upcoming
-                                    : colors.textSecondary,
-                            }}>
-                            <ViewTimelineIcon />
-                        </IconButton>
-                        <IconButton
-                            onClick={reloadAll}
-                            aria-label={t('common.reload')}
-                            sx={{color: colors.textSecondary}}>
-                            <RefreshIcon />
-                        </IconButton>
-                        <IconButton
-                            onClick={() => setSettingsOpen(true)}
-                            aria-label={t('common.settings')}
-                            sx={{color: colors.textSecondary}}>
-                            <SettingsIcon />
-                        </IconButton>
-                        <IconButton
-                            onClick={toggleFullscreen}
-                            aria-label={t('common.fullscreen')}
-                            aria-pressed={fullscreen}
-                            sx={{color: colors.textSecondary}}>
-                            {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
-                        </IconButton>
-                    </Stack>
-                </Stack>
+                    <Box sx={{flex: {xs: '1 1 auto', md: '1 1 0'}}} />
+                    <Typography
+                        variant={'h6'}
+                        fontWeight={'bold'}
+                        sx={{fontVariantNumeric: 'tabular-nums', mx: 1}}>
+                        {format(now, t('format.time'))}
+                    </Typography>
+                    <IconButton
+                        onClick={() => updateSettings({showTimeline: !settings.showTimeline})}
+                        title={t('speaker.tabs.timeline')}
+                        aria-label={t('speaker.tabs.timeline')}
+                        aria-pressed={settings.showTimeline}
+                        sx={{
+                            color: settings.showTimeline ? colors.upcoming : colors.textSecondary,
+                        }}>
+                        <ViewTimelineIcon />
+                    </IconButton>
+                    <IconButton
+                        onClick={reloadAll}
+                        aria-label={t('common.reload')}
+                        sx={{color: colors.textSecondary}}>
+                        <RefreshIcon />
+                    </IconButton>
+                </WorkplaceBar>
                 {feeds.failed > 0 && (
                     <Box
                         role={'alert'}

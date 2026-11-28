@@ -8,6 +8,8 @@ import {
     LinkProps as MuiLinkProps,
     ListItemButton,
     ListItemButtonProps,
+    MenuItem,
+    MenuItemProps,
 } from '@mui/material'
 import {createLink, LinkComponent} from '@tanstack/react-router'
 
@@ -66,6 +68,17 @@ const CreatedListItemButtonLink = createLink(ListItemButtonAnchor)
  */
 export const ListItemButtonLink: LinkComponent<typeof ListItemButtonAnchor> =
     CreatedListItemButtonLink
+
+const MenuItemAnchor = forwardRef<HTMLAnchorElement, MenuItemProps<'a'>>((props, ref) => (
+    <MenuItem ref={ref} component={'a'} {...props} />
+))
+const CreatedMenuItemLink = createLink(MenuItemAnchor)
+
+/**
+ * Menüeintrag, der navigiert – ein echter Link (Mittelklick, Ziel-Fenster), etwa die Arbeitsplätze
+ * im App-Umschalter.
+ */
+export const MenuItemLink: LinkComponent<typeof MenuItemAnchor> = CreatedMenuItemLink
 
 const TextAnchor = forwardRef<HTMLAnchorElement, MuiLinkProps>((props, ref) => (
     <MuiLink ref={ref} {...props} />

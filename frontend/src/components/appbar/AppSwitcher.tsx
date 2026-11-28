@@ -1,18 +1,31 @@
 import {useId, useState} from 'react'
-import {Box, Button, Divider, ListItemIcon, ListItemText, Menu, MenuItem} from '@mui/material'
+import {
+    Box,
+    Button,
+    Divider,
+    ListItemIcon,
+    ListItemText,
+    ListSubheader,
+    Menu,
+    MenuItem,
+} from '@mui/material'
 import AppsOutlined from '@mui/icons-material/AppsOutlined'
 import ArrowDropDown from '@mui/icons-material/ArrowDropDown'
 import HomeOutlined from '@mui/icons-material/HomeOutlined'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {useUser} from '@contexts/user/UserContext.ts'
+import {MenuItemLink} from '@components/ui'
 import {rememberForHelperApp} from '@components/event/apps/areaLinks.ts'
+import WorkplaceWindowIcon from '@components/workplace/WorkplaceWindowIcon.tsx'
+import {workplaceLinkProps} from '@components/workplace/workplaceWindow.ts'
 import {
-    appEntryArea,
     appReadOnly,
+    appSwitcherEntries,
     areaLink,
     startPageLink,
     visibleEventApps,
+    WORKPLACE_NAME_KEYS,
 } from '../../pages/event/eventApps.ts'
 import type {EventPlace} from '../../pages/event/eventApps.ts'
 
@@ -24,7 +37,8 @@ type Props = {
 
 /**
  * „App ▾" in der Kopfleiste (Design 5.2): wechselt zwischen den eigenen Apps der Veranstaltung
- * und zurück zur Startseite. Wer nur eine App hat, sieht den Umschalter nicht.
+ * und zurück zur Startseite. Wer nur eine App hat, sieht den Umschalter nicht. Die Arbeitsplätze
+ * stehen unter der Trennlinie „In eigenem Fenster“ als echte Links mit ihrem Namen (Spec 5.1).
  */
 const AppSwitcher = ({eventId, place, compact}: Props) => {
     const {t} = useTranslation()
@@ -32,8 +46,8 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
     const navigate = useNavigate()
     const [anchor, setAnchor] = useState<HTMLElement | null>(null)
     const menuId = useId()
-    const apps = visibleEventApps(user)
-    if (apps.length < 2) return null
+    if (visibleEventApps(user).length < 2) return null
+    const {apps, workplaces} = appSwitcherEntries(user)
 
     const current = place?.app ?? null
     const Icon = current?.icon ?? AppsOutlined
@@ -83,9 +97,8 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
                     <ListItemText primary={t('apps.frame.startPage')} />
                 </MenuItem>
                 <Divider />
-                {apps.map(app => {
+                {apps.map(({app, entry}) => {
                     const AppIcon = app.icon
-                    const entry = appEntryArea(app, user)
                     return (
                         <MenuItem
                             key={app.id}
@@ -108,6 +121,35 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
                                 }
                             />
                         </MenuItem>
+                    )
+                })}
+                {workplaces.length > 0 && <Divider />}
+                {workplaces.length > 0 && (
+                    <ListSubheader sx={{lineHeight: '32px', bgcolor: 'transparent'}}>
+                        {t('workplace.inOwnWindow')}
+                    </ListSubheader>
+                )}
+                {workplaces.map(({area, workplace}) => {
+                    const AreaIcon = area.icon
+                    const own = workplaceLinkProps(eventId, workplace)
+                    return (
+                        <MenuItemLink
+                            key={workplace}
+                            {...areaLink(eventId, area.target)}
+                            target={own.target}
+                            rel={own.rel}
+                            onClick={e => {
+                                own.onClick(e)
+                                setAnchor(null)
+                            }}
+                            aria-description={t('workplace.opensWindow')}
+                            sx={{cursor: 'pointer'}}>
+                            <ListItemIcon>
+                                <AreaIcon fontSize={'small'} />
+                            </ListItemIcon>
+                            <ListItemText primary={t(WORKPLACE_NAME_KEYS[workplace])} />
+                            <WorkplaceWindowIcon decorative sx={{ml: 1, color: 'text.secondary'}} />
+                        </MenuItemLink>
                     )
                 })}
             </Menu>

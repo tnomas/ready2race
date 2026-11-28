@@ -2878,8 +2878,6 @@
       },
       "director": {
         "title": "Regi",
-        "back": "Tilbage til driften",
-        "fullscreen": "Fuld skærm",
         "program": "Program",
         "programHint": "Det, scenen sender lige nu",
         "nothingOnAir": "Ingen grafik på skærmen lige nu.",
@@ -2994,8 +2992,6 @@
         "own": "egen båd"
       },
       "setup": {
-        "start": "Opsæt",
-        "done": "Færdig",
         "addScene": "Ny scene",
         "firstScene": "Opret første scene",
         "sceneBase": "Scene",
@@ -4401,8 +4397,6 @@
     },
     "setup": {
       "title": "Opsæt tidtagning",
-      "start": "Opsæt",
-      "done": "Færdig",
       "part": {
         "course": "Bane",
         "flows": "Forløb",
@@ -5918,8 +5912,7 @@
         "leitstand": "Indret tidtagning",
         "director": "Indret livestream"
       },
-      "label": "Indstillingernes afsnit",
-      "opensWindow": "åbner i nyt vindue"
+      "label": "Indstillingernes afsnit"
     },
     "page": {
       "title": "Indstillinger",
@@ -6284,5 +6277,19 @@
       "loginHint": "Log ind for at se \"Mit event\" for din forbundne person.",
       "login": "Log ind"
     }
+  },
+  "workplace": {
+    "names": {
+      "leitstand": "Kontrolpult",
+      "director": "Regi",
+      "speaker": "Speaker"
+    },
+    "opensWindow": "åbner i eget vindue",
+    "inOwnWindow": "I eget vindue",
+    "settings": "Indstillinger",
+    "setup": "Opsæt",
+    "done": "Færdig",
+    "fullscreen": "Fuld skærm",
+    "close": "Luk"
   }
 }

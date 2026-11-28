@@ -2878,8 +2878,6 @@
       },
       "director": {
         "title": "Director",
-        "back": "Back to operations",
-        "fullscreen": "Fullscreen",
         "program": "Program",
         "programHint": "What the stage is sending right now",
         "nothingOnAir": "No graphic on air right now.",
@@ -2994,8 +2992,6 @@
         "own": "own boat"
       },
       "setup": {
-        "start": "Set up",
-        "done": "Done",
         "addScene": "New scene",
         "firstScene": "Create first scene",
         "sceneBase": "Scene",
@@ -4401,8 +4397,6 @@
     },
     "setup": {
       "title": "Set up timing",
-      "start": "Set up",
-      "done": "Done",
       "part": {
         "course": "Course",
         "flows": "Sequences",
@@ -5918,8 +5912,7 @@
         "leitstand": "Set up timing",
         "director": "Set up livestream"
       },
-      "label": "Settings sections",
-      "opensWindow": "opens in a new window"
+      "label": "Settings sections"
     },
     "page": {
       "title": "Settings",
@@ -6284,5 +6277,19 @@
       "loginHint": "Sign in to see \"My event\" of your linked person.",
       "login": "Sign in"
     }
+  },
+  "workplace": {
+    "names": {
+      "leitstand": "Control desk",
+      "director": "Director",
+      "speaker": "Announcer"
+    },
+    "opensWindow": "opens in its own window",
+    "inOwnWindow": "In own window",
+    "settings": "Settings",
+    "setup": "Set up",
+    "done": "Done",
+    "fullscreen": "Fullscreen",
+    "close": "Close"
   }
 }

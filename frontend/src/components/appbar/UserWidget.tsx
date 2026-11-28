@@ -1,12 +1,17 @@
 import {useUser} from '@contexts/user/UserContext.ts'
-import {IconButton, Menu, MenuItem, Stack, Tooltip, Typography} from '@mui/material'
+import {IconButton, IconButtonProps, Menu, MenuItem, Stack, Tooltip, Typography} from '@mui/material'
 import {AccountCircle, Login, Logout, Person} from '@mui/icons-material'
 import {Link} from '@tanstack/react-router'
 import {IconButtonLink} from '@components/ui'
 import React, {useState} from 'react'
 import {useTranslation} from 'react-i18next'
 
-const UserWidget = () => {
+type Props = {
+    /** Farbe des Knopfs; in den Arbeitsplätzen erbt er die Schrift ihres Kopfs. */
+    color?: IconButtonProps['color']
+}
+
+const UserWidget = ({color}: Props) => {
     const user = useUser()
     const {t} = useTranslation()
 
@@ -27,7 +32,10 @@ const UserWidget = () => {
         return (
             <>
                 <Tooltip title={t('user.settings.menu')}>
-                    <IconButton onClick={handleClick} aria-label={t('user.settings.menu')}>
+                    <IconButton
+                        onClick={handleClick}
+                        color={color}
+                        aria-label={t('user.settings.menu')}>
                         <AccountCircle />
                     </IconButton>
                 </Tooltip>
@@ -74,7 +82,7 @@ const UserWidget = () => {
     } else {
         return (
             <Tooltip title={t('user.login.login')}>
-                <IconButtonLink to={'/login'} aria-label={t('user.login.login')}>
+                <IconButtonLink to={'/login'} color={color} aria-label={t('user.login.login')}>
                     <Login />
                 </IconButtonLink>
             </Tooltip>

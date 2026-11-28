@@ -37,6 +37,8 @@ import {
     toggleExpanded,
     unlockRow,
 } from './timingProfileTree.ts'
+import WorkplaceWindowIcon from '@components/workplace/WorkplaceWindowIcon.tsx'
+import {workplaceLinkProps} from '@components/workplace/workplaceWindow.ts'
 
 type Props = {
     eventId: string
@@ -373,8 +375,10 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
                     <InlineLink
                         to={'/event/$eventId/timing/leitstand'}
                         params={{eventId}}
-                        search={{setup: 'profiles'}}>
-                        <Trans i18nKey={'event.timing.profiles.fromEventLink'} />
+                        search={{setup: 'profiles'}}
+                        {...workplaceLinkProps(eventId, 'leitstand')}>
+                        <Trans i18nKey={'event.timing.profiles.fromEventLink'} />{' '}
+                        <WorkplaceWindowIcon />
                     </InlineLink>
                 </Typography>
             )}

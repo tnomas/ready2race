@@ -14,7 +14,6 @@ import AddIcon from '@mui/icons-material/Add'
 import LinkIcon from '@mui/icons-material/Link'
 import {useTranslation} from 'react-i18next'
 import {format} from 'date-fns'
-import {useNavigate} from '@tanstack/react-router'
 import {
     createStreamScene,
     deleteStreamScene,
@@ -67,7 +66,8 @@ import {
 } from '@components/event/stream/director/setup/streamSetupWrite.ts'
 import {isRequestNetworkError} from '@utils/request.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
-import {startPageRedirect, workplaceBackLink} from './eventApps.ts'
+import {useWorkplaceClose} from '@components/workplace/useWorkplaceClose.ts'
+import type {WorkplaceCloseAction} from '@components/workplace/WorkplaceBar.tsx'
 
 type Props = {
     eventId: string
@@ -99,15 +99,10 @@ const StreamDirectorPage = ({eventId, setup: setupRequested, onSetupChange}: Pro
     useDocumentTitle(t('event.stream.director.title'))
     const baseTheme = useTheme()
     const theme = useMemo(() => directorTheme(baseTheme), [baseTheme])
-    const navigate = useNavigate()
     const user = useUser()
-    // Die Regie ist der einzige Bereich der App Livestream. Zurück führt auf die Startseite der
-    // Veranstaltung — außer für Personen mit nur dieser App: Die Startseite schickte sie gleich
-    // wieder her, der Pfeil entfällt (wie beim Schiedsrichter-Dashboard).
-    const goBack =
-        startPageRedirect(user)?.id === 'director'
-            ? undefined
-            : () => void navigate(workplaceBackLink(eventId, 'director', user))
+    // „Schließen“ (Spec 5.3): Fenster schließen, sonst Startseite; wer nur die Regie bedient,
+    // sieht das Konto-Menü.
+    const close = useWorkplaceClose('director', eventId, user)
     const canEdit = user.checkPrivilege(updateStreamGlobal)
     // Einrichten nur, wer ändern darf; eine Adresse mit `?setup` öffnet für alle anderen die Regie.
     const setup = canEdit && setupRequested
@@ -209,7 +204,7 @@ const StreamDirectorPage = ({eventId, setup: setupRequested, onSetupChange}: Pro
                             setSceneId(scenes?.find(s => s.id !== sceneId)?.id ?? null)
                             setScenesReload(n => n + 1)
                         }}
-                        onBack={goBack}
+                        close={close}
                     />
                 ) : (
                     <>
@@ -221,7 +216,7 @@ const StreamDirectorPage = ({eventId, setup: setupRequested, onSetupChange}: Pro
                             health={null}
                             fullscreen={fullscreen}
                             onToggleFullscreen={toggleFullscreen}
-                            onBack={goBack}
+                            close={close}
                             setup={setupControls}
                         />
                         {scenes && scenes.length === 0 && (
@@ -261,7 +256,7 @@ type SceneProps = {
     onSelectScene: (sceneId: string) => void
     onScenesChanged: () => void
     onSceneDeleted: () => void
-    onBack?: () => void
+    close: WorkplaceCloseAction
 }
 
 /**
@@ -282,7 +277,7 @@ const DirectorScene = ({
     onSelectScene,
     onScenesChanged,
     onSceneDeleted,
-    onBack,
+    close,
 }: SceneProps) => {
     const {t} = useTranslation()
     const theme = useTheme()
@@ -444,7 +439,7 @@ const DirectorScene = ({
                 }}
                 fullscreen={fullscreen}
                 onToggleFullscreen={onToggleFullscreen}
-                onBack={onBack}
+                close={close}
                 setup={setupControls}
             />
 

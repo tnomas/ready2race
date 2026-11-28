@@ -10,6 +10,7 @@ import {
     quickJumpSettingOptions,
     QUICK_JUMP_GROUP_LIMIT,
     quickJumpTarget,
+    quickJumpWorkplace,
     QuickJumpKeyInput,
     rankQuickJumpCompetitions,
     rankQuickJumpEvents,
@@ -187,7 +188,8 @@ const bankHit = {
 describe('quickJumpSettingOptions', () => {
     it('führt in den Abschnitt mit Sprungziel und Rückweg', () => {
         const [option] = quickJumpSettingOptions('e1', [bankHit], {from: '/event/e1?tab=invoices'})
-        expect(option).toMatchObject({kind: 'setting', label: 'Bankverbindung', newWindow: false})
+        expect(option).toMatchObject({kind: 'setting', label: 'Bankverbindung'})
+        expect(quickJumpWorkplace(option!)).toBeNull()
         expect(quickJumpTarget(option!, null)).toEqual({
             to: '/event/$eventId/settings/$section',
             params: {eventId: 'e1', section: 'cash'},
@@ -211,7 +213,7 @@ describe('quickJumpSettingOptions', () => {
             ],
             {},
         )
-        expect(option?.newWindow).toBe(true)
+        expect(quickJumpWorkplace(option!)).toBe('director')
     })
 
     it('höchstens so viele wie je Gruppe erlaubt', () => {
@@ -259,6 +261,20 @@ describe('quickJumpTarget', () => {
     ])
     const [comp] = rankQuickJumpCompetitions('1', 'e1', [competition('c1', '1', 'Einer')])
     const [event] = rankQuickJumpEvents('regatta', [{id: 'e2', name: 'Regatta'}])
+
+    it('Arbeitsplätze öffnen im eigenen Fenster, Bereiche im Rahmen nicht', () => {
+        const [leitstand] = rankQuickJumpSections('', 'e1', [
+            {
+                key: 'leitstand',
+                label: 'Zeitnahme › Leitstand',
+                target: {kind: 'workplace', workplace: 'leitstand'},
+            },
+        ])
+        expect(quickJumpWorkplace(leitstand)).toBe('leitstand')
+        expect(quickJumpWorkplace(section)).toBeNull()
+        expect(quickJumpWorkplace(comp)).toBeNull()
+        expect(quickJumpWorkplace(event)).toBeNull()
+    })
 
     it('springt in Bereiche wie die Seitenleiste (Reiter oder Unterseite)', () => {
         expect(quickJumpTarget(section, null)).toEqual({

@@ -1,11 +1,12 @@
 import {useMemo, useState} from 'react'
 import {Autocomplete, Box, InputAdornment, TextField, Typography} from '@mui/material'
 import SearchRounded from '@mui/icons-material/SearchRounded'
-import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded'
 import {useTranslation} from 'react-i18next'
-import {useNavigate, useRouter} from '@tanstack/react-router'
+import {useNavigate} from '@tanstack/react-router'
 import {useUser} from '@contexts/user/UserContext.ts'
 import type {EventSettingsSearch} from '@utils/navigation/searchParams.ts'
+import WorkplaceWindowIcon from '@components/workplace/WorkplaceWindowIcon.tsx'
+import {useOpenWorkplace} from '@components/workplace/useOpenWorkplace.ts'
 import {settingsHitLink} from './settingsSearchLogic.ts'
 import {SettingsSearchHit, useSettingsSearch} from './useSettingsSearch.ts'
 
@@ -19,7 +20,7 @@ const SettingsSearch = ({eventId, carry}: {eventId: string; carry: EventSettings
     const {t} = useTranslation()
     const user = useUser()
     const navigate = useNavigate()
-    const router = useRouter()
+    const openWorkplace = useOpenWorkplace()
     const search = useSettingsSearch(user)
     const [input, setInput] = useState('')
     // Die Liste nur mit Eingabe: leere Eingabe hat keine Treffer.
@@ -30,7 +31,7 @@ const SettingsSearch = ({eventId, carry}: {eventId: string; carry: EventSettings
         const link = settingsHitLink(eventId, hit, carry)
         setInput('')
         if (hit.target.kind === 'workplace') {
-            window.open(router.buildLocation(link).href, '_blank')
+            openWorkplace(eventId, hit.target.workplace, link)
             return
         }
         void navigate(link)
@@ -82,10 +83,7 @@ const SettingsSearch = ({eventId, carry}: {eventId: string; carry: EventSettings
                                 }}>
                                 {hit.label}
                                 {hit.target.kind === 'workplace' && (
-                                    <OpenInNewRounded
-                                        sx={{fontSize: 16}}
-                                        titleAccess={t('settings.nav.opensWindow')}
-                                    />
+                                    <WorkplaceWindowIcon sx={{fontSize: 16}} />
                                 )}
                             </Typography>
                             <Typography

@@ -2878,8 +2878,6 @@
       },
       "director": {
         "title": "Regie",
-        "back": "Zurück zum Betrieb",
-        "fullscreen": "Vollbild",
         "program": "Programm",
         "programHint": "Was die Bühne jetzt sendet",
         "nothingOnAir": "Gerade keine Grafik auf Sendung.",
@@ -2994,8 +2992,6 @@
         "own": "eigenes Boot"
       },
       "setup": {
-        "start": "Einrichten",
-        "done": "Fertig",
         "addScene": "Neue Szene",
         "firstScene": "Erste Szene anlegen",
         "sceneBase": "Szene",
@@ -4401,8 +4397,6 @@
     },
     "setup": {
       "title": "Zeitnahme einrichten",
-      "start": "Einrichten",
-      "done": "Fertig",
       "part": {
         "course": "Strecke",
         "flows": "Abläufe",
@@ -5918,8 +5912,7 @@
         "leitstand": "Zeitnahme einrichten",
         "director": "Livestream einrichten"
       },
-      "label": "Abschnitte der Einstellungen",
-      "opensWindow": "öffnet in neuem Fenster"
+      "label": "Abschnitte der Einstellungen"
     },
     "page": {
       "title": "Einstellungen",
@@ -6284,5 +6277,19 @@
       "loginHint": "Melde dich an, um „Mein Event“ deiner verbundenen Person zu sehen.",
       "login": "Anmelden"
     }
+  },
+  "workplace": {
+    "names": {
+      "leitstand": "Leitstand",
+      "director": "Regie",
+      "speaker": "Sprecher"
+    },
+    "opensWindow": "öffnet in eigenem Fenster",
+    "inOwnWindow": "In eigenem Fenster",
+    "settings": "Einstellungen",
+    "setup": "Einrichten",
+    "done": "Fertig",
+    "fullscreen": "Vollbild",
+    "close": "Schließen"
   }
 }

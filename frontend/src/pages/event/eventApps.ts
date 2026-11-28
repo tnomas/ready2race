@@ -59,8 +59,8 @@ import {updateEventAnyScope} from './eventPageLogic.ts'
  *
  * Eine Veranstaltung ist der Ort, an dem man arbeitet; die Arbeit gliedert sich in Apps
  * (Regattabüro, Schiedsrichter, Zeitnahme, …). Jede App hat höchstens fünf Bereiche. Kopfleiste
- * (App-Umschalter, Zahnrad), Seitenleiste, Startseite, Schnellsprung, Breadcrumbs und die
- * Rückwege der Vollbild-Arbeitsplätze rechnen nichts selbst, sondern fragen hier.
+ * (App-Umschalter, Zahnrad), Seitenleiste, Startseite, Schnellsprung, Breadcrumbs und die Wege
+ * in die Vollbild-Arbeitsplätze rechnen nichts selbst, sondern fragen hier.
  *
  * Adressen: Ein Bereich zeigt auf einen `?tab=` der Veranstaltungsseite, eine Unterseite unter
  * `/event/$eventId/…`, einen Vollbild-Arbeitsplatz oder eine fremde Oberfläche (Helfer-App,
@@ -105,8 +105,18 @@ export const isEventTabKey = (value: unknown): value is EventTabKey =>
 /** Unterseiten im Rahmen der Veranstaltung (`/event/$eventId/<seite>`). */
 export type EventPageSegment = 'liveDashboard' | 'info' | 'material'
 
-/** Vollbild-Arbeitsplätze: im selben Fenster, eigener Kopf mit Rückweg in ihre App. */
+/**
+ * Vollbild-Arbeitsplätze: öffnen im eigenen, benannten Fenster (Spec 5.1,
+ * `components/workplace/workplaceWindow.ts`) und tragen den Kopf `WorkplaceBar` mit „Schließen“.
+ */
 export type EventWorkplace = 'leitstand' | 'director' | 'speaker'
+
+/** Der Name eines Arbeitsplatzes auf jedem Weg dorthin („Leitstand“, „Regie“, „Sprecher“). */
+export const WORKPLACE_NAME_KEYS = {
+    leitstand: 'workplace.names.leitstand',
+    director: 'workplace.names.director',
+    speaker: 'workplace.names.speaker',
+} as const satisfies Record<EventWorkplace, string>
 
 /** Fremde Oberflächen: Helfer-App (eigene PWA, neues Fenster) und die Flotte des Anbieters. */
 export type EventExternal = 'helperApp' | 'mobileCapture' | 'fleet'
@@ -1137,24 +1147,56 @@ export const startPageLink = (eventId: string): CrumbLink => ({
 export const switchEventLink = (eventId: string, place: EventPlace | null): CrumbLink =>
     place?.area ? areaLink(eventId, place.area.target) : startPageLink(eventId)
 
+/** Der Arbeitsplatz eines Ziels, sonst `null`. */
+export const workplaceOf = (target: AreaTarget): EventWorkplace | null =>
+    target.kind === 'workplace' ? target.workplace : null
+
 /**
- * Rückweg eines Vollbild-Arbeitsplatzes: in den ersten Bereich seiner App im Rahmen, sonst auf
- * die Startseite. Wer genau eine App hat, landet von der Startseite ohnehin wieder in ihr.
+ * Wie ein Weg in einen Bereich heißt: ein Arbeitsplatz mit seinem eigenen Namen („Sprecher“ statt
+ * „Sprecher-Board“), jeder andere Bereich mit seinem Namen im App-Verzeichnis.
  */
-export function workplaceBackLink(
-    eventId: string,
-    workplace: EventWorkplace,
-    access: EventAppAccess,
-): CrumbLink {
-    const owner = visibleEventApps(access).find(a =>
-        a.visibleAreas.some(
-            ar => ar.target.kind === 'workplace' && ar.target.workplace === workplace,
-        ),
-    )
-    const inFrame = owner?.visibleAreas.find(
-        ar => ar.target.kind === 'tab' || ar.target.kind === 'page',
-    )
-    return inFrame ? areaLink(eventId, inFrame.target) : startPageLink(eventId)
+export const areaNameKey = (area: Pick<EventArea, 'labelKey' | 'target'>) => {
+    const workplace = workplaceOf(area.target)
+    return workplace === null ? area.labelKey : WORKPLACE_NAME_KEYS[workplace]
+}
+
+export type AppSwitcherEntries = {
+    /** Apps mit Bereichen im Rahmen (oder fremden Oberflächen) und ihr Einstieg dort. */
+    apps: {app: VisibleEventApp; entry: EventArea}[]
+    /** Die Arbeitsplätze unter der Trennlinie „In eigenem Fenster“, in der Reihenfolge der Apps. */
+    workplaces: {app: VisibleEventApp; area: EventArea; workplace: EventWorkplace}[]
+}
+
+/**
+ * Die Einträge des App-Umschalters (Spec 5.1): oben jede App, die einen Bereich außerhalb der
+ * Arbeitsplätze hat, mit ihrem Einstieg unter diesen Bereichen; darunter jeder sichtbare
+ * Arbeitsplatz für sich. Eine App, die nur aus einem Arbeitsplatz besteht (Sprecher, Livestream),
+ * steht nur unten.
+ */
+export function appSwitcherEntries(access: EventAppAccess): AppSwitcherEntries {
+    const apps: AppSwitcherEntries['apps'] = []
+    const workplaces: AppSwitcherEntries['workplaces'] = []
+    for (const app of visibleEventApps(access)) {
+        const inFrame = app.visibleAreas.filter(ar => workplaceOf(ar.target) === null)
+        if (inFrame.length > 0) {
+            apps.push({app, entry: appEntryArea({...app, visibleAreas: inFrame}, access)})
+        }
+        for (const area of app.visibleAreas) {
+            const workplace = workplaceOf(area.target)
+            if (workplace !== null) workplaces.push({app, area, workplace})
+        }
+    }
+    return {apps, workplaces}
+}
+
+/**
+ * Der Arbeitsplatz, in den die Startseite die Person schickt (`startPageRedirect`), sonst `null`.
+ * Wer nur ihn bedient, öffnet ihn im selben Fenster und sieht dort statt „Schließen“ das
+ * Konto-Menü (Spec 5.1, 5.3).
+ */
+export const soleWorkplace = (access: EventAppAccess): EventWorkplace | null => {
+    const entry = startPageRedirect(access)
+    return entry === null ? null : workplaceOf(entry.target)
 }
 
 // --- Adresse lesen ------------------------------------------------------------------------------

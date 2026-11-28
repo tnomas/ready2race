@@ -1,4 +1,10 @@
-import {AreaTarget, areaLink, eventLocation} from '../../pages/event/eventApps.ts'
+import {
+    AreaTarget,
+    areaLink,
+    EventWorkplace,
+    eventLocation,
+    workplaceOf,
+} from '../../pages/event/eventApps.ts'
 import type {CrumbLink} from './breadcrumbs.ts'
 import type {EventSettingsSearch} from './searchParams.ts'
 import {SettingsHit, settingsHitLink} from '@components/event/settings/settingsSearchLogic.ts'
@@ -58,7 +64,8 @@ export type QuickJumpSettingOption = {
     /** Wo sie steht („Regattabüro › Kasse“). */
     place: string
     link: CrumbLink
-    newWindow: boolean
+    /** „… einrichten ↗“: der Arbeitsplatz, der im eigenen Fenster aufgeht. */
+    workplace: EventWorkplace | null
 }
 
 export type QuickJumpCompetitionOption = {
@@ -294,7 +301,7 @@ export function quickJumpSettingOptions(
         label: hit.label,
         place: hit.place,
         link: settingsHitLink(eventId, hit, carry),
-        newWindow: hit.target.kind === 'workplace',
+        workplace: hit.target.kind === 'workplace' ? hit.target.workplace : null,
     }))
 }
 
@@ -360,6 +367,21 @@ export function quickJumpTarget(
             }
         case 'event':
             return {to: '/event/$eventId', params: {eventId: option.eventId}, search: {}}
+    }
+}
+
+/**
+ * Öffnet der Treffer einen Arbeitsplatz im eigenen Fenster (Spec 5.1)? Dann welchen, sonst `null`:
+ * Bereiche vom Typ Arbeitsplatz und die Einträge „… einrichten ↗“ der Einstellungen.
+ */
+export function quickJumpWorkplace(option: QuickJumpOption): EventWorkplace | null {
+    switch (option.kind) {
+        case 'section':
+            return workplaceOf(option.target)
+        case 'setting':
+            return option.workplace
+        default:
+            return null
     }
 }
 

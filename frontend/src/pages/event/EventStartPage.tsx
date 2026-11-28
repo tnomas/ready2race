@@ -35,7 +35,7 @@ import {ButtonLink, EmptyState, PageHeader, SectionHeader} from '@components/ui'
 import AreaButton from '@components/event/apps/AreaButton.tsx'
 import {requestFilterCounts} from '@components/material/materialWorkplace.ts'
 import {primaryTextColor, statusTextColor} from '../../theme/themeColors.ts'
-import {appPrimaryArea, appReadOnly, VisibleEventApp} from './eventApps.ts'
+import {appPrimaryArea, appReadOnly, areaNameKey, VisibleEventApp} from './eventApps.ts'
 import {livestreamStatus, raceOfficePhase, raceOfficeStatus} from './eventAppStatus.ts'
 import {eventDateRange} from './eventPageLogic.ts'
 
@@ -268,7 +268,7 @@ const AppRow = ({
                     target={primary.target}
                     variant={'outlined'}
                     fullWidth>
-                    {t('apps.start.openArea', {area: t(primary.labelKey)})}
+                    {t('apps.start.openArea', {area: t(areaNameKey(primary))})}
                 </AreaButton>
             </Box>
         </Box>

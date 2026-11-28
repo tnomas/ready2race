@@ -27,8 +27,11 @@ import CompetitionsAndEventDays from '@components/event/CompetitionsAndEventDays
 import EventNoticeDialog from '@components/eventNotice/EventNoticeDialog.tsx'
 import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
 import AreaButton from '@components/event/apps/AreaButton.tsx'
+import WorkplaceWindowIcon from '@components/workplace/WorkplaceWindowIcon.tsx'
+import {workplaceLinkProps} from '@components/workplace/workplaceWindow.ts'
 import {
     areaLink,
+    areaNameKey,
     areaViews,
     EventArea,
     EventTabKey,
@@ -224,7 +227,7 @@ const EventAreaPage = ({
             case 'stations':
                 return leitstand ? (
                     <AreaButton eventId={eventId} target={leitstand.target} variant={'contained'}>
-                        {t('apps.start.openArea', {area: t(leitstand.labelKey)})}
+                        {t('apps.start.openArea', {area: t(areaNameKey(leitstand))})}
                     </AreaButton>
                 ) : undefined
             case 'registrations':
@@ -290,8 +293,9 @@ const EventAreaPage = ({
                                         kind: 'workplace',
                                         workplace: 'leitstand',
                                         setup: true,
-                                    })}>
-                                    {t('apps.stations.setupLink')}
+                                    })}
+                                    {...workplaceLinkProps(eventId, 'leitstand')}>
+                                    {t('apps.stations.setupLink')} <WorkplaceWindowIcon />
                                 </TextLink>
                             </Typography>
                         )}

@@ -55,7 +55,8 @@ import {
 } from './pages/organizer/organizerTemplatesLogic.ts'
 import {readRememberedEvent} from './components/qrApp/appMemory.ts'
 import {browserStore, readLastEvent} from './utils/navigation/lastEvent.ts'
-import {startPageRedirect, workplaceBackLink} from './pages/event/eventApps.ts'
+import {startPageRedirect} from './pages/event/eventApps.ts'
+import {useWorkplaceClose} from '@components/workplace/useWorkplaceClose.ts'
 import {legacySettingsRedirect, settingsSectionLink} from './pages/event/eventSettingsPageLogic.ts'
 import {parseLeitstandSetup} from './components/timing/leitstand/setup/leitstandSetup.ts'
 import {scanRightsOf} from './components/qrApp/appAccess.ts'
@@ -752,11 +753,12 @@ export const eventTimingLeitstandRoute = createRoute({
         const {setup} = eventTimingLeitstandRoute.useSearch()
         const navigate = useNavigate()
         const user = useUser()
-        // Zurück in die App Zeitnahme (Posten), siehe `workplaceBackLink`.
+        // „Schließen“ des Arbeitsplatzes (Spec 5.3): Fenster schließen, Startseite, Konto-Menü.
+        const close = useWorkplaceClose('leitstand', eventId, user)
         return (
             <TimingLeitstandPage
                 eventId={eventId}
-                onBack={() => void navigate(workplaceBackLink(eventId, 'leitstand', user))}
+                close={close}
                 setup={{
                     part: setup,
                     onChange: part =>
@@ -1099,7 +1101,8 @@ export const appTimingLeitstandRoute = createRoute({
         return (
             <TimingLeitstandPage
                 eventId={eventId}
-                onBack={() => void navigate({to: '/app/timing'})}
+                // In der Helfer-App schließt der Leitstand zurück zur Postenwahl.
+                close={{kind: 'button', onClick: () => void navigate({to: '/app/timing'})}}
             />
         )
     }),

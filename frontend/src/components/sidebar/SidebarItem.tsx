@@ -1,7 +1,7 @@
-import {ReactElement} from 'react'
+import {MouseEvent, ReactElement} from 'react'
 import {LinkComponentProps} from '@tanstack/react-router'
 import {ListItem, ListItemIcon, ListItemText, Tooltip} from '@mui/material'
-import OpenInNew from '@mui/icons-material/OpenInNew'
+import OpenInNew from '@mui/icons-material/OpenInNewRounded'
 import {useSidebar} from './SidebarContext.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {Privilege} from '@api/types.gen.ts'
@@ -18,8 +18,11 @@ type Props = {
     active?: boolean
     /** Nur genau dieser Pfad ist aktiv, nicht seine Unterseiten. */
     exact?: boolean
-    /** Zusätzlich beim Klick, vor der Navigation (z. B. Veranstaltung für die Helfer-App merken). */
-    onNavigate?: () => void
+    /**
+     * Zusätzlich beim Klick, vor der Navigation (Veranstaltung für die Helfer-App merken,
+     * Arbeitsplatz im benannten Fenster öffnen – dann verhindert er die Navigation).
+     */
+    onNavigate?: (e: MouseEvent<HTMLAnchorElement>) => void
     /** Öffnet ein neues Fenster; der Text wird Symbol-Hinweis und zugänglicher Zusatz. */
     newWindowLabel?: string
 } & (
@@ -74,8 +77,8 @@ const SidebarItem = ({
             aria-current={controlled && active ? 'page' : undefined}
             aria-label={isOpen ? undefined : text}
             aria-description={newWindowLabel}
-            onClick={() => {
-                onNavigate?.()
+            onClick={e => {
+                onNavigate?.(e)
                 // Nur der Drawer (unter md) schließt nach dem Klick; die feste Leiste bleibt, wie
                 // sie ist. Der Drawer schließt hier und nicht erst beim Pfadwechsel, weil ein
                 // Bereichswechsel (`?tab=`) den Pfad nicht ändert.
