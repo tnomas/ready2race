@@ -12,10 +12,12 @@ import {useEntityAdministration} from '@utils/hooks.ts'
 import {CompetitionDto, EventDayDto} from '@api/types.gen.ts'
 import {Trans, useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {Button, Paper, Stack, Typography} from '@mui/material'
+import {Paper, Stack, Typography} from '@mui/material'
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined'
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
-import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
+import {ButtonLink} from '@components/ui'
+import {useSettingsLink} from '@components/event/settings/useSettingsLink.ts'
+import {eventRoute} from '@routes'
 
 type Props = {
     isChallengeEvent: boolean
@@ -32,13 +34,11 @@ const CompetitionsAndEventDays = (props: Props) => {
         t('event.eventDay.eventDay'),
     )
 
-    const appSettings = useAppSettings()
-    // Die Tage liegen nur im ⚙ Planung (ADR-0116); wer sie ändern darf, bekommt hier den Weg
-    // dorthin, statt sie suchen zu müssen (ADR-0118).
-    const daysInSettings =
-        !props.isChallengeEvent &&
-        user.checkPrivilege(updateCompetitionGlobal) &&
-        appSettings.available
+    // Die Tage liegen in Einstellungen › Planung (Spec 4.4); wer sie ändern darf, bekommt hier den
+    // Weg dorthin, statt sie suchen zu müssen (ADR-0118).
+    const {eventId} = eventRoute.useParams()
+    const daysLink = useSettingsLink(eventId, {list: 'days'})
+    const daysInSettings = !props.isChallengeEvent && user.checkPrivilege(updateCompetitionGlobal)
 
     return (
         <Stack spacing={2}>
@@ -60,14 +60,14 @@ const CompetitionsAndEventDays = (props: Props) => {
                         sx={{flex: 1, minWidth: 200}}>
                         {t('event.eventDay.inSettingsHint')}
                     </Typography>
-                    <Button
+                    <ButtonLink
+                        {...daysLink}
                         variant={'outlined'}
                         size={'small'}
                         endIcon={<SettingsOutlined />}
-                        onClick={() => appSettings.open({app: 'raceOffice', section: 'planning'})}
                         sx={{minHeight: 36, cursor: 'pointer'}}>
                         {t('event.eventDay.setUpDays')}
-                    </Button>
+                    </ButtonLink>
                 </Paper>
             )}
             <CompetitionTable

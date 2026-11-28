@@ -14,8 +14,7 @@ import {
     getGapDocumentTemplates,
     getGapDocumentTemplateTypes,
 } from '@api/sdk.gen.ts'
-import {EventDayDto, ParticipantRequirementForEventDto} from '@api/types.gen.ts'
-import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
+import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {
     OrganizerCatalogNotice,
     SettingRow,
@@ -23,17 +22,11 @@ import {
     SettingStatus,
     TextLink,
 } from '@components/ui'
-import EventDayTable from '@components/event/eventDay/EventDayTable.tsx'
-import EventDayDialog from '@components/event/eventDay/EventDayDialog.tsx'
-import RatingCategoriesForEvent from '@components/ratingCategory/RatingCategoriesForEvent.tsx'
-import ParticipantRequirementForEventTable from '@components/event/participantRequirement/ParticipantRequirementForEventTable.tsx'
-import ExportBundleCard from '@components/event/document/ExportBundleCard.tsx'
 import {
     AUTO_REFRESH_MAX_SECONDS,
     AUTO_REFRESH_MIN_SECONDS,
     clampRefreshSeconds,
 } from '@components/event/competition/excecution/autoRefresh.ts'
-import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {readTemplateGlobal, updateTemplateGlobal} from '@authorization/privileges.ts'
 import {catalogQuery} from '@utils/catalogQuery.ts'
@@ -46,6 +39,7 @@ import {
 } from './EventSettingFields.tsx'
 import {CommitTextField} from './CommitTextField.tsx'
 import {registrationPeriodSummary} from './registrationPeriodLogic.ts'
+import {SettingsListRow} from './SettingsListRow.tsx'
 import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
 import {bankAccountLabel, contactLabel, payeeState, payeeView} from './payeeLogic.ts'
 
@@ -137,18 +131,20 @@ const PlanningSection = (ro: ReadOnly) => {
     const {t} = useTranslation()
     const row = useRowText()
     const {event} = useEventSettings()
-    const days = useEntityAdministration<EventDayDto>(t('event.eventDay.eventDay'))
     return (
         <SettingSection title={t('settings.sections.planning')} {...ro}>
             {!event.challengeEvent && (
-                <SettingRow {...row('eventDays', ['schedule', 'helperApp'], true)} stacked>
-                    <EventDayTable {...days.table} />
-                    <EventDayDialog {...days.dialog} />
-                </SettingRow>
+                <SettingsListRow
+                    list={'days'}
+                    editable={!ro.readOnly}
+                    {...row('eventDays', ['schedule', 'helperApp'], true)}
+                />
             )}
-            <SettingRow {...row('ratingCategories', ['registrationForm', 'publicResults'])} stacked>
-                <RatingCategoriesForEvent embedded />
-            </SettingRow>
+            <SettingsListRow
+                list={'ratingCategories'}
+                editable={!ro.readOnly}
+                {...row('ratingCategories', ['registrationForm', 'publicResults'])}
+            />
             <EventInputSetting
                 field={'mixedTeamTerm'}
                 {...row('mixedTeamTerm', ['certificates'])}
@@ -162,10 +158,6 @@ const RegistrationsSection = (ro: ReadOnly) => {
     const {t} = useTranslation()
     const row = useRowText()
     const {event} = useEventSettings()
-    const requirements = useEntityAdministration<ParticipantRequirementForEventDto>(
-        t('participantRequirement.participantRequirements'),
-        {entityCreate: false, entityUpdate: false},
-    )
     return (
         <SettingSection
             title={t('settings.sections.registrations')}
@@ -198,11 +190,11 @@ const RegistrationsSection = (ro: ReadOnly) => {
                 field={'teamNumbersAsStartNumbers'}
                 {...row('teamNumbers', ['finalize', 'schedule', 'execution'], true)}
             />
-            <SettingRow
+            <SettingsListRow
+                list={'requirements'}
+                editable={!ro.readOnly}
                 {...row('requirements', ['participants', 'helperApp', 'dashboard'])}
-                stacked>
-                <ParticipantRequirementForEventTable {...requirements.table} />
-            </SettingRow>
+            />
         </SettingSection>
     )
 }
@@ -262,11 +254,14 @@ const RegistrationPeriodSetting = () => {
         new Date(),
     )
     const when = (iso?: string) => (iso ? format(parseISO(iso), t('format.datetime')) : '')
-    const effect = t(summary.key as `settings.raceOffice.registrationPeriod.summary.${SummaryKey}`, {
-        from: when(summary.params.from),
-        to: when(summary.params.to),
-        lateTo: when(summary.params.lateTo),
-    })
+    const effect = t(
+        summary.key as `settings.raceOffice.registrationPeriod.summary.${SummaryKey}`,
+        {
+            from: when(summary.params.from),
+            to: when(summary.params.to),
+            lateTo: when(summary.params.lateTo),
+        },
+    )
     return (
         <EventInputsSetting
             {...row('registrationPeriod', ['registrationForm', 'startPage', 'invoices'], true)}
@@ -366,7 +361,6 @@ const AutoRefreshSetting = () => {
 const ResultsSection = (ro: ReadOnly) => {
     const {t} = useTranslation()
     const row = useRowText()
-    const {event} = useEventSettings()
     const visibilities = ['FINISHED_ONLY', 'RESULTS_COMPLETE'] as const
     return (
         <SettingSection title={t('settings.sections.results')} {...ro}>
@@ -398,9 +392,11 @@ const ResultsSection = (ro: ReadOnly) => {
                 }
                 inherited={<GlobalSettingsLink />}
             />
-            <SettingRow {...row('exportBundle', ['exportPdf'])} stacked>
-                <ExportBundleCard eventId={event.id} embedded />
-            </SettingRow>
+            <SettingsListRow
+                list={'exportBundle'}
+                editable={!ro.readOnly}
+                {...row('exportBundle', ['exportPdf'])}
+            />
         </SettingSection>
     )
 }
@@ -447,11 +443,10 @@ const CashSection = (ro: ReadOnly) => {
 /** Nur wer die Vorlagen verwalten darf, bekommt den Weg dorthin (die Seite verlangt UPDATE TEMPLATE). */
 const GlobalSettingsLink = () => {
     const {t} = useTranslation()
-    const {close} = useAppSettings()
     const user = useUser()
     if (!user.checkPrivilege(updateTemplateGlobal)) return null
     return (
-        <TextLink to={'/organizer/templates'} search={{tab: 'defaults'}} onClick={close}>
+        <TextLink to={'/organizer/templates'} search={{tab: 'defaults'}}>
             {t('settings.raceOffice.globalLink')}
         </TextLink>
     )
@@ -521,7 +516,6 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
     const feedback = useFeedback()
     const {event} = useEventSettings()
     const editable = useSettingsEditable()
-    const {notifyChanged} = useAppSettings()
     const [status, setStatus] = useState<SettingStatus>('idle')
     const [stamp, setStamp] = useState(0)
 
@@ -567,7 +561,6 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
         } else {
             setStatus('saved')
             setStamp(Date.now())
-            notifyChanged()
         }
     }
 

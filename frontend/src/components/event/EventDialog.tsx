@@ -12,6 +12,7 @@ import {FormInputCheckbox} from '@components/form/input/FormInputCheckbox.tsx'
 import {FormInputSelect} from '@components/form/input/FormInputSelect.tsx'
 import {useNavigate} from '@tanstack/react-router'
 import {ACTIVATABLE_APPS} from '../../pages/event/eventApps.ts'
+import {settingsSectionLink} from '../../pages/event/eventSettingsPageLogic.ts'
 
 const defaultValues: EventCreateForm = {
     name: '',
@@ -28,21 +29,20 @@ const addAction = (formData: EventCreateForm) => addEvent({body: createEventRequ
 /**
  * „Veranstaltung anlegen" (ADR-0116): nur das Nötigste — Name, Beschreibung, Ort, die Apps
  * (ADR-0125; ohne Auswahl nur das Regattabüro) und der Challenge-Modus, der sich danach nicht mehr
- * ändern lässt. Alles Weitere stellt man danach an
- * seinem Ort ein: „Veranstaltung einrichten" (Stammdaten, Veröffentlichung) oder das Zahnrad der
- * App. Bearbeitet wird eine bestehende Veranstaltung nie mehr in diesem Dialog.
+ * ändern lässt. Alles Weitere stellt man danach auf der Einstellungsseite der Veranstaltung ein.
+ * Bearbeitet wird eine bestehende Veranstaltung nie mehr in diesem Dialog.
  */
 const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
     const {t} = useTranslation()
     const formContext = useForm<EventCreateForm>()
     const navigate = useNavigate()
 
-    // Nach dem Anlegen direkt dorthin, wo der Hinweis unten hinschickt: „Veranstaltung
-    // einrichten“ der neuen Veranstaltung (R-1). Vorher blieb man in der Liste.
+    // Nach dem Anlegen direkt dorthin, wo der Hinweis unten hinschickt: Einstellungen ›
+    // Stammdaten der neuen Veranstaltung (R-1). Vorher blieb man in der Liste.
     const addAndOpen = async (formData: EventCreateForm) => {
         const result = await addAction(formData)
         if (result.data !== undefined) {
-            void navigate({to: '/event/$eventId/setup', params: {eventId: result.data}})
+            void navigate(settingsSectionLink(result.data, 'basics'))
         }
         return result
     }

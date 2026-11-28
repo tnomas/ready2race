@@ -14,7 +14,6 @@ import {
 import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import AppsOutlined from '@mui/icons-material/AppsOutlined'
 import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline'
-import TuneOutlined from '@mui/icons-material/TuneOutlined'
 import Forward from '@mui/icons-material/Forward'
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
 import PlaceIcon from '@mui/icons-material/Place'
@@ -38,7 +37,7 @@ import {requestFilterCounts} from '@components/material/materialWorkplace.ts'
 import {primaryTextColor, statusTextColor} from '../../theme/themeColors.ts'
 import {appPrimaryArea, appReadOnly, VisibleEventApp} from './eventApps.ts'
 import {livestreamStatus, raceOfficePhase, raceOfficeStatus} from './eventAppStatus.ts'
-import {canOpenSetup, eventDateRange} from './eventPageLogic.ts'
+import {eventDateRange} from './eventPageLogic.ts'
 
 type Props = {
     event: EventDto
@@ -102,21 +101,10 @@ const EventStartPage = ({event, eventDays, apps, hasOwnRegistration}: Props) => 
         </>
     )
 
-    const actions =
-        canRegister || canOpenSetup(user.checkPrivilege) ? (
-            <>
-                {canOpenSetup(user.checkPrivilege) && (
-                    <ButtonLink
-                        to={'/event/$eventId/setup'}
-                        params={{eventId: event.id}}
-                        variant={'outlined'}
-                        startIcon={<TuneOutlined />}>
-                        {t('settings.setup.title')}
-                    </ButtonLink>
-                )}
-                {canRegister && <RegisterButton eventId={event.id} edit={hasOwnRegistration} />}
-            </>
-        ) : undefined
+    // Die Einstellungen erreicht man über das Zahnrad der Kopfleiste (Spec 4.1), nicht hier.
+    const actions = canRegister ? (
+        <RegisterButton eventId={event.id} edit={hasOwnRegistration} />
+    ) : undefined
 
     return (
         <Box>

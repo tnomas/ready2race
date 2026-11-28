@@ -13,10 +13,6 @@ export type EventIndexSearch = {
     tab?: EventTabKey
     day?: ScheduleDay
     notice?: true
-    /** Öffnet die Seitenfläche der Einstellungen: `<app>[.<abschnitt>]` (ADR-0116). */
-    settings?: string
-    /** `device`: Reiter „Dieses Gerät" der Fläche. */
-    pane?: 'device'
 }
 
 /** Für `eventIndexRoute.validateSearch`. */
@@ -24,9 +20,25 @@ export const validateEventIndexSearch = (search: Record<string, unknown>): Event
     tab: isEventTabKey(search.tab) ? search.tab : undefined,
     day: parseScheduleDay(search.day),
     notice: search.notice === true || search.notice === 'true' ? true : undefined,
-    settings:
-        typeof search.settings === 'string' && search.settings !== '' ? search.settings : undefined,
-    pane: search.pane === 'device' ? 'device' : undefined,
+})
+
+/**
+ * Search der Einstellungsseite `/event/$eventId/settings[/…]` (Spec 4.1):
+ * - `from`: Rückweg an die Stelle, von der man kam (eigener Pfad, geprüft in `splitFrom`),
+ * - `provider`: der gewählte Materialanbieter eines Kontos ohne eigene Zuordnung (Angebote).
+ */
+export type EventSettingsSearch = {
+    from?: string
+    provider?: string
+}
+
+/** Für `eventSettingsRoute.validateSearch`. */
+export const validateEventSettingsSearch = (
+    search: Record<string, unknown>,
+): EventSettingsSearch => ({
+    from: typeof search.from === 'string' && search.from !== '' ? search.from : undefined,
+    provider:
+        typeof search.provider === 'string' && search.provider !== '' ? search.provider : undefined,
 })
 
 /** Reiter der Systemseite (`/administration?tab=…`), in Anzeigereihenfolge. */

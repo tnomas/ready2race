@@ -9,7 +9,6 @@ import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {readMaterialGlobal} from '@authorization/privileges.ts'
 import {ErrorState, LoadingState, PageHeader} from '@components/ui'
-import {useAppSettingsChanged} from '@components/appbar/appSettingsContext.ts'
 import MaterialRequestsPanel from '@components/material/MaterialRequestsPanel.tsx'
 import MaterialAssignmentPanel from '@components/material/MaterialAssignmentPanel.tsx'
 import MaterialDamagesPanel from '@components/material/MaterialDamagesPanel.tsx'
@@ -69,8 +68,6 @@ const MaterialDashboardPage = () => {
 
     const overviewState = useMaterialOverview({eventId, providerId})
     const {overview, pending, error, reload} = overviewState
-    // „Vergabe geschlossen" und Angebote ändern sich im Zahnrad (ADR-0116).
-    useAppSettingsChanged(reload)
     const conflicts = useMaterialConflicts(overview)
 
     const openRequests = requestFilterCounts(overview?.requests ?? []).OPEN

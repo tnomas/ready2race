@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {createPortal} from 'react-dom'
+import {useLocation, useNavigate, useRouter} from '@tanstack/react-router'
 import {
     Alert,
     Badge,
@@ -7,7 +7,6 @@ import {
     BottomNavigationAction,
     Box,
     Chip,
-    Drawer,
     IconButton,
     Paper,
     Stack,
@@ -18,7 +17,6 @@ import {
 import LiveTvIcon from '@mui/icons-material/LiveTv'
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered'
 import {ArrowBack} from '@mui/icons-material'
-import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
 import {useTranslation} from 'react-i18next'
 import {format} from 'date-fns'
 import {
@@ -42,8 +40,7 @@ import LiveDashboardTeamDialog from '@components/event/liveDashboard/LiveDashboa
 import ClarificationDialog from '@components/event/liveDashboard/ClarificationDialog.tsx'
 import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
 import RefreshCountdown from '@components/event/liveDashboard/RefreshCountdown.tsx'
-import DashboardDeviceSettings from '@components/event/liveDashboard/DashboardDeviceSettings.tsx'
-import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
+import {fromOf, settingsSectionLink} from './eventSettingsPageLogic.ts'
 import {useShortLabels} from '@components/event/shortLabels.ts'
 import {
     DASHBOARD_COMPACT_KEY,
@@ -70,7 +67,6 @@ import {
     centeredScrollTop,
     clarificationMatches,
     DASHBOARD_FONT_SCALES,
-    dashboardCompetitionOptions,
     dashboardCrew,
     dashboardEntryDomId,
     dashboardEntryDomIdCandidates,
@@ -202,13 +198,13 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
     const wide = useMediaQuery(theme.breakpoints.up('md'))
 
     const [tab, setTab] = useState<LiveDashboardTab>('live')
-    const [pollIntervalMs, setPollIntervalMs] = useState(storedPollInterval)
+    const [pollIntervalMs] = useState(storedPollInterval)
     // Geteilt mit dem Zeitplan-Tab (siehe shortLabels.ts); hier startet es in der Kurzform.
-    const [shortLabels, toggleShortLabels] = useShortLabels(true)
+    const [shortLabels] = useShortLabels(true)
     // Geräte-lokal (siehe deviceSettings.ts): dichtere Karten und kleinere Schrift — eine dezente
-    // CSS-Stufe für kleine Bildschirme am Steg, umgeschaltet im Einstellungs-Popover.
-    const [compact, setCompact] = useDeviceFlag(DASHBOARD_COMPACT_KEY)
-    // Die Fokus-Einstellungen (12.08.2026): dieselben Schlüssel schreibt das Popover, das
+    // CSS-Stufe für kleine Bildschirme am Steg, umgeschaltet unter Einstellungen › Dieses Gerät.
+    const [compact] = useDeviceFlag(DASHBOARD_COMPACT_KEY)
+    // Die Fokus-Einstellungen (12.08.2026): dieselben Schlüssel schreibt „Dieses Gerät“, das
     // Fenster-Ereignis der deviceSettings hält beide Seiten synchron. Voreinstellungen wie dort.
     const [competitionFilter] = useDeviceList(dashboardCompetitionFilterKey(eventId))
     const [onlyToday] = useDeviceFlag(DASHBOARD_ONLY_TODAY_KEY, true)
@@ -223,17 +219,16 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
     // Lesbarkeit: dreistufige Schriftgröße NEBEN dem Kompaktmodus — beide landen im selben
     // Karten-Wrapper und verrechnen sich dort (siehe dashboardTypographySizes).
     const [fontScale] = useDeviceChoice(DASHBOARD_FONT_SCALE_KEY, 'normal', DASHBOARD_FONT_SCALES)
-    // „Dieses Gerät" der App Schiedsrichter: die Schalter hängen an dieser Seite und erscheinen
-    // per Portal in der Seitenfläche des Zahnrads (ADR-0116).
-    const appSettings = useAppSettings()
-    const {registerDevice} = appSettings
-    useEffect(() => registerDevice(), [registerDevice])
-    // Außerhalb des Rahmens (Helfer-App) gibt es kein Zahnrad der App: dort eine eigene Fläche.
-    const [localSettingsOpen, setLocalSettingsOpen] = useState(false)
+    // „Dieses Gerät" des Schiedsrichters steht auf der Einstellungsseite (Spec 4.2); die Werte
+    // liegen im Browser und werden beim Öffnen des Dashboards gelesen.
+    const navigate = useNavigate()
+    const router = useRouter()
+    const here = useLocation()
     const openDeviceSettings = () =>
-        appSettings.available
-            ? appSettings.open({app: 'referee', pane: 'device'})
-            : setLocalSettingsOpen(true)
+        void navigate({
+            ...settingsSectionLink(eventId, 'device'),
+            search: {from: fromOf(here.href, router.basepath)},
+        })
     const cacheUserId = user.loggedIn ? user.id : ''
     // Einmal lesen, dreifach verwenden: Der Startwert aller drei Zustände kommt aus demselben
     // Eintrag, und der useState-Initialisierer läuft nur beim ersten Rendern.
@@ -394,8 +389,8 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
         timingConfigData.data.timingSystem === 'RACECLOCKER'
 
     // Der Wettkampf-Filter (leer = alle) wirkt auf BEIDE Spalten und auf den Zeitstrahl — was er
-    // versteckt, soll nirgends anklickbar bleiben. Die Optionen fürs Popover kommen dagegen aus
-    // den UNgefilterten Läufen, sonst ließe sich eine getroffene Wahl nie wieder erweitern.
+    // versteckt, soll nirgends anklickbar bleiben. Die Auswahl unter „Dieses Gerät“ kommt aus den
+    // UNgefilterten Läufen, sonst ließe sich eine getroffene Wahl nie wieder erweitern.
     const allMatches = dashboard?.matches ?? []
     const allPendingSlots = dashboard?.pendingSlots ?? []
     const filteredMatches = filterMatchesByCompetitions(allMatches, competitionFilter)
@@ -403,10 +398,6 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
         allPendingSlots,
         allMatches,
         competitionFilter,
-    )
-    const competitionOptions = dashboardCompetitionOptions(
-        allMatches,
-        shortLabels ? 'short' : 'full',
     )
 
     // Der Live-Tab zeigt, was jetzt eine Handlung verlangt: die laufenden Läufe UND die, die
@@ -823,7 +814,7 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
                         }}>
                         {/* Die gefilterte Ansicht muss erkennbar sein, damit am Renntag niemand
                             Läufe „verliert": Solange der Wettkampf-Filter greift, steht das hier
-                            als Chip in der Kopfzeile — der Klick führt direkt ins Popover. */}
+                            als Chip in der Kopfzeile — der Klick führt nach Einstellungen › Dieses Gerät. */}
                         {competitionFilter.length > 0 && (
                             <Chip
                                 size="small"
@@ -844,49 +835,13 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
                                 {format(lastUpdated, t('format.timeWithSeconds'))}
                             </Typography>
                         )}
-                        {/* Nur noch Anzeige — den Takt wählt das Einstellungs-Popover daneben.
+                        {/* Nur noch Anzeige — den Takt wählt man unter Einstellungen › Dieses Gerät.
                             Der Ring zeigt den WIRKSAMEN Takt: mit stehendem Push-Kanal den
                             gestreckten Sicherheitstakt (Aktualisierungen kommen dann gepusht,
                             meist lange bevor der Ring leerläuft). */}
                         <RefreshCountdown intervalMs={effectivePollMs} lastUpdated={lastUpdated} />
-                        {!appSettings.available && (
-                            <IconButton
-                                size={'small'}
-                                aria-label={t('settings.sheet.device')}
-                                onClick={openDeviceSettings}
-                                sx={{cursor: 'pointer'}}>
-                                <SettingsOutlined fontSize={'small'} />
-                            </IconButton>
-                        )}
                     </Stack>
                 </Stack>
-                {(() => {
-                    const deviceSettings = (
-                        <DashboardDeviceSettings
-                            eventId={eventId}
-                            competitionOptions={competitionOptions}
-                            shortLabels={shortLabels}
-                            toggleShortLabels={toggleShortLabels}
-                            pollIntervalMs={pollIntervalMs}
-                            onPollIntervalChange={setPollIntervalMs}
-                            compact={compact}
-                            setCompact={setCompact}
-                        />
-                    )
-                    // Im Fragment: Das Grid prüft seine Kinder und kennt Portale nicht.
-                    if (appSettings.deviceTarget)
-                        return <>{createPortal(deviceSettings, appSettings.deviceTarget)}</>
-                    if (appSettings.available) return null
-                    return (
-                        <Drawer
-                            anchor={'right'}
-                            open={localSettingsOpen}
-                            onClose={() => setLocalSettingsOpen(false)}
-                            PaperProps={{sx: {width: 'min(420px, 100vw)', p: 2}}}>
-                            {deviceSettings}
-                        </Drawer>
-                    )
-                })()}
                 {/* Der veranstaltungsweite Hinweis (z.B. Wetterwarnung) — er hängt am selben
                     Poll wie das Dashboard und erscheint damit ohne Neuladen. */}
                 <EventNoticeBanner notice={dashboard?.notice} />

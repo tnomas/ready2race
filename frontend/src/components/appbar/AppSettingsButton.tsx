@@ -1,66 +1,56 @@
-import {IconButton, Tooltip} from '@mui/material'
+import {Tooltip} from '@mui/material'
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
 import {useTranslation} from 'react-i18next'
-import {useLocation} from '@tanstack/react-router'
+import {useLocation, useRouter} from '@tanstack/react-router'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {IconButtonLink} from '@components/ui'
 import {
-    appSettingsVisible,
     areaCarryFrom,
-    areaLink,
+    EventLocation,
     EventPlace,
+    settingsLinkFor,
 } from '../../pages/event/eventApps.ts'
-import {useAppSettings} from './appSettingsContext.ts'
+import {fromOf} from '../../pages/event/eventSettingsPageLogic.ts'
 
 type Props = {
     eventId: string
-    place: EventPlace
+    /** Wo man laut Adresse ist (`settings` auf der Einstellungsseite selbst). */
+    location: EventLocation
+    place: EventPlace | null
 }
 
 /**
- * „⚙" der geöffneten App (Design 5.2, ADR-0116): öffnet ihre Einstellungen als Seitenfläche über
- * dem Arbeitsbild. Es gibt keinen zweiten Weg dorthin. Zeitnahme und Livestream führen in ihren
- * Arbeitsplatz im Zustand „Einrichten" (Leitstand, Regie; ADR-0118).
+ * Das eine Zahnrad der Kopfleiste (Spec 4.1): ein Link auf die Einstellungsseite, in den Abschnitt
+ * des Bereichs, in dem man ist, sonst in den ersten sichtbaren. Es erscheint, sobald die Person
+ * einen Eintrag der Seite sieht, und verlässt die Hauptanwendung nie. Der Rückweg (`?from=`) ist
+ * die Stelle, von der man kam.
  */
-const AppSettingsButton = ({eventId, place}: Props) => {
+const AppSettingsButton = ({eventId, location, place}: Props) => {
     const {t} = useTranslation()
     const user = useUser()
-    const carry = areaCarryFrom(useLocation().search)
-    const sheet = useAppSettings()
-    const settings = place.app.settings
-    if (!settings || !appSettingsVisible(place.app, user)) return null
-    const label = t('apps.frame.appSettings', {app: t(place.app.nameKey)})
-
-    if (settings.kind === 'target') {
-        const active = place.area === null && settings.target.kind !== 'workplace'
-        return (
-            <Tooltip title={label}>
-                <IconButtonLink
-                    {...areaLink(eventId, settings.target, carry)}
-                    color={'inherit'}
-                    aria-label={label}
-                    aria-current={active ? 'page' : undefined}
-                    sx={{cursor: 'pointer', bgcolor: active ? 'action.selected' : undefined}}>
-                    <SettingsOutlined />
-                </IconButtonLink>
-            </Tooltip>
-        )
-    }
-
-    const open = sheet.request?.app === place.app.id
-    // Der Abschnitt des Bereichs, in dem man gerade ist (Regattabüro › Kasse → „Kasse").
-    const section = settings.sections.find(s => s.area === place.area?.id)?.id
+    const router = useRouter()
+    const current = useLocation()
+    const link = settingsLinkFor(eventId, place, user)
+    if (link === null) return null
+    const onPage = location.segment === 'settings'
+    const search = current.search as Record<string, unknown>
+    const from = onPage
+        ? typeof search.from === 'string'
+            ? search.from
+            : undefined
+        : fromOf(current.href, router.basepath)
+    const label = t('apps.frame.settings')
     return (
         <Tooltip title={label}>
-            <IconButton
+            <IconButtonLink
+                {...link}
+                search={{from, ...areaCarryFrom(search)}}
                 color={'inherit'}
                 aria-label={label}
-                aria-haspopup={'dialog'}
-                aria-expanded={open}
-                onClick={() => sheet.open({app: place.app.id, section})}
-                sx={{cursor: 'pointer', bgcolor: open ? 'action.selected' : undefined}}>
+                aria-current={onPage ? 'page' : undefined}
+                sx={{cursor: 'pointer', bgcolor: onPage ? 'action.selected' : undefined}}>
                 <SettingsOutlined />
-            </IconButton>
+            </IconButtonLink>
         </Tooltip>
     )
 }

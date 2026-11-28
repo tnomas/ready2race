@@ -1,10 +1,5 @@
 import {EventDto, Privilege} from '@api/types.gen.ts'
-import {
-    readClubOwn,
-    readEventGlobal,
-    readStaffGlobal,
-    updateResultGlobal,
-} from '@authorization/privileges.ts'
+import {readClubOwn, readEventGlobal, updateResultGlobal} from '@authorization/privileges.ts'
 
 /**
  * Reine Regeln der Veranstaltungsseite (Kopf, Ergebnisse & Urkunden), getrennt von
@@ -21,13 +16,6 @@ export const updateEventAnyScope: Privilege = {action: 'UPDATE', resource: 'EVEN
 
 export const canEditEvent = (checkPrivilege: (privilege: Privilege) => boolean): boolean =>
     checkPrivilege(updateEventAnyScope)
-
-/**
- * „Veranstaltung einrichten" öffnen: wer sie einrichtet (UPDATE EVENT) oder ihr Team sieht (READ
- * STAFF, ADR-0124) – die übrigen Abschnitte zeigt die Seite dann nur lesend.
- */
-export const canOpenSetup = (checkPrivilege: (privilege: Privilege) => boolean): boolean =>
-    canEditEvent(checkPrivilege) || checkPrivilege(readStaffGlobal)
 
 /**
  * Aktionen im Bereich „Ergebnisse & Urkunden". Sie standen bis zum 13.11.2026 verteilt auf der

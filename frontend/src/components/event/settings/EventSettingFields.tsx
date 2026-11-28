@@ -6,7 +6,6 @@ import {getEvent} from '@api/sdk.gen.ts'
 import {ApiError, EventDto} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {ErrorState, LoadingState, SettingRow, SettingStatus} from '@components/ui'
-import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
 import {isRequestNetworkError, networkError} from '@utils/request.ts'
 import {
     applyEventSettingsPatch,
@@ -48,7 +47,6 @@ export const EventSettingsProvider = ({
 }) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
-    const {notifyChanged} = useAppSettings()
     const [event, setEvent] = useState<EventDto | null>(null)
     const [status, setStatus] = useState<Record<string, SettingStatus>>({})
     const [errors, setErrors] = useState<Record<string, string | undefined>>({})
@@ -86,7 +84,6 @@ export const EventSettingsProvider = ({
                 setEvent(e => (e ? applyEventSettingsPatch(e, patch) : e))
                 setStatus(s => ({...s, [key]: 'saved'}))
                 setErrors(s => ({...s, [key]: undefined}))
-                notifyChanged()
                 return true
             }
             // Was vor dem Fehler gespeichert wurde, gilt auf dem Server – auch hier zeigen.
@@ -99,7 +96,7 @@ export const EventSettingsProvider = ({
             feedback.error(reason)
             return false
         },
-        [eventId, feedback, notifyChanged, reasonOf],
+        [eventId, feedback, reasonOf],
     )
 
     if (!event) {

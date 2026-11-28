@@ -5507,7 +5507,6 @@
       "allEvents": "All events",
       "startPage": "Event start page",
       "appSwitcher": "Switch app",
-      "appSettings": "Settings: {{app}}",
       "otherEvents": "Events",
       "lastOpened": "last opened",
       "newWindow": "opens in a new window",
@@ -5573,15 +5572,6 @@
     }
   },
   "settings": {
-    "sheet": {
-      "forEvent": "For the event",
-      "device": "This device",
-      "close": "Close settings",
-      "jumpTo": "Sections",
-      "deviceHint": "Applies only to this browser on this device and takes effect immediately.",
-      "noDevice": "This app has nothing to set for this device.",
-      "deviceElsewhere": "The settings for this device appear here while the dashboard is open."
-    },
     "sections": {
       "planning": "Planning",
       "registrations": "Registrations",
@@ -5591,7 +5581,12 @@
       "checks": "Checks",
       "displays": "Displays",
       "offers": "Offers and allocation",
-      "providers": "Providers of the event"
+      "providers": "Providers of the event",
+      "basics": "Basic data",
+      "publication": "Publication",
+      "apps": "Apps",
+      "team": "Team",
+      "device": "This device"
     },
     "section": {
       "readOnly": "Read only – changed by another role.",
@@ -5605,7 +5600,8 @@
         "liveDashboard": "Read only – changed by the judges.",
         "board": "Read only – changed by whoever runs the displays.",
         "provider": "Read only – changed by the provider.",
-        "event": "Read only – changed by whoever sets up the event."
+        "event": "Read only – changed by whoever sets up the event.",
+        "staff": "Read only – changed by whoever manages the team."
       }
     },
     "row": {
@@ -5810,7 +5806,9 @@
           "label": "Execution in a new window",
           "effect": "“To execution” opens the competition page in a new window."
         }
-      }
+      },
+      "hint": "Applies only to this browser on this device and takes effect immediately.",
+      "refereeTitle": "Judges dashboard"
     },
     "referee": {
       "checks": {
@@ -5846,14 +5844,6 @@
       "always": "{{value}} for this competition"
     },
     "setup": {
-      "title": "Set up event",
-      "subtitle": "What makes up the event as a whole. Each app is set up at its gear.",
-      "sections": {
-        "basics": "Basic data",
-        "publication": "Publication",
-        "team": "Team",
-        "apps": "Apps"
-      },
       "name": {
         "label": "Name",
         "effect": "The event is called this everywhere."
@@ -5905,6 +5895,70 @@
       "distance": "Distance (m)",
       "apps": "Apps of this event",
       "appsHint": "The race office is always included. Choose what else this event needs; you can change it at any time under “Set up event › Apps”."
+    },
+    "nav": {
+      "groups": {
+        "event": "Event",
+        "workplaces": "Workplaces",
+        "device": "This device"
+      },
+      "workplaces": {
+        "leitstand": "Set up timing",
+        "director": "Set up livestream"
+      },
+      "label": "Settings sections",
+      "opensWindow": "opens in a new window"
+    },
+    "page": {
+      "title": "Settings",
+      "back": "Back",
+      "overview": "Choose a section on the left.",
+      "overviewWorkplaces": "Timing and livestream are set up in their workplace, next to the effect.",
+      "toSections": "All sections"
+    },
+    "list": {
+      "edit": "Edit",
+      "view": "View",
+      "backTo": "Back to {{section}}",
+      "summary": {
+        "loading": "…",
+        "days": {
+          "none": "No days",
+          "one": "1 day: {{date}}",
+          "many_one": "{{count}} day: {{from}}–{{to}}",
+          "many_other": "{{count}} days: {{from}}–{{to}}"
+        },
+        "ratingCategories": {
+          "none": "No rating categories",
+          "count_one": "{{count}} rating category",
+          "count_other": "{{count}} rating categories"
+        },
+        "requirements": {
+          "none": "No requirements",
+          "count_one": "{{count}} requirement, {{active}} active",
+          "count_other": "{{count}} requirements, {{active}} active"
+        },
+        "exportBundle": {
+          "none": "Bundle is empty",
+          "count_one": "{{count}} item in the bundle",
+          "count_other": "{{count}} items in the bundle"
+        },
+        "documents": {
+          "none": "No documents",
+          "count_one": "{{count}} document",
+          "count_other": "{{count}} documents"
+        },
+        "team": {
+          "none": "Nobody assigned",
+          "count_one": "{{count}} assignment",
+          "count_other": "{{count}} assignments"
+        },
+        "providers": {
+          "none": "No provider invited",
+          "count_one": "{{count}} provider invited",
+          "count_other": "{{count}} providers invited"
+        }
+      }
     }
   },
   "team": {

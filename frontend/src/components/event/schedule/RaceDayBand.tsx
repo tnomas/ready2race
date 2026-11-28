@@ -1,3 +1,4 @@
+import {useSettingsLink} from '@components/event/settings/useSettingsLink.ts'
 import {ReactNode, useState} from 'react'
 import {Box, Button, Card, Collapse, Divider, Stack, Typography} from '@mui/material'
 import AutoModeOutlined from '@mui/icons-material/AutoModeOutlined'
@@ -62,6 +63,7 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
     const {t} = useTranslation()
     const user = useUser()
     const canCall = user.checkPrivilege(updateExecutionGlobal)
+    const raceDaySettings = useSettingsLink(eventId, {section: 'raceDay'})
     const canDashboard = user.checkPrivilege(readLiveDashboardGlobal)
     const [unplannedOpen, setUnplannedOpen] = useState(false)
 
@@ -174,13 +176,8 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
 
     const nothing = model.current.length === 0 && !model.manual && !model.waitingForRound
     const settingsLink = canCall ? (
-        // Das Zahnrad des Regattabüros, Abschnitt Renntag (ADR-0116).
-        <TextLink
-            to={'/event/$eventId'}
-            params={{eventId}}
-            search={{tab: 'schedule', settings: 'raceOffice.raceDay'}}>
-            {t('event.raceDay.band.automatic.setting')}
-        </TextLink>
+        // Einstellungen › Renntag (Spec 4.1).
+        <TextLink {...raceDaySettings}>{t('event.raceDay.band.automatic.setting')}</TextLink>
     ) : null
 
     return (

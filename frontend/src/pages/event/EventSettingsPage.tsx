@@ -1,0 +1,189 @@
+import {Suspense, useEffect, useMemo} from 'react'
+import {Box, Stack, Typography, useMediaQuery, useTheme} from '@mui/material'
+import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded'
+import {useTranslation} from 'react-i18next'
+import {useNavigate, useParams, useRouter} from '@tanstack/react-router'
+import {eventRoute, eventSettingsRoute} from '@routes'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
+import type {CrumbLink} from '@utils/navigation/breadcrumbs.ts'
+import {LoadingState, PageHeader, TextLink} from '@components/ui'
+import SettingsNav from '@components/event/settings/SettingsNav.tsx'
+import SettingsSectionContent from '@components/event/settings/SettingsSectionContent.tsx'
+import SettingsListPage from '@components/event/settings/SettingsListPage.tsx'
+import {resolveSettingsSection, settingsNav, SettingsNavEntry, startPageLink} from './eventApps.ts'
+import {
+    resolveSettingsList,
+    settingsOverviewLink,
+    settingsListTextKeys,
+    settingsSectionLink,
+    splitFrom,
+} from './eventSettingsPageLogic.ts'
+
+/** Breite der Navigation (Spec 4.2) und der Spalte der Zeilen. */
+const NAV_WIDTH = 240
+const SECTION_MAX_WIDTH = 880
+
+/**
+ * Die Einstellungen der Veranstaltung auf einer Seite (Spec 4.1/4.2): links die Navigation aus dem
+ * App-Verzeichnis, rechts genau ein Abschnitt; Listen als Unterseite in voller Breite (4.4). Am
+ * Telefon ist die Navigation die erste Ebene (`/settings`), der Abschnitt die zweite.
+ *
+ * Wer einen Abschnitt aufruft, den er nicht sieht, landet im ersten sichtbaren; wer gar keinen
+ * Eintrag sieht, auf der Startseite. Wer nur „… einrichten ↗“ sieht, bekommt die Navigation als
+ * Übersicht.
+ */
+const EventSettingsPage = () => {
+    const {t} = useTranslation()
+    const user = useUser()
+    const navigate = useNavigate()
+    const router = useRouter()
+    const theme = useTheme()
+    const phone = useMediaQuery(theme.breakpoints.down('sm'))
+    const {eventId} = eventRoute.useParams()
+    const params = useParams({strict: false}) as {section?: string; list?: string}
+    const search = eventSettingsRoute.useSearch()
+    useDocumentTitle(t('settings.page.title'))
+
+    const groups = useMemo(() => settingsNav(user), [user])
+    const requested = params.section
+    const section = requested === undefined ? null : resolveSettingsSection(requested, user)
+    const list = section === null ? null : resolveSettingsList(section, params.list)
+    const entry = groups
+        .flatMap(g => g.entries)
+        .find(
+            (e): e is Extract<SettingsNavEntry, {kind: 'section'}> =>
+                e.kind === 'section' && e.id === section,
+        )
+
+    // Tiefe Links ohne Recht, unbekannte Kennungen, abgeschaltete Apps: nie eine leere Seite.
+    const firstSection = resolveSettingsSection(undefined, user)
+    const target: CrumbLink | null =
+        groups.length === 0
+            ? startPageLink(eventId)
+            : requested === undefined
+              ? !phone && firstSection !== null
+                  ? settingsSectionLink(eventId, firstSection)
+                  : null
+              : section === null
+                ? settingsOverviewLink(eventId)
+                : section !== requested || (params.list !== undefined && list === null)
+                  ? settingsSectionLink(eventId, section)
+                  : null
+    const targetKey = target ? JSON.stringify(target) : null
+    useEffect(() => {
+        if (target === null) return
+        const toStart = target.to === '/event/$eventId'
+        void navigate({...target, ...(toStart ? {} : {search}), replace: true})
+        // nur wenn sich das Ziel ändert
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [targetKey])
+
+    // Rückweg: an die Stelle, von der man kam (`?from=`), sonst die Startseite.
+    const from = splitFrom(search.from)
+    const back: CrumbLink = from
+        ? {
+              to: from.pathname as CrumbLink['to'],
+              search: router.options.parseSearch(from.search),
+              hash: from.hash || undefined,
+          }
+        : startPageLink(eventId)
+
+    if (target !== null) return <LoadingState variant={'page'} />
+
+    const sectionLabel = section ? t(`settings.sections.${section}`) : ''
+
+    if (list !== null && section !== null) {
+        const label = t(settingsListTextKeys[list].label)
+        return (
+            <Box>
+                <PageHeader
+                    title={label}
+                    subtitle={`${t('settings.page.title')} › ${sectionLabel}`}
+                    back={{
+                        ...settingsSectionLink(eventId, section),
+                        search,
+                        label: t('settings.list.backTo', {section: sectionLabel}),
+                    }}
+                />
+                <SettingsListPage eventId={eventId} list={list} />
+            </Box>
+        )
+    }
+
+    const nav = (
+        <SettingsNav
+            eventId={eventId}
+            groups={groups}
+            current={section}
+            search={search}
+            asPage={phone}
+        />
+    )
+
+    const content =
+        entry !== undefined ? (
+            <Suspense fallback={<LoadingState />}>
+                <SettingsSectionContent
+                    key={entry.id}
+                    eventId={eventId}
+                    section={{
+                        id: entry.id,
+                        editable: entry.editable,
+                        readOnlyNote: entry.readOnlyNoteKey
+                            ? t(entry.readOnlyNoteKey as 'settings.section.readOnly')
+                            : '',
+                    }}
+                />
+            </Suspense>
+        ) : (
+            <Stack spacing={1} sx={{pt: 1}}>
+                {firstSection !== null && (
+                    <Typography variant={'body1'}>{t('settings.page.overview')}</Typography>
+                )}
+                {groups.some(g => g.id === 'workplaces') && (
+                    <Typography variant={'body2'} color={'text.secondary'}>
+                        {t('settings.page.overviewWorkplaces')}
+                    </Typography>
+                )}
+            </Stack>
+        )
+
+    return (
+        <Box>
+            <PageHeader
+                title={t('settings.page.title')}
+                back={{...back, label: t('settings.page.back')}}
+            />
+            {phone ? (
+                section === null ? (
+                    nav
+                ) : (
+                    <Stack spacing={2}>
+                        <TextLink
+                            {...settingsOverviewLink(eventId)}
+                            search={search}
+                            sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5}}>
+                            <ArrowBackRounded fontSize={'small'} />
+                            {t('settings.page.toSections')}
+                        </TextLink>
+                        {content}
+                    </Stack>
+                )
+            ) : (
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: `${NAV_WIDTH}px minmax(0, 1fr)`,
+                        columnGap: 4,
+                        alignItems: 'start',
+                    }}>
+                    <Box sx={{position: 'sticky', top: 16}}>{nav}</Box>
+                    <Box sx={{minWidth: 0, maxWidth: SECTION_MAX_WIDTH}}>{content}</Box>
+                </Box>
+            )}
+        </Box>
+    )
+}
+
+export default EventSettingsPage

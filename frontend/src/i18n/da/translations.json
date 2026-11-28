@@ -5507,7 +5507,6 @@
       "allEvents": "Alle arrangementer",
       "startPage": "Arrangementets startside",
       "appSwitcher": "Skift app",
-      "appSettings": "Indstillinger: {{app}}",
       "otherEvents": "Arrangementer",
       "lastOpened": "senest åbnet",
       "newWindow": "åbner i et nyt vindue",
@@ -5573,15 +5572,6 @@
     }
   },
   "settings": {
-    "sheet": {
-      "forEvent": "For arrangementet",
-      "device": "Denne enhed",
-      "close": "Luk indstillinger",
-      "jumpTo": "Afsnit",
-      "deviceHint": "Gælder kun i denne browser på denne enhed og virker straks.",
-      "noDevice": "I denne app er der intet at indstille for denne enhed.",
-      "deviceElsewhere": "Indstillingerne for denne enhed står her, så længe dashboardet er åbent."
-    },
     "sections": {
       "planning": "Planlægning",
       "registrations": "Tilmeldinger",
@@ -5591,7 +5581,12 @@
       "checks": "Kontroller",
       "displays": "Visninger",
       "offers": "Tilbud og tildeling",
-      "providers": "Arrangementets udbydere"
+      "providers": "Arrangementets udbydere",
+      "basics": "Stamdata",
+      "publication": "Offentliggørelse",
+      "apps": "Apps",
+      "team": "Team",
+      "device": "Denne enhed"
     },
     "section": {
       "readOnly": "Kun læsning – ændres af en anden rolle.",
@@ -5605,7 +5600,8 @@
         "liveDashboard": "Kun læsning – ændres af dommerne.",
         "board": "Kun læsning – ændres af den, der står for skærmene.",
         "provider": "Kun læsning – ændres af udbyderen.",
-        "event": "Kun læsning – ændres af den, der opretter arrangementet."
+        "event": "Kun læsning – ændres af den, der opretter arrangementet.",
+        "staff": "Kun læsning – ændres af den, der administrerer teamet."
       }
     },
     "row": {
@@ -5810,7 +5806,9 @@
           "label": "Gennemførelse i nyt vindue",
           "effect": "„Til gennemførelse“ åbner konkurrencesiden i et nyt vindue."
         }
-      }
+      },
+      "hint": "Gælder kun i denne browser på denne enhed og virker straks.",
+      "refereeTitle": "Dommer-dashboard"
     },
     "referee": {
       "checks": {
@@ -5846,14 +5844,6 @@
       "always": "{{value}} for denne konkurrence"
     },
     "setup": {
-      "title": "Indret arrangement",
-      "subtitle": "Det, der kendetegner arrangementet som helhed. Hver app indrettes ved sit tandhjul.",
-      "sections": {
-        "basics": "Stamdata",
-        "publication": "Offentliggørelse",
-        "team": "Team",
-        "apps": "Apps"
-      },
       "name": {
         "label": "Navn",
         "effect": "Sådan hedder arrangementet overalt."
@@ -5905,6 +5895,70 @@
       "distance": "Distance (m)",
       "apps": "Apps for dette arrangement",
       "appsHint": "Kapsejladskontoret er altid med. Vælg, hvad arrangementet ellers har brug for; det kan til enhver tid ændres under „Indret arrangement › Apps“."
+    },
+    "nav": {
+      "groups": {
+        "event": "Arrangement",
+        "workplaces": "Arbejdspladser",
+        "device": "Denne enhed"
+      },
+      "workplaces": {
+        "leitstand": "Indret tidtagning",
+        "director": "Indret livestream"
+      },
+      "label": "Indstillingernes afsnit",
+      "opensWindow": "åbner i nyt vindue"
+    },
+    "page": {
+      "title": "Indstillinger",
+      "back": "Tilbage",
+      "overview": "Vælg et afsnit til venstre.",
+      "overviewWorkplaces": "Tidtagning og livestream indrettes på arbejdspladsen, ved siden af virkningen.",
+      "toSections": "Alle afsnit"
+    },
+    "list": {
+      "edit": "Rediger",
+      "view": "Vis",
+      "backTo": "Tilbage til {{section}}",
+      "summary": {
+        "loading": "…",
+        "days": {
+          "none": "Ingen dage",
+          "one": "1 dag: {{date}}",
+          "many_one": "{{count}} dag: {{from}}–{{to}}",
+          "many_other": "{{count}} dage: {{from}}–{{to}}"
+        },
+        "ratingCategories": {
+          "none": "Ingen vurderingskategorier",
+          "count_one": "{{count}} vurderingskategori",
+          "count_other": "{{count}} vurderingskategorier"
+        },
+        "requirements": {
+          "none": "Ingen betingelser",
+          "count_one": "{{count}} betingelse, heraf {{active}} aktiv",
+          "count_other": "{{count}} betingelser, heraf {{active}} aktive"
+        },
+        "exportBundle": {
+          "none": "Mappen er tom",
+          "count_one": "{{count}} del i mappen",
+          "count_other": "{{count}} dele i mappen"
+        },
+        "documents": {
+          "none": "Ingen dokumenter",
+          "count_one": "{{count}} dokument",
+          "count_other": "{{count}} dokumenter"
+        },
+        "team": {
+          "none": "Ingen tildelt",
+          "count_one": "{{count}} tildeling",
+          "count_other": "{{count}} tildelinger"
+        },
+        "providers": {
+          "none": "Ingen udbyder inviteret",
+          "count_one": "{{count}} udbyder inviteret",
+          "count_other": "{{count}} udbydere inviteret"
+        }
+      }
     }
   },
   "team": {

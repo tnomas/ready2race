@@ -11,7 +11,7 @@ import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
 import {nextApps, switchOffWarning} from './eventAppsSectionLogic.ts'
 
 /**
- * „Veranstaltung einrichten › Apps" (ADR-0125): je wählbare App ein Schalter mit einem Satz, wofür
+ * Einstellungen › Veranstaltung › Apps (ADR-0125): je wählbare App ein Schalter mit einem Satz, wofür
  * sie da ist und was mit ihr verschwindet bzw. ruht. Schreibt die vollständige Liste über den
  * Abschnitt Einrichten (`writeEventSettings`) und lädt danach die Apps des Rahmens neu, damit
  * Umschalter, Startseite und Seitenleiste sofort folgen.
@@ -23,7 +23,7 @@ import {nextApps, switchOffWarning} from './eventAppsSectionLogic.ts'
  * gerade etwas daran (`GET /event/{id}/appUsage`), nennt eine Rückfrage die Zahl der Links und
  * der offenen Verbindungen; erst die Bestätigung schaltet ab.
  */
-const EventAppsSection = () => {
+const EventAppsSection = ({readOnly, readOnlyNote}: {readOnly: boolean; readOnlyNote: string}) => {
     const {t} = useTranslation()
     const {event, save, statusOf} = useEventSettings()
     const editable = useSettingsEditable()
@@ -65,9 +65,10 @@ const EventAppsSection = () => {
 
     return (
         <SettingSection
-            id={'apps'}
-            title={t('settings.setup.sections.apps')}
-            description={t('settings.setup.apps.effect')}>
+            title={t('settings.sections.apps')}
+            description={t('settings.setup.apps.effect')}
+            readOnly={readOnly}
+            readOnlyNote={readOnlyNote}>
             {ACTIVATABLE_APPS.map(id => {
                 const on = ALWAYS_ACTIVE_APPS.includes(id) || active.includes(id)
                 const fixed = ALWAYS_ACTIVE_APPS.includes(id)

@@ -1,5 +1,9 @@
 import {describe, expect, it} from 'vitest'
-import {validateAdministrationSearch, validateEventIndexSearch} from './searchParams.ts'
+import {
+    validateAdministrationSearch,
+    validateEventIndexSearch,
+    validateEventSettingsSearch,
+} from './searchParams.ts'
 
 describe('validateEventIndexSearch', () => {
     it('übernimmt gültigen Bereich und Tag', () => {
@@ -41,24 +45,29 @@ describe('validateEventIndexSearch', () => {
         expect(Object.keys(validateEventIndexSearch({tab: 'general', foo: 'bar'})).sort()).toEqual([
             'day',
             'notice',
-            'pane',
-            'settings',
             'tab',
         ])
     })
 
-    it('übernimmt die Seitenfläche der Einstellungen (ADR-0116)', () => {
-        expect(
-            validateEventIndexSearch({settings: 'raceOffice.cash', pane: 'device'}),
-        ).toMatchObject({
-            settings: 'raceOffice.cash',
-            pane: 'device',
-        })
-        expect(validateEventIndexSearch({settings: '', pane: 'x'})).toMatchObject({
-            settings: undefined,
-            pane: undefined,
+    it('kennt die Seitenfläche nicht mehr (alte Adressen leiten im beforeLoad weiter)', () => {
+        expect(validateEventIndexSearch({settings: 'raceOffice.cash', pane: 'device'})).toEqual({
+            tab: undefined,
+            day: undefined,
+            notice: undefined,
         })
         expect(validateEventIndexSearch({tab: 'settings'}).tab).toBeUndefined()
+    })
+})
+
+describe('validateEventSettingsSearch', () => {
+    it('übernimmt Rückweg und Anbieter, sonst nichts', () => {
+        expect(
+            validateEventSettingsSearch({from: '/event/e1?tab=invoices', provider: 'p1', x: 1}),
+        ).toEqual({from: '/event/e1?tab=invoices', provider: 'p1'})
+        expect(validateEventSettingsSearch({from: '', provider: 3})).toEqual({
+            from: undefined,
+            provider: undefined,
+        })
     })
 })
 

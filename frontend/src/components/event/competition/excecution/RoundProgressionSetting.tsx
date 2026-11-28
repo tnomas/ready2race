@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Button, CircularProgress, Link, Menu, MenuItem, Stack, Typography} from '@mui/material'
+import {Button, CircularProgress, Menu, MenuItem, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
@@ -8,7 +8,8 @@ import {
     useCompetitionScope,
 } from '@components/event/competition/excecution/competitionScope.ts'
 import {getRoundProgressionConfig, updateRoundProgressionConfig} from '@api/sdk.gen.ts'
-import {useAppSettings, useAppSettingsChanged} from '@components/appbar/appSettingsContext.ts'
+import {TextLink} from '@components/ui'
+import {useSettingsLink} from '@components/event/settings/useSettingsLink.ts'
 import {
     choiceFromDto,
     effectiveFromChoice,
@@ -18,14 +19,14 @@ import {
 
 /**
  * „Folgerunden automatisch erzeugen" am Wettkampf (Abweichung am Objekt, Design 7.1, ADR-0116):
- * eine Zeile „Vorgabe: an · abweichen". Die Erklärung steht bei der Vorgabe (Zahnrad des
- * Regattabüros › Renntag); „Vorgabe" springt dorthin. Abweichen speichert sofort.
+ * eine Zeile „Vorgabe: an · abweichen". Die Erklärung steht bei der Vorgabe (Einstellungen ›
+ * Renntag); „Vorgabe" springt dorthin. Abweichen speichert sofort.
  */
 const RoundProgressionSetting = (scope: CompetitionScopeProps) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
-    const settings = useAppSettings()
     const {eventId, competitionId} = useCompetitionScope(scope)
+    const defaultLink = useSettingsLink(eventId, {section: 'raceDay'})
     const [submitting, setSubmitting] = useState(false)
     const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 
@@ -33,8 +34,6 @@ const RoundProgressionSetting = (scope: CompetitionScopeProps) => {
         signal => getRoundProgressionConfig({signal, path: {eventId, competitionId}}),
         {deps: [eventId, competitionId]},
     )
-    // Ändert jemand die Vorgabe im Zahnrad, zieht die Zeile nach.
-    useAppSettingsChanged(reload)
     if (!data) return null
 
     const choice = choiceFromDto(data)
@@ -57,10 +56,6 @@ const RoundProgressionSetting = (scope: CompetitionScopeProps) => {
         }
     }
 
-    const openDefault = settings.available
-        ? () => settings.open({app: 'raceOffice', section: 'raceDay'})
-        : undefined
-
     return (
         <Stack direction={'row'} spacing={1} alignItems={'center'} flexWrap={'wrap'}>
             <Typography variant={'body2'}>
@@ -70,16 +65,7 @@ const RoundProgressionSetting = (scope: CompetitionScopeProps) => {
             <Typography variant={'body2'} color={'text.secondary'}>
                 {choice === 'INHERIT' ? (
                     <>
-                        {openDefault ? (
-                            <Link
-                                component={'button'}
-                                onClick={openDefault}
-                                sx={{cursor: 'pointer'}}>
-                                {t('settings.deviation.default')}
-                            </Link>
-                        ) : (
-                            t('settings.deviation.default')
-                        )}{' '}
+                        <TextLink {...defaultLink}>{t('settings.deviation.default')}</TextLink>{' '}
                         {t('settings.deviation.ofEvent')}
                     </>
                 ) : (

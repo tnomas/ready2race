@@ -1,3 +1,4 @@
+import {useSettingsLink} from '@components/event/settings/useSettingsLink.ts'
 import InvoiceTable from '@components/invoice/InvoiceTable.tsx'
 import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
 import {
@@ -38,6 +39,7 @@ type InvoiceType = (typeof invoiceTypes)[number]
 
 const InvoicesTab = ({event, reloadEvent}: Props) => {
     const {t} = useTranslation()
+    const cashSettings = useSettingsLink(event.id, {section: 'cash'})
     const formatMoney = useFormatMoney()
     const feedback = useFeedback()
     const user = useUser()
@@ -171,10 +173,7 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                               </>,
                               <>
                                   {t('invoice.tableHint.5')}
-                                  <InlineLink
-                                      to={'/event/$eventId'}
-                                      params={{eventId: event.id}}
-                                      search={{tab: 'invoices', settings: 'raceOffice.cash'}}>
+                                  <InlineLink {...cashSettings}>
                                       {t('invoice.tableHint.6')}
                                   </InlineLink>
                                   {t('invoice.tableHint.7')}

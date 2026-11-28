@@ -28,7 +28,6 @@ import QuickJump from '@components/appbar/QuickJump.tsx'
 import EventSwitcher from '@components/appbar/EventSwitcher.tsx'
 import AppSwitcher from '@components/appbar/AppSwitcher.tsx'
 import AppSettingsButton from '@components/appbar/AppSettingsButton.tsx'
-import {AppSettingsProvider} from '@components/appbar/AppSettingsSheet.tsx'
 import {useEventPlace} from '../pages/event/useEventPlace.ts'
 import {inactiveAppAt} from '../pages/event/eventApps.ts'
 import AppNotActivatedState from '@components/event/AppNotActivatedState.tsx'
@@ -60,7 +59,7 @@ const useIsLegacyThemeRoute = (): boolean => {
  * Verwaltungs-Theme über alles darunter (siehe theme/adminTheme.ts).
  *
  * Innerhalb einer Veranstaltung (ADR-0112) zeigt die Kopfleiste links „Veranstaltung ▾" und
- * „App ▾", rechts das Zahnrad der geöffneten App; die Seitenleiste zeigt nur die Bereiche der
+ * „App ▾", rechts das Zahnrad der Einstellungsseite (Spec 4.1); die Seitenleiste zeigt nur die Bereiche der
  * App, auf der Startseite gar keine. Außerhalb ist die Leiste die Verwaltung mit den globalen
  * Einträgen. Die zuletzt geöffnete Veranstaltung merkt sich das Gerät (`EventSwitcher`).
  */
@@ -117,240 +116,232 @@ const RootLayoutFrame = () => {
     const showModeChip = Config.mode === 'development' || Config.mode === 'test'
 
     return (
-        <AppSettingsProvider
-            eventId={user.loggedIn ? eventId : null}
-            place={`${location.pathname}?${String((location.search as {tab?: unknown}).tab ?? '')}`}>
-            <FullWidthLayoutContext.Provider value={setFullWidth}>
-                <Box
-                    sx={{
-                        minHeight: '100vh',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        bgcolor: 'canvas',
-                    }}>
-                    <AppBar position={'static'}>
-                        <Toolbar sx={{justifyContent: 'space-between', gap: 1}}>
-                            <Stack
-                                direction={'row'}
-                                spacing={{xs: 1, sm: 2}}
-                                alignItems={'center'}
-                                sx={{minWidth: 0}}>
-                                {isMobile && showSidebar && (
-                                    <IconButton
-                                        edge={'start'}
-                                        aria-label={
-                                            drawerExpanded
-                                                ? t('navigation.sidebar.collapse')
-                                                : t('navigation.sidebar.expand')
-                                        }
-                                        aria-expanded={drawerExpanded}
-                                        onClick={() => setDrawerExpanded(prev => !prev)}>
-                                        {drawerExpanded ? <MenuOpen /> : <Menu />}
-                                    </IconButton>
-                                )}
-                                <Box
-                                    component={'img'}
-                                    src={logo}
-                                    alt={'Ready2Race Logo'}
-                                    sx={{
-                                        height: {xs: 24, sm: 32, md: 40},
-                                        width: 'auto',
-                                        // Unter md braucht die Veranstaltung den Platz.
-                                        display: {
-                                            xs: user.loggedIn ? 'none' : 'block',
-                                            md: 'block',
-                                        },
-                                    }}
-                                />
-                                {customLogo && !(user.loggedIn && isMobile) && (
-                                    <>
-                                        <Typography
-                                            variant={'subtitle2'}
-                                            color={'text.secondary'}
-                                            sx={{display: {xs: 'none', sm: 'block'}}}>
-                                            {t('common.for')}
-                                        </Typography>
-                                        <Box
-                                            component={'img'}
-                                            src={customLogo}
-                                            alt={'Custom Logo'}
-                                            sx={{height: {xs: 24, sm: 32, md: 40}, width: 'auto'}}
-                                        />
-                                    </>
-                                )}
-                                {user.loggedIn && !isFullscreenWorkplace && (
-                                    <Stack
-                                        direction={'row'}
-                                        alignItems={'center'}
-                                        spacing={0.5}
-                                        sx={{minWidth: 0, pl: {xs: 0, sm: 1}}}>
-                                        <Divider
-                                            orientation={'vertical'}
-                                            flexItem
-                                            sx={{display: {xs: 'none', md: 'block'}, mr: 1}}
-                                        />
-                                        <EventSwitcher
+        <FullWidthLayoutContext.Provider value={setFullWidth}>
+            <Box
+                sx={{
+                    minHeight: '100vh',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    bgcolor: 'canvas',
+                }}>
+                <AppBar position={'static'}>
+                    <Toolbar sx={{justifyContent: 'space-between', gap: 1}}>
+                        <Stack
+                            direction={'row'}
+                            spacing={{xs: 1, sm: 2}}
+                            alignItems={'center'}
+                            sx={{minWidth: 0}}>
+                            {isMobile && showSidebar && (
+                                <IconButton
+                                    edge={'start'}
+                                    aria-label={
+                                        drawerExpanded
+                                            ? t('navigation.sidebar.collapse')
+                                            : t('navigation.sidebar.expand')
+                                    }
+                                    aria-expanded={drawerExpanded}
+                                    onClick={() => setDrawerExpanded(prev => !prev)}>
+                                    {drawerExpanded ? <MenuOpen /> : <Menu />}
+                                </IconButton>
+                            )}
+                            <Box
+                                component={'img'}
+                                src={logo}
+                                alt={'Ready2Race Logo'}
+                                sx={{
+                                    height: {xs: 24, sm: 32, md: 40},
+                                    width: 'auto',
+                                    // Unter md braucht die Veranstaltung den Platz.
+                                    display: {
+                                        xs: user.loggedIn ? 'none' : 'block',
+                                        md: 'block',
+                                    },
+                                }}
+                            />
+                            {customLogo && !(user.loggedIn && isMobile) && (
+                                <>
+                                    <Typography
+                                        variant={'subtitle2'}
+                                        color={'text.secondary'}
+                                        sx={{display: {xs: 'none', sm: 'block'}}}>
+                                        {t('common.for')}
+                                    </Typography>
+                                    <Box
+                                        component={'img'}
+                                        src={customLogo}
+                                        alt={'Custom Logo'}
+                                        sx={{height: {xs: 24, sm: 32, md: 40}, width: 'auto'}}
+                                    />
+                                </>
+                            )}
+                            {user.loggedIn && !isFullscreenWorkplace && (
+                                <Stack
+                                    direction={'row'}
+                                    alignItems={'center'}
+                                    spacing={0.5}
+                                    sx={{minWidth: 0, pl: {xs: 0, sm: 1}}}>
+                                    <Divider
+                                        orientation={'vertical'}
+                                        flexItem
+                                        sx={{display: {xs: 'none', md: 'block'}, mr: 1}}
+                                    />
+                                    <EventSwitcher
+                                        eventId={eventId}
+                                        place={place}
+                                        compact={isPhone}
+                                    />
+                                    {eventId !== null && (
+                                        <AppSwitcher
                                             eventId={eventId}
                                             place={place}
                                             compact={isPhone}
                                         />
-                                        {eventId !== null && (
-                                            <AppSwitcher
-                                                eventId={eventId}
-                                                place={place}
-                                                compact={isPhone}
-                                            />
-                                        )}
-                                    </Stack>
-                                )}
-                                {showModeChip && !isMobile && (
-                                    <Chip
-                                        size={'small'}
-                                        label={
-                                            Config.mode === 'development' ? 'Dev-Mode' : 'Test-Mode'
-                                        }
-                                        color={
-                                            Config.mode === 'development' ? 'warning' : 'secondary'
-                                        }
-                                        sx={{fontWeight: 600}}
-                                    />
-                                )}
-                            </Stack>
-                            <Stack
-                                direction={'row'}
-                                spacing={1}
-                                alignItems={'center'}
-                                sx={{flexShrink: 0}}>
-                                {eventId !== null && place !== null && (
-                                    <AppSettingsButton eventId={eventId} place={place} />
-                                )}
-                                {user.loggedIn && !isFullscreenWorkplace && <QuickJump />}
-                                {!languageSet && <LanguageWidget />}
-                                <UserWidget />
-                            </Stack>
-                        </Toolbar>
-                    </AppBar>
-                    <Box sx={{display: 'flex', position: 'relative', flex: 1}}>
-                        {!showSidebar ? null : isMobile ? (
-                            <Drawer
-                                variant="temporary"
-                                open={drawerExpanded}
-                                onClose={() => setDrawerExpanded(false)}
-                                ModalProps={{
-                                    keepMounted: true,
-                                }}
-                                className={'ready2race'}
-                                sx={{
-                                    '& .MuiDrawer-paper': {
-                                        boxSizing: 'border-box',
-                                        width: 280,
-                                    },
-                                }}>
-                                <SidebarContent
-                                    drawerExpanded={drawerExpanded}
-                                    setDrawerExpanded={setDrawerExpanded}
-                                    isSmallScreen={isMobile}
-                                    inEvent={
-                                        eventId !== null && place !== null
-                                            ? {eventId, place}
-                                            : undefined
-                                    }
+                                    )}
+                                </Stack>
+                            )}
+                            {showModeChip && !isMobile && (
+                                <Chip
+                                    size={'small'}
+                                    label={Config.mode === 'development' ? 'Dev-Mode' : 'Test-Mode'}
+                                    color={Config.mode === 'development' ? 'warning' : 'secondary'}
+                                    sx={{fontWeight: 600}}
                                 />
-                            </Drawer>
-                        ) : (
-                            <Box sx={{display: 'flex', bgcolor: 'background.paper'}}>
-                                <SidebarContent
-                                    drawerExpanded={drawerExpanded}
-                                    setDrawerExpanded={setDrawerExpanded}
-                                    isSmallScreen={isMobile}
-                                    inEvent={
-                                        eventId !== null && place !== null
-                                            ? {eventId, place}
-                                            : undefined
-                                    }
-                                />
-                            </Box>
-                        )}
-                        <Stack
-                            component={'main'}
-                            sx={{
-                                padding: {xs: 2, sm: 3, md: 4},
-                                boxSizing: 'border-box',
-                                flex: 1,
-                                minWidth: 0,
-                            }}>
-                            <Stack
-                                sx={{
-                                    width: '100%',
-                                    maxWidth: fullWidth ? 'none' : CONTENT_MAX_WIDTH,
-                                    mx: 'auto',
-                                    flex: 1,
-                                    justifyContent: 'space-between',
-                                }}>
-                                {eventId !== null && inactiveApp !== null ? (
-                                    <AppNotActivatedState eventId={eventId} app={inactiveApp} />
-                                ) : legacyTheme ? (
-                                    <LegacyThemeScope>
-                                        <Outlet />
-                                    </LegacyThemeScope>
-                                ) : (
-                                    // Außerhalb einer Veranstaltung trägt der Inhalt den gewählten Ausrichter
-                                    // als Schlüssel: Nach einem Wechsel lädt jede Seite neu, keine Daten des
-                                    // vorigen Ausrichters bleiben stehen (ADR-0127).
-                                    <Outlet
-                                        key={
-                                            eventId === null && user.loggedIn
-                                                ? (user.organizerId ?? 'none')
-                                                : 'event'
-                                        }
-                                    />
-                                )}
-                                {/* Kein „Anmelden / registrieren“ unter einem Arbeitsplatz im Vollbild: der
-                                    geteilte Posten läuft per Geräte-Link ohne Konto (Befund R-27). */}
-                                {!user.loggedIn && !isFullscreenWorkplace && (
-                                    <Stack
-                                        mt={3}
-                                        spacing={{xs: 1, sm: 2}}
-                                        direction={{xs: 'column', sm: 'row'}}
-                                        alignItems={'center'}
-                                        divider={
-                                            !isMobile && (
-                                                <Divider orientation={'vertical'} flexItem />
-                                            )
-                                        }
-                                        justifyContent={'center'}>
-                                        {!isOnLoginRoute && (
-                                            <ButtonLink
-                                                to={'/login'}
-                                                endIcon={<Login />}
-                                                fullWidth={isMobile}>
-                                                {t('user.login.login')}
-                                            </ButtonLink>
-                                        )}
-                                        {!isOnRegistrationRoute && (
-                                            <Stack
-                                                direction={isMobile ? 'column' : 'row'}
-                                                spacing={0.5}
-                                                justifyContent="center"
-                                                sx={{textAlign: 'center'}}>
-                                                <Typography
-                                                    variant={'body2'}
-                                                    color={'text.secondary'}>
-                                                    {t('user.login.signUp.message')}
-                                                </Typography>
-                                                <TextLink to="/registration" variant={'body2'}>
-                                                    {t('user.login.signUp.link')}
-                                                </TextLink>
-                                            </Stack>
-                                        )}
-                                    </Stack>
-                                )}
-                            </Stack>
+                            )}
                         </Stack>
-                    </Box>
+                        <Stack
+                            direction={'row'}
+                            spacing={1}
+                            alignItems={'center'}
+                            sx={{flexShrink: 0}}>
+                            {eventLoc !== null && user.loggedIn && (
+                                <AppSettingsButton
+                                    eventId={eventLoc.eventId}
+                                    location={eventLoc}
+                                    place={place}
+                                />
+                            )}
+                            {user.loggedIn && !isFullscreenWorkplace && <QuickJump />}
+                            {!languageSet && <LanguageWidget />}
+                            <UserWidget />
+                        </Stack>
+                    </Toolbar>
+                </AppBar>
+                <Box sx={{display: 'flex', position: 'relative', flex: 1}}>
+                    {!showSidebar ? null : isMobile ? (
+                        <Drawer
+                            variant="temporary"
+                            open={drawerExpanded}
+                            onClose={() => setDrawerExpanded(false)}
+                            ModalProps={{
+                                keepMounted: true,
+                            }}
+                            className={'ready2race'}
+                            sx={{
+                                '& .MuiDrawer-paper': {
+                                    boxSizing: 'border-box',
+                                    width: 280,
+                                },
+                            }}>
+                            <SidebarContent
+                                drawerExpanded={drawerExpanded}
+                                setDrawerExpanded={setDrawerExpanded}
+                                isSmallScreen={isMobile}
+                                inEvent={
+                                    eventId !== null && place !== null
+                                        ? {eventId, place}
+                                        : undefined
+                                }
+                            />
+                        </Drawer>
+                    ) : (
+                        <Box sx={{display: 'flex', bgcolor: 'background.paper'}}>
+                            <SidebarContent
+                                drawerExpanded={drawerExpanded}
+                                setDrawerExpanded={setDrawerExpanded}
+                                isSmallScreen={isMobile}
+                                inEvent={
+                                    eventId !== null && place !== null
+                                        ? {eventId, place}
+                                        : undefined
+                                }
+                            />
+                        </Box>
+                    )}
+                    <Stack
+                        component={'main'}
+                        sx={{
+                            padding: {xs: 2, sm: 3, md: 4},
+                            boxSizing: 'border-box',
+                            flex: 1,
+                            minWidth: 0,
+                        }}>
+                        <Stack
+                            sx={{
+                                width: '100%',
+                                maxWidth: fullWidth ? 'none' : CONTENT_MAX_WIDTH,
+                                mx: 'auto',
+                                flex: 1,
+                                justifyContent: 'space-between',
+                            }}>
+                            {eventId !== null && inactiveApp !== null ? (
+                                <AppNotActivatedState eventId={eventId} app={inactiveApp} />
+                            ) : legacyTheme ? (
+                                <LegacyThemeScope>
+                                    <Outlet />
+                                </LegacyThemeScope>
+                            ) : (
+                                // Außerhalb einer Veranstaltung trägt der Inhalt den gewählten Ausrichter
+                                // als Schlüssel: Nach einem Wechsel lädt jede Seite neu, keine Daten des
+                                // vorigen Ausrichters bleiben stehen (ADR-0127).
+                                <Outlet
+                                    key={
+                                        eventId === null && user.loggedIn
+                                            ? (user.organizerId ?? 'none')
+                                            : 'event'
+                                    }
+                                />
+                            )}
+                            {/* Kein „Anmelden / registrieren“ unter einem Arbeitsplatz im Vollbild: der
+                                    geteilte Posten läuft per Geräte-Link ohne Konto (Befund R-27). */}
+                            {!user.loggedIn && !isFullscreenWorkplace && (
+                                <Stack
+                                    mt={3}
+                                    spacing={{xs: 1, sm: 2}}
+                                    direction={{xs: 'column', sm: 'row'}}
+                                    alignItems={'center'}
+                                    divider={
+                                        !isMobile && <Divider orientation={'vertical'} flexItem />
+                                    }
+                                    justifyContent={'center'}>
+                                    {!isOnLoginRoute && (
+                                        <ButtonLink
+                                            to={'/login'}
+                                            endIcon={<Login />}
+                                            fullWidth={isMobile}>
+                                            {t('user.login.login')}
+                                        </ButtonLink>
+                                    )}
+                                    {!isOnRegistrationRoute && (
+                                        <Stack
+                                            direction={isMobile ? 'column' : 'row'}
+                                            spacing={0.5}
+                                            justifyContent="center"
+                                            sx={{textAlign: 'center'}}>
+                                            <Typography variant={'body2'} color={'text.secondary'}>
+                                                {t('user.login.signUp.message')}
+                                            </Typography>
+                                            <TextLink to="/registration" variant={'body2'}>
+                                                {t('user.login.signUp.link')}
+                                            </TextLink>
+                                        </Stack>
+                                    )}
+                                </Stack>
+                            )}
+                        </Stack>
+                    </Stack>
                 </Box>
-            </FullWidthLayoutContext.Provider>
-        </AppSettingsProvider>
+            </Box>
+        </FullWidthLayoutContext.Provider>
     )
 }
 

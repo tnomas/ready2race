@@ -5507,7 +5507,6 @@
       "allEvents": "Alle Veranstaltungen",
       "startPage": "Startseite der Veranstaltung",
       "appSwitcher": "App wechseln",
-      "appSettings": "Einstellungen: {{app}}",
       "otherEvents": "Veranstaltungen",
       "lastOpened": "zuletzt geöffnet",
       "newWindow": "öffnet in neuem Fenster",
@@ -5573,15 +5572,6 @@
     }
   },
   "settings": {
-    "sheet": {
-      "forEvent": "Für die Veranstaltung",
-      "device": "Dieses Gerät",
-      "close": "Einstellungen schließen",
-      "jumpTo": "Abschnitte",
-      "deviceHint": "Gilt nur in diesem Browser auf diesem Gerät und wirkt sofort.",
-      "noDevice": "In dieser App gibt es für dieses Gerät nichts einzustellen.",
-      "deviceElsewhere": "Die Einstellungen dieses Geräts stehen hier, solange das Dashboard geöffnet ist."
-    },
     "sections": {
       "planning": "Planung",
       "registrations": "Meldungen",
@@ -5591,7 +5581,12 @@
       "checks": "Prüfungen",
       "displays": "Anzeigen",
       "offers": "Angebote und Vergabe",
-      "providers": "Anbieter der Veranstaltung"
+      "providers": "Anbieter der Veranstaltung",
+      "basics": "Stammdaten",
+      "publication": "Veröffentlichung",
+      "apps": "Apps",
+      "team": "Team",
+      "device": "Dieses Gerät"
     },
     "section": {
       "readOnly": "Nur lesen – ändern darf eine andere Rolle.",
@@ -5605,7 +5600,8 @@
         "liveDashboard": "Nur lesen – ändern dürfen die Schiedsrichter.",
         "board": "Nur lesen – ändern darf, wer die Anzeigen bedient.",
         "provider": "Nur lesen – ändern darf der Anbieter.",
-        "event": "Nur lesen – ändern darf, wer die Veranstaltung einrichtet."
+        "event": "Nur lesen – ändern darf, wer die Veranstaltung einrichtet.",
+        "staff": "Nur lesen – ändern darf, wer das Team verwaltet."
       }
     },
     "row": {
@@ -5810,7 +5806,9 @@
           "label": "Durchführung in neuem Fenster",
           "effect": "„Zur Durchführung“ öffnet die Wettkampfseite in einem neuen Fenster."
         }
-      }
+      },
+      "hint": "Gilt nur in diesem Browser auf diesem Gerät und wirkt sofort.",
+      "refereeTitle": "Schiedsrichter-Dashboard"
     },
     "referee": {
       "checks": {
@@ -5846,14 +5844,6 @@
       "always": "für diesen Wettkampf {{value}}"
     },
     "setup": {
-      "title": "Veranstaltung einrichten",
-      "subtitle": "Was die Veranstaltung als Ganzes ausmacht. Die Arbeit der Apps richtet man an ihrem Zahnrad ein.",
-      "sections": {
-        "basics": "Stammdaten",
-        "publication": "Veröffentlichung",
-        "team": "Team",
-        "apps": "Apps"
-      },
       "name": {
         "label": "Name",
         "effect": "So heißt die Veranstaltung überall."
@@ -5905,6 +5895,70 @@
       "distance": "Strecke (m)",
       "apps": "Apps dieser Veranstaltung",
       "appsHint": "Das Regattabüro ist immer dabei. Wählen Sie, was diese Veranstaltung außerdem braucht; ändern lässt es sich jederzeit unter „Veranstaltung einrichten › Apps“."
+    },
+    "nav": {
+      "groups": {
+        "event": "Veranstaltung",
+        "workplaces": "Arbeitsplätze",
+        "device": "Dieses Gerät"
+      },
+      "workplaces": {
+        "leitstand": "Zeitnahme einrichten",
+        "director": "Livestream einrichten"
+      },
+      "label": "Abschnitte der Einstellungen",
+      "opensWindow": "öffnet in neuem Fenster"
+    },
+    "page": {
+      "title": "Einstellungen",
+      "back": "Zurück",
+      "overview": "Wähle links einen Abschnitt.",
+      "overviewWorkplaces": "Zeitnahme und Livestream richtet man im Arbeitsplatz ein, neben der Wirkung.",
+      "toSections": "Alle Abschnitte"
+    },
+    "list": {
+      "edit": "Bearbeiten",
+      "view": "Ansehen",
+      "backTo": "Zurück zu {{section}}",
+      "summary": {
+        "loading": "…",
+        "days": {
+          "none": "Keine Tage",
+          "one": "1 Tag: {{date}}",
+          "many_one": "{{count}} Tag: {{from}}–{{to}}",
+          "many_other": "{{count}} Tage: {{from}}–{{to}}"
+        },
+        "ratingCategories": {
+          "none": "Keine Wertungskategorien",
+          "count_one": "{{count}} Wertungskategorie",
+          "count_other": "{{count}} Wertungskategorien"
+        },
+        "requirements": {
+          "none": "Keine Bedingungen",
+          "count_one": "{{count}} Bedingung, davon {{active}} aktiv",
+          "count_other": "{{count}} Bedingungen, davon {{active}} aktiv"
+        },
+        "exportBundle": {
+          "none": "Mappe ist leer",
+          "count_one": "{{count}} Teil in der Mappe",
+          "count_other": "{{count}} Teile in der Mappe"
+        },
+        "documents": {
+          "none": "Keine Dokumente",
+          "count_one": "{{count}} Dokument",
+          "count_other": "{{count}} Dokumente"
+        },
+        "team": {
+          "none": "Niemand zugewiesen",
+          "count_one": "{{count}} Zuweisung",
+          "count_other": "{{count}} Zuweisungen"
+        },
+        "providers": {
+          "none": "Kein Anbieter eingeladen",
+          "count_one": "{{count}} Anbieter eingeladen",
+          "count_other": "{{count}} Anbieter eingeladen"
+        }
+      }
     }
   },
   "team": {

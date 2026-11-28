@@ -1,3 +1,4 @@
+import {useSettingsLink} from '@components/event/settings/useSettingsLink.ts'
 import {
     Alert,
     AlertTitle,
@@ -70,6 +71,7 @@ const FinalizeRegistrations = ({
     const confirmation = useConfirmation()
 
     const {eventId} = eventRoute.useParams()
+    const registrationSettings = useSettingsLink(eventId, {section: 'registrations'})
 
     const [finalized, setFinalized] = useState<false | number>(
         registrationsFinalized ? Date.now() : false,
@@ -159,16 +161,13 @@ const FinalizeRegistrations = ({
         setKeepTeamNumbersSelected(event.target.checked)
     }
 
-    // Die Regel zeigen und dorthin verweisen, wo man sie ändert (⚙ Meldungen).
+    // Die Regel zeigen und dorthin verweisen, wo man sie ändert (Einstellungen › Meldungen).
     const numbersRule = (
         <>
             <Alert
                 severity={'info'}
                 action={
-                    <TextLink
-                        to={'/event/$eventId'}
-                        params={{eventId}}
-                        search={{tab: 'registrations', settings: 'raceOffice.registrations'}}>
+                    <TextLink {...registrationSettings}>
                         {t('event.action.finalizeRegistrations.rule.change')}
                     </TextLink>
                 }>

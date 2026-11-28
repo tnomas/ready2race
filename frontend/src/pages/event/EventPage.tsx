@@ -29,9 +29,7 @@ import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
 import AreaButton from '@components/event/apps/AreaButton.tsx'
 import {
     areaLink,
-    appSettingsVisible,
     areaViews,
-    EVENT_APPS,
     EventArea,
     EventTabKey,
     locateInEvent,
@@ -40,13 +38,6 @@ import {
     visibleEventApps,
 } from './eventApps.ts'
 import EventStartPage, {EventDetails, RegisterButton} from './EventStartPage.tsx'
-import {
-    landingCarry,
-    parseSettingsParam,
-    settingsWaitsForLanding,
-    settingsWorkplaceTarget,
-} from './appSettingsLogic.ts'
-import {useAppSettings, useAppSettingsChanged} from '@components/appbar/appSettingsContext.ts'
 
 // Bereiche mit schweren Abhängigkeiten (Zeitplan mit Drag-and-drop, Schichtplan-Kalender,
 // PDF-Dialoge, Rechnungen) laden erst, wenn sie gezeigt werden. `loadChunk` lädt nach einem
@@ -86,65 +77,13 @@ const EventPage = () => {
     const {data, error, reload} = useFetch(signal => getEvent({signal, path: {eventId}}), {
         deps: [eventId],
     })
-    // Änderungen aus der Seitenfläche der Einstellungen zeigen sich sofort (ADR-0116).
-    useAppSettingsChanged(reload)
 
-    // `?settings=<app>[.<abschnitt>]` öffnet die Seitenfläche (Sprung aus alten Adressen, Band,
-    // Wettkampf) und verschwindet danach aus der Adresse.
-    const search = eventIndexRoute.useSearch()
-    const appSettings = useAppSettings()
-    const settingsRequest = parseSettingsParam(search.settings, search.pane)
-    // Zeitnahme und Livestream richtet man in ihrem Arbeitsplatz ein (ADR-0118):
-    // `?settings=timing|livestream` führt dorthin — aber nur, wer das Zahnrad der App sieht; alle
-    // anderen bleiben auf der Startseite (sonst endete der Sprung in einer Sperre oder einem
-    // Arbeitsplatz, den das App-Verzeichnis ihnen gar nicht zeigt).
-    const workplaceTarget = settingsRequest ? settingsWorkplaceTarget(settingsRequest) : null
-    const workplaceApp = EVENT_APPS.find(a => a.id === settingsRequest?.app)
-    const workplaceSetup =
-        workplaceTarget && workplaceApp && appSettingsVisible(workplaceApp, user)
-            ? workplaceTarget
-            : null
-    // Wer nur eine App bedient, wird von der Startseite in sie weitergeleitet. Der Sprung ins
-    // Einrichten hat Vorrang – sonst überholte die Weiterleitung ihn. Erst mit den Apps der
+    // Wer nur eine App bedient, wird von der Startseite in sie weitergeleitet. Erst mit den Apps der
     // Veranstaltung (`activeApps`, ADR-0125): vorher gälten alle als aktiviert, und die Weiterleitung
-    // führte in eine abgeschaltete App („nicht aktiviert“) statt auf die Startseite.
+    // führte in eine abgeschaltete App („nicht aktiviert“) statt auf die Startseite. Alte Adressen
+    // der Einstellungen (`?settings=`) leitet schon die Route weiter.
     const redirectArea =
-        activeTab === null && !workplaceSetup && user.activeApps !== undefined
-            ? startPageRedirect(user)
-            : null
-    // Leitet die Startseite weiter, öffnet die Fläche erst am Ziel – sie gehört zu ihrem Ort, der
-    // Wechsel schlösse sie sonst gleich wieder. Die Weiterleitung nimmt `?settings=` dafür mit.
-    const settingsWaiting = settingsWaitsForLanding({
-        onStartPage: activeTab === null,
-        workplaceSetup: workplaceSetup !== null,
-        appsKnown: user.activeApps !== undefined,
-        redirects: redirectArea !== null,
-    })
-    useEffect(() => {
-        if (!settingsRequest || !appSettings.available || settingsWaiting) return
-        if (workplaceTarget) {
-            void navigate(
-                workplaceSetup
-                    ? {...areaLink(eventId, workplaceSetup), replace: true}
-                    : {
-                          to: '/event/$eventId',
-                          params: {eventId},
-                          search: {tab: search.tab, day: search.day},
-                          replace: true,
-                      },
-            )
-            return
-        }
-        appSettings.open(settingsRequest)
-        void navigate({
-            to: '/event/$eventId',
-            params: {eventId},
-            search: {tab: search.tab, day: search.day},
-            replace: true,
-        })
-        // nur wenn der Parameter kommt
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search.settings, search.pane, appSettings.available, settingsWaiting])
+        activeTab === null && user.activeApps !== undefined ? startPageRedirect(user) : null
 
     // Zeitraum für den Kopf der Startseite aus den Tagen; ohne Tage bleibt er einfach weg.
     const {data: eventDays} = useFetch(
@@ -181,19 +120,8 @@ const EventPage = () => {
     // Genau eine App: die Startseite führt direkt hinein (Design 5.2).
     useEffect(() => {
         if (redirectArea === null) return
-        const link = areaLink(eventId, redirectArea.target)
-        // Nur ein Reiter der Veranstaltungsseite trägt die Fläche (`?settings=`).
-        const carry =
-            redirectArea.target.kind === 'tab'
-                ? {
-                      search: {
-                          tab: redirectArea.target.tab,
-                          ...landingCarry({settings: search.settings, pane: search.pane}),
-                      },
-                  }
-                : {}
-        void navigate({...link, ...carry, replace: true})
-    }, [redirectArea, eventId, navigate, search.settings, search.pane])
+        void navigate({...areaLink(eventId, redirectArea.target), replace: true})
+    }, [redirectArea, eventId, navigate])
 
     if (!data) {
         if (error) {

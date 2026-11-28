@@ -41,6 +41,7 @@ import {writeStreamSceneDeviceToken} from './utils/stream/sceneToken.ts'
 import {
     validateAdministrationSearch,
     validateEventIndexSearch,
+    validateEventSettingsSearch,
 } from './utils/navigation/searchParams.ts'
 import {validateCompetitionSearch} from './pages/event/competitionPageLogic.ts'
 import type {ClubTab} from './pages/club/ClubsPage.tsx'
@@ -55,9 +56,8 @@ import {
 import {readRememberedEvent} from './components/qrApp/appMemory.ts'
 import {browserStore, readLastEvent} from './utils/navigation/lastEvent.ts'
 import {startPageRedirect, workplaceBackLink} from './pages/event/eventApps.ts'
-import {legacySettingsTarget} from './pages/event/appSettingsLogic.ts'
+import {legacySettingsRedirect, settingsSectionLink} from './pages/event/eventSettingsPageLogic.ts'
 import {parseLeitstandSetup} from './components/timing/leitstand/setup/leitstandSetup.ts'
-import {canOpenSetup} from './pages/event/eventPageLogic.ts'
 import {scanRightsOf} from './components/qrApp/appAccess.ts'
 import {parseResultsTabSearch} from './pages/results/resultsTab.ts'
 import {Outlet} from '@tanstack/react-router'
@@ -107,7 +107,7 @@ const UsersPage = lazyPage(() => import('./pages/user/UsersPage.tsx'))
 const UserPage = lazyPage(() => import('./pages/user/UserPage.tsx'))
 const EventsPage = lazyPage(() => import('./pages/event/EventsPage.tsx'))
 const EventPage = lazyPage(() => import('./pages/event/EventPage.tsx'))
-const EventSetupPage = lazyPage(() => import('./pages/event/EventSetupPage.tsx'))
+const EventSettingsPage = lazyPage(() => import('./pages/event/EventSettingsPage.tsx'))
 const CompetitionPage = lazyPage(() => import('./pages/event/CompetitionPage.tsx'))
 const EventDayPage = lazyPage(() => import('./pages/event/EventDayPage.tsx'))
 const EventInfoPage = lazyPage(() => import('./pages/event/EventInfoPage.tsx'))
@@ -523,33 +523,16 @@ export const eventIndexRoute = createRoute({
                 replace: true,
             })
         }
-        // Alter Bereich „Einstellungen": auf das zuständige Zahnrad bzw. „Veranstaltung
-        // einrichten" (ADR-0116).
-        if (rawTab === 'settings') {
-            const target = legacySettingsTarget(location.hash)
-            if (target.kind === 'timingSetup') {
-                throw redirect({
-                    to: '/event/$eventId/timing/leitstand',
-                    params: {eventId: params.eventId},
-                    search: {setup: 'basics'},
-                    hash: '',
-                    replace: true,
-                })
-            }
-            throw target.kind === 'setup'
-                ? redirect({
-                      to: '/event/$eventId/setup',
-                      params: {eventId: params.eventId},
-                      replace: true,
-                  })
-                : redirect({
-                      to: '/event/$eventId',
-                      params: {eventId: params.eventId},
-                      search: {tab: target.tab, settings: target.settings},
-                      hash: '',
-                      replace: true,
-                  })
-        }
+        // Alte Adressen der Einstellungen (Lesezeichen, Mails): `?tab=settings#…` (bis 14.11.2026)
+        // und `?settings=<app>[.<abschnitt>][&pane=device]` (Seitenfläche bis E2) führen auf die
+        // Einstellungsseite bzw. wie bisher in den Arbeitsplatz von Zeitnahme und Livestream.
+        const raw = location.search as Record<string, unknown>
+        const legacy = legacySettingsRedirect(
+            params.eventId,
+            {settings: raw.settings, pane: raw.pane, tab: rawTab, hash: location.hash},
+            context,
+        )
+        if (legacy !== null) throw redirect({...legacy, hash: '', replace: true})
         if (!context.loggedIn) {
             throw redirect({
                 to: '/results/event/$eventId',
@@ -561,14 +544,41 @@ export const eventIndexRoute = createRoute({
     },
 })
 
-/** „Veranstaltung einrichten" (ADR-0116): Stammdaten und Veröffentlichung. */
+/**
+ * Die Einstellungen der Veranstaltung auf einer Seite (Spec 4.1): links die Navigation, rechts ein
+ * Abschnitt (`$section`), Listen als Unterseiten (`$section/$list`). Welche Abschnitte die Person
+ * sieht, entscheidet die Seite aus dem App-Verzeichnis (sie kennt die Apps der Veranstaltung);
+ * `?from=` ist der Rückweg an die Stelle, von der man kam.
+ */
+export const eventSettingsRoute = createRoute({
+    getParentRoute: () => eventRoute,
+    path: 'settings',
+    component: EventSettingsPage,
+    validateSearch: validateEventSettingsSearch,
+    beforeLoad: ({context, location}) => checkAuth(context, location),
+})
+
+export const eventSettingsIndexRoute = createRoute({
+    getParentRoute: () => eventSettingsRoute,
+    path: '/',
+})
+
+export const eventSettingsSectionRoute = createRoute({
+    getParentRoute: () => eventSettingsRoute,
+    path: '$section',
+})
+
+export const eventSettingsListRoute = createRoute({
+    getParentRoute: () => eventSettingsRoute,
+    path: '$section/$list',
+})
+
+/** „Veranstaltung einrichten" gibt es nicht mehr: Stammdaten der Einstellungsseite. */
 export const eventSetupRoute = createRoute({
     getParentRoute: () => eventRoute,
     path: '/setup',
-    component: EventSetupPage,
-    beforeLoad: ({context, location}) => {
-        checkAuth(context, location)
-        if (!canOpenSetup(context.checkPrivilege)) throw redirect({to: '/dashboard'})
+    beforeLoad: ({params}) => {
+        throw redirect({...settingsSectionLink(params.eventId, 'basics'), replace: true})
     },
 })
 
@@ -856,12 +866,12 @@ export const eventMaterialRoute = createRoute({
     validateSearch: validateMaterialEventSearch,
     beforeLoad: ({context, location, params}) => {
         checkAuth(context, location, readMaterialOwn)
-        // Alter Reiter „Einstellungen": das Zahnrad der App über der Startseite (ADR-0116).
-        if ((location.search as Record<string, unknown>).tab === 'settings') {
+        // Alter Reiter „Einstellungen": Angebote auf der Einstellungsseite (Spec 4.1).
+        const raw = location.search as Record<string, unknown>
+        if (raw.tab === 'settings') {
             throw redirect({
-                to: '/event/$eventId',
-                params: {eventId: params.eventId},
-                search: {settings: 'material.offers'},
+                ...settingsSectionLink(params.eventId, 'offers'),
+                search: typeof raw.provider === 'string' ? {provider: raw.provider} : {},
                 replace: true,
             })
         }
@@ -1388,6 +1398,11 @@ const routeTree = rootRoute.addChildren([
             eventRoute.addChildren([
                 eventIndexRoute,
                 eventSetupRoute,
+                eventSettingsRoute.addChildren([
+                    eventSettingsIndexRoute,
+                    eventSettingsSectionRoute,
+                    eventSettingsListRoute,
+                ]),
                 eventRegistrationRoute,
                 eventInfoRoute,
                 eventStreamScenesRoute,
