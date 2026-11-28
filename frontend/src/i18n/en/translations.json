@@ -5985,5 +5985,65 @@
       "who": "Document templates are created by the organizer's management under Templates & Master Data › Documents & requirements.",
       "empty": "No document template yet"
     }
+  },
+  "organizer": {
+    "landing": {
+      "subtitle": "Events and contact",
+      "notFound": "This organizer does not exist.",
+      "current": "Running and upcoming",
+      "past": "Past",
+      "contact": "Contact",
+      "empty": {
+        "title": "No events yet",
+        "description": "As soon as this organizer publishes an event, it appears here."
+      }
+    },
+    "settings": {
+      "title": "Organizer",
+      "nav": "Organizer",
+      "saved": "Saved.",
+      "saveFailed": "Saving failed.",
+      "shortNameTaken": "This short address is already taken.",
+      "installationDefault": "as the installation",
+      "master": {
+        "title": "Master data and sender",
+        "description": "How the organizer is called, where its entry page is and in whose name its mails are sent."
+      },
+      "name": {
+        "label": "Name",
+        "effect": "The server shows this name as the heading of the entry page."
+      },
+      "shortName": {
+        "label": "Short address",
+        "effect": "The server finds the entry page by this short address; old links break after a change.",
+        "preview": "Entry page: {{url}}",
+        "invalid": "Only lower case letters, digits and hyphens (not at the edges)."
+      },
+      "senderName": {
+        "label": "Sender name",
+        "effect": "The server uses this name as sender of mails about events and team; empty means the installation's."
+      },
+      "replyTo": {
+        "label": "Reply-to address",
+        "effect": "Replies to mails about events and team go to this address; empty means the installation's."
+      },
+      "affects": {
+        "entryPage": "Entry page",
+        "eventPages": "Pages of the events",
+        "helperApp": "Helper app of an event",
+        "mails": "Registration confirmation, invoice, team invitation, certificates, material"
+      },
+      "appearance": {
+        "title": "Appearance",
+        "description": "Colours, font and logo on this organizer's pages.",
+        "label": "Appearance",
+        "effect": "The server delivers this theme for the entry page and every page of its events.",
+        "own": "own",
+        "inherited": "as the installation",
+        "editorTitle": "Own appearance",
+        "editorInfo": "Initial values are the installation's as long as no own appearance is saved. Administration and race day workplaces keep their own density and alarm colours.",
+        "reset": "Reset to the installation"
+      }
+    }
   }
 }

@@ -16,6 +16,7 @@ import {
     Settings,
     Work,
     Workspaces,
+    Storefront,
 } from '@mui/icons-material'
 import {Box, Divider, IconButton, ListSubheader, Tooltip, Typography} from '@mui/material'
 import AppAreaNav from '@components/sidebar/AppAreaNav.tsx'
@@ -32,11 +33,11 @@ import {
     readRoleGlobal,
     readUserGlobal,
     updateTemplateGlobal,
+    readTemplateGlobal,
 } from '@authorization/privileges.ts'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useThemeConfig} from '@contexts/theme/ThemeContext.ts'
-import Config from '../../Config.ts'
 
 type Props = {
     drawerExpanded: boolean
@@ -52,7 +53,7 @@ type Props = {
 const SidebarContent = ({...props}: Props) => {
     const {t} = useTranslation()
     const user = useUser()
-    const {themeConfig} = useThemeConfig()
+    const {logoUrl} = useThemeConfig()
     const location = useLocation()
     const router = useRouter()
     // „Material" ist der Arbeitsplatz des Anbieters (Wahl, Dashboard, Flotte); die Stammdaten
@@ -66,14 +67,12 @@ const SidebarContent = ({...props}: Props) => {
             readUserGlobal,
             readRoleGlobal,
             updateTemplateGlobal,
+            readTemplateGlobal,
             readMaterialGlobal,
             readAdministrationConfigGlobal,
         ].some(privilege => user.checkPrivilege(privilege))
 
-    const showCustomLogo =
-        themeConfig?.customLogo?.enabled === true &&
-        themeConfig.customLogo?.filename !== null &&
-        themeConfig.customLogo.filename !== undefined
+    const showCustomLogo = logoUrl !== null
 
     return (
         <Sidebar
@@ -219,6 +218,13 @@ const SidebarContent = ({...props}: Props) => {
                                 privilege={updateTemplateGlobal}
                                 to={'/config'}
                             />
+                            {/* Auftritt des Ausrichters (ADR-0126); C3 hängt ihn in den Bereich „Ausrichter“. */}
+                            <SidebarItem
+                                text={t('organizer.settings.nav')}
+                                icon={<Storefront />}
+                                privilege={readTemplateGlobal}
+                                to={'/organizer'}
+                            />
                             <SidebarItem
                                 text={t('navigation.titles.materialAdmin')}
                                 icon={<Sailing />}
@@ -271,7 +277,7 @@ const SidebarContent = ({...props}: Props) => {
                                 </Typography>
                                 <Box
                                     component={'img'}
-                                    src={`${Config.logosUrl}/${themeConfig.customLogo.filename}`}
+                                    src={logoUrl ?? undefined}
                                     alt={'Custom Logo'}
                                     sx={{
                                         height: {xs: 36, sm: 44},

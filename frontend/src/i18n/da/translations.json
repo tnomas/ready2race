@@ -5985,5 +5985,65 @@
       "who": "Dokumentskabeloner oprettes af arrangørens ledelse under Skabeloner og stamdata › Dokumenter og krav.",
       "empty": "Ingen dokumentskabelon oprettet endnu"
     }
+  },
+  "organizer": {
+    "landing": {
+      "subtitle": "Arrangementer og kontakt",
+      "notFound": "Denne arrangør findes ikke.",
+      "current": "I gang og kommende",
+      "past": "Tidligere",
+      "contact": "Kontakt",
+      "empty": {
+        "title": "Endnu ingen arrangementer",
+        "description": "Så snart denne arrangør offentliggør et arrangement, vises det her."
+      }
+    },
+    "settings": {
+      "title": "Arrangør",
+      "nav": "Arrangør",
+      "saved": "Gemt.",
+      "saveFailed": "Kunne ikke gemme.",
+      "shortNameTaken": "Denne korte adresse er allerede i brug.",
+      "installationDefault": "som installationen",
+      "master": {
+        "title": "Stamdata og afsender",
+        "description": "Hvad arrangøren hedder, hvor dens startside ligger, og i hvis navn dens mails sendes."
+      },
+      "name": {
+        "label": "Navn",
+        "effect": "Serveren viser dette navn som overskrift på startsiden."
+      },
+      "shortName": {
+        "label": "Kort adresse",
+        "effect": "Serveren finder startsiden via denne korte adresse; gamle links holder op med at virke efter en ændring.",
+        "preview": "Startside: {{url}}",
+        "invalid": "Kun små bogstaver, tal og bindestreger (ikke i kanten)."
+      },
+      "senderName": {
+        "label": "Afsendernavn",
+        "effect": "Serveren bruger dette navn som afsender af mails om arrangementer og team; tom betyder installationens."
+      },
+      "replyTo": {
+        "label": "Svaradresse",
+        "effect": "Svar på mails om arrangementer og team går til denne adresse; tom betyder installationens."
+      },
+      "affects": {
+        "entryPage": "Startside",
+        "eventPages": "Arrangementernes sider",
+        "helperApp": "Hjælper-app for et arrangement",
+        "mails": "Tilmeldingsbekræftelse, faktura, teaminvitation, diplomer, materiel"
+      },
+      "appearance": {
+        "title": "Udseende",
+        "description": "Farver, skrifttype og logo på denne arrangørs sider.",
+        "label": "Udseende",
+        "effect": "Serveren leverer dette tema til startsiden og alle sider for dens arrangementer.",
+        "own": "eget",
+        "inherited": "som installationen",
+        "editorTitle": "Eget udseende",
+        "editorInfo": "Startværdierne er installationens, så længe intet eget udseende er gemt. Administration og arbejdspladser på løbsdagen beholder deres egen tæthed og alarmfarver.",
+        "reset": "Nulstil til installationen"
+      }
+    }
   }
 }

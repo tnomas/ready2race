@@ -5985,5 +5985,65 @@
       "who": "Dokumentvorlagen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Dokumente & Bedingungen an.",
       "empty": "Noch keine Dokumentvorlage angelegt"
     }
+  },
+  "organizer": {
+    "landing": {
+      "subtitle": "Veranstaltungen und Kontakt",
+      "notFound": "Diesen Ausrichter gibt es nicht.",
+      "current": "Laufend und demnächst",
+      "past": "Vergangen",
+      "contact": "Kontakt",
+      "empty": {
+        "title": "Noch keine Veranstaltungen",
+        "description": "Sobald dieser Ausrichter eine Veranstaltung veröffentlicht, steht sie hier."
+      }
+    },
+    "settings": {
+      "title": "Ausrichter",
+      "nav": "Ausrichter",
+      "saved": "Gespeichert.",
+      "saveFailed": "Speichern fehlgeschlagen.",
+      "shortNameTaken": "Diese Kurzadresse ist schon vergeben.",
+      "installationDefault": "wie die Installation",
+      "master": {
+        "title": "Stammdaten und Absender",
+        "description": "Wie der Ausrichter nach außen heißt, wo seine Einstiegsseite liegt und in wessen Namen seine Mails gehen."
+      },
+      "name": {
+        "label": "Name",
+        "effect": "Der Server zeigt diesen Namen als Überschrift der Einstiegsseite."
+      },
+      "shortName": {
+        "label": "Kurzadresse",
+        "effect": "Der Server findet die Einstiegsseite über diese Kurzadresse; alte Links laufen nach einer Änderung ins Leere.",
+        "preview": "Einstiegsseite: {{url}}",
+        "invalid": "Nur Kleinbuchstaben, Ziffern und Bindestriche (nicht am Rand)."
+      },
+      "senderName": {
+        "label": "Absendername",
+        "effect": "Der Server setzt diesen Namen als Absender der Mails von Veranstaltungen und Team; leer gilt der der Installation."
+      },
+      "replyTo": {
+        "label": "Antwortadresse",
+        "effect": "Antworten auf Mails von Veranstaltungen und Team gehen an diese Adresse; leer gilt die der Installation."
+      },
+      "affects": {
+        "entryPage": "Einstiegsseite",
+        "eventPages": "Seiten der Veranstaltungen",
+        "helperApp": "Helfer-App einer Veranstaltung",
+        "mails": "Meldebestätigung, Rechnung, Team-Einladung, Urkunden, Material"
+      },
+      "appearance": {
+        "title": "Erscheinungsbild",
+        "description": "Farben, Schrift und Logo auf den Seiten dieses Ausrichters.",
+        "label": "Erscheinungsbild",
+        "effect": "Der Server liefert dieses Theme für die Einstiegsseite und jede Seite seiner Veranstaltungen.",
+        "own": "eigenes",
+        "inherited": "wie die Installation",
+        "editorTitle": "Eigenes Erscheinungsbild",
+        "editorInfo": "Startwerte sind die der Installation, solange kein eigenes gespeichert ist. Verwaltung und Renntag-Arbeitsplätze behalten ihre eigene Dichte und Alarmfarben.",
+        "reset": "Auf die Installation zurücksetzen"
+      }
+    }
   }
 }

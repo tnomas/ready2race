@@ -88,7 +88,7 @@ const RootLayoutFrame = () => {
 
     const location = useLocation()
     const matchRoute = useMatchRoute()
-    const {themeConfig} = useThemeConfig()
+    const {logoUrl: customLogo} = useThemeConfig()
     const logo = Config.r2rLogoUrl
 
     const languageSet = Boolean(document.getElementById('ready2race-root')!.dataset.lng)
@@ -114,10 +114,6 @@ const RootLayoutFrame = () => {
         }
     }, [location.pathname, isMobile])
 
-    const customLogo =
-        themeConfig?.customLogo?.enabled && themeConfig?.customLogo?.filename
-            ? `${Config.logosUrl}/${themeConfig.customLogo.filename}`
-            : null
     const showModeChip = Config.mode === 'development' || Config.mode === 'test'
 
     return (

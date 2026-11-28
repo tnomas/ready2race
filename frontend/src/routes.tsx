@@ -23,6 +23,7 @@ import {
     readUserGlobal,
     updateAppTimingGlobal,
     updateTemplateGlobal,
+    readTemplateGlobal,
     updateTimingGlobal,
     readLiveDashboardGlobal,
     readStreamGlobal,
@@ -94,6 +95,7 @@ const withPreload = <C extends object>(page: Preloadable, component: C) =>
 // Die Konstanten unten sind Komponenten in einer Datei, die auch Routen exportiert. Fast Refresh
 // lädt routes.tsx deshalb ohnehin komplett neu; die Seiten selbst bleiben HMR-fähig.
 /* eslint-disable react-refresh/only-export-components */
+import ThemeScopeRoot from './contexts/theme/ThemeScopeRoot.tsx'
 const RootLayout = lazyPage(() => import('./layouts/RootLayout.tsx'))
 const LoginPage = lazyPage(() => import('./pages/user/LoginPage.tsx'))
 const UsersPage = lazyPage(() => import('./pages/user/UsersPage.tsx'))
@@ -124,6 +126,8 @@ const EventRegistrationCreatePage = lazyPage(
 const ConfigurationPage = lazyPage(() => import('./pages/ConfigurationPage.tsx'))
 const AcceptInvitationPage = lazyPage(() => import('./pages/user/AcceptInvitationPage.tsx'))
 const Dashboard = lazyPage(() => import('./pages/Dashboard.tsx'))
+const OrganizerLandingPage = lazyPage(() => import('./pages/organizer/OrganizerLandingPage.tsx'))
+const OrganizerSettingsPage = lazyPage(() => import('./pages/organizer/OrganizerSettingsPage.tsx'))
 const LandingPage = lazyPage(() => import('./pages/LandingPage.tsx'))
 const AppLayout = lazyPage(() => import('./layouts/AppLayout.tsx'))
 const AppLoginPage = lazyPage(() => import('./pages/app/AppLoginPage.tsx'))
@@ -202,6 +206,8 @@ const displayRoute = {
 } as const
 
 export const rootRoute = createRootRouteWithContext<User>()({
+    // Meldet dem ThemeProvider den Kontext der Seite (Erscheinungsbild des Ausrichters, ADR-0126).
+    component: ThemeScopeRoot,
     // Die Startsprache kommt als eigenes Stück (siehe i18n/config.ts). Bis sie da ist, rendert
     // keine Seite - sonst blitzte jede deutsche Sitzung kurz englisch auf. Die Seiten-Stücke lädt
     // der Router währenddessen parallel.
@@ -361,6 +367,26 @@ export const rolesIndexRoute = createRoute({
     component: RolesPage,
     beforeLoad: ({context, location}) => {
         checkAuth(context, location, readRoleGlobal)
+    },
+})
+
+/** Einstiegsseite eines Ausrichters unter seiner Kurzadresse (ADR-0126); öffentlich. */
+export const organizerLandingRoute = createRoute({
+    getParentRoute: () => mainLayoutRoute,
+    path: 'o/$slug',
+    component: OrganizerLandingPage,
+})
+
+/**
+ * Auftritt des Ausrichters der Verwaltung (ADR-0126): Stammdaten, Einstiegsadresse, Erscheinungsbild,
+ * Absender. Eigene Route, damit C3 sie in den Bereich „Ausrichter“ umhängen kann.
+ */
+export const organizerSettingsRoute = createRoute({
+    getParentRoute: () => mainLayoutRoute,
+    path: 'organizer',
+    component: OrganizerSettingsPage,
+    beforeLoad: ({context, location}) => {
+        checkAuth(context, location, readTemplateGlobal)
     },
 })
 
@@ -1262,6 +1288,8 @@ const routeTree = rootRoute.addChildren([
         indexRoute,
         loginRoute,
         dashboardRoute,
+        organizerLandingRoute,
+        organizerSettingsRoute,
         configurationRoute.addChildren([configurationIndexRoute]),
         administrationRoute.addChildren([administrationIndexRoute]),
         eventsRoute.addChildren([

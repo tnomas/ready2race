@@ -1,15 +1,55 @@
 import React, {useEffect, useState} from 'react'
 import {Alert, Box, Button, Paper, TextField, Typography} from '@mui/material'
 import {useThemeConfig} from '@contexts/theme/ThemeContext.ts'
+import type {ThemeConfigDto, UpdateThemeRequest} from '@api/types.gen.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useTranslation} from 'react-i18next'
 import {resetThemeConfig, updateThemeConfig} from '../../api'
 import {useFeedback} from '@utils/hooks.ts'
 import {runRequest} from '@utils/request.ts'
 
+/** Was das Formular speichert: Farben und Schalter, dazu wahlweise neue Dateien. */
+export type ThemeSaveBody = {request: UpdateThemeRequest; fontFile?: File; logoFile?: File}
+
+export type ThemeEditorProps = {
+    /** Das gespeicherte Theme (Startwerte des Formulars); `null` = Vorgaben. */
+    themeConfig: ThemeConfigDto | null
+    save: (body: ThemeSaveBody) => Promise<{data?: unknown; error?: unknown}>
+    reset: () => Promise<{data?: unknown; error?: unknown}>
+    /** Nach erfolgreichem Speichern oder Zurücksetzen (Theme neu laden). */
+    onChanged: () => Promise<void>
+    title?: string
+    info?: string
+    resetLabel?: string
+}
+
+/** Das Theme der Installation (Verwaltung › Konfiguration). */
 export function ThemeConfigForm() {
+    const {installationThemeConfig, reloadTheme} = useThemeConfig()
+    return (
+        <ThemeEditor
+            themeConfig={installationThemeConfig}
+            save={body => updateThemeConfig({body})}
+            reset={() => resetThemeConfig()}
+            onChanged={reloadTheme}
+        />
+    )
+}
+
+/**
+ * Baustein zum Bearbeiten eines Themes: für die Installation und für einen Ausrichter (ADR-0126)
+ * dieselben Felder und Dateiprüfungen.
+ */
+export function ThemeEditor({
+    themeConfig,
+    save,
+    reset,
+    onChanged,
+    title,
+    info,
+    resetLabel,
+}: ThemeEditorProps) {
     const {t} = useTranslation()
-    const {themeConfig, reloadTheme} = useThemeConfig()
     const {confirmAction} = useConfirmation()
     const feedback = useFeedback()
 
@@ -83,44 +123,42 @@ export function ThemeConfigForm() {
     const handleSubmit = () => {
         confirmAction(
             async () => {
-                const {data, error} = await runRequest(setLoading, () =>
-                    updateThemeConfig({
-                        body: {
-                            request: {
-                                primary: {
-                                    main: primaryMain,
-                                    light: primaryLight,
-                                },
-                                textColor: {
-                                    primary: textColorPrimary,
-                                    secondary: textColorSecondary,
-                                },
-                                actionColors: {
-                                    success: actionColorSuccess,
-                                    warning: actionColorWarning,
-                                    error: actionColorError,
-                                    info: actionColorInfo,
-                                },
-                                backgroundColor,
-                                enableCustomFont:
-                                    enableCustomFont &&
-                                    (fontFile !== null || currentFontFilename !== null),
-                                enableCustomLogo:
-                                    enableCustomLogo &&
-                                    (logoFile !== null || currentLogoFilename !== null),
+                const {error} = await runRequest(setLoading, () =>
+                    save({
+                        request: {
+                            primary: {
+                                main: primaryMain,
+                                light: primaryLight,
                             },
-                            fontFile: fontFile || undefined,
-                            logoFile: logoFile || undefined,
+                            textColor: {
+                                primary: textColorPrimary,
+                                secondary: textColorSecondary,
+                            },
+                            actionColors: {
+                                success: actionColorSuccess,
+                                warning: actionColorWarning,
+                                error: actionColorError,
+                                info: actionColorInfo,
+                            },
+                            backgroundColor,
+                            enableCustomFont:
+                                enableCustomFont &&
+                                (fontFile !== null || currentFontFilename !== null),
+                            enableCustomLogo:
+                                enableCustomLogo &&
+                                (logoFile !== null || currentLogoFilename !== null),
                         },
+                        fontFile: fontFile || undefined,
+                        logoFile: logoFile || undefined,
                     }),
                 )
 
-                if (data) {
-                    await reloadTheme()
+                if (!error) {
+                    await onChanged()
                     feedback.success(t('administration.theme.success.updated'))
                     setFontFile(null)
                     setLogoFile(null)
-                } else if (error) {
+                } else {
                     feedback.error(t('administration.theme.errors.updateFailed'))
                 }
             },
@@ -137,14 +175,14 @@ export function ThemeConfigForm() {
     const handleReset = () => {
         confirmAction(
             async () => {
-                const {data, error} = await runRequest(setLoading, () => resetThemeConfig())
+                const {error} = await runRequest(setLoading, reset)
 
-                if (data) {
-                    await reloadTheme()
+                if (!error) {
+                    await onChanged()
                     feedback.success(t('administration.theme.success.reset'))
                     setFontFile(null)
                     setLogoFile(null)
-                } else if (error) {
+                } else {
                     feedback.error(t('administration.theme.errors.resetFailed'))
                 }
             },
@@ -161,10 +199,10 @@ export function ThemeConfigForm() {
     return (
         <Paper sx={{p: 3}}>
             <Typography variant="h2" gutterBottom>
-                {t('administration.theme.title')}
+                {title ?? t('administration.theme.title')}
             </Typography>
             <Alert severity="info" sx={{mb: 3}}>
-                {t('administration.theme.info')}
+                {info ?? t('administration.theme.info')}
             </Alert>
 
             <Box sx={{display: 'flex', flexDirection: 'column', gap: 3}}>
@@ -369,7 +407,7 @@ export function ThemeConfigForm() {
                         {t('administration.theme.submit')}
                     </Button>
                     <Button variant="outlined" onClick={handleReset} disabled={loading}>
-                        {t('administration.theme.reset')}
+                        {resetLabel ?? t('administration.theme.reset')}
                     </Button>
                 </Box>
             </Box>

@@ -1,3 +1,4 @@
+import {useThemeConfig} from '@contexts/theme/ThemeContext.ts'
 import React, {
     createContext,
     PropsWithChildren,
@@ -58,6 +59,12 @@ export const AppSessionProvider: React.FC<PropsWithChildren> = ({children}) => {
     useEffect(() => {
         forgetLegacyAppFunction(localStorage)
     }, [])
+
+    // Die Helfer-App trägt das Erscheinungsbild des Ausrichters ihrer Veranstaltung (ADR-0126).
+    const {setScope} = useThemeConfig()
+    useEffect(() => {
+        setScope(eventId ? {kind: 'event', eventId} : null)
+    }, [eventId, setScope])
 
     const userId = user.loggedIn ? user.id : ''
     const scanRights = useMemo(() => scanRightsOf(user.checkPrivilege), [user])
