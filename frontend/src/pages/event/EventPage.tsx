@@ -40,7 +40,12 @@ import {
     visibleEventApps,
 } from './eventApps.ts'
 import EventStartPage, {EventDetails, RegisterButton} from './EventStartPage.tsx'
-import {parseSettingsParam, settingsWorkplaceTarget} from './appSettingsLogic.ts'
+import {
+    landingCarry,
+    parseSettingsParam,
+    settingsWaitsForLanding,
+    settingsWorkplaceTarget,
+} from './appSettingsLogic.ts'
 import {useAppSettings, useAppSettingsChanged} from '@components/appbar/appSettingsContext.ts'
 
 // Bereiche mit schweren Abhängigkeiten (Zeitplan mit Drag-and-drop, Schichtplan-Kalender,
@@ -107,8 +112,16 @@ const EventPage = () => {
         activeTab === null && !workplaceSetup && user.activeApps !== undefined
             ? startPageRedirect(user)
             : null
+    // Leitet die Startseite weiter, öffnet die Fläche erst am Ziel – sie gehört zu ihrem Ort, der
+    // Wechsel schlösse sie sonst gleich wieder. Die Weiterleitung nimmt `?settings=` dafür mit.
+    const settingsWaiting = settingsWaitsForLanding({
+        onStartPage: activeTab === null,
+        workplaceSetup: workplaceSetup !== null,
+        appsKnown: user.activeApps !== undefined,
+        redirects: redirectArea !== null,
+    })
     useEffect(() => {
-        if (!settingsRequest || !appSettings.available) return
+        if (!settingsRequest || !appSettings.available || settingsWaiting) return
         if (workplaceTarget) {
             void navigate(
                 workplaceSetup
@@ -131,7 +144,7 @@ const EventPage = () => {
         })
         // nur wenn der Parameter kommt
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search.settings, search.pane, appSettings.available])
+    }, [search.settings, search.pane, appSettings.available, settingsWaiting])
 
     // Zeitraum für den Kopf der Startseite aus den Tagen; ohne Tage bleibt er einfach weg.
     const {data: eventDays} = useFetch(
@@ -168,8 +181,19 @@ const EventPage = () => {
     // Genau eine App: die Startseite führt direkt hinein (Design 5.2).
     useEffect(() => {
         if (redirectArea === null) return
-        void navigate({...areaLink(eventId, redirectArea.target), replace: true})
-    }, [redirectArea, eventId, navigate])
+        const link = areaLink(eventId, redirectArea.target)
+        // Nur ein Reiter der Veranstaltungsseite trägt die Fläche (`?settings=`).
+        const carry =
+            redirectArea.target.kind === 'tab'
+                ? {
+                      search: {
+                          tab: redirectArea.target.tab,
+                          ...landingCarry({settings: search.settings, pane: search.pane}),
+                      },
+                  }
+                : {}
+        void navigate({...link, ...carry, replace: true})
+    }, [redirectArea, eventId, navigate, search.settings, search.pane])
 
     if (!data) {
         if (error) {

@@ -11,9 +11,11 @@ import {
     visibleSettingsSections,
 } from './eventApps.ts'
 import {
+    landingCarry,
     legacySettingsTarget,
     parseSettingsParam,
     settingsParam,
+    settingsWaitsForLanding,
     settingsWorkplaceTarget,
 } from './appSettingsLogic.ts'
 
@@ -262,5 +264,41 @@ describe('alte Adressen ?tab=settings#…', () => {
             const target = legacySettingsTarget(hash)
             expect(target.kind === 'sheet' && parseSettingsParam(target.settings)).toBeTruthy()
         }
+    })
+})
+
+describe('settingsWaitsForLanding', () => {
+    const base = {onStartPage: true, workplaceSetup: false, appsKnown: true, redirects: false}
+
+    test('Startseite ohne Weiterleitung: die Fläche öffnet sofort', () => {
+        expect(settingsWaitsForLanding(base)).toBe(false)
+    })
+
+    test('Startseite mit Weiterleitung: erst landen, dann öffnen', () => {
+        expect(settingsWaitsForLanding({...base, redirects: true})).toBe(true)
+    })
+
+    test('Apps der Veranstaltung noch unbekannt: warten, ob weitergeleitet wird', () => {
+        expect(settingsWaitsForLanding({...base, appsKnown: false})).toBe(true)
+    })
+
+    test('in einem Bereich oder beim Sprung ins Einrichten wird nicht gewartet', () => {
+        expect(settingsWaitsForLanding({...base, onStartPage: false, redirects: true})).toBe(false)
+        expect(settingsWaitsForLanding({...base, workplaceSetup: true, appsKnown: false})).toBe(
+            false,
+        )
+    })
+})
+
+describe('landingCarry', () => {
+    test('nimmt ?settings= und ?pane= in die Weiterleitung mit', () => {
+        expect(landingCarry({settings: 'raceOffice.cash', pane: 'device'})).toEqual({
+            settings: 'raceOffice.cash',
+            pane: 'device',
+        })
+    })
+
+    test('ohne Parameter nimmt sie nichts mit', () => {
+        expect(landingCarry({})).toEqual({})
     })
 })

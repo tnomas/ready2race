@@ -78,3 +78,33 @@ export function settingsWorkplaceTarget(request: SettingsRequest): AreaTarget | 
     const s = EVENT_APPS.find(a => a.id === request.app)?.settings
     return s?.kind === 'target' ? s.target : null
 }
+
+/**
+ * Wartet `?settings=` auf die Landung der Startseite? Die Seitenfläche gehört zu dem Ort, an dem
+ * sie aufgeht; leitet die Startseite in eine App weiter (eine bediente App, ADR-0114), schlösse der
+ * Ortswechsel eine schon geöffnete Fläche gleich wieder. Solange die Apps der Veranstaltung noch
+ * nicht feststehen, ist offen, ob weitergeleitet wird. Der Sprung ins Einrichten eines
+ * Arbeitsplatzes (ADR-0118) hat Vorrang und wartet nie.
+ */
+export function settingsWaitsForLanding(input: {
+    onStartPage: boolean
+    workplaceSetup: boolean
+    appsKnown: boolean
+    redirects: boolean
+}): boolean {
+    return input.onStartPage && !input.workplaceSetup && (!input.appsKnown || input.redirects)
+}
+
+/**
+ * Was die Weiterleitung von der Startseite in einen Bereich aus der Adresse mitnimmt:
+ * `?settings=`/`?pane=` der Anfrage, damit die Fläche am Ziel aufgeht.
+ */
+export function landingCarry(search: {settings?: string; pane?: 'device'}): {
+    settings?: string
+    pane?: 'device'
+} {
+    return {
+        ...(search.settings !== undefined ? {settings: search.settings} : {}),
+        ...(search.pane !== undefined ? {pane: search.pane} : {}),
+    }
+}
