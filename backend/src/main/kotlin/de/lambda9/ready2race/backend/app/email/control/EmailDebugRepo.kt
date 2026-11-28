@@ -16,6 +16,9 @@ object EmailDebugRepo {
         val body: String,
         val bodyIsHtml: Boolean,
         val recipient: String,
+        /** Absendername und Antwortadresse des Ausrichters; `null` = Installation (ADR-0126). */
+        val senderName: String?,
+        val replyTo: String?,
         val sentAt: LocalDateTime?,
         val createdAt: LocalDateTime,
         val error: String?,
@@ -75,6 +78,8 @@ object EmailDebugRepo {
                 body = emailRecord.body,
                 bodyIsHtml = emailRecord.bodyIsHtml,
                 recipient = emailRecord.recipient,
+                senderName = emailRecord.senderName,
+                replyTo = emailRecord.replyTo,
                 sentAt = emailRecord.sentAt,
                 createdAt = emailRecord.createdAt,
                 error = emailRecord.lastError,

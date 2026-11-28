@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.certificate.boundary
 
+import de.lambda9.ready2race.backend.app.email.entity.MailSender
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
@@ -345,7 +346,8 @@ object CertificateService {
                     name = "certificate_of_participation_${event.name}_${participant.firstname}_${participant.lastname}.pdf",
                     data = bytes,
                 )
-            )
+            ),
+            sender = MailSender.Organizer(event.organizer),
         )
 
         job.delete()

@@ -521,6 +521,14 @@ private fun generateEmailDebugHtml(
                                     <span class="detail-value">${escapeHtml(email.recipient)}</span>
                                 </div>
                                 <div class="detail-meta-row">
+                                    <span class="detail-label">From name:</span>
+                                    <span class="detail-value">${escapeHtml(email.senderName ?: "(installation)")}</span>
+                                </div>
+                                <div class="detail-meta-row">
+                                    <span class="detail-label">Reply-To:</span>
+                                    <span class="detail-value">${escapeHtml(email.replyTo ?: "(installation)")}</span>
+                                </div>
+                                <div class="detail-meta-row">
                                     <span class="detail-label">Status:</span>
                                     <span class="detail-value"><span class="status-badge $status">$statusText</span></span>
                                 </div>
@@ -624,6 +632,8 @@ private fun generateEmailDebugHtml(
                     append("\"body\":${if (email.bodyIsHtml) email.body.toJsonString() else escapeHtml(email.body).toJsonString()},")
                     append("\"bodyIsHtml\":${email.bodyIsHtml},")
                     append("\"recipient\":${escapeHtml(email.recipient).toJsonString()},")
+                    append("\"senderName\":${escapeHtml(email.senderName ?: "(installation)").toJsonString()},")
+                    append("\"replyTo\":${escapeHtml(email.replyTo ?: "(installation)").toJsonString()},")
                     append("\"sentAt\":${email.sentAt?.format(dateFormatter)?.toJsonString() ?: "null"},")
                     append("\"createdAt\":${email.createdAt.format(dateFormatter).toJsonString()},")
                     append("\"status\":${status.toJsonString()},")
@@ -691,6 +701,14 @@ private fun generateEmailDebugHtml(
                         <div class="detail-meta-row">
                             <span class="detail-label">To:</span>
                             <span class="detail-value">${'$'}{email.recipient}</span>
+                        </div>
+                        <div class="detail-meta-row">
+                            <span class="detail-label">From name:</span>
+                            <span class="detail-value">${'$'}{email.senderName}</span>
+                        </div>
+                        <div class="detail-meta-row">
+                            <span class="detail-label">Reply-To:</span>
+                            <span class="detail-value">${'$'}{email.replyTo}</span>
                         </div>
                         <div class="detail-meta-row">
                             <span class="detail-label">Status:</span>

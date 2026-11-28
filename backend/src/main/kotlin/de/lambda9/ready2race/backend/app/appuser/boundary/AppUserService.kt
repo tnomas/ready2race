@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.appuser.boundary
 
+import de.lambda9.ready2race.backend.app.email.entity.MailSender
 import de.lambda9.ready2race.backend.app.auth.entity.AccessScope
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
 import de.lambda9.ready2race.backend.app.auth.boundary.Access
@@ -681,6 +682,7 @@ object AppUserService {
             recipient = request.email,
             content = content,
             priority = EmailPriority.HIGH,
+            sender = MailSender.Platform,
         )
 
         !AppUserRegistrationToEmailRepo.create(
@@ -950,6 +952,7 @@ object AppUserService {
                 recipient = request.email,
                 content = content,
                 // todo: Email Priority = high?
+                sender = MailSender.Platform,
             )
         }
         noData
@@ -1103,6 +1106,7 @@ object AppUserService {
                 EmailService.enqueue(
                     recipient = representative.email,
                     content = content,
+                    sender = MailSender.Platform,
                 )
             }
         }

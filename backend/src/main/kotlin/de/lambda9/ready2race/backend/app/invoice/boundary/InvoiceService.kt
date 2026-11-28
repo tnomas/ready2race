@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.invoice.boundary
 
+import de.lambda9.ready2race.backend.app.email.entity.MailSender
 import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
 
@@ -421,6 +422,7 @@ object InvoiceService {
                                 attachments = listOf(
                                     EmailAttachment(filename, bytes)
                                 ),
+                                sender = MailSender.Organizer(event.organizer),
                             )
                         }
                     }

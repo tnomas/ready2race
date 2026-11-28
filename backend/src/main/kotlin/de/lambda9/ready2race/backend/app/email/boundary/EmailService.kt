@@ -2,6 +2,9 @@ package de.lambda9.ready2race.backend.app.email.boundary
 
 import java.util.UUID
 import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
+import de.lambda9.ready2race.backend.app.organizer.control.OrganizerRepo
+import de.lambda9.ready2race.backend.app.email.entity.MailSender
+import de.lambda9.ready2race.backend.app.email.entity.MailSenderValues
 import com.fasterxml.jackson.module.kotlin.readValue
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.appuser.boundary.AppUserService.fullName
@@ -94,7 +97,9 @@ object EmailService {
         dontSendBefore: LocalDateTime = LocalDateTime.now(),
         keepAfterSending: Duration = Duration.ZERO,
         appUserId: UUID = SYSTEM_USER,
+        sender: MailSender = MailSender.OfRequest,
     ): App<Nothing, UUID> = App.comprehension {
+        val from = !senderOf(sender)
 
         val now = LocalDateTime.now()
         val (body, bodyIsHtml) = when (val body = content.body) {
@@ -118,6 +123,8 @@ object EmailService {
                 createdBy = appUserId,
                 updatedAt = now,
                 updatedBy = appUserId,
+                senderName = from.name,
+                replyTo = from.replyTo,
             )
         ).orDie()
 
@@ -132,6 +139,24 @@ object EmailService {
         ).orDie()
 
         KIO.ok(id)
+    }
+
+    /**
+     * Die eine Stelle, die den Absender einer Mail bestimmt (ADR-0126): Absendername und Antwortadresse
+     * des Ausrichters, sonst die der Installation. Beim Einreihen festgehalten, damit Versand und
+     * Dev-Ansicht dasselbe zeigen, auch wenn der Ausrichter später etwas ändert.
+     */
+    fun senderOf(sender: MailSender): App<Nothing, MailSenderValues> = KIO.comprehension {
+        val organizer = when (sender) {
+            MailSender.Platform -> null
+            is MailSender.Organizer -> sender.id
+            MailSender.OfRequest -> !OrganizerContext.ofRequestOrNull()
+        }
+        val record = if (organizer == null) null else !OrganizerRepo.get(organizer).orDie()
+        KIO.ok(
+            if (record == null) MailSenderValues.installation
+            else MailSenderValues(name = record.mailSenderName, replyTo = record.mailReplyTo)
+        )
     }
 
     /** Ausgang eines Versandversuchs; beide Fälle werden committet. */
@@ -186,7 +211,9 @@ object EmailService {
             !KIO.effect<Throwable?> {
                 smtp.createMailer().sendMail(
                     EmailBuilder.startingBlank()
-                        .from(smtp.from.name, smtp.from.address)
+                        // Technische Adresse immer die der Installation (SMTP-Konto, Zustellbarkeit);
+                        // Name und Antwortadresse des Ausrichters, sonst der Installation (ADR-0126).
+                        .from(email.senderName ?: smtp.from.name, smtp.from.address)
                         .to(email.recipient)
                         .applyNotNull(email.cc) { cc(it) }
                         .applyNotNull(email.bcc) { bcc(it) }
@@ -196,7 +223,7 @@ object EmailService {
                             { withHTMLText(email.body) },
                             { withPlainText(email.body) }
                         )
-                        .applyNotNull(smtp.replyTo) { withReplyTo(it) }
+                        .applyNotNull(email.replyTo ?: smtp.replyTo) { withReplyTo(it) }
                         .withAttachments(attachments)
                         .buildEmail()
                 )
