@@ -5445,7 +5445,7 @@
       },
       "speaker": {
         "name": "Announcer",
-        "description": "For the commentary: current and next race, start list, results and timing on one screen."
+        "description": "For the commentary: current and next race, start list and results on one screen, plus live timing when the timing app is on."
       },
       "livestream": {
         "name": "Livestream",

@@ -5445,7 +5445,7 @@
       },
       "speaker": {
         "name": "Speaker",
-        "description": "Til kommenteringen: aktuelt og næste løb, startliste, resultater og tidtagning på én skærm."
+        "description": "Til kommenteringen: aktuelt og næste løb, startliste og resultater på én skærm, med tidtagning slået til også dens live-status."
       },
       "livestream": {
         "name": "Livestream",

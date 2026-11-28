@@ -5445,7 +5445,7 @@
       },
       "speaker": {
         "name": "Sprecher",
-        "description": "Für die Moderation: aktueller und nächster Lauf, Startliste, Ergebnisse und Zeitnahme auf einem Bildschirm."
+        "description": "Für die Moderation: aktueller und nächster Lauf, Startliste und Ergebnisse auf einem Bildschirm, mit eingeschalteter Zeitnahme auch ihre Live-Lage."
       },
       "livestream": {
         "name": "Livestream",

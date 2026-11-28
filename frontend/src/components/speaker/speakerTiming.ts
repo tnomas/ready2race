@@ -156,6 +156,23 @@ export type SpeakerTiming = {
     hasTimingData: boolean
 }
 
+/**
+ * Die leere Lage, wenn die App Zeitnahme der Veranstaltung abgeschaltet ist (ADR-0125): Das
+ * Sprecher-Board rechnet seine Ableitungen dann ohne Abrufe und ohne Kanal.
+ */
+export const NO_SPEAKER_TIMING: SpeakerTiming = {
+    wsStatus: 'CONNECTING',
+    stations: [],
+    sequences: new Map(),
+    index: buildTimingIndex([]),
+    teamProgress: new Map(),
+    finishTicker: [],
+    falseStarts: [],
+    dismissFalseStart: () => {},
+    serverNow: () => null,
+    hasTimingData: false,
+}
+
 export function useSpeakerTiming(eventId: string, tickerLimit: number): SpeakerTiming {
     const clock = useServerClock()
     const [falseStarts, setFalseStarts] = useState<FalseStartEvent[]>([])

@@ -27,7 +27,11 @@ import {
     SpeakerMatch,
 } from '@components/speaker/speakerData.ts'
 import {summarizeFeeds} from '@components/speaker/speakerFeeds.ts'
-import {useSpeakerTiming} from '@components/speaker/speakerTiming.ts'
+import {
+    NO_SPEAKER_TIMING,
+    SpeakerTiming,
+    useSpeakerTiming,
+} from '@components/speaker/speakerTiming.ts'
 import {
     loadSpeakerSettings,
     resolveSpeakerColors,
@@ -49,7 +53,7 @@ import AppNotActivatedState from '@components/event/AppNotActivatedState.tsx'
 
 const inactiveSpeaker = EVENT_APPS.find(a => a.id === 'speaker')!
 import {format} from 'date-fns'
-import {useEffect, useMemo, useRef, useState} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 
 const FETCH_LIMIT = 500
@@ -70,13 +74,13 @@ const POLL_BASE_MS = 30_000
  * sie weiterklickt. Der Zeitstrahl bleibt als einklappbarer Streifen darüber erhalten.
  */
 const SpeakerBoardPage = () => {
-    const {t} = useTranslation()
     const {eventId} = useParams({from: '/speaker/event/$eventId'})
     // Außerhalb des Rahmens: Rechte dieser Veranstaltung selbst verengen (ADR-0124).
     const unscoped = useUser()
-    const {data: eventData} = useFetch(signal => getEvent({signal, path: {eventId}}), {
-        deps: [eventId],
-    })
+    const {data: eventData, error: eventError} = useFetch(
+        signal => getEvent({signal, path: {eventId}}),
+        {deps: [eventId]},
+    )
     // Mit den aktivierten Apps der Veranstaltung (ADR-0125), wie `EventUserScope` im Rahmen.
     const activeApps = eventData?.apps
     const user = useMemo(
@@ -85,20 +89,84 @@ const SpeakerBoardPage = () => {
     )
     const hasOtherApps = user.loggedIn && visibleEventApps(user).length > 1
 
+    // Die Einstellungen stehen hier oben, weil die Zeitnahme-Quelle (unten) die Länge des
+    // Zieleinlauf-Tickers braucht und unterhalb der Wahl zwischen beiden Zweigen liegt.
+    const [settings, setSettings] = useState<SpeakerSettings>(loadSpeakerSettings)
+    const updateSettings = useCallback(
+        (update: Partial<SpeakerSettings>) =>
+            setSettings(previous => {
+                const next = {...previous, ...update}
+                saveSpeakerSettings(next)
+                return next
+            }),
+        [],
+    )
+
+    // Erst mit der Veranstaltung steht fest, ob die Zeitnahme eingeschaltet ist; vorher würde der
+    // Zweig mit Zeitnahme montiert, ihre Abrufe laufen, und das Board würde danach neu aufgebaut.
+    // Scheitert der Abruf, gilt wie im Rahmen jede App als eingeschaltet.
+    if (!eventData && !eventError) {
+        return <Throbber />
+    }
+
+    // Tiefer Link, während die App Sprecher abgeschaltet ist (ADR-0125).
+    if (eventData && !isAppIdActive('speaker', user)) {
+        return <AppNotActivatedState eventId={eventId} app={inactiveSpeaker} />
+    }
+
+    const boardProps: SpeakerBoardProps = {
+        eventId,
+        eventName: eventData?.name,
+        user,
+        hasOtherApps,
+        settings,
+        updateSettings,
+    }
+    // Spuren der Zeitnahme im Sprecher fragen das App-Verzeichnis (ADR-0125): Ist sie abgeschaltet,
+    // laufen weder ihre Abrufe noch ihr Kanal, und das Zeitnahme-Feld fehlt.
+    return isAppIdActive('timing', user) ? (
+        <SpeakerBoardWithTiming {...boardProps} />
+    ) : (
+        <SpeakerBoard {...boardProps} timing={null} />
+    )
+}
+
+type SpeakerBoardProps = {
+    eventId: string
+    eventName: string | undefined
+    user: Parameters<typeof workplaceBackLink>[2] & Parameters<typeof visibleEventApps>[0]
+    hasOtherApps: boolean
+    settings: SpeakerSettings
+    updateSettings: (update: Partial<SpeakerSettings>) => void
+}
+
+/** Das Board mit Echtzeit-Zeitnahme; der Hook lebt nur in diesem Zweig. */
+const SpeakerBoardWithTiming = (props: SpeakerBoardProps) => {
+    const timing = useSpeakerTiming(props.eventId, props.settings.timingTickerLimit)
+    return <SpeakerBoard {...props} timing={timing} />
+}
+
+const SpeakerBoard = ({
+    eventId,
+    eventName,
+    user,
+    hasOtherApps,
+    settings,
+    updateSettings,
+    timing: liveTiming,
+}: SpeakerBoardProps & {timing: SpeakerTiming | null}) => {
+    const {t} = useTranslation()
+    // Ohne Zeitnahme rechnen die Ableitungen unten mit einer leeren Lage.
+    const timing = liveTiming ?? NO_SPEAKER_TIMING
+    const timingActive = liveTiming !== null
+
     const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null)
     const [selectedParticipantId, setSelectedParticipantId] = useState<string | null>(null)
     const [settingsOpen, setSettingsOpen] = useState(false)
     const [fullscreen, setFullscreen] = useState(false)
     const [now, setNow] = useState(new Date())
 
-    const [settings, setSettings] = useState<SpeakerSettings>(loadSpeakerSettings)
     const colors = useMemo(() => resolveSpeakerColors(settings), [settings])
-    const updateSettings = (update: Partial<SpeakerSettings>) =>
-        setSettings(previous => {
-            const next = {...previous, ...update}
-            saveSpeakerSettings(next)
-            return next
-        })
 
     useEffect(() => {
         const timer = setInterval(() => setNow(new Date()), 15000)
@@ -195,10 +263,6 @@ const SpeakerBoardPage = () => {
     // Strittige Läufe zählen nicht als "live" — sie laufen gerade eben nicht, sie werden geklärt.
     // Ebenso wenig die nur an den Start gerufenen (In Vorbereitung).
     const runningCount = liveOnWaterCount(matches)
-
-    // Echtzeit-Zeitnahme (Sequenzen, Fehlstärte, Zieleinläufe) über denselben Kanal wie der
-    // Leitstand — rein lesend, ohne Berechtigung degradiert das Panel zu einem Hinweis.
-    const timing = useSpeakerTiming(eventId, settings.timingTickerLimit)
 
     // Zeitnahme-Aktivität lädt die Sprecher-Listen nach: Das Scharfstellen einer Sequenz oder ein
     // Zieleinlauf verschiebt einen Lauf sofort zwischen den drei Info-Feeds. Der Event-Push deckt
@@ -319,11 +383,6 @@ const SpeakerBoardPage = () => {
         return match ? matchLabel(match) : null
     }
 
-    // Tiefer Link, während die App Sprecher abgeschaltet ist (ADR-0125).
-    if (eventData && !isAppIdActive('speaker', user)) {
-        return <AppNotActivatedState eventId={eventId} app={inactiveSpeaker} />
-    }
-
     return (
         <SpeakerSettingsContext.Provider value={{settings, colors, updateSettings}}>
             <Box
@@ -378,7 +437,7 @@ const SpeakerBoardPage = () => {
                     )}
                     <Box sx={{minWidth: 0, flex: '1 1 200px'}}>
                         <Typography component={'h1'} variant={'h6'} noWrap fontWeight={'bold'}>
-                            🎙️ {eventData?.name ?? t('speaker.title')}
+                            🎙️ {eventName ?? t('speaker.title')}
                         </Typography>
                         <Typography
                             variant={'caption'}
@@ -566,13 +625,15 @@ const SpeakerBoardPage = () => {
                                     flexDirection: 'column',
                                     gap: 2,
                                 }}>
-                                <Box sx={{flex: 1, minHeight: 0}}>
-                                    <SpeakerTimingPanel
-                                        timing={timing}
-                                        matchLabelOf={matchLabelOf}
-                                        onSelectMatch={selectMatchById}
-                                    />
-                                </Box>
+                                {timingActive && (
+                                    <Box sx={{flex: 1, minHeight: 0}}>
+                                        <SpeakerTimingPanel
+                                            timing={timing}
+                                            matchLabelOf={matchLabelOf}
+                                            onSelectMatch={selectMatchById}
+                                        />
+                                    </Box>
+                                )}
                                 {selectedParticipantId && (
                                     <Box sx={{flex: 1, minHeight: 0}}>
                                         <SpeakerParticipantPanel
