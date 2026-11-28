@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend
 import de.lambda9.ready2race.backend.app.Env
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.appuser.boundary.AppUserService
+import de.lambda9.ready2race.backend.app.participantLink.boundary.ParticipantLinkService
 import de.lambda9.ready2race.backend.app.auth.boundary.AuthService
 import de.lambda9.ready2race.backend.app.captcha.boundary.CaptchaService
 import de.lambda9.ready2race.backend.app.certificate.boundary.CertificateService
@@ -225,6 +226,12 @@ private fun CoroutineScope.scheduleJobs(env: JEnv) = with(Scheduler(env)) {
             scheduleFixed("Delete expired user invitations", 1.hours) {
                 AppUserService.deleteExpiredInvitations().map {
                     logDeleted("expired invitations", it)
+                }
+            }
+
+            scheduleFixed("Delete expired participant link invitations", 1.hours) {
+                ParticipantLinkService.deleteExpiredInvitations().map {
+                    logDeleted("expired participant link invitations", it)
                 }
             }
 

@@ -10,6 +10,10 @@ import de.lambda9.ready2race.backend.app.competitionRegistration.control.Competi
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.event.entity.EventError
 import de.lambda9.ready2race.backend.app.participant.control.*
+import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+import de.lambda9.ready2race.backend.app.auth.entity.AuthError
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
+import de.lambda9.ready2race.backend.calls.requests.hasPrivilege
 import de.lambda9.ready2race.backend.app.participant.entity.*
 import de.lambda9.ready2race.backend.app.participantRequirement.control.ParticipantHasRequirementForEventRepo
 import de.lambda9.ready2race.backend.app.participantRequirement.control.toDto
@@ -126,14 +130,38 @@ object ParticipantService {
         scope: Privilege.Scope,
     ): Boolean = scope == Privilege.Scope.OWN && clubId != null && homeClubId != clubId
 
+    /** Wie weit das Konto in den Bestand des Vereins [clubId] sieht ([PersonReach], ADR-0129). */
+    fun reachOf(
+        user: AppUserWithPrivilegesRecord,
+        scope: Privilege.Scope,
+        clubId: UUID,
+    ): App<Nothing, PersonReach> =
+        if (OwnAccess.seesWholeClub(user, scope, clubId)) KIO.ok(PersonReach.WholeClub)
+        else OrganizerContext.ofRequestOrNull().map { PersonReach.RegisteredAt(it) }
+
+    /**
+     * Den Bestand eines fremden Vereins für eine Meldung lesen (Meldemaske: Vereinsliste und
+     * vereinsübergreifende Suche) darf ein Ausrichter-Konto nur, wenn es an der Veranstaltung der Anfrage
+     * Meldungen schreibt (UPDATE REGISTRATION). Die Kasse und andere Lesende mit READ CLUB sehen ihn nicht
+     * (ADR-0129).
+     */
+    fun requireRegistersFor(
+        user: AppUserWithPrivilegesRecord,
+        scope: Privilege.Scope,
+        clubId: UUID,
+    ): App<AuthError, Unit> =
+        if (OwnAccess.seesWholeClub(user, scope, clubId) || user.hasPrivilege(Privilege.UpdateRegistrationGlobal)) KIO.unit
+        else KIO.fail(AuthError.PrivilegeMissing)
+
     fun page(
         params: PaginationParameters<ParticipantSort>,
         clubId: UUID? = null,
         user: AppUserWithPrivilegesRecord,
         scope: Privilege.Scope,
+        reach: PersonReach = PersonReach.WholeClub,
     ): App<Nothing, ApiResponse.Page<ParticipantDto, ParticipantSort>> = KIO.comprehension {
-        val total = !ParticipantRepo.count(params.search, clubId, user, scope).orDie()
-        val page = !ParticipantRepo.page(params, clubId, user, scope).orDie()
+        val total = !ParticipantRepo.count(params.search, clubId, user, scope, reach).orDie()
+        val page = !ParticipantRepo.page(params, clubId, user, scope, reach).orDie()
 
         page.traverse { it.participantDto(hidesContactData(it.club, clubId, scope)) }.map {
             ApiResponse.Page(
@@ -397,9 +425,10 @@ object ParticipantService {
         clubId: UUID? = null,
         user: AppUserWithPrivilegesRecord,
         scope: Privilege.Scope,
+        reach: PersonReach = PersonReach.WholeClub,
     ): App<ParticipantError, ApiResponse.Dto<ParticipantDto>> = KIO.comprehension {
         val participant =
-            !ParticipantRepo.getParticipant(id, clubId, user, scope).orDie()
+            !ParticipantRepo.getParticipant(id, clubId, user, scope, reach).orDie()
                 .onNullFail { ParticipantError.ParticipantNotFound }
         participant.participantDto(hidesContactData(participant.club, clubId, scope))
             .map { ApiResponse.Dto(it) }

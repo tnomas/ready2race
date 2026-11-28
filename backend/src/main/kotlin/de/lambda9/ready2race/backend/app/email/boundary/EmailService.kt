@@ -425,6 +425,11 @@ object EmailService {
             optional = listOf(EmailTemplatePlaceholder.CLUB.name.lowercase(),
                 EmailTemplatePlaceholder.EVENT.name.lowercase(),
                 EmailTemplatePlaceholder.COMPETITIONS.name.lowercase())
+        ),
+        EmailTemplateKey.PARTICIPANT_ACCOUNT_LINK to EmailPlaceholders(
+            required = listOf(EmailTemplatePlaceholder.LINK.name.lowercase()),
+            optional = listOf(EmailTemplatePlaceholder.RECIPIENT.name.lowercase(),
+                EmailTemplatePlaceholder.CLUB.name.lowercase())
         )
     )
 

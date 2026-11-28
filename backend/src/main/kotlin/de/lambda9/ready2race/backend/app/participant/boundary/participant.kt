@@ -6,6 +6,7 @@ import com.fasterxml.jackson.module.kotlin.readValue
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.participant.entity.ParticipantImportRequest
+import de.lambda9.ready2race.backend.app.participantLink.boundary.participantAccountLink
 import de.lambda9.ready2race.backend.app.participant.entity.ParticipantUpsertDto
 import de.lambda9.ready2race.backend.app.participant.entity.ParticipantSort
 import de.lambda9.ready2race.backend.calls.requests.*
@@ -29,7 +30,8 @@ fun Route.participant() {
                 val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.CLUB)
                 val clubId = !pathParam("clubId", uuid)
                 val params = !pagination<ParticipantSort>()
-                ParticipantService.page(params, clubId, user, scope)
+                val reach = !ParticipantService.reachOf(user, scope, clubId)
+                ParticipantService.page(params, clubId, user, scope, reach)
             }
         }
 
@@ -39,6 +41,7 @@ fun Route.participant() {
                 val clubId = !pathParam("clubId", uuid)
                 val eventId = !queryParam("eventId", uuid)
                 val ratingCategoryId = !optionalQueryParam("ratingCategoryId", uuid)
+                !ParticipantService.requireRegistersFor(user, scope, clubId)
                 ParticipantService.getByClubFilteredByEventRatingCategory(
                     clubId,
                     user,
@@ -67,6 +70,7 @@ fun Route.participant() {
                 if (OwnAccess.deniesClub(user, scope, clubId)) {
                     KIO.fail(AuthError.PrivilegeMissing)
                 } else {
+                    !ParticipantService.requireRegistersFor(user, scope, clubId)
                     ParticipantService.searchAcrossClubs(eventId, clubId, search)
                 }
             }
@@ -147,7 +151,8 @@ fun Route.participant() {
                     val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.CLUB)
                     val id = !pathParam("participantId", uuid)
                     val clubId = !pathParam("clubId", uuid)
-                    ParticipantService.getParticipant(id, clubId, user, scope)
+                    val reach = !ParticipantService.reachOf(user, scope, clubId)
+                    ParticipantService.getParticipant(id, clubId, user, scope, reach)
                 }
             }
 
@@ -183,6 +188,9 @@ fun Route.participant() {
              * Die Route sperrt den OWN-Nutzer auf den eigenen Verein, der Service prüft
              * zusätzlich, dass dieser Verein tatsächlich der Stammverein der Person ist.
              */
+            // Verbindung der Person mit einem Konto (ADR-0129).
+            participantAccountLink()
+
             route("/club/{additionalClubId}") {
 
                 post {

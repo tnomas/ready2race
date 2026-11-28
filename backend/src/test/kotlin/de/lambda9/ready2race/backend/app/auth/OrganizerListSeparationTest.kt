@@ -2,6 +2,8 @@ package de.lambda9.ready2race.backend.app.auth
 
 import de.lambda9.ready2race.backend.app.auth.boundary.ORGANIZER_HEADER
 import de.lambda9.ready2race.backend.database.ADMIN_ROLE
+import de.lambda9.ready2race.backend.database.CLUB_REPRESENTATIVE_ROLE
+import de.lambda9.ready2race.backend.database.FINANCE_ROLE
 import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.database.USER_ROLE
 import de.lambda9.ready2race.testing.testApplicationComprehension
@@ -107,6 +109,8 @@ class OrganizerListSeparationTest {
         "GET /user/registration/singleCompetitionSelfRegistrationsAvailable" to Kind.PUBLIC,
         "GET /login" to Kind.OWN,
         "GET /user/clubRepresentative/approval" to Kind.OWN,
+        // Verbindungen Person–Konto des eigenen Kontos (C4, ADR-0129).
+        "GET /participantLink" to Kind.OWN,
     )
 
     private val orgB = UUID.fromString("00000000-0000-0000-0001-0000000000b4")
@@ -245,6 +249,97 @@ class OrganizerListSeparationTest {
         // Fremde Entwürfe bleiben verborgen.
         val foreignDrafts = !Jooq.query { fetch("select id from event where published = false and id <> ?", draft).map { it.get(0).toString() } }
         assertTrue(foreignDrafts.none { events.bodyAsText().contains(it) }, "fremder Entwurf sichtbar")
+    }
+
+    /**
+     * Personen gehören der Plattform, ein Ausrichter sieht sie nur über Meldungen zu seinen Veranstaltungen
+     * (Design 6.4, ADR-0129). Ein Fall je Route unter `/club/{clubId}/participant`, die Personen liefert.
+     */
+    @Test
+    fun `Personen eines Vereins sieht ein Ausrichter nur über Meldungen zu seinen Veranstaltungen`() = testApplicationComprehension {
+        client.get("/api/health")
+        !seed(FIRST_ORGANIZER, "a")
+        !seed(orgB, "b")
+        val leaderA = !leader(FIRST_ORGANIZER)
+        val operator = !operatorSession()
+        val eventA = members.getValue(FIRST_ORGANIZER).third
+        val eventB = members.getValue(orgB).third
+        val club = UUID.randomUUID()
+        val persons = mutableMapOf<String, UUID>()
+        val (rep, kasseA) = !Jooq.query {
+            execute("insert into club (id, name, created_at, updated_at) values (?, 'Personenverein', now(), now())", club)
+            listOf("beiA", "beiB", "nie").forEach { tag ->
+                val id = UUID.randomUUID()
+                execute(
+                    "insert into participant (id, club, firstname, lastname, year, gender, external, created_at, updated_at) values (?, ?, 'P', ?, 2000, 'F', false, now(), now())",
+                    id, club, tag,
+                )
+                persons[tag] = id
+            }
+            val np = UUID.randomUUID()
+            execute("insert into named_participant (id, name, organizer, created_at, updated_at) values (?, 'Einer', ?, now(), now())", np, FIRST_ORGANIZER)
+            listOf(eventA to persons.getValue("beiA"), eventB to persons.getValue("beiB")).forEach { (event, person) ->
+                val competition = UUID.randomUUID()
+                val eventRegistration = UUID.randomUUID()
+                val registration = UUID.randomUUID()
+                execute("insert into competition (id, event, created_at, updated_at) values (?, ?, now(), now())", competition, event)
+                execute("insert into event_registration (id, event, club, created_at, updated_at) values (?, ?, ?, now(), now())", eventRegistration, event, club)
+                execute(
+                    "insert into competition_registration (id, event_registration, competition, club, created_at, updated_at) values (?, ?, ?, ?, now(), now())",
+                    registration, eventRegistration, competition, club,
+                )
+                execute(
+                    "insert into competition_registration_named_participant (competition_registration, named_participant, participant) values (?, ?, ?)",
+                    registration, np, person,
+                )
+            }
+            fun account(club: UUID?, role: UUID, organizer: UUID?): String {
+                val user = UUID.randomUUID()
+                execute(
+                    "insert into app_user (id, email, password, firstname, lastname, language, club, created_at, updated_at) values (?, ?, 'x', 'Konto', 'Person', 'de', ?, now(), now())",
+                    user, "$user@example.org", club,
+                )
+                execute("insert into app_user_has_role (app_user, role) values (?, ?)", user, USER_ROLE)
+                execute("insert into app_user_has_role (app_user, role, organizer) values (?, ?, ?)", user, role, organizer)
+                val token = user.toString().replace("-", "").take(30)
+                execute("insert into app_user_session (token, app_user, expires_at, created_at) values (?, ?, now() + interval '1 day', now())", token, user)
+                return """{"token":"$token"}"""
+            }
+            account(club, CLUB_REPRESENTATIVE_ROLE, null) to account(null, FINANCE_ROLE, FIRST_ORGANIZER)
+        }
+        suspend fun body(path: String, session: String): Pair<HttpStatusCode, String> =
+            client.get("/api$path") { header("X-Api-Session", session) }.let { it.status to it.bodyAsText() }
+        val all = persons.values.map { it.toString() }
+        val onlyA = listOf(persons.getValue("beiA").toString())
+
+        // GET /club/{clubId}/participant: Leitung von A nur die Person mit Meldung bei A.
+        val (listStatus, listA) = body("/club/$club/participant?limit=100&offset=0", leaderA)
+        assertEquals(HttpStatusCode.OK, listStatus, listA)
+        assertEquals(onlyA, all.filter { listA.contains(it) }, listA)
+        // Betreiber und der eigene Verein sehen den ganzen Bestand.
+        listOf("Betreiber" to operator, "Verein" to rep).forEach { (who, session) ->
+            val (status, list) = body("/club/$club/participant?limit=100&offset=0", session)
+            assertEquals(HttpStatusCode.OK, status, "$who: $list")
+            assertEquals(all.sorted(), all.filter { list.contains(it) }.sorted(), who)
+        }
+
+        // GET /club/{clubId}/participant/{participantId}: wie die Liste.
+        assertEquals(HttpStatusCode.OK, body("/club/$club/participant/${persons["beiA"]}", leaderA).first)
+        assertEquals(HttpStatusCode.NotFound, body("/club/$club/participant/${persons["beiB"]}", leaderA).first)
+        assertEquals(HttpStatusCode.NotFound, body("/club/$club/participant/${persons["nie"]}", leaderA).first)
+        assertEquals(HttpStatusCode.OK, body("/club/$club/participant/${persons["nie"]}", rep).first)
+
+        // GET …/participant/event und …/participant/search (Melden im Namen des Vereins): nur wer an der
+        // Veranstaltung Meldungen schreibt; die Kasse liest den Bestand nicht.
+        assertEquals(HttpStatusCode.OK, body("/club/$club/participant/event?eventId=$eventA", leaderA).first)
+        assertEquals(HttpStatusCode.Forbidden, body("/club/$club/participant/event?eventId=$eventA", kasseA).first)
+        assertEquals(HttpStatusCode.OK, body("/club/$club/participant/search?eventId=$eventA&search=nie", leaderA).first)
+        assertEquals(HttpStatusCode.Forbidden, body("/club/$club/participant/search?eventId=$eventA&search=nie", kasseA).first)
+
+        // GET …/participant/{participantId}/accountLink: Pflege der Person, nur Verein und Betreiber.
+        assertEquals(HttpStatusCode.Forbidden, body("/club/$club/participant/${persons["beiA"]}/accountLink", leaderA).first)
+        assertEquals(HttpStatusCode.OK, body("/club/$club/participant/${persons["beiA"]}/accountLink", rep).first)
+        assertEquals(HttpStatusCode.OK, body("/club/$club/participant/${persons["beiA"]}/accountLink", operator).first)
     }
 
     // ---------------------------------------------------------------------------------------------

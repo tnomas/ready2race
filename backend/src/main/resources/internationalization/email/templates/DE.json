@@ -143,6 +143,22 @@
         "",
         "Bitte prüft eure Planung in Ready2Race."
       ]
+    },
+    {
+      "key": "PARTICIPANT_ACCOUNT_LINK",
+      "subject": "Ready2Race - Verbindung mit deinem Konto bestätigen",
+      "body": [
+        "Hallo ##recipient##,",
+        "",
+        "##club## hat dich in Ready2Race als Person eingetragen und lädt dich ein, diesen Eintrag mit deinem Konto zu verbinden.",
+        "Mit der Verbindung öffnet dein Konto „Mein Event“ für dich ohne Zugangscode. An deinen Meldungen und am Verein ändert sich nichts.",
+        "",
+        "Öffne den Link, melde dich an oder lege ein Konto an und bestätige die Verbindung. Ohne deine Bestätigung wird nichts verbunden.",
+        "",
+        "##link##",
+        "",
+        "Der Link gilt sieben Tage. Wenn du das nicht möchtest, ignoriere diese E-Mail einfach."
+      ]
     }
   ]
 }

@@ -134,6 +134,18 @@ fun Route.eventInfo() {
                     MyEventService.getMyEvent(eventId, qrCode)
                 }
             }
+
+            // Dasselbe Dashboard über die Verbindung Person–Konto (ADR-0129): angemeldet, ohne Recht,
+            // nur für die eigene verbundene Person.
+            get("/my-event/linked/{participantId}") {
+                call.respondComprehension {
+                    val user = !authenticate()
+                    val eventId = !pathParam("eventId", uuid)
+                    val participantId = !pathParam("participantId", uuid)
+
+                    MyEventService.getMyEventLinked(eventId, participantId, user.id!!)
+                }
+            }
         }
     }
 

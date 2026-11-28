@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.appuser.boundary
 
+import de.lambda9.ready2race.backend.app.participantLink.boundary.ParticipantLinkService
+import de.lambda9.ready2race.backend.app.participantLink.entity.ParticipantLinkOrigin
 import de.lambda9.ready2race.backend.app.auth.entity.AccessScope
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
 import de.lambda9.ready2race.backend.app.auth.boundary.PlatformOperators
@@ -793,6 +795,9 @@ object AppUserService {
                 email = registration.email,
             )
             val participantId = !ParticipantRepo.create(participantRecord).orDie()
+            // Konto und Person entstehen hier im selben Schritt durch die Person selbst: das ist die
+            // Bestätigung, also ausdrücklich verbinden statt nur dieselbe E-Mail einzutragen (ADR-0129).
+            !ParticipantLinkService.link(participantRecord, userId, ParticipantLinkOrigin.SELF_REGISTRATION)
 
             // Handle competition registrations if present
             val competitions = if (competitionRegistrations.isEmpty()) emptyList()

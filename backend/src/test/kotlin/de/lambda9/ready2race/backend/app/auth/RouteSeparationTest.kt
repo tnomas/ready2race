@@ -88,6 +88,13 @@ class RouteSeparationTest {
         "POST /user/resetPassword" to "öffentlich: Passwort vergessen",
         "PUT /user/resetPassword/{passwordResetToken}" to "öffentlich: Token",
         "GET /user/clubRepresentative/approval" to "eigenes Konto",
+        // Verbindung Person–Konto (C4, ADR-0129): ohne Recht, jede Route nur mit den eigenen Verbindungen bzw.
+        // einem Einladungstoken; ohne eigene Verbindung 404 wie ein unbekannter Code.
+        "GET /participantLink" to "eigenes Konto: eigene Verbindungen",
+        "DELETE /participantLink/{participantId}" to "eigenes Konto: nur eigene Verbindung (sonst 404)",
+        "GET /participantLink/invitation/{linkToken}" to "eigenes Konto: Einladung ansehen (Token)",
+        "POST /participantLink/invitation/{linkToken}/confirm" to "eigenes Konto: Einladung bestätigen (Token)",
+        "GET /event/{eventId}/info/my-event/linked/{participantId}" to "eigenes Konto: nur eigene verbundene Person (sonst 404)",
         "GET /challenge/{accessToken}" to "öffentlich: Zugangstoken",
         "POST /timing/serverTime" to "öffentlich: Uhrzeitabgleich",
         "POST /caterer/transactions" to "Kontext im Rumpf: Rumpf zuerst (400 bei leerem Rumpf); mit Rumpf geprüft, siehe unten",

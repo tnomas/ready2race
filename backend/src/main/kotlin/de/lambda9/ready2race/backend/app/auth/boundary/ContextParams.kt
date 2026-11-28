@@ -174,6 +174,7 @@ object ContextParams {
         none("accessToken"),
         none("shortName"),
         none("passwordResetToken"),
+        none("linkToken"),
         none("graphicType"),
         none("documentType"),
         none("folderName"),

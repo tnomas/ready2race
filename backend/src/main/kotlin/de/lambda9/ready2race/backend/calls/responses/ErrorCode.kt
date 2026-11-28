@@ -207,4 +207,13 @@ enum class ErrorCode {
 
     /** Herabstufen machte aus einer Plattform-Rolle mit weniger Rechten die Leitung des Ausrichters (ADR-0127). */
     DEMOTE_WOULD_WIDEN,
+
+    /** Die Person hat keine E-Mail-Adresse, an die die Einladung zur Verbindung gehen könnte (ADR-0129). */
+    PARTICIPANT_EMAIL_MISSING,
+
+    /** Die Person ist schon mit einem Konto verbunden (ADR-0129). */
+    PARTICIPANT_ALREADY_LINKED,
+
+    /** Das Konto ist in diesem Verein schon mit einer anderen Person verbunden (ADR-0129). */
+    ACCOUNT_ALREADY_LINKED_IN_CLUB,
 }

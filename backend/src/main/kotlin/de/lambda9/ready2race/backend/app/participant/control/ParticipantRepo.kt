@@ -180,7 +180,8 @@ object ParticipantRepo {
         search: String?,
         clubId: UUID?,
         user: AppUserWithPrivilegesRecord,
-        scope: Privilege.Scope
+        scope: Privilege.Scope,
+        reach: PersonReach = PersonReach.WholeClub,
     ): JIO<Int> = Jooq.query {
         with(PARTICIPANT_VIEW) {
             fetchCount(
@@ -189,6 +190,7 @@ object ParticipantRepo {
                         clubId?.let { belongsToClubInView(it) } ?: DSL.trueCondition()
                     )
                     .and(filterScopeForView(scope, user.club))
+                    .and(reach.on(ID))
             )
         }
     }
@@ -197,14 +199,16 @@ object ParticipantRepo {
         params: PaginationParameters<ParticipantSort>,
         clubId: UUID?,
         user: AppUserWithPrivilegesRecord,
-        scope: Privilege.Scope
+        scope: Privilege.Scope,
+        reach: PersonReach = PersonReach.WholeClub,
     ): JIO<List<ParticipantViewRecord>> = Jooq.query {
         with(PARTICIPANT_VIEW) {
             selectFrom(this)
                 .page(params, searchFields()) {
                     DSL.and(
                         clubId?.let { belongsToClubInView(it) } ?: DSL.trueCondition(),
-                        filterScopeForView(scope, user.club)
+                        filterScopeForView(scope, user.club),
+                        reach.on(ID),
                     )
                 }
                 .fetch()
@@ -228,7 +232,8 @@ object ParticipantRepo {
         id: UUID,
         clubId: UUID?,
         user: AppUserWithPrivilegesRecord,
-        scope: Privilege.Scope
+        scope: Privilege.Scope,
+        reach: PersonReach = PersonReach.WholeClub,
     ): JIO<ParticipantViewRecord?> = Jooq.query {
         with(PARTICIPANT_VIEW) {
             selectFrom(this)
@@ -237,6 +242,7 @@ object ParticipantRepo {
                     clubId?.let { belongsToClubInView(it) } ?: DSL.trueCondition()
                 )
                 .and(filterScopeForView(scope, user.club))
+                .and(reach.on(ID))
                 .fetchOne()
         }
     }

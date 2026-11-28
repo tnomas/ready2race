@@ -143,6 +143,22 @@
         "",
         "Tjek venligst jeres planlægning i Ready2Race."
       ]
+    },
+    {
+      "key": "PARTICIPANT_ACCOUNT_LINK",
+      "subject": "Ready2Race - Bekræft forbindelsen til din konto",
+      "body": [
+        "Hej ##recipient##,",
+        "",
+        "##club## har registreret dig som person i Ready2Race og inviterer dig til at forbinde denne post med din konto.",
+        "Med forbindelsen åbner din konto \"Mit event\" for dig uden adgangskode. Intet ændres ved dine tilmeldinger eller klubben.",
+        "",
+        "Åbn linket, log ind eller opret en konto, og bekræft forbindelsen. Uden din bekræftelse forbindes intet.",
+        "",
+        "##link##",
+        "",
+        "Linket er gyldigt i syv dage. Hvis du ikke ønsker dette, kan du blot ignorere denne e-mail."
+      ]
     }
   ]
 }

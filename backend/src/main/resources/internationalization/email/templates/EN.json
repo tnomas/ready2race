@@ -143,6 +143,22 @@
         "",
         "Please check your planning in Ready2Race."
       ]
+    },
+    {
+      "key": "PARTICIPANT_ACCOUNT_LINK",
+      "subject": "Ready2Race - Confirm the link to your account",
+      "body": [
+        "Hello ##recipient##,",
+        "",
+        "##club## has entered you as a person in Ready2Race and invites you to link this entry to your account.",
+        "With the link, your account opens \"My event\" for you without an access code. Nothing changes about your registrations or the club.",
+        "",
+        "Open the link, sign in or create an account and confirm the link. Nothing is linked without your confirmation.",
+        "",
+        "##link##",
+        "",
+        "The link is valid for seven days. If you do not want this, simply ignore this email."
+      ]
     }
   ]
 }

@@ -16,6 +16,7 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialRequestStatus
 import de.lambda9.ready2race.backend.app.participantRequirement.control.ParticipantRequirementForEventRepo
 import de.lambda9.ready2race.backend.app.participantRequirement.boundary.RequirementScopeLogic
 import de.lambda9.ready2race.backend.app.eventDay.control.EventDayRepo
+import de.lambda9.ready2race.backend.app.participantLink.control.ParticipantAccountLinkRepo
 import de.lambda9.ready2race.backend.app.qrCodeApp.control.QrCodeRepo
 import de.lambda9.ready2race.backend.app.substitution.entity.ParticipantForExecutionDto
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
@@ -86,8 +87,32 @@ object MyEventService {
                 !KIO.fail<EventInfoProblem>(EventInfoProblem.QrCodeNotFound(qrCode))
             }
 
+            forParticipant(eventId, participantId!!)
+        }
+
+    /**
+     * „Mein Event“ über die Verbindung Person–Konto (ADR-0129): dieselbe Antwort wie über den Code am
+     * Band, nur ist der Ausweis die Sitzung eines Kontos mit **aktiver** Verbindung zu [participantId].
+     * Fehlt sie (nie verbunden, gelöst, fremde Person), antwortet der Weg wie ein unbekannter Code -
+     * und weil die Verbindung je Abruf neu gelesen wird, endet der Zugang mit dem Lösen sofort.
+     */
+    fun getMyEventLinked(
+        eventId: UUID,
+        participantId: UUID,
+        appUser: UUID,
+    ): App<EventInfoProblem, ApiResponse.Dto<MyEventDto>> = KIO.comprehension {
+        !EventInfoService.requirePublished(eventId)
+        val linked = !ParticipantAccountLinkRepo.isActive(participantId, appUser).orDie()
+        if (!linked) {
+            !KIO.fail<EventInfoProblem>(EventInfoProblem.QrCodeNotFound(""))
+        }
+        forParticipant(eventId, participantId)
+    }
+
+    private fun forParticipant(eventId: UUID, participantId: UUID): App<EventInfoProblem, ApiResponse.Dto<MyEventDto>> =
+        KIO.comprehension {
             val now = LocalDateTime.now()
-            val key = eventId to participantId!!
+            val key = eventId to participantId
 
             // serverTime muss je Antwort frisch sein, sie ist die Bezugsgröße für den Countdown
             // auf dem Gerät; der Rest darf aus dem Zwischenspeicher kommen. Die Frist ist

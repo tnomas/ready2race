@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.plugins
 
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.appuser.boundary.user
+import de.lambda9.ready2race.backend.app.participantLink.boundary.participantLink
 import de.lambda9.ready2race.backend.app.appuser.boundary.staff
 import de.lambda9.ready2race.backend.app.organizer.boundary.organizer
 import de.lambda9.ready2race.backend.app.organizer.boundary.platform
@@ -66,6 +67,7 @@ fun Application.configureRouting(config: Config, env: JEnv) {
             stream()
             eventSchedule()
             club()
+            participantLink()
             clubShortName()
             clubNameRule()
             namedParticipant()
