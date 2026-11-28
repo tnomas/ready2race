@@ -35,19 +35,19 @@ Sichtbarkeit und Schreibrecht bleiben exakt wie heute.
 
 ## Aufgaben
 
-- [ ] `eventApps.test.ts` rot: `settingsNav` je Rolle (Leitung alles; Kasse Kasse + Meldungen lesend; Beobachter
+- [x] `eventApps.test.ts` rot: `settingsNav` je Rolle (Leitung alles; Kasse Kasse + Meldungen lesend; Beobachter
       nur READ EVENT ⇒ nichts; nur Zeitnahme ⇒ nur „Zeitnahme einrichten ↗“; Konto nur an der Veranstaltung;
       UPDATE EVENT allein ⇒ Gruppe Veranstaltung ohne Team; READ STAFF ⇒ Team und lesende Stammdaten;
       abgeschaltete App fehlt samt Gruppe; Anbieter nur mit aktiver Materialvermietung; Einträge „einrichten ↗“ nur
       mit UPDATE TIMING/STREAM; „Dieses Gerät“ für Renntag bzw. Dashboard), `resolveSettingsSection`,
       `settingsLinkFor` (Bereich → sein Abschnitt, sonst erster; nur Arbeitsplätze ⇒ Übersicht; nichts ⇒ `null`).
-- [ ] `eventSettingsPageLogic.test.ts` rot: Listen je Abschnitt, unbekannte/fremde Liste; alle alten Adressen
+- [x] `eventSettingsPageLogic.test.ts` rot: Listen je Abschnitt, unbekannte/fremde Liste; alle alten Adressen
       (`?settings=<app>[.<abschnitt>]`, `&pane=device`, `timing|livestream` mit und ohne Recht, unbekannte App,
       `?tab=settings#…`); Zusammenfassungen; `from` nur als eigener Pfad.
-- [ ] Logik umsetzen, grün.
-- [ ] Seite, Navigation (240 px, am Telefon erste Ebene), Abschnitte, Listen-Zeilen und -Unterseiten, Gerät.
-- [ ] Routen und Weiterleitungen; Zahnrad als Link; alte Orte und Aufrufer umstellen; tote Schlüssel weg.
-- [ ] Prüfbefehle; Belege im Browser (Leitung, Kasse, Beobachter, nur-DM; alte Adressen; Längen; Liste; 375 px).
+- [x] Logik umsetzen, grün.
+- [x] Seite, Navigation (240 px, am Telefon erste Ebene), Abschnitte, Listen-Zeilen und -Unterseiten, Gerät.
+- [x] Routen und Weiterleitungen; Zahnrad als Link; alte Orte und Aufrufer umstellen; tote Schlüssel weg.
+- [x] Prüfbefehle; Belege im Browser (Leitung, Kasse, Beobachter, nur-DM; alte Adressen; Längen; Liste; 375 px).
 
 ## Entscheidungen
 
@@ -69,3 +69,14 @@ Sichtbarkeit und Schreibrecht bleiben exakt wie heute.
   Bereich) für die Wettkampfliste; alle Werte stehen im Browser wie bisher.
 - **Listen-Zeile:** „Bearbeiten“, wer den Abschnitt ändert, sonst „Ansehen“; der Zustand kommt aus demselben Abruf
   wie die Tabelle (kein neues Recht).
+
+## Ergebnis (28.11.2026)
+
+- Prüfung: tsc 0 Fehler, Lint 0 Fehler/80 Warnungen, 226 Testdateien/2767 Tests grün, Build grün.
+- Abschnittslängen bei 1440 × 900 (Leitung, Abschlussregatta / DM): Stammdaten 417, Veröffentlichung 147, Apps 622,
+  Anbieter – / 90, Team 107, Planung 300, Meldungen 380, Renntag 254, Ergebnisse 436 / 417, Kasse 621 / 625,
+  Prüfungen 187, Anzeigen 110, Dieses Gerät 1258 / 1321 px – alle ≤ 1350.
+- Im Browser belegt: Navigation je Rolle (Leitung, Kasse, Beobachter, nur-DM an beiden Veranstaltungen), kein
+  4xx beim Öffnen jedes Abschnitts, Schreiben (Anzeigen, Kasse › Rechnungspräfix, Tage › Beschreibung) mit
+  Rückstellung, alle alten Adressen, unbekannte und verbotene Kennungen, Rückweg `?from=`, 375 px ohne seitlichen
+  Überlauf (auch Export-Mappe).
