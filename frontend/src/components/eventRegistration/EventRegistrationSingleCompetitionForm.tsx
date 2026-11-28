@@ -248,7 +248,11 @@ const EventSingleCompetitionField = (props: {
                             ))}
                     </Stack>
                     <CheckboxButtonGroup
-                        disabled={props.locked}
+                        // Nur `true` oder nichts: Ein boolesches `disabled` lässt useController bei
+                        // jedem Rendern den Feldzustand neu melden (react-hook-form, register →
+                        // _updateDisabledField); das setzte den Zustand der Meldeseite mitten im
+                        // Rendern dieses Felds („Cannot update a component while rendering …“).
+                        disabled={props.locked || undefined}
                         name={`participants.${props.participantIndex}.competitionsSingle.${competitionIndex}.optionalFees`}
                         options={props.option.fees?.filter(f => !f.required) ?? []}
                         row
@@ -277,7 +281,7 @@ const EventSingleCompetitionField = (props: {
                         options={ratingCategoryOptions}
                         required
                         variant={'standard'}
-                        disabled={props.locked}
+                        disabled={props.locked || undefined}
                     />
                 </Box>
             )}

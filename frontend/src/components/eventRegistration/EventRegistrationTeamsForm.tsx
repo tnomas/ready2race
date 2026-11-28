@@ -156,7 +156,8 @@ const TeamInput = (props: {
                 </Stack>
                 {(props.competition.fees?.filter(f => !f.required)?.length ?? 0) > 0 && (
                     <CheckboxButtonGroup
-                        disabled={props.locked}
+                        // Nur `true` oder nichts, siehe EventRegistrationSingleCompetitionForm.
+                        disabled={props.locked || undefined}
                         label={t('event.registration.optionalFee')}
                         name={`competitionRegistrations.${props.competitionIndex}.teams.${props.teamIndex}.optionalFees`}
                         options={props.competition.fees?.filter(f => !f.required) ?? []}
@@ -178,7 +179,7 @@ const TeamInput = (props: {
                             options={ratingCategoryOptions}
                             required
                             label={t('event.competition.registration.ratingCategory')}
-                            disabled={props.locked}
+                            disabled={props.locked || undefined}
                             rules={{
                                 validate: (value: string) => {
                                     if (!value || value === 'none') return true
