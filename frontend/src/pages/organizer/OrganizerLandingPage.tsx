@@ -1,7 +1,7 @@
 import {Box, Card, CardContent, Grid2, Stack, Typography} from '@mui/material'
 import {EventAvailable, LocationOn, MailOutline} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
-import {useMemo} from 'react'
+import {useMemo, useState} from 'react'
 import {format} from 'date-fns'
 import {getPublicOrganizer} from '@api/sdk.gen.ts'
 import type {OrganizerPublicEventDto} from '@api/types.gen.ts'
@@ -27,9 +27,14 @@ const OrganizerLandingPage = () => {
     const {t} = useTranslation()
     const {slug} = organizerLandingRoute.useParams()
 
+    // 404: Diese Kurzadresse gibt es nicht - ein leerer Zustand statt „nicht geladen“.
+    const [notFound, setNotFound] = useState(false)
     const {data, pending, error, reload} = useFetch(
         signal => getPublicOrganizer({signal, path: {shortName: slug}}),
-        {deps: [slug]},
+        {
+            deps: [slug],
+            onResponse: result => setNotFound(result.response?.status === 404),
+        },
     )
 
     const groups = useMemo(
@@ -48,7 +53,7 @@ const OrganizerLandingPage = () => {
     if (!data) {
         return (
             <Card>
-                {error ? (
+                {error && !notFound ? (
                     <ErrorState onRetry={reload} />
                 ) : (
                     <EmptyState title={t('organizer.landing.notFound')} />
