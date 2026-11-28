@@ -3477,7 +3477,7 @@
       "competitionTemplates": "Wettkampf-Vorlagen",
       "competitionElements": "Wettkampf-Bausteine",
       "eventElements": "Dokumente & Bedingungen",
-      "globalSettings": "Globale Einstellungen",
+      "globalSettings": "Vorgaben für alle Veranstaltungen",
       "description": {
         "competitionTemplates": "Vorlagen für Wettkämpfe und Rundenstrukturen, die in jeder Veranstaltung wiederverwendet werden.",
         "competitionElements": "Bausteine, aus denen Wettkämpfe bestehen: Kategorien, Wertungskategorien, Teilnehmertypen und Gebühren.",
@@ -6080,32 +6080,32 @@
       }
     },
     "settings": {
-      "title": "Ausrichter",
       "saved": "Gespeichert.",
       "saveFailed": "Speichern fehlgeschlagen.",
       "shortNameTaken": "Diese Kurzadresse ist schon vergeben.",
       "installationDefault": "wie die Installation",
       "master": {
-        "title": "Stammdaten und Absender",
-        "description": "Wie der Ausrichter nach außen heißt, wo seine Einstiegsseite liegt und in wessen Namen seine Mails gehen."
+        "title": "Stammdaten"
+      },
+      "sender": {
+        "title": "Absender der Mails"
       },
       "name": {
         "label": "Name",
-        "effect": "Der Server zeigt diesen Namen als Überschrift der Einstiegsseite."
+        "effect": "Überschrift der Einstiegsseite des Ausrichters."
       },
       "shortName": {
         "label": "Kurzadresse",
-        "effect": "Der Server findet die Einstiegsseite über diese Kurzadresse; alte Links laufen nach einer Änderung ins Leere.",
-        "preview": "Einstiegsseite: {{url}}",
+        "effect": "Adresse der Einstiegsseite; nach einer Änderung führen alte Links ins Leere.",
         "invalid": "Nur Kleinbuchstaben, Ziffern und Bindestriche (nicht am Rand)."
       },
       "senderName": {
         "label": "Absendername",
-        "effect": "Der Server setzt diesen Namen als Absender der Mails von Veranstaltungen und Team; leer gilt der der Installation."
+        "effect": "Absender der Mails von Veranstaltungen und Team; leer gilt der Name der Installation."
       },
       "replyTo": {
         "label": "Antwortadresse",
-        "effect": "Antworten auf Mails von Veranstaltungen und Team gehen an diese Adresse; leer gilt die der Installation."
+        "effect": "Antworten auf diese Mails gehen an diese Adresse; leer gilt die der Installation."
       },
       "affects": {
         "entryPage": "Einstiegsseite",
@@ -6114,16 +6114,17 @@
         "mails": "Meldebestätigung, Rechnung, Team-Einladung, Urkunden, Material"
       },
       "appearance": {
-        "title": "Erscheinungsbild",
-        "description": "Farben, Schrift und Logo auf den Seiten dieses Ausrichters.",
         "label": "Erscheinungsbild",
-        "effect": "Der Server liefert dieses Theme für die Einstiegsseite und jede Seite seiner Veranstaltungen.",
+        "effect": "Farben, Schrift und Logo der Einstiegsseite und aller Seiten seiner Veranstaltungen.",
         "own": "eigenes",
         "inherited": "wie die Installation",
         "editorTitle": "Eigenes Erscheinungsbild",
         "editorInfo": "Startwerte sind die der Installation, solange kein eigenes gespeichert ist. Verwaltung und Renntag-Arbeitsplätze behalten ihre eigene Dichte und Alarmfarben.",
         "reset": "Auf die Installation zurücksetzen",
         "resetConfirm": "Eigenes Erscheinungsbild, Logo und Schrift dieses Ausrichters entfallen; seine Seiten sehen danach aus wie die Installation."
+      },
+      "mails": {
+        "effect": "Texte der Mails, die im Namen dieses Ausrichters verschickt werden."
       }
     },
     "choice": {
@@ -6135,7 +6136,9 @@
     },
     "area": {
       "title": "Ausrichter",
-      "appearance": "Erscheinungsbild & Absender",
+      "master": "Stammdaten & Absender",
+      "appearance": "Erscheinungsbild",
+      "mails": "Mailvorlagen",
       "members": "Mitglieder & Rollen",
       "rolesEffect": "Jobs gelten überall; eigene Rollen gehören diesem Ausrichter und sind nur hier vergebbar.",
       "templatesOffice": "Vorlagen: Regattabüro",

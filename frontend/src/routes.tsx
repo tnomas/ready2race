@@ -134,6 +134,10 @@ const ConfirmPersonLinkPage = lazyPage(() => import('./pages/user/ConfirmPersonL
 const Dashboard = lazyPage(() => import('./pages/Dashboard.tsx'))
 const OrganizerLandingPage = lazyPage(() => import('./pages/organizer/OrganizerLandingPage.tsx'))
 const OrganizerSettingsPage = lazyPage(() => import('./pages/organizer/OrganizerSettingsPage.tsx'))
+const OrganizerAppearancePage = lazyPage(
+    () => import('./pages/organizer/OrganizerAppearancePage.tsx'),
+)
+const OrganizerMailsPage = lazyPage(() => import('./pages/organizer/OrganizerMailsPage.tsx'))
 const OrganizerAreaLayout = lazyPage(() => import('./pages/organizer/OrganizerAreaLayout.tsx'))
 const OrganizerMembersPage = lazyPage(() => import('./pages/organizer/OrganizerMembersPage.tsx'))
 const OrganizerTemplatesPage = lazyPage(
@@ -420,12 +424,28 @@ export const organizerRoute = createRoute({
     beforeLoad: ({context, location}) => checkAuth(context, location),
 })
 
-/** Erscheinungsbild & Absender (ADR-0126): Stammdaten, Einstiegsadresse, Theme, Absender, Mailvorlagen. */
+/** Stammdaten & Absender (ADR-0126, ADR-0131): Name, Einstiegsadresse, Absender der Mails. */
 export const organizerSettingsRoute = createRoute({
     getParentRoute: () => organizerRoute,
     path: '/',
     component: OrganizerSettingsPage,
     beforeLoad: ({context, location}) => checkAuth(context, location, readTemplateGlobal),
+})
+
+/** Erscheinungsbild des Ausrichters (ADR-0126). */
+export const organizerAppearanceRoute = createRoute({
+    getParentRoute: () => organizerRoute,
+    path: 'appearance',
+    component: OrganizerAppearancePage,
+    beforeLoad: ({context, location}) => checkAuth(context, location, readTemplateGlobal),
+})
+
+/** Mailvorlagen des Ausrichters: nur mit UPDATE TEMPLATE (ADR-0128). */
+export const organizerMailsRoute = createRoute({
+    getParentRoute: () => organizerRoute,
+    path: 'mails',
+    component: OrganizerMailsPage,
+    beforeLoad: ({context, location}) => checkAuth(context, location, updateTemplateGlobal),
 })
 
 export const organizerMembersRoute = createRoute({
@@ -1422,6 +1442,8 @@ const routeTree = rootRoute.addChildren([
         organizerLandingRoute,
         organizerRoute.addChildren([
             organizerSettingsRoute,
+            organizerAppearanceRoute,
+            organizerMailsRoute,
             organizerMembersRoute,
             organizerTemplatesRoute,
             organizerTimingTemplatesRoute,

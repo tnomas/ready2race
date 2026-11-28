@@ -3477,7 +3477,7 @@
       "competitionTemplates": "Konkurrenceskabeloner",
       "competitionElements": "Konkurrenceelementer",
       "eventElements": "Dokumenter og krav",
-      "globalSettings": "Globale indstillinger",
+      "globalSettings": "Standarder for alle arrangementer",
       "description": {
         "competitionTemplates": "Skabeloner for konkurrencer og rundestrukturer, som kan genbruges i alle arrangementer.",
         "competitionElements": "Byggesten til konkurrencer: kategorier, rangeringskategorier, deltagertyper og gebyrer.",
@@ -6080,32 +6080,32 @@
       }
     },
     "settings": {
-      "title": "Arrangør",
       "saved": "Gemt.",
       "saveFailed": "Kunne ikke gemme.",
       "shortNameTaken": "Denne korte adresse er allerede i brug.",
       "installationDefault": "som installationen",
       "master": {
-        "title": "Stamdata og afsender",
-        "description": "Hvad arrangøren hedder, hvor dens startside ligger, og i hvis navn dens mails sendes."
+        "title": "Stamdata"
+      },
+      "sender": {
+        "title": "Afsender af mails"
       },
       "name": {
         "label": "Navn",
-        "effect": "Serveren viser dette navn som overskrift på startsiden."
+        "effect": "Overskrift på arrangørens startside."
       },
       "shortName": {
         "label": "Kort adresse",
-        "effect": "Serveren finder startsiden via denne korte adresse; gamle links holder op med at virke efter en ændring.",
-        "preview": "Startside: {{url}}",
+        "effect": "Startsidens adresse; gamle links holder op med at virke efter en ændring.",
         "invalid": "Kun små bogstaver, tal og bindestreger (ikke i kanten)."
       },
       "senderName": {
         "label": "Afsendernavn",
-        "effect": "Serveren bruger dette navn som afsender af mails om arrangementer og team; tom betyder installationens."
+        "effect": "Afsender af mails om arrangementer og team; tom betyder installationens navn."
       },
       "replyTo": {
         "label": "Svaradresse",
-        "effect": "Svar på mails om arrangementer og team går til denne adresse; tom betyder installationens."
+        "effect": "Svar på disse mails går til denne adresse; tom betyder installationens."
       },
       "affects": {
         "entryPage": "Startside",
@@ -6114,16 +6114,17 @@
         "mails": "Tilmeldingsbekræftelse, faktura, teaminvitation, diplomer, materiel"
       },
       "appearance": {
-        "title": "Udseende",
-        "description": "Farver, skrifttype og logo på denne arrangørs sider.",
         "label": "Udseende",
-        "effect": "Serveren leverer dette tema til startsiden og alle sider for dens arrangementer.",
+        "effect": "Farver, skrift og logo på startsiden og alle sider for dens arrangementer.",
         "own": "eget",
         "inherited": "som installationen",
         "editorTitle": "Eget udseende",
         "editorInfo": "Startværdierne er installationens, så længe intet eget udseende er gemt. Administration og arbejdspladser på løbsdagen beholder deres egen tæthed og alarmfarver.",
         "reset": "Nulstil til installationen",
         "resetConfirm": "Arrangørens eget udseende, logo og skrifttype fjernes; dens sider ser derefter ud som installationen."
+      },
+      "mails": {
+        "effect": "Teksterne i de mails, der sendes i denne arrangørs navn."
       }
     },
     "choice": {
@@ -6135,7 +6136,9 @@
     },
     "area": {
       "title": "Arrangør",
-      "appearance": "Udseende & afsender",
+      "master": "Stamdata & afsender",
+      "appearance": "Udseende",
+      "mails": "E-mail-skabeloner",
       "members": "Medlemmer & roller",
       "rolesEffect": "Jobs gælder overalt; egne roller tilhører denne arrangør og kan kun tildeles her.",
       "templatesOffice": "Skabeloner: regattakontor",

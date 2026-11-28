@@ -35,7 +35,9 @@ describe('Bereiche der Verwaltung (Design 7.3)', () => {
         expect(managementSections(operatorRights, true)).toEqual({
             clubsOnTop: false,
             organizer: [
+                'organizerMaster',
                 'organizerAppearance',
+                'organizerMails',
                 'organizerMembers',
                 'templatesOffice',
                 'templatesTiming',
@@ -58,7 +60,9 @@ describe('Bereiche der Verwaltung (Design 7.3)', () => {
         expect(managementSections(lead, false)).toEqual({
             clubsOnTop: true,
             organizer: [
+                'organizerMaster',
                 'organizerAppearance',
+                'organizerMails',
                 'organizerMembers',
                 'templatesOffice',
                 'templatesTiming',
@@ -69,10 +73,10 @@ describe('Bereiche der Verwaltung (Design 7.3)', () => {
         })
     })
 
-    it('nur lesend beim Ausrichter (Sprecher): nur der Auftritt', () => {
+    it('nur lesend beim Ausrichter (Sprecher): Stammdaten und Erscheinungsbild, keine Mailvorlagen', () => {
         expect(managementSections(holding(readTemplateGlobal), false)).toEqual({
             clubsOnTop: false,
-            organizer: ['organizerAppearance'],
+            organizer: ['organizerMaster', 'organizerAppearance'],
             platform: [],
         })
     })

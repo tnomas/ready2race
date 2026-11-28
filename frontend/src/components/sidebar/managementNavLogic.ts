@@ -17,7 +17,9 @@ import {
  * Betreiber unter Plattform, sonst – wer sie lesen darf – Konten im Bereich Ausrichter und Vereine oben.
  */
 export type ManagementEntry =
+    | 'organizerMaster'
     | 'organizerAppearance'
+    | 'organizerMails'
     | 'organizerMembers'
     | 'templatesOffice'
     | 'templatesTiming'
@@ -31,7 +33,10 @@ export type ManagementEntry =
 
 /** Welches Recht einen Eintrag zeigt (eines genügt) – dasselbe wie der Wächter seiner Route. */
 export const ENTRY_RIGHTS: Record<ManagementEntry, readonly Privilege[]> = {
+    organizerMaster: [readTemplateGlobal],
     organizerAppearance: [readTemplateGlobal],
+    // Mailvorlagen lesen und ändern nur mit UPDATE TEMPLATE (ADR-0128).
+    organizerMails: [updateTemplateGlobal],
     organizerMembers: [readStaffGlobal, readRoleGlobal],
     templatesOffice: [updateTemplateGlobal],
     templatesTiming: [updateTemplateGlobal],
@@ -45,7 +50,9 @@ export const ENTRY_RIGHTS: Record<ManagementEntry, readonly Privilege[]> = {
 }
 
 const ORGANIZER_AREA: readonly ManagementEntry[] = [
+    'organizerMaster',
     'organizerAppearance',
+    'organizerMails',
     'organizerMembers',
     'templatesOffice',
     'templatesTiming',

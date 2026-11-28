@@ -36,7 +36,11 @@ const LANGS = [
 ] as const
 
 const de = deTranslations as unknown as Tree
-const settingsOf = (tree: Tree) => flatten(tree.settings as Tree, 'settings')
+/** Die Einstellungen der Veranstaltung und die des Ausrichters (`organizer.settings.*`). */
+const settingsOf = (tree: Tree) => [
+    ...flatten(tree.settings as Tree, 'settings'),
+    ...flatten((tree.organizer as Tree).settings as Tree, 'organizer.settings'),
+]
 
 const catalogKeys = [...SETTINGS_CATALOG, ...SETTINGS_WORKPLACE_CATALOG].flatMap(e => [
     e.labelKey,
@@ -67,7 +71,7 @@ const DU_IMPERATIVE =
     /(?:^|[.!?:;]\s+|–\s+)(Wähle|Gib|Trage|Klicke|Lege|Schalte|Nutze|Öffne|Prüfe|Setze|Füge|Achte|Beachte|Stelle|Gehe|Sieh|Lies|Nimm|Ändere|Speichere|Wechsle|Tippe|Ziehe|Lade|Teile|Suche|Schau)(?!\p{L})/u
 
 describe('Texte der Einstellungen', () => {
-    test.each(LANGS)('kein „Server“ unter settings.* (%s)', (_lang, tree) => {
+    test.each(LANGS)('kein „Server“ in den Texten der Einstellungen (%s)', (_lang, tree) => {
         const offenders = [
             ...settingsOf(tree),
             ...catalogKeys.map(k => [k, lookup(tree, k) ?? ''] as [string, string]),

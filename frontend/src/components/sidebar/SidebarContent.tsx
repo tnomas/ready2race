@@ -20,6 +20,8 @@ import {
     Timer,
     Work,
     Workspaces,
+    MailOutline,
+    PaletteOutlined,
     Storefront,
 } from '@mui/icons-material'
 import {Box, Divider, IconButton, ListSubheader, Tooltip, Typography} from '@mui/material'
@@ -275,14 +277,32 @@ const AreaHeading = ({expanded, label}: {expanded: boolean; label: string}) =>
 const ManagementItem = ({entry}: {entry: ManagementEntry}) => {
     const {t} = useTranslation()
     switch (entry) {
-        case 'organizerAppearance':
+        case 'organizerMaster':
             return (
                 <SidebarItem
-                    text={t('organizer.area.appearance')}
+                    text={t('organizer.area.master')}
                     icon={<Storefront />}
                     authenticatedOnly
                     to={'/organizer'}
                     exact
+                />
+            )
+        case 'organizerAppearance':
+            return (
+                <SidebarItem
+                    text={t('organizer.area.appearance')}
+                    icon={<PaletteOutlined />}
+                    authenticatedOnly
+                    to={'/organizer/appearance'}
+                />
+            )
+        case 'organizerMails':
+            return (
+                <SidebarItem
+                    text={t('organizer.area.mails')}
+                    icon={<MailOutline />}
+                    authenticatedOnly
+                    to={'/organizer/mails'}
                 />
             )
         case 'organizerMembers':

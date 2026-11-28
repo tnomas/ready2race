@@ -31,3 +31,26 @@ export const organizerRequestOf = (form: OrganizerForm): OrganizerRequest => ({
     mailSenderName: form.mailSenderName.trim() || undefined,
     mailReplyTo: form.mailReplyTo.trim() || undefined,
 })
+
+export type OrganizerField = keyof OrganizerForm
+
+/** Was an einer Eingabe nicht stimmt, bevor sie geschrieben wird (`null`: nichts). */
+export const organizerFieldProblem = (
+    field: OrganizerField,
+    value: string,
+): 'nameRequired' | 'shortNameInvalid' | null =>
+    field === 'name' && value.trim() === ''
+        ? 'nameRequired'
+        : field === 'shortName' && !isShortNameValid(value.trim())
+          ? 'shortNameInvalid'
+          : null
+
+/**
+ * Ein Feld allein speichern: Der Server nimmt die Stammdaten als Ganzes, deshalb geht der
+ * gespeicherte Stand mit genau diesem Feld geändert hinaus.
+ */
+export const organizerFieldRequest = (
+    organizer: OrganizerDto,
+    field: OrganizerField,
+    value: string,
+): OrganizerRequest => organizerRequestOf({...organizerFormOf(organizer), [field]: value})

@@ -2,6 +2,8 @@ import {describe, expect, it} from 'vitest'
 import {
     isShortNameValid,
     organizerEntryPath,
+    organizerFieldProblem,
+    organizerFieldRequest,
     organizerFormOf,
     organizerRequestOf,
 } from './organizerSettingsLogic.ts'
@@ -26,6 +28,38 @@ describe('organizerSettingsLogic', () => {
             shortName: 'rc',
             mailSenderName: undefined,
             mailReplyTo: undefined,
+        })
+    })
+
+    it('ein Feld allein: Kurzadresse und Name werden vor dem Schreiben geprüft', () => {
+        expect(organizerFieldProblem('shortName', 'RC Kiel')).toBe('shortNameInvalid')
+        expect(organizerFieldProblem('shortName', 'rc-kiel')).toBeNull()
+        expect(organizerFieldProblem('name', '   ')).toBe('nameRequired')
+        expect(organizerFieldProblem('name', 'RC Kiel')).toBeNull()
+        expect(organizerFieldProblem('mailSenderName', '')).toBeNull()
+        expect(organizerFieldProblem('mailReplyTo', '')).toBeNull()
+    })
+
+    it('ein Feld allein schreibt den ganzen Stand mit genau diesem Feld geändert', () => {
+        const stored = {
+            id: 'x',
+            name: 'RC Kiel',
+            shortName: 'rc-kiel',
+            mailSenderName: 'Regatta Kiel',
+            mailReplyTo: 'buero@test.invalid',
+        }
+        expect(organizerFieldRequest(stored, 'shortName', ' kiel ')).toEqual({
+            name: 'RC Kiel',
+            shortName: 'kiel',
+            mailSenderName: 'Regatta Kiel',
+            mailReplyTo: 'buero@test.invalid',
+        })
+        // Geleert heißt: wieder der Absender der Installation, die anderen Felder bleiben.
+        expect(organizerFieldRequest(stored, 'mailSenderName', '')).toEqual({
+            name: 'RC Kiel',
+            shortName: 'rc-kiel',
+            mailSenderName: undefined,
+            mailReplyTo: 'buero@test.invalid',
         })
     })
 })
