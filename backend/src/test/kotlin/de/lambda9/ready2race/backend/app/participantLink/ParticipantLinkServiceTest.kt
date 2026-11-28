@@ -25,6 +25,8 @@ import de.lambda9.ready2race.backend.database.generated.tables.references.EMAIL
 import de.lambda9.ready2race.backend.database.generated.tables.references.PARTICIPANT
 import de.lambda9.ready2race.backend.database.generated.tables.references.PARTICIPANT_ACCOUNT_INVITATION
 import de.lambda9.ready2race.backend.database.generated.tables.references.PARTICIPANT_ACCOUNT_LINK
+import de.lambda9.ready2race.backend.database.generated.tables.references.SUBSTITUTION
+import de.lambda9.ready2race.backend.database.generated.tables.records.SubstitutionRecord
 import de.lambda9.ready2race.testing.kio.TestComprehensionScope
 import de.lambda9.ready2race.testing.testComprehension
 import de.lambda9.tailwind.jooq.Jooq
@@ -149,6 +151,38 @@ class ParticipantLinkServiceTest {
         // Die Person ist zur veröffentlichten Veranstaltung gemeldet: dort zeigt „Mein Event“ etwas.
         assertEquals(listOf(s.eventId), own.single().events.map { it.eventId })
     }
+
+    @Test
+    fun `Meine Personen nennt auch Veranstaltungen, in denen die Person nur über eine Ummeldung startet`() =
+        testComprehension {
+            // Dieselbe Auswahl wie „Mein Event“ (MyEventRepo: eigene Meldung ODER eingewechselt): Wer
+            // nur als Ersatz im Boot sitzt, erreicht „Mein Event“ über die Verbindung – die Liste
+            // muss den Weg dorthin anbieten.
+            val s = seedRegistrations()
+            val ersatz = seedParticipant(s.b.clubId, "Ersatz")
+            val now = LocalDateTime.now()
+            !Jooq.query {
+                insertInto(SUBSTITUTION).set(
+                    SubstitutionRecord(
+                        id = UUID.randomUUID(),
+                        competitionRegistration = s.registrationOfB,
+                        participantOut = s.b.participantId,
+                        participantIn = ersatz,
+                        namedParticipant = s.namedParticipantId,
+                        orderForRound = 1,
+                        createdAt = now,
+                        updatedAt = now,
+                    )
+                ).execute()
+            }
+            val konto = account()
+            setEmail(ersatz, "ersatz@example.org")
+            !ParticipantLinkService.invite(s.b.clubId, ersatz, inviteRequest(), s.b.user.id!!)
+            !ParticipantLinkService.confirm(tokenOf(ersatz), konto)
+
+            val own = (!ParticipantLinkService.ownLinks(konto)).data
+            assertEquals(listOf(s.eventId), own.single().events.map { it.eventId })
+        }
 
     @Test
     fun `Abgelaufene Einladung ist wie eine unbekannte`() = testComprehension {

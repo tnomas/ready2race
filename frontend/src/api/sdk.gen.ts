@@ -6242,7 +6242,7 @@ export const getMyEventLinked = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * The active links of the signed-in account to participants ("My persons", ADR-0129): person, club, since when and the published events the person is registered to. Requires a session only.
+ * The active links of the signed-in account to participants ("My persons", ADR-0129): person, club, since when and the published events in which the person starts (registered by name or substituted in, the same choice as My event). Requires a session only.
  */
 export const getOwnParticipantLinks = <ThrowOnError extends boolean = false>(
     options?: OptionsLegacyParser<unknown, ThrowOnError>,

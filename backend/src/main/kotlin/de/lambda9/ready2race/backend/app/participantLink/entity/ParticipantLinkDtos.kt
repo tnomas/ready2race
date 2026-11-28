@@ -56,6 +56,6 @@ data class OwnParticipantLinkDto(
     val clubId: UUID,
     val clubName: String,
     val linkedAt: LocalDateTime,
-    /** Veröffentlichte Veranstaltungen, zu denen die Person gemeldet ist. */
+    /** Veröffentlichte Veranstaltungen, in denen die Person startet (Meldung oder Ummeldung, wie Mein Event). */
     val events: List<OwnParticipantLinkEventDto>,
 )

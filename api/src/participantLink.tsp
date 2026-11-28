@@ -52,7 +52,7 @@ model OwnParticipantLinkDto {
   clubId: string;
   clubName: string;
   linkedAt: utcDateTime;
-  events: OwnParticipantLinkEventDto[]; // veröffentlichte Veranstaltungen mit Meldung der Person
+  events: OwnParticipantLinkEventDto[]; // veröffentlichte Veranstaltungen, in denen die Person startet (Meldung oder Ummeldung, wie Mein Event)
 }
 
 // Seite des Kontos: nur angemeldet, ohne Recht, ausschließlich eigene Verbindungen bzw. ein Einladungstoken.

@@ -9,6 +9,7 @@ import de.lambda9.ready2race.backend.database.generated.tables.references.COMPET
 import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT
 import de.lambda9.ready2race.backend.database.generated.tables.references.PARTICIPANT
 import de.lambda9.ready2race.backend.database.generated.tables.references.PARTICIPANT_ACCOUNT_LINK
+import de.lambda9.ready2race.backend.database.generated.tables.references.SUBSTITUTION
 import de.lambda9.ready2race.backend.database.selectOne
 import de.lambda9.tailwind.jooq.JIO
 import de.lambda9.tailwind.jooq.Jooq
@@ -89,17 +90,34 @@ object ParticipantAccountLinkRepo {
             .fetch()
     }
 
-    /** Veröffentlichte Veranstaltungen, zu denen die Personen benannt gemeldet sind: (Person, Veranstaltung, Name). */
+    /**
+     * Veröffentlichte Veranstaltungen, in denen „Mein Event“ der Personen etwas zeigt: (Person,
+     * Veranstaltung, Name). Dieselbe Auswahl wie `MyEventRepo` – benannt gemeldet ODER per Ummeldung
+     * eingewechselt (`substitution.participant_in`); ob die Person am Ende der Ummeldungskette noch im
+     * Boot sitzt, entscheidet erst „Mein Event“.
+     */
     fun publishedEventsOf(participants: List<UUID>): JIO<List<Triple<UUID, UUID, String>>> = Jooq.query {
         if (participants.isEmpty()) return@query emptyList()
-        selectDistinct(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.PARTICIPANT, EVENT.ID, EVENT.NAME)
+        val registered = select(
+            COMPETITION_REGISTRATION_NAMED_PARTICIPANT.PARTICIPANT.`as`("participant"),
+            COMPETITION_REGISTRATION.COMPETITION.`as`("competition"),
+        )
             .from(COMPETITION_REGISTRATION_NAMED_PARTICIPANT)
             .join(COMPETITION_REGISTRATION)
             .on(COMPETITION_REGISTRATION.ID.eq(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.COMPETITION_REGISTRATION))
-            .join(COMPETITION).on(COMPETITION.ID.eq(COMPETITION_REGISTRATION.COMPETITION))
-            .join(EVENT).on(EVENT.ID.eq(COMPETITION.EVENT))
             .where(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.PARTICIPANT.`in`(participants))
-            .and(EVENT.PUBLISHED.isTrue)
+        val substitutedIn = select(SUBSTITUTION.PARTICIPANT_IN, COMPETITION_REGISTRATION.COMPETITION)
+            .from(SUBSTITUTION)
+            .join(COMPETITION_REGISTRATION).on(COMPETITION_REGISTRATION.ID.eq(SUBSTITUTION.COMPETITION_REGISTRATION))
+            .where(SUBSTITUTION.PARTICIPANT_IN.`in`(participants))
+        val starts = registered.union(substitutedIn).asTable("starts")
+        val participant = starts.field("participant", UUID::class.java)!!
+        val competition = starts.field("competition", UUID::class.java)!!
+        selectDistinct(participant, EVENT.ID, EVENT.NAME)
+            .from(starts)
+            .join(COMPETITION).on(COMPETITION.ID.eq(competition))
+            .join(EVENT).on(EVENT.ID.eq(COMPETITION.EVENT))
+            .where(EVENT.PUBLISHED.isTrue)
             .orderBy(EVENT.NAME)
             .fetch()
             .map { Triple(it.value1()!!, it.value2()!!, it.value3()!!) }
