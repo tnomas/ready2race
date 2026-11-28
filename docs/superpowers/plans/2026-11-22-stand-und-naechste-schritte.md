@@ -38,7 +38,9 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
 4. ~~C4: Person und Konto verbinden~~ – erledigt 28.11.2026 (ADR-0129, Plan `2026-11-28-c4-person-und-konto.md`).
    Offen daraus: Ersatzleute zählen für die Sicht des Ausrichters nicht als Meldung; WebDAV überträgt Verbindungen
    nicht; nach einer Neuregistrierung über den Einladungslink muss die Person den Link erneut öffnen.
-5. **Schlussreview über den ganzen Zweig**, danach Abschlussbericht und die Frage nach Merge und Push.
+5. **Schlussreview über den ganzen Zweig**: Teil 1 (Code) am 28.11.2026 erledigt (Seeds, TypeSpec, Doku korrigiert;
+   keine Migration); Teil 2 (Abschluss-Durchlauf im Browser) offen. Danach Abschlussbericht und die Frage nach Merge
+   und Push.
 
 ## Offen – Entscheidungen des Besitzers
 
@@ -71,7 +73,7 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
   Wettkampf doppelt; R-41 Platzhalter Wertungskategorie in Siegerurkunden.
 - Ergebnis-Freigabe: Ein laufender, schon vollständig gewerteter Lauf zeigt öffentlich seinen Zwischenstand;
   Challenge-Ranglisten sind nicht angebunden.
-- Apps: Öffentliche Boards und Stream-Szenen zeigen Material weiter, auch wenn die Materialvermietung aus ist; die
+- Apps: Öffentliche Boards, Stream-Szenen und „Mein Event“ zeigen Material weiter, auch wenn die Materialvermietung aus ist; die
   Helfer-App kennt die Aktivierung nicht und prüft die Vereinigung der Rechte; „Kasse“ ist nicht abschaltbar.
 - Team: Ein Einladungs-Link, mit einem anderen angemeldeten Konto geöffnet, zeigt nur „abgelaufen/benutzt“.
 - Zeitnahme: Meldungsnummer im Titel des Boot-Dialogs fehlt (Feld nicht im DTO); „Intervall n s“ ist ein deutscher
@@ -98,10 +100,18 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
 - Dump ziehen; die Migrationen seit `V202611142100` laufen beim Start. `V202611202210` (Jobs neu gebündelt) ist in
   Schritt 3 nicht wiederholungsfest.
 - Messabfragen und Migrationen wurden nie an einem Produktionsabzug gefahren. Geprobt am 28.11.2026: eine Kopie
-  der Entwicklungs-Datenbank auf dem Stand `V202609081000` (2 Veranstaltungen, 5 Konten, 19 eigene Rollen) lief beim
+  der Entwicklungs-Datenbank auf dem Stand `V202609081000` (2 Veranstaltungen, 5 Konten, 19 Rollen, davon 4 eigene) lief beim
   Start des Endstands durch 24 Migrationen bis `V202611281400`; danach ein Ausrichter, beide Veranstaltungen mit
   Ausrichter und acht Apps, alle Zuweisungen beim Ausrichter, der Superadmin plattformweit, keine Spalte `organizer`
   mit Vorgabe. Das belegt den Weg, nicht die Datenlage der Produktion.
+  Rechte-Vergleich derselben Kopie gegen den Vorher-Stand (28.11.): keine eigene Rolle verliert ein Privileg; der
+  statische Sprecher verliert UPDATE BOARD wie in ADR-0119 vorgesehen (keine Sprecher-Zuweisung im Bestand). Der Bestand
+  enthält weder eine eigene Rolle mit UPDATE EVENT noch eine Sprecher-Zuweisung: die Umbuchungen aus `V202611202100`
+  und `V202611202210` sind dort nur durch die Migrationstests belegt, nicht an Daten.
+- Dieser Zweig enthält das Docker-Setup aus `fork/main` (`40b5df08`, `2295e2f9`, README) nicht. Vor einem Update
+  `fork/main` hereinholen; beide Seiten ändern `Application.kt` (fork/main: `.env` optional). Der nginx-Rückfall
+  `location / { try_files $uri /index.html; }` trägt die neuen Adressen `/o/…`, `/personLink/…`, `/platform/…`,
+  `/organizer/…` ohne Änderung; neue Betriebsschlüssel bringt der Zweig nicht.
 - Nach dem Update: Jede bestehende Veranstaltung hat alle acht Apps; neue Veranstaltungen starten nur mit dem
   Regattabüro und den im Dialog gewählten Apps.
 - `FRONTEND_ORIGINS` setzen (Rückruf-Adressen der Mails).
