@@ -192,6 +192,9 @@ enum ErrorCode {
 
   /** Kein Ausrichter bestimmbar (mehrere Ausrichter, keine Kopfzeile `X-Organizer`, Zuweisungen nicht eindeutig); 400 (ADR-0123). */
   ORGANIZER_REQUIRED;
+
+  /** Die Kurzadresse eines Ausrichters ist schon vergeben; 409 (ADR-0126). */
+  ORGANIZER_SHORT_NAME_TAKEN;
 }
 
 model ApiResponse<Status, Body> {

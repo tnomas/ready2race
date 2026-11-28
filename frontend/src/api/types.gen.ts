@@ -1848,6 +1848,7 @@ export type ErrorCode =
     | 'MATERIAL_DUPLICATE_ASSIGNMENT'
     | 'CALLBACK_URL_NOT_ALLOWED'
     | 'ORGANIZER_REQUIRED'
+    | 'ORGANIZER_SHORT_NAME_TAKEN'
 
 /**
  * Wählbare App einer Veranstaltung; Kennungen des App-Verzeichnisses (ADR-0125). Die App Verein ist nicht wählbar.
@@ -3851,6 +3852,59 @@ export type Order = {
 }
 
 export type direction = 'ASC' | 'DESC'
+
+/**
+ * Master data of an organizer (ADR-0126); null means: as the installation.
+ */
+export type OrganizerDto = {
+    id: string
+    name: string
+    shortName: string
+    mailSenderName?: string
+    mailReplyTo?: string
+    theme?: ThemeConfigDto
+}
+
+export type OrganizerPublicContactDto = {
+    name: string
+    addressStreet: string
+    addressZip: string
+    addressCity: string
+    email: string
+}
+
+export type OrganizerPublicDto = {
+    id: string
+    name: string
+    shortName: string
+    hasLogo: boolean
+    contact?: OrganizerPublicContactDto
+    theme?: ThemeConfigDto
+    events: Array<OrganizerPublicEventDto>
+}
+
+export type OrganizerPublicEventDto = {
+    id: string
+    name: string
+    location?: string
+    eventFrom?: string
+    eventTo?: string
+}
+
+export type OrganizerRequest = {
+    name: string
+    /**
+     * Lower case letters, digits and inner hyphens; unique.
+     */
+    shortName: string
+    mailSenderName?: string
+    mailReplyTo?: string
+}
+
+export type OrganizerThemeDto = {
+    organizerId: string
+    theme?: ThemeConfigDto
+}
 
 export type OwnPendingClubRepresentativeApprovalDto = {
     clubId: string
@@ -6515,6 +6569,96 @@ export type ResendEventStaffInvitationData = {
 export type ResendEventStaffInvitationResponse = void
 
 export type ResendEventStaffInvitationError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type GetCurrentOrganizerResponse = OrganizerDto
+
+export type GetCurrentOrganizerError = BadRequestError | ApiError
+
+export type GetPublicOrganizerData = {
+    path: {
+        shortName: string
+    }
+}
+
+export type GetPublicOrganizerResponse = OrganizerPublicDto
+
+export type GetPublicOrganizerError = ApiError
+
+export type GetOrganizerData = {
+    path: {
+        organizerId: string
+    }
+}
+
+export type GetOrganizerResponse = OrganizerDto
+
+export type GetOrganizerError = ApiError
+
+export type UpdateOrganizerData = {
+    body: OrganizerRequest
+    path: {
+        organizerId: string
+    }
+}
+
+export type UpdateOrganizerResponse = void
+
+export type UpdateOrganizerError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type UpdateOrganizerThemeData = {
+    body: {
+        request: UpdateThemeRequest
+        fontFile?: Blob | File
+        logoFile?: Blob | File
+    }
+    path: {
+        organizerId: string
+    }
+}
+
+export type UpdateOrganizerThemeResponse = void
+
+export type UpdateOrganizerThemeError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type ResetOrganizerThemeData = {
+    path: {
+        organizerId: string
+    }
+}
+
+export type ResetOrganizerThemeResponse = void
+
+export type ResetOrganizerThemeError = ApiError
+
+export type GetOrganizerLogoData = {
+    path: {
+        organizerId: string
+    }
+}
+
+export type GetOrganizerLogoResponse = Blob | File
+
+export type GetOrganizerLogoError = ApiError
+
+export type GetOrganizerFontData = {
+    path: {
+        organizerId: string
+    }
+}
+
+export type GetOrganizerFontResponse = Blob | File
+
+export type GetOrganizerFontError = ApiError
+
+export type GetEventThemeData = {
+    path: {
+        eventId: string
+    }
+}
+
+export type GetEventThemeResponse = OrganizerThemeDto
+
+export type GetEventThemeError = ApiError
 
 export type GetOrganizerStaffData = {
     path: {

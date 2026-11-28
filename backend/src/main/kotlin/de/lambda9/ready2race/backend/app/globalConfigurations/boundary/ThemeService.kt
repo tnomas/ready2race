@@ -18,6 +18,50 @@ object ThemeService {
     private const val MAX_LOGO_SIZE_BYTES = 2 * 1024 * 1024 // 2MB
     private val ALLOWED_LOGO_EXTENSIONS = setOf("png", "jpg", "jpeg", "svg", "webp")
 
+    /**
+     * Prüft Schrift und Logo eines Theme-Uploads (Endung, Größe) - für das Theme der Installation und
+     * das eines Ausrichters (ADR-0126) dieselbe Regel.
+     */
+    fun checkUploads(
+        request: UpdateThemeRequest,
+        uploadedFontFile: de.lambda9.ready2race.backend.file.File?,
+        uploadedLogoFile: de.lambda9.ready2race.backend.file.File?,
+    ): App<ThemeError, Unit> = KIO.comprehension {
+        if (uploadedFontFile != null && request.enableCustomFont) {
+            val extension = uploadedFontFile.name.substringAfterLast('.', "").lowercase()
+            !KIO.failOn(extension !in ALLOWED_FONT_EXTENSIONS) { ThemeError.FontFileInvalid }
+            !KIO.failOn(uploadedFontFile.bytes.size > MAX_FONT_SIZE_BYTES) { ThemeError.FontFileTooLarge }
+        }
+        if (uploadedLogoFile != null && request.enableCustomLogo) {
+            val extension = uploadedLogoFile.name.substringAfterLast('.', "").lowercase()
+            !KIO.failOn(extension !in ALLOWED_LOGO_EXTENSIONS) { ThemeError.LogoFileInvalid }
+            !KIO.failOn(uploadedLogoFile.bytes.size > MAX_LOGO_SIZE_BYTES) { ThemeError.LogoFileTooLarge }
+        }
+        KIO.unit
+    }
+
+    /** Dateiname ohne Sonderzeichen, wie er im Theme steht. */
+    fun sanitizedFilename(name: String): String = name.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+
+    /** Das Theme aus den Farben der Anfrage und den schon bestimmten Schrift- und Logo-Angaben. */
+    fun themeOf(
+        request: UpdateThemeRequest,
+        customFont: ThemeConfigDto.CustomFontDto,
+        customLogo: ThemeConfigDto.CustomLogoDto,
+    ): ThemeConfigDto = ThemeConfigDto(
+        primary = ThemeConfigDto.PrimaryColors(main = request.primary.main, light = request.primary.light),
+        textColor = ThemeConfigDto.TextColors(primary = request.textColor.primary, secondary = request.textColor.secondary),
+        actionColors = ThemeConfigDto.ActionColors(
+            success = request.actionColors.success,
+            warning = request.actionColors.warning,
+            error = request.actionColors.error,
+            info = request.actionColors.info,
+        ),
+        backgroundColor = request.backgroundColor,
+        customFont = customFont,
+        customLogo = customLogo,
+    )
+
     fun updateTheme(
         request: UpdateThemeRequest,
         uploadedFontFile: de.lambda9.ready2race.backend.file.File?,
@@ -36,16 +80,7 @@ object ThemeService {
         // löschen. Früher wurde die alte Datei vor der Prüfung gelöscht: eine ungültige neue Datei
         // (Endung, Größe) ließ den Aufruf scheitern, die alte war aber schon weg und theme.json
         // zeigte weiter auf sie. Dateisystem-Schritte kennen keinen Rollback.
-        if (uploadedFontFile != null && request.enableCustomFont) {
-            val extension = uploadedFontFile.name.substringAfterLast('.', "").lowercase()
-            !KIO.failOn(extension !in ALLOWED_FONT_EXTENSIONS) { ThemeError.FontFileInvalid }
-            !KIO.failOn(uploadedFontFile.bytes.size > MAX_FONT_SIZE_BYTES) { ThemeError.FontFileTooLarge }
-        }
-        if (uploadedLogoFile != null && request.enableCustomLogo) {
-            val extension = uploadedLogoFile.name.substringAfterLast('.', "").lowercase()
-            !KIO.failOn(extension !in ALLOWED_LOGO_EXTENSIONS) { ThemeError.LogoFileInvalid }
-            !KIO.failOn(uploadedLogoFile.bytes.size > MAX_LOGO_SIZE_BYTES) { ThemeError.LogoFileTooLarge }
-        }
+        !checkUploads(request, uploadedFontFile, uploadedLogoFile)
         val obsoleteFonts = mutableListOf<String>()
         val obsoleteLogos = mutableListOf<String>()
 
@@ -109,26 +144,7 @@ object ThemeService {
             else -> ThemeConfigDto.CustomLogoDto.default
         }
 
-        // Update theme
-        val updatedTheme = ThemeConfigDto(
-            primary = ThemeConfigDto.PrimaryColors(
-                main = request.primary.main,
-                light = request.primary.light
-            ),
-            textColor = ThemeConfigDto.TextColors(
-                primary = request.textColor.primary,
-                secondary = request.textColor.secondary
-            ),
-            actionColors = ThemeConfigDto.ActionColors(
-                success = request.actionColors.success,
-                warning = request.actionColors.warning,
-                error = request.actionColors.error,
-                info = request.actionColors.info
-            ),
-            backgroundColor = request.backgroundColor,
-            customFont = newCustomFont,
-            customLogo = newCustomLogo
-        )
+        val updatedTheme = themeOf(request, newCustomFont, newCustomLogo)
 
         !updateTheme(config.staticFilesPath, updatedTheme)
 

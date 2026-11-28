@@ -567,6 +567,196 @@ paths:
           $ref: '#/components/responses/422'
         500:
           $ref: '#/components/responses/500'
+  /organizer:
+    get:
+      operationId: getCurrentOrganizer
+      description: "The organizer of the request context (ADR-0126). Requires READ TEMPLATE there."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizerDto'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+  /organizer/public/{shortName}:
+    parameters:
+      - name: shortName
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPublicOrganizer
+      description: "Public entry page of an organizer by its short name: name, logo, contact, published events, appearance (ADR-0126)."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizerPublicDto'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+  /organizer/{organizerId}:
+    parameters:
+      - $ref: '#/components/parameters/organizerId'
+    get:
+      operationId: getOrganizer
+      description: "Master data of an organizer (ADR-0126). Requires READ TEMPLATE at this organizer."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizerDto'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+    put:
+      operationId: updateOrganizer
+      description: "Name, short name and mail sender of an organizer (ADR-0126). Requires UPDATE TEMPLATE at this organizer (never from an assignment at an event). 409 ORGANIZER_SHORT_NAME_TAKEN."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizerRequest'
+      responses:
+        204:
+          description: Updated
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+  /organizer/{organizerId}/theme:
+    parameters:
+      - $ref: '#/components/parameters/organizerId'
+    put:
+      operationId: updateOrganizerTheme
+      description: "Own appearance of an organizer, same fields and checks as the installation theme (ADR-0126). Requires UPDATE TEMPLATE at this organizer."
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - request
+              properties:
+                request:
+                  $ref: '#/components/schemas/UpdateThemeRequest'
+                fontFile:
+                  type: string
+                  format: binary
+                logoFile:
+                  type: string
+                  format: binary
+      responses:
+        204:
+          description: Updated
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+        422:
+          $ref: '#/components/responses/422'
+    delete:
+      operationId: resetOrganizerTheme
+      description: "Back to the installation appearance (ADR-0126). Requires UPDATE TEMPLATE at this organizer."
+      responses:
+        204:
+          description: Reset
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+  /organizer/{organizerId}/logo:
+    parameters:
+      - $ref: '#/components/parameters/organizerId'
+    get:
+      operationId: getOrganizerLogo
+      description: "Public: the organizer's logo file."
+      responses:
+        200:
+          description: Logo
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        404:
+          $ref: '#/components/responses/404'
+  /organizer/{organizerId}/font:
+    parameters:
+      - $ref: '#/components/parameters/organizerId'
+    get:
+      operationId: getOrganizerFont
+      description: "Public: the organizer's font file."
+      responses:
+        200:
+          description: Font
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        404:
+          $ref: '#/components/responses/404'
+  /event/{eventId}/theme:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    get:
+      operationId: getEventTheme
+      description: "Public: the organizer of the event and its own appearance; no theme means the installation appearance applies (ADR-0126)."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizerThemeDto'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
   /organizer/{organizerId}/staff:
     parameters:
       - $ref: '#/components/parameters/organizerId'
@@ -14129,6 +14319,7 @@ components:
         - MATERIAL_DUPLICATE_ASSIGNMENT
         - CALLBACK_URL_NOT_ALLOWED
         - ORGANIZER_REQUIRED
+        - ORGANIZER_SHORT_NAME_TAKEN
 
     Gender:
       type: string
@@ -23946,6 +24137,117 @@ components:
           type: boolean
 
 
+    OrganizerDto:
+      type: object
+      description: "Master data of an organizer (ADR-0126); null means: as the installation."
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        shortName:
+          type: string
+        mailSenderName:
+          type: string
+        mailReplyTo:
+          type: string
+        theme:
+          $ref: '#/components/schemas/ThemeConfigDto'
+      required:
+        - id
+        - name
+        - shortName
+    OrganizerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        shortName:
+          type: string
+          description: "Lower case letters, digits and inner hyphens; unique."
+        mailSenderName:
+          type: string
+        mailReplyTo:
+          type: string
+          format: email
+      required:
+        - name
+        - shortName
+    OrganizerPublicDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        shortName:
+          type: string
+        hasLogo:
+          type: boolean
+        contact:
+          $ref: '#/components/schemas/OrganizerPublicContactDto'
+        theme:
+          $ref: '#/components/schemas/ThemeConfigDto'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganizerPublicEventDto'
+      required:
+        - id
+        - name
+        - shortName
+        - hasLogo
+        - events
+    OrganizerPublicContactDto:
+      type: object
+      properties:
+        name:
+          type: string
+        addressStreet:
+          type: string
+        addressZip:
+          type: string
+        addressCity:
+          type: string
+        email:
+          type: string
+      required:
+        - name
+        - addressStreet
+        - addressZip
+        - addressCity
+        - email
+    OrganizerPublicEventDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        location:
+          type: string
+        eventFrom:
+          type: string
+          format: date
+        eventTo:
+          type: string
+          format: date
+      required:
+        - id
+        - name
+    OrganizerThemeDto:
+      type: object
+      properties:
+        organizerId:
+          type: string
+          format: uuid
+        theme:
+          $ref: '#/components/schemas/ThemeConfigDto'
+      required:
+        - organizerId
     ThemeConfigDto:
       type: object
       required:

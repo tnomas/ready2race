@@ -69,6 +69,32 @@ import type {
     ResendEventStaffInvitationData,
     ResendEventStaffInvitationError,
     ResendEventStaffInvitationResponse,
+    GetCurrentOrganizerError,
+    GetCurrentOrganizerResponse,
+    GetPublicOrganizerData,
+    GetPublicOrganizerError,
+    GetPublicOrganizerResponse,
+    GetOrganizerData,
+    GetOrganizerError,
+    GetOrganizerResponse,
+    UpdateOrganizerData,
+    UpdateOrganizerError,
+    UpdateOrganizerResponse,
+    UpdateOrganizerThemeData,
+    UpdateOrganizerThemeError,
+    UpdateOrganizerThemeResponse,
+    ResetOrganizerThemeData,
+    ResetOrganizerThemeError,
+    ResetOrganizerThemeResponse,
+    GetOrganizerLogoData,
+    GetOrganizerLogoError,
+    GetOrganizerLogoResponse,
+    GetOrganizerFontData,
+    GetOrganizerFontError,
+    GetOrganizerFontResponse,
+    GetEventThemeData,
+    GetEventThemeError,
+    GetEventThemeResponse,
     GetOrganizerStaffData,
     GetOrganizerStaffError,
     GetOrganizerStaffResponse,
@@ -1696,6 +1722,149 @@ export const resendEventStaffInvitation = <ThrowOnError extends boolean = false>
         ...options,
         url: '/event/{eventId}/staff/invitation/{invitationId}/resend',
     })
+}
+
+/**
+ * The organizer of the request context (ADR-0126). Requires READ TEMPLATE there.
+ */
+export const getCurrentOrganizer = <ThrowOnError extends boolean = false>(
+    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetCurrentOrganizerResponse,
+        GetCurrentOrganizerError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer',
+    })
+}
+
+/**
+ * Public entry page of an organizer by its short name: name, logo, contact, published events, appearance (ADR-0126).
+ */
+export const getPublicOrganizer = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetPublicOrganizerData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetPublicOrganizerResponse,
+        GetPublicOrganizerError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/public/{shortName}',
+    })
+}
+
+/**
+ * Master data of an organizer (ADR-0126). Requires READ TEMPLATE at this organizer.
+ */
+export const getOrganizer = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetOrganizerData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<GetOrganizerResponse, GetOrganizerError, ThrowOnError>({
+        ...options,
+        url: '/organizer/{organizerId}',
+    })
+}
+
+/**
+ * Name, short name and mail sender of an organizer (ADR-0126). Requires UPDATE TEMPLATE at this organizer (never from an assignment at an event). 409 ORGANIZER_SHORT_NAME_TAKEN.
+ */
+export const updateOrganizer = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateOrganizerData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateOrganizerResponse,
+        UpdateOrganizerError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}',
+    })
+}
+
+/**
+ * Own appearance of an organizer, same fields and checks as the installation theme (ADR-0126). Requires UPDATE TEMPLATE at this organizer.
+ */
+export const updateOrganizerTheme = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateOrganizerThemeData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateOrganizerThemeResponse,
+        UpdateOrganizerThemeError,
+        ThrowOnError
+    >({
+        ...options,
+        ...formDataBodySerializer,
+        headers: {
+            'Content-Type': null,
+            ...options?.headers,
+        },
+        url: '/organizer/{organizerId}/theme',
+    })
+}
+
+/**
+ * Back to the installation appearance (ADR-0126). Requires UPDATE TEMPLATE at this organizer.
+ */
+export const resetOrganizerTheme = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ResetOrganizerThemeData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        ResetOrganizerThemeResponse,
+        ResetOrganizerThemeError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}/theme',
+    })
+}
+
+/**
+ * Public: the organizer's logo file.
+ */
+export const getOrganizerLogo = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetOrganizerLogoData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetOrganizerLogoResponse,
+        GetOrganizerLogoError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}/logo',
+    })
+}
+
+/**
+ * Public: the organizer's font file.
+ */
+export const getOrganizerFont = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetOrganizerFontData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetOrganizerFontResponse,
+        GetOrganizerFontError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/{organizerId}/font',
+    })
+}
+
+/**
+ * Public: the organizer of the event and its own appearance; no theme means the installation appearance applies (ADR-0126).
+ */
+export const getEventTheme = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetEventThemeData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<GetEventThemeResponse, GetEventThemeError, ThrowOnError>(
+        {
+            ...options,
+            url: '/event/{eventId}/theme',
+        },
+    )
 }
 
 /**

@@ -172,6 +172,7 @@ object ContextParams {
 
         // Kein Objekt
         none("accessToken"),
+        none("shortName"),
         none("passwordResetToken"),
         none("graphicType"),
         none("documentType"),

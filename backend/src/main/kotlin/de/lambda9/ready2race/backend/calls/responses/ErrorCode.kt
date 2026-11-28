@@ -198,4 +198,7 @@ enum class ErrorCode {
 
     /** Kein Ausrichter bestimmbar: Kopfzeile `X-Organizer` senden (ADR-0123). */
     ORGANIZER_REQUIRED,
+
+    /** Die Kurzadresse eines Ausrichters ist schon vergeben (ADR-0126). */
+    ORGANIZER_SHORT_NAME_TAKEN,
 }
