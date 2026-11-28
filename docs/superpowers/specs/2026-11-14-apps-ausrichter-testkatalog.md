@@ -578,3 +578,27 @@ Konto `e28-sprecher-b@test.invalid` (nur Job Sprecher bei B, Sitzung per SQL). V
 | E28-7 | Migration V202611281300/1310 auf einer DB mit altem Auftrag ohne Ausrichter | Auftrag gehört dem ersten Ausrichter, Spalte not null | per Test (`WebDAVExportOrganizerMigrationTest`); auf `r2r_apps_b2` eingespielt (dort gab es keinen alten Auftrag) |
 | E28-8 | WebDAV-Statusliste als Betreiber mit `X-Organizer` A bzw. B | nur Aufträge des gewählten Ausrichters | per Test (`OrganizerB4aGapsTest`); C3-Review 28.11. per API gegen 8141: ohne Kopfzeile 400 `ORGANIZER_REQUIRED`, mit A bzw. B je 200 (keine Aufträge vorhanden) |
 | E28-9 | Zwei Ausrichter: Registrierung mit Wettkämpfen einer Veranstaltung von B | Absender, Antwortadresse und Vorlage von B | per Test (`AccountMailSenderTest`, C3-Review); in der App offen (Captcha) |
+
+## Block C4 – Person und Konto verbinden (ADR-0129, 28.11.2026)
+
+Testdaten: Lauf-DB `r2r_apps_b2`, Verein „DM-Verein 1“ (Vertretung `verein@material.test`), Person Annika Brodersen
+(`5eed0001-0030-…-a5`, E-Mail auf `c4-annika@test.invalid` gesetzt, gemeldet zu „r1test Meldeprobe“), Konten
+`c4-athlet@test.invalid` und `c4-fremd@test.invalid` (nur USER, Sitzungen per SQL, Tokens nur im Arbeitsordner).
+Vorschau `b2-vorschau` (5180 → 8141).
+
+| Nr. | Schritt | Erwartung | Stand |
+|---|---|---|---|
+| C4-1 | Verein: Person › Menü „Verbindung mit Konto“ › „Einladen“ | Zustand „Eingeladen am … an <Adresse>; gilt bis …“; Mail unter `/api/dev/emails` an die Adresse der Person mit Link `/personLink/<token>` | 28.11. gegen 8141 gesehen (Dialog „Nicht verbunden“ → „Eingeladen am 28.11.2026 an c4-annika@test.invalid; der Link gilt bis 05.12.2026“; Mail in der Dev-Ansicht) |
+| C4-2 | Einladung an eine Adresse mit und ohne Konto | gleiche Antwort, gleiche Mail; der Verein erfährt nichts über Konten | per Test (`ParticipantLinkServiceTest`) |
+| C4-3 | Link ohne Anmeldung öffnen | Anmelden (zurück auf den Link) oder Konto anlegen; nichts verbunden | 28.11. gesehen (Anmelden-Link mit `redirect=/personLink/…`) |
+| C4-4 | Link angemeldet öffnen › „Verbinden“ | Vorschau Person + Verein, Satz zur Wirkung; danach „Verbunden“, Verein sieht „Verbunden seit …“ | 28.11. gesehen (Sitzung per SQL, kein Passwort) |
+| C4-5 | Konto › „Meine Personen“ › „Mein Event: <Veranstaltung>“ | Mein Event der Person ohne Code (`?tab=my-event&person=…`) | 28.11. gesehen (r1test Meldeprobe, zwei Meldungen ohne Lauf); 375 px ohne Querscrollen |
+| C4-6 | Fremdes Konto ruft `…/my-event/linked/<Person>` | 404 wie ein unbekannter Code | per Test; 28.11. per API: fremd 404, eigenes 200, anonym 401 |
+| C4-7 | Konto löst in „Meine Personen“ | Mein Event mit `?person=` zeigt „nicht (mehr) verbunden“, Verein sieht „gelöst am …“ | 28.11. gesehen (Rückfrage, Hinweis in Mein Event; Zustand RELEASED per API) |
+| C4-8 | Verein löst bzw. zieht Einladung zurück | Zugang endet sofort; alter Link 404 | per Test; 28.11. Lösen durch den Verein gesehen („Verbunden seit“ → „gelöst am“), danach Mein Event 404 und alter Link 404 per API; Zurückziehen nur per Test |
+| C4-9 | Zweite Person desselben Vereins mit demselben Konto bestätigen | 409, Hinweis „schon mit einer anderen Person verbunden“ | per Test |
+| C4-10 | Neuregistrierung über den Link (Captcha) | Konto anlegen, bestätigen, Link erneut öffnen, verbinden | per Test belegt nur die Bestätigung mit einem neuen Konto; in der App nicht gesehen (Captcha, Passwort) |
+| C4-11 | Selbstregistrierung mit Jahrgang und Geschlecht | Person entsteht verbunden (`SELF_REGISTRATION`) und steht in „Meine Personen“ | per Test; in der App nicht gesehen (Captcha) |
+| C4-12 | Leitung eines Ausrichters öffnet die Personenliste eines Vereins | nur Personen mit Meldung zu Veranstaltungen ihres Ausrichters | per Test (`OrganizerListSeparationTest`) |
+| C4-13 | Kasse eines Ausrichters: Meldemaske eines Vereins (`…/participant/event`, `/search`) | 403; Leitung/Meldestelle 200 | per Test |
+| C4-14 | Bestand: Migration V202611281400 | eindeutige Selbstregistrierungs-Spuren verbunden, Mehrdeutiges nicht | per Test (`ParticipantLinkMigrationTest`); Lauf-DBs: 0 Personen mit E-Mail, nichts zu verbinden |

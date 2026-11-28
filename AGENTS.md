@@ -221,6 +221,13 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   übernimmt keine Ausrichter-Kennung aus dem Export, sondern setzt den Zielausrichter (`webDAV/entity/ImportOrganizer.kt`).
   Seit B2 kommt der Ausrichter aus dem geprüften Kontext (`Env.request`, je Anfrage eine Kopie der Umgebung);
   Hintergrundjobs bringen ihn mit (`RequestScope.forOrganizer`, WebDAV-Import: `webdav_import_process.organizer`).
+- **Personen und Konten (ADR-0129):** Eine Person (`participant`) verbindet sich nur freiwillig mit einem Konto
+  (`participant_account_link`, Domäne `participantLink`): Der Stammverein lädt ein (UPDATE CLUB, OWN), nur das
+  angemeldete Konto bestätigt; eine Person höchstens ein Konto, ein Konto höchstens eine Person je Verein
+  (Teil-Unique-Indizes, Wettlauf 409). Wirkung nur „Mein Event“ ohne Code (`MyEventService.getMyEventLinked`). Der
+  Verein sieht nur den Zustand; der Einladungsweg fragt nie nach Konten. Wie weit ein Konto in den Personenbestand
+  eines Vereins sieht, entscheidet `OwnAccess.seesWholeClub` (sonst `PersonReach.RegisteredAt`: nur Personen mit
+  Meldung zu Veranstaltungen des Ausrichters der Anfrage); neue Personen-Routen unter `/club/{clubId}` nutzen das.
 - **Hintergrundjobs:** DB-Tabellen als Warteschlangen, Scheduler in `Application.kt`
   (E-Mail, Rechnungen, Urkunden, WebDAV, Startsequenzen, RaceClocker-Poll, Aufräumen).
 - **Auftritt und Absender (ADR-0126, ADR-0128):** `app/organizer/boundary/organizer.kt` (READ/UPDATE TEMPLATE beim
@@ -561,6 +568,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Startnummer | die eine Zahl je Boot und Lauf (`start_number`, überall `startNumber`); „Bahn" gibt es als Begriff nicht mehr. Vergibt die Rundenanlage: ohne Schalter Setzposition bzw. Rang, mit `event.team_numbers_as_start_numbers` (gesetzt von der Fixierung „nach Bootsnummern“) die Meldungsnummer; die Regel steht danach als Stempel am Lauf (`competition_match.team_numbers_as_start_numbers`), und in so angelegte Läufe schreibt der RaceClocker-Abgleich keine Listenpositionen (ADR-0111) |
 | Rechnung | `invoice.contact_email` ist der Ausrichter, nicht der Empfänger; Empfänger sind die aktuellen Nutzer des Vereins |
 | Meldender Verein | reine Verwaltung, wird nirgends angezeigt; angezeigt werden die Vereine der Athleten |
+| Verbindung Person–Konto | freiwillige Verbindung eines Personen-Eintrags mit einem Konto (`participant_account_link`); entsteht nur durch Bestätigung des angemeldeten Kontos (Einladung des Stammvereins) oder bei der Selbstregistrierung; öffnet „Mein Event“ ohne Code („Meine Personen“ im Konto, `?person=`), sonst keine Rechte; der Verein sieht nur eingeladen/verbunden/gelöst (ADR-0129) |
 | Board | konfigurierbare Kachel-Anzeige (`board`, JSONB-Konfiguration; Athleten-Board, Tagesprogramm, Sprecher) mit eigenem Recht `BOARD`, hinter Auth oder Geräte-Token |
 | Schiedsrichter-Dashboard (`liveDashboard`) | die mitlaufende Arbeitsansicht am Steg mit eigenem Recht `LIVE_DASHBOARD`; kein Board |
 | Stream-Szene | Livestream-Overlay als Browserquelle (`app/stream`), Server entscheidet „on air", Regie-Board mit Probemodus |

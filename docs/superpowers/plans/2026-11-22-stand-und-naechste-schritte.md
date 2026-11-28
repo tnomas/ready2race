@@ -20,12 +20,13 @@ einer Session angewiesen ist.
 | B4b (reviewt) | Auftritt je Ausrichter: Stammdaten und Kurzadresse, Einstiegsseite `/o/{Kurzadresse}`, Erscheinungsbild im Kontext, Absendername/Antwortadresse; Lücken aus B4a (Meldungsliste, WebDAV-Export, Mailvorlagen) | 0126 | V202611281100, V202611281200 |
 | C3 | Bereiche „Ausrichter“ und „Plattform“: Ausrichter anlegen (leer oder als Kopie der Vorlagen), auswählen, plattformweite Zuweisungen herabstufen, letzter Betreiber bleibt; Wurzel und Veranstaltungsmenü nach Ausrichter gruppiert | 0127 | – |
 | Entscheidungen 28.11. | Konto-Mails mit Vorlage und Absender des Ausrichters der Anfrage, Einladung eines Betreibers bei einem Ausrichter in dessen Namen (gewollt), Mailvorlagen nur mit UPDATE TEMPLATE, alte WebDAV-Aufträge dem ersten Ausrichter | 0128 | V202611281300, V202611281310 |
+| C4 | Verbindung Person–Konto: Einladung des Stammvereins, Bestätigung nur durch das Konto, Lösen von beiden Seiten, „Mein Event“ ohne Code; Selbstregistrierung verbindet; ein Ausrichter sieht Personen eines Vereins nur über Meldungen zu seinen Veranstaltungen | 0129 | V202611281400 |
 | Restposten 22.11. | Helfer-App (Handeingabe, „Meine Einsätze“), Hinweise zu Katalogen des Ausrichters, Spuren abgeschalteter Apps, Team-Einladungen im Kontext | – | – |
 
 Protokoll des Durchlaufs mit allen Befunden, Korrekturen und Reviews:
 `docs/superpowers/specs/2026-11-21-regatta-durchlauf-protokoll.md`. Offene Handtests:
 `docs/superpowers/specs/2026-11-14-apps-ausrichter-testkatalog.md` (Blöcke A1 bis C2, „Regatta-Durchlauf“ RD-01 bis
-RD-65, B4b, C3, „Entscheidungen 28.11.“). Nächste ADR-Nummer: 0129.
+RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
 
 ## Offen – Stufen
 
@@ -34,7 +35,9 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“). Nächste ADR-Nummer: 0129.
    `2026-11-28-c3-bereiche-ausrichter-plattform.md`). Offen daraus: Wettkampf- und Ablauf-Vorlagen beim Anlegen als
    Kopie mitnehmen (heute nicht kopiert: Wettkampf- und Ablauf-Vorlagen, eigene Rollen, Auftritt, Veranstaltungen,
    Rechnungen, Team); Ausrichter löschen (auch leere) gibt es nicht; eigene Domains je Ausrichter (Festlegung 4).
-4. **C4: Person und Konto verbinden.**
+4. ~~C4: Person und Konto verbinden~~ – erledigt 28.11.2026 (ADR-0129, Plan `2026-11-28-c4-person-und-konto.md`).
+   Offen daraus: Ersatzleute zählen für die Sicht des Ausrichters nicht als Meldung; WebDAV überträgt Verbindungen
+   nicht; nach einer Neuregistrierung über den Einladungslink muss die Person den Link erneut öffnen.
 5. **Schlussreview über den ganzen Zweig**, danach Abschlussbericht und die Frage nach Merge und Push.
 
 ## Offen – Entscheidungen des Besitzers

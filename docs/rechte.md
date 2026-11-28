@@ -198,6 +198,20 @@ Rollen verwalten: `ROLE`. Rollen zuweisen: `STAFF`. `UPDATE USER GLOBAL` bearbei
 - **Konto-Dialog und Einladung:** Eine Rolle ohne Plattform-Recht landet beim Ausrichter der Anfrage; ohne
   bestimmbaren 400 `ORGANIZER_REQUIRED` (nie mehr plattformweit).
 
+## Personen und Verbindung Person–Konto (ADR-0129)
+
+- **Personen eines Vereins** (`GET /club/{clubId}/participant`, `…/{participantId}`, READ CLUB): Betreiber
+  (READ CLUB voll aus einer Zuweisung ohne Kontext) und der eigene Verein sehen den ganzen Bestand; OWN wie bisher
+  nur den eigenen Verein. Ein Konto, dessen READ CLUB aus einer Zuweisung beim Ausrichter kommt, sieht nur Personen
+  mit Meldung zu einer Veranstaltung des Ausrichters der Anfrage (`OwnAccess.seesWholeClub`, `PersonReach`).
+- **Meldemaske** (`…/participant/event?eventId=`, `…/participant/search?eventId=`): für solche Konten zusätzlich
+  UPDATE REGISTRATION an der Veranstaltung (Melden im Namen eines Vereins); die Kasse sieht den Bestand nicht.
+- **Verbindung, Seite des Vereins** (`…/participant/{participantId}/accountLink`): Lesen READ CLUB, Einladen und
+  Lösen UPDATE CLUB – jeweils nur der Stammverein (OWN) oder Betreiber (`OwnAccess.requireClubAdministration`).
+- **Verbindung, Seite des Kontos** (`/participantLink…`, `/event/{eventId}/info/my-event/linked/{participantId}`):
+  nur eine Sitzung, kein Recht; jede Route arbeitet ausschließlich mit den eigenen Verbindungen bzw. einem
+  Einladungstoken (sonst 404). Die Verbindung gibt keine Rechte an Meldungen, Verein oder anderen Personen.
+
 ## Systemverwaltete Rollen
 
 Drei Jobs vergibt nicht die Rollenverwaltung, sondern ein eigener Ablauf (`ROLES_MANAGED_ELSEWHERE`
