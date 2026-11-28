@@ -80,6 +80,8 @@ model LoginRequest {
 model LoginDto {
   id: uuid;
   clubId?: uuid;
+  // Anbieter-Zuordnung des Kontos (Materialvermietung, ADR-0110); OWN auf MATERIAL meint diesen Anbieter.
+  materialProviderId?: uuid;
   // Vereinigung über alle Zuweisungen, unabhängig vom Kontext.
   privileges: PrivilegeDto[];
   // Je Privileg und Rollenzuweisung der Kontext (ADR-0115): ohne organizerId und eventId
