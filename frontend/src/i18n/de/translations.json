@@ -5979,6 +5979,10 @@
     "documentTemplate": {
       "who": "Dokumentvorlagen legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Dokumente & Bedingungen an.",
       "empty": "Noch keine Dokumentvorlage angelegt"
+    },
+    "competitionTemplate": {
+      "who": "Wettkampf-Vorlagen legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Wettkampf-Vorlagen an.",
+      "empty": "Noch keine Wettkampf-Vorlage angelegt"
     }
   },
   "organizer": {

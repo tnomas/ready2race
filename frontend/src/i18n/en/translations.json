@@ -5979,6 +5979,10 @@
     "documentTemplate": {
       "who": "Document templates are created by the organizer's management under Templates: race office › Documents & requirements.",
       "empty": "No document template yet"
+    },
+    "competitionTemplate": {
+      "who": "Competition templates are created by the organizer's management under Templates: race office › Competition templates.",
+      "empty": "No competition template yet"
     }
   },
   "organizer": {

@@ -20,6 +20,7 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {updateCompetitionGlobal} from '@authorization/privileges.ts'
 import {catalogQuery} from '@utils/catalogQuery.ts'
 import SelectionMenu from '@components/SelectionMenu.tsx'
+import {OrganizerCatalogNotice} from '@components/ui'
 
 const CompetitionDialog = ({
     isChallengeEvent,
@@ -102,7 +103,11 @@ const CompetitionDialog = ({
                 // also in CompetitionTemplates
             }
             <Stack spacing={4}>
-                {props.entity === undefined && (
+                {props.entity === undefined && templatesData?.data.length === 0 && (
+                    // Leerer Katalog: Hinweis statt eines Knopfs, der ein leeres Menü öffnet.
+                    <OrganizerCatalogNotice catalog={'competitionTemplate'} empty />
+                )}
+                {props.entity === undefined && templatesData?.data.length !== 0 && (
                     <Box>
                         <SelectionMenu
                             buttonContent={t('event.competition.template.select')}

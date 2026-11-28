@@ -15,6 +15,7 @@ export type OrganizerCatalog =
     | 'ratingCategory'
     | 'participantRequirement'
     | 'documentTemplate'
+    | 'competitionTemplate'
 
 /** Wo der Katalog gepflegt wird (Bereich „Ausrichter“, ADR-0127); Arbeitsarten unter „Vorlagen: Helfer“. */
 const target: Record<OrganizerCatalog, OfficeTab | 'helpers'> = {
@@ -25,6 +26,7 @@ const target: Record<OrganizerCatalog, OfficeTab | 'helpers'> = {
     ratingCategory: 'competition-elements',
     participantRequirement: 'event-elements',
     documentTemplate: 'event-elements',
+    competitionTemplate: 'competition-templates',
 }
 
 export type OrganizerCatalogNoticeProps = {

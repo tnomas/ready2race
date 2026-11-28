@@ -5979,6 +5979,10 @@
     "documentTemplate": {
       "who": "Dokumentskabeloner oprettes af arrangørens ledelse under Skabeloner: regattakontor › Dokumenter og krav.",
       "empty": "Ingen dokumentskabelon oprettet endnu"
+    },
+    "competitionTemplate": {
+      "who": "Konkurrenceskabeloner oprettes af arrangørens ledelse under Skabeloner: regattakontor › Konkurrenceskabeloner.",
+      "empty": "Ingen konkurrenceskabelon oprettet endnu"
     }
   },
   "organizer": {
