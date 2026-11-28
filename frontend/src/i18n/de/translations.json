@@ -6041,11 +6041,11 @@
       }
     },
     "choice": {
-      "title": "Für welchen Ausrichter arbeitest du?",
-      "effect": "Dein Konto erreicht mehrere Ausrichter. Was du hier pflegst – Auftritt, Mitglieder, Vorlagen, Daten –, gehört dem gewählten; der Wechsel steht oben in der Seitenleiste.",
+      "title": "Für welchen Ausrichter arbeiten Sie?",
+      "effect": "Ihr Konto erreicht mehrere Ausrichter. Was Sie hier pflegen – Auftritt, Mitglieder, Vorlagen, Daten –, gehört dem gewählten; der Wechsel steht oben in der Seitenleiste.",
       "choose": "Ausrichter wählen",
       "switcher": "Ausrichter der Verwaltung",
-      "rolesNeedOrganizer": "Rollen vergibst du, sobald oben in der Seitenleiste ein Ausrichter gewählt ist – sonst wüsste der Server nicht, wo sie gelten."
+      "rolesNeedOrganizer": "Rollen vergeben Sie, sobald oben in der Seitenleiste ein Ausrichter gewählt ist – sonst wüsste der Server nicht, wo sie gelten."
     },
     "area": {
       "title": "Ausrichter",
@@ -6089,7 +6089,7 @@
         "load": "Ausrichter konnten nicht geladen werden.",
         "shortNameTaken": "Diese Kurzadresse hat schon ein anderer Ausrichter.",
         "emailInUse": "Diese Adresse ist schon vergeben – als Konto wählen statt einladen.",
-        "forbidden": "Dafür fehlt dir ein Recht der Plattform.",
+        "forbidden": "Dafür fehlt Ihnen ein Recht der Plattform.",
         "unexpected": "Das hat nicht geklappt. Bitte erneut versuchen."
       }
     },
@@ -6101,7 +6101,7 @@
         "load": "Zuweisungen konnten nicht geladen werden.",
         "lastOperator": "Das ist der letzte Betreiber der Plattform – zuerst einen weiteren Betreiber einsetzen.",
         "self": "Die eigenen Zuweisungen ändert niemand selbst.",
-        "subset": "Diese Rolle trägt Rechte, die du selbst nicht hast.",
+        "subset": "Diese Rolle trägt Rechte, die Sie selbst nicht haben.",
         "unexpected": "Herabstufen hat nicht geklappt."
       },
       "demote": {

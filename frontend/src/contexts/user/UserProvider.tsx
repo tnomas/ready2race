@@ -383,12 +383,12 @@ const UserProvider = ({children}: PropsWithChildren) => {
 
     // Nach einem Wechsel des Ausrichters laufen die Wächter der Routen mit dem neuen Kontext (der Router
     // hat ihn zu diesem Zeitpunkt schon); den Inhalt baut der Rahmen mit neuem Schlüssel auf.
-    const firstOrganizer = useRef(true)
+    // Verglichen mit dem vorigen Wert, nicht „erster Lauf“: Der Entwicklungsmodus führt Effekte beim Einhängen
+    // doppelt aus, ein Neulauf der Wächter vor der Anmeldung schickte sonst auf die Anmeldeseite.
+    const appliedOrganizer = useRef(storedOrganizer)
     useEffect(() => {
-        if (firstOrganizer.current) {
-            firstOrganizer.current = false
-            return
-        }
+        if (appliedOrganizer.current === storedOrganizer) return
+        appliedOrganizer.current = storedOrganizer
         void router.invalidate()
     }, [storedOrganizer])
 

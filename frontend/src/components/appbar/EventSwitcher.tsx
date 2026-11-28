@@ -25,6 +25,7 @@ import {sortCurrentEvents} from '@components/dashboard/currentEventsLogic.ts'
 import {EventPlace, switchEventLink} from '../../pages/event/eventApps.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {groupByOrganizer} from '@utils/organizerGrouping.ts'
+import {ORGANIZER_HEADER} from '@utils/organizerHeader.ts'
 import type {EventDto} from '@api/types.gen.ts'
 
 /** Wie viele Veranstaltungen das Menü zeigt; der Rest liegt hinter „Alle Veranstaltungen". */
@@ -57,13 +58,31 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
         preCondition: () => eventId !== null,
         deps: [eventId],
     })
+    const user = useUser()
+    // Wer mehrere Ausrichter erreicht, sieht im Menü die Veranstaltungen aller, nach Ausrichter gruppiert
+    // (Design 5.2): je Ausrichter ein Abruf mit seiner Kopfzeile statt nur der des gewählten.
+    const organizerIds = user.loggedIn ? user.organizers.map(o => o.id) : []
+    const organizersKey = organizerIds.join(',')
     const {data: events} = useFetch(
-        signal =>
-            getEvents({
-                signal,
-                query: {limit: 200, sort: JSON.stringify([{field: 'NAME', direction: 'ASC'}])},
-            }),
-        {preCondition: () => open, deps: [open]},
+        signal => {
+            const query = {limit: 200, sort: JSON.stringify([{field: 'NAME', direction: 'ASC'}])}
+            if (organizerIds.length < 2) return getEvents({signal, query})
+            return Promise.all(
+                organizerIds.map(id =>
+                    getEvents({signal, query, headers: {[ORGANIZER_HEADER]: id}}),
+                ),
+            ).then(results => {
+                const first = results[0]
+                const seen = new Set<string>()
+                const merged = results
+                    .flatMap(r => r.data?.data ?? [])
+                    .filter(e => !seen.has(e.id) && seen.add(e.id) !== undefined)
+                return first.data
+                    ? ({...first, data: {...first.data, data: merged}} as typeof first)
+                    : first
+            })
+        },
+        {preCondition: () => open, deps: [open, organizersKey]},
     )
     const remembered = eventId === null ? readLastEvent(browserStore()) : null
 
@@ -74,7 +93,6 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
         if (current && current.id === eventId) writeLastEvent(current.id, browserStore())
     }, [current, eventId])
 
-    const user = useUser()
     const entries = useMemo(
         () => (events ? sortCurrentEvents(events.data, new Date()).slice(0, SWITCHER_LIMIT) : []),
         [events],
