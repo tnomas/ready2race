@@ -213,8 +213,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   gehören der Plattform: Betreiber sehen alle, ein Ausrichter alle, die nicht nur an andere Ausrichter gebunden sind (Liste
   und Einzelabruf `GET /user/{id}`, Zuweisungen und Rollen anderer Ausrichter ausgeblendet; `userId` ist ein
   Plattform-Parameter, die Kontextprüfung sieht solche Einzelabrufe nicht);
-  öffentliche Listen zeigen alle Ausrichter (`X-Organizer` grenzt ein). Die Pflichtspalten haben noch einen Default auf
-  `FIRST_ORGANIZER` (Abbau offen, B4b); neuer Code setzt `organizer` trotzdem immer ausdrücklich. Der WebDAV-Import
+  öffentliche Listen zeigen alle Ausrichter (`X-Organizer` grenzt ein). Die Pflichtspalten haben keinen Default mehr
+  (V202611281000); jeder Schreibweg setzt `organizer` ausdrücklich, sonst scheitert er laut (`not null`). Der WebDAV-Import
   übernimmt keine Ausrichter-Kennung aus dem Export, sondern setzt den Zielausrichter (`webDAV/entity/ImportOrganizer.kt`).
   Seit B2 kommt der Ausrichter aus dem geprüften Kontext (`Env.request`, je Anfrage eine Kopie der Umgebung);
   Hintergrundjobs bringen ihn mit (`RequestScope.forOrganizer`, WebDAV-Import: `webdav_import_process.organizer`).

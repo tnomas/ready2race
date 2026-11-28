@@ -72,7 +72,7 @@ mehr als einen Ausrichter nennen (`organizerId` bzw. `eventOrganizerId`); die Au
 - Offen: WebDAV-Export liest alle Ausrichter (Betreiber-Werkzeug); Mailvorlagen gehören dem Ausrichter, ihre Route
   verlangt ein Plattform-Recht; `/event/registration` grenzt nicht nach Kopfzeile ein; Konten, die an mehrere
   Ausrichter gebunden sind, zeigen in der Kontenliste auch Rollen des anderen; die Spalten-Vorgaben auf
-  `FIRST_ORGANIZER` bestehen weiter (B4b).
+  `FIRST_ORGANIZER` sind seit V202611281000 abgebaut.
 
 - Review B4a (22.11.2026): Der Einzelabruf eines Kontos (`GET /user/{userId}`) folgt der Kontenregel der Liste (404
   sonst), und Liste wie Einzelabruf eines Ausrichters blenden Zuweisungen und Rollen anderer Ausrichter aus – der Punkt
@@ -95,3 +95,7 @@ mehr als einen Ausrichter nennen (`organizerId` bzw. `eventOrganizerId`); die Au
 - Plan: `docs/superpowers/plans/2026-11-22-b4a-trennung-nach-aussen.md`
 - Specs: `docs/superpowers/specs/2026-11-14-apps-einstellungen-ausrichter-design.md` (6.1–6.6, 10)
 - Verwandte ADRs: ADR-0113, ADR-0115, ADR-0117
+
+- Die Übergangs-Vorgaben der 23 Pflichtspalten `organizer` sind mit V202611281000 entfernt (Stufe B4a-Rest): Ein Schreibweg,
+  der den Ausrichter vergisst, scheitert jetzt an `not null` statt still beim ersten Ausrichter zu landen; der
+  jOOQ-Record verlangt `organizer` im Konstruktor, der Compiler findet jede Stelle.

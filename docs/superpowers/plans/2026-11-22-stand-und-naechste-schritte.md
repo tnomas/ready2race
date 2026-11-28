@@ -16,6 +16,7 @@ einer Session angewiesen ist.
 | B4a | Listen nach Ausrichter gefiltert, Kontext ohne Übergang, `X-Organizer` | 0123 | – |
 | C2 | Rechte der Oberfläche aus den Zuweisungen, Team-Flächen, Einladungen | 0124 | V202611220900, V202611221000 |
 | C1 | Apps je Veranstaltung aktivieren, Außenwirkung ruht, Rückfrage beim Abschalten | 0125 | V202611221100 |
+| B4a-Rest | Spalten-Vorgaben auf `FIRST_ORGANIZER` abgebaut (23 Spalten) | 0113, 0123 | V202611281000 |
 | Restposten 22.11. | Helfer-App (Handeingabe, „Meine Einsätze“), Hinweise zu Katalogen des Ausrichters, Spuren abgeschalteter Apps, Team-Einladungen im Kontext | – | – |
 
 Protokoll des Durchlaufs mit allen Befunden, Korrekturen und Reviews:
@@ -25,9 +26,6 @@ RD-65). Nächste ADR-Nummer: 0126.
 
 ## Offen – Stufen
 
-1. **B4a-Rest: Spalten-Vorgaben abbauen.** 23 Spalten `organizer` tragen noch die Vorgabe auf `FIRST_ORGANIZER`.
-   Betroffen sind rund 85 Testdateien, 24 SQL-Inserts in Tests, sieben Seeds und der WebDAV-Import älterer Exporte.
-   Reine Fleißarbeit, der Compiler führt; Umbau und Abbau getrennt migrieren.
 2. **B4b: Auftritt je Ausrichter.** Einstiegsseite, Erscheinungsbild und Absender der Mails je Ausrichter. Bekannte
    Lücken aus B4a: `/event/registration` grenzt nicht per Kopfzeile ein; der WebDAV-Export liest alle Ausrichter; die
    Mailvorlagen-Routen verlangen ein Plattform-Recht, obwohl die Daten dem Ausrichter gehören.
