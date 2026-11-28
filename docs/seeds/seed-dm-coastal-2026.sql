@@ -91,6 +91,29 @@ delete from participant where id::text like '5eed0001-0030%';
 delete from named_participant where id = '5eed0001-00c0-0000-0000-000000000001';
 
 -- =========================================================================================
+-- Basiszeilen: Veranstaltung, acht Vereine und ihre Vereinsmeldungen. Auf einer Datenbank mit
+-- dem älteren Zeitstrahl-Grundstand gibt es sie schon (dann bleiben sie unberührt); auf einer
+-- frisch migrierten Datenbank legt der Seed sie selbst an. Die Veranstaltung gehört dem ersten
+-- Ausrichter; die Spalte hat seit V202611281000 keine Vorgabe mehr.
+-- =========================================================================================
+
+insert into event (id, name, published, organizer, created_at, updated_at)
+values ('5eed0001-0000-0000-0000-000000000001', 'DM Coastal Rowing 2026', true,
+        '00000000-0000-0000-0001-000000000001', now(), now())
+on conflict (id) do nothing;
+
+insert into club (id, name, created_at, updated_at)
+select ('5eed0002-0000-0000-0000-00000000000' || n)::uuid, 'DM-Verein ' || n, now(), now()
+from generate_series(1, 8) n
+on conflict (id) do nothing;
+
+insert into event_registration (id, event, club, created_at, updated_at)
+select ('5eed000a-0000-0000-0000-00000000000' || n)::uuid, '5eed0001-0000-0000-0000-000000000001',
+       ('5eed0002-0000-0000-0000-00000000000' || n)::uuid, now(), now()
+from generate_series(1, 8) n
+on conflict (id) do nothing;
+
+-- =========================================================================================
 -- Veranstaltung + Renntage
 -- =========================================================================================
 

@@ -32,20 +32,21 @@ liegen können, ohne sich zu stören:
 
 Ein neuer Seed nimmt einen bisher unbenutzten Präfix und trägt sich hier ein.
 
-## Voraussetzungen und Stand (geprüft am 14.11.2026, Schema mit Ausrichter)
+## Voraussetzungen und Stand (geprüft am 28.11.2026 gegen `V202611281400`)
 
 Gegen eine frisch migrierte Datenbank (einmal das Backend gestartet):
 
 | Seed | Stand |
 | --- | --- |
 | `docs/seeds/seed-club-name-rules-rowing.sql`, `2026-08-07-seed-schiedsrichter-testrennen.sql`, `2026-08-30-seed-zeitnahme-livestream.sql` | laufen eigenständig |
-| `docs/seeds/seed-dm-coastal-2026.sql` | setzt die Veranstaltung `5eed0001-…` aus `seed-zeitstrahl.sql` voraus (nicht im Repo); auf einer frischen Datenbank scheitert er an `event_day_event_fkey` |
-| `docs/seeds/seed-material.sql`, `docs/seeds/seed-block-l-wertungskategorien.sql` | setzen den DM-Seed voraus (also ebenso `seed-zeitstrahl.sql`) |
+| `docs/seeds/seed-dm-coastal-2026.sql` | läuft eigenständig: legt Veranstaltung `5eed0001-…`, die acht Vereine `5eed0002-…` und ihre Vereinsmeldungen `5eed000a-…` an, falls sie fehlen (bei vorhandenem Zeitstrahl-Grundstand bleiben diese Zeilen unberührt) |
+| `docs/seeds/seed-material.sql` | setzt den DM-Seed voraus |
+| `docs/seeds/seed-block-l-wertungskategorien.sql` | **verfallen auf frischen Datenbanken:** hängt Wertungskategorien an die Veranstaltung `9d27f0ee-…` einer alten Entwicklungs-Datenbank, die kein Seed anlegt |
 | `2026-08-06-seed-auflagen.sql`, `2026-08-06-seed-challenge.sql` | **veraltet:** schreiben `competition_match.currently_running`, die Spalte fiel mit `V202608091400` |
 
-Keiner der Seeds schreibt Rollen, Standard-Bankkonto/-Kontakt, Zähler oder Mailvorlagen; ihre Katalogzeilen und
-Veranstaltungen bekommen bis Stufe B4 den ersten Ausrichter über den Spalten-Default (ADR-0113). Fällt der Default
-in B4, brauchen alle Seeds, die Veranstaltungen oder Katalogeinträge anlegen, die Spalte `organizer`.
+Keiner der Seeds schreibt Rollen, Standard-Bankkonto/-Kontakt, Zähler oder Mailvorlagen. Seit `V202611281000` haben
+die Spalten `organizer` keine Vorgabe mehr: Seeds, die Veranstaltungen oder Katalogeinträge anlegen, setzen den ersten
+Ausrichter (`00000000-0000-0000-0001-000000000001`) ausdrücklich.
 Die Seeds im Repo laufen ohne eigene Transaktion: immer mit `--single-transaction` einspielen, sonst bleibt nach einem
 Abbruch der Cleanup halb ausgeführt.
 
