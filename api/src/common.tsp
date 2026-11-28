@@ -201,6 +201,15 @@ enum ErrorCode {
 
   /** Herabstufen machte aus einer Plattform-Rolle mit weniger Rechten die Leitung des Ausrichters; 409 (ADR-0127). */
   DEMOTE_WOULD_WIDEN;
+
+  /** Die Person hat keine E-Mail-Adresse für die Einladung zur Verbindung; 422 (ADR-0129). */
+  PARTICIPANT_EMAIL_MISSING;
+
+  /** Die Person ist schon mit einem Konto verbunden; 409 (ADR-0129). */
+  PARTICIPANT_ALREADY_LINKED;
+
+  /** Das Konto ist in diesem Verein schon mit einer anderen Person verbunden; 409 (ADR-0129). */
+  ACCOUNT_ALREADY_LINKED_IN_CLUB;
 }
 
 model ApiResponse<Status, Body> {

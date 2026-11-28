@@ -4727,7 +4727,8 @@
         "CERTIFICATE_OF_PARTICIPATION_PARTICIPANT": "Deltagelsesbevis",
         "CLUB_REPRESENTATIVE_APPROVAL_REQUESTED": "Anmodning om administratoradgang",
         "COMPETITION_REGISTRATION_EDITED": "Tilmelding ændret",
-        "MATERIAL_REQUEST_WITHDRAWN": "Materialanmodning trukket tilbage"
+        "MATERIAL_REQUEST_WITHDRAWN": "Materialanmodning trukket tilbage",
+        "PARTICIPANT_ACCOUNT_LINK": "Forbindelse person–konto"
       },
       "requiredPlaceholders": "Påkrævede pladsholdere:",
       "optionalPlaceholders": "Valgfrie pladsholdere:",

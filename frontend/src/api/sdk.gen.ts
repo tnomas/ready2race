@@ -1041,6 +1041,29 @@ import type {
     GetMyEventData,
     GetMyEventError,
     GetMyEventResponse,
+    GetMyEventLinkedData,
+    GetMyEventLinkedError,
+    GetMyEventLinkedResponse,
+    GetOwnParticipantLinksError,
+    GetOwnParticipantLinksResponse,
+    ReleaseOwnParticipantLinkData,
+    ReleaseOwnParticipantLinkError,
+    ReleaseOwnParticipantLinkResponse,
+    GetParticipantLinkInvitationData,
+    GetParticipantLinkInvitationError,
+    GetParticipantLinkInvitationResponse,
+    ConfirmParticipantLinkInvitationData,
+    ConfirmParticipantLinkInvitationError,
+    ConfirmParticipantLinkInvitationResponse,
+    GetParticipantAccountLinkData,
+    GetParticipantAccountLinkError,
+    GetParticipantAccountLinkResponse,
+    ReleaseParticipantAccountLinkData,
+    ReleaseParticipantAccountLinkError,
+    ReleaseParticipantAccountLinkResponse,
+    InviteParticipantAccountLinkData,
+    InviteParticipantAccountLinkError,
+    InviteParticipantAccountLinkResponse,
     FinishLiveDashboardMatchData,
     FinishLiveDashboardMatchError,
     FinishLiveDashboardMatchResponse,
@@ -6199,6 +6222,134 @@ export const getMyEvent = <ThrowOnError extends boolean = false>(
     return (options?.client ?? client).get<GetMyEventResponse, GetMyEventError, ThrowOnError>({
         ...options,
         url: '/event/{eventId}/info/my-event/{qrCode}',
+    })
+}
+
+/**
+ * Personal dashboard of a participant linked to the signed-in account (ADR-0129), without the wristband code. Same answer as getMyEvent. Requires a session but no privilege; without an active link of this account to the participant (never linked, released, someone else's) it answers 404 like an unknown code. The link is read on every call, so releasing it ends the access at once.
+ */
+export const getMyEventLinked = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetMyEventLinkedData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetMyEventLinkedResponse,
+        GetMyEventLinkedError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/info/my-event/linked/{participantId}',
+    })
+}
+
+/**
+ * The active links of the signed-in account to participants ("My persons", ADR-0129): person, club, since when and the published events the person is registered to. Requires a session only.
+ */
+export const getOwnParticipantLinks = <ThrowOnError extends boolean = false>(
+    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetOwnParticipantLinksResponse,
+        GetOwnParticipantLinksError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/participantLink',
+    })
+}
+
+/**
+ * The signed-in account releases its own link to the participant (ADR-0129). 404 without such a link.
+ */
+export const releaseOwnParticipantLink = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ReleaseOwnParticipantLinkData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        ReleaseOwnParticipantLinkResponse,
+        ReleaseOwnParticipantLinkError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/participantLink/{participantId}',
+    })
+}
+
+/**
+ * Preview behind the invitation link: which person of which club the signed-in account would link to (ADR-0129). Unknown, expired and redeemed tokens answer 404 alike.
+ */
+export const getParticipantLinkInvitation = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetParticipantLinkInvitationData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetParticipantLinkInvitationResponse,
+        GetParticipantLinkInvitationError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/participantLink/invitation/{linkToken}',
+    })
+}
+
+/**
+ * The signed-in account confirms the invitation; only now the link exists (ADR-0129). 404 for unknown/expired/redeemed tokens, 409 PARTICIPANT_ALREADY_LINKED if the person already has an account, 409 ACCOUNT_ALREADY_LINKED_IN_CLUB if this account is already linked to another person of the club (also in a race).
+ */
+export const confirmParticipantLinkInvitation = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ConfirmParticipantLinkInvitationData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        ConfirmParticipantLinkInvitationResponse,
+        ConfirmParticipantLinkInvitationError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/participantLink/invitation/{linkToken}/confirm',
+    })
+}
+
+/**
+ * State of the person's link to an account as the home club sees it (ADR-0129): NONE, INVITED (with the address the club entered and the expiry), LINKED, RELEASED - never account data. READ CLUB of the own club (OWN) or platform-wide.
+ */
+export const getParticipantAccountLink = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetParticipantAccountLinkData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetParticipantAccountLinkResponse,
+        GetParticipantAccountLinkError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/club/{clubId}/participant/{participantId}/accountLink',
+    })
+}
+
+/**
+ * The home club releases the link and withdraws an open invitation (ADR-0129). UPDATE CLUB (OWN: own club).
+ */
+export const releaseParticipantAccountLink = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ReleaseParticipantAccountLinkData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        ReleaseParticipantAccountLinkResponse,
+        ReleaseParticipantAccountLinkError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/club/{clubId}/participant/{participantId}/accountLink',
+    })
+}
+
+/**
+ * The home club invites the person to link the entry to an account (ADR-0129). The mail goes to the address entered at the person; a second call replaces link and expiry (7 days). The answer never depends on whether an account exists for the address. 422 PARTICIPANT_EMAIL_MISSING without address, 409 PARTICIPANT_ALREADY_LINKED if linked. callbackUrl is checked against FRONTEND_ORIGINS. UPDATE CLUB (OWN: own club).
+ */
+export const inviteParticipantAccountLink = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<InviteParticipantAccountLinkData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        InviteParticipantAccountLinkResponse,
+        InviteParticipantAccountLinkError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/club/{clubId}/participant/{participantId}/accountLink/invitation',
     })
 }
 

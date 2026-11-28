@@ -1695,6 +1695,7 @@ export type EmailTemplateKey =
     | 'CLUB_REPRESENTATIVE_APPROVAL_REQUESTED'
     | 'COMPETITION_REGISTRATION_EDITED'
     | 'MATERIAL_REQUEST_WITHDRAWN'
+    | 'PARTICIPANT_ACCOUNT_LINK'
 
 export type EmailTemplateRequest = {
     subject: string
@@ -1869,6 +1870,9 @@ export type ErrorCode =
     | 'ORGANIZER_SHORT_NAME_TAKEN'
     | 'LAST_OPERATOR'
     | 'DEMOTE_WOULD_WIDEN'
+    | 'PARTICIPANT_EMAIL_MISSING'
+    | 'PARTICIPANT_ALREADY_LINKED'
+    | 'ACCOUNT_ALREADY_LINKED_IN_CLUB'
 
 /**
  * Wählbare App einer Veranstaltung; Kennungen des App-Verzeichnisses (ADR-0125). Die App Verein ist nicht wählbar.
@@ -3974,6 +3978,21 @@ export type OrganizerThemeDto = {
     theme?: ThemeConfigDto
 }
 
+export type OwnParticipantLinkDto = {
+    participantId: string
+    firstname: string
+    lastname: string
+    clubId: string
+    clubName: string
+    linkedAt: string
+    events: Array<OwnParticipantLinkEventDto>
+}
+
+export type OwnParticipantLinkEventDto = {
+    eventId: string
+    name: string
+}
+
 export type OwnPendingClubRepresentativeApprovalDto = {
     clubId: string
     clubName: string
@@ -4163,6 +4182,27 @@ export type ParticipantInfo = {
     year?: number | null
     namedRole?: string | null
     externalClubName?: string
+}
+
+export type ParticipantLinkInvitationDto = {
+    firstname: string
+    lastname: string
+    clubName: string
+    expiresAt: string
+}
+
+export type ParticipantLinkInviteRequest = {
+    callbackUrl: string
+    language: EmailLanguage
+}
+
+export type ParticipantLinkState = 'NONE' | 'INVITED' | 'LINKED' | 'RELEASED'
+
+export type ParticipantLinkStatusDto = {
+    state: ParticipantLinkState
+    since?: string
+    invitedEmail?: string
+    expiresAt?: string
 }
 
 export type ParticipantQrAssignmentDto = {
@@ -11218,6 +11258,88 @@ export type GetMyEventData = {
 export type GetMyEventResponse = MyEventDto
 
 export type GetMyEventError = ApiError
+
+export type GetMyEventLinkedData = {
+    path: {
+        eventId: string
+        participantId: string
+    }
+}
+
+export type GetMyEventLinkedResponse = MyEventDto
+
+export type GetMyEventLinkedError = ApiError
+
+export type GetOwnParticipantLinksResponse = Array<OwnParticipantLinkDto>
+
+export type GetOwnParticipantLinksError = ApiError
+
+export type ReleaseOwnParticipantLinkData = {
+    path: {
+        participantId: string
+    }
+}
+
+export type ReleaseOwnParticipantLinkResponse = void
+
+export type ReleaseOwnParticipantLinkError = ApiError
+
+export type GetParticipantLinkInvitationData = {
+    path: {
+        linkToken: string
+    }
+}
+
+export type GetParticipantLinkInvitationResponse = ParticipantLinkInvitationDto
+
+export type GetParticipantLinkInvitationError = ApiError
+
+export type ConfirmParticipantLinkInvitationData = {
+    path: {
+        linkToken: string
+    }
+}
+
+export type ConfirmParticipantLinkInvitationResponse = void
+
+export type ConfirmParticipantLinkInvitationError = ApiError
+
+export type GetParticipantAccountLinkData = {
+    path: {
+        clubId: string
+        participantId: string
+    }
+}
+
+export type GetParticipantAccountLinkResponse = ParticipantLinkStatusDto
+
+export type GetParticipantAccountLinkError = ApiError
+
+export type ReleaseParticipantAccountLinkData = {
+    path: {
+        clubId: string
+        participantId: string
+    }
+}
+
+export type ReleaseParticipantAccountLinkResponse = void
+
+export type ReleaseParticipantAccountLinkError = ApiError
+
+export type InviteParticipantAccountLinkData = {
+    body: ParticipantLinkInviteRequest
+    path: {
+        clubId: string
+        participantId: string
+    }
+}
+
+export type InviteParticipantAccountLinkResponse = void
+
+export type InviteParticipantAccountLinkError =
+    | BadRequestError
+    | ApiError
+    | UnprocessableEntityError
 
 export type FinishLiveDashboardMatchData = {
     path: {

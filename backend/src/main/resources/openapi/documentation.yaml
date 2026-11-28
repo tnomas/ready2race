@@ -9644,6 +9644,201 @@ paths:
         500:
           $ref: '#/components/responses/500'
 
+  /event/{eventId}/info/my-event/linked/{participantId}:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: participantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getMyEventLinked
+      description: "Personal dashboard of a participant linked to the signed-in account (ADR-0129), without the wristband code. Same answer as getMyEvent. Requires a session but no privilege; without an active link of this account to the participant (never linked, released, someone else's) it answers 404 like an unknown code. The link is read on every call, so releasing it ends the access at once."
+      responses:
+        200:
+          description: Personal dashboard retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyEventDto'
+        401:
+          $ref: '#/components/responses/401'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+
+  /participantLink:
+    get:
+      operationId: getOwnParticipantLinks
+      description: "The active links of the signed-in account to participants (\"My persons\", ADR-0129): person, club, since when and the published events the person is registered to. Requires a session only."
+      responses:
+        200:
+          description: Own links
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnParticipantLinkDto'
+        401:
+          $ref: '#/components/responses/401'
+        500:
+          $ref: '#/components/responses/500'
+
+  /participantLink/{participantId}:
+    parameters:
+      - name: participantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      operationId: releaseOwnParticipantLink
+      description: "The signed-in account releases its own link to the participant (ADR-0129). 404 without such a link."
+      responses:
+        204:
+          description: Link released
+        401:
+          $ref: '#/components/responses/401'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+
+  /participantLink/invitation/{linkToken}:
+    parameters:
+      - name: linkToken
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getParticipantLinkInvitation
+      description: "Preview behind the invitation link: which person of which club the signed-in account would link to (ADR-0129). Unknown, expired and redeemed tokens answer 404 alike."
+      responses:
+        200:
+          description: Invitation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParticipantLinkInvitationDto'
+        401:
+          $ref: '#/components/responses/401'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+
+  /participantLink/invitation/{linkToken}/confirm:
+    parameters:
+      - name: linkToken
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: confirmParticipantLinkInvitation
+      description: "The signed-in account confirms the invitation; only now the link exists (ADR-0129). 404 for unknown/expired/redeemed tokens, 409 PARTICIPANT_ALREADY_LINKED if the person already has an account, 409 ACCOUNT_ALREADY_LINKED_IN_CLUB if this account is already linked to another person of the club (also in a race)."
+      responses:
+        204:
+          description: Linked
+        401:
+          $ref: '#/components/responses/401'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+
+  /club/{clubId}/participant/{participantId}/accountLink:
+    parameters:
+      - in: path
+        name: clubId
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: participantId
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getParticipantAccountLink
+      description: "State of the person's link to an account as the home club sees it (ADR-0129): NONE, INVITED (with the address the club entered and the expiry), LINKED, RELEASED - never account data. READ CLUB of the own club (OWN) or platform-wide."
+      responses:
+        200:
+          description: State
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParticipantLinkStatusDto'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+    delete:
+      operationId: releaseParticipantAccountLink
+      description: "The home club releases the link and withdraws an open invitation (ADR-0129). UPDATE CLUB (OWN: own club)."
+      responses:
+        204:
+          description: Released
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+
+  /club/{clubId}/participant/{participantId}/accountLink/invitation:
+    parameters:
+      - in: path
+        name: clubId
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: participantId
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: inviteParticipantAccountLink
+      description: "The home club invites the person to link the entry to an account (ADR-0129). The mail goes to the address entered at the person; a second call replaces link and expiry (7 days). The answer never depends on whether an account exists for the address. 422 PARTICIPANT_EMAIL_MISSING without address, 409 PARTICIPANT_ALREADY_LINKED if linked. callbackUrl is checked against FRONTEND_ORIGINS. UPDATE CLUB (OWN: own club)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParticipantLinkInviteRequest'
+      responses:
+        204:
+          description: Invitation sent
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+
   /event/{eventId}/liveDashboard/match/{matchId}/finish:
     parameters:
       - $ref: '#/components/parameters/eventId'
@@ -14460,6 +14655,9 @@ components:
         - ORGANIZER_SHORT_NAME_TAKEN
         - LAST_OPERATOR
         - DEMOTE_WOULD_WIDEN
+        - PARTICIPANT_EMAIL_MISSING
+        - PARTICIPANT_ALREADY_LINKED
+        - ACCOUNT_ALREADY_LINKED_IN_CLUB
 
     Gender:
       type: string
@@ -17434,6 +17632,102 @@ components:
           items:
             type: string
             format: uuid
+
+    ParticipantLinkState:
+      type: string
+      enum:
+        - NONE
+        - INVITED
+        - LINKED
+        - RELEASED
+
+    ParticipantLinkStatusDto:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/ParticipantLinkState'
+        since:
+          type: string
+          format: date-time
+        invitedEmail:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+        - state
+
+    ParticipantLinkInviteRequest:
+      type: object
+      properties:
+        callbackUrl:
+          type: string
+        language:
+          $ref: '#/components/schemas/EmailLanguage'
+      required:
+        - callbackUrl
+        - language
+
+    ParticipantLinkInvitationDto:
+      type: object
+      properties:
+        firstname:
+          type: string
+        lastname:
+          type: string
+        clubName:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+        - firstname
+        - lastname
+        - clubName
+        - expiresAt
+
+    OwnParticipantLinkEventDto:
+      type: object
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+        - eventId
+        - name
+
+    OwnParticipantLinkDto:
+      type: object
+      properties:
+        participantId:
+          type: string
+          format: uuid
+        firstname:
+          type: string
+        lastname:
+          type: string
+        clubId:
+          type: string
+          format: uuid
+        clubName:
+          type: string
+        linkedAt:
+          type: string
+          format: date-time
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnParticipantLinkEventDto'
+      required:
+        - participantId
+        - firstname
+        - lastname
+        - clubId
+        - clubName
+        - linkedAt
+        - events
 
     ParticipantDto:
       type: object
@@ -24035,6 +24329,7 @@ components:
         - CLUB_REPRESENTATIVE_APPROVAL_REQUESTED
         - COMPETITION_REGISTRATION_EDITED
         - MATERIAL_REQUEST_WITHDRAWN
+        - PARTICIPANT_ACCOUNT_LINK
 
     EmailTemplaplatePlaceholder:
       type: string

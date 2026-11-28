@@ -33,6 +33,7 @@ import "./src/material.tsp";
 import "./src/paceReference.tsp";
 import "./src/namedParticipant.tsp";
 import "./src/organizer.tsp";
+import "./src/participantLink.tsp";
 import "./src/participant.tsp";
 import "./src/participantRequirement.tsp";
 import "./src/participantTracking.tsp";
