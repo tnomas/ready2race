@@ -6164,36 +6164,36 @@
     },
     "own": {
       "title": "Meine Personen",
-      "description": "Personen-Einträge von Vereinen, die du mit deinem Konto verbunden hast. Damit öffnest du „Mein Event“ dieser Person ohne Zugangscode.",
-      "empty": "Noch keine Verbindung. Ein Verein kann dich einladen, deinen Eintrag mit deinem Konto zu verbinden.",
+      "description": "Personen-Einträge von Vereinen, die Sie mit Ihrem Konto verbunden haben. Damit öffnen Sie „Mein Event“ dieser Person ohne Zugangscode.",
+      "empty": "Noch keine Verbindung. Ein Verein kann Sie einladen, Ihren Eintrag mit Ihrem Konto zu verbinden.",
       "noEvents": "Zurzeit zu keiner veröffentlichten Veranstaltung gemeldet.",
       "myEvent": "Mein Event: {{event}}",
       "release": "Verbindung lösen",
       "releaseTitle": "Verbindung lösen?",
-      "releaseConfirm": "Dein Konto verliert sofort den Zugang zu „Mein Event“ von {{name}} ({{club}}). Der Eintrag beim Verein bleibt.",
+      "releaseConfirm": "Ihr Konto verliert sofort den Zugang zu „Mein Event“ von {{name}} ({{club}}). Der Eintrag beim Verein bleibt.",
       "released": "Verbindung gelöst.",
       "error": {
-        "load": "Deine Verbindungen konnten nicht geladen werden.",
+        "load": "Ihre Verbindungen konnten nicht geladen werden.",
         "release": "Die Verbindung konnte nicht gelöst werden."
       }
     },
     "confirm": {
-      "title": "Mit deinem Konto verbinden",
-      "loginHint": "Ein Verein lädt dich ein, deinen Personen-Eintrag mit deinem Konto zu verbinden. Melde dich an, danach bestätigst du hier.",
+      "title": "Mit Ihrem Konto verbinden",
+      "loginHint": "Ein Verein lädt Sie ein, Ihren Personen-Eintrag mit Ihrem Konto zu verbinden. Melden Sie sich an, danach bestätigen Sie hier.",
       "login": "Anmelden",
       "register": "Konto anlegen",
-      "registerHint": "Nach dem Anlegen und Bestätigen deines Kontos öffne den Link aus der E-Mail noch einmal.",
-      "effect": "Mit dieser Verbindung öffnet dein Konto „Mein Event“ von {{name}} ohne Zugangscode. An Meldungen und am Verein ändert sich nichts.",
-      "release": "Du kannst die Verbindung jederzeit unter „Meine Personen“ in deinem Konto lösen.",
+      "registerHint": "Öffnen Sie nach dem Anlegen und Bestätigen Ihres Kontos den Link aus der E-Mail noch einmal.",
+      "effect": "Mit dieser Verbindung öffnet Ihr Konto „Mein Event“ von {{name}} ohne Zugangscode. An Meldungen und am Verein ändert sich nichts.",
+      "release": "Sie können die Verbindung jederzeit unter „Meine Personen“ in Ihrem Konto lösen.",
       "submit": "Verbinden",
-      "linked": "Verbunden: Dein Konto öffnet jetzt „Mein Event“ von {{name}}.",
+      "linked": "Verbunden: Ihr Konto öffnet jetzt „Mein Event“ von {{name}}.",
       "toMyPersons": "Zu meinen Personen",
       "loadError": "Die Einladung konnte nicht geladen werden.",
       "outcome": {
         "notFound": "Dieser Link ist ungültig, abgelaufen oder schon eingelöst. Bitte den Verein, die Einladung erneut zu senden.",
         "personTaken": "Diese Person ist schon mit einem Konto verbunden.",
-        "accountTaken": "Dein Konto ist in diesem Verein schon mit einer anderen Person verbunden. Löse diese Verbindung zuerst unter „Meine Personen“.",
-        "unexpected": "Das hat nicht geklappt. Bitte versuch es später noch einmal."
+        "accountTaken": "Ihr Konto ist in diesem Verein schon mit einer anderen Person verbunden. Lösen Sie diese Verbindung zuerst unter „Meine Personen“.",
+        "unexpected": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal."
       }
     },
     "myEvent": {
