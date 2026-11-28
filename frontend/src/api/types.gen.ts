@@ -1621,6 +1621,10 @@ export type DeletedTimeMarksDto = {
     timeMarks: Array<uuid>
 }
 
+export type DemoteAssignmentRequest = {
+    organizerId: string
+}
+
 export type DocumentTemplateDto = {
     id: string
     name: string
@@ -4466,6 +4470,24 @@ export type PendingSlotDto = {
     matchName?: string | null
 }
 
+/**
+ * A role assignment without context (ADR-0127).
+ */
+export type PlatformAssignmentDto = {
+    id: string
+    userId: string
+    firstname: string
+    lastname: string
+    email: string
+    roleId: string
+    roleName: string
+    roleJob?: string
+    /**
+     * The role carries a full platform privilege; demoting turns it into ORGANIZER_MANAGEMENT.
+     */
+    operatorRole: boolean
+}
+
 export type PossibleSubstitutionParticipantDto = {
     id: string
     firstName: string
@@ -6674,6 +6696,21 @@ export type UpdatePlatformOrganizerData = {
 export type UpdatePlatformOrganizerResponse = void
 
 export type UpdatePlatformOrganizerError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type GetPlatformAssignmentsResponse = Array<PlatformAssignmentDto>
+
+export type GetPlatformAssignmentsError = ApiError
+
+export type DemotePlatformAssignmentData = {
+    body: DemoteAssignmentRequest
+    path: {
+        assignmentId: string
+    }
+}
+
+export type DemotePlatformAssignmentResponse = void
+
+export type DemotePlatformAssignmentError = BadRequestError | ApiError
 
 export type GetOrganizerData = {
     path: {

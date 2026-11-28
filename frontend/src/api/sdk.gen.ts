@@ -84,6 +84,11 @@ import type {
     UpdatePlatformOrganizerData,
     UpdatePlatformOrganizerError,
     UpdatePlatformOrganizerResponse,
+    GetPlatformAssignmentsError,
+    GetPlatformAssignmentsResponse,
+    DemotePlatformAssignmentData,
+    DemotePlatformAssignmentError,
+    DemotePlatformAssignmentResponse,
     GetOrganizerData,
     GetOrganizerError,
     GetOrganizerResponse,
@@ -1511,6 +1516,9 @@ export const getUser = <ThrowOnError extends boolean = false>(
     })
 }
 
+/**
+ * Name and (with UPDATE STAFF) the roles managed by the account dialog: assignments without context and at the organizer of the request. A role without platform privilege lands at that organizer; if none can be determined (several organizers, no X-Organizer), 400 ORGANIZER_REQUIRED (ADR-0127). 409 LAST_OPERATOR if no operator would remain.
+ */
 export const updateUser = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<UpdateUserData, ThrowOnError>,
 ) => {
@@ -1586,6 +1594,9 @@ export const getSingleCompetitionSelfRegistrationsAvailable = <
     })
 }
 
+/**
+ * Invitation with roles in their default context (platform role platform-wide, otherwise at the organizer of the request); without a determinable organizer 400 ORGANIZER_REQUIRED (ADR-0127).
+ */
 export const inviteUser = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<InviteUserData, ThrowOnError>,
 ) => {
@@ -1823,6 +1834,38 @@ export const updatePlatformOrganizer = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/platform/organizer/{organizerId}',
+    })
+}
+
+/**
+ * Role assignments without context (platform-wide), without the system account and system-managed roles; accounts with the superadmin role only with UPDATE SYSTEM (ADR-0127). Requires READ ADMINISTRATION.
+ */
+export const getPlatformAssignments = <ThrowOnError extends boolean = false>(
+    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetPlatformAssignmentsResponse,
+        GetPlatformAssignmentsError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/platform/assignment',
+    })
+}
+
+/**
+ * Turn a platform-wide assignment into one at the given organizer (ADR-0127). A role with a full platform privilege becomes ORGANIZER_MANAGEMENT there, any other role stays the same. Checked like every assignment (STAFF, subset rule, not oneself, superadmin accounts only with UPDATE SYSTEM). Requires UPDATE ADMINISTRATION. 409 LAST_OPERATOR if no operator (account other than the system account with a platform-wide operator role) would remain.
+ */
+export const demotePlatformAssignment = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<DemotePlatformAssignmentData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        DemotePlatformAssignmentResponse,
+        DemotePlatformAssignmentError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/platform/assignment/{assignmentId}/demote',
     })
 }
 

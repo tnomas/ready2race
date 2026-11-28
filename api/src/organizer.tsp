@@ -140,3 +140,29 @@ interface PlatformOrganizerRoutes {
   @post create(@body request: CreateOrganizerRequest): {@statusCode statusCode: 201; @body id: string};
   @put @route("/{organizerId}") update(@path organizerId: string, @body request: UpdatePlatformOrganizerRequest): void;
 }
+
+// Plattformweite Zuweisungen (ohne Systemkonto und systemverwaltete Rollen; Superadmin-Konten nur mit UPDATE
+// SYSTEM) und ihr Herabstufen auf einen Ausrichter (ADR-0127). Eine Betreiber-Rolle (volles Plattform-Recht) wird
+// dort zur Leitung des Ausrichters, jede andere Rolle bleibt dieselbe; geprüft wie jede Vergabe. Bliebe danach
+// kein Betreiber (Konto außer dem Systemkonto mit plattformweiter Betreiber-Rolle), 409 LAST_OPERATOR.
+model PlatformAssignmentDto {
+  id: string;
+  userId: string;
+  firstname: string;
+  lastname: string;
+  email: string;
+  roleId: string;
+  roleName: string;
+  roleJob?: string;
+  operatorRole: boolean;
+}
+
+model DemoteAssignmentRequest {
+  organizerId: string;
+}
+
+@route("/platform/assignment")
+interface PlatformAssignmentRoutes {
+  @get list(): PlatformAssignmentDto[]; // READ ADMINISTRATION
+  @post @route("/{assignmentId}/demote") demote(@path assignmentId: string, @body request: DemoteAssignmentRequest): void; // UPDATE ADMINISTRATION
+}

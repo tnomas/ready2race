@@ -169,7 +169,9 @@ interface UserRoutes {
     @path userId: string, // UUID
   ): AppUserDto;
 
-  // Update user
+  // Update user. Rollen (mit UPDATE STAFF): Zuweisungen ohne Kontext und beim Ausrichter der Anfrage; eine Rolle
+  // ohne Plattform-Recht landet bei diesem Ausrichter, ohne bestimmbaren 400 ORGANIZER_REQUIRED statt plattformweit
+  // (ADR-0127). Bliebe kein Betreiber, 409 LAST_OPERATOR.
   @put
   @route("/{userId}")
   updateUser(
@@ -244,7 +246,7 @@ interface RegistrationRoutes {
 
 @route("/user/invitation")
 interface InvitationRoutes {
-  // Invite user
+  // Invite user. Rollen im Standardkontext; ohne bestimmbaren Ausrichter 400 ORGANIZER_REQUIRED (ADR-0127).
   @post
   @route("")
   invite(

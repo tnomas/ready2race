@@ -160,6 +160,7 @@ paths:
           $ref: '#/components/responses/500'
     put:
       operationId: updateUser
+      description: "Name and (with UPDATE STAFF) the roles managed by the account dialog: assignments without context and at the organizer of the request. A role without platform privilege lands at that organizer; if none can be determined (several organizers, no X-Organizer), 400 ORGANIZER_REQUIRED (ADR-0127). 409 LAST_OPERATOR if no operator would remain."
       requestBody:
         required: true
         content:
@@ -316,6 +317,7 @@ paths:
   /user/invitation:
     post:
       operationId: inviteUser
+      description: "Invitation with roles in their default context (platform role platform-wide, otherwise at the organizer of the request); without a determinable organizer 400 ORGANIZER_REQUIRED (ADR-0127)."
       requestBody:
         required: true
         content:
@@ -696,6 +698,52 @@ paths:
           $ref: '#/components/responses/409'
         422:
           $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /platform/assignment:
+    get:
+      operationId: getPlatformAssignments
+      description: "Role assignments without context (platform-wide), without the system account and system-managed roles; accounts with the superadmin role only with UPDATE SYSTEM (ADR-0127). Requires READ ADMINISTRATION."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlatformAssignmentDto'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        500:
+          $ref: '#/components/responses/500'
+  /platform/assignment/{assignmentId}/demote:
+    parameters:
+      - $ref: '#/components/parameters/assignmentId'
+    post:
+      operationId: demotePlatformAssignment
+      description: "Turn a platform-wide assignment into one at the given organizer (ADR-0127). A role with a full platform privilege becomes ORGANIZER_MANAGEMENT there, any other role stays the same. Checked like every assignment (STAFF, subset rule, not oneself, superadmin accounts only with UPDATE SYSTEM). Requires UPDATE ADMINISTRATION. 409 LAST_OPERATOR if no operator (account other than the system account with a platform-wide operator role) would remain."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DemoteAssignmentRequest'
+      responses:
+        204:
+          description: Demoted
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
         500:
           $ref: '#/components/responses/500'
   /organizer/{organizerId}:
@@ -24346,6 +24394,49 @@ components:
       required:
         - name
         - shortName
+    PlatformAssignmentDto:
+      type: object
+      description: "A role assignment without context (ADR-0127)."
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        firstname:
+          type: string
+        lastname:
+          type: string
+        email:
+          type: string
+        roleId:
+          type: string
+          format: uuid
+        roleName:
+          type: string
+        roleJob:
+          type: string
+        operatorRole:
+          type: boolean
+          description: "The role carries a full platform privilege; demoting turns it into ORGANIZER_MANAGEMENT."
+      required:
+        - id
+        - userId
+        - firstname
+        - lastname
+        - email
+        - roleId
+        - roleName
+        - operatorRole
+    DemoteAssignmentRequest:
+      type: object
+      properties:
+        organizerId:
+          type: string
+          format: uuid
+      required:
+        - organizerId
     OrganizerDto:
       type: object
       description: "Master data of an organizer (ADR-0126); null means: as the installation."
