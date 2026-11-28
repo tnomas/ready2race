@@ -5517,7 +5517,7 @@
       "readOnly": "read only"
     },
     "start": {
-      "appsLabel": "Your apps",
+      "appsLabel": "Apps",
       "openArea": "Open {{area}}",
       "noApps": "You have no app for this event.",
       "noAppsHint": "The public page shows schedule, live status and results.",

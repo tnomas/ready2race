@@ -5517,7 +5517,7 @@
       "readOnly": "nur lesen"
     },
     "start": {
-      "appsLabel": "Deine Apps",
+      "appsLabel": "Apps",
       "openArea": "{{area}} öffnen",
       "noApps": "Für diese Veranstaltung hast du keine App.",
       "noAppsHint": "Die öffentliche Seite zeigt Zeitplan, Live-Stand und Ergebnisse.",

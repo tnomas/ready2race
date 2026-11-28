@@ -5517,7 +5517,7 @@
       "readOnly": "kun læse"
     },
     "start": {
-      "appsLabel": "Dine apps",
+      "appsLabel": "Apps",
       "openArea": "Åbn {{area}}",
       "noApps": "Du har ingen app til dette arrangement.",
       "noAppsHint": "Den offentlige side viser tidsplan, live-status og resultater.",
