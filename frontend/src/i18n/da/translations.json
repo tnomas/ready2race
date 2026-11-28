@@ -6086,7 +6086,7 @@
         "some": "Ledelse: {{names}}",
         "invited_one": "Ledelse inviteret, endnu ikke accepteret",
         "invited_other": "{{count}} invitationer til ledelsen åbne",
-        "none": "Endnu ingen ledelse – kun operatører arbejder her",
+        "none": "Endnu ingen har rollen „Arrangørledelse“",
         "title": "Første ledelse",
         "effect": "Får rollen „Arrangørledelse“ hos arrangøren: alle apps, skabeloner, roller og teamet – ingen platformsrettigheder.",
         "later": "Senere"

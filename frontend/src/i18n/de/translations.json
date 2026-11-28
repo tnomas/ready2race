@@ -6086,7 +6086,7 @@
         "some": "Leitung: {{names}}",
         "invited_one": "Leitung eingeladen, noch nicht angenommen",
         "invited_other": "{{count}} Einladungen in die Leitung offen",
-        "none": "Noch keine Leitung – nur Betreiber arbeiten hier",
+        "none": "Noch niemand mit der Rolle „Leitung des Ausrichters“",
         "title": "Erste Leitung",
         "effect": "Bekommt die Rolle „Leitung des Ausrichters“ bei ihm: alle Apps, Vorlagen, Rollen und das Team – keine Rechte der Plattform.",
         "later": "Später"

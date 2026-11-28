@@ -6086,7 +6086,7 @@
         "some": "Lead: {{names}}",
         "invited_one": "Lead invited, not yet accepted",
         "invited_other": "{{count}} lead invitations pending",
-        "none": "No lead yet – only operators work here",
+        "none": "Nobody holds the role “Organizer management” yet",
         "title": "First lead",
         "effect": "Gets the role “Organizer management” there: all apps, templates, roles and the team – no platform rights.",
         "later": "Later"
