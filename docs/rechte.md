@@ -79,7 +79,7 @@ Wer die Rolle einer App hat, **bedient sie und richtet sie ein**; die Trennung l
 | APP_TIMING | Zeitnahme bedienen (Helfer-App): Marken, Sequenzen, Scharfschalten | U |
 | BOARD, STREAM | Anzeigen bzw. Livestream (ohne Umweg über UPDATE EVENT) | R, U |
 | TASK | Helfer: Aufgaben und Schichten | U |
-| TEMPLATE | Kataloge und Vorlagen des Ausrichters (Gebühren, Kategorien, Vorlagen, Teilnehmertypen, Bankverbindungen, Kontakte, Startlisten-/Importformate, Arbeitsarten, Dokument- und Urkundenvorlagen samt Vorgabe) | R, U |
+| TEMPLATE | Kataloge und Vorlagen des Ausrichters (Gebühren, Kategorien, Vorlagen, Teilnehmertypen, Bankverbindungen, Kontakte, Startlisten-/Importformate, Arbeitsarten, Dokument- und Urkundenvorlagen samt Vorgabe), seit B4b auch Mailvorlagen und der Auftritt des Ausrichters (Stammdaten, Kurzadresse, Erscheinungsbild, Absender; ADR-0126) | R, U |
 
 Lesen der Veranstaltung bleibt `READ EVENT`. Wer Ergebnisse aus RaceClocker holt, braucht EXECUTION **oder** TIMING;
 den Hinweis für alle setzt EXECUTION oder BOARD; Klärung und manuelle Check-ins LIVE_DASHBOARD oder EXECUTION.
@@ -90,6 +90,14 @@ Den alten Voll-Schreibweg `PUT /event/{id}` (alle Abschnittsrechte zugleich) gib
 einer Zuweisung an einer Veranstaltung – auch nicht mit `?event=` in der Query (`isOrganizerOnly`, geprüft in
 `Access.applies`). Solche Rollen bleiben an Veranstaltungen zuweisbar; die Privilegien schweigen dort und zählen dort
 nicht zur Teilmengenregel.
+
+**Auftritt und Mailvorlagen (B4b, ADR-0126):** `GET /organizer[/{id}]` mit READ TEMPLATE, `PUT /organizer/{id}`,
+`PUT|DELETE /organizer/{id}/theme` und die Mailvorlagen (`/email/templates`) mit UPDATE TEMPLATE, jeweils im Kontext
+des Ausrichters (Leitung B liest und schreibt A nicht; eine Zuweisung an einer Veranstaltung schreibt nie). Die
+Mailvorlagen verlangten vorher ADMINISTRATION; V202611281200 gibt jeder Rolle mit READ bzw. UPDATE ADMINISTRATION das
+entsprechende Recht auf Vorlagen. Öffentlich: `/organizer/public/{shortName}`, `/organizer/{id}/logo|font`,
+`/event/{id}/theme`. Der WebDAV-Export (WEB_DAV, Plattform) gehört dem Ausrichter des Kontexts; Betreiber nennen ihn
+per `X-Organizer`, sonst 400 `ORGANIZER_REQUIRED`.
 
 **Kataloge im Veranstaltungskontext:** Die Katalog-Lesungen nehmen die optionale Query `event`. Ein Konto mit Rolle
 nur an der Veranstaltung liest so mit `READ TEMPLATE` oder dem Recht seines Bereichs (Tabelle im Plan B3, 2.12) die

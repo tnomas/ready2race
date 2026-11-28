@@ -502,3 +502,28 @@ aktiviert und der Abschnitt zeigt alle an, Speichern ist dort wirkungslos (das F
 | C1-13 | Zeitnahme-Konto bzw. Regie öffnet die Startseite der DM bei abgeschalteter Zeitnahme/Livestream | Weiterleitung nicht in die abgeschaltete App, sondern auf den Renntag | ✓ Review 22.11.: vor dem Fix landete die Zeitnahme auf `?tab=stations` mit „nicht aktiviert“ (Weiterleitung vor dem Laden der Apps), danach beide auf `?tab=schedule`; App-Umschalter ohne Zeitnahme; tiefer Link `?tab=stations` bzw. `/streamPanel` zeigt „… nicht aktiviert“ ohne Knopf |
 | C1-14 | Sprecher aus: Auswahlseite `/speaker` | die Veranstaltung fehlt in der Liste | offen (nur Code) |
 
+
+## Block B4b – Auftritt je Ausrichter (ADR-0126, 28.11.2026)
+
+Testdaten: Lauf-DB `r2r_apps_b2` (Ausrichter A `ausrichter`, B „Review-Ausrichter B“ `review-b`), Belegkonten Präfix
+`b4b0` (Leitung A bzw. B mit Job „Leitung des Ausrichters“ beim Ausrichter), veröffentlichte Veranstaltung von B
+„B4b Schaufenster B“ (`b4b00000-…-e1`), Theme von B Primärfarbe `#c03060` mit Logo, Absender von B „Regattabüro B
+(Oberfläche)“ / `buero-b@test.invalid`. Zweite Vorschau `b2-vorschau` (5180 → 8141).
+
+| Nr. | Schritt | Erwartung | Stand |
+|---|---|---|---|
+| B4b-1 | Installation mit einem Ausrichter (5179 → 8139): Startseite anonym, Ergebnisse der DM anonym, DM als Leitung und Admin | Farben, Logo und Startseite wie vor B4b; `GET /event/{id}/theme` des alten Backends 404 ⇒ Theme der Installation | 28.11. im Browser gesehen (Gast, Leitung, Admin; Primärfarbe `#4d9f85`, h1 und Inhalte wie vorher); nach Einspielen des neuen Jars erneut prüfen |
+| B4b-2 | Leitung B: `GET /organizer`, `GET/PUT /organizer/<A>` | eigener Ausrichter; A lesen/schreiben 403 | per API gegen 8141 gesehen; per Test |
+| B4b-3 | Leitung B setzt Kurzadresse `ausrichter` | 409 `ORGANIZER_SHORT_NAME_TAKEN`, Meldung „schon vergeben“ | API gegen 8141 gesehen; Meldung der Oberfläche offen |
+| B4b-4 | `/o/review-b` anonym, 375 px | Name, Logo, Farben von B, nur Veranstaltungen von B, kein waagrechtes Scrollen | gegen 8141 (Vorschau 5180) gesehen: h1 „Review-Ausrichter B“, Logo, Primärfarbe `#c03060`, Breite 375 = Seitenbreite |
+| B4b-5 | `/o/ausrichter` anonym | Farben der Installation, laufende/kommende und vergangene Veranstaltungen getrennt | gegen 8141 gesehen |
+| B4b-6 | `/o/gibtsnicht` | „Diesen Ausrichter gibt es nicht.“ | gegen 8141 gesehen (nach Korrektur) |
+| B4b-7 | Leitung B öffnet ihre Veranstaltung in der Verwaltung | Rahmen und Inhalte in den Farben von B (Verwaltungs-Schicht darüber), Logo von B im Kopf | gegen 8141 gesehen (Primärfarbe `#c03060`) |
+| B4b-8 | Leitung B: Seite „Ausrichter“, Absendername ändern, speichern | gespeichert, `GET /organizer` liefert den neuen Namen | gegen 8141 gesehen |
+| B4b-9 | Leitung B: Erscheinungsbild mit Logo hochladen, danach „Auf die Installation zurücksetzen“ | Einstiegsseite und Veranstaltungen von B wechseln die Farben ohne Neuladen (Seite neu öffnen genügt); nach Zurücksetzen wieder Installation | Hochladen per API gesehen; Formular in der Oberfläche offen (Dateiauswahl) |
+| B4b-10 | Mailvorlagen auf der Seite „Ausrichter“ (Leitung), Systemseite ohne Reiter „Mailvorlagen“ | Vorlagen von B bearbeitbar; alter Link `?tab=email-templates` fällt auf SMTP | offen (per Vitest für den Reiter) |
+| B4b-11 | Einladung ins Team von A bzw. B | Mail von B mit Absendername/Reply-To von B, von A wie die Installation | gegen 8141 in der Datenbank und `/api/dev/emails` gesehen; per Test |
+| B4b-12 | Meldebestätigung, Rechnung, Urkunde einer Veranstaltung von B | Absender von B | per Test der einen Stelle (Kontext, Job mit Ausrichter); je Mailart in der App offen |
+| B4b-13 | Passwort vergessen, Registrierung | immer Absender der Installation | per Test (Passwort im Kontext von B) |
+| B4b-14 | Helfer-App mit gewählter Veranstaltung von B | Farben von B | offen |
+| B4b-15 | Betreiber: WebDAV-Export mit Veranstaltung von B unter `X-Organizer: A` | 404; Kataloge im Export nur von A | per Test |

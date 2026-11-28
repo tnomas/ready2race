@@ -26,6 +26,9 @@ und steuert Helfer über eine QR-basierte App.
   Materialanbieter gehören der Plattform. Der Bestand ist der erste Ausrichter (`FIRST_ORGANIZER`).
 - **Geltungsbereiche (ADR-0115):** Eine Rollenzuweisung gilt plattformweit, beim Ausrichter oder an einer
   Veranstaltung; jede Anfrage wird an einer Stelle in ihrem Kontext geprüft (Abschnitt 4, `docs/rechte.md`).
+- **Auftritt je Ausrichter (ADR-0126):** Name, Kurzadresse (Einstiegsseite `/o/<kurzadresse>`), eigenes
+  Erscheinungsbild, Absendername und Antwortadresse; jedes leere Feld heißt „wie die Installation“. Die Wurzel `/`
+  bleibt die Startseite der Plattform.
 
 ## 2. Repo-Karte
 
@@ -220,6 +223,12 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Hintergrundjobs bringen ihn mit (`RequestScope.forOrganizer`, WebDAV-Import: `webdav_import_process.organizer`).
 - **Hintergrundjobs:** DB-Tabellen als Warteschlangen, Scheduler in `Application.kt`
   (E-Mail, Rechnungen, Urkunden, WebDAV, Startsequenzen, RaceClocker-Poll, Aufräumen).
+- **Auftritt und Absender (ADR-0126):** `app/organizer/boundary/organizer.kt` (READ/UPDATE TEMPLATE beim Ausrichter;
+  Einstiegsseite, Logo, Schrift und `GET /event/{id}/theme` öffentlich). Den Absender einer Mail bestimmt nur
+  `EmailService.senderOf` beim Einreihen (`MailSender`: Vorgabe Ausrichter des Kontexts, in Jobs ohne Kontext
+  `MailSender.Organizer(event.organizer)`, Konto-Mails der Plattform `MailSender.Platform`); die technische
+  Absenderadresse bleibt die des SMTP-Kontos. Mailvorlagen verlangen READ/UPDATE TEMPLATE; der WebDAV-Export gehört
+  dem Ausrichter des Kontexts (`webdav_export_process.organizer`).
 - **Websockets:** `/api/ws/event/{eventId}/{timing|info|board/{id}|stream/{id}}`; Änderungen werden
   über Change-Marker und Broadcaster (`eventInfo`, `timing`, `stream`) verteilt.
 - **Konfiguration:** `backend/template.env` listet alle Schlüssel; `MODE=DEV` schaltet CORS ein,
@@ -305,6 +314,12 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 - **Anzeigen aktualisieren sich** über den öffentlichen Kanal `/api/ws/event/{id}/info` plus
   gestrecktes Polling als Sicherheitsnetz (`utils/eventChange`, `utils/polling.ts`); kein `setInterval`,
   Timer starten erst nach der Antwort. Die App kennt nur den Light-Mode; Alarmfarben stehen fest im Code.
+- **Erscheinungsbild im Kontext (ADR-0126):** Das Mandanten-Theme ist das des Ausrichters, wenn die Adresse ihn
+  bestimmt (Veranstaltung im Pfad, `/o/$slug`, in der Helfer-App die gewählte Veranstaltung), sonst das der
+  Installation. Kontext bestimmt nur `themeScopeOf` (`contexts/theme/themeScopeLogic.ts`), angewendet wird nur im
+  `ThemeProvider` (erst wenn geladen); Logo und Schrift über `useThemeConfig().logoUrl`, nie selbst aus `Config` bauen.
+  Das Theme der Installation bearbeitet `ThemeConfigForm`, das eines Ausrichters derselbe Baustein `ThemeEditor` auf
+  der Seite „Ausrichter“ (`/organizer`, dort auch die Mailvorlagen).
 - **Bausteine:** Seitenköpfe, Leer-, Lade- und Fehlerzustände kommen aus `@components/ui`. `PageHeader` ist
   das **einzige `h1`** einer Seite (Breadcrumbs über `utils/navigation/breadcrumbs.ts`). Apps, ihre Bereiche,
   Sichtbarkeit, Zahnrad und Rückwege stehen nur in `pages/event/eventApps.ts` (ADR-0112); Kopfleiste (Veranstaltung ▾,
@@ -504,6 +519,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Job / Kopie | Job = statische Rolle aus `Job.kt` (u. a. Leitung des Ausrichters `…0013`: jedes volle Nicht-Plattform-Recht; Anzeigen `…0024`: Boards, Pausen, Hinweis für alle; Helfer-Koordination `…0034`: Aufgaben, Schichten, Team, Helfer-Apps; Sprecher nur lesend); Kopie = eigene Rolle eines Ausrichters mit Job-Schlüssel, Grundlinie in `role_job_baseline` (ADR-0119) |
 | Abschnitt der Veranstaltung | Teil der Einstellungen mit eigenem Endpunkt und dem Recht seines Bereichs: Einrichten, Planung, Meldungen, Renntag, Ergebnisse, Kasse, Anzeigen (ADR-0119) |
 | Vorgabe des Ausrichters | Bankverbindung bzw. Kontakt ohne Veranstaltung; gilt, solange die Veranstaltung keine eigene Zuordnung hat (`inherited`) |
+| Auftritt / Kurzadresse / Einstiegsseite | Name, `short_name`, eigenes Erscheinungsbild und Absender eines Ausrichters; Einstiegsseite `/o/<short_name>` mit seinen veröffentlichten Veranstaltungen und seiner Kontakt-Vorgabe (ADR-0126) |
 | Wettkampf (`competition`) | ein Rennen der Ausschreibung (z. B. „12 JM4x"); `identifier` = **Kennung** (Rennnummer), `short_name` = **Kurzname/Kürzel** |
 | Setup (`competitionSetup`) | Rundenstruktur eines Wettkampfs (Vorlauf, Hoffnungslauf, Finale), auch als Vorlage |
 | Lauf (`competition_match`) | ein Start innerhalb einer Runde; Zustände u. a. „in Vorbereitung" (`activated_at`), „läuft", „Klärung", beendet |

@@ -17,23 +17,24 @@ einer Session angewiesen ist.
 | C2 | Rechte der Oberfläche aus den Zuweisungen, Team-Flächen, Einladungen | 0124 | V202611220900, V202611221000 |
 | C1 | Apps je Veranstaltung aktivieren, Außenwirkung ruht, Rückfrage beim Abschalten | 0125 | V202611221100 |
 | B4a-Rest | Spalten-Vorgaben auf `FIRST_ORGANIZER` abgebaut (23 Spalten) | 0113, 0123 | V202611281000 |
+| B4b | Auftritt je Ausrichter: Stammdaten und Kurzadresse, Einstiegsseite `/o/{Kurzadresse}`, Erscheinungsbild im Kontext, Absendername/Antwortadresse; Lücken aus B4a (Meldungsliste, WebDAV-Export, Mailvorlagen) | 0126 | V202611281100, V202611281200 |
 | Restposten 22.11. | Helfer-App (Handeingabe, „Meine Einsätze“), Hinweise zu Katalogen des Ausrichters, Spuren abgeschalteter Apps, Team-Einladungen im Kontext | – | – |
 
 Protokoll des Durchlaufs mit allen Befunden, Korrekturen und Reviews:
 `docs/superpowers/specs/2026-11-21-regatta-durchlauf-protokoll.md`. Offene Handtests:
 `docs/superpowers/specs/2026-11-14-apps-ausrichter-testkatalog.md` (Blöcke A1 bis C2, „Regatta-Durchlauf“ RD-01 bis
-RD-65). Nächste ADR-Nummer: 0126.
+RD-65, B4b). Nächste ADR-Nummer: 0127.
 
 ## Offen – Stufen
 
-2. **B4b: Auftritt je Ausrichter.** Einstiegsseite, Erscheinungsbild und Absender der Mails je Ausrichter. Bekannte
-   Lücken aus B4a: `/event/registration` grenzt nicht per Kopfzeile ein; der WebDAV-Export liest alle Ausrichter; die
-   Mailvorlagen-Routen verlangen ein Plattform-Recht, obwohl die Daten dem Ausrichter gehören.
+2. ~~B4b: Auftritt je Ausrichter~~ – erledigt 28.11.2026 (ADR-0126, Plan `2026-11-28-b4b-auftritt-je-ausrichter.md`).
 3. **C3: Bereiche „Ausrichter“ und „Plattform“.** Ausrichter anlegen und auswählen, plattformweite Zuweisungen
    sichtbar machen und herabstufen. Erst damit wird ein zweiter Ausrichter freigelegt (heutige Admins bleiben
    plattformweit). Hier zu lösen: Der Konto-Dialog hebt bei mehreren Ausrichtern Rollen beim Ausrichter auf die
    Plattform, wenn ein Betreiber ohne gewählten Ausrichter speichert (C2-Review, Befund 6); Betreiber bekommen bei
-   mehreren Ausrichtern ohne Auswahl 400 `ORGANIZER_REQUIRED`.
+   mehreren Ausrichtern ohne Auswahl 400 `ORGANIZER_REQUIRED`. Aus B4b: Seite „Ausrichter“ (`/organizer`) in den
+   Bereich „Ausrichter“ hängen; Wurzel `/` bei genau einem Ausrichter auf dessen Einstiegsseite (Design 6.6) oder
+   bewusst nicht; eigene Domains je Ausrichter; Auswahl des Ausrichters für Betreiber im WebDAV-Export.
 4. **C4: Person und Konto verbinden.**
 5. **Schlussreview über den ganzen Zweig**, danach Abschlussbericht und die Frage nach Merge und Push.
 
