@@ -372,7 +372,6 @@ const NumberRow = ({
     status?: SettingStatus
     onCommit: (value: number) => void
 }) => {
-    const {t} = useTranslation()
     const stored = String(value)
     const [draft, setDraft] = useState(stored)
     useEffect(() => setDraft(stored), [stored])
@@ -406,15 +405,6 @@ const NumberRow = ({
                         slotProps={{htmlInput: {min, 'aria-label': label}}}
                         sx={{width: 110}}
                     />
-                    {dirty && valid && (
-                        <Button
-                            size={'small'}
-                            variant={'contained'}
-                            onClick={commit}
-                            sx={{cursor: 'pointer'}}>
-                            {t('settings.row.apply')}
-                        </Button>
-                    )}
                 </Stack>
             }
         />

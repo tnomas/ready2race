@@ -1,5 +1,6 @@
 import {ReactNode, useState} from 'react'
-import {MenuItem, Stack, Switch, TextField} from '@mui/material'
+import {format, parseISO} from 'date-fns'
+import {MenuItem, Stack, Switch, TextField, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {
     assignBankAccount,
@@ -32,12 +33,19 @@ import {
     AUTO_REFRESH_MIN_SECONDS,
     clampRefreshSeconds,
 } from '@components/event/competition/excecution/autoRefresh.ts'
-import {useAppSettings, useSettingsDraft} from '@components/appbar/appSettingsContext.ts'
+import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {readTemplateGlobal, updateTemplateGlobal} from '@authorization/privileges.ts'
 import {catalogQuery} from '@utils/catalogQuery.ts'
 import type {SettingsSectionId} from '../../../pages/event/eventApps.ts'
-import {EventInputSetting, EventSelectSetting, EventSwitchSetting} from './EventSettingFields.tsx'
+import {
+    EventInputSetting,
+    EventInputsSetting,
+    EventSelectSetting,
+    EventSwitchSetting,
+} from './EventSettingFields.tsx'
+import {CommitTextField} from './CommitTextField.tsx'
+import {registrationPeriodSummary} from './registrationPeriodLogic.ts'
 import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
 import {bankAccountLabel, contactLabel, payeeState, payeeView} from './payeeLogic.ts'
 
@@ -59,9 +67,7 @@ type RaceOfficeSettingKey =
     | 'eventDays'
     | 'ratingCategories'
     | 'mixedTeamTerm'
-    | 'registrationFrom'
-    | 'registrationTo'
-    | 'lateRegistrationTo'
+    | 'registrationPeriod'
     | 'selfRegistration'
     | 'crossClub'
     | 'teamNumbers'
@@ -71,13 +77,11 @@ type RaceOfficeSettingKey =
     | 'chainProgression'
     | 'followingRounds'
     | 'autoRefresh'
-    | 'autoRefreshSeconds'
     | 'publicResults'
     | 'templates'
     | 'exportBundle'
     | 'invoicePrefix'
-    | 'paymentDueBy'
-    | 'latePaymentDueBy'
+    | 'paymentDue'
     | 'bankAccount'
     | 'contact'
     | 'invoiceTemplate'
@@ -180,24 +184,7 @@ const RegistrationsSection = (ro: ReadOnly) => {
                     </>
                 ) : undefined
             }>
-            <EventInputSetting
-                field={'registrationAvailableFrom'}
-                kind={'datetime'}
-                {...row('registrationFrom', ['registrationForm', 'startPage'])}
-                emptyLabel={t('settings.raceOffice.registrationFrom.empty')}
-            />
-            <EventInputSetting
-                field={'registrationAvailableTo'}
-                kind={'datetime'}
-                {...row('registrationTo', ['registrationForm', 'startPage'])}
-                emptyLabel={t('settings.raceOffice.registrationTo.empty')}
-            />
-            <EventInputSetting
-                field={'lateRegistrationAvailableTo'}
-                kind={'datetime'}
-                {...row('lateRegistrationTo', ['registrationForm', 'invoices'], true)}
-                emptyLabel={t('settings.raceOffice.lateRegistrationTo.empty')}
-            />
+            <RegistrationPeriodSetting />
             <EventSwitchSetting
                 field={'allowParticipantSelfRegistration'}
                 {...row('selfRegistration', ['registrationForm'])}
@@ -228,15 +215,7 @@ const RaceDaySection = (ro: ReadOnly) => {
         <SettingSection
             title={t('settings.sections.raceDay')}
             {...ro}
-            advanced={
-                <>
-                    <EventSwitchSetting
-                        field={'executionAutoRefresh'}
-                        {...row('autoRefresh', ['execution'])}
-                    />
-                    <RefreshSecondsSetting />
-                </>
-            }>
+            advanced={<AutoRefreshSetting />}>
             <EventSelectSetting
                 field={'chainProgressionMode'}
                 {...row('chainProgression', ['schedule', 'dashboard'], true)}
@@ -253,46 +232,131 @@ const RaceDaySection = (ro: ReadOnly) => {
     )
 }
 
-/** Der Takt ist eine Zahl mit Grenzen; gespeichert wird mit „Übernehmen" wie bei Textfeldern. */
-const RefreshSecondsSetting = () => {
+type SummaryKey =
+    | 'notOpened'
+    | 'toBeforeFrom'
+    | 'lateBeforeTo'
+    | 'beforeWithLate'
+    | 'before'
+    | 'beforeOpenEnd'
+    | 'regularWithLate'
+    | 'regular'
+    | 'regularOpenEnd'
+    | 'late'
+    | 'closed'
+
+/**
+ * Meldezeitraum (Spec 4.3): Meldung ab · Meldeschluss · Nachmeldung bis nebeneinander, darunter in
+ * Worten, was daraus folgt. Der Server prüft die Reihenfolge nicht; der Satz sagt es.
+ */
+const RegistrationPeriodSetting = () => {
     const {t} = useTranslation()
     const row = useRowText()
-    const {event, save, statusOf} = useEventSettings()
+    const {event} = useEventSettings()
+    const summary = registrationPeriodSummary(
+        {
+            from: event.registrationAvailableFrom,
+            to: event.registrationAvailableTo,
+            lateTo: event.lateRegistrationAvailableTo,
+        },
+        new Date(),
+    )
+    const when = (iso?: string) => (iso ? format(parseISO(iso), t('format.datetime')) : '')
+    const effect = t(summary.key as `settings.raceOffice.registrationPeriod.summary.${SummaryKey}`, {
+        from: when(summary.params.from),
+        to: when(summary.params.to),
+        lateTo: when(summary.params.lateTo),
+    })
+    return (
+        <EventInputsSetting
+            {...row('registrationPeriod', ['registrationForm', 'startPage', 'invoices'], true)}
+            effect={effect}
+            inputs={[
+                {
+                    field: 'registrationAvailableFrom',
+                    kind: 'datetime',
+                    label: t('settings.raceOffice.registrationPeriod.from'),
+                    emptyLabel: t('settings.raceOffice.registrationPeriod.fromEmpty'),
+                },
+                {
+                    field: 'registrationAvailableTo',
+                    kind: 'datetime',
+                    label: t('settings.raceOffice.registrationPeriod.to'),
+                    emptyLabel: t('settings.raceOffice.registrationPeriod.toEmpty'),
+                },
+                {
+                    field: 'lateRegistrationAvailableTo',
+                    kind: 'datetime',
+                    label: t('settings.raceOffice.registrationPeriod.lateTo'),
+                    emptyLabel: t('settings.raceOffice.registrationPeriod.lateToEmpty'),
+                },
+            ]}
+        />
+    )
+}
+
+/**
+ * Durchführung aktualisiert sich selbst: Takt und Schalter in einer Zeile (Spec 4.3). Der Takt
+ * speichert beim Verlassen oder mit Enter, Esc verwirft; Werte außerhalb der Grenzen werden auf
+ * sie gezogen.
+ */
+const AutoRefreshSetting = () => {
+    const {t} = useTranslation()
+    const row = useRowText()
+    const {event, save, statusOf, errorOf} = useEventSettings()
     const editable = useSettingsEditable()
-    const stored = String(clampRefreshSeconds(event.executionAutoRefreshSeconds))
-    const [draft, setDraft] = useState(stored)
-    const dirty = draft !== stored
-    useSettingsDraft(dirty)
-    const commit = () => {
-        if (dirty)
-            void save('executionAutoRefreshSeconds', {
-                executionAutoRefreshSeconds: clampRefreshSeconds(Number(draft)),
-            })
-    }
+    const on = Boolean(event.executionAutoRefresh)
+    const seconds = clampRefreshSeconds(event.executionAutoRefreshSeconds)
+    const statuses = [statusOf('executionAutoRefresh'), statusOf('executionAutoRefreshSeconds')]
+    const status = statuses.includes('error')
+        ? 'error'
+        : statuses.includes('saving')
+          ? 'saving'
+          : statuses.includes('saved')
+            ? 'saved'
+            : 'idle'
+    const label = t('settings.raceOffice.autoRefresh.label')
     return (
         <SettingRow
-            {...row('autoRefreshSeconds', ['execution'])}
-            status={statusOf('executionAutoRefreshSeconds')}
-            value={t('settings.raceOffice.autoRefreshSeconds.value', {count: Number(stored)})}
+            {...row('autoRefresh', ['execution'])}
+            status={status}
+            errorText={errorOf('executionAutoRefresh') ?? errorOf('executionAutoRefreshSeconds')}
+            value={
+                on
+                    ? t('settings.raceOffice.autoRefresh.valueOn', {count: seconds})
+                    : t('settings.value.off')
+            }
             control={
                 editable ? (
-                    <TextField
-                        size={'small'}
-                        type={'number'}
-                        value={draft}
-                        disabled={!event.executionAutoRefresh}
-                        onChange={e => setDraft(e.target.value)}
-                        onBlur={commit}
-                        onKeyDown={e => e.key === 'Enter' && commit()}
-                        slotProps={{
-                            htmlInput: {
-                                min: AUTO_REFRESH_MIN_SECONDS,
-                                max: AUTO_REFRESH_MAX_SECONDS,
-                                'aria-label': t('settings.raceOffice.autoRefreshSeconds.label'),
-                            },
-                        }}
-                        sx={{width: 110}}
-                    />
+                    <Stack direction={'row'} spacing={1} alignItems={'center'}>
+                        <CommitTextField
+                            kind={'number'}
+                            stored={String(seconds)}
+                            status={statusOf('executionAutoRefreshSeconds')}
+                            disabled={!on}
+                            min={AUTO_REFRESH_MIN_SECONDS}
+                            max={AUTO_REFRESH_MAX_SECONDS}
+                            ariaLabel={t('settings.raceOffice.autoRefresh.seconds')}
+                            onCommit={value => {
+                                const next = clampRefreshSeconds(Number(value))
+                                void save('executionAutoRefreshSeconds', {
+                                    executionAutoRefreshSeconds: next,
+                                })
+                            }}
+                            sx={{width: 88}}
+                        />
+                        <Typography variant={'body2'} color={'text.secondary'}>
+                            {t('settings.raceOffice.autoRefresh.unit')}
+                        </Typography>
+                        <Switch
+                            checked={on}
+                            disabled={statusOf('executionAutoRefresh') === 'saving'}
+                            onChange={(_, checked) =>
+                                void save('executionAutoRefresh', {executionAutoRefresh: checked})
+                            }
+                            inputProps={{'aria-label': label}}
+                        />
+                    </Stack>
                 ) : undefined
             }
         />
@@ -351,17 +415,22 @@ const CashSection = (ro: ReadOnly) => {
                 {...row('invoicePrefix', ['invoices'])}
                 emptyLabel={t('settings.raceOffice.invoicePrefix.empty')}
             />
-            <EventInputSetting
-                field={'paymentDueBy'}
-                kind={'date'}
-                {...row('paymentDueBy', ['invoices'])}
-                emptyLabel={t('settings.raceOffice.paymentDueBy.empty')}
-            />
-            <EventInputSetting
-                field={'latePaymentDueBy'}
-                kind={'date'}
-                {...row('latePaymentDueBy', ['invoices'])}
-                emptyLabel={t('settings.raceOffice.paymentDueBy.empty')}
+            <EventInputsSetting
+                {...row('paymentDue', ['invoices'])}
+                inputs={[
+                    {
+                        field: 'paymentDueBy',
+                        kind: 'date',
+                        label: t('settings.raceOffice.paymentDue.regular'),
+                        emptyLabel: t('settings.raceOffice.paymentDue.regularEmpty'),
+                    },
+                    {
+                        field: 'latePaymentDueBy',
+                        kind: 'date',
+                        label: t('settings.raceOffice.paymentDue.late'),
+                        emptyLabel: t('settings.raceOffice.paymentDue.regularEmpty'),
+                    },
+                ]}
             />
             <PayeeSetting kind={'bankAccount'} />
             <PayeeSetting kind={'contact'} />

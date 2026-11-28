@@ -8,6 +8,8 @@ type Scope = {
     event: EventDto
     save: (key: string, patch: EventSettingsPatch) => Promise<boolean>
     statusOf: (key: string) => SettingStatus
+    /** Grund des letzten fehlgeschlagenen Schreibens; bleibt, bis das nächste gelingt. */
+    errorOf: (key: string) => string | undefined
 }
 
 export const EventSettingsContext = createContext<Scope | null>(null)

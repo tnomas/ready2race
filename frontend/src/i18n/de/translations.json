@@ -5580,14 +5580,7 @@
       "jumpTo": "Abschnitte",
       "deviceHint": "Gilt nur in diesem Browser auf diesem Gerät und wirkt sofort.",
       "noDevice": "In dieser App gibt es für dieses Gerät nichts einzustellen.",
-      "deviceElsewhere": "Die Einstellungen dieses Geräts stehen hier, solange das Dashboard geöffnet ist.",
-      "drafts": {
-        "title": "Nicht übernommene Änderung",
-        "content_one": "Ein Feld hat einen Wert, der noch nicht übernommen ist. Verwerfen?",
-        "content_other": "{{count}} Felder haben Werte, die noch nicht übernommen sind. Verwerfen?",
-        "discard": "Verwerfen",
-        "keep": "Weiter bearbeiten"
-      }
+      "deviceElsewhere": "Die Einstellungen dieses Geräts stehen hier, solange das Dashboard geöffnet ist."
     },
     "sections": {
       "planning": "Planung",
@@ -5620,7 +5613,6 @@
       "saving": "Wird gespeichert",
       "saved": "Gespeichert",
       "error": "Nicht gespeichert",
-      "apply": "Übernehmen",
       "required": "Darf nicht leer sein.",
       "whenEmpty": "Ohne Wert: {{value}}",
       "info": "Mehr zu „{{label}}“",
@@ -5635,7 +5627,8 @@
     "error": {
       "load": "Die Einstellungen ließen sich nicht laden.",
       "save": "Nicht gespeichert. Bitte erneut versuchen.",
-      "forbidden": "Nicht gespeichert: Diese Einstellung dürfen Sie nicht ändern."
+      "forbidden": "Nicht gespeichert: Diese Einstellung dürfen Sie nicht ändern.",
+      "rejected": "Nicht übernommen: {{reason}}"
     },
     "affects": {
       "schedule": "Zeitplan",
@@ -5670,22 +5663,6 @@
         "label": "Bezeichnung vereins-gemischter Teams",
         "effect": "Steht in Ergebnislisten und Startlisten-Exporten an Booten mit Athleten aus mehreren Vereinen.",
         "empty": "nicht gesetzt"
-      },
-      "registrationFrom": {
-        "label": "Meldung ab",
-        "effect": "Ab diesem Zeitpunkt können Vereine melden; ohne Wert bleibt die Meldung geschlossen.",
-        "empty": "Meldung geschlossen"
-      },
-      "registrationTo": {
-        "label": "Meldeschluss",
-        "effect": "Danach nimmt das Meldeformular keine regulären Meldungen mehr an.",
-        "empty": "keine Frist"
-      },
-      "lateRegistrationTo": {
-        "label": "Nachmeldung bis",
-        "effect": "Bis dahin sind Nachmeldungen möglich; dafür gilt die Nachmeldegebühr.",
-        "more": "Nachmelden geht nur in Wettkämpfen, die Nachmeldungen erlauben. Ohne Wert gibt es keine Nachmeldung.",
-        "empty": "keine Nachmeldung"
       },
       "selfRegistration": {
         "label": "Selbstanmeldung von Teilnehmenden",
@@ -5730,12 +5707,11 @@
       },
       "autoRefresh": {
         "label": "Durchführung aktualisiert sich selbst",
-        "effect": "Die Durchführungsseite holt Zeiten und Ergebnisse im Hintergrund nach."
-      },
-      "autoRefreshSeconds": {
-        "label": "Takt der Aktualisierung",
-        "effect": "Wie oft die Durchführungsseite nachholt, 5 bis 60 Sekunden.",
-        "value": "alle {{count}} Sekunden"
+        "effect": "Die Durchführungsseite holt Zeiten und Ergebnisse im Takt nach, 5 bis 60 Sekunden.",
+        "valueOn_one": "an, jede Sekunde",
+        "valueOn_other": "an, alle {{count}} Sekunden",
+        "seconds": "Takt in Sekunden",
+        "unit": "Sek."
       },
       "resultsRelease": {
         "label": "Ergebnisse freigeben",
@@ -5773,15 +5749,6 @@
         "effect": "Steht vor jeder Rechnungsnummer dieser Veranstaltung.",
         "empty": "ohne Präfix"
       },
-      "paymentDueBy": {
-        "label": "Zahlungsziel Meldegebühren",
-        "effect": "Bis wann Rechnungen über Meldegebühren zu zahlen sind.",
-        "empty": "14 Tage nach Rechnungsstellung"
-      },
-      "latePaymentDueBy": {
-        "label": "Zahlungsziel Nachmeldegebühren",
-        "effect": "Bis wann Rechnungen über Nachmeldungen zu zahlen sind."
-      },
       "bankAccount": {
         "label": "Bankverbindung",
         "effect": "Steht als Empfänger auf den Rechnungen dieser Veranstaltung."
@@ -5799,7 +5766,38 @@
         "useDefault": "Vorgabe des Ausrichters ({{value}})",
         "useDefaultPlain": "Vorgabe des Ausrichters verwenden"
       },
-      "globalLink": "Zu den Vorgaben des Ausrichters"
+      "globalLink": "Zu den Vorgaben des Ausrichters",
+      "registrationPeriod": {
+        "label": "Meldezeitraum",
+        "effect": "Wann Vereine regulär melden und wann nachmelden können.",
+        "more": "Ohne „Meldung ab“ bleibt die Meldung geschlossen. Nachmelden geht nur in Wettkämpfen, die Nachmeldungen erlauben; dafür gilt die Nachmeldegebühr.",
+        "from": "Meldung ab",
+        "to": "Meldeschluss",
+        "lateTo": "Nachmeldung bis",
+        "fromEmpty": "nicht gesetzt",
+        "toEmpty": "keine Frist",
+        "lateToEmpty": "keine Nachmeldung",
+        "summary": {
+          "notOpened": "Meldung geschlossen, bis „Meldung ab“ gesetzt ist.",
+          "toBeforeFrom": "Meldeschluss liegt vor „Meldung ab“: Die Meldung ist nie offen.",
+          "lateBeforeTo": "„Nachmeldung bis“ liegt vor dem Meldeschluss: Es gibt keine Nachmeldung.",
+          "beforeWithLate": "Meldung ab {{from}}, regulär bis {{to}}, Nachmeldung bis {{lateTo}}.",
+          "before": "Meldung ab {{from}}, regulär bis {{to}}, danach geschlossen.",
+          "beforeOpenEnd": "Meldung ab {{from}}, ohne Meldeschluss.",
+          "regularWithLate": "Regulär bis {{to}}, danach Nachmeldung mit Nachmeldegebühr bis {{lateTo}}.",
+          "regular": "Regulär bis {{to}}, danach Meldung geschlossen.",
+          "regularOpenEnd": "Meldung offen, ohne Meldeschluss.",
+          "late": "Nachmeldung mit Nachmeldegebühr bis {{lateTo}}.",
+          "closed": "Meldung geschlossen."
+        }
+      },
+      "paymentDue": {
+        "label": "Zahlungsziele",
+        "effect": "Bis wann Rechnungen über Melde- und Nachmeldegebühren zu zahlen sind.",
+        "regular": "Meldegebühren",
+        "late": "Nachmeldegebühren",
+        "regularEmpty": "14 Tage nach Rechnungsstellung"
+      }
     },
     "device": {
       "schedule": {
@@ -5817,7 +5815,7 @@
     "referee": {
       "checks": {
         "effect": "Wie schwer eine nicht erfüllte Prüfung je Wettkampf wiegt; das Dashboard färbt danach.",
-        "save": "Prüfungen speichern"
+        "saveError": "Nicht gespeichert. Die Werte bleiben stehen; nächste Änderung versucht es erneut."
       }
     },
     "boards": {

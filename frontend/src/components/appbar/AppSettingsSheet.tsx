@@ -29,7 +29,6 @@ import {
     type SettingsRequest,
 } from '../../pages/event/appSettingsLogic.ts'
 import {AppSettingsContext, AppSettingsContextValue} from './appSettingsContext.ts'
-import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 
 // Die Inhalte laden erst beim Öffnen.
 const AppSettingsContent = lazy(() =>
@@ -93,57 +92,19 @@ export const AppSettingsProvider = ({
         return () => setDeviceCount(n => n - 1)
     }, [])
 
-    // Nicht übernommene Entwürfe: beim Schließen und beim Wechsel des Reiters nachfragen statt sie
-    // still zu verwerfen (ADR-0118). Halten wäre die Alternative gewesen — dann aber unsichtbar
-    // über das Schließen hinaus, und beim nächsten Öffnen stünde ein Wert im Feld, der nicht gilt.
-    const drafts = useRef(new Set<string>())
-    const reportDraft = useCallback((id: string, dirty: boolean) => {
-        if (dirty) drafts.current.add(id)
-        else drafts.current.delete(id)
-    }, [])
-    const {t} = useTranslation()
-    const {confirmAction} = useConfirmation()
-    const guarded = useCallback(
-        (action: () => void) => {
-            if (drafts.current.size === 0) {
-                action()
-                return
-            }
-            confirmAction(
-                () => {
-                    drafts.current.clear()
-                    action()
-                },
-                {
-                    title: t('settings.sheet.drafts.title'),
-                    content: t('settings.sheet.drafts.content', {count: drafts.current.size}),
-                    okText: t('settings.sheet.drafts.discard'),
-                    cancelText: t('settings.sheet.drafts.keep'),
-                    destructive: true,
-                },
-            )
-        },
-        [confirmAction, t],
-    )
-    const guardedRequest = useCallback(
-        (next: SettingsRequest | null) => guarded(() => setRequest(next)),
-        [guarded, setRequest],
-    )
-
     const value = useMemo<AppSettingsContextValue>(
         () => ({
             available: eventId !== null,
             eventId,
             request,
-            open: guardedRequest,
-            close: () => guardedRequest(null),
+            open: setRequest,
+            close: () => setRequest(null),
             changedAt,
             notifyChanged: () => setChangedAt(Date.now()),
             deviceTarget,
             registerDevice,
-            reportDraft,
         }),
-        [eventId, request, changedAt, deviceTarget, registerDevice, reportDraft, guardedRequest],
+        [eventId, request, changedAt, deviceTarget, registerDevice, setRequest],
     )
 
     return (
@@ -153,15 +114,8 @@ export const AppSettingsProvider = ({
                 <AppSettingsSheet
                     eventId={eventId}
                     request={request}
-                    onRequest={next =>
-                        // Nur der Wechsel zwischen den Reitern verwirft Inhalte; ein Sprung zu
-                        // einem Abschnitt im selben Reiter nicht.
-                        (next.pane ?? 'event') !== (request?.pane ?? 'event') &&
-                        next.app === request?.app
-                            ? guardedRequest(next)
-                            : setRequest(next)
-                    }
-                    onClose={() => guardedRequest(null)}
+                    onRequest={setRequest}
+                    onClose={() => setRequest(null)}
                     onDeviceTarget={setDeviceTarget}
                     pageDevice={deviceCount > 0}
                 />
@@ -360,7 +314,8 @@ const AppSettingsSheet = ({
                             py: 1.5,
                             position: 'sticky',
                             top: 0,
-                            zIndex: 1,
+                            // Über den Beschriftungen der Felder (MUI: zIndex 1).
+                            zIndex: 2,
                             bgcolor: 'background.paper',
                             borderBottom: 1,
                             borderColor: 'divider',

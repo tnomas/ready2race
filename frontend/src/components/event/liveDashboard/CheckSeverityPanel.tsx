@@ -10,13 +10,14 @@ import {
     Typography,
 } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {getCheckSeverityConfig, updateCheckSeverityConfig} from '@api/sdk.gen.ts'
 import {CheckSeverity, CheckSeverityEntryDto, CheckSeverityRowDto} from '@api/types.gen.ts'
 import Throbber from '@components/Throbber.tsx'
-import LoadingButton from '@components/form/LoadingButton.tsx'
+import type {SettingStatus} from '@components/ui'
+import {createKeyedQueue} from '@components/event/settings/keyedQueue.ts'
 import {
     applicableCells,
     buildSavePayload,
@@ -26,14 +27,20 @@ import {
     severityAt,
 } from './checkSeverity.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
+import CircularProgress from '@mui/material/CircularProgress'
+import CheckRounded from '@mui/icons-material/CheckRounded'
+import ErrorOutlineRounded from '@mui/icons-material/ErrorOutlineRounded'
 
 const SEVERITIES: CheckSeverity[] = ['OK', 'WARNING', 'CRITICAL']
+
+/** Schreibvorgänge derselben Veranstaltung laufen nacheinander (Spec 4.5). */
+const enqueue = createKeyedQueue()
 
 type Props = {
     eventId: string
     /** Ohne Recht: Werte ohne Bedienelemente. */
     editable: boolean
-    /** Nach dem Speichern (die Fläche meldet die Änderung weiter). */
+    /** Nach jedem gelungenen Schreiben (die Fläche meldet die Änderung weiter). */
     onSaved?: () => void
 }
 
@@ -41,8 +48,10 @@ type Props = {
  * Prüfungsschweregrad je Wettkampf, im Zahnrad der App Schiedsrichter (ADR-0116; bis A3a der
  * Dialog „Prüfungen verwalten"). Gegliedert nach Prüfung, nicht nach Wettkampf: der
  * Schiedsrichter-Obmann entscheidet über "offene Rechnungen", nicht über "Wettkampf 7".
- * Gespeichert wird je Abschnitt mit einem Knopf, weil der Server die ganze Matrix ersetzt; die
- * Sammelaktion je Zeile ist der Regattatag-Fall in einem Klick.
+ * Jede Änderung gilt sofort (Spec 4.5): Der Server ersetzt die ganze Matrix, deshalb schickt jedes
+ * Schreiben den jüngsten Stand, und Schreibvorgänge laufen über eine Schlange je Veranstaltung
+ * nacheinander. Die Sammelaktion je Zeile ist der Regattatag-Fall in einem Klick. Ein Fehler bleibt
+ * an der Prüfung stehen; die Werte bleiben, bis ein Schreiben gelingt.
  */
 const CheckSeverityPanel = ({eventId, editable, onSaved}: Props) => {
     const {t} = useTranslation()
@@ -57,7 +66,11 @@ const CheckSeverityPanel = ({eventId, editable, onSaved}: Props) => {
     // Erst wenn die Matrix mit echten Werten gefüllt ist, darf sie gezeichnet werden - sonst zeigt
     // jede Zeile für einen Renderdurchlauf lang "gemischt" und jedes Feld den Ersatzwert.
     const [entriesReady, setEntriesReady] = useState(false)
-    const [saving, setSaving] = useState(false)
+    // Zustand je Prüfung (Zeile der Matrix); der Fehler bleibt bis zum nächsten gelungenen Schreiben.
+    const [rowStatus, setRowStatus] = useState<Record<string, SettingStatus>>({})
+    // Der jüngste Stand für das Schreiben, das als nächstes an der Reihe ist.
+    const latest = useRef({entries, preserved})
+    latest.current = {entries, preserved}
 
     const {data: config, error: configError} = useFetch(
         signal => getCheckSeverityConfig({signal, path: {eventId}}),
@@ -105,14 +118,79 @@ const CheckSeverityPanel = ({eventId, editable, onSaved}: Props) => {
         entry.checkType === row.checkType &&
         (entry.requirementId ?? null) === (row.requirementId ?? null)
 
-    const setSeverity = (row: CheckSeverityRowDto, competitionId: string | null, value: CheckSeverity) =>
-        setEntries(current =>
-            current.map(entry =>
-                matches(entry, row) && (competitionId === null || entry.competitionId === competitionId)
-                    ? {...entry, severity: value}
-                    : entry,
+    const save = (key: string) => {
+        setRowStatus(s => ({...s, [key]: 'saving'}))
+        void enqueue(eventId, () =>
+            runRequest(undefined, () =>
+                updateCheckSeverityConfig({
+                    path: {eventId},
+                    body: {
+                        entries: buildSavePayload(latest.current.entries, latest.current.preserved),
+                    },
+                }),
             ),
+        ).then(({error}) => {
+            if (error) {
+                setRowStatus(s => ({...s, [key]: 'error'}))
+                feedback.error(
+                    isRequestNetworkError(error)
+                        ? t('common.error.network')
+                        : t('settings.referee.checks.saveError'),
+                )
+                return
+            }
+            // Jedes Schreiben trägt den ganzen Stand: auch frühere Fehler sind damit behoben.
+            setRowStatus(s => {
+                const next: Record<string, SettingStatus> = {}
+                for (const [k, v] of Object.entries(s)) next[k] = v === 'error' ? 'idle' : v
+                next[key] = 'saved'
+                return next
+            })
+            onSaved?.()
+        })
+    }
+
+    const setSeverity = (
+        row: CheckSeverityRowDto,
+        competitionId: string | null,
+        value: CheckSeverity,
+    ) => {
+        const next = latest.current.entries.map(entry =>
+            matches(entry, row) && (competitionId === null || entry.competitionId === competitionId)
+                ? {...entry, severity: value}
+                : entry,
         )
+        latest.current = {...latest.current, entries: next}
+        setEntries(next)
+        save(rowKey(row))
+    }
+
+    const statusMark = (key: string) => {
+        const status = rowStatus[key] ?? 'idle'
+        return (
+            <Box
+                aria-live={'polite'}
+                sx={{width: 20, height: 20, display: 'grid', placeItems: 'center', flexShrink: 0}}>
+                {status === 'saving' && (
+                    <CircularProgress size={14} aria-label={t('settings.row.saving')} />
+                )}
+                {status === 'saved' && (
+                    <CheckRounded
+                        fontSize={'small'}
+                        color={'primary'}
+                        titleAccess={t('settings.row.saved')}
+                    />
+                )}
+                {status === 'error' && (
+                    <ErrorOutlineRounded
+                        fontSize={'small'}
+                        color={'error'}
+                        titleAccess={t('settings.row.error')}
+                    />
+                )}
+            </Box>
+        )
+    }
 
     const rowLabel = (row: CheckSeverityRowDto) =>
         row.checkType === 'REQUIREMENT'
@@ -137,23 +215,6 @@ const CheckSeverityPanel = ({eventId, editable, onSaved}: Props) => {
                 })
             case 'mixed':
                 return t('event.liveDashboard.checkSeverity.mixed')
-        }
-    }
-
-    const handleSave = async () => {
-        const {error} = await runRequest(setSaving, () =>
-            updateCheckSeverityConfig({
-                path: {eventId},
-                body: {entries: buildSavePayload(entries, preserved)},
-            }),
-        )
-        if (isRequestNetworkError(error)) {
-            feedback.error(t('common.error.network'))
-        } else if (error) {
-            feedback.error(t('event.liveDashboard.checkSeverity.saveError'))
-        } else {
-            feedback.success(t('event.liveDashboard.checkSeverity.saved'))
-            onSaved?.()
         }
     }
 
@@ -187,12 +248,24 @@ const CheckSeverityPanel = ({eventId, editable, onSaved}: Props) => {
                                         pr: 1,
                                     }}>
                                     <Typography>{rowLabel(row)}</Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        {summaryLabel(row)}
-                                    </Typography>
+                                    <Stack direction="row" spacing={1} alignItems="center">
+                                        <Typography variant="body2" color="text.secondary">
+                                            {summaryLabel(row)}
+                                        </Typography>
+                                        {statusMark(rowKey(row))}
+                                    </Stack>
                                 </Box>
                             </AccordionSummary>
                             <AccordionDetails>
+                                {rowStatus[rowKey(row)] === 'error' && (
+                                    <Typography
+                                        variant="body2"
+                                        color="error"
+                                        role="alert"
+                                        sx={{mb: 1}}>
+                                        {t('settings.referee.checks.saveError')}
+                                    </Typography>
+                                )}
                                 {editable && (
                                 <Stack
                                     direction="row"
@@ -273,17 +346,6 @@ const CheckSeverityPanel = ({eventId, editable, onSaved}: Props) => {
                     ))
                 )}
             </Box>
-            {editable && (
-                <Box sx={{mt: 2, position: 'sticky', bottom: 0, py: 1, bgcolor: 'background.paper'}}>
-                    <LoadingButton
-                        pending={saving}
-                        disabled={!entriesReady || !!configError}
-                        variant="contained"
-                        onClick={handleSave}>
-                        {t('settings.referee.checks.save')}
-                    </LoadingButton>
-                </Box>
-            )}
         </Box>
     )
 }

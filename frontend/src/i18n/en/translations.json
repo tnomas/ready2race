@@ -5580,14 +5580,7 @@
       "jumpTo": "Sections",
       "deviceHint": "Applies only to this browser on this device and takes effect immediately.",
       "noDevice": "This app has nothing to set for this device.",
-      "deviceElsewhere": "The settings for this device appear here while the dashboard is open.",
-      "drafts": {
-        "title": "Change not applied",
-        "content_one": "A field holds a value that has not been applied yet. Discard it?",
-        "content_other": "{{count}} fields hold values that have not been applied yet. Discard them?",
-        "discard": "Discard",
-        "keep": "Keep editing"
-      }
+      "deviceElsewhere": "The settings for this device appear here while the dashboard is open."
     },
     "sections": {
       "planning": "Planning",
@@ -5620,7 +5613,6 @@
       "saving": "Saving",
       "saved": "Saved",
       "error": "Not saved",
-      "apply": "Apply",
       "required": "Must not be empty.",
       "whenEmpty": "Without value: {{value}}",
       "info": "More about “{{label}}”",
@@ -5635,7 +5627,8 @@
     "error": {
       "load": "The settings could not be loaded.",
       "save": "Not saved. Please try again.",
-      "forbidden": "Not saved: you may not change this setting."
+      "forbidden": "Not saved: you may not change this setting.",
+      "rejected": "Not applied: {{reason}}"
     },
     "affects": {
       "schedule": "Schedule",
@@ -5670,22 +5663,6 @@
         "label": "Term for mixed-club teams",
         "effect": "Shown in result lists and start list exports for boats with athletes from several clubs.",
         "empty": "not set"
-      },
-      "registrationFrom": {
-        "label": "Registration from",
-        "effect": "From this moment clubs can register; without a value registration stays closed.",
-        "empty": "registration closed"
-      },
-      "registrationTo": {
-        "label": "Registration deadline",
-        "effect": "After this the registration form accepts no regular entries.",
-        "empty": "no deadline"
-      },
-      "lateRegistrationTo": {
-        "label": "Late registration until",
-        "effect": "Late entries are possible until then; the late fee applies.",
-        "more": "Late entries only work in competitions that allow them. Without a value there is no late registration.",
-        "empty": "no late registration"
       },
       "selfRegistration": {
         "label": "Participant self-registration",
@@ -5730,12 +5707,11 @@
       },
       "autoRefresh": {
         "label": "Execution refreshes itself",
-        "effect": "The execution page fetches times and results in the background."
-      },
-      "autoRefreshSeconds": {
-        "label": "Refresh interval",
-        "effect": "How often the execution page fetches, 5 to 60 seconds.",
-        "value": "every {{count}} seconds"
+        "effect": "The execution page fetches times and results at this interval, 5 to 60 seconds.",
+        "valueOn_one": "on, every second",
+        "valueOn_other": "on, every {{count}} seconds",
+        "seconds": "Interval in seconds",
+        "unit": "sec."
       },
       "resultsRelease": {
         "label": "Release results",
@@ -5773,15 +5749,6 @@
         "effect": "Precedes every invoice number of this event.",
         "empty": "no prefix"
       },
-      "paymentDueBy": {
-        "label": "Payment due for entry fees",
-        "effect": "When invoices for entry fees are due.",
-        "empty": "14 days after invoicing"
-      },
-      "latePaymentDueBy": {
-        "label": "Payment due for late fees",
-        "effect": "When invoices for late entries are due."
-      },
       "bankAccount": {
         "label": "Bank account",
         "effect": "Shown as payee on this event’s invoices."
@@ -5799,7 +5766,38 @@
         "useDefault": "Organizer default ({{value}})",
         "useDefaultPlain": "Use the organizer default"
       },
-      "globalLink": "Go to the organizer defaults"
+      "globalLink": "Go to the organizer defaults",
+      "registrationPeriod": {
+        "label": "Registration period",
+        "effect": "When clubs can register regularly and when late.",
+        "more": "Without “Registration from” registration stays closed. Late registration only works in competitions that allow it; the late fee applies.",
+        "from": "Registration from",
+        "to": "Registration deadline",
+        "lateTo": "Late registration until",
+        "fromEmpty": "not set",
+        "toEmpty": "no deadline",
+        "lateToEmpty": "no late registration",
+        "summary": {
+          "notOpened": "Registration closed until “Registration from” is set.",
+          "toBeforeFrom": "The deadline is before “Registration from”: registration never opens.",
+          "lateBeforeTo": "“Late registration until” is before the deadline: no late registration.",
+          "beforeWithLate": "Registration from {{from}}, regular until {{to}}, late until {{lateTo}}.",
+          "before": "Registration from {{from}}, regular until {{to}}, closed afterwards.",
+          "beforeOpenEnd": "Registration from {{from}}, no deadline.",
+          "regularWithLate": "Regular until {{to}}, then late registration with late fee until {{lateTo}}.",
+          "regular": "Regular until {{to}}, then registration closed.",
+          "regularOpenEnd": "Registration open, no deadline.",
+          "late": "Late registration with late fee until {{lateTo}}.",
+          "closed": "Registration closed."
+        }
+      },
+      "paymentDue": {
+        "label": "Payment terms",
+        "effect": "When invoices for registration and late fees are due.",
+        "regular": "Registration fees",
+        "late": "Late fees",
+        "regularEmpty": "14 days after invoicing"
+      }
     },
     "device": {
       "schedule": {
@@ -5817,7 +5815,7 @@
     "referee": {
       "checks": {
         "effect": "How serious an unmet check is per competition; the dashboard colors accordingly.",
-        "save": "Save checks"
+        "saveError": "Not saved. The values stay; the next change tries again."
       }
     },
     "boards": {

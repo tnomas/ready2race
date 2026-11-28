@@ -1,7 +1,6 @@
 import {useEffect, useState} from 'react'
 import {
     Box,
-    Button,
     Chip,
     FormControlLabel,
     MenuItem,
@@ -256,15 +255,6 @@ const NumberSetting = ({
                 slotProps={{htmlInput: BOUNDS[field]}}
                 sx={{width: field === 'displaySeconds' ? 150 : 130}}
             />
-            {dirty && parsed !== null && (
-                <Button
-                    size={'small'}
-                    variant={'contained'}
-                    onClick={commit}
-                    sx={{cursor: 'pointer'}}>
-                    {t('settings.row.apply')}
-                </Button>
-            )}
         </Stack>
     )
 }

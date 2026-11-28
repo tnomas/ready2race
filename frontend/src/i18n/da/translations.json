@@ -5580,14 +5580,7 @@
       "jumpTo": "Afsnit",
       "deviceHint": "Gælder kun i denne browser på denne enhed og virker straks.",
       "noDevice": "I denne app er der intet at indstille for denne enhed.",
-      "deviceElsewhere": "Indstillingerne for denne enhed står her, så længe dashboardet er åbent.",
-      "drafts": {
-        "title": "Ændring ikke anvendt",
-        "content_one": "Et felt har en værdi, der endnu ikke er anvendt. Kassér den?",
-        "content_other": "{{count}} felter har værdier, der endnu ikke er anvendt. Kassér dem?",
-        "discard": "Kassér",
-        "keep": "Fortsæt redigering"
-      }
+      "deviceElsewhere": "Indstillingerne for denne enhed står her, så længe dashboardet er åbent."
     },
     "sections": {
       "planning": "Planlægning",
@@ -5620,7 +5613,6 @@
       "saving": "Gemmer",
       "saved": "Gemt",
       "error": "Ikke gemt",
-      "apply": "Anvend",
       "required": "Må ikke være tom.",
       "whenEmpty": "Uden værdi: {{value}}",
       "info": "Mere om „{{label}}“",
@@ -5635,7 +5627,8 @@
     "error": {
       "load": "Indstillingerne kunne ikke indlæses.",
       "save": "Ikke gemt. Prøv igen.",
-      "forbidden": "Ikke gemt: Du må ikke ændre denne indstilling."
+      "forbidden": "Ikke gemt: Du må ikke ændre denne indstilling.",
+      "rejected": "Ikke anvendt: {{reason}}"
     },
     "affects": {
       "schedule": "Tidsplan",
@@ -5670,22 +5663,6 @@
         "label": "Betegnelse for blandede klubhold",
         "effect": "Står i resultatlister og startlisteeksporter ved både med atleter fra flere klubber.",
         "empty": "ikke angivet"
-      },
-      "registrationFrom": {
-        "label": "Tilmelding fra",
-        "effect": "Fra dette tidspunkt kan klubber tilmelde; uden værdi forbliver tilmeldingen lukket.",
-        "empty": "tilmelding lukket"
-      },
-      "registrationTo": {
-        "label": "Tilmeldingsfrist",
-        "effect": "Derefter tager formularen ikke imod almindelige tilmeldinger.",
-        "empty": "ingen frist"
-      },
-      "lateRegistrationTo": {
-        "label": "Eftertilmelding indtil",
-        "effect": "Indtil da er eftertilmelding mulig; eftertilmeldingsgebyret gælder.",
-        "more": "Eftertilmelding går kun i konkurrencer, der tillader det. Uden værdi er der ingen eftertilmelding.",
-        "empty": "ingen eftertilmelding"
       },
       "selfRegistration": {
         "label": "Deltageres selvtilmelding",
@@ -5730,12 +5707,11 @@
       },
       "autoRefresh": {
         "label": "Gennemførelsen opdaterer sig selv",
-        "effect": "Gennemførelsessiden henter tider og resultater i baggrunden."
-      },
-      "autoRefreshSeconds": {
-        "label": "Opdateringsinterval",
-        "effect": "Hvor ofte gennemførelsessiden henter, 5 til 60 sekunder.",
-        "value": "hvert {{count}}. sekund"
+        "effect": "Gennemførelsessiden henter tider og resultater i dette interval, 5 til 60 sekunder.",
+        "valueOn_one": "til, hvert sekund",
+        "valueOn_other": "til, hvert {{count}}. sekund",
+        "seconds": "Interval i sekunder",
+        "unit": "sek."
       },
       "resultsRelease": {
         "label": "Frigiv resultater",
@@ -5773,15 +5749,6 @@
         "effect": "Står foran hvert fakturanummer i dette arrangement.",
         "empty": "uden præfiks"
       },
-      "paymentDueBy": {
-        "label": "Betalingsfrist tilmeldingsgebyrer",
-        "effect": "Hvornår fakturaer for tilmeldingsgebyrer skal betales.",
-        "empty": "14 dage efter fakturering"
-      },
-      "latePaymentDueBy": {
-        "label": "Betalingsfrist eftertilmeldingsgebyrer",
-        "effect": "Hvornår fakturaer for eftertilmeldinger skal betales."
-      },
       "bankAccount": {
         "label": "Bankforbindelse",
         "effect": "Står som modtager på arrangementets fakturaer."
@@ -5799,7 +5766,38 @@
         "useDefault": "Arrangørens standard ({{value}})",
         "useDefaultPlain": "Brug arrangørens standard"
       },
-      "globalLink": "Til arrangørens standarder"
+      "globalLink": "Til arrangørens standarder",
+      "registrationPeriod": {
+        "label": "Tilmeldingsperiode",
+        "effect": "Hvornår klubber kan tilmelde ordinært og hvornår efteranmelde.",
+        "more": "Uden „Tilmelding fra“ forbliver tilmeldingen lukket. Efteranmeldelse virker kun i konkurrencer, der tillader det; efteranmeldelsesgebyret gælder.",
+        "from": "Tilmelding fra",
+        "to": "Tilmeldingsfrist",
+        "lateTo": "Efteranmeldelse til",
+        "fromEmpty": "ikke sat",
+        "toEmpty": "ingen frist",
+        "lateToEmpty": "ingen efteranmeldelse",
+        "summary": {
+          "notOpened": "Tilmelding lukket, indtil „Tilmelding fra“ er sat.",
+          "toBeforeFrom": "Fristen ligger før „Tilmelding fra“: tilmeldingen åbner aldrig.",
+          "lateBeforeTo": "„Efteranmeldelse til“ ligger før fristen: ingen efteranmeldelse.",
+          "beforeWithLate": "Tilmelding fra {{from}}, ordinært til {{to}}, efteranmeldelse til {{lateTo}}.",
+          "before": "Tilmelding fra {{from}}, ordinært til {{to}}, derefter lukket.",
+          "beforeOpenEnd": "Tilmelding fra {{from}}, uden frist.",
+          "regularWithLate": "Ordinært til {{to}}, derefter efteranmeldelse med gebyr til {{lateTo}}.",
+          "regular": "Ordinært til {{to}}, derefter lukket.",
+          "regularOpenEnd": "Tilmelding åben, uden frist.",
+          "late": "Efteranmeldelse med gebyr til {{lateTo}}.",
+          "closed": "Tilmelding lukket."
+        }
+      },
+      "paymentDue": {
+        "label": "Betalingsfrister",
+        "effect": "Hvornår fakturaer for tilmeldings- og efteranmeldelsesgebyrer skal betales.",
+        "regular": "Tilmeldingsgebyrer",
+        "late": "Efteranmeldelsesgebyrer",
+        "regularEmpty": "14 dage efter fakturering"
+      }
     },
     "device": {
       "schedule": {
@@ -5817,7 +5815,7 @@
     "referee": {
       "checks": {
         "effect": "Hvor alvorligt en ikke-opfyldt kontrol vejer pr. konkurrence; dashboardet farver derefter.",
-        "save": "Gem kontroller"
+        "saveError": "Ikke gemt. Værdierne bliver stående; næste ændring prøver igen."
       }
     },
     "boards": {

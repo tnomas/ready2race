@@ -1,13 +1,19 @@
-import {ReactNode, useCallback, useEffect, useState} from 'react'
-import {Button, MenuItem, Stack, Switch, TextField} from '@mui/material'
+import {ReactNode, useCallback, useState} from 'react'
+import {MenuItem, Stack, Switch, TextField} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {format, parseISO} from 'date-fns'
 import {getEvent} from '@api/sdk.gen.ts'
 import {ApiError, EventDto} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {ErrorState, LoadingState, SettingRow, SettingStatus} from '@components/ui'
-import {useAppSettings, useSettingsDraft} from '@components/appbar/appSettingsContext.ts'
-import {applyEventSettingsPatch, writeEventSettings} from './eventSettingsWrite.ts'
+import {useAppSettings} from '@components/appbar/appSettingsContext.ts'
+import {isRequestNetworkError, networkError} from '@utils/request.ts'
+import {
+    applyEventSettingsPatch,
+    EventSettingsResult,
+    writeEventSettings,
+} from './eventSettingsWrite.ts'
+import {CommitFieldKind, CommitTextField} from './CommitTextField.tsx'
 import {EventSettingsPatch} from './eventSettingsSections.ts'
 import {
     EditableContext,
@@ -17,10 +23,10 @@ import {
 } from './eventSettingsContext.ts'
 
 /**
- * Die Einstellungen der Veranstaltung als Zeilen (ADR-0116). Jede Zeile speichert für sich über
- * die eine Schreibstelle (`writeEventSettings`): Schalter und Auswahl beim Wählen, Text und Datum
- * mit „Übernehmen" bzw. Enter. Ob eine Zeile ein Bedienelement zeigt, entscheidet der Abschnitt
- * (`SettingsEditable`), nicht die Zeile.
+ * Die Einstellungen der Veranstaltung als Zeilen (ADR-0116, Spec 4.5). Jede Zeile speichert für
+ * sich über die eine Schreibstelle (`writeEventSettings`): Schalter und Auswahl beim Wählen, Text,
+ * Zahl und Datum beim Verlassen des Felds oder mit Enter, Esc verwirft. Ob eine Zeile ein
+ * Bedienelement zeigt, entscheidet der Abschnitt (`SettingsEditable`), nicht die Zeile.
  */
 
 /** Ob die Zeilen darunter ein Bedienelement zeigen (Recht des Abschnitts). */
@@ -45,6 +51,7 @@ export const EventSettingsProvider = ({
     const {notifyChanged} = useAppSettings()
     const [event, setEvent] = useState<EventDto | null>(null)
     const [status, setStatus] = useState<Record<string, SettingStatus>>({})
+    const [errors, setErrors] = useState<Record<string, string | undefined>>({})
 
     const {error, reload} = useFetch(signal => getEvent({signal, path: {eventId}}), {
         deps: [eventId],
@@ -53,13 +60,32 @@ export const EventSettingsProvider = ({
         },
     })
 
+    // Der Grund steht an der Zeile, bis das nächste Schreiben gelingt (Spec 4.5).
+    const reasonOf = useCallback(
+        (error: unknown): string => {
+            if (isRequestNetworkError(error)) return t('common.error.network')
+            // Fehlerrumpf des Servers (`ApiError`): der Status steckt in `status.value`.
+            const api = error as Partial<ApiError> | undefined
+            if (api?.status?.value === 403) return t('settings.error.forbidden')
+            if (api?.message) return t('settings.error.rejected', {reason: api.message})
+            return t('settings.error.save')
+        },
+        [t],
+    )
+
     const save = useCallback(
         async (key: string, patch: EventSettingsPatch) => {
             setStatus(s => ({...s, [key]: 'saving'}))
-            const result = await writeEventSettings(eventId, patch)
+            let result: EventSettingsResult
+            try {
+                result = await writeEventSettings(eventId, patch)
+            } catch (e) {
+                result = {ok: false, section: 'setup', error: networkError(e), written: []}
+            }
             if (result.ok) {
                 setEvent(e => (e ? applyEventSettingsPatch(e, patch) : e))
                 setStatus(s => ({...s, [key]: 'saved'}))
+                setErrors(s => ({...s, [key]: undefined}))
                 notifyChanged()
                 return true
             }
@@ -67,15 +93,13 @@ export const EventSettingsProvider = ({
             if (result.written.length > 0) {
                 setEvent(e => (e ? applyEventSettingsPatch(e, patch, result.written) : e))
             }
+            const reason = reasonOf(result.error)
             setStatus(s => ({...s, [key]: 'error'}))
-            // Fehlerrumpf des Servers (`ApiError`): der Status steckt in `status.value`.
-            const httpStatus = (result.error as Partial<ApiError> | undefined)?.status?.value
-            feedback.error(
-                httpStatus === 403 ? t('settings.error.forbidden') : t('settings.error.save'),
-            )
+            setErrors(s => ({...s, [key]: reason}))
+            feedback.error(reason)
             return false
         },
-        [eventId, feedback, notifyChanged, t],
+        [eventId, feedback, notifyChanged, reasonOf],
     )
 
     if (!event) {
@@ -87,7 +111,12 @@ export const EventSettingsProvider = ({
     }
     return (
         <EventSettingsContext.Provider
-            value={{event, save, statusOf: key => status[key] ?? 'idle'}}>
+            value={{
+                event,
+                save,
+                statusOf: key => status[key] ?? 'idle',
+                errorOf: key => errors[key],
+            }}>
             {children}
         </EventSettingsContext.Provider>
     )
@@ -112,13 +141,14 @@ type RowText = {
 
 export const EventSwitchSetting = ({field, ...text}: RowText & {field: BooleanField}) => {
     const {t} = useTranslation()
-    const {event, save, statusOf} = useEventSettings()
+    const {event, save, statusOf, errorOf} = useEventSettings()
     const editable = useSettingsEditable()
     const value = Boolean(event[field])
     return (
         <SettingRow
             {...text}
             status={statusOf(field)}
+            errorText={errorOf(field)}
             value={value ? t('settings.value.on') : t('settings.value.off')}
             control={
                 editable ? (
@@ -139,7 +169,7 @@ export const EventSelectSetting = <F extends StringField>({
     options,
     ...text
 }: RowText & {field: F; options: {value: string; label: string}[]}) => {
-    const {event, save, statusOf} = useEventSettings()
+    const {event, save, statusOf, errorOf} = useEventSettings()
     const editable = useSettingsEditable()
     const value = (event[field] as string | undefined) ?? options[0]?.value ?? ''
     const label = options.find(o => o.value === value)?.label ?? value
@@ -148,6 +178,7 @@ export const EventSelectSetting = <F extends StringField>({
             {...text}
             stacked
             status={statusOf(field)}
+            errorText={errorOf(field)}
             value={label}
             control={
                 editable ? (
@@ -172,7 +203,7 @@ export const EventSelectSetting = <F extends StringField>({
 }
 
 /** Wandelt zwischen dem Wert am Objekt und dem Eingabefeld (`date` bzw. `datetime-local`). */
-const toInput = (value: string | undefined, kind: InputKind): string =>
+const toInput = (value: string | undefined, kind: CommitFieldKind): string =>
     !value
         ? ''
         : kind === 'datetime'
@@ -180,14 +211,76 @@ const toInput = (value: string | undefined, kind: InputKind): string =>
           : kind === 'date'
             ? value.slice(0, 10)
             : value
-const fromInput = (value: string, kind: InputKind): string | undefined =>
+const fromInput = (value: string, kind: CommitFieldKind): string | undefined =>
     value === '' ? undefined : kind === 'datetime' && value.length === 16 ? `${value}:00` : value
 
-type InputKind = 'text' | 'date' | 'datetime'
+type InputKind = Exclude<CommitFieldKind, 'number'>
+
+/** Der gespeicherte Wert als Text (Lesesicht, „zuletzt gespeichert"). */
+const useShownValue = () => {
+    const {t} = useTranslation()
+    const {event} = useEventSettings()
+    return (field: StringField, kind: InputKind, emptyLabel?: string): string => {
+        const raw = event[field] as string | undefined
+        if (!raw) return emptyLabel ?? t('settings.value.empty')
+        if (kind === 'date') return format(parseISO(raw), t('format.date'))
+        if (kind === 'datetime') return format(parseISO(raw), t('format.datetime'))
+        return raw
+    }
+}
+
+/** Der Fehlertext einer Zeile: Grund und zuletzt gespeicherter Wert (nichts wird still zurückgesetzt). */
+const useErrorText = () => {
+    const {t} = useTranslation()
+    const {errorOf} = useEventSettings()
+    return (field: StringField, shown: string, label?: string): string | undefined => {
+        const reason = errorOf(field)
+        if (!reason) return undefined
+        const text = `${reason} ${t('settings.row.lastSaved', {value: shown})}`
+        return label ? `${label}: ${text}` : text
+    }
+}
+
+/** Ein Feld der Veranstaltung mit dem einen Speicherverhalten (`CommitTextField`). */
+const EventCommitField = ({
+    field,
+    kind,
+    label,
+    ariaLabel,
+    emptyLabel,
+    required = false,
+    multiline = false,
+    sx,
+}: {
+    field: StringField
+    kind: InputKind
+    label?: string
+    ariaLabel: string
+    emptyLabel?: string
+    required?: boolean
+    multiline?: boolean
+    sx?: Parameters<typeof CommitTextField>[0]['sx']
+}) => {
+    const {event, save, statusOf} = useEventSettings()
+    return (
+        <CommitTextField
+            stored={toInput(event[field] as string | undefined, kind)}
+            onCommit={value => void save(field, {[field]: fromInput(value, kind)})}
+            status={statusOf(field)}
+            kind={kind}
+            label={label}
+            ariaLabel={ariaLabel}
+            placeholder={emptyLabel}
+            required={required}
+            multiline={multiline}
+            sx={sx}
+        />
+    )
+}
 
 /**
- * Text- und Datumsfelder: geändert wird im Feld, gespeichert erst mit „Übernehmen" oder Enter —
- * ein Speichern je Tastendruck wäre keine Hilfe. Leeren ist erlaubt (dann gilt die Vorgabe).
+ * Text- und Datumsfelder: geändert wird im Feld, gespeichert beim Verlassen oder mit Enter, Esc
+ * verwirft (Spec 4.5). Leeren ist erlaubt (dann gilt die Vorgabe), außer bei [required].
  */
 export const EventInputSetting = ({
     field,
@@ -202,36 +295,22 @@ export const EventInputSetting = ({
     emptyLabel?: string
     /** Leeren ist nicht erlaubt (Name). */
     required?: boolean
-    /** Mehrzeilig: Enter bricht um, gespeichert wird nur mit „Übernehmen". */
+    /** Mehrzeilig: Enter bricht um, gespeichert wird beim Verlassen. */
     multiline?: boolean
 }) => {
     const {t} = useTranslation()
-    const {event, save, statusOf} = useEventSettings()
+    const {event, statusOf} = useEventSettings()
     const editable = useSettingsEditable()
-    const stored = toInput(event[field] as string | undefined, kind)
-    const [draft, setDraft] = useState(stored)
-    useEffect(() => setDraft(stored), [stored])
-    const dirty = draft !== stored
-    useSettingsDraft(dirty)
-
-    const shown = (() => {
-        const raw = event[field] as string | undefined
-        if (!raw) return emptyLabel ?? t('settings.value.empty')
-        if (kind === 'date') return format(parseISO(raw), t('format.date'))
-        if (kind === 'datetime') return format(parseISO(raw), t('format.datetime'))
-        return raw
-    })()
-
-    const invalid = required && draft.trim() === ''
-    const commit = () => {
-        if (dirty && !invalid) void save(field, {[field]: fromInput(draft.trim(), kind)})
-    }
+    const shownValue = useShownValue()
+    const errorText = useErrorText()
+    const shown = shownValue(field, kind, emptyLabel)
 
     return (
         <SettingRow
             {...text}
             stacked
             status={statusOf(field)}
+            errorText={errorText(field, shown)}
             value={shown}
             // Ohne Wert gilt die Vorgabe; Datumsfelder zeigen keinen Platzhalter, deshalb hier.
             inherited={
@@ -242,40 +321,89 @@ export const EventInputSetting = ({
             }
             control={
                 editable ? (
-                    <Stack direction={'row'} spacing={1} alignItems={'center'}>
-                        <TextField
-                            size={'small'}
-                            type={kind === 'datetime' ? 'datetime-local' : kind}
-                            value={draft}
-                            placeholder={emptyLabel}
-                            multiline={multiline}
-                            minRows={multiline ? 2 : undefined}
-                            error={invalid}
-                            helperText={invalid ? t('settings.row.required') : undefined}
-                            onChange={e => setDraft(e.target.value)}
-                            onKeyDown={e => {
-                                if (e.key === 'Enter' && !multiline) commit()
-                                if (e.key === 'Escape') setDraft(stored)
-                            }}
-                            slotProps={{
-                                htmlInput: {'aria-label': text.label},
-                                inputLabel: {shrink: true},
-                            }}
-                            sx={{
-                                minWidth: {xs: 0, sm: multiline ? 420 : 260},
-                                flex: {xs: 1, sm: 'none'},
-                            }}
-                        />
-                        {dirty && (
-                            <Button
-                                variant={'contained'}
-                                size={'small'}
-                                onClick={commit}
-                                disabled={statusOf(field) === 'saving' || invalid}
-                                sx={{minHeight: 40, cursor: 'pointer'}}>
-                                {t('settings.row.apply')}
-                            </Button>
-                        )}
+                    <EventCommitField
+                        field={field}
+                        kind={kind}
+                        ariaLabel={text.label}
+                        emptyLabel={emptyLabel}
+                        required={required}
+                        multiline={multiline}
+                        sx={{
+                            width: {xs: '100%', sm: multiline ? 480 : 300},
+                            maxWidth: '100%',
+                        }}
+                    />
+                ) : undefined
+            }
+        />
+    )
+}
+
+/** Ein Feld einer Gruppe (`EventInputsSetting`). */
+export type GroupedInput = {
+    field: StringField
+    kind: InputKind
+    label: string
+    emptyLabel?: string
+}
+
+const STATUS_RANK: Record<SettingStatus, number> = {idle: 0, saved: 1, saving: 2, error: 3}
+
+/**
+ * Zusammengehörige Felder als eine Zeile (Spec 4.3: Meldezeitraum, Zahlungsziele): die Felder
+ * nebeneinander, darunter ein Satz – fest oder aus den Werten abgeleitet. Jedes Feld speichert für
+ * sich; die Zeile zeigt den schlimmsten Zustand ihrer Felder.
+ */
+export const EventInputsSetting = ({
+    inputs,
+    ...text
+}: RowText & {
+    inputs: readonly GroupedInput[]
+}) => {
+    const {statusOf} = useEventSettings()
+    const editable = useSettingsEditable()
+    const shownValue = useShownValue()
+    const errorText = useErrorText()
+    const status = inputs
+        .map(i => statusOf(i.field))
+        .reduce<SettingStatus>((a, b) => (STATUS_RANK[b] > STATUS_RANK[a] ? b : a), 'idle')
+    const errors = inputs
+        .map(i => errorText(i.field, shownValue(i.field, i.kind, i.emptyLabel), i.label))
+        .filter((e): e is string => !!e)
+
+    return (
+        <SettingRow
+            {...text}
+            stacked
+            status={status}
+            errorText={errors.length > 0 ? errors.join(' ') : undefined}
+            value={
+                <Stack component={'span'} spacing={0.25}>
+                    {inputs.map(i => (
+                        <span key={i.field}>
+                            {i.label}: {shownValue(i.field, i.kind, i.emptyLabel)}
+                        </span>
+                    ))}
+                </Stack>
+            }
+            control={
+                editable ? (
+                    <Stack direction={'row'} flexWrap={'wrap'} gap={1} sx={{pt: 0.75}}>
+                        {inputs.map(i => (
+                            <EventCommitField
+                                key={i.field}
+                                field={i.field}
+                                kind={i.kind}
+                                label={i.label}
+                                ariaLabel={i.label}
+                                emptyLabel={i.emptyLabel}
+                                sx={{
+                                    flex: {xs: '1 1 100%', sm: '1 1 200px'},
+                                    minWidth: 0,
+                                    maxWidth: {sm: 240},
+                                }}
+                            />
+                        ))}
                     </Stack>
                 ) : undefined
             }
