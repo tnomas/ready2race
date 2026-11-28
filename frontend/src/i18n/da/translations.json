@@ -6123,5 +6123,76 @@
         "submit": "Nedgrader"
       }
     }
+  },
+  "personLink": {
+    "club": {
+      "menu": "Forbindelse til konto",
+      "title": "Forbindelse til en konto – {{name}}",
+      "effect": "Med en forbindelse åbner en konto \"Mit event\" for denne person uden adgangskode. Kun personen selv kan forbinde: vedkommende får et link til den e-mailadresse, der er angivet her, og bekræfter som logget ind. Intet ændres ved tilmeldinger eller klubben; I ser aldrig, hvilken konto det er.",
+      "state": {
+        "NONE": "Ikke forbundet.",
+        "INVITED": "Inviteret den {{date}} på {{email}}; linket gælder til {{expires}}.",
+        "LINKED": "Forbundet siden {{date}}.",
+        "RELEASED": "Forbindelsen ophævet den {{date}}."
+      },
+      "noEmail": "Uden e-mailadresse på personen kan der ikke sendes en invitation. Angiv den under \"Rediger\".",
+      "invite": "Inviter",
+      "resend": "Send igen",
+      "release": "Ophæv",
+      "withdraw": "Træk invitationen tilbage",
+      "invited": "Invitation sendt til {{email}}.",
+      "releaseTitle": "Ophæv forbindelsen?",
+      "releaseConfirm": "Kontoen mister straks adgangen til \"Mit event\" for {{name}}. Personposten bliver.",
+      "releaseDone": "Forbindelsen er ophævet.",
+      "withdrawTitle": "Træk invitationen tilbage?",
+      "withdrawConfirm": "Linket til {{name}} bliver ugyldigt.",
+      "withdrawDone": "Invitationen er trukket tilbage.",
+      "error": {
+        "load": "Forbindelsens status kunne ikke indlæses.",
+        "emailMissing": "Der er ingen e-mailadresse angivet på personen.",
+        "alreadyLinked": "Personen er allerede forbundet med en konto.",
+        "invite": "Invitationen kunne ikke sendes.",
+        "release": "Forbindelsen kunne ikke ophæves."
+      }
+    },
+    "own": {
+      "title": "Mine personer",
+      "description": "Personposter fra klubber, som du har forbundet med din konto. Med dem åbner du \"Mit event\" for personen uden adgangskode.",
+      "empty": "Endnu ingen forbindelse. En klub kan invitere dig til at forbinde din post med din konto.",
+      "noEvents": "Lige nu ikke tilmeldt noget offentliggjort event.",
+      "myEvent": "Mit event: {{event}}",
+      "release": "Ophæv forbindelsen",
+      "releaseTitle": "Ophæv forbindelsen?",
+      "releaseConfirm": "Din konto mister straks adgangen til \"Mit event\" for {{name}} ({{club}}). Posten hos klubben bliver.",
+      "released": "Forbindelsen er ophævet.",
+      "error": {
+        "load": "Dine forbindelser kunne ikke indlæses.",
+        "release": "Forbindelsen kunne ikke ophæves."
+      }
+    },
+    "confirm": {
+      "title": "Forbind med din konto",
+      "loginHint": "En klub inviterer dig til at forbinde din personpost med din konto. Log ind, og bekræft derefter her.",
+      "login": "Log ind",
+      "register": "Opret konto",
+      "registerHint": "Når du har oprettet og bekræftet din konto, så åbn linket fra e-mailen igen.",
+      "effect": "Med denne forbindelse åbner din konto \"Mit event\" for {{name}} uden adgangskode. Intet ændres ved tilmeldinger eller klubben.",
+      "release": "Du kan til enhver tid ophæve forbindelsen under \"Mine personer\" på din konto.",
+      "submit": "Forbind",
+      "linked": "Forbundet: din konto åbner nu \"Mit event\" for {{name}}.",
+      "toMyPersons": "Til mine personer",
+      "loadError": "Invitationen kunne ikke indlæses.",
+      "outcome": {
+        "notFound": "Dette link er ugyldigt, udløbet eller allerede brugt. Bed klubben om at sende invitationen igen.",
+        "personTaken": "Denne person er allerede forbundet med en konto.",
+        "accountTaken": "Din konto er allerede forbundet med en anden person i denne klub. Ophæv først den forbindelse under \"Mine personer\".",
+        "unexpected": "Det lykkedes ikke. Prøv igen senere."
+      }
+    },
+    "myEvent": {
+      "notLinked": "Din konto er ikke (længere) forbundet med denne person.",
+      "loginHint": "Log ind for at se \"Mit event\" for din forbundne person.",
+      "login": "Log ind"
+    }
   }
 }

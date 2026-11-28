@@ -44,6 +44,7 @@ const isManagedRole = (role: Pick<RoleDto, 'job'>) =>
 import RolesSelect from '@components/user/RolesSelect.tsx'
 import {RoleDto, UpdateAppUserRequest} from '@api/types.gen.ts'
 import PendingClubRepresentativeAlert from '@components/user/PendingClubRepresentativeAlert.tsx'
+import MyPersonsSection from '@components/personLink/MyPersonsSection.tsx'
 import {roleLabel} from '@authorization/roleLabels.ts'
 import {dialogRoleIds, eventAssignmentCount} from '@components/team/teamLogic.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
@@ -345,6 +346,8 @@ const UserPage = () => {
                 ) : (
                     <LoadingState />
                 )}
+                {/* Verbindungen des eigenen Kontos mit Personen-Einträgen (ADR-0129). */}
+                {user.loggedIn && user.id === userId && <MyPersonsSection />}
             </Stack>
         </Box>
     )

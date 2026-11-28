@@ -56,7 +56,11 @@ const ResultsPage = () => {
     // Direkteinstieg über die URL (siehe resultsTab.ts): Der QR-Einstieg leitet mit
     // ?tab=my-event weiter, QR-Aushänge zeigen mit ?tab=live direkt auf den Live-Reiter, und
     // ?tab=results ist das ausgeschriebene Default-Ziel.
-    const {tab: tabFromSearch, competition: competitionFromSearch} = resultsEventRoute.useSearch()
+    const {
+        tab: tabFromSearch,
+        competition: competitionFromSearch,
+        person: personFromSearch,
+    } = resultsEventRoute.useSearch()
     const [activeResultsTab, setActiveResultsTab] = useState<ResultsTab>(
         initialResultsTab(tabFromSearch),
     )
@@ -227,7 +231,7 @@ const ResultsPage = () => {
                         </TabPanel>
                     )}
                     <TabPanel index={'my-event'} activeTab={effectiveResultsTab}>
-                        <MyEventPanel eventId={eventId} />
+                        <MyEventPanel eventId={eventId} personId={personFromSearch} />
                     </TabPanel>
                 </>
             ) : (

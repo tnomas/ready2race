@@ -5,11 +5,12 @@ import {deleteClubParticipant, getClubParticipants, ParticipantDto} from '../../
 import {BaseEntityTableProps} from '@utils/types.ts'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import EntityTable from '../EntityTable.tsx'
-import {Check, Groups, Upload} from '@mui/icons-material'
+import {Check, Groups, Link as LinkIcon, Upload} from '@mui/icons-material'
 import {Button} from '@mui/material'
 import ParticipantImportDialog from '@components/participant/ParticipantImportDialog.tsx'
 import ParticipantClubsDialog from '@components/participant/ParticipantClubsDialog.tsx'
 import {useState} from 'react'
+import ParticipantAccountLinkDialog from '@components/personLink/ParticipantAccountLinkDialog.tsx'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
@@ -22,6 +23,7 @@ const ParticipantTable = (props: BaseEntityTableProps<ParticipantDto>) => {
     const {t} = useTranslation()
     const [showImportDialog, setShowImportDialog] = useState(false)
     const [clubsDialogFor, setClubsDialogFor] = useState<ParticipantDto | null>(null)
+    const [linkDialogFor, setLinkDialogFor] = useState<ParticipantDto | null>(null)
 
     const {clubId} = clubIndexRoute.useParams()
 
@@ -112,6 +114,13 @@ const ParticipantTable = (props: BaseEntityTableProps<ParticipantDto>) => {
                                   onClick={() => setClubsDialogFor(entity)}
                                   showInMenu={true}
                               />,
+                              // Verbindung mit einem Konto (ADR-0129): nur der Stammverein.
+                              <GridActionsCellItem
+                                  icon={<LinkIcon />}
+                                  label={t('personLink.club.menu')}
+                                  onClick={() => setLinkDialogFor(entity)}
+                                  showInMenu={true}
+                              />,
                           ]
                         : []
                 }
@@ -136,6 +145,12 @@ const ParticipantTable = (props: BaseEntityTableProps<ParticipantDto>) => {
                 open={showImportDialog}
                 onClose={() => setShowImportDialog(false)}
                 reloadParticipants={props.reloadData}
+            />
+            <ParticipantAccountLinkDialog
+                open={linkDialogFor !== null}
+                onClose={() => setLinkDialogFor(null)}
+                clubId={clubId}
+                participant={linkDialogFor}
             />
             <ParticipantClubsDialog
                 open={clubsDialogFor !== null}

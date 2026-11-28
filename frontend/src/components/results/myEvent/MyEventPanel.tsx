@@ -2,7 +2,7 @@ import {Fragment, useCallback, useEffect, useState} from 'react'
 import {Alert, Box, Button, Stack, Typography} from '@mui/material'
 import QrCode2Icon from '@mui/icons-material/QrCode2'
 import {useTranslation} from 'react-i18next'
-import {getMyEvent} from '@api/sdk.gen.ts'
+import {getMyEvent, getMyEventLinked} from '@api/sdk.gen.ts'
 import {MyEventDto} from '@api/types.gen.ts'
 import Throbber from '@components/Throbber.tsx'
 import {
@@ -19,6 +19,9 @@ import {MyEventMatchList, MyEventResultList, MyEventUnscheduledList} from './MyE
 import {MyEventPersonSwitcher} from './MyEventPersonSwitcher.tsx'
 import {MyEventRequirements} from './MyEventRequirements.tsx'
 import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {useLocation} from '@tanstack/react-router'
+import {ButtonLink} from '@components/ui'
 
 const FALLBACK_INTERVAL_SECONDS = 15
 
@@ -31,11 +34,17 @@ const BlockHeading = ({title}: {title: string}) => (
     </Typography>
 )
 
+/**
+ * Wer die Person ausweist: der Code am Band (ohne Anmeldung, im Gerätespeicher gemerkt) oder die
+ * Verbindung Person–Konto des angemeldeten Kontos (ADR-0129, `?person=`).
+ */
+type MyEventSource = {kind: 'code'; qrCode: string} | {kind: 'person'; participantId: string}
+
 type MyEventContentProps = {
     eventId: string
-    qrCode: string
-    onDisplayName: (qrCode: string, displayName: string) => void
-    onForget: (qrCode: string) => void
+    source: MyEventSource
+    onDisplayName?: (qrCode: string, displayName: string) => void
+    onForget?: (qrCode: string) => void
 }
 
 /**
@@ -43,15 +52,22 @@ type MyEventContentProps = {
  * vollständig neu beginnt (der Aufrufer setzt `key`) und damit der Haken gar nicht erst
  * läuft, solange kein Code hinterlegt ist.
  */
-const MyEventContent = ({eventId, qrCode, onDisplayName, onForget}: MyEventContentProps) => {
+const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventContentProps) => {
     const {t} = useTranslation()
+    const sourceKey = source.kind === 'code' ? source.qrCode : source.participantId
 
     const {data, lastUpdated, notFound, initialLoad, loadFailed, stale} =
         usePolledEndpoint<MyEventDto>(
-            signal => getMyEvent({signal, path: {eventId, qrCode}}),
+            signal =>
+                source.kind === 'code'
+                    ? getMyEvent({signal, path: {eventId, qrCode: source.qrCode}})
+                    : getMyEventLinked({
+                          signal,
+                          path: {eventId, participantId: source.participantId},
+                      }),
             d =>
                 d.refreshIntervalSeconds > 0 ? d.refreshIntervalSeconds : FALLBACK_INTERVAL_SECONDS,
-            [eventId, qrCode],
+            [eventId, source.kind, sourceKey],
             // Push statt Takt, wo der Kanal steht: neue Ergebnisse erscheinen sofort, das
             // Polling wird zum Sicherheitsnetz gestreckt.
             {pushEventId: eventId},
@@ -61,17 +77,21 @@ const MyEventContent = ({eventId, qrCode, onDisplayName, onForget}: MyEventConte
     useEffect(() => {
         // Der Name kommt erst mit der Antwort. Zurückgeschrieben steht im Umschalter beim
         // nächsten Öffnen "Ilka Heller" statt eines Codefragments.
-        if (displayName) {
-            onDisplayName(qrCode, displayName)
+        if (displayName && source.kind === 'code') {
+            onDisplayName?.(source.qrCode, displayName)
         }
-    }, [displayName, qrCode, onDisplayName])
+    }, [displayName, source, onDisplayName])
 
     if (notFound) {
+        if (source.kind === 'person') {
+            // Nicht (mehr) verbunden oder nicht angemeldet: dieselbe Antwort wie ein unbekannter Code.
+            return <Alert severity="warning">{t('personLink.myEvent.notLinked')}</Alert>
+        }
         return (
             <Alert
                 severity="warning"
                 action={
-                    <Button color="inherit" size="small" onClick={() => onForget(qrCode)}>
+                    <Button color="inherit" size="small" onClick={() => onForget?.(source.qrCode)}>
                         {t('myEvent.remove')}
                     </Button>
                 }>
@@ -216,8 +236,10 @@ const MyEventContent = ({eventId, qrCode, onDisplayName, onForget}: MyEventConte
  * Das persönliche Dashboard „Mein Event": über den QR-Code am Band ohne Anmeldung geöffnet.
  * Der Code steht nur im Gerätespeicher, nie in der Adresszeile.
  */
-export const MyEventPanel = ({eventId}: {eventId: string}) => {
+export const MyEventPanel = ({eventId, personId}: {eventId: string; personId?: string}) => {
     const {t} = useTranslation()
+    const user = useUser()
+    const routerLocation = useLocation()
 
     const [codes, setCodes] = useState<MyEventCode[]>(() => codesForEvent(eventId))
     // Der Umschalter zeigt die Codes in ihrer stabilen Speicherreihenfolge; welche Person
@@ -259,6 +281,36 @@ export const MyEventPanel = ({eventId}: {eventId: string}) => {
         [eventId],
     )
 
+    if (personId !== undefined) {
+        // „Mein Event“ über die Verbindung Person–Konto: nur angemeldet; ohne Sitzung führt der Weg zur
+        // Anmeldung und zurück.
+        return (
+            <Box sx={{p: 1}}>
+                {user.loggedIn ? (
+                    <MyEventContent
+                        key={personId}
+                        eventId={eventId}
+                        source={{kind: 'person', participantId: personId}}
+                    />
+                ) : (
+                    <Alert
+                        severity="info"
+                        action={
+                            <ButtonLink
+                                to="/login"
+                                search={{redirect: routerLocation.href}}
+                                color="inherit"
+                                size="small">
+                                {t('personLink.myEvent.login')}
+                            </ButtonLink>
+                        }>
+                        {t('personLink.myEvent.loginHint')}
+                    </Alert>
+                )}
+            </Box>
+        )
+    }
+
     if (activeQrCode === null) {
         // Der Reiter erscheint auch ohne hinterlegten Code — sonst erfährt niemand von der
         // Funktion, und die Bänder erklären sich nicht von selbst. Statt einer knappen
@@ -289,7 +341,7 @@ export const MyEventPanel = ({eventId}: {eventId: string}) => {
             <MyEventContent
                 key={activeQrCode}
                 eventId={eventId}
-                qrCode={activeQrCode}
+                source={{kind: 'code', qrCode: activeQrCode}}
                 onDisplayName={handleDisplayName}
                 onForget={handleRemove}
             />

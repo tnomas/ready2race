@@ -6123,5 +6123,76 @@
         "submit": "Herabstufen"
       }
     }
+  },
+  "personLink": {
+    "club": {
+      "menu": "Verbindung mit Konto",
+      "title": "Verbindung mit einem Konto – {{name}}",
+      "effect": "Mit einer Verbindung öffnet ein Konto „Mein Event“ dieser Person ohne Zugangscode. Verbinden kann nur die Person selbst: Sie bekommt einen Link an die hier eingetragene E-Mail-Adresse und bestätigt angemeldet. An Meldungen und am Verein ändert sich nichts; welches Konto es ist, bleibt dem Verein verborgen.",
+      "state": {
+        "NONE": "Nicht verbunden.",
+        "INVITED": "Eingeladen am {{date}} an {{email}}; der Link gilt bis {{expires}}.",
+        "LINKED": "Verbunden seit {{date}}.",
+        "RELEASED": "Verbindung gelöst am {{date}}."
+      },
+      "noEmail": "Ohne E-Mail-Adresse an der Person lässt sich keine Einladung senden; die Adresse lässt sich unter „Bearbeiten“ eintragen.",
+      "invite": "Einladen",
+      "resend": "Erneut senden",
+      "release": "Lösen",
+      "withdraw": "Einladung zurückziehen",
+      "invited": "Einladung an {{email}} gesendet.",
+      "releaseTitle": "Verbindung lösen?",
+      "releaseConfirm": "Das Konto verliert sofort den Zugang zu „Mein Event“ von {{name}}. Der Personen-Eintrag bleibt.",
+      "releaseDone": "Verbindung gelöst.",
+      "withdrawTitle": "Einladung zurückziehen?",
+      "withdrawConfirm": "Der Link an {{name}} wird ungültig.",
+      "withdrawDone": "Einladung zurückgezogen.",
+      "error": {
+        "load": "Der Zustand der Verbindung konnte nicht geladen werden.",
+        "emailMissing": "An der Person ist keine E-Mail-Adresse eingetragen.",
+        "alreadyLinked": "Die Person ist schon mit einem Konto verbunden.",
+        "invite": "Die Einladung konnte nicht gesendet werden.",
+        "release": "Die Verbindung konnte nicht gelöst werden."
+      }
+    },
+    "own": {
+      "title": "Meine Personen",
+      "description": "Personen-Einträge von Vereinen, die du mit deinem Konto verbunden hast. Damit öffnest du „Mein Event“ dieser Person ohne Zugangscode.",
+      "empty": "Noch keine Verbindung. Ein Verein kann dich einladen, deinen Eintrag mit deinem Konto zu verbinden.",
+      "noEvents": "Zurzeit zu keiner veröffentlichten Veranstaltung gemeldet.",
+      "myEvent": "Mein Event: {{event}}",
+      "release": "Verbindung lösen",
+      "releaseTitle": "Verbindung lösen?",
+      "releaseConfirm": "Dein Konto verliert sofort den Zugang zu „Mein Event“ von {{name}} ({{club}}). Der Eintrag beim Verein bleibt.",
+      "released": "Verbindung gelöst.",
+      "error": {
+        "load": "Deine Verbindungen konnten nicht geladen werden.",
+        "release": "Die Verbindung konnte nicht gelöst werden."
+      }
+    },
+    "confirm": {
+      "title": "Mit deinem Konto verbinden",
+      "loginHint": "Ein Verein lädt dich ein, deinen Personen-Eintrag mit deinem Konto zu verbinden. Melde dich an, danach bestätigst du hier.",
+      "login": "Anmelden",
+      "register": "Konto anlegen",
+      "registerHint": "Nach dem Anlegen und Bestätigen deines Kontos öffne den Link aus der E-Mail noch einmal.",
+      "effect": "Mit dieser Verbindung öffnet dein Konto „Mein Event“ von {{name}} ohne Zugangscode. An Meldungen und am Verein ändert sich nichts.",
+      "release": "Du kannst die Verbindung jederzeit unter „Meine Personen“ in deinem Konto lösen.",
+      "submit": "Verbinden",
+      "linked": "Verbunden: Dein Konto öffnet jetzt „Mein Event“ von {{name}}.",
+      "toMyPersons": "Zu meinen Personen",
+      "loadError": "Die Einladung konnte nicht geladen werden.",
+      "outcome": {
+        "notFound": "Dieser Link ist ungültig, abgelaufen oder schon eingelöst. Bitte den Verein, die Einladung erneut zu senden.",
+        "personTaken": "Diese Person ist schon mit einem Konto verbunden.",
+        "accountTaken": "Dein Konto ist in diesem Verein schon mit einer anderen Person verbunden. Löse diese Verbindung zuerst unter „Meine Personen“.",
+        "unexpected": "Das hat nicht geklappt. Bitte versuch es später noch einmal."
+      }
+    },
+    "myEvent": {
+      "notLinked": "Dein Konto ist mit dieser Person nicht (mehr) verbunden.",
+      "loginHint": "Melde dich an, um „Mein Event“ deiner verbundenen Person zu sehen.",
+      "login": "Anmelden"
+    }
   }
 }

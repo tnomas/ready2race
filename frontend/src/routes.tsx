@@ -1,4 +1,5 @@
 import {ComponentType, lazy, useEffect} from 'react'
+import {parsePersonSearch} from '@components/personLink/personLinkLogic.ts'
 import {scopeUserOutside, scopeUserToEvent} from '@contexts/user/scopeUser.ts'
 import {
     createRootRouteWithContext,
@@ -127,6 +128,7 @@ const EventRegistrationCreatePage = lazyPage(
     () => import('./pages/eventRegistration/EventRegistrationCreatePage.tsx'),
 )
 const AcceptInvitationPage = lazyPage(() => import('./pages/user/AcceptInvitationPage.tsx'))
+const ConfirmPersonLinkPage = lazyPage(() => import('./pages/user/ConfirmPersonLinkPage.tsx'))
 const Dashboard = lazyPage(() => import('./pages/Dashboard.tsx'))
 const OrganizerLandingPage = lazyPage(() => import('./pages/organizer/OrganizerLandingPage.tsx'))
 const OrganizerSettingsPage = lazyPage(() => import('./pages/organizer/OrganizerSettingsPage.tsx'))
@@ -292,6 +294,13 @@ export const invitationTokenRoute = createRoute({
     getParentRoute: () => mainLayoutRoute,
     path: 'invitation/$invitationToken',
     component: AcceptInvitationPage,
+})
+
+/** Einladung des Vereins, eine Person mit dem eigenen Konto zu verbinden (ADR-0129). */
+export const personLinkTokenRoute = createRoute({
+    getParentRoute: () => mainLayoutRoute,
+    path: 'personLink/$linkToken',
+    component: ConfirmPersonLinkPage,
 })
 
 export const registrationRoute = createRoute({
@@ -1232,12 +1241,16 @@ export const resultsEventRoute = createRoute({
     // fällt auf den Default (siehe resultsTab.ts). ?competition=<id> springt auf dem
     // Ergebnisse-Reiter direkt in einen Wettkampf — für teilbare Links; eine unbekannte Id
     // läuft ins Leere und die Seite startet normal.
-    validateSearch: (search: {tab?: string; competition?: string} & SearchSchemaInput) => ({
+    // ?person=<Kennung> öffnet „Mein Event“ einer mit dem Konto verbundenen Person ohne Code (ADR-0129).
+    validateSearch: (
+        search: {tab?: string; competition?: string; person?: string} & SearchSchemaInput,
+    ) => ({
         tab: parseResultsTabSearch(search.tab),
         competition:
             typeof search.competition === 'string' && search.competition !== ''
                 ? search.competition
                 : undefined,
+        person: parsePersonSearch(search.person),
     }),
 })
 
@@ -1394,6 +1407,7 @@ const routeTree = rootRoute.addChildren([
         usersRoute.addChildren([usersIndexRoute, userRoute.addChildren([userIndexRoute])]),
         rolesRoute,
         invitationTokenRoute,
+        personLinkTokenRoute,
         registrationRoute.addChildren([registrationIndexRoute, registrationTokenRoute]),
         resetPasswordRoute.addChildren([resetPasswordIndexRoute, resetPasswordTokenRoute]),
         clubsRoute.addChildren([clubsIndexRoute, clubRoute.addChildren([clubIndexRoute])]),

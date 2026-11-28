@@ -6123,5 +6123,76 @@
         "submit": "Demote"
       }
     }
+  },
+  "personLink": {
+    "club": {
+      "menu": "Link to account",
+      "title": "Link to an account – {{name}}",
+      "effect": "With a link, an account opens \"My event\" of this person without an access code. Only the person can link: they get a link at the email address entered here and confirm while signed in. Nothing changes about registrations or the club; you never see which account it is.",
+      "state": {
+        "NONE": "Not linked.",
+        "INVITED": "Invited on {{date}} at {{email}}; the link is valid until {{expires}}.",
+        "LINKED": "Linked since {{date}}.",
+        "RELEASED": "Link released on {{date}}."
+      },
+      "noEmail": "Without an email address at the person no invitation can be sent. Enter it under \"Edit\".",
+      "invite": "Invite",
+      "resend": "Send again",
+      "release": "Release",
+      "withdraw": "Withdraw invitation",
+      "invited": "Invitation sent to {{email}}.",
+      "releaseTitle": "Release link?",
+      "releaseConfirm": "The account immediately loses access to \"My event\" of {{name}}. The person entry stays.",
+      "releaseDone": "Link released.",
+      "withdrawTitle": "Withdraw invitation?",
+      "withdrawConfirm": "The link sent to {{name}} becomes invalid.",
+      "withdrawDone": "Invitation withdrawn.",
+      "error": {
+        "load": "The state of the link could not be loaded.",
+        "emailMissing": "No email address is entered at the person.",
+        "alreadyLinked": "The person is already linked to an account.",
+        "invite": "The invitation could not be sent.",
+        "release": "The link could not be released."
+      }
+    },
+    "own": {
+      "title": "My persons",
+      "description": "Person entries of clubs that you have linked to your account. With them you open \"My event\" of this person without an access code.",
+      "empty": "No link yet. A club can invite you to link your entry to your account.",
+      "noEvents": "Currently not registered to any published event.",
+      "myEvent": "My event: {{event}}",
+      "release": "Release link",
+      "releaseTitle": "Release link?",
+      "releaseConfirm": "Your account immediately loses access to \"My event\" of {{name}} ({{club}}). The entry at the club stays.",
+      "released": "Link released.",
+      "error": {
+        "load": "Your links could not be loaded.",
+        "release": "The link could not be released."
+      }
+    },
+    "confirm": {
+      "title": "Link to your account",
+      "loginHint": "A club invites you to link your person entry to your account. Sign in, then confirm here.",
+      "login": "Sign in",
+      "register": "Create account",
+      "registerHint": "After creating and confirming your account, open the link from the email again.",
+      "effect": "With this link, your account opens \"My event\" of {{name}} without an access code. Nothing changes about registrations or the club.",
+      "release": "You can release the link at any time under \"My persons\" in your account.",
+      "submit": "Link",
+      "linked": "Linked: your account now opens \"My event\" of {{name}}.",
+      "toMyPersons": "To my persons",
+      "loadError": "The invitation could not be loaded.",
+      "outcome": {
+        "notFound": "This link is invalid, expired or already used. Ask the club to send the invitation again.",
+        "personTaken": "This person is already linked to an account.",
+        "accountTaken": "Your account is already linked to another person of this club. Release that link first under \"My persons\".",
+        "unexpected": "That did not work. Please try again later."
+      }
+    },
+    "myEvent": {
+      "notLinked": "Your account is not (or no longer) linked to this person.",
+      "loginHint": "Sign in to see \"My event\" of your linked person.",
+      "login": "Sign in"
+    }
   }
 }
