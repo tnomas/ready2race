@@ -1,6 +1,6 @@
 # ADR-0093: Postenverwaltung und Renntag-Einstieg über den Reiter „Betrieb" mit einer Kachel je Rolle; die Boards-Seite als Ort verworfen
 
-- Status: angenommen
+- Status: ersetzt durch [ADR-0112](0112-veranstaltung-als-kontext-apps-als-arbeitsplaetze.md) (Startseite der Veranstaltung statt Reiter „Betrieb“; Posten in der App Zeitnahme)
 - Datum: 2026-08-21
 - Bereich: frontend
 - Rekonstruiert: ja, aus Commit-Historie, Specs und Arbeitsnotizen am 2026-09-07

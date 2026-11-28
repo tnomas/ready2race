@@ -144,7 +144,7 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 - [ADR-0090](0090-scharfschaltung-je-posten.md) Scharfschaltung je Posten: Betriebsart ONETOUCH/ARMED und Zustand getrennt; der Zieleinlauf ohne Zuordnung ist nie gesperrt
 - [ADR-0091](0091-toene-gehoeren-dem-zeitnahmetyp.md) Töne gehören dem Zeitnahmetyp: Ton-Sätze je Veranstaltung mit Vorgabesatz, ein Schritt-Typ für alle Folgen, verpasste Töne werden nie nachgeholt
 - [ADR-0092](0092-zwischenzeiten-am-lauf-distanz-am-wettkampf.md) Zwischenzeiten werden aus SPLIT-Marken übernommen, die Distanz gehört dem Wettkampf, with_laps entfällt ersatzlos
-- [ADR-0093](0093-betrieb-reiter-als-renntag-einstieg.md) Postenverwaltung und Renntag-Einstieg über den Reiter „Betrieb" mit einer Kachel je Rolle; die Boards-Seite als Ort verworfen
+- [ADR-0093](0093-betrieb-reiter-als-renntag-einstieg.md) Postenverwaltung und Renntag-Einstieg über den Reiter „Betrieb" mit einer Kachel je Rolle; die Boards-Seite als Ort verworfen — *ersetzt durch ADR-0112*
 
 ### Livestream
 
@@ -267,7 +267,7 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 | [0090](0090-scharfschaltung-je-posten.md) | 2026-08-25 | Scharfschaltung je Posten: Betriebsart ONETOUCH/ARMED und Zustand getrennt; der Zieleinlauf ohne Zuordnung ist nie gesperrt | angenommen |
 | [0091](0091-toene-gehoeren-dem-zeitnahmetyp.md) | 2026-08-24 | Töne gehören dem Zeitnahmetyp: Ton-Sätze je Veranstaltung mit Vorgabesatz, ein Schritt-Typ für alle Folgen, verpasste Töne werden nie nachgeholt | angenommen |
 | [0092](0092-zwischenzeiten-am-lauf-distanz-am-wettkampf.md) | 2026-08-25 | Zwischenzeiten werden aus SPLIT-Marken übernommen, die Distanz gehört dem Wettkampf, with_laps entfällt ersatzlos | angenommen |
-| [0093](0093-betrieb-reiter-als-renntag-einstieg.md) | 2026-08-21 | Postenverwaltung und Renntag-Einstieg über den Reiter „Betrieb" mit einer Kachel je Rolle; die Boards-Seite als Ort verworfen | angenommen |
+| [0093](0093-betrieb-reiter-als-renntag-einstieg.md) | 2026-08-21 | Postenverwaltung und Renntag-Einstieg über den Reiter „Betrieb" mit einer Kachel je Rolle; die Boards-Seite als Ort verworfen | ersetzt durch ADR-0112 |
 | [0094](0094-stream-overlay-als-board-kachel.md) | 2026-08-13 | Stream-Overlay als Board-Kachel mit Chroma-Key ohne neuen Datenpfad | ersetzt durch ADR-0095 |
 | [0095](0095-eigene-stream-domaene-server-entscheidet-on-air.md) | 2026-08-27 | Eigene Stream-Domäne: der Server entscheidet „on air", Alpha statt Chroma, Anker-Plätze statt Layout-Editor, Szenen-Token, Herzschlag-Kanal | angenommen (ersetzt ADR-0094) |
 | [0096](0096-livestream-grafiken-designsystem-regie-board.md) | 2026-08-30 | Livestream-Grafiken mit eigenem Designsystem, bühnenfesten Maßen und Kürzungsleiter; Regie-Board mit Phasen-Probemodus statt Dauerschleife | angenommen |

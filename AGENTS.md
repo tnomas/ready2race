@@ -35,7 +35,7 @@ und steuert Helfer über eine QR-basierte App.
 | Pfad | Inhalt |
 |---|---|
 | `backend/` | Kotlin 2.1 / Ktor 3.1 REST-API, PostgreSQL 17, Flyway, jOOQ (Kotlin-Generator), KIO-Effektsystem (`tailwind-kio`) |
-| `backend/src/main/kotlin/de/lambda9/ready2race/backend/app/<domäne>/` | 60 Domänen nach Entity-Control-Boundary (`entity/`, `control/`, `boundary/`); `material/` ist die Materialvermietung (Anbieter, Arten, Stücke, Angebote, Anfragen, Zuteilungen, Schäden; ADR-0109); `organizer/` trägt die eine Stelle für den Ausrichter einer Anfrage (ADR-0113) |
+| `backend/src/main/kotlin/de/lambda9/ready2race/backend/app/<domäne>/` | 61 Domänen nach Entity-Control-Boundary (`entity/`, `control/`, `boundary/`); `material/` ist die Materialvermietung (Anbieter, Arten, Stücke, Angebote, Anfragen, Zuteilungen, Schäden; ADR-0109); `organizer/` trägt die eine Stelle für den Ausrichter einer Anfrage (ADR-0113) |
 | `backend/src/main/resources/db/migration/` | Flyway-Migrationen `VyyyyMMddHHmm__beschreibung.sql` und `afterMigrate.sql` (alle Views) |
 | `backend/src/main/resources/openapi/documentation.yaml` | **handgepflegte** OpenAPI-3.1-Spezifikation, Quelle des Frontend-Clients |
 | `api/src/*.tsp` | TypeSpec-Beschreibung derselben API mit ausführlichen Verhaltenskommentaren; wird parallel gepflegt, aber nichts wird daraus generiert |
@@ -81,7 +81,7 @@ java -jar target/ready2race-api-0.0.1-jar-with-dependencies.jar .env
   wenn mehrere Worktrees bauen (siehe Abschnitt 9).
 - Tests: `./mvnw test` (Testcontainers startet ein eigenes Postgres, RAM-Daten ohne fsync). Migriert wird
   einmal in die Template-DB `r2r_template`, jeder Reset kopiert sie nach `r2r_work`; die volle Suite
-  (rund 1900 Tests) braucht etwa viereinhalb Minuten. SQL-Log nur mit `R2R_TEST_LOG_SQL=true`. Nach
+  (rund 2200 Tests) braucht mit `clean package` etwa sieben Minuten. SQL-Log nur mit `R2R_TEST_LOG_SQL=true`. Nach
   Schemaänderungen **immer** `./mvnw clean test`. `flyway:clean` braucht `-Dflyway.cleanDisabled=false`.
 - Nur kompilieren: `./mvnw compile` (mit Build-DB) oder `./mvnw compile -DskipCodegen=true`.
 - `*HttpIT`-Klassen laufen nicht in `./mvnw test` (Surefire nimmt nur `*Test`); einzeln mit
