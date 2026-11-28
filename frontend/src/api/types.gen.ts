@@ -1859,6 +1859,7 @@ export type ErrorCode =
     | 'CALLBACK_URL_NOT_ALLOWED'
     | 'ORGANIZER_REQUIRED'
     | 'ORGANIZER_SHORT_NAME_TAKEN'
+    | 'LAST_OPERATOR'
 
 /**
  * Wählbare App einer Veranstaltung; Kennungen des App-Verzeichnisses (ADR-0125). Die App Verein ist nicht wählbar.

@@ -195,6 +195,9 @@ enum ErrorCode {
 
   /** Die Kurzadresse eines Ausrichters ist schon vergeben; 409 (ADR-0126). */
   ORGANIZER_SHORT_NAME_TAKEN;
+
+  /** Die Änderung ließe die Plattform ohne Betreiber (Konto außer dem Systemkonto mit plattformweiter Betreiber-Rolle); 409 (ADR-0127). */
+  LAST_OPERATOR;
 }
 
 model ApiResponse<Status, Body> {

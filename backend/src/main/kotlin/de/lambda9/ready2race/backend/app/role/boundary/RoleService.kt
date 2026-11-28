@@ -6,6 +6,7 @@ import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserHasRoleRepo
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.auth.control.PrivilegeRepo
+import de.lambda9.ready2race.backend.app.auth.boundary.PlatformOperators
 import de.lambda9.ready2race.backend.app.auth.entity.AuthError
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.auth.entity.PrivilegeDto
@@ -176,8 +177,11 @@ object RoleService {
             updatedBy = requester.id!!
         }.orDie()
 
+        val operatorsBefore = !PlatformOperators.operators().orDie()
         !RoleHasPrivilegeRepo.deleteByRole(id).orDie()
         !RoleHasPrivilegeRepo.create(privileges.map { RoleHasPrivilegeRecord(role = id, privilege = it.id) }).orDie()
+        // Eine Kopie einer Betreiber-Rolle ohne ihre Plattform-Rechte stuft jedes Konto mit ihr herab.
+        !PlatformOperators.requireRemaining(operatorsBefore)
 
         noData
     }
@@ -195,7 +199,9 @@ object RoleService {
         val beyond = (existing[id] ?: emptyList()).filter { !requester.covers(it) }.map { it.id }
         !KIO.failOn(beyond.isNotEmpty()) { RoleError.PrivilegesBeyondOwn(beyond) }
 
+        val operatorsBefore = !PlatformOperators.operators().orDie()
         record.delete() // todo: @style  -> Repo
+        !PlatformOperators.requireRemaining(operatorsBefore)
 
         noData
     }
@@ -284,24 +290,36 @@ object RoleService {
      * Wo eine Rolle ohne ausdrücklichen Kontext landet (Konto-Dialog `PUT /user/{id}`, Einladung über
      * `POST /user/invitation`): plattformweit, wenn sie ein Plattform-Recht trägt (sonst verlöre sie
      * es) oder der Superadmin ist; eine eigene Rolle bei ihrem Ausrichter; jede andere beim
-     * Ausrichter [organizer] der Anfrage, ohne ihn plattformweit. Dieselbe Regel wie die Migration
-     * V202611142300. Ergebnis: Rolle → Ausrichter (null = plattformweit).
+     * Ausrichter [organizer] der Anfrage. Dieselbe Regel wie die Migration V202611142300. Ohne
+     * bestimmbaren Ausrichter scheitert eine solche Rolle mit 400 `ORGANIZER_REQUIRED`, statt auf die
+     * Plattform gehoben zu werden (ADR-0127). Ergebnis: Rolle → Ausrichter (null = plattformweit).
      */
     fun defaultContexts(
         roles: Collection<UUID>,
         organizer: UUID?,
-    ): App<Nothing, Map<UUID, UUID?>> = KIO.comprehension {
+    ): App<AuthError, Map<UUID, UUID?>> = KIO.comprehension {
         val found = !RoleRepo.getIfExist(roles.toList()).orDie()
         val privilegesByRole = !RoleHasPrivilegeRepo.getPrivilegeRecordsByRoles(found.map { it.id }).orDie()
-        KIO.ok(found.associate { role ->
+        val contexts = found.associate { role ->
             val platform = role.id == SUPERADMIN_ROLE ||
                 (privilegesByRole[role.id] ?: emptyList()).any { isPlatformOnly(it.action, it.resource) }
             role.id to when {
-                platform -> null
-                role.organizer != null -> role.organizer
-                else -> organizer
+                platform -> Placement.Platform
+                role.organizer != null -> Placement.At(role.organizer!!)
+                organizer != null -> Placement.At(organizer)
+                // Ohne bestimmbaren Ausrichter (mehrere, keine Auswahl) landete die Rolle sonst plattformweit
+                // und gälte bei jedem Ausrichter (C2-Review, Befund 6; ADR-0127).
+                else -> Placement.Unknown
             }
-        })
+        }
+        !KIO.failOn(contexts.values.any { it == Placement.Unknown }) { AuthError.OrganizerRequired }
+        KIO.ok(contexts.mapValues { (_, placement) -> (placement as? Placement.At)?.organizer })
+    }
+
+    private sealed interface Placement {
+        data object Platform : Placement
+        data object Unknown : Placement
+        data class At(val organizer: UUID) : Placement
     }
 
     /**

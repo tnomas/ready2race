@@ -14410,6 +14410,7 @@ components:
         - CALLBACK_URL_NOT_ALLOWED
         - ORGANIZER_REQUIRED
         - ORGANIZER_SHORT_NAME_TAKEN
+        - LAST_OPERATOR
 
     Gender:
       type: string

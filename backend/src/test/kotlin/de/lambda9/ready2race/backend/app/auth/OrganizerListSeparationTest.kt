@@ -93,6 +93,7 @@ class OrganizerListSeparationTest {
         "GET /user/registration" to Kind.PLATFORM,
         // Bereich „Plattform“ (C3, ADR-0127): Ausrichter mit Zustand, plattformweite Zuweisungen - nur Betreiber.
         "GET /platform/organizer" to Kind.PLATFORM,
+        "GET /platform/assignment" to Kind.PLATFORM,
         "GET /webDAV/export" to Kind.PLATFORM,
         "GET /webDAV/import" to Kind.PLATFORM,
         "GET /webDAV/import/options" to Kind.PLATFORM,

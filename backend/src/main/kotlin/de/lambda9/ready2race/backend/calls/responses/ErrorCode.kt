@@ -201,4 +201,7 @@ enum class ErrorCode {
 
     /** Die Kurzadresse eines Ausrichters ist schon vergeben (ADR-0126). */
     ORGANIZER_SHORT_NAME_TAKEN,
+
+    /** Die Änderung ließe die Plattform ohne Betreiber (ADR-0127). */
+    LAST_OPERATOR,
 }

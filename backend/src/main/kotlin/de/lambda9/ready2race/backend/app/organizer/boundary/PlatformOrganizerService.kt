@@ -64,7 +64,8 @@ object PlatformOrganizerService {
         requester: AppUserWithPrivilegesRecord,
     ): App<ServiceError, ApiResponse.Created> = KIO.comprehension {
         val shortName = request.shortName.trim()
-        !KIO.failOn(!OrganizerRepo.shortNameTaken(shortName, UUID(0, 0)).orDie()) { OrganizerError.ShortNameTaken }
+        val taken = !OrganizerRepo.shortNameTaken(shortName, UUID(0, 0)).orDie()
+        !KIO.failOn(taken) { OrganizerError.ShortNameTaken }
 
         val id = UUID.randomUUID()
         val now = LocalDateTime.now()
@@ -111,7 +112,8 @@ object PlatformOrganizerService {
     ): App<OrganizerError, ApiResponse.NoData> = KIO.comprehension {
         val organizer = !OrganizerRepo.get(id).orDie().onNullFail { OrganizerError.NotFound }
         val shortName = request.shortName.trim()
-        !KIO.failOn(!OrganizerRepo.shortNameTaken(shortName, id).orDie()) { OrganizerError.ShortNameTaken }
+        val taken = !OrganizerRepo.shortNameTaken(shortName, id).orDie()
+        !KIO.failOn(taken) { OrganizerError.ShortNameTaken }
         val saved = !OrganizerRepo.updateUnlessShortNameTaken(organizer) {
             name = request.name.trim()
             this.shortName = shortName

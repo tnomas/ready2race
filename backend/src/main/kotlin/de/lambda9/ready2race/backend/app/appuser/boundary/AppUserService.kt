@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.appuser.boundary
 import de.lambda9.ready2race.backend.app.email.entity.MailSender
 import de.lambda9.ready2race.backend.app.auth.entity.AccessScope
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
+import de.lambda9.ready2race.backend.app.auth.boundary.PlatformOperators
 import de.lambda9.ready2race.backend.app.auth.boundary.Access
 import de.lambda9.ready2race.backend.app.auth.boundary.RequestContextResolver
 
@@ -240,11 +241,13 @@ object AppUserService {
                 // Privilegien hinausgeht.
                 !RoleService.checkAssignable(requester, (wanted + current).toList(), targetUserId)
 
+                val operatorsBefore = !PlatformOperators.operators().orDie()
                 managed.filter { it.role !in wanted }.forEach { !AppUserHasRoleRepo.deleteById(it.id!!).orDie() }
                 val contexts = !RoleService.defaultContexts(wanted - current, organizer)
                 (wanted - current).forEach { role ->
                     !AppUserHasRoleRepo.assign(targetUserId, role, contexts[role], null).orDie()
                 }
+                !PlatformOperators.requireRemaining(operatorsBefore)
             }
         }
 
