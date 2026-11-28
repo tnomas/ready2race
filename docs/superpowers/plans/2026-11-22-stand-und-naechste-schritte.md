@@ -60,6 +60,11 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
   Namen des Ausrichters der Veranstaltung gehen? Soll „Betreiber“ auf Konten mit UPDATE ADMINISTRATION eingeengt
   werden (heute hält jede Rolle mit einem vollen Plattform-Recht die Sperre „letzter Betreiber“ offen)?
 
+- Review C4 (28.11.): Soll es eine Obergrenze für Einladungen zur Verbindung je Verein geben (heute drei je Person
+  in zehn Minuten, je Verein keine)? Die Einladung geht vom Verein aus, trägt bei genau einem Ausrichter aber dessen
+  Absender und Vorlage – so lassen? Soll das Menü „Weitere Vereine verwalten“ an der Person wie „Verbindung mit
+  Konto“ nur mit dem Recht erscheinen (heute sehen es auch Konten des Ausrichters und laufen in 403)?
+
 ## Offen – bekannte Lücken ohne Korrektur
 
 - R-8 Generator für Vorläufe plus Finale; R-9 Verein von Hand anlegen und Vertretung zuordnen; R-29 Posten-Meter je
@@ -92,7 +97,11 @@ RD-65, B4b, C3, „Entscheidungen 28.11.“, C4). Nächste ADR-Nummer: 0130.
 
 - Dump ziehen; die Migrationen seit `V202611142100` laufen beim Start. `V202611202210` (Jobs neu gebündelt) ist in
   Schritt 3 nicht wiederholungsfest.
-- Messabfragen und Migrationen wurden nie an einem Produktionsabzug gefahren.
+- Messabfragen und Migrationen wurden nie an einem Produktionsabzug gefahren. Geprobt am 28.11.2026: eine Kopie
+  der Entwicklungs-Datenbank auf dem Stand `V202609081000` (2 Veranstaltungen, 5 Konten, 19 eigene Rollen) lief beim
+  Start des Endstands durch 24 Migrationen bis `V202611281400`; danach ein Ausrichter, beide Veranstaltungen mit
+  Ausrichter und acht Apps, alle Zuweisungen beim Ausrichter, der Superadmin plattformweit, keine Spalte `organizer`
+  mit Vorgabe. Das belegt den Weg, nicht die Datenlage der Produktion.
 - Nach dem Update: Jede bestehende Veranstaltung hat alle acht Apps; neue Veranstaltungen starten nur mit dem
   Regattabüro und den im Dialog gewählten Apps.
 - `FRONTEND_ORIGINS` setzen (Rückruf-Adressen der Mails).
