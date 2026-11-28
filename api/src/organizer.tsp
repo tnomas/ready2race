@@ -148,7 +148,8 @@ interface PlatformOrganizerRoutes {
 
 // Plattformweite Zuweisungen (ohne Systemkonto und systemverwaltete Rollen; Superadmin-Konten nur mit UPDATE
 // SYSTEM) und ihr Herabstufen auf einen Ausrichter (ADR-0127). Eine Betreiber-Rolle (volles Plattform-Recht) wird
-// dort zur Leitung des Ausrichters, jede andere Rolle bleibt dieselbe; geprüft wie jede Vergabe. Bliebe danach
+// dort zur Leitung des Ausrichters, wenn sie jedes Recht der Leitung schon trägt (sonst 409 DEMOTE_WOULD_WIDEN:
+// Herabstufen weitet nie aus); jede andere Rolle bleibt dieselbe; geprüft wie jede Vergabe. Bliebe danach
 // kein Betreiber (Konto außer dem Systemkonto mit plattformweiter Betreiber-Rolle), 409 LAST_OPERATOR.
 model PlatformAssignmentDto {
   id: string;

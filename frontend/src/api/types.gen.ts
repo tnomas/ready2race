@@ -1868,6 +1868,7 @@ export type ErrorCode =
     | 'ORGANIZER_REQUIRED'
     | 'ORGANIZER_SHORT_NAME_TAKEN'
     | 'LAST_OPERATOR'
+    | 'DEMOTE_WOULD_WIDEN'
 
 /**
  * Wählbare App einer Veranstaltung; Kennungen des App-Verzeichnisses (ADR-0125). Die App Verein ist nicht wählbar.

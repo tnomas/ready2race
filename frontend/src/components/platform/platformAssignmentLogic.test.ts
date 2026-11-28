@@ -19,6 +19,7 @@ describe('plattformweite Zuweisungen herabstufen', () => {
         expect(demoteErrorKey('LAST_OPERATOR')).toBe('platform.assignments.error.lastOperator')
         expect(demoteErrorKey('SELF_ASSIGNMENT')).toBe('platform.assignments.error.self')
         expect(demoteErrorKey('CANNOT_ASSIGN_ROLES')).toBe('platform.assignments.error.subset')
+        expect(demoteErrorKey('DEMOTE_WOULD_WIDEN')).toBe('platform.assignments.error.wouldWiden')
         expect(demoteErrorKey(undefined)).toBe('platform.assignments.error.unexpected')
     })
 })

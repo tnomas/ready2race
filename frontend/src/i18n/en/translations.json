@@ -6109,6 +6109,7 @@
         "lastOperator": "This is the last operator of the platform – appoint another operator first.",
         "self": "Nobody changes their own assignments.",
         "subset": "This role carries rights you do not hold yourself.",
+        "wouldWiden": "This role carries platform rights but not all rights of organizer management – demoted, it would gain more than it has. Remove it in the account instead.",
         "unexpected": "Demoting did not work."
       },
       "demote": {

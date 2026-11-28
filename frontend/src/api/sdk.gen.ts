@@ -1854,7 +1854,7 @@ export const getPlatformAssignments = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Turn a platform-wide assignment into one at the given organizer (ADR-0127). A role with a full platform privilege becomes ORGANIZER_MANAGEMENT there, any other role stays the same. Checked like every assignment (STAFF, subset rule, not oneself, superadmin accounts only with UPDATE SYSTEM). Requires UPDATE ADMINISTRATION. 409 LAST_OPERATOR if no operator (account other than the system account with a platform-wide operator role) would remain.
+ * Turn a platform-wide assignment into one at the given organizer (ADR-0127). A role with a full platform privilege becomes ORGANIZER_MANAGEMENT there if it already holds every privilege of ORGANIZER_MANAGEMENT (otherwise 409 DEMOTE_WOULD_WIDEN: demoting never widens), any other role stays the same. Checked like every assignment (STAFF, subset rule, not oneself, superadmin accounts only with UPDATE SYSTEM). Requires UPDATE ADMINISTRATION. 409 LAST_OPERATOR if no operator (account other than the system account with a platform-wide operator role) would remain.
  */
 export const demotePlatformAssignment = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DemotePlatformAssignmentData, ThrowOnError>,

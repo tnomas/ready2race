@@ -12,8 +12,12 @@ import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
 import de.lambda9.ready2race.backend.app.organizer.control.OrganizerRepo
 import de.lambda9.ready2race.backend.app.organizer.entity.OrganizerError
 import de.lambda9.ready2race.backend.app.role.boundary.RoleService
+import de.lambda9.ready2race.backend.app.role.control.RoleHasPrivilegeRepo
+import de.lambda9.ready2race.backend.app.role.entity.Job
 import de.lambda9.ready2race.backend.calls.requests.hasPrivilege
+import de.lambda9.ready2race.backend.calls.responses.ApiError
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
+import de.lambda9.ready2race.backend.calls.responses.ErrorCode
 import de.lambda9.ready2race.backend.database.ORGANIZER_MANAGEMENT_ROLE
 import de.lambda9.ready2race.backend.database.ROLES_MANAGED_ELSEWHERE
 import de.lambda9.ready2race.backend.database.SUPERADMIN_ROLE
@@ -27,6 +31,7 @@ import de.lambda9.tailwind.core.extensions.kio.onNullFail
 import de.lambda9.tailwind.core.extensions.kio.orDie
 import de.lambda9.tailwind.jooq.JIO
 import de.lambda9.tailwind.jooq.Jooq
+import io.ktor.http.HttpStatusCode
 import java.util.UUID
 
 /**
@@ -34,6 +39,15 @@ import java.util.UUID
  * plattformweit, bis jemand sie hier herabstuft; niemand verliert ein Recht durch eine Migration.
  */
 object PlatformAssignmentService {
+
+    /** Herabstufen machte aus einer Plattform-Rolle mit weniger Rechten die Leitung des Ausrichters. */
+    data object WouldWiden : ServiceError {
+        override fun respond(): ApiError = ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Demoting would turn this role into organizer management with more rights than it holds",
+            errorCode = ErrorCode.DEMOTE_WOULD_WIDEN,
+        )
+    }
 
     /** Zuweisungen ohne Kontext, ohne Systemkonto und systemverwaltete Rollen. */
     private fun platformWide(): JIO<List<PlatformAssignmentDto>> = Jooq.query {
@@ -101,10 +115,21 @@ object PlatformAssignmentService {
         !KIO.failOn(!organizerExists) { OrganizerError.NotFound }
 
         val before = !PlatformOperators.operators().orDie()
+        !RoleService.checkAssignable(requester, listOf(record.role!!), record.appUser)
         val operatorRole = record.role!! in !PlatformOperators.operatorRoles(listOf(record.role!!)).orDie()
+        // Herabstufen weitet nie aus: Zur Leitung wird nur eine Betreiber-Rolle, die jedes Recht der Leitung
+        // schon trägt (Admin, Superadmin, volle Kopien). Eine Plattform-Rolle mit weniger (etwa nur Vereine)
+        // passt an keinen Ausrichter - sie bleibt plattformweit, bis jemand sie im Konto-Dialog entzieht.
+        if (operatorRole) {
+            val held = (!RoleHasPrivilegeRepo.getPrivilegeRecordsByRoles(listOf(record.role!!)).orDie())[record.role!!]
+                ?.map { Triple(it.action, it.resource, it.scope) }?.toSet() ?: emptySet()
+            val coversLead = Job.OrganizerManagement.privileges.all {
+                Triple(it.action.name, it.resource.name, it.scope.name) in held
+            }
+            !KIO.failOn(!coversLead) { WouldWiden }
+        }
         val target = if (operatorRole || record.role == SUPERADMIN_ROLE) ORGANIZER_MANAGEMENT_ROLE else record.role!!
 
-        !RoleService.checkAssignable(requester, listOf(record.role!!), record.appUser)
         val context = RequestContext.Organizer(request.organizerId)
         !RoleService.checkAssignableIn(StaffService.narrowedTo(requester, context), listOf(target), record.appUser, context)
 

@@ -724,7 +724,7 @@ paths:
       - $ref: '#/components/parameters/assignmentId'
     post:
       operationId: demotePlatformAssignment
-      description: "Turn a platform-wide assignment into one at the given organizer (ADR-0127). A role with a full platform privilege becomes ORGANIZER_MANAGEMENT there, any other role stays the same. Checked like every assignment (STAFF, subset rule, not oneself, superadmin accounts only with UPDATE SYSTEM). Requires UPDATE ADMINISTRATION. 409 LAST_OPERATOR if no operator (account other than the system account with a platform-wide operator role) would remain."
+      description: "Turn a platform-wide assignment into one at the given organizer (ADR-0127). A role with a full platform privilege becomes ORGANIZER_MANAGEMENT there if it already holds every privilege of ORGANIZER_MANAGEMENT (otherwise 409 DEMOTE_WOULD_WIDEN: demoting never widens), any other role stays the same. Checked like every assignment (STAFF, subset rule, not oneself, superadmin accounts only with UPDATE SYSTEM). Requires UPDATE ADMINISTRATION. 409 LAST_OPERATOR if no operator (account other than the system account with a platform-wide operator role) would remain."
       requestBody:
         required: true
         content:
@@ -14459,6 +14459,7 @@ components:
         - ORGANIZER_REQUIRED
         - ORGANIZER_SHORT_NAME_TAKEN
         - LAST_OPERATOR
+        - DEMOTE_WOULD_WIDEN
 
     Gender:
       type: string

@@ -6109,6 +6109,7 @@
         "lastOperator": "Dette er platformens sidste operatør – udpeg først en anden operatør.",
         "self": "Ingen ændrer sine egne tildelinger.",
         "subset": "Denne rolle har rettigheder, du ikke selv har.",
+        "wouldWiden": "Denne rolle har platformsrettigheder, men ikke alle arrangørledelsens – nedgraderet ville den få mere, end den har. Fjern den i stedet på kontoen.",
         "unexpected": "Nedgradering lykkedes ikke."
       },
       "demote": {

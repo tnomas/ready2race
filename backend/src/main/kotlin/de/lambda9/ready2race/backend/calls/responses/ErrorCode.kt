@@ -204,4 +204,7 @@ enum class ErrorCode {
 
     /** Die Änderung ließe die Plattform ohne Betreiber (ADR-0127). */
     LAST_OPERATOR,
+
+    /** Herabstufen machte aus einer Plattform-Rolle mit weniger Rechten die Leitung des Ausrichters (ADR-0127). */
+    DEMOTE_WOULD_WIDEN,
 }

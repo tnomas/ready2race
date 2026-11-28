@@ -77,6 +77,27 @@ class PlatformAssignmentTest {
         assertEquals(FIRST_ORGANIZER, organizer)
     }
 
+    /**
+     * Herabstufen weitet nie aus: Eine eigene Plattform-Rolle, die nur Vereine pflegt, würde als „Betreiber-Rolle“
+     * sonst zur Leitung des Ausrichters - mit jedem Recht beim Ausrichter, das sie vorher nicht hatte.
+     */
+    @Test
+    fun `eine Plattform-Rolle ohne die Rechte der Leitung wird nicht zur Leitung`() = testApplicationComprehension {
+        val (operator, _) = !account(ADMIN_ROLE)
+        val clubRole = !Jooq.query { createRole("Vereinspflege C3R", listOf("READ" to "CLUB", "UPDATE" to "CLUB")) }
+        val (_, target) = !account(clubRole)
+        val assignment = !assignmentOf(target, clubRole)
+
+        val response = request(HttpMethod.Post, "/platform/assignment/$assignment/demote", operator, """{"organizerId":"$FIRST_ORGANIZER"}""")
+        assertEquals(HttpStatusCode.Conflict, response.status)
+        assertEquals("DEMOTE_WOULD_WIDEN", json(response)["errorCode"].asText())
+        val roles = !Jooq.query {
+            fetch("select role, organizer from app_user_has_role where app_user = ? and role <> ?", target, USER_ROLE)
+                .map { it.get(0, UUID::class.java) to it.get(1, UUID::class.java) }
+        }
+        assertEquals(listOf(clubRole to null), roles, "Zuweisung unverändert, keine Leitung")
+    }
+
     @Test
     fun `nicht sich selbst, nicht ohne Plattform-Recht, nicht an einen unbekannten Ausrichter`() = testApplicationComprehension {
         val (operator, self) = !account(ADMIN_ROLE)
@@ -160,6 +181,22 @@ class PlatformAssignmentTest {
     }
 
     private fun account(role: UUID, organizer: UUID? = null) = Jooq.query { createAccount(role, organizer) }
+
+    /** Eigene Rolle als Kopie des Admin-Jobs mit nur den vollen Privilegien [privileges] (Aktion, Ressource). */
+    private fun DSLContext.createRole(name: String, privileges: List<Pair<String, String>>): UUID {
+        val role = UUID.randomUUID()
+        execute(
+            "insert into role (id, name, static, job, level, organizer, created_at, updated_at) values (?, ?, false, 'ADMIN', 'GLOBAL', ?, now(), now())",
+            role, name, FIRST_ORGANIZER,
+        )
+        for ((action, resource) in privileges) {
+            execute(
+                "insert into role_has_privilege (role, privilege) select ?, id from privilege where action = ? and resource = ? and scope = 'GLOBAL'",
+                role, action, resource,
+            )
+        }
+        return role
+    }
 
     private fun systemSession() = Jooq.query {
         val token = "system" + UUID.randomUUID().toString().replace("-", "").take(24)

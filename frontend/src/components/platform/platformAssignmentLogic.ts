@@ -21,6 +21,7 @@ export type DemoteErrorKey =
     | 'platform.assignments.error.lastOperator'
     | 'platform.assignments.error.self'
     | 'platform.assignments.error.subset'
+    | 'platform.assignments.error.wouldWiden'
     | 'platform.assignments.error.unexpected'
 
 export const demoteErrorKey = (errorCode?: string): DemoteErrorKey => {
@@ -32,6 +33,8 @@ export const demoteErrorKey = (errorCode?: string): DemoteErrorKey => {
         case 'CANNOT_ASSIGN_ROLES':
         case 'PRIVILEGES_BEYOND_OWN':
             return 'platform.assignments.error.subset'
+        case 'DEMOTE_WOULD_WIDEN':
+            return 'platform.assignments.error.wouldWiden'
         default:
             return 'platform.assignments.error.unexpected'
     }

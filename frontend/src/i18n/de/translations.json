@@ -6109,6 +6109,7 @@
         "lastOperator": "Das ist der letzte Betreiber der Plattform – zuerst einen weiteren Betreiber einsetzen.",
         "self": "Die eigenen Zuweisungen ändert niemand selbst.",
         "subset": "Diese Rolle trägt Rechte, die Sie selbst nicht haben.",
+        "wouldWiden": "Diese Rolle trägt Rechte der Plattform, aber nicht alle der Leitung – herabgestuft bekäme sie mehr, als sie hat. Entziehen Sie sie stattdessen im Konto.",
         "unexpected": "Herabstufen hat nicht geklappt."
       },
       "demote": {
