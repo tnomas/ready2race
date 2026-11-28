@@ -6,7 +6,12 @@ import de.lambda9.ready2race.backend.app.RequestScope
 import de.lambda9.ready2race.backend.app.appuser.boundary.AppUserService
 import de.lambda9.ready2race.backend.app.appuser.entity.AppUserRegisterRequest
 import de.lambda9.ready2race.backend.app.appuser.entity.PasswordResetInitRequest
+import de.lambda9.ready2race.backend.app.competitionRegistration.seedEvent
+import de.lambda9.ready2race.backend.app.competitionRegistration.seedNamedParticipant
+import de.lambda9.ready2race.backend.app.competitionRegistration.seedSingleCompetition
 import de.lambda9.ready2race.backend.app.email.entity.EmailLanguage
+import de.lambda9.ready2race.backend.app.eventRegistration.entity.ParticipantRegisterCompetitionRequest
+import de.lambda9.ready2race.backend.database.generated.enums.Gender
 import de.lambda9.ready2race.backend.app.withRequestScope
 import de.lambda9.ready2race.backend.database.CLUB_REPRESENTATIVE_ROLE
 import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
@@ -102,6 +107,35 @@ class AccountMailSenderTest {
         val (name, replyTo, subject) = !mailTo("reg-inst@example.org")
         assertEquals(null to null, name to replyTo)
         assert(subject != "Vorlage A" && subject != "Vorlage B") { "Vorlage der Installation erwartet, war $subject" }
+    }
+
+    /**
+     * Registrierung mit Wettkämpfen einer Veranstaltung: Den Ausrichter bestimmt der Server aus den Wettkämpfen
+     * (alle aus einer veröffentlichten, offenen Veranstaltung mit Selbstmeldung) - nicht der Anfragende per
+     * Kopfzeile. Auch mit zwei Ausrichtern ohne Kontext geht die Mail im Namen dieses Ausrichters.
+     */
+    @Test
+    fun `Registrierung mit Wettkämpfen - der Ausrichter der Veranstaltung schickt sie`() = testComprehension {
+        !seed(withB = true)
+        val event = seedEvent(participantSelfRegistration = true)
+        !Jooq.query { execute("update event set organizer = ? where id = ?", organizerB, event) }
+        val competition = seedSingleCompetition(event, seedNamedParticipant())
+        !AppUserService.register(
+            AppUserRegisterRequest(
+                email = "reg-b@example.org",
+                password = "5kFlg09?\$!dF",
+                firstname = "Neue",
+                lastname = "Person",
+                clubId = null,
+                clubname = "Verein reg-b",
+                language = EmailLanguage.DE,
+                callbackUrl = "https://example.org/verify/",
+                registerToSingleCompetitions = listOf(ParticipantRegisterCompetitionRequest(competition, null, null)),
+                birthYear = 1990,
+                gender = Gender.F,
+            )
+        )
+        assertEquals(ofB, !mailTo("reg-b@example.org"))
     }
 
     // --- Passwort zurücksetzen -----------------------------------------------------------------------

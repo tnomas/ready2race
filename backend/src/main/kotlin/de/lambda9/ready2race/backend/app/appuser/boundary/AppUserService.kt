@@ -572,6 +572,9 @@ object AppUserService {
 
 
         // Competition registrations
+        // Mit Wettkämpfen gehört die Registrierung zu einer Veranstaltung: Deren Ausrichter schickt die Mail
+        // (ADR-0128). Er folgt aus den geprüften Wettkämpfen, nicht aus einer Kopfzeile des Anfragenden.
+        var eventOrganizer: UUID? = null
         if (request.registerToSingleCompetitions.isNotEmpty()) {
 
             val birthYear = request.birthYear!! // Has to be not-null because of validations (list is not empty)
@@ -583,6 +586,7 @@ object AppUserService {
                 CompetitionError.CompetitionNotFound
             }
             val eventId = competitions.first().event!!
+            eventOrganizer = !EventRepo.get(eventId).orDie().onNullDie("Veranstaltung $eventId des Wettkampfs fehlt").map { it.organizer }
 
             // Dieselben Bedingungen wie bei der Teilnehmer-Selbstmeldung: alle Wettkämpfe aus
             // DIESER Veranstaltung, Einer, Selbstmeldung erlaubt, veröffentlicht und offen.
@@ -673,6 +677,7 @@ object AppUserService {
         val (template, sender) = !EmailService.accountMail(
             EmailTemplateKey.USER_REGISTRATION,
             request.language,
+            eventOrganizer,
         )
         val content = template.toContent(
             EmailTemplatePlaceholder.RECIPIENT to request.firstname + " " + request.lastname,

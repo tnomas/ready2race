@@ -273,15 +273,18 @@ object EmailService {
      * Vorlage und Absender einer Konto-Mail (Registrierung, Passwort zurücksetzen, Vereinsfreigabe; ADR-0128)
      * aus EINER Auflösung: Bestimmt die Anfrage einen Ausrichter (Kontext der Anfrage, sonst der einzige der
      * Installation), gehen Vorlage und Absender auf ihn; sonst beide auf die Installation. So fallen Vorlage
-     * und Absender nie auseinander.
+     * und Absender nie auseinander. [organizer] ist ein Ausrichter, den der Server selbst aus der Anfrage
+     * abgeleitet hat (Registrierung mit Wettkämpfen: der Ausrichter ihrer Veranstaltung) - nie einer, den der
+     * Anfragende frei wählt.
      */
     fun accountMail(
         key: EmailTemplateKey,
         language: EmailLanguage,
+        organizer: UUID? = null,
     ): App<Nothing, Pair<EmailContentTemplate, MailSender>> = KIO.comprehension {
-        val organizer = !OrganizerContext.ofRequestOrNull()
-        val template = !templateOf(key, language, organizer)
-        KIO.ok(template to (organizer?.let { MailSender.Organizer(it) } ?: MailSender.Platform))
+        val owner = organizer ?: !OrganizerContext.ofRequestOrNull()
+        val template = !templateOf(key, language, owner)
+        KIO.ok(template to (owner?.let { MailSender.Organizer(it) } ?: MailSender.Platform))
     }
 
     private fun templateOf(
