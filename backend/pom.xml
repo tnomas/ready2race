@@ -302,21 +302,6 @@
 
         <plugins>
             <!--
-              Tests mit testApplication laufen unter kotlinx-coroutines-test mit 60 s Vorgabe. Die
-              Rechte-Matrix (AppRightsMatrixTest, rund 4500 Aufrufe) braucht unter Last des Rechners
-              länger; die Vorgabe wird angehoben, die Tests selbst bleiben unverändert.
-            -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.2</version>
-                <configuration>
-                    <systemPropertyVariables>
-                        <kotlinx.coroutines.test.default_timeout>240s</kotlinx.coroutines.test.default_timeout>
-                    </systemPropertyVariables>
-                </configuration>
-            </plugin>
-            <!--
               jOOQ registriert target/generated-sources/jooq als Compile-Quellwurzel nur
               als Nebeneffekt seines generate-Goals. Wird das Goal via skipCodegen
               uebersprungen, fehlt diese Quellwurzel und der inkrementelle Kotlin-Compiler
