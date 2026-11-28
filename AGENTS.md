@@ -51,6 +51,7 @@ und steuert Helfer über eine QR-basierte App.
 | `docs/adr/` | Architecture Decision Records (Index in `README.md`, Vorlage `template.md`) |
 | `docs/superpowers/specs/`, `plans/` | Design-Specs, Testkataloge, Umsetzungspläne (Datumspräfix) |
 | `docs/superpowers/seeds/`, `docs/seeds/` | SQL-Seeds für Teststände; Prod-Abzüge `seed-prod-*.sql` sind gitignored |
+| `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/docker/nginx.conf.template` | Betrieb als Verbund aus Datenbank, Backend und Web mit einem Port nach außen (`docs/docker.md`, Konfiguration `.env.example` → `/.env`, gitignored); nginx fällt für jede Adresse der Oberfläche auf `index.html` zurück, eine neue Route braucht dort nichts |
 | `CLAUDE_v01.md` | alte Upstream-Anleitung, in Teilen veraltet (JWT, kein Frontend-Testrunner, `build.sh`); nur historisch |
 | `.claude/` | gitignored: Worktrees, Stack-Skripte, Prod-Abzugswerkzeuge, `launch.json` |
 

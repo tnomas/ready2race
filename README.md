@@ -42,13 +42,21 @@ Materialvermietung anfragen und zuteilen.
 - Wahlweise ist die Meldungsnummer zugleich die Startnummer im Lauf
 
 **Bedienung**
-- Veranstaltungsbereiche in der Seitenleiste nach Ablauf geordnet: Vorbereitung, Meldung, Renntag, Nachbereitung
+- Jede Veranstaltung besteht aus Apps (Regattabüro, Zeitnahme, Schiedsrichter, Anzeigen, Livestream, Helfer,
+  Materialvermietung …), die man je Veranstaltung ein- und ausschaltet; eine abgeschaltete App erscheint nirgends
+- Einstellungen stehen dort, wo man arbeitet: im Zahnrad der App oder unter „Veranstaltung einrichten“
 - Schnellsprung in der Kopfleiste (Taste `/`) zu Veranstaltungen, Bereichen und Wettkämpfen
 - Tief verlinkbare Reiter, einheitliche Seitenköpfe mit Brotkrumen, Lade-, Fehler- und Leerzustände
-- Eigenes Theme je Installation mit garantiertem Textkontrast; je Lauf eine Hauptaktion, Seltenes im Menü
+- Je Lauf eine Hauptaktion, Seltenes im Menü
 
-**Verwaltung**
-- Rollen und Rechte nach Aktion, Ressource und Reichweite
+**Ausrichter und Verwaltung**
+- Mehrere Ausrichter in einer Installation: Veranstaltungen, Kataloge, Vorlagen, eigene Rollen und Rechnungen
+  gehören dem Ausrichter; Konten, Vereine und Personen gehören der Plattform
+- Eigener Auftritt je Ausrichter: Einstiegsseite `/o/<kurzadresse>`, Erscheinungsbild mit garantiertem
+  Textkontrast, Absendername und Antwortadresse der Mails
+- Rollen und Rechte nach Aktion, Ressource und Reichweite; eine Zuweisung gilt plattformweit, beim Ausrichter
+  oder an einer einzelnen Veranstaltung
+- Personen eines Vereins können sich freiwillig mit einem Konto verbinden und sehen dann „Mein Event“ ohne Code
 - Mehrsprachig: Deutsch, Englisch, Dänisch
 - Datenaustausch zwischen Installationen über WebDAV
 
