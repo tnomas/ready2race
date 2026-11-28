@@ -1217,3 +1217,47 @@ einen Schwall `POST /timing/serverTime` (Uhrabgleich), danach rund einer je 5 s.
 - Korrekturen: `b2e90a19` (K-1), `518ddd4e` (K-2); je `tsc` ohne Fehler, Lint 0 Fehler, Vitest 2703 grün.
 - Nicht gespielt bzw. nicht belegt: Einladung annehmen (Mail nicht zustellbar), warum „Kasse“ im Team fehlt, Töne,
   Startbildschirm, Boards/Sprecher/Stream (Apps aus bzw. ohne Board), Rechnungen erzeugen, Scannen in der Helfer-App.
+
+# Abschluss-Durchlauf 28.11.2026 und Korrekturrunde
+
+Eine ganze Regatta im Browser (Oberfläche 5179 → Backend 8139, Lauf-DB mit einem Ausrichter), angemeldet nur über
+Sitzungen im `localStorage`, ohne Passwort und Captcha: Veranstaltung „Abschlussregatta 28.11.“
+(`7d276f2c-32f6-4390-b4f9-2a8a978d0c6e`, alle Apps außer Materialvermietung) mit zwei Wettkämpfen, Meldungen zweier
+Vereine, Nachmeldung, Abmeldung, Fixierung, Runden, Ummeldung, Zeitplan, Zeitnahme mit Geräte-Links (Start mit
+Sequenz, Ziel), Beenden, Ergebnis-Freigabe mit Blick auf öffentliche Liste, Board, Sprecher und Stream, Ergebnisliste,
+Siegerehrungsbogen, Urkunden, Rechnungen, Helfer-App, Erscheinungsbild und Absender, Mitglieder & Rollen, Vorlagen,
+Konto nur an der Veranstaltung, Daten-Dialog, Plattform › Ausrichter, Person–Konto verbinden und lösen, App abschalten
+und wieder einschalten. Zwanzig Befunde, keiner blockierend; die Korrekturrunde hat jeden am Code geprüft.
+
+| Nr. | Befund | Ausgang |
+|---|---|---|
+| S-1 | Board zeigt „1st/2nd“ | zurückgezogen (gewollt, `utils/placeOrdinal.ts`) |
+| S-2 | `?settings=` geht bei der Weiterleitung der Startseite verloren | behoben `b473f2d3`: Fläche wartet auf die Landung, die Weiterleitung nimmt `?settings=`/`?pane=` mit (`appSettingsLogic.test.ts`); im Browser belegt (Meldestelle, Fläche „Meldungen“ offen) |
+| S-3 | Abschnitt aus `?settings=raceOffice.cash` nicht angesprungen | behoben `bac0ae49`: Scroll-Behälter erst im Takt gegriffen, Fenster ab Erscheinen des Abschnitts; im Browser belegt (Kasse) |
+| S-4 | „Vorlage auswählen“ öffnet leeres Menü | behoben `f6bab3c0`: leerer Zustand über `OrganizerCatalogNotice` (neuer Katalog `competitionTemplate`) |
+| S-5 | Teilnehmertyp „Crew“ doppelt | nur berichtet: zwei Katalogeinträge „Crew“ des Ausrichters mit verschiedener Beschreibung („Ruderin/Ruderer“ bzw. „… oder Steuerperson“); die Auswahl zeigt die Beschreibung nicht. Daten, kein Code |
+| S-6 | React-Warnung im Meldeassistenten | behoben `de26bdc8`: `disabled` nur `true` oder nichts (react-hook-form registrierte sonst bei jedem Rendern neu und meldete Zustände synchron an die Meldeseite) |
+| S-7 | Zähler „n nicht verplante Läufe“ ≠ Tabelle | behoben `f56cce08`: Band zählt aus derselben Menge wie die Tabelle („3 von 4 … aufrufbar“) (`raceDayBandLogic.test.ts`) |
+| S-8 | Profile: Hinweis zeigt „oben“, Auswahlfelder ohne Namen | behoben `6fee7111`: Hinweis nennt Einrichten › Abläufe bzw. Grundlagen; Felder heißen „Profil für …“ (im Browser belegt) |
+| S-9 | Sprecher sieht nicht freigegebene Ergebnisse ohne Kennzeichnung | behoben `8f3d66ad`: `awaitingRelease` im Ergebnis (nur Sicht ALL), Sprecher zeigt „⏳ noch nicht freigegeben“ (`ResultReleaseGapsTest`, `speakerData.test.ts`) |
+| S-10 | Stream-Grafik „Ergebnis“ kommt nach später Freigabe nicht | behoben `f4d6ef68`: Die Freigabe stempelt `updated_at`, das Fenster der Grafik beginnt damit (`ResultReleaseGapsTest.releaseStampsTheMatchAsLatestChange`) |
+| S-11 | Texte nennen „Vorlagen & Stammdaten › Organisation“ | behoben `945e26ce`: heutige Menünamen (de, en, da) |
+| S-12 | Board nutzt die Primärfarbe des Ausrichters nicht | nur berichtet: Boards rendern mit ihren eigenen Farben aus der Board-Konfiguration, das Mandanten-Theme greift dort nicht; ob das so bleiben soll, entscheidet der Besitzer |
+| S-13 | „Veranstalter“ in der Rollenliste | behoben `369c53a4` (Ebene „Ausrichter“, dänisch „Arrangør“). Die Plattform-Rolle „Admin“ steht in der Liste, weil Rollen ohne Ausrichter allen gezeigt werden (`RoleRepo.visibleTo`) – nur berichtet |
+| S-14 | Daten importieren: leerer Dialog, 500 mit Stapel | behoben `c44dc147`: unerreichbarer WebDAV-Server → 502 `WEBDAV_UNREACHABLE`, Dialog zeigt den Grund. Der Stapel steht nur in `MODE=DEV`/`TEST` im Rumpf (`exposesDefectDetails`) |
+| S-15 | Plattform › Ausrichter: „Noch keine Leitung – nur Betreiber arbeiten hier“ | behoben `b7fd0cbd`: Bedingung stimmt (keine Zuweisung der Leitung), der Satz nennt jetzt nur die Rolle |
+| S-16 | Duzen auf den Seiten Person–Konto | behoben `82a058d4`: Konto- und Bestätigungsseite siezen wie die übrige Verwaltung; Hinweise auf der Seite „Mein Event“ bleiben beim Du |
+| S-17 | Geleerte E-Mail einer Person als `''` | behoben `4c1c5044`: Telefon, E-Mail, Fremdverein getrimmt, leer als NULL (`ParticipantContactFieldsTest`); keine Datenmigration |
+| S-18 | „Meine Personen“ ohne Veranstaltungen aus Ummeldungen | behoben `2f7e0b44`: dieselbe Auswahl wie „Mein Event“ (Meldung oder Einwechslung) (`ParticipantLinkServiceTest`) |
+| S-19 | Sprecher zeigt die Zeitnahme bei abgeschalteter App | behoben `6a88dcac`: Zeitnahme-Zweig nur mit eingeschalteter App, sonst keine Abrufe und kein Feld |
+| S-20 | Geräte-Link bei abgeschalteter App: „Sitzung abgelaufen“ | behoben `71f422cd`: 403 `EVENT_APP_INACTIVE` nach voller Prüfung des Tokens, Posten zeigt „Zeitnahme abgeschaltet“ und lädt nach dem Wiedereinschalten selbst nach (`EventAppsTest`, `deviceAppInactive.test.ts`) |
+| S-21 | Vereinskonto erreicht `/club` mit „Vereine importieren“ | nur berichtet (vorbestehend; `GET /club` ohne Anmeldung, Branch ändert die Route nicht) |
+
+Kleinigkeiten ohne Nummer, nur berichtet: Das Team-Panel lädt jedes Mitglied einzeln (`GET /user/{id}` je Zeile, in
+`TeamPanel.tsx` gesammelt per `Promise.all`); der Mail-Betreff kommt aus der Mailvorlage und nennt den Absendernamen
+des Ausrichters nicht.
+
+Weitere Lücke gleicher Art wie S-19, laut Code und nicht gebaut: Leihmaterial erscheint auf Boards, in Stream-Grafiken und in
+„Mein Event“ auch bei abgeschalteter Materialvermietung – die Sichten liefern das Material serverseitig ohne Blick auf
+die Apps der Veranstaltung. Boards und Stream-Szenen zeigen bei ruhender App weiter ihren allgemeinen Zustand „nicht
+berechtigt“ (der Takt des Boards hält dann an).

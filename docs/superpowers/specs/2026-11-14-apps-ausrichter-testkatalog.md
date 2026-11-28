@@ -606,3 +606,34 @@ Vorschau `b2-vorschau` (5180 → 8141).
 | C4-16 | Review: Vereinsseite DM-Verein 1 aus Sicht Leitung/Meldestelle/Kasse | 9 Personen (nur Gemeldete), kein Menüeintrag „Verbindung mit Konto“; Admin und eigener Verein sehen 68 | 28.11. gesehen (Leitung: 9 Zeilen, Menü nur „Weitere Vereine verwalten“); Zahlen per API |
 | C4-17 | Review: Ablauf mit Vereinskonto Flensburg (Einladen) und Vereinskonto Kiel (Bestätigen) auf 8139 | Einladen → Link → Verbinden → Meine Personen → Mein Event → Lösen; danach „nicht (mehr) verbunden“ | 28.11. gesehen bei 375 px (Merle Petersen, Nachtregatta); E-Mail an der Person danach wieder entfernt, Verbindungszeilen gelöscht |
 | C4-18 | Review: vierte Einladung derselben Person binnen zehn Minuten | 429; andere Person desselben Vereins unberührt | per Test (`ParticipantLinkInviteRateLimitTest`); in der App nicht gesehen (Jar mit dem Fix läuft nicht auf 8139) |
+
+## Block S – Abschluss-Durchlauf 28.11.
+
+Eine ganze Regatta auf 8139 (Ablauf und Befunde im Protokoll `2026-11-21-regatta-durchlauf-protokoll.md`, Abschnitt
+„Abschluss-Durchlauf 28.11.2026“). Im Browser belegt: Anlage mit App-Auswahl, Team, Planung, Veröffentlichen, Meldungen
+zweier Vereine, Meldeschluss, Nachmeldung, Abmeldung, Fixierung, Runden, Ummeldung, Zeitplan, Zeitnahme mit Geräte-Links
+(Start mit Sequenz, Ziel), Beenden, Ergebnis-Freigabe (öffentliche Liste, Board, Sprecher, Stream), Ergebnis-PDFs
+(Status 200, Inhalt nicht angesehen), Rechnungen, Erscheinungsbild und Absender, Mitglieder & Rollen, Vorlagen, Konto
+nur an der Veranstaltung, alte Adressen, Person–Konto verbinden und lösen, App abschalten und einschalten. Nicht
+gesehen: Folgerunde, Siegerurkunde M1x, Mein Event vor der Freigabe, Check-in in der Helfer-App, Rechnung für
+Nachmeldungen.
+
+Nach den Korrekturen offen nachzuklicken (Backend erst nach dem Tausch auf `api-final.jar`):
+
+| Nr. | Schritt | Erwartung | Stand |
+|---|---|---|---|
+| S-2 | Meldestelle öffnet `/event/<id>?settings=raceOffice.registrations` | Weiterleitung auf Meldungen, Fläche „Meldungen“ offen | 28.11. im Browser gesehen (Vite, Arbeitsbaum) |
+| S-3 | Kasse öffnet `/event/<id>?settings=raceOffice.cash` | Fläche offen, Abschnitt „Kasse“ oben | 28.11. im Browser gesehen |
+| S-4 | Planung › Wettkampf anlegen bei leerem Katalog der Wettkampf-Vorlagen | leerer Zustand „Noch keine Wettkampf-Vorlage angelegt“, Weg nur mit Recht beim Ausrichter | offen |
+| S-6 | Vereinskonto: Meldeassistent › Einzelwettkämpfe › Wettkampf mit Zusatzgebühr ankreuzen | keine Warnung „Cannot update a component …“ in der Konsole | offen (Testveranstaltung nach Meldeschluss) |
+| S-7 | Renntag mit einem Lauf ohne Slot und einer noch nicht angelegten Runde | Band „1 von 2 nicht verplanten Läufen aufrufbar“, Tabelle 2 Zeilen | offen |
+| S-8 | Leitstand › Einrichten › Profile | Hinweis nennt Abläufe/Grundlagen; Felder „Profil für …“ | Namen 28.11. gesehen; Hinweis (leere Veranstaltung) offen |
+| S-9 | Sprecher vor der Freigabe eines beendeten Laufs | „⏳ Beendet · noch nicht freigegeben“, im Programm „⏳ nicht freigegeben“; nach Freigabe „✓ Beendet“ | offen (braucht neues Jar) |
+| S-10 | Szene mit Grafik „Ergebnis“ (AUTO), Freigabe Minuten nach dem Beenden | Ergebnis kommt mit der Freigabe für die eingestellte Dauer auf Sendung | offen (braucht neues Jar) |
+| S-14 | Admin › Daten › Daten importieren ohne erreichbaren WebDAV-Server | Dialog zeigt „Der WebDAV-Server antwortet nicht …“, Server 502 `WEBDAV_UNREACHABLE` | per Test (`WebDAVImportOptionsHttpIT`); in der App offen |
+| S-15 | Plattform › Ausrichter ohne Leitung | „Noch niemand mit der Rolle ‚Leitung des Ausrichters‘“ | offen |
+| S-16 | Mein Konto › Meine Personen, Bestätigungsseite `/personLink/<token>` | Anrede „Sie“ | offen |
+| S-17 | Verein › Person bearbeiten, E-Mail leeren | `participant.email` ist NULL | per Test; in der App offen |
+| S-18 | Person nur per Ummeldung im Boot, verbunden | „Meine Personen“ bietet „Mein Event“ dieser Veranstaltung an | per Test; in der App offen |
+| S-19 | Zeitnahme aus, Sprecher öffnen | kein Feld „Zeitnahme“, keine Abrufe `timing/*` | offen |
+| S-20 | Posten-Link offen, Zeitnahme ab- und wieder einschalten | „Die Zeitnahme ist … abgeschaltet“ statt „Sitzung abgelaufen“; nach dem Einschalten binnen etwa 30 s wieder bereit ohne Neuladen | per Test (Server); in der App offen (braucht neues Jar und einen neu geteilten Geräte-Link) |
