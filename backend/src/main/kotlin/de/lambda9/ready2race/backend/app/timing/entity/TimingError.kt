@@ -36,6 +36,9 @@ sealed interface TimingError : ServiceError {
     data class PushConflict(val conflicts: List<OfficialTimePushConflictDto>) : TimingError
     data object DeviceTokenNotFound : TimingError
     data object DeviceTokenInvalid : TimingError
+
+    /** Ein gültiger Geräte-Link, dessen App an der Veranstaltung abgeschaltet ist (ADR-0125). */
+    data object DeviceAppInactive : TimingError
     data object ModeNotFound : TimingError
     data object ModeNameTaken : TimingError
     data object ModeInUse : TimingError
@@ -125,6 +128,14 @@ sealed interface TimingError : ServiceError {
         // on a write, an assignment for a mark of another station): the caller learns "this token
         // does not do that", nothing more.
         DeviceTokenInvalid -> ApiError(HttpStatusCode.Unauthorized, message = "Invalid timing device token")
+        // Nur nach der vollen Prüfung des Tokens (gültig, lebendig, für diese Veranstaltung und dieses
+        // Ziel): Wer den Link hat, erfährt, dass seine App ruht – sonst nichts. Das Gerät zeigt dann
+        // „abgeschaltet“ statt „Sitzung abgelaufen“ und verbindet sich nach dem Einschalten wieder.
+        DeviceAppInactive -> ApiError(
+            HttpStatusCode.Forbidden,
+            message = "The app of this device link is switched off for the event",
+            errorCode = ErrorCode.EVENT_APP_INACTIVE,
+        )
         ModeNotFound -> ApiError(HttpStatusCode.NotFound, message = "Timing mode not found")
         ModeNameTaken -> ApiError(
             HttpStatusCode.Conflict,

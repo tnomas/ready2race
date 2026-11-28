@@ -52,6 +52,7 @@ import {isSpaceOwnedByFocusedControl, isTypingContext} from '@utils/timing/short
 import {orderTeamsForBoard} from '@utils/timing/teamOrder.ts'
 import {teamLabel} from '@utils/timing/teamLabel.ts'
 import {useTimingMatches} from '@utils/timing/useTimingMatches.ts'
+import {isAppInactiveError} from '@utils/timing/deviceAppInactive.ts'
 import {StartSelection, resolveStartSelection, startSelectionFor} from '@utils/timing/matchBoard.ts'
 import {boatPosition, resolveFinishFocus} from '@utils/timing/boardFocus.ts'
 import {armedGateApplies, captureAllowed} from '@utils/timing/armed.ts'
@@ -197,7 +198,12 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
         data: teamsData,
         pending: teamsPending,
         error: teamsError,
+        reload: reloadTeams,
     } = useFetch(signal => getTimingTeams({signal, path: {eventId}}))
+    // Ein gültiger Geräte-Link, dessen App Zeitnahme abgeschaltet ist (ADR-0125): kein „Sitzung
+    // abgelaufen“, sondern ein eigener Hinweis. Der Kanal fragt im Takt weiter an und meldet sich nach
+    // dem Einschalten von selbst wieder (siehe unten: beim Wechsel nach OPEN lädt die Seite nach).
+    const appInactive = isAppInactiveError(teamsError)
     const teams = useMemo(() => orderTeamsForBoard(teamsData ?? []), [teamsData])
 
     // `marks` ändert seine Identität bei jeder timeMarkCreated/assignmentChanged-Nachricht, die
@@ -271,7 +277,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
     }, [station?.type, navigate, eventId, stationId])
 
     const showReconnectBanner = wsStatus === 'CONNECTING' || wsStatus === 'RECONNECTING'
-    const showUnauthorizedBanner = wsStatus === 'UNAUTHORIZED'
+    const showUnauthorizedBanner = wsStatus === 'UNAUTHORIZED' && !appInactive
     const showClockDegradedBanner = clock.quality === 'DEGRADED'
 
     // --- Fokus und Tagesablauf -------------------------------------------------------------------
@@ -553,9 +559,24 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
             reloadOfficialTimes()
             // Genauigkeit/Schalter: verpasste settingsChanged-Nachrichten.
             reloadSettings()
+            // Die Teams auch: nach einer abgeschalteten Zeitnahme stand hier der Fehler bis zum Neuladen.
+            reloadTeams()
+        }
+        // Weist der Kanal ab, fragt die Seite einmal nach dem Grund: Ruht nur die App, sagt der Server
+        // das am Teams-Abruf mit EVENT_APP_INACTIVE (der Kanal selbst schließt ohne Grund).
+        if (prevWsStatusRef.current !== 'UNAUTHORIZED' && wsStatus === 'UNAUTHORIZED') {
+            reloadTeams()
         }
         prevWsStatusRef.current = wsStatus
-    }, [wsStatus, runDrain, refetchSequence, refetchMatches, reloadOfficialTimes, reloadSettings])
+    }, [
+        wsStatus,
+        runDrain,
+        refetchSequence,
+        refetchMatches,
+        reloadOfficialTimes,
+        reloadSettings,
+        reloadTeams,
+    ])
 
     // (c) Every 15s while the queue is non-empty — or while its size is unknown, so a failed count
     // can never permanently silence the tick. Checked against the latest values via refs, so the
@@ -1110,6 +1131,11 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                 }
             />
 
+            {appInactive && (
+                <Alert severity="info" sx={{flexShrink: 0}}>
+                    {t('timing.board.banner.appInactive')}
+                </Alert>
+            )}
             {showUnauthorizedBanner && (
                 <Alert severity="error" sx={{flexShrink: 0}}>
                     {t('timing.board.banner.unauthorized')}
@@ -1130,7 +1156,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                     {t('timing.board.stateError')}
                 </Alert>
             )}
-            {teamsError && (
+            {teamsError && !appInactive && (
                 <Alert severity="error" sx={{flexShrink: 0}}>
                     {t('timing.assign.loadError')}
                 </Alert>

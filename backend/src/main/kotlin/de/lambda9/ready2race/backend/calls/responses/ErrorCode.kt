@@ -219,4 +219,7 @@ enum class ErrorCode {
 
     /** Der WebDAV-Server antwortet nicht (Verbindung, Zeitüberschreitung, Name); 502, kein Defekt. */
     WEBDAV_UNREACHABLE,
+
+    /** Ein gültiger Geräte-Link, dessen App an der Veranstaltung abgeschaltet ist; 403 (ADR-0125). */
+    EVENT_APP_INACTIVE,
 }

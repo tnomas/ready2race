@@ -517,13 +517,14 @@ object TimingDeviceTokenService {
 
     /**
      * Die Außenwirkung einer abgeschalteten App ruht (ADR-0125): Ein Geräte-Link ihrer App wird
-     * abgewiesen wie ein ungültiger - mit demselben einen Fehler, ohne etwas zu verraten. Das Token
-     * bleibt; nach dem Einschalten gilt der Link wieder.
+     * abgewiesen, mit dem eigenen Fehler [TimingError.DeviceAppInactive] (Code `EVENT_APP_INACTIVE`).
+     * Geprüft wird das erst nach dem Token selbst: Nur wer einen gültigen Link dieser Veranstaltung hat,
+     * erfährt, dass die App ruht. Das Token bleibt; nach dem Einschalten gilt der Link wieder.
      */
     private fun requireAppActive(record: TimingDeviceTokenRecord): App<TimingError, Unit> = KIO.comprehension {
         val event = !EventRepo.get(record.event!!).orDie()
         val active = event != null && record.app() in EventAppKey.fromColumn(event.apps)
-        KIO.failOn(!active) { TimingError.DeviceTokenInvalid }
+        KIO.failOn(!active) { TimingError.DeviceAppInactive }
     }
 
     /**

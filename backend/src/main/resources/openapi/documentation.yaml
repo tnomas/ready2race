@@ -14285,8 +14285,9 @@ components:
         Device token instead of a session, for shared devices that cannot log in (station
         boards, displays, stream stages). Only consulted when the request carries no session.
         Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401
-        without saying which it was. Which token kind a route accepts is stated in its
-        description.
+        without saying which it was. A valid token whose app (timing, boards, livestream) is
+        switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once
+        the app is switched on. Which token kind a route accepts is stated in its description.
       schema:
         type: string
 
@@ -14665,6 +14666,7 @@ components:
         - PARTICIPANT_ALREADY_LINKED
         - ACCOUNT_ALREADY_LINKED_IN_CLUB
         - WEBDAV_UNREACHABLE
+        - EVENT_APP_INACTIVE
 
     Gender:
       type: string

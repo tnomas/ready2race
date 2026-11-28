@@ -4101,6 +4101,7 @@
       "banner": {
         "reconnecting": "Genopretter forbindelse…",
         "unauthorized": "Sessionen er udløbet, log venligst ind igen",
+        "appInactive": "Tidtagningen er slået fra for dette arrangement. Denne enhed forbinder sig selv igen, så snart den bliver slået til.",
         "clockDegraded": "Ursynkronisering forringet – tider kan være unøjagtige",
         "queuedMarks_one": "{{count}} tid endnu ikke overført",
         "queuedMarks_other": "{{count}} tider endnu ikke overført",

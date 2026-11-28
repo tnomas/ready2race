@@ -4101,6 +4101,7 @@
       "banner": {
         "reconnecting": "Reconnecting…",
         "unauthorized": "Session expired, please log in again",
+        "appInactive": "Timing is switched off for this event. This device reconnects on its own as soon as it is switched on again.",
         "clockDegraded": "Clock sync degraded – times may be inaccurate",
         "queuedMarks_one": "{{count}} time not yet submitted",
         "queuedMarks_other": "{{count}} times not yet submitted",

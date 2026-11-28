@@ -1874,6 +1874,7 @@ export type ErrorCode =
     | 'PARTICIPANT_ALREADY_LINKED'
     | 'ACCOUNT_ALREADY_LINKED_IN_CLUB'
     | 'WEBDAV_UNREACHABLE'
+    | 'EVENT_APP_INACTIVE'
 
 /**
  * Wählbare App einer Veranstaltung; Kennungen des App-Verzeichnisses (ADR-0125). Die App Verein ist nicht wählbar.
@@ -4077,7 +4078,7 @@ export type Parametersearch = string
 export type Parametersort = string
 
 /**
- * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+ * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
  */
 export type ParameterTimingDeviceToken = string
 
@@ -11216,7 +11217,7 @@ export type GetPublicProgramError = ApiError
 export type GetPublicBoardsData = {
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -11232,7 +11233,7 @@ export type GetPublicBoardsError = ApiError
 export type GetBoardViewData = {
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -11898,7 +11899,7 @@ export type SetStreamSceneTrialPhaseError = ApiError
 export type GetStreamSceneViewData = {
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -12526,7 +12527,7 @@ export type DownloadCertificatesOfParticipationError = BadRequestError | ApiErro
 export type GetTimingStateData = {
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -12542,7 +12543,7 @@ export type GetTimingStateError = unknown
 export type GetTimingStationsData = {
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -12617,7 +12618,7 @@ export type SetTimingStationArmedData = {
     body: TimingStationArmedRequest
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -12635,7 +12636,7 @@ export type CreateTimeMarkData = {
     body: CreateTimeMarkRequest
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -12677,7 +12678,7 @@ export type AssignTimeMarkData = {
     body: AssignTimeMarkRequest
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -12716,7 +12717,7 @@ export type ReactivateTimeMarkError = unknown
 export type GetTimingSettingsData = {
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -12747,7 +12748,7 @@ export type GetServerTimeError = unknown
 export type GetTimingTeamsData = {
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -12763,7 +12764,7 @@ export type GetTimingTeamsError = unknown
 export type GetTimingMatchesData = {
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -12939,7 +12940,7 @@ export type CreateTimingSequenceError =
 export type GetActiveTimingSequenceData = {
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }
@@ -13038,7 +13039,7 @@ export type DeleteRetractedTimeMarksError = unknown
 export type GetOfficialTimesData = {
     headers?: {
         /**
-         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. Which token kind a route accepts is stated in its description.
+         * Device token instead of a session, for shared devices that cannot log in (station boards, displays, stream stages). Only consulted when the request carries no session. Every rejection - unknown, revoked, expired, wrong event, wrong target - answers 401 without saying which it was. A valid token whose app (timing, boards, livestream) is switched off for the event answers 403 EVENT_APP_INACTIVE (ADR-0125); it works again once the app is switched on. Which token kind a route accepts is stated in its description.
          */
         'X-Timing-Device-Token'?: string
     }

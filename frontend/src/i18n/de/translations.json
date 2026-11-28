@@ -4101,6 +4101,7 @@
       "banner": {
         "reconnecting": "Verbindung wird wiederhergestellt…",
         "unauthorized": "Sitzung abgelaufen, bitte neu anmelden",
+        "appInactive": "Die Zeitnahme ist für diese Veranstaltung abgeschaltet. Dieses Gerät verbindet sich von selbst wieder, sobald sie eingeschaltet ist.",
         "clockDegraded": "Uhrsynchronisierung beeinträchtigt – Zeiten könnten ungenau sein",
         "queuedMarks_one": "{{count}} Zeit noch nicht übertragen",
         "queuedMarks_other": "{{count}} Zeiten noch nicht übertragen",

@@ -95,11 +95,17 @@ class EventAppsTest {
         !TimingDeviceTokenService.validate(issued.token, eventId, stationId)
 
         !EventSettingsService.updateSetup(eventId, userId, EventSetupRequest(apps = all - EventAppKey.timing))
-        assertKIOFails(TimingError.DeviceTokenInvalid) {
+        // Ein gültiger Link sagt unterscheidbar, dass seine App ruht – das Gerät zeigt dann „abgeschaltet“
+        // statt „Sitzung abgelaufen“ und wartet auf das Einschalten.
+        assertKIOFails(TimingError.DeviceAppInactive) {
             TimingDeviceTokenService.validate(issued.token, eventId, stationId)
         }
-        assertKIOFails(TimingError.DeviceTokenInvalid) {
+        assertKIOFails(TimingError.DeviceAppInactive) {
             TimingDeviceTokenService.validateForEvent(issued.token, eventId)
+        }
+        // Wer keinen gültigen Link hat, erfährt nichts über die Apps der Veranstaltung.
+        assertKIOFails(TimingError.DeviceTokenInvalid) {
+            TimingDeviceTokenService.validateForEvent("kein-gueltiges-token", eventId)
         }
 
         !EventSettingsService.updateSetup(eventId, userId, EventSetupRequest(apps = all))
