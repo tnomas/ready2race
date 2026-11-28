@@ -530,3 +530,30 @@ Testdaten: Lauf-DB `r2r_apps_b2` (Ausrichter A `ausrichter`, B „Review-Ausrich
 | B4b-16 | Kontextwechsel ohne Neuladen: Leitung B `/organizer` → Veranstaltung von B → `/organizer`; anonym `/o/review-b` → „Start“ | Logo/Farben von B nur in der Veranstaltung bzw. auf der Einstiegsseite, zurück sofort Installation | Review 28.11. gegen 8141 gesehen (Logo von B erscheint und verschwindet; Wechsel per Router, kein Neuladen) |
 | B4b-17 | Absendername mit Zeilenumbruch bzw. Tab, Antwortadresse leer | 422; leer = wie die Installation (204) | Review 28.11. vor der Korrektur gegen 8141: CRLF wurde gespeichert; mit Review-Jar 422 bzw. 204 gesehen; per Test (`OrganizerAppearanceTest`) |
 | B4b-18 | `GET /organizer/{id}/logo` eines SVG | `X-Content-Type-Options: nosniff`, CSP mit `sandbox`, `attachment` | per Test; Review 28.11. gegen 8141 mit Review-Jar: Kopfzeilen gesehen, Logo auf `/o/review-b` lädt weiter (8×8) |
+
+## Block C3 – Bereiche „Ausrichter“ und „Plattform“ (ADR-0127, 28.11.2026)
+
+Testdaten: Lauf-DB `r2r_apps_b2` (Ausrichter A `ausrichter`, B `review-b`), Betreiber-Konten `c3-betreiber@test.invalid`
+(Admin, plattformweit) und `c3-betreiber-2@test.invalid` (im Nachtest auf B herabgestuft), neuer Ausrichter „Kieler
+Testclub C3“ (`kieler-testclub-c3`, Leitung eingeladen: `c3-leitung-kiel@test.invalid`). Vorschau `b2-vorschau` (5180 →
+8141). Ein Ausrichter: 5179 → 8139 (altes Backend, nur Oberfläche).
+
+| Nr. | Schritt | Erwartung | Stand |
+|---|---|---|---|
+| C3-1 | Ein Ausrichter (5179 → 8139): Admin und Wettkampfleitung öffnen die Verwaltung | kein Umschalter, keine Auswahl, Seite „Erscheinungsbild & Absender“ wie bisher; Wettkampfleitung: Vereine oben, Bereich „Ausrichter“ mit Konten, kein Bereich „Plattform“ | 28.11. im Browser gesehen (Admin `/organizer`, Leitung Dashboard); „Plattform › Ausrichter“ braucht das neue Backend (8139 kennt die Route nicht) |
+| C3-2 | Betreiber, zwei Ausrichter, ohne Auswahl: `/organizer` | Auswahl „Für welchen Ausrichter arbeiten Sie?“ mit beiden Ausrichtern statt Fehlerseite | 28.11. gegen 8141 gesehen |
+| C3-3 | Auswahl B, dann im Umschalter A | Seite zeigt B, danach A (Name, Kurzadresse), `organizer.selected` gesetzt | 28.11. gegen 8141 gesehen (Wahl im Umschalter per `element.click()`, Klick per Maus schloss das Menü im Pane) |
+| C3-4 | Plattform › Ausrichter | je Ausrichter Kurzadresse mit Link, Zahl der Veranstaltungen (veröffentlicht), Leitung bzw. „eingeladen“ bzw. „keine Leitung“; „Gewählt“/„Wählen“ | 28.11. gegen 8141 gesehen, auch bei 375 px ohne waagrechtes Scrollen |
+| C3-5 | Ausrichter anlegen mit Einladung der Leitung | Kurzadresse aus dem Namen vorgeschlagen; Karte „Leitung eingeladen“, erscheint im Umschalter ohne Neuanmeldung | 28.11. gegen 8141 gesehen (Formular per Skript gefüllt); Mail der Einladung nicht angesehen |
+| C3-6 | Ausrichter anlegen mit „Vorlagen kopieren von A“ | Kataloge, Dokument-/Urkundenvorlagen, Mailvorlagen, Vorgaben bei neuem Ausrichter; Original unverändert | per Test (`OrganizerTemplateCopyTest`, `PlatformOrganizerTest`); in der App offen |
+| C3-7 | Kurzadresse eines anderen Ausrichters, zwei gleichzeitige Speichervorgänge | 409 „schon vergeben“, kein 500 | per Test (zwei echte Transaktionen); in der App offen |
+| C3-8 | Konten › plattformweite Zuweisungen: zweiten Betreiber auf B herabstufen | Satz „wird dort zur Leitung des Ausrichters“; danach nur noch Leitung bei B; eigene Zeile ohne Knopf | 28.11. gegen 8141 gesehen (Dialog per Skript bedient), Datenbank geprüft |
+| C3-9 | Systemkonto stuft den letzten persönlichen Betreiber herab | 409 `LAST_OPERATOR`, Zuweisung bleibt | 28.11. per API gegen 8141 gesehen; per Test (auch Konto-Dialog) |
+| C3-10 | Konto-Dialog als Betreiber ohne Auswahl (zwei Ausrichter) | keine Rollenauswahl, Hinweis „erst Ausrichter wählen“; Server 400 statt Hochheben | Server per Test (`PlatformAssignmentTest`); Hinweis statt Rollenauswahl 28.11. gegen 8141 gesehen |
+| C3-11 | Alte Adressen `/config?tab=organisation#worktypes`, `/role` | „Vorlagen: Helfer“ bzw. „Mitglieder & Rollen“ | 28.11. gegen 8141 gesehen |
+| C3-12 | Menü „Veranstaltung ▾“ eines Betreibers bei zwei Ausrichtern | Veranstaltungen beider, nach Ausrichter gruppiert | 28.11. gegen 8141 gesehen |
+| C3-13 | Wurzel `/` anonym, zwei Ausrichter mit Veröffentlichungen | Gruppen „Ausrichter“ und „Review-Ausrichter B“, je „Zur Seite des Ausrichters“ | 28.11. gegen 8141 gesehen; mit einem Ausrichter (8139) Startseite wie bisher, Gruppierung greift ohne `organizerId` nicht |
+| C3-14 | Leitung eines Ausrichters: `/platform/organizers`, `GET /platform/assignment` | Weiterleitung bzw. 403 | per Test; in der App offen |
+| C3-15 | Rechnungen als Betreiber ohne Auswahl | Auswahl statt Fehler | 28.11. gegen 8141 gesehen |
+| C3-16 | Daten (WebDAV) mit gewähltem Ausrichter | Satz nennt den Ausrichter; Export mit `X-Organizer` | Satz gegen 8141 gesehen; Export selbst offen |
+| C3-17 | Erscheinungsbild eines Ausrichters zurücksetzen | Rückfrage „… sehen danach aus wie die Installation“ | offen |

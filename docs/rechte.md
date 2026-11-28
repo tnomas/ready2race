@@ -168,12 +168,30 @@ Rollen verwalten: `ROLE`. Rollen zuweisen: `STAFF`. `UPDATE USER GLOBAL` bearbei
 - Ein Konto nur an einer Veranstaltung sieht außerhalb keine Schreibknöpfe und keine Verwaltung, an anderen
   Veranstaltungen „Für diese Veranstaltung hast du keine App“, an seiner genau seine Rolle ohne „nur beim Ausrichter“.
 - **Team der Veranstaltung:** „Veranstaltung einrichten“ › Team (READ STAFF zum Sehen, UPDATE STAFF zum Ändern, jeweils
-  an der Veranstaltung). **Team des Ausrichters:** Kontenverwaltung (`/user`) › Team des Ausrichters. Angeboten werden
+  an der Veranstaltung). **Team des Ausrichters:** Bereich „Ausrichter“ › Mitglieder & Rollen (`/organizer/members`,
+  ADR-0127). Angeboten werden
   die Rollen, die der Server als vergebbar meldet und die kein Plattform-Recht tragen (an einer Veranstaltung zählen
   Rechte „nur beim Ausrichter“ dabei nicht mit, wie bei der Vergabe dort); Rolle wechseln = neu zuweisen,
   dann alte entfernen. Der Konto-Dialog verwaltet nur Zuweisungen ohne Kontext und beim Ausrichter.
 - Einladung an eine Adresse mit Konto: Die Annahme-Seite bietet „Anmelden und annehmen“; angemeldet bestätigt sie mit
   dem Konto (`POST /user/invitation/confirm`).
+
+## Bereiche „Ausrichter“ und „Plattform“ (ADR-0127)
+
+- **Betreiber** = Konto außer dem Systemkonto mit einer Zuweisung ohne Kontext an eine Rolle mit mindestens einem
+  vollen Plattform-Privileg (Admin, Superadmin, Kopien). Nur Betreiber sehen den Bereich „Plattform“.
+- **Ausrichter anlegen und pflegen** (`GET|POST /platform/organizer`, `PUT /platform/organizer/{id}`) und
+  **plattformweite Zuweisungen** (`GET /platform/assignment`, `POST /platform/assignment/{id}/demote`): READ bzw. UPDATE
+  ADMINISTRATION (nur ohne Kontext). Die erste Leitung eines neuen Ausrichters bekommt den Job „Leitung des Ausrichters“
+  nach den Regeln des Teams; Herabstufen prüft die drei Vergaberegeln.
+- **Herabstufen:** Zuweisung ohne Kontext → beim gewählten Ausrichter; eine Betreiber-Rolle wird dort zur Leitung des
+  Ausrichters, jede andere bleibt dieselbe.
+- **Letzter Betreiber:** Bliebe nach Konto-Dialog, Herabstufen oder Rollenänderung kein Betreiber, antwortet die Anfrage
+  409 `LAST_OPERATOR` (`PlatformOperators.requireRemaining`, eine Stelle).
+- **Erreichbare Ausrichter:** `GET /login` liefert `organizers` (Betreiber alle, sonst die der Zuweisungen); bei mehreren
+  wählt die Oberfläche einen aus und sendet ihn als `X-Organizer`, ohne Auswahl zeigt sie die Auswahl statt der Seite.
+- **Konto-Dialog und Einladung:** Eine Rolle ohne Plattform-Recht landet beim Ausrichter der Anfrage; ohne
+  bestimmbaren 400 `ORGANIZER_REQUIRED` (nie mehr plattformweit).
 
 ## Systemverwaltete Rollen
 

@@ -229,6 +229,11 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   `MailSender.Organizer(event.organizer)`, Konto-Mails der Plattform `MailSender.Platform`); die technische
   Absenderadresse bleibt die des SMTP-Kontos. Mailvorlagen verlangen READ/UPDATE TEMPLATE; der WebDAV-Export gehört
   dem Ausrichter des Kontexts (`webdav_export_process.organizer`).
+- **Plattform (ADR-0127):** `app/organizer/boundary/platform.kt` – Ausrichter anlegen (auch als Kopie der Vorlagen,
+  `OrganizerTemplateCopy`) und pflegen, plattformweite Zuweisungen herabstufen; READ/UPDATE ADMINISTRATION. Betreiber =
+  Konto außer dem Systemkonto mit plattformweiter Rolle mit vollem Plattform-Recht; jeder Schreibweg, der plattformweite
+  Zuweisungen oder Rollenrechte ändert, ruft danach `PlatformOperators.requireRemaining` (409 `LAST_OPERATOR`).
+  `GET /login` nennt die erreichbaren Ausrichter (`organizers`).
 - **Websockets:** `/api/ws/event/{eventId}/{timing|info|board/{id}|stream/{id}}`; Änderungen werden
   über Change-Marker und Broadcaster (`eventInfo`, `timing`, `stream`) verteilt.
 - **Konfiguration:** `backend/template.env` listet alle Schlüssel; `MODE=DEV` schaltet CORS ein,
@@ -319,7 +324,14 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Installation. Kontext bestimmt nur `themeScopeOf` (`contexts/theme/themeScopeLogic.ts`), angewendet wird nur im
   `ThemeProvider` (erst wenn geladen); Logo und Schrift über `useThemeConfig().logoUrl`, nie selbst aus `Config` bauen.
   Das Theme der Installation bearbeitet `ThemeConfigForm`, das eines Ausrichters derselbe Baustein `ThemeEditor` auf
-  der Seite „Ausrichter“ (`/organizer`, dort auch die Mailvorlagen).
+  der Seite „Erscheinungsbild & Absender“ (`/organizer`, dort auch die Mailvorlagen).
+- **Bereiche der Verwaltung (ADR-0127):** außerhalb einer Veranstaltung „Ausrichter“ (`/organizer`, `/organizer/members`,
+  `/organizer/templates[/timing|/helpers]`, `/organizer/data`) und „Plattform“ nur für Betreiber (`/platform/organizers`,
+  `/user`, `/club`, `/material/admin`, `/administration`); welcher Eintrag wo steht, sagt nur
+  `components/sidebar/managementNavLogic.ts`. Der Ausrichter der Verwaltung ist `useUser().organizerId` (bei einem
+  erreichbaren dieser, bei mehreren die Auswahl, sonst keiner); geschrieben wird die Auswahl nur über `selectOrganizer`
+  (`organizer.selected`, Kopfzeile `X-Organizer` nur bei mehreren). Seiten mit Daten des Ausrichters stehen hinter
+  `OrganizerGate` (Auswahl statt 400). Alte Adressen `/config` und `/role` leiten um.
 - **Bausteine:** Seitenköpfe, Leer-, Lade- und Fehlerzustände kommen aus `@components/ui`. `PageHeader` ist
   das **einzige `h1`** einer Seite (Breadcrumbs über `utils/navigation/breadcrumbs.ts`). Apps, ihre Bereiche,
   Sichtbarkeit, Zahnrad und Rückwege stehen nur in `pages/event/eventApps.ts` (ADR-0112); Kopfleiste (Veranstaltung ▾,
@@ -514,8 +526,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | App | Arbeitsplatz in der Veranstaltung (Regattabüro, Zeitnahme, Schiedsrichter …); App-Verzeichnis `pages/event/eventApps.ts` (ADR-0112); je Veranstaltung aktiviert (`event.apps`, ADR-0125): eine abgeschaltete App erscheint nirgends, ihre Geräte-Links ruhen, ihre Daten bleiben |
 | Startseite der Veranstaltung | Einstieg in eine Veranstaltung mit Zustand je App (`EventStartPage`); „Betrieb“ gibt es nur noch als „Betrieb ab“ je Tag |
 | Zuweisung / Geltungsbereich | Konto + Rolle, plattformweit, beim Ausrichter oder an einer Veranstaltung; wirksamer Bereich = Minimum aus Privileg und Kontext: eigener (OWN) · Veranstaltung · Ausrichter · Plattform (ADR-0115) |
-| Betreiber | Konto mit plattformweiter Rolle mit Plattform-Rechten (Admin, Superadmin); arbeitet in jeder Veranstaltung |
-| Team | die Zuweisungen einer Veranstaltung bzw. eines Ausrichters (`/…/staff`); Fläche `components/team/TeamPanel.tsx` in „Veranstaltung einrichten“ › Team bzw. Konten › Team des Ausrichters; Rolle wechseln = neu zuweisen, alte entfernen; der Konto-Dialog verwaltet nur Zuweisungen ohne Kontext und beim Ausrichter (ADR-0124) |
+| Betreiber | Konto (außer dem Systemkonto) mit plattformweiter Rolle mit vollem Plattform-Recht (Admin, Superadmin); arbeitet in jeder Veranstaltung, erreicht jeden Ausrichter, sieht den Bereich „Plattform“; der letzte lässt sich nicht herabstufen (ADR-0127) |
+| Team | die Zuweisungen einer Veranstaltung bzw. eines Ausrichters (`/…/staff`); Fläche `components/team/TeamPanel.tsx` in „Veranstaltung einrichten“ › Team bzw. Ausrichter › Mitglieder & Rollen; Rolle wechseln = neu zuweisen, alte entfernen; der Konto-Dialog verwaltet nur Zuweisungen ohne Kontext und beim Ausrichter (ADR-0124) |
 | Job / Kopie | Job = statische Rolle aus `Job.kt` (u. a. Leitung des Ausrichters `…0013`: jedes volle Nicht-Plattform-Recht; Anzeigen `…0024`: Boards, Pausen, Hinweis für alle; Helfer-Koordination `…0034`: Aufgaben, Schichten, Team, Helfer-Apps; Sprecher nur lesend); Kopie = eigene Rolle eines Ausrichters mit Job-Schlüssel, Grundlinie in `role_job_baseline` (ADR-0119) |
 | Abschnitt der Veranstaltung | Teil der Einstellungen mit eigenem Endpunkt und dem Recht seines Bereichs: Einrichten, Planung, Meldungen, Renntag, Ergebnisse, Kasse, Anzeigen (ADR-0119) |
 | Vorgabe des Ausrichters | Bankverbindung bzw. Kontakt ohne Veranstaltung; gilt, solange die Veranstaltung keine eigene Zuordnung hat (`inherited`) |
