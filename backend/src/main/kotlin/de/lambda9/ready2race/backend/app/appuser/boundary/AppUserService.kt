@@ -218,7 +218,7 @@ object AppUserService {
             // Seit B2 (ADR-0115) verwaltet dieser Dialog die Zuweisungen ohne Kontext und die beim
             // Ausrichter der Anfrage; Zuweisungen an Veranstaltungen und bei anderen Ausrichtern
             // bleiben unberührt (dafür gibt es die Team-Routen).
-            val organizer = (!OrganizerContext.requestContext())?.organizerId
+            val organizer = !OrganizerContext.ofRequestOrNull()
             val managed = !AppUserHasRoleRepo.getDialogManaged(targetUserId, organizer).orDie()
             val current = managed.map { it.role!! }.toSet()
             val wanted = requestedRoles.filter { it !in ROLES_MANAGED_ELSEWHERE }.toSet()
@@ -378,7 +378,7 @@ object AppUserService {
             request.roles.associateWith { target }
         } else {
             !RoleService.checkAssignable(inviter, request.roles, existing?.id)
-            val organizer = (!OrganizerContext.requestContext())?.organizerId
+            val organizer = !OrganizerContext.ofRequestOrNull()
             (!RoleService.defaultContexts(request.roles, organizer)).mapValues { (_, org) -> org to null }
         }
         !AppUserInvitationHasRoleRepo.create(
