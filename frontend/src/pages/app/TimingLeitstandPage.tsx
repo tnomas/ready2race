@@ -24,10 +24,7 @@ import {
     LEITSTAND_SETUP_PARTS,
     LeitstandSetupPart,
 } from '@components/timing/leitstand/setup/leitstandSetup.ts'
-
-type LeitstandTab = 'overview' | 'times' | 'results' | 'devices'
-
-const TABS: LeitstandTab[] = ['overview', 'times', 'results', 'devices']
+import {LEITSTAND_TABS, LeitstandTab} from '@components/timing/leitstand/leitstandTabs.ts'
 
 /**
  * The Leitstand (control desk): one fullscreen board with the event's whole timing state, for the
@@ -36,7 +33,8 @@ const TABS: LeitstandTab[] = ['overview', 'times', 'results', 'devices']
  * Three tabs, deliberately in the order the work happens: **Zeiten** (every captured mark across all
  * stations, with assignment/retract corrections and the explicit delete of retracted times),
  * **Ergebnisse** (per-team official times: compute, override/penalty/status, push into the results
- * flow) and **Geräte** (hardware device tokens).
+ * flow) and **Geräte** (Posten öffnen und teilen, mobile Erfassung, Geräte-Zugänge – seit W2 der einzige
+ * Ort dafür für alle mit UPDATE TIMING).
  *
  * Gated on `updateTimingGlobal` (the timing app's right, ADR-0117) — unlike the station boards, which run on the broader
  * `updateAppTimingGlobal` operator privilege. Everything here writes into the event's results.
@@ -58,6 +56,8 @@ export type TimingLeitstandPageProps = {
      * Konto-Menü), in der Helfer-App zurück zur Postenwahl.
      */
     close: WorkplaceCloseAction
+    /** Reiter beim Öffnen (`?tab=` unter der Veranstaltung), sonst die Übersicht. */
+    initialTab?: LeitstandTab
     /**
      * Einrichten (ADR-0118): Strecke, Abläufe, Profile, Grundlagen — der Leitstand ist der Ort, an
      * dem die Zeitnahme eingerichtet wird. Nur unter der Veranstaltung (`?setup=`), nicht im
@@ -69,7 +69,7 @@ export type TimingLeitstandPageProps = {
     }
 }
 
-const TimingLeitstandPage = ({eventId, close, setup}: TimingLeitstandPageProps) => {
+const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstandPageProps) => {
     const {t} = useTranslation()
     const user = useUser()
     const navigate = useNavigate()
@@ -86,7 +86,7 @@ const TimingLeitstandPage = ({eventId, close, setup}: TimingLeitstandPageProps) 
 
     // Die Übersicht ist die Standardansicht: Posten-Streifen plus die zuletzt aktiven Läufe -
     // die Detail-Reiter (Zeiten, Ergebnisse, Geräte) bleiben dahinter bestehen.
-    const [tab, setTab] = useState<LeitstandTab>('overview')
+    const [tab, setTab] = useState<LeitstandTab>(initialTab ?? 'overview')
     const setupPart = setup?.part
 
     const clock = useServerClock()
@@ -259,7 +259,7 @@ const TimingLeitstandPage = ({eventId, close, setup}: TimingLeitstandPageProps) 
                         variant="scrollable"
                         allowScrollButtonsMobile
                         sx={{flex: 1, minWidth: 0}}>
-                        {TABS.map(value => (
+                        {LEITSTAND_TABS.map(value => (
                             <Tab
                                 key={value}
                                 value={value}

@@ -3902,10 +3902,8 @@
       "title": "Dommer"
     },
     "station": {
-      "tabTitle": "Poster",
       "name": "Navn",
       "type": "Type",
-      "sorting": "Sortering",
       "types": {
         "START": "Start",
         "SPLIT": "Mellemtid",
@@ -4472,6 +4470,17 @@
         },
         "loadError": "Tidtagningsindstillingerne kunne ikke indlæses."
       }
+    },
+    "stationList": {
+      "heading": "Poster",
+      "hint": "Åbn en posts registrering eller del den til en enhed via link.",
+      "hintOpen": "Åbn registreringen for en post.",
+      "emptyLeitstand": "Endnu ingen poster. De oprettes under Opsæt › Bane.",
+      "emptyOpen": "Endnu ingen poster. Tidtagningslederen opretter dem i kontrolpulten.",
+      "loadError": "Posterne kunne ikke indlæses.",
+      "mobileCapture": "Mobil registrering",
+      "mobileCaptureHint": "Bemand en post på telefonen: i hjælper-appen, i eget vindue.",
+      "devicesHeading": "Enhedsadgange"
     }
   },
   "caterer": {
@@ -5476,7 +5485,6 @@
       "dashboard": "Dashboard",
       "leitstand": "Kontrolcenter",
       "stations": "Poster",
-      "mobileCapture": "Mobil registrering",
       "boards": "Boards",
       "speakerBoard": "Speaker-board",
       "director": "Regi",
@@ -5552,12 +5560,6 @@
         "registered": "Tilmelding indsendt",
         "notRegistered": "Endnu ingen tilmelding"
       }
-    },
-    "stations": {
-      "hint": "Åbn en posts registrering eller del den til en enhed via link.",
-      "setupHint": "Opret og indstil poster: i kontrolrummet under Opsæt › Bane.",
-      "setupLink": "Åbn bane",
-      "hintOpen": "Åbn registreringen for en post."
     },
     "inactive": {
       "title": "{{app}} er ikke aktiveret for dette stævne",
@@ -6281,6 +6283,7 @@
   "workplace": {
     "names": {
       "leitstand": "Kontrolpult",
+      "stations": "Poster",
       "director": "Regi",
       "speaker": "Speaker"
     },

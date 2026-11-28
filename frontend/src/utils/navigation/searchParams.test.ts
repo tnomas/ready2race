@@ -30,10 +30,10 @@ describe('validateEventIndexSearch', () => {
         expect(result.day).toBeUndefined()
     })
 
-    it('verwirft die alten Bereiche Übersicht und Betrieb (⇒ Startseite)', () => {
+    it('verwirft die alten Bereiche Übersicht, Betrieb und Posten (⇒ Weiterleitung der Route)', () => {
         expect(validateEventIndexSearch({tab: 'general'}).tab).toBeUndefined()
         expect(validateEventIndexSearch({tab: 'betrieb'}).tab).toBeUndefined()
-        expect(validateEventIndexSearch({tab: 'stations'}).tab).toBe('stations')
+        expect(validateEventIndexSearch({tab: 'stations'}).tab).toBeUndefined()
     })
 
     it('kommt ohne Search aus (alte Links)', () => {

@@ -28,6 +28,8 @@ import {
     areaNameKey,
     soleWorkplace,
     workplaceOf,
+    WORKPLACE_NAME_KEYS,
+    timingStationsLink,
     roleOfInactiveApp,
     resolveSettingsSection,
     settingsLinkFor,
@@ -273,12 +275,14 @@ describe('App-Verzeichnis: wer sieht welche App', () => {
         expect(resolveEventTab('registrations', judge)).toBeNull()
     })
 
-    test('Job Zeitnahme bedient Leitstand, Posten und Erfassung (UPDATE TIMING seit B3b)', () => {
+    test('Job Zeitnahme steigt im Leitstand ein, nur APP_TIMING auf der Posten-Seite (W2)', () => {
         expect(appIds(timekeeper)).toEqual(['raceOffice', 'timing'])
-        expect(areaIds(timekeeper, 'timing')).toEqual(['leitstand', 'stations', 'mobileCapture'])
-        expect(startPageRedirect(timekeeper)?.id).toBe('stations')
-        // Nur erfassen (Helfer-App): Posten und Erfassung, kein Leitstand.
-        expect(areaIds(capturing, 'timing')).toEqual(['stations', 'mobileCapture'])
+        // Posten öffnen, teilen und die mobile Erfassung liegen im Leitstand unter „Geräte“.
+        expect(areaIds(timekeeper, 'timing')).toEqual(['leitstand'])
+        expect(startPageRedirect(timekeeper)?.id).toBe('leitstand')
+        // Nur erfassen (APP_TIMING): die Posten-Seite, kein Leitstand.
+        expect(areaIds(capturing, 'timing')).toEqual(['stations'])
+        expect(startPageRedirect(capturing)?.id).toBe('stations')
     })
 
     test('Sprecher liest Anzeigen und landet am Sprecher-Board; Anzeigen bedient die Anzeigen', () => {
@@ -483,8 +487,11 @@ describe('App-Verzeichnis: Ziele', () => {
     })
 
     test('Einstieg einer App bevorzugt einen Bereich im Rahmen', () => {
+        // Die Zeitnahme hat keinen mehr (W2): Einstieg ist der Leitstand.
         const timing = visibleEventApps(admin).find(a => a.id === 'timing')!
-        expect(appEntryArea(timing, admin).id).toBe('stations')
+        expect(appEntryArea(timing, admin).id).toBe('leitstand')
+        const helpers = visibleEventApps(admin).find(a => a.id === 'helpers')!
+        expect(appEntryArea(helpers, admin).id).toBe('team')
         // Livestream hat nur die Regie (Arbeitsplatz): die Szenen richtet man dort ein.
         const livestream = visibleEventApps(admin).find(a => a.id === 'livestream')!
         expect(appEntryArea(livestream, admin).id).toBe('director')
@@ -549,8 +556,8 @@ describe('App-Verzeichnis: Ziele', () => {
             params: {eventId: 'e2'},
             search: {tab: 'competitions'},
         })
-        const stations = locateInEvent({segment: null, tab: 'stations'}, admin)
-        expect(switchEventLink('e2', {app: stations!.app, area: null})).toEqual({
+        const timing = locateInEvent({segment: 'timing', tab: null}, admin)
+        expect(switchEventLink('e2', {app: timing!.app, area: null})).toEqual({
             to: '/event/$eventId',
             params: {eventId: 'e2'},
         })
@@ -566,14 +573,15 @@ describe('App-Verzeichnis: Ziele', () => {
         // Sprecher und Livestream haben nur einen Arbeitsplatz: oben erscheinen sie nicht.
         expect(apps.map(a => a.app.id)).not.toContain('speaker')
         expect(apps.map(a => a.app.id)).not.toContain('livestream')
-        // Die Zeitnahme behält bis W2 ihre Seiten im Rahmen: oben mit den Posten.
-        const timing = apps.find(a => a.app.id === 'timing')
-        expect(timing?.entry.id).toBe('stations')
+        // Die Zeitnahme hat keine Seiten im Rahmen mehr (W2): nur unten, als Leitstand.
+        expect(apps.map(a => a.app.id)).not.toContain('timing')
         // Kein Eintrag oben führt in einen Arbeitsplatz.
         expect(apps.every(a => workplaceOf(a.entry.target) === null)).toBe(true)
 
-        // Nur Posten (APP_TIMING): kein Leitstand.
-        expect(appSwitcherEntries(capturing).workplaces).toEqual([])
+        // Nur Posten (APP_TIMING): die Posten-Seite statt des Leitstands, oben nichts der Zeitnahme.
+        const capture = appSwitcherEntries(capturing)
+        expect(capture.workplaces.map(w => w.workplace)).toEqual(['stations'])
+        expect(capture.apps.map(a => a.app.id)).not.toContain('timing')
         const director = appSwitcherEntries(streamDirector)
         expect(director.workplaces.map(w => w.workplace)).toEqual(['director'])
         expect(director.apps.map(a => a.app.id)).not.toContain('livestream')
@@ -584,19 +592,22 @@ describe('App-Verzeichnis: Ziele', () => {
             'leitstand',
         )
         expect(workplaceOf({kind: 'workplace', workplace: 'speaker'})).toBe('speaker')
-        expect(workplaceOf({kind: 'tab', tab: 'stations'})).toBeNull()
+        expect(workplaceOf({kind: 'tab', tab: 'schedule'})).toBeNull()
         expect(workplaceOf({kind: 'external', external: 'helperApp'})).toBeNull()
         const speakerArea = EVENT_APPS.flatMap(a => a.areas).find(a => a.id === 'speakerBoard')!
         expect(areaNameKey(speakerArea)).toBe('workplace.names.speaker')
         const stationsArea = EVENT_APPS.flatMap(a => a.areas).find(a => a.id === 'stations')!
-        expect(areaNameKey(stationsArea)).toBe('apps.areas.stations')
+        expect(areaNameKey(stationsArea)).toBe('workplace.names.stations')
+        const teamArea = EVENT_APPS.flatMap(a => a.areas).find(a => a.id === 'team')!
+        expect(areaNameKey(teamArea)).toBe('apps.areas.team')
     })
 
     test('soleWorkplace: wer nur einen Arbeitsplatz bedient, bleibt im selben Fenster', () => {
         expect(soleWorkplace(streamDirector)).toBe('director')
         expect(soleWorkplace(announcer)).toBe('speaker')
-        // Die Zeitnahme landet auf den Posten im Rahmen, nicht im Leitstand.
-        expect(soleWorkplace(timekeeper)).toBeNull()
+        // Wer nur die Zeitnahme bedient, landet im Leitstand bzw. auf der Posten-Seite (W2).
+        expect(soleWorkplace(timekeeper)).toBe('leitstand')
+        expect(soleWorkplace(capturing)).toBe('stations')
         expect(soleWorkplace(admin)).toBeNull()
         expect(soleWorkplace(judge)).toBeNull()
     })
@@ -642,9 +653,7 @@ describe('App-Verzeichnis: Aktivierung je Veranstaltung (ADR-0125)', () => {
         const access = only(admin, ['raceOffice', 'referee'])
         expect(inactiveAppAt({segment: 'material', tab: 'requests'}, access)?.id).toBe('material')
         expect(inactiveAppAt({segment: 'timing', tab: null}, access)?.id).toBe('timing')
-        expect(inactiveAppAt({segment: null, tab: 'stations'}, access)?.id).toBe('timing')
         expect(inactiveAppAt({segment: 'streamPanel', tab: null}, access)?.id).toBe('livestream')
-        expect(resolveEventTab('stations', access)).toBeNull()
         // Aktive Apps und gemeinsame Reiter des Regattabüros bleiben unberührt.
         expect(inactiveAppAt({segment: 'liveDashboard', tab: null}, access)).toBeNull()
         expect(inactiveAppAt({segment: null, tab: 'competitions'}, access)).toBeNull()
@@ -681,6 +690,78 @@ describe('App-Verzeichnis: Aktivierung je Veranstaltung (ADR-0125)', () => {
         expect(
             inactiveAppAt({segment: 'streamPanel', tab: null}, only(readOnly, ['raceOffice'])),
         ).toBeNull()
+    })
+})
+
+describe('Zeitnahme ohne Zwischenseite (W2)', () => {
+    const only = (access: EventAppAccess, activeApps: EventAppKey[]): EventAppAccess => ({
+        ...access,
+        activeApps,
+    })
+
+    test('kein Bereich der Zeitnahme im Rahmen; ?tab=stations ist kein Reiter mehr', () => {
+        expect(resolveEventTab('stations', admin)).toBeNull()
+        expect(locateInEvent({segment: null, tab: 'stations'}, admin)).toBeNull()
+        for (const access of [admin, competitionManagement, timekeeper, capturing]) {
+            const timing = visibleEventApps(access).find(a => a.id === 'timing')!
+            expect(timing.visibleAreas.every(ar => workplaceOf(ar.target) !== null)).toBe(true)
+        }
+        expect(EVENT_APPS.flatMap(a => a.areas).map(a => a.id)).not.toContain('mobileCapture')
+    })
+
+    test('Weiterleitung von ?tab=stations: Leitstand › Geräte, Posten-Seite oder Startseite', () => {
+        const devices = {
+            to: '/event/$eventId/timing/leitstand',
+            params: {eventId: 'e1'},
+            search: {tab: 'devices'},
+        }
+        expect(timingStationsLink('e1', admin)).toEqual(devices)
+        expect(timingStationsLink('e1', timekeeper)).toEqual(devices)
+        expect(timingStationsLink('e1', capturing)).toEqual({
+            to: '/event/$eventId/timing/stations',
+            params: {eventId: 'e1'},
+        })
+        const start = {to: '/event/$eventId', params: {eventId: 'e1'}}
+        expect(timingStationsLink('e1', finance)).toEqual(start)
+        expect(timingStationsLink('e1', readOnly)).toEqual(start)
+        // Abgeschaltete Zeitnahme: auch die Leitung landet auf der Startseite.
+        expect(timingStationsLink('e1', only(admin, ['raceOffice']))).toEqual(start)
+    })
+
+    test('die Posten-Seite ist ein Arbeitsplatz unter der Zeitnahme', () => {
+        expect(areaLink('e1', {kind: 'workplace', workplace: 'stations'})).toEqual({
+            to: '/event/$eventId/timing/stations',
+            params: {eventId: 'e1'},
+        })
+        expect(WORKPLACE_NAME_KEYS.stations).toBe('workplace.names.stations')
+        expect(locateInEvent({segment: 'timing', tab: null}, capturing)?.area?.id).toBe('stations')
+        expect(
+            inactiveAppAt({segment: 'timing', tab: null}, only(capturing, ['raceOffice']))?.id,
+        ).toBe('timing')
+        // Startseite: die Karte führt in den Arbeitsplatz der Person.
+        const byId = (access: EventAppAccess) =>
+            visibleEventApps(access).find(a => a.id === 'timing')!
+        expect(appPrimaryArea(byId(admin), admin).id).toBe('leitstand')
+        expect(appPrimaryArea(byId(capturing), capturing).id).toBe('stations')
+    })
+
+    test('jeder Arbeitsplatz hat seinen Namen in de, en und da', () => {
+        const lookup = (tree: unknown, key: string) =>
+            key
+                .split('.')
+                .reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], tree)
+        for (const tree of [deTranslations, enTranslations, daTranslations])
+            for (const key of Object.values(WORKPLACE_NAME_KEYS))
+                expect(typeof lookup(tree, key), key).toBe('string')
+    })
+
+    test('„Zeitnahme einrichten ↗“ nur mit UPDATE TIMING, nie für die Posten-Seite', () => {
+        const workplacesOf = (access: EventAppAccess) =>
+            settingsNav(access)
+                .find(g => g.id === 'workplaces')
+                ?.entries.map(e => (e.kind === 'workplace' ? e.workplace : e.id))
+        expect(workplacesOf(timekeeper)).toEqual(['leitstand'])
+        expect(workplacesOf(capturing)).toBeUndefined()
     })
 })
 

@@ -55,10 +55,11 @@ import {
 } from './pages/organizer/organizerTemplatesLogic.ts'
 import {readRememberedEvent} from './components/qrApp/appMemory.ts'
 import {browserStore, readLastEvent} from './utils/navigation/lastEvent.ts'
-import {startPageRedirect} from './pages/event/eventApps.ts'
+import {startPageRedirect, timingStationsLink} from './pages/event/eventApps.ts'
 import {useWorkplaceClose} from '@components/workplace/useWorkplaceClose.ts'
 import {legacySettingsRedirect, settingsSectionLink} from './pages/event/eventSettingsPageLogic.ts'
 import {parseLeitstandSetup} from './components/timing/leitstand/setup/leitstandSetup.ts'
+import {parseLeitstandTab} from './components/timing/leitstand/leitstandTabs.ts'
 import {scanRightsOf} from './components/qrApp/appAccess.ts'
 import {parseResultsTabSearch} from './pages/results/resultsTab.ts'
 import {Outlet} from '@tanstack/react-router'
@@ -171,6 +172,7 @@ const ChallengePage = lazyPage(() => import('./pages/challenge/ChallengePage.tsx
 const TimingStationSelectPage = lazyPage(() => import('./pages/app/TimingStationSelectPage.tsx'))
 const TimingBoardPage = lazyWithPreload(() => import('./pages/app/TimingBoardPage.tsx'))
 const TimingLeitstandPage = lazyWithPreload(() => import('./pages/app/TimingLeitstandPage.tsx'))
+const TimingStationsPage = lazyWithPreload(() => import('./pages/timing/TimingStationsPage.tsx'))
 const TimingStartDisplayPage = lazyWithPreload(
     () => import('./pages/app/TimingStartDisplayPage.tsx'),
 )
@@ -524,6 +526,12 @@ export const eventIndexRoute = createRoute({
                 replace: true,
             })
         }
+        // Die Zwischenseite „Posten" der Zeitnahme gibt es nicht mehr (Spec 5.2): in den Leitstand,
+        // Reiter „Geräte" (UPDATE TIMING), sonst auf die Posten-Seite (APP_TIMING), ohne Zeitnahme
+        // auf die Startseite. Im selben Fenster: eine alte Adresse, kein Weg aus der Hauptanwendung.
+        if (rawTab === 'stations') {
+            throw redirect({...timingStationsLink(params.eventId, context), replace: true})
+        }
         // Alte Adressen der Einstellungen (Lesezeichen, Mails): `?tab=settings#…` (bis 14.11.2026)
         // und `?settings=<app>[.<abschnitt>][&pane=device]` (Seitenfläche bis E2) führen auf die
         // Einstellungsseite bzw. wie bisher in den Arbeitsplatz von Zeitnahme und Livestream.
@@ -743,14 +751,16 @@ export const eventTimingRoute = createRoute({
 export const eventTimingLeitstandRoute = createRoute({
     getParentRoute: () => eventTimingRoute,
     path: 'leitstand',
-    // `?setup=course|flows|profiles|basics`: der Leitstand im Einrichten-Zustand (Zahnrad der App
-    // Zeitnahme, ADR-0118).
-    validateSearch: ({setup}: {setup?: string} & SearchSchemaInput) => ({
+    // `?setup=course|flows|profiles|basics`: der Leitstand im Einrichten-Zustand (Zahnrad im Kopf,
+    // ADR-0118). `?tab=` der Reiter, mit dem er öffnet (`devices` aus der alten Adresse
+    // `?tab=stations`); Reiterwechsel schreiben die Adresse nicht.
+    validateSearch: ({setup, tab}: {setup?: string; tab?: string} & SearchSchemaInput) => ({
         setup: parseLeitstandSetup(setup),
+        tab: parseLeitstandTab(tab),
     }),
     component: withPreload(TimingLeitstandPage, function EventTimingLeitstand() {
         const {eventId} = eventRoute.useParams()
-        const {setup} = eventTimingLeitstandRoute.useSearch()
+        const {setup, tab} = eventTimingLeitstandRoute.useSearch()
         const navigate = useNavigate()
         const user = useUser()
         // „Schließen“ des Arbeitsplatzes (Spec 5.3): Fenster schließen, Startseite, Konto-Menü.
@@ -759,6 +769,7 @@ export const eventTimingLeitstandRoute = createRoute({
             <TimingLeitstandPage
                 eventId={eventId}
                 close={close}
+                initialTab={tab}
                 setup={{
                     part: setup,
                     onChange: part =>
@@ -775,6 +786,30 @@ export const eventTimingLeitstandRoute = createRoute({
     beforeLoad: ({context, location}) => {
         // Wie die Seite selbst: das Recht der App Zeitnahme (UPDATE TIMING, ADR-0117).
         checkAuth(context, location, updateTimingGlobal)
+    },
+})
+
+// Die Posten-Seite (Spec 5.2): Arbeitsplatz für alle, die Posten besetzen, aber den Leitstand nicht
+// bedienen. Statisches Segment wie `leitstand` (gewinnt gegen `$stationId`). Zugelassen mit APP_TIMING
+// oder UPDATE TIMING (direkter Aufruf, Lesezeichen); im App-Verzeichnis führt sie nur, wer keinen
+// Leitstand hat.
+export const eventTimingStationsRoute = createRoute({
+    getParentRoute: () => eventTimingRoute,
+    path: 'stations',
+    component: withPreload(TimingStationsPage, function EventTimingStations() {
+        const {eventId} = eventRoute.useParams()
+        const user = useUser()
+        const close = useWorkplaceClose('stations', eventId, user)
+        return <TimingStationsPage eventId={eventId} close={close} />
+    }),
+    beforeLoad: ({context, location}) => {
+        checkAuth(context, location)
+        if (
+            !context.checkPrivilege(updateAppTimingGlobal) &&
+            !context.checkPrivilege(updateTimingGlobal)
+        ) {
+            throw redirect({to: '/dashboard'})
+        }
     },
 })
 
@@ -1414,6 +1449,7 @@ const routeTree = rootRoute.addChildren([
                 eventMaterialRoute,
                 eventTimingRoute.addChildren([
                     eventTimingLeitstandRoute,
+                    eventTimingStationsRoute,
                     eventTimingStartDisplayRoute,
                     eventTimingStationRoute,
                 ]),

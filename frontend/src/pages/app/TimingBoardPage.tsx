@@ -24,7 +24,7 @@ import {useTranslation} from 'react-i18next'
 import {useMatchRoute, useNavigate} from '@tanstack/react-router'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {areaLink, resolveEventTab, startPageLink} from '../event/eventApps.ts'
+import {timingStationsLink} from '../event/eventApps.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext'
 import {updateAppTimingGlobal, updateTimingGlobal} from '@authorization/privileges.ts'
 import BoardHeader from '@components/timing/BoardHeader.tsx'
@@ -745,12 +745,9 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
             if (leaveTo === 'app') {
                 void navigate({to: '/app/timing'})
             } else {
-                // In die App Zeitnahme, Bereich Posten (ADR-0112); ohne ihn die Startseite.
-                void navigate(
-                    resolveEventTab('stations', user) !== null
-                        ? areaLink(eventId, {kind: 'tab', tab: 'stations'})
-                        : startPageLink(eventId),
-                )
+                // Dorthin, wo die Posten liegen: Leitstand › Geräte bzw. die Posten-Seite (Spec
+                // 5.2); ohne Zeitnahme die Startseite.
+                void navigate(timingStationsLink(eventId, user))
             }
         }
         return () => {

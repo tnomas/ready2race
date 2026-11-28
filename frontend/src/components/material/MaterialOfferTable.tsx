@@ -24,7 +24,7 @@ type Props = BaseEntityTableProps<MaterialOfferDto> & {
 }
 
 // Angebote je Veranstaltung/Anbieter sind nicht seitenweise - die Liste ist naturgemäß klein
-// (eine Zeile je Materialart). Wie bei TimingStationTable wird alles geladen und die DataGrid
+// (eine Zeile je Materialart). Wie früher bei der Posten-Tabelle wird alles geladen und die DataGrid
 // paginiert/sortiert lokal (gridProps unten).
 const MaterialOfferTable = ({eventId, providerId, canWrite, ...props}: Props) => {
     const {t} = useTranslation()

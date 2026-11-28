@@ -84,8 +84,9 @@ import {updateEventAnyScope} from './eventPageLogic.ts'
 // --- Bausteine ----------------------------------------------------------------------------------
 
 /**
- * Die `?tab=`-Werte der Veranstaltungsseite. `general`, `betrieb` und `settings` gibt es nicht mehr
- * (`settings` leitet auf das passende Zahnrad um, `legacySettingsTarget`).
+ * Die `?tab=`-Werte der Veranstaltungsseite. `general`, `betrieb`, `settings` und `stations` gibt
+ * es nicht mehr (`settings` leitet auf die Einstellungsseite um, `legacySettingsRedirect`;
+ * `stations` in den Arbeitsplatz der Zeitnahme, `timingStationsLink`).
  */
 export const EVENT_TAB_KEYS = [
     'competitions',
@@ -95,7 +96,6 @@ export const EVENT_TAB_KEYS = [
     'schedule',
     'organization',
     'results',
-    'stations',
 ] as const
 export type EventTabKey = (typeof EVENT_TAB_KEYS)[number]
 
@@ -108,17 +108,24 @@ export type EventPageSegment = 'liveDashboard' | 'info' | 'material'
 /**
  * Vollbild-Arbeitsplätze: öffnen im eigenen, benannten Fenster (Spec 5.1,
  * `components/workplace/workplaceWindow.ts`) und tragen den Kopf `WorkplaceBar` mit „Schließen“.
+ * `stations` ist die Posten-Seite der Zeitnahme für alle, die Posten besetzen, aber den Leitstand
+ * nicht bedienen (Spec 5.2).
  */
-export type EventWorkplace = 'leitstand' | 'director' | 'speaker'
+export type EventWorkplace = 'leitstand' | 'stations' | 'director' | 'speaker'
 
-/** Der Name eines Arbeitsplatzes auf jedem Weg dorthin („Leitstand“, „Regie“, „Sprecher“). */
+/** Der Name eines Arbeitsplatzes auf jedem Weg dorthin („Leitstand“, „Posten“, „Regie“, „Sprecher“). */
 export const WORKPLACE_NAME_KEYS = {
     leitstand: 'workplace.names.leitstand',
+    stations: 'workplace.names.stations',
     director: 'workplace.names.director',
     speaker: 'workplace.names.speaker',
 } as const satisfies Record<EventWorkplace, string>
 
-/** Fremde Oberflächen: Helfer-App (eigene PWA, neues Fenster) und die Flotte des Anbieters. */
+/**
+ * Fremde Oberflächen: Helfer-App (eigene PWA, neues Fenster), ihre mobile Erfassung der Zeitnahme
+ * (Weg aus Leitstand › Geräte und von der Posten-Seite, kein eigener Bereich) und die Flotte des
+ * Anbieters.
+ */
 export type EventExternal = 'helperApp' | 'mobileCapture' | 'fleet'
 
 export type AreaTarget =
@@ -164,7 +171,6 @@ export type EventAreaId =
     | 'dashboard'
     | 'leitstand'
     | 'stations'
-    | 'mobileCapture'
     | 'boards'
     | 'speakerBoard'
     | 'director'
@@ -443,8 +449,10 @@ export const EVENT_APPS: readonly EventApp[] = [
         'timing',
         TimerOutlined,
         [
+            // Keine Bereiche im Rahmen (Spec 5.2): zwei Arbeitsplätze, je nach Recht genau einer.
             // Der Leitstand schreibt in die Ergebnisse — Route und Server verlangen das Recht der
-            // App, UPDATE TIMING (ADR-0117).
+            // App, UPDATE TIMING (ADR-0117). Posten öffnen, teilen und die mobile Erfassung liegen
+            // dort unter „Geräte“.
             area(
                 'leitstand',
                 MonitorHeartOutlined,
@@ -454,19 +462,16 @@ export const EVENT_APPS: readonly EventApp[] = [
                     also: [{segment: 'timing'}],
                 },
             ),
-            // Posten lesen und ihre Erfassung öffnen geht mit APP_TIMING (Job Zeitnahme); Teilen
-            // (Geräte-Token) verlangt UPDATE TIMING, angelegt wird auf der Strecke im Leitstand.
+            // Wer nur Posten besetzt (APP_TIMING ohne UPDATE TIMING): die Posten-Seite mit Erfassung
+            // öffnen und dem Weg in die mobile Erfassung. Wer den Leitstand hat, findet dasselbe dort.
             area(
                 'stations',
                 PlaceOutlined,
-                tab('stations'),
-                any(can(updateTimingGlobal), can(updateAppTimingGlobal)),
-            ),
-            area(
-                'mobileCapture',
-                PhoneAndroidOutlined,
-                {kind: 'external', external: 'mobileCapture'},
-                can(updateAppTimingGlobal),
+                {kind: 'workplace', workplace: 'stations'},
+                all(can(updateAppTimingGlobal), a => !a.checkPrivilege(updateTimingGlobal)),
+                {
+                    also: [{segment: 'timing'}],
+                },
             ),
         ],
         // Eingerichtet wird im Leitstand (ADR-0118): Strecke, Abläufe, Profile, Grundlagen. Wer den
@@ -780,6 +785,9 @@ export const EVENT_SETUP_SECTIONS: readonly EventSetupSection[] = [
 /** Wohin ein Eintrag „… einrichten ↗“ der Gruppe „Arbeitsplätze“ führt. */
 export type SettingsWorkplace = 'leitstand' | 'director'
 
+const isSettingsWorkplace = (w: EventWorkplace): w is SettingsWorkplace =>
+    w === 'leitstand' || w === 'director'
+
 export type SettingsNavEntry =
     | {kind: 'section'; id: SettingsSectionId; editable: boolean; readOnlyNoteKey?: string}
     | {kind: 'workplace'; workplace: SettingsWorkplace; labelKey: string}
@@ -830,7 +838,7 @@ export function settingsNav(access: EventAppAccess): SettingsNavGroup[] {
         } else if (
             a.settings?.kind === 'target' &&
             a.settings.target.kind === 'workplace' &&
-            a.settings.target.workplace !== 'speaker' &&
+            isSettingsWorkplace(a.settings.target.workplace) &&
             appSettingsVisible(a, access)
         ) {
             const workplace = a.settings.target.workplace
@@ -1020,7 +1028,7 @@ export function startPageRedirect(access: EventAppAccess): EventArea | null {
 const PRIMARY_ORDER: Record<EventAppId, readonly EventAreaId[]> = {
     raceOffice: ['raceDay', 'registrations', 'cash', 'planning', 'results'],
     referee: ['dashboard'],
-    timing: ['leitstand', 'stations', 'mobileCapture'],
+    timing: ['leitstand', 'stations'],
     boards: ['boards'],
     speaker: ['speakerBoard'],
     livestream: ['director'],
@@ -1117,6 +1125,8 @@ export function areaLink(eventId: string, target: AreaTarget, carry: AreaCarry =
                         params: {eventId},
                         ...(target.setup ? {search: {setup: 'scene'}} : {}),
                     }
+                case 'stations':
+                    return {to: '/event/$eventId/timing/stations', params: {eventId}}
                 case 'speaker':
                     return {to: '/speaker/event/$eventId', params: {eventId}}
             }
@@ -1146,6 +1156,19 @@ export const startPageLink = (eventId: string): CrumbLink => ({
  */
 export const switchEventLink = (eventId: string, place: EventPlace | null): CrumbLink =>
     place?.area ? areaLink(eventId, place.area.target) : startPageLink(eventId)
+
+/**
+ * Wo die Posten der Veranstaltung für die Person liegen (Spec 5.2): im Leitstand unter „Geräte“
+ * (UPDATE TIMING), sonst auf der Posten-Seite (APP_TIMING); ohne sichtbare Zeitnahme die Startseite.
+ * Ziel der alten Adresse `?tab=stations` und von „Zurück“ auf dem Erfassungsboard.
+ */
+export function timingStationsLink(eventId: string, access: EventAppAccess): CrumbLink {
+    const timing = visibleEventApps(access).find(a => a.id === 'timing')
+    if (timing === undefined) return startPageLink(eventId)
+    const entry = appEntryArea(timing, access)
+    const link = areaLink(eventId, entry.target)
+    return entry.id === 'leitstand' ? {...link, search: {tab: 'devices'}} : link
+}
 
 /** Der Arbeitsplatz eines Ziels, sonst `null`. */
 export const workplaceOf = (target: AreaTarget): EventWorkplace | null =>

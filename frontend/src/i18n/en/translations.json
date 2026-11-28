@@ -3902,10 +3902,8 @@
       "title": "Referee"
     },
     "station": {
-      "tabTitle": "Stations",
       "name": "Name",
       "type": "Type",
-      "sorting": "Sorting",
       "types": {
         "START": "Start",
         "SPLIT": "Split",
@@ -4472,6 +4470,17 @@
         },
         "loadError": "The timing settings could not be loaded."
       }
+    },
+    "stationList": {
+      "heading": "Stations",
+      "hint": "Open a station's capture or share it to a device by link.",
+      "hintOpen": "Open the capture of a station.",
+      "emptyLeitstand": "No stations yet. Create them under Set up › Course.",
+      "emptyOpen": "No stations yet. The timing lead creates them in the control desk.",
+      "loadError": "The stations could not be loaded.",
+      "mobileCapture": "Mobile capture",
+      "mobileCaptureHint": "Staff a station on a phone: in the helper app, in its own window.",
+      "devicesHeading": "Device access"
     }
   },
   "caterer": {
@@ -5476,7 +5485,6 @@
       "dashboard": "Dashboard",
       "leitstand": "Control desk",
       "stations": "Stations",
-      "mobileCapture": "Mobile capture",
       "boards": "Boards",
       "speakerBoard": "Announcer board",
       "director": "Direction",
@@ -5552,12 +5560,6 @@
         "registered": "Registration submitted",
         "notRegistered": "No registration yet"
       }
-    },
-    "stations": {
-      "hint": "Open a station's capture or share it to a device by link.",
-      "setupHint": "Create and adjust stations: in the control desk under Set up › Course.",
-      "setupLink": "Open course",
-      "hintOpen": "Open the capture of a station."
     },
     "inactive": {
       "title": "{{app}} is not activated for this event",
@@ -6281,6 +6283,7 @@
   "workplace": {
     "names": {
       "leitstand": "Control desk",
+      "stations": "Stations",
       "director": "Director",
       "speaker": "Announcer"
     },

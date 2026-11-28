@@ -1,16 +1,12 @@
 import {lazy, ReactNode, Suspense, useEffect, useMemo, useState} from 'react'
-import {Box, Button, Card, Stack, Tab, Tabs, Typography} from '@mui/material'
+import {Box, Button, Stack, Tab, Tabs} from '@mui/material'
 import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {eventIndexRoute, eventRoute} from '@routes'
 import {getEvent, getEventDays, getRegistrationsForEvent} from '@api/sdk.gen.ts'
 import {EventDto} from '@api/types.gen.ts'
-import {
-    updateBoardGlobal,
-    updateExecutionGlobal,
-    updateTimingGlobal,
-} from '@authorization/privileges.ts'
+import {updateBoardGlobal, updateExecutionGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {getRegistrationState} from '@utils/helpers.ts'
@@ -22,16 +18,12 @@ import {
     forgetsLastEvent,
     readLastEvent,
 } from '@utils/navigation/lastEvent.ts'
-import {ErrorState, LoadingState, PageHeader, TextLink} from '@components/ui'
+import {ErrorState, LoadingState, PageHeader} from '@components/ui'
 import CompetitionsAndEventDays from '@components/event/CompetitionsAndEventDays.tsx'
 import EventNoticeDialog from '@components/eventNotice/EventNoticeDialog.tsx'
 import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
-import AreaButton from '@components/event/apps/AreaButton.tsx'
-import WorkplaceWindowIcon from '@components/workplace/WorkplaceWindowIcon.tsx'
-import {workplaceLinkProps} from '@components/workplace/workplaceWindow.ts'
 import {
     areaLink,
-    areaNameKey,
     areaViews,
     EventArea,
     EventTabKey,
@@ -55,9 +47,6 @@ const ParticipantsTab = lazy(() => loadChunk(() => import('./tabs/ParticipantsTa
 const OrganizationTab = lazy(() => loadChunk(() => import('./tabs/OrganizationTab.tsx')))
 const InvoicesTab = lazy(() => loadChunk(() => import('./tabs/InvoicesTab.tsx')))
 const ResultsTab = lazy(() => loadChunk(() => import('./tabs/ResultsTab.tsx')))
-const TimingStationPanel = lazy(() =>
-    loadChunk(() => import('@components/event/timing/TimingStationPanel.tsx')),
-)
 
 /**
  * Die Veranstaltungsseite `/event/$eventId` (ADR-0112): ohne `?tab=` die Startseite mit den
@@ -200,14 +189,12 @@ const EventAreaPage = ({
     const place = locateInEvent({segment: null, tab}, user)
     const area: EventArea | null = place?.area ?? null
     const views = area ? areaViews(area) : []
-    const leitstand = place?.app.visibleAreas.find(a => a.id === 'leitstand')
 
     const title = area ? t(area.labelKey) : ''
 
     // Den Hinweis für alle schaltet der Renntag oder wer die Anzeigen bedient (wie der Server).
     const canSetNotice =
         user.checkPrivilege(updateExecutionGlobal) || user.checkPrivilege(updateBoardGlobal)
-    const canShareStations = user.checkPrivilege(updateTimingGlobal)
     const registrationOpen = getRegistrationState(event) !== 'CLOSED'
 
     const actions: ReactNode = (() => {
@@ -223,12 +210,6 @@ const EventAreaPage = ({
                         sx={{minHeight: 44}}>
                         {t('event.notice.action')}
                     </Button>
-                ) : undefined
-            case 'stations':
-                return leitstand ? (
-                    <AreaButton eventId={eventId} target={leitstand.target} variant={'contained'}>
-                        {t('apps.start.openArea', {area: t(areaNameKey(leitstand))})}
-                    </AreaButton>
                 ) : undefined
             case 'registrations':
                 return place?.app.id === 'club' &&
@@ -274,33 +255,6 @@ const EventAreaPage = ({
                 return <OrganizationTab eventId={eventId} />
             case 'results':
                 return <ResultsTab event={event} />
-            case 'stations':
-                // Bis 14.11.2026 unten im Betrieb; die Posten gehören der App Zeitnahme.
-                return (
-                    <Card sx={{p: 2, display: 'flex', flexDirection: 'column', gap: 1}}>
-                        <TimingStationPanel />
-                        <Typography variant={'body2'} color={'text.secondary'}>
-                            {canShareStations
-                                ? t('apps.stations.hint')
-                                : t('apps.stations.hintOpen')}
-                        </Typography>
-                        {/* Angelegt und eingestellt wird auf der Strecke im Leitstand (ADR-0118). */}
-                        {canShareStations && (
-                            <Typography variant={'body2'} color={'text.secondary'}>
-                                {t('apps.stations.setupHint')}{' '}
-                                <TextLink
-                                    {...areaLink(eventId, {
-                                        kind: 'workplace',
-                                        workplace: 'leitstand',
-                                        setup: true,
-                                    })}
-                                    {...workplaceLinkProps(eventId, 'leitstand')}>
-                                    {t('apps.stations.setupLink')} <WorkplaceWindowIcon />
-                                </TextLink>
-                            </Typography>
-                        )}
-                    </Card>
-                )
         }
     })()
 

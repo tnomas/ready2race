@@ -3902,10 +3902,8 @@
       "title": "Schiedsrichter"
     },
     "station": {
-      "tabTitle": "Posten",
       "name": "Name",
       "type": "Typ",
-      "sorting": "Reihenfolge",
       "types": {
         "START": "Start",
         "SPLIT": "Zwischenzeit",
@@ -4472,6 +4470,17 @@
         },
         "loadError": "Die Zeitnahme-Einstellungen konnten nicht geladen werden."
       }
+    },
+    "stationList": {
+      "heading": "Posten",
+      "hint": "Die Erfassung eines Postens öffnen oder per Link auf ein Gerät teilen.",
+      "hintOpen": "Die Erfassung eines Postens öffnen.",
+      "emptyLeitstand": "Noch keine Posten. Angelegt werden sie unter Einrichten › Strecke.",
+      "emptyOpen": "Noch keine Posten. Die Zeitnahme-Leitung legt sie im Leitstand an.",
+      "loadError": "Die Posten konnten nicht geladen werden.",
+      "mobileCapture": "Mobile Erfassung",
+      "mobileCaptureHint": "Einen Posten am Handy besetzen: in der Helfer-App, im eigenen Fenster.",
+      "devicesHeading": "Geräte-Zugänge"
     }
   },
   "caterer": {
@@ -5476,7 +5485,6 @@
       "dashboard": "Dashboard",
       "leitstand": "Leitstand",
       "stations": "Posten",
-      "mobileCapture": "Mobile Erfassung",
       "boards": "Boards",
       "speakerBoard": "Sprecher-Board",
       "director": "Regie",
@@ -5552,12 +5560,6 @@
         "registered": "Meldung abgegeben",
         "notRegistered": "Noch keine Meldung"
       }
-    },
-    "stations": {
-      "hint": "Die Erfassung eines Postens öffnen oder per Link auf ein Gerät teilen.",
-      "setupHint": "Posten anlegen und einstellen: im Leitstand unter Einrichten › Strecke.",
-      "setupLink": "Strecke öffnen",
-      "hintOpen": "Die Erfassung eines Postens öffnen."
     },
     "inactive": {
       "title": "{{app}} ist für diese Veranstaltung nicht aktiviert",
@@ -6281,6 +6283,7 @@
   "workplace": {
     "names": {
       "leitstand": "Leitstand",
+      "stations": "Posten",
       "director": "Regie",
       "speaker": "Sprecher"
     },
