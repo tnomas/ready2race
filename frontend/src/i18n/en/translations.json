@@ -3621,8 +3621,8 @@
     "paid": "Paid",
     "tableHint": {
       "1": "Invoices can be produced here once for all registrations of a event.",
-      "2": "Bank accounts and contact information for invoices are created by the organizer's management under Templates & Master Data › Organisation.",
-      "3": "Go to Templates & Master Data",
+      "2": "Bank accounts and contact information for invoices are created by the organizer's management under Templates: race office › Finance & contacts.",
+      "3": "Go to templates",
       "5": "Which bank account and contact appear on the invoices is set in ",
       "6": "⚙ Payments",
       "7": "; without a choice of its own the organiser's default applies. Without both, no invoices can be produced."
@@ -5951,33 +5951,33 @@
     "invitationExpired": "Expired – send again"
   },
   "organizerCatalog": {
-    "open": "Go to Templates & Master Data",
+    "open": "Go to templates",
     "bankAccount": {
-      "who": "Bank accounts are created by the organizer's management under Templates & Master Data › Organisation.",
+      "who": "Bank accounts are created by the organizer's management under Templates: race office › Finance & contacts.",
       "empty": "No bank account yet"
     },
     "contact": {
-      "who": "Contact information is created by the organizer's management under Templates & Master Data › Organisation.",
+      "who": "Contact information is created by the organizer's management under Templates: race office › Finance & contacts.",
       "empty": "No contact information yet"
     },
     "workType": {
-      "who": "Work types are created by the organizer's management under Templates & Master Data › Organisation.",
+      "who": "Work types are created by the organizer's management under Templates: helpers.",
       "empty": "No work type yet"
     },
     "fee": {
-      "who": "Fees are created by the organizer's management under Templates & Master Data › Competition elements.",
+      "who": "Fees are created by the organizer's management under Templates: race office › Competition elements.",
       "empty": "No fee yet"
     },
     "ratingCategory": {
-      "who": "Rating categories are created by the organizer's management under Templates & Master Data › Competition elements.",
+      "who": "Rating categories are created by the organizer's management under Templates: race office › Competition elements.",
       "empty": "No rating category yet"
     },
     "participantRequirement": {
-      "who": "Participant requirements are created by the organizer's management under Templates & Master Data › Documents & requirements.",
+      "who": "Participant requirements are created by the organizer's management under Templates: race office › Documents & requirements.",
       "empty": "No participant requirement yet"
     },
     "documentTemplate": {
-      "who": "Document templates are created by the organizer's management under Templates & Master Data › Documents & requirements.",
+      "who": "Document templates are created by the organizer's management under Templates: race office › Documents & requirements.",
       "empty": "No document template yet"
     }
   },

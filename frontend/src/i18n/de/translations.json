@@ -3621,8 +3621,8 @@
     "paid": "Bezahlt",
     "tableHint": {
       "1": "Rechnungen können hier einmalig für alle Meldungen eines Events erstellt werden.",
-      "2": "Bankverbindungen und Kontaktinformationen für Rechnungen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Organisation an.",
-      "3": "Zu Vorlagen & Stammdaten",
+      "2": "Bankverbindungen und Kontaktinformationen für Rechnungen legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Finanzen & Kontakte an.",
+      "3": "Zu den Vorlagen",
       "5": "Welche Bankverbindung und welcher Kontakt auf den Rechnungen stehen, legen Sie im ",
       "6": "⚙ Kasse",
       "7": " fest; ohne eigene Wahl gilt die Vorgabe des Ausrichters. Ohne beides lassen sich keine Rechnungen erstellen."
@@ -5951,33 +5951,33 @@
     "invitationExpired": "Abgelaufen – erneut senden"
   },
   "organizerCatalog": {
-    "open": "Zu Vorlagen & Stammdaten",
+    "open": "Zu den Vorlagen",
     "bankAccount": {
-      "who": "Bankverbindungen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Organisation an.",
+      "who": "Bankverbindungen legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Finanzen & Kontakte an.",
       "empty": "Noch keine Bankverbindung angelegt"
     },
     "contact": {
-      "who": "Kontaktinformationen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Organisation an.",
+      "who": "Kontaktinformationen legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Finanzen & Kontakte an.",
       "empty": "Noch keine Kontaktinformation angelegt"
     },
     "workType": {
-      "who": "Arbeitsarten legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Organisation an.",
+      "who": "Arbeitsarten legt die Leitung des Ausrichters unter Vorlagen: Helfer an.",
       "empty": "Noch keine Arbeitsart angelegt"
     },
     "fee": {
-      "who": "Gebühren legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Wettkampf-Bausteine an.",
+      "who": "Gebühren legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Wettkampf-Bausteine an.",
       "empty": "Noch keine Gebühr angelegt"
     },
     "ratingCategory": {
-      "who": "Wertungskategorien legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Wettkampf-Bausteine an.",
+      "who": "Wertungskategorien legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Wettkampf-Bausteine an.",
       "empty": "Noch keine Wertungskategorie angelegt"
     },
     "participantRequirement": {
-      "who": "Teilnahmebedingungen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Dokumente & Bedingungen an.",
+      "who": "Teilnahmebedingungen legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Dokumente & Bedingungen an.",
       "empty": "Noch keine Teilnahmebedingung angelegt"
     },
     "documentTemplate": {
-      "who": "Dokumentvorlagen legt die Leitung des Ausrichters unter Vorlagen & Stammdaten › Dokumente & Bedingungen an.",
+      "who": "Dokumentvorlagen legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Dokumente & Bedingungen an.",
       "empty": "Noch keine Dokumentvorlage angelegt"
     }
   },

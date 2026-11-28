@@ -3621,8 +3621,8 @@
     "paid": "Betalt",
     "tableHint": {
       "1": "Fakturaer kan oprettes her én gang for alle tilmeldinger til et arrangement.",
-      "2": "Bankforbindelser og kontaktoplysninger til fakturaer oprettes af arrangørens ledelse under Skabeloner og stamdata › Organisation.",
-      "3": "Til Skabeloner og stamdata",
+      "2": "Bankforbindelser og kontaktoplysninger til fakturaer oprettes af arrangørens ledelse under Skabeloner: regattakontor › Økonomi & kontakter.",
+      "3": "Til skabelonerne",
       "5": "Hvilken bankkonto og hvilken kontakt der står på fakturaerne, vælger du under ",
       "6": "⚙ Kasse",
       "7": "; uden eget valg gælder arrangørens standard. Uden begge kan der ikke oprettes fakturaer."
@@ -5951,33 +5951,33 @@
     "invitationExpired": "Udløbet – send igen"
   },
   "organizerCatalog": {
-    "open": "Til Skabeloner og stamdata",
+    "open": "Til skabelonerne",
     "bankAccount": {
-      "who": "Bankforbindelser oprettes af arrangørens ledelse under Skabeloner og stamdata › Organisation.",
+      "who": "Bankforbindelser oprettes af arrangørens ledelse under Skabeloner: regattakontor › Økonomi & kontakter.",
       "empty": "Ingen bankforbindelse oprettet endnu"
     },
     "contact": {
-      "who": "Kontaktoplysninger oprettes af arrangørens ledelse under Skabeloner og stamdata › Organisation.",
+      "who": "Kontaktoplysninger oprettes af arrangørens ledelse under Skabeloner: regattakontor › Økonomi & kontakter.",
       "empty": "Ingen kontaktoplysninger oprettet endnu"
     },
     "workType": {
-      "who": "Arbejdstyper oprettes af arrangørens ledelse under Skabeloner og stamdata › Organisation.",
+      "who": "Arbejdstyper oprettes af arrangørens ledelse under Skabeloner: hjælpere.",
       "empty": "Ingen arbejdstype oprettet endnu"
     },
     "fee": {
-      "who": "Gebyrer oprettes af arrangørens ledelse under Skabeloner og stamdata › Konkurrenceelementer.",
+      "who": "Gebyrer oprettes af arrangørens ledelse under Skabeloner: regattakontor › Konkurrenceelementer.",
       "empty": "Intet gebyr oprettet endnu"
     },
     "ratingCategory": {
-      "who": "Pointkategorier oprettes af arrangørens ledelse under Skabeloner og stamdata › Konkurrenceelementer.",
+      "who": "Pointkategorier oprettes af arrangørens ledelse under Skabeloner: regattakontor › Konkurrenceelementer.",
       "empty": "Ingen pointkategori oprettet endnu"
     },
     "participantRequirement": {
-      "who": "Deltagerkrav oprettes af arrangørens ledelse under Skabeloner og stamdata › Dokumenter og krav.",
+      "who": "Deltagerkrav oprettes af arrangørens ledelse under Skabeloner: regattakontor › Dokumenter og krav.",
       "empty": "Intet deltagerkrav oprettet endnu"
     },
     "documentTemplate": {
-      "who": "Dokumentskabeloner oprettes af arrangørens ledelse under Skabeloner og stamdata › Dokumenter og krav.",
+      "who": "Dokumentskabeloner oprettes af arrangørens ledelse under Skabeloner: regattakontor › Dokumenter og krav.",
       "empty": "Ingen dokumentskabelon oprettet endnu"
     }
   },
