@@ -267,13 +267,20 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
                                 />
                             }
                             sx={{minHeight: 44, cursor: 'pointer', textTransform: 'none'}}>
-                            {t('event.raceDay.band.unplanned.title', {
-                                count: model.unplannedCallable.length,
-                            })}
+                            {model.unplannedCallable.length === model.unplannedTotal
+                                ? t('event.raceDay.band.unplanned.title', {
+                                      count: model.unplannedTotal,
+                                  })
+                                : t('event.raceDay.band.unplanned.titleOf', {
+                                      count: model.unplannedCallable.length,
+                                      total: model.unplannedTotal,
+                                  })}
                         </Button>
                         <Collapse in={unplannedOpen} id={`unplanned-${eventId}`}>
                             <Typography variant={'body2'} color={'text.secondary'} sx={{pb: 0.5}}>
                                 {t('event.raceDay.band.unplanned.hint')}
+                                {model.unplannedCallable.length < model.unplannedTotal &&
+                                    ` ${t('event.raceDay.band.unplanned.notCallable')}`}
                             </Typography>
                             {model.unplannedCallable.map(m =>
                                 matchRow(m, {time: false, call: true}),

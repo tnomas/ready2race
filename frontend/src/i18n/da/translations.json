@@ -3049,7 +3049,10 @@
         "unplanned": {
           "title_one": "Ét løb uden for tidsplanen",
           "title_other": "{{count}} løb uden for tidsplanen",
-          "hint": "Løb uden plads i tidsplanen kaldes aldrig automatisk frem."
+          "hint": "Løb uden plads i tidsplanen kaldes aldrig automatisk frem.",
+          "titleOf_one": "{{count}} af {{total}} ikke planlagte løb kan kaldes op",
+          "titleOf_other": "{{count}} af {{total}} ikke planlagte løb kan kaldes op",
+          "notCallable": "De øvrige står i tabellen „Ikke planlagte løb“: Deres runde er endnu ikke oprettet, eller de er allerede afsluttet."
         }
       }
     }

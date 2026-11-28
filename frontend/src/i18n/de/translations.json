@@ -3049,7 +3049,10 @@
         "unplanned": {
           "title_one": "Ein nicht verplanter Lauf",
           "title_other": "{{count}} nicht verplante Läufe",
-          "hint": "Läufe ohne Slot im Zeitplan ruft die Automatik nie auf."
+          "hint": "Läufe ohne Slot im Zeitplan ruft die Automatik nie auf.",
+          "titleOf_one": "{{count}} von {{total}} nicht verplanten Läufen aufrufbar",
+          "titleOf_other": "{{count}} von {{total}} nicht verplanten Läufen aufrufbar",
+          "notCallable": "Die übrigen stehen in der Tabelle „Nicht verplante Läufe“: Ihre Runde ist noch nicht angelegt, oder sie sind schon beendet."
         }
       }
     }

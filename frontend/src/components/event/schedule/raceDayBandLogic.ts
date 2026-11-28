@@ -67,6 +67,11 @@ export type RaceDayBandModel =
           next: BandGroup[]
           /** Nicht verplante Läufe, die man aufrufen kann — die Automatik ruft sie nie. */
           unplannedCallable: BandMatch[]
+          /**
+           * Alle nicht verplanten Setup-Läufe, dieselbe Menge wie die Tabelle „Nicht verplante
+           * Läufe" des Zeitplans (auch Läufe noch nicht angelegter Runden und beendete).
+           */
+          unplannedTotal: number
       }
 
 export type RaceDayBandInput = {
@@ -265,6 +270,7 @@ export const raceDayBand = (input: RaceDayBandInput): RaceDayBandModel => {
         waitingForRound,
         next,
         unplannedCallable,
+        unplannedTotal: unplanned.length,
     }
 }
 

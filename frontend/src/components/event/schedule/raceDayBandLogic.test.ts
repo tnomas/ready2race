@@ -230,6 +230,25 @@ describe('Band „Jetzt": Läufe ohne Slot', () => {
         expect(m.unplannedCallable).toEqual([])
     })
 
+    test('zählt alle nicht verplanten Läufe wie die Tabelle des Zeitplans', () => {
+        // Die Tabelle „Nicht verplante Läufe" listet jeden Setup-Lauf ohne Slot, auch den einer
+        // noch nicht angelegten Runde; das Band nennt dieselbe Zahl und daneben, wie viele davon
+        // aufrufbar sind.
+        const m = band(
+            raceDayBand(
+                input({
+                    unplanned: [
+                        unplanned({setupMatchId: 'sm1'}),
+                        unplanned({setupMatchId: 'sm-future', roundName: 'Hauptrunde'}),
+                    ],
+                    matches: [known({id: 'sm1'})],
+                }),
+            ),
+        )
+        expect(m.unplannedTotal).toBe(2)
+        expect(m.unplannedCallable.map(x => x.matchId)).toEqual(['sm1'])
+    })
+
     test('aufgerufen, aber nicht mehr in der Lauf-Liste: Zurücknehmen bleibt möglich', () => {
         const m = band(
             raceDayBand(

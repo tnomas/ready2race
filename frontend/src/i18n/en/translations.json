@@ -3049,7 +3049,10 @@
         "unplanned": {
           "title_one": "One unscheduled race",
           "title_other": "{{count}} unscheduled races",
-          "hint": "Races without a schedule slot are never called automatically."
+          "hint": "Races without a schedule slot are never called automatically.",
+          "titleOf_one": "{{count}} of {{total}} unscheduled races can be called",
+          "titleOf_other": "{{count}} of {{total}} unscheduled races can be called",
+          "notCallable": "The others are listed under “Unplanned races”: their round has not been created yet, or they have already finished."
         }
       }
     }
