@@ -26,21 +26,21 @@ Rückfrage bei Entwürfen. Der Ort der Einstellungen (Seitenfläche, „Veransta
 
 ## Aufgaben
 
-- [ ] `inputCommitLogic.test.ts` rot: unverändert + blur/enter → `none`; geändert + blur/enter → `save`; escape →
+- [x] `inputCommitLogic.test.ts` rot: unverändert + blur/enter → `none`; geändert + blur/enter → `save`; escape →
       `reset`; nur Leerraum geändert → `none`. Dann `commitDecision`.
-- [ ] `registrationPeriodLogic.test.ts` rot: vor Beginn (mit/ohne Nachmeldung, ohne Schluss), offen (mit/ohne
+- [x] `registrationPeriodLogic.test.ts` rot: vor Beginn (mit/ohne Nachmeldung, ohne Schluss), offen (mit/ohne
       Nachmeldung, ohne Schluss), Nachmeldung, geschlossen, ohne Werte, Schluss vor Beginn, Nachmeldung vor Schluss.
       Dann `registrationPeriodSummary`.
-- [ ] `SettingInfo`, `SettingGroup`, kompakte `SettingRow`, `SettingSection` mit Gruppen; Aufrufer prüfen
+- [x] `SettingInfo`, `SettingGroup`, kompakte `SettingRow`, `SettingSection` mit Gruppen; Aufrufer prüfen
       (Leitstand `BasicsSetup`, Regie, Ausrichter-Seite, Dashboard-Gerät, Material, Apps, Einrichten).
-- [ ] `CommitTextField` + `EventInputSetting` darauf; Fehlergrund (403, Abweisung mit Meldung, sonst allgemein) und
+- [x] `CommitTextField` + `EventInputSetting` darauf; Fehlergrund (403, Abweisung mit Meldung, sonst allgemein) und
       zuletzt gespeicherter Wert an der Zeile; Eingabe bleibt stehen.
-- [ ] Gruppen Meldezeitraum (drei Felder, Satz aus `registrationPeriodSummary`), Zahlungsziele (zwei Felder),
+- [x] Gruppen Meldezeitraum (drei Felder, Satz aus `registrationPeriodSummary`), Zahlungsziele (zwei Felder),
       Aktualisierung (Takt und Schalter in einer Zeile; Takt speichert beim Verlassen).
-- [ ] `CheckSeverityPanel` sofort: jede Änderung ein Schreiben über die Schlange je Veranstaltung mit dem ganzen
+- [x] `CheckSeverityPanel` sofort: jede Änderung ein Schreiben über die Schlange je Veranstaltung mit dem ganzen
       Stand; Zustand an der Prüfung; Knopf und Schlüssel `settings.referee.checks.save` weg.
-- [ ] `useSettingsDraft`, `reportDraft`, Rückfrage und `settings.sheet.drafts.*`, `settings.row.apply|more|less` weg.
-- [ ] Prüfbefehle; Belege im Browser (Höhe Schalter, Länge der Fläche vorher/nachher, ein Schreiben beim Verlassen,
+- [x] `useSettingsDraft`, `reportDraft`, Rückfrage und `settings.sheet.drafts.*`, `settings.row.apply|more|less` weg.
+- [x] Prüfbefehle; Belege im Browser (Höhe Schalter, Länge der Fläche vorher/nachher, ein Schreiben beim Verlassen,
       keines mit Esc, abgelehnter Wert, Prüfung ohne Knopf, 375 px).
 
 ## Entscheidungen
@@ -59,3 +59,15 @@ Rückfrage bei Entwürfen. Der Ort der Einstellungen (Seitenfläche, „Veransta
 - **Prüfungen:** der Endpunkt ersetzt die ganze Matrix; jede Änderung reiht ein Schreiben ein, das beim Start den
   jüngsten Stand nimmt. Ein Fehler bleibt an der Prüfung stehen, die Werte bleiben, bis ein Schreiben gelingt.
 - **Ausrichter-Seite** (`/organizer`) behält ihr Formular mit „Speichern“ – das baut Stufe E4 um.
+
+## Ergebnis (28.11.2026)
+
+- Seitenfläche Regattabüro bei 1440 × 900: 4728 px → 3041 px Inhalt, 24 → 20 Zeilen; Schalter 124–155 px →
+  54–71 px. „Veranstaltung einrichten“: 3455 px → 2720 px, Schalter 94–135 px → 51–86 px (86 px: Satz „Apps ›
+  Materialvermietung“ mit 220 Zeichen, kürzt E3).
+- Im Browser belegt: unverändert verlassen und Esc schreiben nicht, Verlassen schreibt einmal, Schließen der
+  Fläche mit Fokus im geänderten Feld schreibt einmal, abgelehnter Wert (Ablehnung im Browser simuliert, der
+  Server weist Meldeschluss vor „Meldung ab“ nicht ab) bleibt mit Grund und gespeichertem Wert stehen, eine
+  Prüfung ändern ist ein Schreiben ohne Knopf, bei 375 px stehen die drei Felder des Meldezeitraums untereinander.
+- In der 640-px-Fläche bricht das dritte Feld des Meldezeitraums in die nächste Zeile (ein Datum mit Uhrzeit
+  braucht rund 200 px); auf der Seite aus E2 (880 px) stehen sie nebeneinander.
