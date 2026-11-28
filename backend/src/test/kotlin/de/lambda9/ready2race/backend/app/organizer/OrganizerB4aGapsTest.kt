@@ -85,6 +85,28 @@ class OrganizerB4aGapsTest {
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
     }
 
+    /**
+     * Entscheidung vom 28.11. (ADR-0128): Mailvorlagen nur für den Ausrichter - auch Lesen verlangt UPDATE TEMPLATE.
+     * Ein Job mit nur READ TEMPLATE (Sprecher) beim Ausrichter bekommt 403 auf jeder Mailvorlagen-Route, liest
+     * den Auftritt (`GET /organizer`) aber weiter.
+     */
+    @Test
+    fun `Mailvorlagen - READ TEMPLATE allein reicht nicht, der Auftritt bleibt lesbar`() = testApplicationComprehension {
+        val reader = !session(Job.Announcer.roleId, organizer = FIRST_ORGANIZER)
+        val get = client.get("/api/email/templates?language=DE") { header("X-Api-Session", reader) }
+        assertEquals(HttpStatusCode.Forbidden, get.status, get.bodyAsText())
+        val put = client.put("/api/email/templates?key=USER_INVITATION&language=DE") {
+            header("X-Api-Session", reader)
+            contentType(ContentType.Application.Json)
+            setBody("""{"subject":"S","body":"##recipient## ##link##","bodyIsHtml":false}""")
+        }
+        assertEquals(HttpStatusCode.Forbidden, put.status, put.bodyAsText())
+        val delete = client.delete("/api/email/templates?key=USER_INVITATION&language=DE") { header("X-Api-Session", reader) }
+        assertEquals(HttpStatusCode.Forbidden, delete.status, delete.bodyAsText())
+        val organizer = client.get("/api/organizer") { header("X-Api-Session", reader) }
+        assertEquals(HttpStatusCode.OK, organizer.status, organizer.bodyAsText())
+    }
+
     @Test
     fun `WebDAV-Export - keine fremde Veranstaltung, Kataloge nur des Ausrichters`() = testApplicationComprehension {
         !seed()

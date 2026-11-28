@@ -55,7 +55,7 @@ const OrganizerSettingsPage = () => {
             <PageHeader title={t('organizer.settings.title')} subtitle={data.name} />
             <MasterDataSection organizer={data} canWrite={canWrite} onSaved={reload} />
             <AppearanceSection organizer={data} canWrite={canWrite} onSaved={reload} />
-            {/* Mailvorlagen des Ausrichters (READ/UPDATE TEMPLATE, B4b); vorher in der Systemseite. */}
+            {/* Mailvorlagen nur für den Ausrichter: Lesen und Ändern mit UPDATE TEMPLATE (ADR-0128). */}
             {canWrite && (
                 <Card sx={{p: {xs: 2, sm: 3}}}>
                     <SectionHeader title={t('administration.tabs.emailTemplates')} />

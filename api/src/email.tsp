@@ -54,6 +54,45 @@ model SmtpConfigOverrideDto {
   replyTo?: string;
 }
 
+model EmailTemplateRequest {
+  subject: string;
+  body: string;
+  bodyIsHtml: boolean;
+}
+
+/**
+ * Mailvorlagen des Ausrichters der Anfrage (B4a). Lesen und Schreiben verlangen UPDATE TEMPLATE im Kontext des
+ * Ausrichters (ADR-0128): READ TEMPLATE allein (Sprecher, Schiedsrichter, andere Jobs) reicht nicht, und eine
+ * Zuweisung an einer Veranstaltung trägt das Recht nie (ADR-0117). Ohne bestimmbaren Ausrichter 400
+ * `ORGANIZER_REQUIRED`.
+ */
+@route("/email/templates")
+@tag("Email")
+interface EmailTemplateRoutes {
+  @get
+  @operationId("getEmailTemplates")
+  op getEmailTemplates(
+    @query language: EmailLanguage;
+  ): OK<EmailTemplateDto[]> | BadRequest | Unauthorized | Forbidden;
+
+  /** Ersetzt die Vorlage des Ausrichters; der Text muss alle Pflicht-Platzhalter enthalten. */
+  @put
+  @operationId("setEmailTemplate")
+  op setEmailTemplate(
+    @query key: EmailTemplateKey;
+    @query language: EmailLanguage;
+    @body request: EmailTemplateRequest;
+  ): NoContent | BadRequest | Unauthorized | Forbidden | UnprocessableContent;
+
+  /** Löscht die Vorlage des Ausrichters; danach gilt die der Installation. */
+  @delete
+  @operationId("deleteEmailTemplate")
+  op deleteEmailTemplate(
+    @query key: EmailTemplateKey;
+    @query language: EmailLanguage;
+  ): NoContent | BadRequest | Unauthorized | Forbidden;
+}
+
 @route("/smtp-override")
 @tag("Email")
 interface EmailRoutes {

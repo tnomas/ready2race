@@ -91,11 +91,14 @@ einer Zuweisung an einer Veranstaltung – auch nicht mit `?event=` in der Query
 `Access.applies`). Solche Rollen bleiben an Veranstaltungen zuweisbar; die Privilegien schweigen dort und zählen dort
 nicht zur Teilmengenregel.
 
-**Auftritt und Mailvorlagen (B4b, ADR-0126):** `GET /organizer[/{id}]` mit READ TEMPLATE, `PUT /organizer/{id}`,
-`PUT|DELETE /organizer/{id}/theme` und die Mailvorlagen (`/email/templates`) mit UPDATE TEMPLATE, jeweils im Kontext
-des Ausrichters (Leitung B liest und schreibt A nicht; eine Zuweisung an einer Veranstaltung schreibt nie). Die
-Mailvorlagen verlangten vorher ADMINISTRATION; V202611281200 gibt jeder Rolle mit READ bzw. UPDATE ADMINISTRATION das
-entsprechende Recht auf Vorlagen. Öffentlich: `/organizer/public/{shortName}`, `/organizer/{id}/logo|font`,
+**Auftritt und Mailvorlagen (B4b, ADR-0126, ADR-0128):** `GET /organizer[/{id}]` mit READ TEMPLATE, `PUT /organizer/{id}`
+und `PUT|DELETE /organizer/{id}/theme` mit UPDATE TEMPLATE, jeweils im Kontext des Ausrichters (Leitung B liest und
+schreibt A nicht; eine Zuweisung an einer Veranstaltung schreibt nie). **Mailvorlagen nur für den Ausrichter:** Alle
+Routen unter `/email/templates` (Liste, Ändern, Löschen) verlangen UPDATE TEMPLATE beim Ausrichter, auch das Lesen;
+READ TEMPLATE allein (Meldestelle, Kasse, Schiedsrichter, Zeitnahme, Sprecher, Anzeigen, Regie, Helfer-Koordination)
+reicht nicht, und eine Zuweisung an einer Veranstaltung trägt es nie (`isOrganizerOnly`). Die Mailvorlagen verlangten
+vor B4b ADMINISTRATION; V202611281200 gab jeder Rolle mit READ bzw. UPDATE ADMINISTRATION das entsprechende Recht auf
+Vorlagen – eine eigene Rolle, die dadurch nur READ TEMPLATE hält, liest die Mailvorlagen seit ADR-0128 nicht mehr. Öffentlich: `/organizer/public/{shortName}`, `/organizer/{id}/logo|font`,
 `/event/{id}/theme`. Der WebDAV-Export (WEB_DAV, Plattform) gehört dem Ausrichter des Kontexts; Betreiber nennen ihn
 per `X-Organizer`, sonst 400 `ORGANIZER_REQUIRED`.
 

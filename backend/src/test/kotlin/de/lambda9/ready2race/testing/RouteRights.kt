@@ -183,7 +183,8 @@ object RouteRights {
         Entry("GET /gapDocumentTemplateType", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, ReadEventGlobal)),
         Entry("GET /matchResultImportConfig", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateTimingGlobal, UpdateExecutionGlobal)),
         Entry("GET /namedParticipant", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateCompetitionGlobal, UpdateRegistrationGlobal)),
-        Entry("GET /email/templates", listOf(ReadTemplateGlobal), listOf(ReadTemplateGlobal)),
+        // Mailvorlagen nur für den Ausrichter, auch lesend (ADR-0128); vor B4b verlangten sie ADMINISTRATION.
+        Entry("GET /email/templates", listOf(UpdateTemplateGlobal), listOf(UpdateTemplateGlobal)),
         Entry("GET /organizer", listOf(ReadTemplateGlobal), listOf(ReadTemplateGlobal)),
         Entry("GET /organizer/{organizerId}", listOf(ReadTemplateGlobal), listOf(ReadTemplateGlobal)),
         Entry("GET /namedParticipant/event/{eventId}", listOf(ReadEventGlobal), listOf(ReadEventOwn)),

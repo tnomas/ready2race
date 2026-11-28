@@ -50,9 +50,11 @@ fun Route.email() {
         }
 
         route("/templates") {
+            // Mailvorlagen sind Sache des Ausrichters (ADR-0128): auch Lesen verlangt UPDATE TEMPLATE, das nie
+            // aus einer Zuweisung an einer Veranstaltung wirkt (ADR-0117). READ TEMPLATE allein reicht nicht.
             get() {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadTemplateGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     !requireOrganizer()
                     val language = !queryParam("language", enum<EmailLanguage>())
                     EmailService.getTemplates(language)
