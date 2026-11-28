@@ -135,4 +135,29 @@ class ResultReleaseGapsTest {
         )).data.single()
         assertFalse(workplaceAfter.awaitingRelease)
     }
+
+    /**
+     * Die Stream-Grafik „Ergebnis“ (AUTO) zeigt das jüngste Ergebnis ab `updatedAt` für ihre Dauer
+     * (StreamSceneResolver.autoResult). Mit Freigabepflicht sieht der Stream das Ergebnis erst nach der
+     * Freigabe (RELEASED_ONLY); stand `updatedAt` dann noch auf dem Beenden, war das Fenster längst
+     * vorbei und das Ergebnis kam nie automatisch auf Sendung. Die Freigabe ist die Änderung, mit der
+     * das Ergebnis öffentlich wird – sie stempelt `updated_at`.
+     */
+    @Test
+    fun releaseStampsTheMatchAsLatestChange() = testComprehension {
+        val seeded = seedRaceDay()
+        !publish(seeded.eventId)
+        !EventSettingsService.updateResults(
+            seeded.eventId, SYSTEM_USER, EventResultsSettingsRequest(resultsRequireRelease = true)
+        )
+        finishWithPlaces(seeded)
+        val finishedLongAgo = LocalDateTime.now().minusMinutes(10)
+        !CompetitionMatchRepo.update(seeded.setupMatchId) { updatedAt = finishedLongAgo }
+
+        val beforeRelease = LocalDateTime.now().minusSeconds(1)
+        !ResultReleaseService.release(seeded.eventId, seeded.competitionId, seeded.setupMatchId, SYSTEM_USER)
+
+        val latest = (!EventInfoService.getLatestMatchResults(seeded.eventId, 10, null)).data.single()
+        assertTrue(latest.updatedAt.isAfter(beforeRelease), "Fenster beginnt mit der Freigabe, nicht mit dem Beenden")
+    }
 }

@@ -31,9 +31,15 @@ object ResultReleaseService {
         val match = !matchOf(eventId, competitionId, matchId)
         !KIO.failOn(match.finishedAt == null) { CompetitionExecutionError.MatchNotFinished }
 
+        // Die Freigabe ist die Änderung, mit der das Ergebnis öffentlich wird: Sie stempelt auch
+        // updated_at. Daran hängen „das jüngste Ergebnis“ und das Fenster der Stream-Grafik
+        // „Ergebnis“ (StreamSceneResolver.autoResult) – sonst wäre es bei später Freigabe schon
+        // abgelaufen, und das Ergebnis käme nie von selbst auf Sendung.
+        val now = LocalDateTime.now()
         !CompetitionMatchRepo.update(matchId) {
-            resultReleasedAt = LocalDateTime.now()
+            resultReleasedAt = now
             resultReleasedBy = userId
+            updatedAt = now
         }.orDie()
         EventChangeMarker.bump(eventId)
         noData
