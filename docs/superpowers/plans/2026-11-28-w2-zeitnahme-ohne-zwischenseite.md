@@ -42,15 +42,34 @@ als „… einrichten ↗“ – Typwächter statt `!== 'speaker'`), `workplaceW
 
 ## Aufgaben
 
-- [ ] Stufenplan committen.
-- [ ] `eventApps.test.ts` rot: Einstieg je Recht (Leitung/Job Zeitnahme → Leitstand, nur APP_TIMING → Posten), kein
+- [x] Stufenplan committen.
+- [x] `eventApps.test.ts` rot: Einstieg je Recht (Leitung/Job Zeitnahme → Leitstand, nur APP_TIMING → Posten), kein
       Bereich der Zeitnahme im Rahmen (`appSwitcherEntries.apps` ohne `timing`, `locateInEvent` mit `?tab=stations`
       ⇒ `null`), Weiterleitung `timingStationsLink` (Leitstand › Geräte, Posten, Startseite für Kasse/Beobachter),
       `startPageRedirect`/`soleWorkplace` für ein Konto mit nur der Zeitnahme, Umschalter-Gruppen; `EventTabKey` ohne
       `stations`. `leitstandTabs.test.ts`: `parseLeitstandTab`.
-- [ ] Verzeichnis umbauen, Routen (`/timing/stations`, `?tab=` am Leitstand, Weiterleitung `?tab=stations`).
-- [ ] `StationCaptureList`, Posten-Seite `pages/timing/TimingStationsPage.tsx`, Leitstand › Geräte ergänzt;
+- [x] Verzeichnis umbauen, Routen (`/timing/stations`, `?tab=` am Leitstand, Weiterleitung `?tab=stations`).
+- [x] `StationCaptureList`, Posten-Seite `pages/timing/TimingStationsPage.tsx`, Leitstand › Geräte ergänzt;
       Zwischenseite, `TimingStationPanel`, `TimingStationTable`, `apps.stations.*`, `apps.areas.mobileCapture` weg;
       Erfassungsboard „Zurück“ → `timingStationsLink`.
-- [ ] Texte: Hinweise, die auf „Zeitnahme › Posten“ oder die Seitenleiste zeigen; „Deine Apps“.
-- [ ] Prüfbefehle; Belege im Browser; Übergabe.
+- [x] Texte: Hinweise, die auf „Zeitnahme › Posten“ oder die Seitenleiste zeigen; „Deine Apps“.
+- [x] Prüfbefehle; Belege im Browser; Übergabe.
+
+## Ergebnis
+
+Commits fa3a1f6ee (Plan), 7247758a5 (Zeitnahme ohne Zwischenseite), 982ae4f15 („Apps“). Prüfung: tsc 0, Lint
+0 Fehler/80 Warnungen, 230 Testdateien/2823 Tests grün, Build grün.
+
+Im Browser belegt (Vorschau 5179, Abschlussregatta): Leitung – Umschalter ohne „Zeitnahme“ oben, „Leitstand“ unter
+„In eigenem Fenster“ (Ziel-Fenster, `rel=opener`), Startseiten-Karte „Leitstand öffnen“; `?tab=stations` →
+`…/timing/leitstand?tab=devices` mit Reiter „Geräte“: Posten mit Erfassung öffnen, Startbildschirm, Teilen (Dialog
+zeigt den bestehenden Link, keine neue Zeile in den Geräte-Zugängen), „Mobile Erfassung“ (`/app/timing`);
+„Zurück“ auf dem Erfassungsboard → Leitstand › Geräte; Posten-Seite direkt aufgerufen (Kopf „Posten“, Schließen →
+Startseite), bei 375 px ohne seitlichen Überlauf; Einstellungsseite „Zeitnahme einrichten“ →
+`…/timing/leitstand?setup=course` mit Fensterziel. Zeitnahme-Konto (UPDATE TIMING) landet von der Startseite im
+selben Fenster im Leitstand, rechts Konto-Menü statt „Schließen“; `?tab=stations` → Leitstand › Geräte. Kasse und
+Beobachter: `?tab=stations` → Startseite (die sie wie bisher in Kasse bzw. Renntag weiterleitet).
+
+Nicht in der App gesehen: ein Konto nur mit APP_TIMING (keine Rolle der Vorschau ist so geschnitten – belegt über
+`eventApps.test.ts`); Klick auf „Erfassung öffnen“/„Mobile Erfassung“ öffnet im Pane kein neues Fenster (nur Ziel
+geprüft, Board per Adresse geöffnet); englische und dänische Texte.
