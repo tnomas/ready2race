@@ -792,7 +792,7 @@
       "assignedCompetitions": "Competitions on this day",
       "operationsStart": "Operations from",
       "operationsStartHint": "When on-site work starts — accreditation, requirements, check-in. May fall on the previous evening. Empty: from the start of the day.",
-      "inSettingsHint": "Event days and “operation from” are set up in the ⚙ of the race office, section Planning.",
+      "inSettingsHint": "Event days and “operation from” are set up in the settings, Race office › Planning.",
       "setUpDays": "Set up days"
     },
     "competition": {
@@ -2347,10 +2347,10 @@
         },
         "bundle": {
           "label": "Attach bundle documents",
-          "hint": "Assembles the event's export bundle – documents and collected start lists in the order set in the race office settings (⚙ Results › Export bundle), each deselectable.",
+          "hint": "Assembles the event's export bundle – documents and collected start lists in the order set in the settings (Race office › Results › Export bundle), each deselectable.",
           "skippedNonPdf": "not a PDF, will be skipped",
           "disabled": {
-            "onlyStartlists": "The export bundle contains nothing to attach besides the collected start lists – documents are added in the race office settings (⚙) under Results › Export bundle.",
+            "onlyStartlists": "The export bundle contains nothing to attach besides the collected start lists – documents are added in the settings under Race office › Results › Export bundle.",
             "loading": "Loading the export bundle …",
             "loadFailed": "The export bundle could not be loaded – close the dialog and try again.",
             "forbidden": "No permission to read the export bundle."
@@ -5563,7 +5563,7 @@
     },
     "inactive": {
       "title": "{{app}} is not activated for this event",
-      "canEdit": "You can switch it on under “Set up event › Apps”.",
+      "canEdit": "You can switch it on under “Settings › Apps”.",
       "ask": "Whoever sets up the event can switch it on.",
       "action": "Set up apps"
     }
@@ -6027,8 +6027,8 @@
       "emailInUse": "An invitation for this address is already pending or an account exists.",
       "unexpected": "That did not work. Please try again."
     },
-    "eventAssignmentsHint_one": "Plus {{count}} role at an event – managed in the team of that event (“Set up event”).",
-    "eventAssignmentsHint_other": "Plus {{count}} roles at events – managed in the team of each event (“Set up event”).",
+    "eventAssignmentsHint_one": "Plus {{count}} role at an event – managed in the team of that event (“Settings › Team”).",
+    "eventAssignmentsHint_other": "Plus {{count}} roles at events – managed in the team of each event (“Settings › Team”).",
     "appInactive": "App not activated",
     "invitationExpired": "Expired – send again"
   },

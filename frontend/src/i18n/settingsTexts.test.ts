@@ -103,3 +103,23 @@ describe('Texte der Einstellungen', () => {
         expect(DU.test('Die Durchführung holt Ergebnisse nach.')).toBe(false)
     })
 })
+
+/**
+ * Orte, die es seit der Einstellungsseite (ADR-0131) nicht mehr gibt: die Seite „Veranstaltung
+ * einrichten“ und das Zahnrad je App. Ein Hinweis, der dorthin schickt, schickt ins Leere.
+ */
+const REMOVED_PLACES: Record<(typeof LANGS)[number][0], RegExp> = {
+    de: /Veranstaltung einrichten|Zahnrad des Regattabüros|⚙ des Regattabüros/,
+    en: /Set up event|⚙ of the race office|race office settings \(⚙\)/i,
+    da: /Opsæt arrangement|Indret arrangement|regattakontorets ⚙|kapsejladskontorets indstillinger \(⚙\)/i,
+}
+
+describe('keine Wege zu entfernten Orten', () => {
+    test.each(LANGS)(
+        'kein Text nennt „Veranstaltung einrichten“ oder das ⚙ einer App (%s)',
+        (lang, tree) => {
+            const offenders = flatten(tree, '').filter(([, v]) => REMOVED_PLACES[lang].test(v))
+            expect(offenders.map(([k]) => k)).toEqual([])
+        },
+    )
+})

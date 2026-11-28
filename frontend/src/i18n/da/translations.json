@@ -792,7 +792,7 @@
       "assignedCompetitions": "Konkurrencer på denne dag",
       "operationsStart": "Drift fra",
       "operationsStartHint": "Hvornår arbejdet på stedet begynder — akkreditering, betingelser, check-in. Må ligge aftenen før. Tom: fra dagens begyndelse.",
-      "inSettingsHint": "Arrangementsdage og „drift fra“ opsættes i regattakontorets ⚙, afsnit Planlægning.",
+      "inSettingsHint": "Arrangementsdage og „drift fra“ opsættes i indstillingerne, Kapsejladskontor › Planlægning.",
       "setUpDays": "Opsæt dage"
     },
     "competition": {
@@ -2347,10 +2347,10 @@
         },
         "bundle": {
           "label": "Vedhæft mappedokumenter",
-          "hint": "Samler arrangementets eksportmappe – dokumenter og samlede startlister i den rækkefølge, der er fastlagt i kapsejladskontorets indstillinger (⚙ Resultater › Eksportmappe), hver kan fravælges.",
+          "hint": "Samler arrangementets eksportmappe – dokumenter og samlede startlister i den rækkefølge, der er fastlagt i indstillingerne (Kapsejladskontor › Resultater › Eksportmappe), hver kan fravælges.",
           "skippedNonPdf": "ikke en PDF, springes over",
           "disabled": {
-            "onlyStartlists": "Eksportmappen indeholder intet at vedhæfte ud over de samlede startlister – dokumenter tilføjes i kapsejladskontorets indstillinger (⚙) under Resultater › Eksportmappe.",
+            "onlyStartlists": "Eksportmappen indeholder intet at vedhæfte ud over de samlede startlister – dokumenter tilføjes i indstillingerne under Kapsejladskontor › Resultater › Eksportmappe.",
             "loading": "Eksportmappen indlæses …",
             "loadFailed": "Eksportmappen kunne ikke indlæses – luk dialogen og prøv igen.",
             "forbidden": "Ingen tilladelse til at læse eksportmappen."
@@ -5563,7 +5563,7 @@
     },
     "inactive": {
       "title": "{{app}} er ikke aktiveret for dette stævne",
-      "canEdit": "Den kan slås til under „Indret arrangement › Apps“.",
+      "canEdit": "Den kan slås til under „Indstillinger › Apps“.",
       "ask": "Den, der opsætter stævnet, kan slå den til.",
       "action": "Opsæt apps"
     }
@@ -6027,8 +6027,8 @@
       "emailInUse": "Der er allerede en invitation til denne adresse, eller der findes en konto.",
       "unexpected": "Det lykkedes ikke. Prøv igen."
     },
-    "eventAssignmentsHint_one": "Desuden {{count}} rolle ved et arrangement – den styres i arrangementets team („Opsæt arrangement“).",
-    "eventAssignmentsHint_other": "Desuden {{count}} roller ved arrangementer – de styres i det enkelte arrangements team („Opsæt arrangement“).",
+    "eventAssignmentsHint_one": "Desuden {{count}} rolle ved et arrangement – den styres i arrangementets team („Indstillinger › Team“).",
+    "eventAssignmentsHint_other": "Desuden {{count}} roller ved arrangementer – de styres i det enkelte arrangements team („Indstillinger › Team“).",
     "appInactive": "App ikke aktiveret",
     "invitationExpired": "Udløbet – send igen"
   },
