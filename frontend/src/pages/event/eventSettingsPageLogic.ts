@@ -1,4 +1,5 @@
 import type {CrumbLink} from '@utils/navigation/breadcrumbs.ts'
+import type {SettingId} from '@components/event/settings/settingsCatalog.ts'
 import {
     appSettingsVisible,
     areaLink,
@@ -27,28 +28,16 @@ export const SETTINGS_LISTS = {
 
 export type SettingsListId = keyof typeof SETTINGS_LISTS
 
-/** Bezeichnung und Satz einer Liste: dieselben wie in ihrer Zeile im Abschnitt. */
-export const settingsListTextKeys = {
-    days: {
-        label: 'settings.raceOffice.eventDays.label',
-        effect: 'settings.raceOffice.eventDays.effect',
-    },
-    ratingCategories: {
-        label: 'settings.raceOffice.ratingCategories.label',
-        effect: 'settings.raceOffice.ratingCategories.effect',
-    },
-    requirements: {
-        label: 'settings.raceOffice.requirements.label',
-        effect: 'settings.raceOffice.requirements.effect',
-    },
-    exportBundle: {
-        label: 'settings.raceOffice.exportBundle.label',
-        effect: 'settings.raceOffice.exportBundle.effect',
-    },
-    documents: {label: 'settings.setup.documents.label', effect: 'settings.setup.documents.effect'},
-    team: {label: 'settings.sections.team', effect: 'team.effect'},
-    providers: {label: 'settings.sections.providers', effect: 'settings.material.providers.effect'},
-} as const satisfies Record<SettingsListId, {label: string; effect: string}>
+/** Die Einstellung einer Liste im Katalog: Bezeichnung und Satz der Zeile und der Unterseite. */
+export const SETTINGS_LIST_SETTING = {
+    days: 'planning.eventDays',
+    ratingCategories: 'planning.ratingCategories',
+    requirements: 'registrations.requirements',
+    exportBundle: 'results.exportBundle',
+    documents: 'publication.documents',
+    team: 'team.team',
+    providers: 'providers.providers',
+} as const satisfies Record<SettingsListId, SettingId>
 
 /** Die Liste der Adresse, wenn es sie in diesem Abschnitt gibt, sonst `null` (dann der Abschnitt). */
 export function resolveSettingsList(

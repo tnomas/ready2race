@@ -131,6 +131,8 @@ type StringField = {
 type RowText = {
     label: string
     effect: string
+    /** Kennung im Katalog (`useSettingText`): Sprungziel der Suche. */
+    settingId?: string
     affects?: readonly string[]
     more?: ReactNode
     inherited?: ReactNode

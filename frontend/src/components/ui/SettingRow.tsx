@@ -4,6 +4,7 @@ import CheckRounded from '@mui/icons-material/CheckRounded'
 import ErrorOutlineRounded from '@mui/icons-material/ErrorOutlineRounded'
 import {useTranslation} from 'react-i18next'
 import {SettingInfo} from './SettingInfo.tsx'
+import {settingFocusSx, useSettingFocus} from './settingFocus.ts'
 
 export type SettingStatus = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -34,6 +35,8 @@ export type SettingRowProps = {
     /** Bedienelement unter statt neben der Bezeichnung (breite Felder, Gruppen von Feldern). */
     stacked?: boolean
     id?: string
+    /** Kennung im Katalog der Einstellungen: Sprungziel der Suche (`?focus=`). */
+    settingId?: string
 }
 
 /**
@@ -44,6 +47,8 @@ export type SettingRowProps = {
  * Speichern geschieht an der Zeile selbst; die linke Kante leuchtet nach dem Speichern kurz auf
  * (die einzige Bewegung der Einstellungen: sie antwortet auf die eigene Handlung), ein Fehler
  * bleibt rot stehen, bis der nächste Versuch gelingt.
+ *
+ * Ein Suchtreffer (`settingId` = `?focus=`) trägt einen festen Rahmen und scrollt ins Bild.
  *
  * Die Wurzel trägt `data-setting-row`: `SettingGroup` rückt nur fremde Inhalte ein, Zeilen nicht.
  */
@@ -60,9 +65,11 @@ export const SettingRow = ({
     children,
     stacked = false,
     id,
+    settingId,
 }: SettingRowProps) => {
     const {t} = useTranslation()
     const labelId = useId()
+    const {ref, focused} = useSettingFocus<HTMLDivElement>(settingId)
 
     // „Gespeichert" verblasst nach kurzer Zeit; der Fehler bleibt.
     const [flash, setFlash] = useState(false)
@@ -116,11 +123,16 @@ export const SettingRow = ({
 
     return (
         <Box
+            ref={ref}
             id={id}
             role={'group'}
             aria-labelledby={labelId}
             data-setting-row={''}
+            data-setting-id={settingId}
+            data-setting-focused={focused ? '' : undefined}
             sx={{
+                ...(focused ? settingFocusSx : {}),
+                scrollMarginTop: 16,
                 position: 'relative',
                 py: 0.75,
                 pl: {xs: 1.5, sm: 2},
@@ -153,7 +165,12 @@ export const SettingRow = ({
                     spacing={1}
                     alignItems={'center'}
                     justifyContent={stacked ? 'flex-start' : 'flex-end'}
-                    sx={{flex: '0 1 auto', minWidth: 0, maxWidth: '100%', ml: stacked ? 0 : 'auto'}}>
+                    sx={{
+                        flex: '0 1 auto',
+                        minWidth: 0,
+                        maxWidth: '100%',
+                        ml: stacked ? 0 : 'auto',
+                    }}>
                     <Box sx={{minWidth: 0, maxWidth: '100%'}}>{shown}</Box>
                     {statusMark}
                 </Stack>

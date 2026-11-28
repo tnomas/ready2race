@@ -7,15 +7,18 @@ import {eventRoute, eventSettingsRoute} from '@routes'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import type {CrumbLink} from '@utils/navigation/breadcrumbs.ts'
-import {LoadingState, PageHeader, TextLink} from '@components/ui'
+import {LoadingState, PageHeader, SettingFocusContext, TextLink} from '@components/ui'
+import {settingsCarry} from '@utils/navigation/searchParams.ts'
 import SettingsNav from '@components/event/settings/SettingsNav.tsx'
 import SettingsSectionContent from '@components/event/settings/SettingsSectionContent.tsx'
 import SettingsListPage from '@components/event/settings/SettingsListPage.tsx'
+import SettingsSearch from '@components/event/settings/SettingsSearch.tsx'
+import {useSettingText} from '@components/event/settings/useSettingText.ts'
 import {resolveSettingsSection, settingsNav, SettingsNavEntry, startPageLink} from './eventApps.ts'
 import {
     resolveSettingsList,
     settingsOverviewLink,
-    settingsListTextKeys,
+    SETTINGS_LIST_SETTING,
     settingsSectionLink,
     splitFrom,
 } from './eventSettingsPageLogic.ts'
@@ -35,6 +38,7 @@ const SECTION_MAX_WIDTH = 880
  */
 const EventSettingsPage = () => {
     const {t} = useTranslation()
+    const settingText = useSettingText()
     const user = useUser()
     const navigate = useNavigate()
     const router = useRouter()
@@ -43,6 +47,8 @@ const EventSettingsPage = () => {
     const {eventId} = eventRoute.useParams()
     const params = useParams({strict: false}) as {section?: string; list?: string}
     const search = eventSettingsRoute.useSearch()
+    // Was in andere Abschnitte mitreist; das Sprungziel der Suche gehört nur zu diesem.
+    const carry = settingsCarry(search)
     useDocumentTitle(t('settings.page.title'))
 
     const groups = useMemo(() => settingsNav(user), [user])
@@ -94,7 +100,7 @@ const EventSettingsPage = () => {
     const sectionLabel = section ? t(`settings.sections.${section}`) : ''
 
     if (list !== null && section !== null) {
-        const label = t(settingsListTextKeys[list].label)
+        const label = settingText(SETTINGS_LIST_SETTING[list]).label
         return (
             <Box>
                 <PageHeader
@@ -102,7 +108,7 @@ const EventSettingsPage = () => {
                     subtitle={`${t('settings.page.title')} › ${sectionLabel}`}
                     back={{
                         ...settingsSectionLink(eventId, section),
-                        search,
+                        search: carry,
                         label: t('settings.list.backTo', {section: sectionLabel}),
                     }}
                 />
@@ -116,7 +122,7 @@ const EventSettingsPage = () => {
             eventId={eventId}
             groups={groups}
             current={section}
-            search={search}
+            search={carry}
             asPage={phone}
         />
     )
@@ -124,17 +130,19 @@ const EventSettingsPage = () => {
     const content =
         entry !== undefined ? (
             <Suspense fallback={<LoadingState />}>
-                <SettingsSectionContent
-                    key={entry.id}
-                    eventId={eventId}
-                    section={{
-                        id: entry.id,
-                        editable: entry.editable,
-                        readOnlyNote: entry.readOnlyNoteKey
-                            ? t(entry.readOnlyNoteKey as 'settings.section.readOnly')
-                            : '',
-                    }}
-                />
+                <SettingFocusContext.Provider value={search.focus}>
+                    <SettingsSectionContent
+                        key={entry.id}
+                        eventId={eventId}
+                        section={{
+                            id: entry.id,
+                            editable: entry.editable,
+                            readOnlyNote: entry.readOnlyNoteKey
+                                ? t(entry.readOnlyNoteKey as 'settings.section.readOnly')
+                                : '',
+                        }}
+                    />
+                </SettingFocusContext.Provider>
             </Suspense>
         ) : (
             <Stack spacing={1} sx={{pt: 1}}>
@@ -154,6 +162,7 @@ const EventSettingsPage = () => {
             <PageHeader
                 title={t('settings.page.title')}
                 back={{...back, label: t('settings.page.back')}}
+                actions={<SettingsSearch eventId={eventId} carry={carry} />}
             />
             {phone ? (
                 section === null ? (
@@ -162,7 +171,7 @@ const EventSettingsPage = () => {
                     <Stack spacing={2}>
                         <TextLink
                             {...settingsOverviewLink(eventId)}
-                            search={search}
+                            search={carry}
                             sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5}}>
                             <ArrowBackRounded fontSize={'small'} />
                             {t('settings.page.toSections')}

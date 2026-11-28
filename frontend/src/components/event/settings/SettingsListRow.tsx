@@ -12,6 +12,7 @@ import {
     getRatingCategoriesForEvent,
 } from '@api/sdk.gen.ts'
 import {useFetch} from '@utils/hooks.ts'
+import {settingsCarry} from '@utils/navigation/searchParams.ts'
 import {ButtonLink, SettingRow} from '@components/ui'
 import {eventRoute, eventSettingsRoute} from '@routes'
 import {
@@ -78,6 +79,8 @@ type Props = {
     list: SettingsListId
     label: string
     effect: string
+    /** Kennung im Katalog: Sprungziel der Suche. */
+    settingId?: string
     affects?: readonly string[]
     more?: ReactNode
     /** Darf die Person die Liste ändern? Sonst „Ansehen“ statt „Bearbeiten“. */
@@ -88,10 +91,18 @@ type Props = {
  * Eine Einstellung, die eine Liste ist (Spec 4.4): im Abschnitt nur Bezeichnung, Zustand in Worten
  * und „Bearbeiten“; die Liste selbst steht auf ihrer Unterseite in voller Breite.
  */
-export const SettingsListRow = ({list, label, effect, affects, more, editable}: Props) => {
+export const SettingsListRow = ({
+    list,
+    label,
+    effect,
+    settingId,
+    affects,
+    more,
+    editable,
+}: Props) => {
     const {t} = useTranslation()
     const {eventId} = eventRoute.useParams()
-    const search = eventSettingsRoute.useSearch()
+    const search = settingsCarry(eventSettingsRoute.useSearch())
     const summary = settingsListSummary(list, useListCount(list, eventId))
     const day = (iso: string | number | undefined) =>
         typeof iso === 'string' && iso !== '' ? format(parseISO(iso), 'dd.MM.') : ''
@@ -105,6 +116,7 @@ export const SettingsListRow = ({list, label, effect, affects, more, editable}: 
         <SettingRow
             label={label}
             effect={effect}
+            settingId={settingId}
             affects={affects}
             more={more}
             control={

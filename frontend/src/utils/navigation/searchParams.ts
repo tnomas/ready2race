@@ -30,7 +30,15 @@ export const validateEventIndexSearch = (search: Record<string, unknown>): Event
 export type EventSettingsSearch = {
     from?: string
     provider?: string
+    /** Kennung einer Einstellung aus dem Katalog: Treffer der Suche, die Zeile ist hervorgehoben. */
+    focus?: string
 }
+
+/** Was beim Wechsel innerhalb der Einstellungen mitreist (Rückweg, Anbieter) – nie das Sprungziel. */
+export const settingsCarry = (search: EventSettingsSearch): EventSettingsSearch => ({
+    from: search.from,
+    provider: search.provider,
+})
 
 /** Für `eventSettingsRoute.validateSearch`. */
 export const validateEventSettingsSearch = (
@@ -39,6 +47,7 @@ export const validateEventSettingsSearch = (
     from: typeof search.from === 'string' && search.from !== '' ? search.from : undefined,
     provider:
         typeof search.provider === 'string' && search.provider !== '' ? search.provider : undefined,
+    focus: typeof search.focus === 'string' && search.focus !== '' ? search.focus : undefined,
 })
 
 /** Reiter der Systemseite (`/administration?tab=…`), in Anzeigereihenfolge. */

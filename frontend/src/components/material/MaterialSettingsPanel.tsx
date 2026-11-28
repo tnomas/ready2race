@@ -6,6 +6,7 @@ import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {setMaterialRequestsClosed} from '@api/sdk.gen.ts'
 import {MaterialOfferDto} from '@api/types.gen.ts'
 import {SettingRow, SettingStatus} from '@components/ui'
+import {useSettingText} from '@components/event/settings/useSettingText.ts'
 import MaterialOfferTable from '@components/material/MaterialOfferTable.tsx'
 import MaterialOfferDialog from '@components/material/MaterialOfferDialog.tsx'
 
@@ -26,6 +27,7 @@ type Props = {
  */
 const MaterialSettingsPanel = ({eventId, providerId, requestsClosed, canWrite, reload}: Props) => {
     const {t} = useTranslation()
+    const text = useSettingText()
     const feedback = useFeedback()
 
     const [submitting, setSubmitting] = useState(false)
@@ -51,7 +53,7 @@ const MaterialSettingsPanel = ({eventId, providerId, requestsClosed, canWrite, r
             feedback.error(
                 isRequestNetworkError(error)
                     ? t('common.error.network')
-                    : t('entity.edit.error', {entity: t('material.settings.requestsClosed')}),
+                    : t('entity.edit.error', {entity: text('offers.requestsClosed').label}),
             )
         } else {
             setStatus('saved')
@@ -72,8 +74,7 @@ const MaterialSettingsPanel = ({eventId, providerId, requestsClosed, canWrite, r
     return (
         <Stack spacing={2}>
             <SettingRow
-                label={t('material.settings.requestsClosed')}
-                effect={t('material.settings.requestsClosedHint')}
+                {...text('offers.requestsClosed')}
                 inherited={
                     checked ? t('material.settings.closedNow') : t('material.settings.openNow')
                 }
@@ -85,7 +86,7 @@ const MaterialSettingsPanel = ({eventId, providerId, requestsClosed, canWrite, r
                             checked={checked}
                             disabled={submitting}
                             onChange={(_, value) => void handleToggle(value)}
-                            inputProps={{'aria-label': t('material.settings.requestsClosed')}}
+                            inputProps={{'aria-label': text('offers.requestsClosed').label}}
                         />
                     ) : undefined
                 }

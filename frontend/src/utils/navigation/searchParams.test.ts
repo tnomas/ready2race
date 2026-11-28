@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest'
 import {
     validateAdministrationSearch,
     validateEventIndexSearch,
+    settingsCarry,
     validateEventSettingsSearch,
 } from './searchParams.ts'
 
@@ -63,10 +64,26 @@ describe('validateEventSettingsSearch', () => {
     it('übernimmt Rückweg und Anbieter, sonst nichts', () => {
         expect(
             validateEventSettingsSearch({from: '/event/e1?tab=invoices', provider: 'p1', x: 1}),
-        ).toEqual({from: '/event/e1?tab=invoices', provider: 'p1'})
+        ).toEqual({from: '/event/e1?tab=invoices', provider: 'p1', focus: undefined})
         expect(validateEventSettingsSearch({from: '', provider: 3})).toEqual({
             from: undefined,
             provider: undefined,
+            focus: undefined,
+        })
+    })
+
+    it('übernimmt das Sprungziel der Suche', () => {
+        expect(validateEventSettingsSearch({focus: 'cash.bankAccount'}).focus).toBe(
+            'cash.bankAccount',
+        )
+        expect(validateEventSettingsSearch({focus: ''}).focus).toBeUndefined()
+        expect(validateEventSettingsSearch({focus: 7}).focus).toBeUndefined()
+    })
+
+    it('settingsCarry lässt das Sprungziel weg', () => {
+        expect(settingsCarry({from: '/x', provider: 'p', focus: 'cash.bankAccount'})).toEqual({
+            from: '/x',
+            provider: 'p',
         })
     })
 })

@@ -477,7 +477,8 @@
     "groups": {
       "sections": "Bereiche",
       "competitions": "Wettkämpfe",
-      "events": "Veranstaltungen"
+      "events": "Veranstaltungen",
+      "settings": "Einstellungen"
     },
     "loading": "Suche läuft …",
     "noResults": "Keine Treffer",
@@ -5648,16 +5649,16 @@
     "raceOffice": {
       "eventDays": {
         "label": "Veranstaltungstage",
-        "effect": "Die Tage der Veranstaltung; „Betrieb ab“ legt fest, ab wann am Tag vor Ort gearbeitet wird.",
+        "effect": "Die Tage der Veranstaltung und ab wann an jedem Tag vor Ort gearbeitet wird.",
         "more": "Ab „Betrieb ab“ zählen Akkreditierung, Bedingungen und Check-in für diesen Tag; die Zeit darf am Vorabend liegen. Leer heißt: ab Tagesbeginn. Wettkämpfe ordnet man den Tagen auf der Seite des Tages zu."
       },
       "ratingCategories": {
         "label": "Wertungskategorien",
-        "effect": "Welche Wertungskategorien die Veranstaltung nutzt, in welcher Reihenfolge und für welches Alter."
+        "effect": "Welche Wertungskategorien gelten, in welcher Reihenfolge und für welches Alter."
       },
       "mixedTeamTerm": {
         "label": "Bezeichnung vereins-gemischter Teams",
-        "effect": "Steht in Ergebnislisten und Startlisten-Exporten an Booten mit Athleten aus mehreren Vereinen.",
+        "effect": "Steht in Ergebnis- und Startlisten an Booten mit Athleten mehrerer Vereine.",
         "empty": "nicht gesetzt"
       },
       "selfRegistration": {
@@ -5671,8 +5672,8 @@
       },
       "teamNumbers": {
         "label": "Startnummer = Meldungsnummer",
-        "effect": "Die Fixierung vergibt Leihbooten ihre Bootsnummer als Meldungsnummer; neu angelegte Runden nehmen die Meldungsnummer als Startnummer.",
-        "more": "Wirkt bei der nächsten Fixierung der Meldungen und beim Anlegen neuer Runden. Bestehende Läufe behalten ihre Startnummern; angleichen: Runde ohne Ergebnisse löschen und neu anlegen."
+        "effect": "Neue Runden nehmen die Meldungsnummer als Startnummer, bei Leihbooten die Bootsnummer.",
+        "more": "Die Fixierung der Meldungen gibt Leihbooten ihre Bootsnummer als Meldungsnummer. Wirkt bei der nächsten Fixierung der Meldungen und beim Anlegen neuer Runden. Bestehende Läufe behalten ihre Startnummern; angleichen: Runde ohne Ergebnisse löschen und neu anlegen."
       },
       "requirements": {
         "label": "Teilnahmebedingungen",
@@ -5698,12 +5699,12 @@
       },
       "followingRounds": {
         "label": "Folgerunden automatisch erzeugen",
-        "effect": "Ist eine Runde beendet und gewertet, entstehen die Paarungen der nächsten Runde von selbst.",
+        "effect": "Ist eine Runde beendet und gewertet, entstehen die Paarungen der nächsten von selbst.",
         "more": "Wartet die Kette („Lauf beenden und nächsten aufrufen“ auf automatisch) auf einen Lauf der neuen Runde, ruft sie ihn danach auf. Je Wettkampf lässt sich in der Durchführung abweichen; diese Einstellung ist die Vorgabe dafür."
       },
       "autoRefresh": {
         "label": "Durchführung aktualisiert sich selbst",
-        "effect": "Die Durchführungsseite holt Zeiten und Ergebnisse im Takt nach, 5 bis 60 Sekunden.",
+        "effect": "Die Durchführung zeigt neue Zeiten und Ergebnisse von selbst, alle 5 bis 60 Sekunden.",
         "valueOn_one": "an, jede Sekunde",
         "valueOn_other": "an, alle {{count}} Sekunden",
         "seconds": "Takt in Sekunden",
@@ -5711,8 +5712,8 @@
       },
       "resultsRelease": {
         "label": "Ergebnisse freigeben",
-        "effect": "Das Ergebnis eines beendeten Laufs wird erst öffentlich, wenn jemand aus dem Bereich Ergebnisse es in der Durchführung freigibt.",
-        "more": "Bis dahin steht der Lauf auf Ergebnisseite und in „Mein Event“ als „Ergebnis folgt“ ohne Plätze und Zeiten; Anzeigen und Stream-Grafiken zeigen ihn nicht als Ergebnis, Platzierungen und Ergebnis-PDF lassen den Wettkampf weg. Arbeitsplätze mit Leserecht auf Ergebnisse (Durchführung, Sprecher) sehen alles. Beim Einschalten bleiben schon beendete Läufe öffentlich. Jede Korrektur nach der Freigabe nimmt sie zurück. Die nächste Runde wartet nicht auf die Freigabe."
+        "effect": "Ergebnisse werden erst öffentlich, wenn sie in der Durchführung freigegeben sind.",
+        "more": "Freigeben darf, wer die Ergebnisse bedient. Bis dahin steht der Lauf auf Ergebnisseite und in „Mein Event“ als „Ergebnis folgt“ ohne Plätze und Zeiten; Anzeigen und Stream-Grafiken zeigen ihn nicht als Ergebnis, Platzierungen und Ergebnis-PDF lassen den Wettkampf weg. Arbeitsplätze mit Leserecht auf Ergebnisse (Durchführung, Sprecher) sehen alles. Beim Einschalten bleiben schon beendete Läufe öffentlich. Jede Korrektur nach der Freigabe nimmt sie zurück. Die nächste Runde wartet nicht auf die Freigabe."
       },
       "publicResults": {
         "label": "Ergebnisse öffentlich ab",
@@ -5777,10 +5778,10 @@
           "notOpened": "Meldung geschlossen, bis „Meldung ab“ gesetzt ist.",
           "toBeforeFrom": "Meldeschluss liegt vor „Meldung ab“: Die Meldung ist nie offen.",
           "lateBeforeTo": "„Nachmeldung bis“ liegt vor dem Meldeschluss: Es gibt keine Nachmeldung.",
-          "beforeWithLate": "Meldung ab {{from}}, regulär bis {{to}}, Nachmeldung bis {{lateTo}}.",
+          "beforeWithLate": "Ab {{from}}, regulär bis {{to}}, Nachmeldung bis {{lateTo}}.",
           "before": "Meldung ab {{from}}, regulär bis {{to}}, danach geschlossen.",
           "beforeOpenEnd": "Meldung ab {{from}}, ohne Meldeschluss.",
-          "regularWithLate": "Regulär bis {{to}}, danach Nachmeldung mit Nachmeldegebühr bis {{lateTo}}.",
+          "regularWithLate": "Regulär bis {{to}}, danach mit Nachmeldegebühr bis {{lateTo}}.",
           "regular": "Regulär bis {{to}}, danach Meldung geschlossen.",
           "regularOpenEnd": "Meldung offen, ohne Meldeschluss.",
           "late": "Nachmeldung mit Nachmeldegebühr bis {{lateTo}}.",
@@ -5808,12 +5809,16 @@
         }
       },
       "hint": "Gilt nur in diesem Browser auf diesem Gerät und wirkt sofort.",
-      "refereeTitle": "Schiedsrichter-Dashboard"
+      "refereeTitle": "Schiedsrichter-Dashboard",
+      "referee": {
+        "effect": "Filter, Anzeige und Schriftgröße des Dashboards auf diesem Gerät."
+      }
     },
     "referee": {
       "checks": {
         "effect": "Wie schwer eine nicht erfüllte Prüfung je Wettkampf wiegt; das Dashboard färbt danach.",
-        "saveError": "Nicht gespeichert. Die Werte bleiben stehen; nächste Änderung versucht es erneut."
+        "saveError": "Nicht gespeichert. Die Werte bleiben stehen; nächste Änderung versucht es erneut.",
+        "label": "Schweregrad der Prüfungen"
       }
     },
     "boards": {
@@ -5872,21 +5877,28 @@
         "effect": "Ausschreibung und weitere Dateien zum Herunterladen."
       },
       "apps": {
-        "effect": "Welche Apps diese Veranstaltung benutzt. Eine abgeschaltete App verschwindet für alle aus App-Umschalter, Startseite, Navigation und Einstellungen; ihre Daten bleiben und sind nach dem Einschalten wieder da.",
+        "effect": "Welche Apps die Veranstaltung nutzt. Abgeschaltete sind für alle weg, ihre Daten bleiben.",
         "raceOffice": "Planung, Meldungen, Renntag, Ergebnisse und Kasse. Immer an.",
         "referee": "Das Schiedsrichter-Dashboard am Steg. Aus: Dashboard und seine Einstellungen verschwinden.",
-        "timing": "Leitstand, Posten und mobile Erfassung. Aus: die Zeitnahme verschwindet, geteilte Posten-Links werden abgewiesen, bis sie wieder an ist.",
-        "boards": "Boards für Bildschirme vor Ort. Aus: die Boards verschwinden, geteilte Board-Links werden abgewiesen, bis die App wieder an ist.",
+        "timing": "Leitstand, Posten und mobile Erfassung. Aus: verschwindet, Posten-Links ruhen.",
+        "boards": "Boards für Bildschirme vor Ort. Aus: verschwinden, geteilte Board-Links ruhen.",
         "speaker": "Das Sprecher-Board. Aus: es verschwindet aus App-Umschalter und Startseite.",
-        "livestream": "Regie mit Szenen und Grafiken für den Stream. Aus: die Regie verschwindet, Szenen-Links für Wirecast oder OBS werden abgewiesen, bis die App wieder an ist.",
-        "helpers": "Team-Übersicht und der Sprung in die Helfer-App. Aus: die App verschwindet aus der Verwaltung; die Helfer-App auf dem Telefon bleibt erreichbar.",
-        "material": "Leihmaterial der Anbieter: Anfragen, Zuteilung, Schäden. Aus: die App und „Anbieter einladen“ verschwinden, der Meldeassistent bietet kein Leihmaterial an; gestellte Anfragen bleiben gespeichert.",
+        "livestream": "Regie mit Szenen und Grafiken für den Stream. Aus: verschwindet, Szenen-Links ruhen.",
+        "helpers": "Team-Übersicht und Weg in die Helfer-App. Aus: Die Helfer-App bleibt erreichbar.",
+        "material": "Leihmaterial der Anbieter. Aus: Der Meldeassistent bietet kein Leihmaterial an.",
         "confirmOff": {
           "title": "{{app}} abschalten?",
           "content_one": "Daran hängt gerade {{count}} gültiger Geräte-Link, davon {{connected}} jetzt verbunden. Mit dem Abschalten wird er sofort getrennt und abgewiesen, bis {{app}} wieder an ist.",
           "content_other": "Daran hängen gerade {{count}} gültige Geräte-Links, davon {{connected}} jetzt verbunden. Mit dem Abschalten werden sie sofort getrennt und abgewiesen, bis {{app}} wieder an ist.",
           "unknown": "Ob gerade Geräte an {{app}} hängen, ließ sich nicht prüfen. Mit dem Abschalten werden alle Geräte-Links dieser App sofort getrennt und abgewiesen, bis sie wieder an ist.",
           "ok": "Abschalten"
+        },
+        "more": {
+          "timing": "Geteilte Posten-Links werden abgewiesen, bis die Zeitnahme wieder an ist; ihre Daten bleiben.",
+          "boards": "Geteilte Board-Links werden abgewiesen, bis die App wieder an ist; die Boards bleiben gespeichert.",
+          "livestream": "Szenen-Links für Wirecast oder OBS werden abgewiesen, bis die App wieder an ist; Szenen und Grafiken bleiben.",
+          "helpers": "Abgeschaltet verschwindet die App aus der Verwaltung; die Helfer-App auf dem Telefon bleibt erreichbar.",
+          "material": "Abgeschaltet verschwinden die App und „Anbieter der Veranstaltung“, der Meldeassistent bietet kein Leihmaterial an; gestellte Anfragen bleiben gespeichert."
         }
       }
     },
@@ -5894,7 +5906,7 @@
       "hint": "Meldezeitraum, Veröffentlichung und alles Weitere richten Sie danach ein.",
       "distance": "Strecke (m)",
       "apps": "Apps dieser Veranstaltung",
-      "appsHint": "Das Regattabüro ist immer dabei. Wählen Sie, was diese Veranstaltung außerdem braucht; ändern lässt es sich jederzeit unter „Veranstaltung einrichten › Apps“."
+      "appsHint": "Das Regattabüro ist immer dabei. Wählen Sie, was diese Veranstaltung außerdem braucht; ändern lässt es sich jederzeit unter „Einstellungen › Apps“."
     },
     "nav": {
       "groups": {
@@ -5912,7 +5924,7 @@
     "page": {
       "title": "Einstellungen",
       "back": "Zurück",
-      "overview": "Wähle links einen Abschnitt.",
+      "overview": "Wählen Sie einen Abschnitt.",
       "overviewWorkplaces": "Zeitnahme und Livestream richtet man im Arbeitsplatz ein, neben der Wirkung.",
       "toSections": "Alle Abschnitte"
     },
@@ -5959,11 +5971,26 @@
           "count_other": "{{count}} Anbieter eingeladen"
         }
       }
+    },
+    "team": {
+      "effect": "Wer an dieser Veranstaltung welche Rolle hat; diese Rollen gelten nur hier."
+    },
+    "workplaces": {
+      "leitstand": {
+        "effect": "Strecke, Posten, Abläufe und Profile – im Leitstand, neben der Wirkung."
+      },
+      "director": {
+        "effect": "Szene und Grafiken des Streams – in der Regie, neben der Vorschau."
+      }
+    },
+    "search": {
+      "label": "Einstellungen durchsuchen",
+      "placeholder": "Einstellung suchen …",
+      "noResults": "Keine passende Einstellung."
     }
   },
   "team": {
     "title": "Team",
-    "effect": "Wer an dieser Veranstaltung welche Rolle hat. Eine Rolle hier gilt nur für diese Veranstaltung.",
     "account": "Konto",
     "role": "Rolle",
     "since": "Seit",

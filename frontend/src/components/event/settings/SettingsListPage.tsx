@@ -12,7 +12,8 @@ import DocumentTable from '@components/event/document/DocumentTable.tsx'
 import DocumentDialog from '@components/event/document/DocumentDialog.tsx'
 import EventMaterialProvidersCard from '@components/event/material/EventMaterialProvidersCard.tsx'
 import TeamPanel from '@components/team/TeamPanel.tsx'
-import {SettingsListId, settingsListTextKeys} from '../../../pages/event/eventSettingsPageLogic.ts'
+import {SETTINGS_LIST_SETTING, SettingsListId} from '../../../pages/event/eventSettingsPageLogic.ts'
+import {useSettingText} from './useSettingText.ts'
 import {DocumentsHint} from './EventSetupSections.tsx'
 
 /**
@@ -21,11 +22,11 @@ import {DocumentsHint} from './EventSetupSections.tsx'
  * Schreibknöpfe selbst.
  */
 const SettingsListPage = ({eventId, list}: {eventId: string; list: SettingsListId}) => {
-    const {t} = useTranslation()
+    const text = useSettingText()
     return (
         <Box sx={{minWidth: 0}}>
             <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 2, maxWidth: '70ch'}}>
-                {t(settingsListTextKeys[list].effect)}
+                {text(SETTINGS_LIST_SETTING[list]).effect}
             </Typography>
             <ListBody eventId={eventId} list={list} />
         </Box>

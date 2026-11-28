@@ -1,10 +1,11 @@
-import {isValidElement, ReactNode, useId, useState} from 'react'
+import {isValidElement, ReactNode, useCallback, useId, useState} from 'react'
 import {Box, Button, Collapse, Stack, Typography} from '@mui/material'
 import LockOutlined from '@mui/icons-material/LockOutlined'
 import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded'
 import {useTranslation} from 'react-i18next'
 import {flattenChildren} from './flattenChildren.ts'
 import {SettingGroup} from './SettingGroup.tsx'
+import {SettingRevealContext} from './settingFocus.ts'
 
 /**
  * Lose Zeilen hintereinander bilden eine Gruppe ohne Titel; eine `SettingGroup` steht für sich.
@@ -68,6 +69,9 @@ export const SettingSection = ({
 }: SettingSectionProps) => {
     const {t} = useTranslation()
     const [advancedOpen, setAdvancedOpen] = useState(false)
+    // Ein Suchtreffer unter „Erweitert“ klappt den Bereich auf (stabil, damit die Zeile nicht neu
+    // scrollt).
+    const revealAdvanced = useCallback(() => setAdvancedOpen(true), [])
     const advancedId = useId()
     const headingId = useId()
     const rows = flattenChildren(children)
@@ -130,9 +134,11 @@ export const SettingSection = ({
                         {t('settings.section.advanced')}
                     </Button>
                     <Collapse in={advancedOpen} id={advancedId}>
-                        <Stack spacing={2} sx={{mt: 0.5}}>
-                            {asGroups(advancedRows)}
-                        </Stack>
+                        <SettingRevealContext.Provider value={revealAdvanced}>
+                            <Stack spacing={2} sx={{mt: 0.5}}>
+                                {asGroups(advancedRows)}
+                            </Stack>
+                        </SettingRevealContext.Provider>
                     </Collapse>
                 </Box>
             )}

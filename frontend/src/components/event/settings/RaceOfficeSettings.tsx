@@ -41,44 +41,27 @@ import {CommitTextField} from './CommitTextField.tsx'
 import {registrationPeriodSummary} from './registrationPeriodLogic.ts'
 import {SettingsListRow} from './SettingsListRow.tsx'
 import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
+import type {SettingId} from './settingsCatalog.ts'
+import {useSettingText} from './useSettingText.ts'
 import {bankAccountLabel, contactLabel, payeeState, payeeView} from './payeeLogic.ts'
 
-/** Kurzform für die Texte einer Einstellung aus `settings.raceOffice.<key>`. */
+/**
+ * Bezeichnung und Satz aus dem Katalog, dazu „Wirkt auf“ und – wo es sie gibt – „Mehr dazu“ aus
+ * `settings.raceOffice.<key>.more`.
+ */
 const useRowText = () => {
     const {t} = useTranslation()
-    return (key: RaceOfficeSettingKey, affects: AffectKey[] = [], withMore = false) => ({
-        label: t(`settings.raceOffice.${key}.label`),
-        effect: t(`settings.raceOffice.${key}.effect`),
+    const text = useSettingText()
+    return (id: SettingId, affects: AffectKey[] = [], withMore = false) => ({
+        ...text(id),
         affects: affects.map(a => t(`settings.affects.${a}`)),
         more: withMore
-            ? t(`settings.raceOffice.${key}.more` as 'settings.raceOffice.eventDays.more')
+            ? t(
+                  `settings.raceOffice.${id.split('.')[1]}.more` as 'settings.raceOffice.eventDays.more',
+              )
             : undefined,
     })
 }
-
-type RaceOfficeSettingKey =
-    | 'resultsRelease'
-    | 'eventDays'
-    | 'ratingCategories'
-    | 'mixedTeamTerm'
-    | 'registrationPeriod'
-    | 'selfRegistration'
-    | 'crossClub'
-    | 'teamNumbers'
-    | 'requirements'
-    | 'selfSubmission'
-    | 'verification'
-    | 'chainProgression'
-    | 'followingRounds'
-    | 'autoRefresh'
-    | 'publicResults'
-    | 'templates'
-    | 'exportBundle'
-    | 'invoicePrefix'
-    | 'paymentDue'
-    | 'bankAccount'
-    | 'contact'
-    | 'invoiceTemplate'
 
 type AffectKey =
     | 'schedule'
@@ -137,17 +120,17 @@ const PlanningSection = (ro: ReadOnly) => {
                 <SettingsListRow
                     list={'days'}
                     editable={!ro.readOnly}
-                    {...row('eventDays', ['schedule', 'helperApp'], true)}
+                    {...row('planning.eventDays', ['schedule', 'helperApp'], true)}
                 />
             )}
             <SettingsListRow
                 list={'ratingCategories'}
                 editable={!ro.readOnly}
-                {...row('ratingCategories', ['registrationForm', 'publicResults'])}
+                {...row('planning.ratingCategories', ['registrationForm', 'publicResults'])}
             />
             <EventInputSetting
                 field={'mixedTeamTerm'}
-                {...row('mixedTeamTerm', ['certificates'])}
+                {...row('planning.mixedTeamTerm', ['certificates'])}
                 emptyLabel={t('settings.raceOffice.mixedTeamTerm.empty')}
             />
         </SettingSection>
@@ -167,11 +150,11 @@ const RegistrationsSection = (ro: ReadOnly) => {
                     <>
                         <EventSwitchSetting
                             field={'allowSelfSubmission'}
-                            {...row('selfSubmission', ['competitionPage'])}
+                            {...row('registrations.selfSubmission', ['competitionPage'])}
                         />
                         <EventSwitchSetting
                             field={'submissionNeedsVerification'}
-                            {...row('verification', ['publicResults'])}
+                            {...row('registrations.verification', ['publicResults'])}
                         />
                     </>
                 ) : undefined
@@ -179,21 +162,21 @@ const RegistrationsSection = (ro: ReadOnly) => {
             <RegistrationPeriodSetting />
             <EventSwitchSetting
                 field={'allowParticipantSelfRegistration'}
-                {...row('selfRegistration', ['registrationForm'])}
+                {...row('registrations.selfRegistration', ['registrationForm'])}
             />
             <EventSwitchSetting
                 field={'allowCrossClubRegistration'}
-                {...row('crossClub', ['registrationForm'], true)}
+                {...row('registrations.crossClub', ['registrationForm'], true)}
             />
             {/* Die Regel steht hier; die Fixierung der Meldungen wendet sie an (ADR-0119). */}
             <EventSwitchSetting
                 field={'teamNumbersAsStartNumbers'}
-                {...row('teamNumbers', ['finalize', 'schedule', 'execution'], true)}
+                {...row('registrations.teamNumbers', ['finalize', 'schedule', 'execution'], true)}
             />
             <SettingsListRow
                 list={'requirements'}
                 editable={!ro.readOnly}
-                {...row('requirements', ['participants', 'helperApp', 'dashboard'])}
+                {...row('registrations.requirements', ['participants', 'helperApp', 'dashboard'])}
             />
         </SettingSection>
     )
@@ -210,7 +193,7 @@ const RaceDaySection = (ro: ReadOnly) => {
             advanced={<AutoRefreshSetting />}>
             <EventSelectSetting
                 field={'chainProgressionMode'}
-                {...row('chainProgression', ['schedule', 'dashboard'], true)}
+                {...row('raceDay.chainProgression', ['schedule', 'dashboard'], true)}
                 options={modes.map(mode => ({
                     value: mode,
                     label: t(`settings.raceOffice.chainProgression.options.${mode}`),
@@ -218,7 +201,7 @@ const RaceDaySection = (ro: ReadOnly) => {
             />
             <EventSwitchSetting
                 field={'autoCreateFollowingRounds'}
-                {...row('followingRounds', ['execution', 'competitionPage'], true)}
+                {...row('raceDay.followingRounds', ['execution', 'competitionPage'], true)}
             />
         </SettingSection>
     )
@@ -264,7 +247,11 @@ const RegistrationPeriodSetting = () => {
     )
     return (
         <EventInputsSetting
-            {...row('registrationPeriod', ['registrationForm', 'startPage', 'invoices'], true)}
+            {...row(
+                'registrations.registrationPeriod',
+                ['registrationForm', 'startPage', 'invoices'],
+                true,
+            )}
             effect={effect}
             inputs={[
                 {
@@ -310,10 +297,10 @@ const AutoRefreshSetting = () => {
           : statuses.includes('saved')
             ? 'saved'
             : 'idle'
-    const label = t('settings.raceOffice.autoRefresh.label')
+    const label = row('raceDay.autoRefresh').label
     return (
         <SettingRow
-            {...row('autoRefresh', ['execution'])}
+            {...row('raceDay.autoRefresh', ['execution'])}
             status={status}
             errorText={errorOf('executionAutoRefresh') ?? errorOf('executionAutoRefreshSeconds')}
             value={
@@ -366,7 +353,7 @@ const ResultsSection = (ro: ReadOnly) => {
         <SettingSection title={t('settings.sections.results')} {...ro}>
             <EventSelectSetting
                 field={'publicResultsVisibility'}
-                {...row('publicResults', ['publicResults', 'athleteBoard', 'boards'], true)}
+                {...row('results.publicResults', ['publicResults', 'athleteBoard', 'boards'], true)}
                 options={visibilities.map(v => ({
                     value: v,
                     label: t(`settings.raceOffice.publicResults.options.${v}`),
@@ -375,10 +362,10 @@ const ResultsSection = (ro: ReadOnly) => {
             {/* Freigabe-Schritt optional (ADR-0122); Vorgabe aus. */}
             <EventSwitchSetting
                 field={'resultsRequireRelease'}
-                {...row('resultsRelease', ['publicResults', 'boards', 'execution'], true)}
+                {...row('results.resultsRelease', ['publicResults', 'boards', 'execution'], true)}
             />
             <SettingRow
-                {...row('templates', ['certificates'])}
+                {...row('results.templates', ['certificates'])}
                 stacked
                 value={
                     <GlobalTemplates
@@ -395,7 +382,7 @@ const ResultsSection = (ro: ReadOnly) => {
             <SettingsListRow
                 list={'exportBundle'}
                 editable={!ro.readOnly}
-                {...row('exportBundle', ['exportPdf'])}
+                {...row('results.exportBundle', ['exportPdf'])}
             />
         </SettingSection>
     )
@@ -408,11 +395,11 @@ const CashSection = (ro: ReadOnly) => {
         <SettingSection title={t('settings.sections.cash')} {...ro}>
             <EventInputSetting
                 field={'invoicePrefix'}
-                {...row('invoicePrefix', ['invoices'])}
+                {...row('cash.invoicePrefix', ['invoices'])}
                 emptyLabel={t('settings.raceOffice.invoicePrefix.empty')}
             />
             <EventInputsSetting
-                {...row('paymentDue', ['invoices'])}
+                {...row('cash.paymentDue', ['invoices'])}
                 inputs={[
                     {
                         field: 'paymentDueBy',
@@ -431,7 +418,7 @@ const CashSection = (ro: ReadOnly) => {
             <PayeeSetting kind={'bankAccount'} />
             <PayeeSetting kind={'contact'} />
             <SettingRow
-                {...row('invoiceTemplate', ['invoices'])}
+                {...row('cash.invoiceTemplate', ['invoices'])}
                 stacked
                 value={<GlobalTemplates kinds={['INVOICE']} />}
                 inherited={<GlobalSettingsLink />}
@@ -566,7 +553,7 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
 
     return (
         <SettingRow
-            {...row(kind, ['invoices'])}
+            {...row(`cash.${kind}`, ['invoices'])}
             stacked
             status={status}
             value={view.effective ?? none}
@@ -586,7 +573,7 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
                         value={own ?? ''}
                         onChange={e => void change(e.target.value)}
                         slotProps={{
-                            htmlInput: {'aria-label': t(`settings.raceOffice.${kind}.label`)},
+                            htmlInput: {'aria-label': row(`cash.${kind}`).label},
                             select: {displayEmpty: true},
                         }}
                         sx={{minWidth: {xs: '100%', sm: 360}, maxWidth: '100%'}}>
@@ -622,9 +609,9 @@ export const RaceOfficeDeviceSettings = ({
     setOpenExecutionInNewTab: (value: boolean) => void
 }) => {
     const {t} = useTranslation()
+    const setting = useSettingText()
     const text = (key: 'shortLabels' | 'newWindow') => ({
-        label: t(`settings.device.schedule.${key}.label`),
-        effect: t(`settings.device.schedule.${key}.effect`),
+        ...setting(`device.${key}`),
         affects: [t('settings.affects.schedule')],
     })
     return (

@@ -9,6 +9,7 @@ import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {ACTIVATABLE_APPS, ALWAYS_ACTIVE_APPS} from '../../../pages/event/eventApps.ts'
 import {useEventSettings, useSettingsEditable} from './eventSettingsContext.ts'
 import {nextApps, switchOffWarning} from './eventAppsSectionLogic.ts'
+import {useSettingText, useTranslate} from './useSettingText.ts'
 
 /**
  * Einstellungen › Veranstaltung › Apps (ADR-0125): je wählbare App ein Schalter mit einem Satz, wofür
@@ -24,7 +25,9 @@ import {nextApps, switchOffWarning} from './eventAppsSectionLogic.ts'
  * der offenen Verbindungen; erst die Bestätigung schaltet ab.
  */
 const EventAppsSection = ({readOnly, readOnlyNote}: {readOnly: boolean; readOnlyNote: string}) => {
-    const {t} = useTranslation()
+    const {t, i18n} = useTranslation()
+    const text = useSettingText()
+    const tr = useTranslate()
     const {event, save, statusOf} = useEventSettings()
     const editable = useSettingsEditable()
     const reloadApps = useReloadEventApps()
@@ -72,12 +75,15 @@ const EventAppsSection = ({readOnly, readOnlyNote}: {readOnly: boolean; readOnly
             {ACTIVATABLE_APPS.map(id => {
                 const on = ALWAYS_ACTIVE_APPS.includes(id) || active.includes(id)
                 const fixed = ALWAYS_ACTIVE_APPS.includes(id)
-                const label = t(`apps.ids.${id}.name`)
+                const {label, effect, settingId} = text(`apps.${id}`)
+                const moreKey = `settings.setup.apps.more.${id}`
                 return (
                     <SettingRow
                         key={id}
                         label={label}
-                        effect={t(`settings.setup.apps.${id}`)}
+                        effect={effect}
+                        settingId={settingId}
+                        more={i18n.exists(moreKey) ? tr(moreKey) : undefined}
                         status={statusOf(`apps.${id}`)}
                         value={on ? t('settings.value.on') : t('settings.value.off')}
                         control={

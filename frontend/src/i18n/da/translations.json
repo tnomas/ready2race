@@ -477,7 +477,8 @@
     "groups": {
       "sections": "Områder",
       "competitions": "Konkurrencer",
-      "events": "Arrangementer"
+      "events": "Arrangementer",
+      "settings": "Indstillinger"
     },
     "loading": "Søger …",
     "noResults": "Ingen resultater",
@@ -5648,16 +5649,16 @@
     "raceOffice": {
       "eventDays": {
         "label": "Arrangementsdage",
-        "effect": "Arrangementets dage; „Drift fra“ angiver, hvornår der arbejdes på stedet den dag.",
+        "effect": "Arrangementets dage, og hvornår arbejdet på stedet begynder hver dag.",
         "more": "Fra „Drift fra“ gælder akkreditering, betingelser og check-in for dagen; tiden må ligge aftenen før. Tom betyder: fra dagens start. Konkurrencer tildeles på dagens side."
       },
       "ratingCategories": {
         "label": "Vurderingskategorier",
-        "effect": "Hvilke vurderingskategorier arrangementet bruger, i hvilken rækkefølge og for hvilken alder."
+        "effect": "Hvilke vurderingskategorier gælder, i hvilken rækkefølge og for hvilken alder."
       },
       "mixedTeamTerm": {
         "label": "Betegnelse for blandede klubhold",
-        "effect": "Står i resultatlister og startlisteeksporter ved både med atleter fra flere klubber.",
+        "effect": "Står i resultat- og startlister ved både med atleter fra flere klubber.",
         "empty": "ikke angivet"
       },
       "selfRegistration": {
@@ -5671,8 +5672,8 @@
       },
       "teamNumbers": {
         "label": "Startnummer = tilmeldingsnummer",
-        "effect": "Fastlåsningen giver lånebåde deres bådnummer som tilmeldingsnummer; nyoprettede runder bruger tilmeldingsnummeret som startnummer.",
-        "more": "Virker ved næste fastlåsning af tilmeldingerne og når nye runder oprettes. Eksisterende løb beholder deres startnumre; for at tilpasse: slet en runde uden resultater og opret den igen."
+        "effect": "Nye runder bruger tilmeldingsnummeret som startnummer, for lånebåde bådnummeret.",
+        "more": "Fastlåsningen af tilmeldingerne giver lånebåde deres bådnummer som tilmeldingsnummer. Virker ved næste fastlåsning af tilmeldingerne og når nye runder oprettes. Eksisterende løb beholder deres startnumre; for at tilpasse: slet en runde uden resultater og opret den igen."
       },
       "requirements": {
         "label": "Deltagerbetingelser",
@@ -5703,7 +5704,7 @@
       },
       "autoRefresh": {
         "label": "Gennemførelsen opdaterer sig selv",
-        "effect": "Gennemførelsessiden henter tider og resultater i dette interval, 5 til 60 sekunder.",
+        "effect": "Gennemførelsessiden viser nye tider og resultater af sig selv, hvert 5. til 60. sekund.",
         "valueOn_one": "til, hvert sekund",
         "valueOn_other": "til, hvert {{count}}. sekund",
         "seconds": "Interval i sekunder",
@@ -5711,8 +5712,8 @@
       },
       "resultsRelease": {
         "label": "Frigiv resultater",
-        "effect": "Resultatet af et afsluttet heat bliver først offentligt, når nogen fra resultatområdet frigiver det under gennemførelsen.",
-        "more": "Indtil da står løbet på resultatsiden og i „Min begivenhed“ som „resultat følger“ uden placeringer og tider; skærme og stream-grafik viser det ikke som resultat, placeringer og resultat-PDF udelader konkurrencen. Arbejdspladser med læseadgang til resultater (afvikling, speaker) ser alt. Løb, der allerede er afsluttet, når indstillingen slås til, forbliver offentlige. Enhver rettelse efter frigivelsen tilbagekalder den. Næste runde venter ikke på frigivelsen."
+        "effect": "Resultater bliver først offentlige, når de er frigivet under gennemførelsen.",
+        "more": "Frigive må den, der betjener resultaterne. Indtil da står løbet på resultatsiden og i „Min begivenhed“ som „resultat følger“ uden placeringer og tider; skærme og stream-grafik viser det ikke som resultat, placeringer og resultat-PDF udelader konkurrencen. Arbejdspladser med læseadgang til resultater (afvikling, speaker) ser alt. Løb, der allerede er afsluttet, når indstillingen slås til, forbliver offentlige. Enhver rettelse efter frigivelsen tilbagekalder den. Næste runde venter ikke på frigivelsen."
       },
       "publicResults": {
         "label": "Vis resultater offentligt fra",
@@ -5777,10 +5778,10 @@
           "notOpened": "Tilmelding lukket, indtil „Tilmelding fra“ er sat.",
           "toBeforeFrom": "Fristen ligger før „Tilmelding fra“: tilmeldingen åbner aldrig.",
           "lateBeforeTo": "„Efteranmeldelse til“ ligger før fristen: ingen efteranmeldelse.",
-          "beforeWithLate": "Tilmelding fra {{from}}, ordinært til {{to}}, efteranmeldelse til {{lateTo}}.",
+          "beforeWithLate": "Fra {{from}}, ordinært til {{to}}, efteranmeldelse til {{lateTo}}.",
           "before": "Tilmelding fra {{from}}, ordinært til {{to}}, derefter lukket.",
           "beforeOpenEnd": "Tilmelding fra {{from}}, uden frist.",
-          "regularWithLate": "Ordinært til {{to}}, derefter efteranmeldelse med gebyr til {{lateTo}}.",
+          "regularWithLate": "Ordinært til {{to}}, derefter med gebyr til {{lateTo}}.",
           "regular": "Ordinært til {{to}}, derefter lukket.",
           "regularOpenEnd": "Tilmelding åben, uden frist.",
           "late": "Efteranmeldelse med gebyr til {{lateTo}}.",
@@ -5808,12 +5809,16 @@
         }
       },
       "hint": "Gælder kun i denne browser på denne enhed og virker straks.",
-      "refereeTitle": "Dommer-dashboard"
+      "refereeTitle": "Dommer-dashboard",
+      "referee": {
+        "effect": "Filter, visning og skriftstørrelse for dashboardet på denne enhed."
+      }
     },
     "referee": {
       "checks": {
         "effect": "Hvor alvorligt en ikke-opfyldt kontrol vejer pr. konkurrence; dashboardet farver derefter.",
-        "saveError": "Ikke gemt. Værdierne bliver stående; næste ændring prøver igen."
+        "saveError": "Ikke gemt. Værdierne bliver stående; næste ændring prøver igen.",
+        "label": "Kontrollernes alvorlighed"
       }
     },
     "boards": {
@@ -5872,21 +5877,28 @@
         "effect": "Udbud og andre filer til download."
       },
       "apps": {
-        "effect": "Hvilke apps dette stævne bruger. En slået fra app forsvinder for alle fra app-skifteren, startsiden, navigationen og indstillingerne; dens data bliver og er tilbage, når den slås til igen.",
+        "effect": "Hvilke apps arrangementet bruger. Slåede fra forsvinder for alle; deres data bliver.",
         "raceOffice": "Planlægning, tilmeldinger, løbsdag, resultater og kasse. Altid slået til.",
         "referee": "Dommer-dashboardet ved broen. Fra: dashboardet og dets indstillinger forsvinder.",
-        "timing": "Kontrolrum, poster og mobil registrering. Fra: tidtagningen forsvinder, og delte post-links afvises, indtil den slås til igen.",
-        "boards": "Boards til skærme på stedet. Fra: boardsene forsvinder, og delte board-links afvises, indtil appen slås til igen.",
+        "timing": "Kontrolrum, poster og mobil registrering. Fra: forsvinder, post-links hviler.",
+        "boards": "Boards til skærme på stedet. Fra: forsvinder, delte board-links hviler.",
         "speaker": "Speaker-boardet. Fra: det forsvinder fra app-skifteren og startsiden.",
-        "livestream": "Regi med scener og grafik til streamen. Fra: regien forsvinder, og scene-links til Wirecast eller OBS afvises, indtil appen slås til igen.",
-        "helpers": "Teamoversigt og springet til hjælper-appen. Fra: appen forsvinder fra administrationen; hjælper-appen på telefonen kan stadig nås.",
-        "material": "Lejeudstyr fra udbydere: forespørgsler, tildeling, skader. Fra: appen og „Inviter udbydere“ forsvinder, tilmeldingsguiden tilbyder intet lejeudstyr; eksisterende forespørgsler gemmes.",
+        "livestream": "Regi med scener og grafik til streamen. Fra: forsvinder, scene-links hviler.",
+        "helpers": "Teamoversigt og vejen til hjælper-appen. Fra: Hjælper-appen kan stadig nås.",
+        "material": "Lejeudstyr fra udbydere. Fra: Tilmeldingsguiden tilbyder intet lejeudstyr.",
         "confirmOff": {
           "title": "Slå {{app}} fra?",
           "content_one": "Lige nu afhænger {{count}} gyldigt enhedslink af den, heraf {{connected}} forbundet nu. Når du slår fra, afbrydes det straks og afvises, indtil {{app}} er slået til igen.",
           "content_other": "Lige nu afhænger {{count}} gyldige enhedslinks af den, heraf {{connected}} forbundet nu. Når du slår fra, afbrydes de straks og afvises, indtil {{app}} er slået til igen.",
           "unknown": "Det kunne ikke kontrolleres, om enheder afhænger af {{app}}. Når du slår fra, afbrydes og afvises alle enhedslinks for denne app straks, indtil den er slået til igen.",
           "ok": "Slå fra"
+        },
+        "more": {
+          "timing": "Delte post-links afvises, indtil tidtagningen slås til igen; dens data bliver.",
+          "boards": "Delte board-links afvises, indtil appen slås til igen; boardsene gemmes.",
+          "livestream": "Scene-links til Wirecast eller OBS afvises, indtil appen slås til igen; scener og grafik bliver.",
+          "helpers": "Slået fra forsvinder appen fra administrationen; hjælper-appen på telefonen kan stadig nås.",
+          "material": "Slået fra forsvinder appen og „Arrangementets udbydere“, tilmeldingsguiden tilbyder intet lejeudstyr; eksisterende forespørgsler gemmes."
         }
       }
     },
@@ -5894,7 +5906,7 @@
       "hint": "Tilmeldingsperiode, offentliggørelse og alt andet indrettes bagefter.",
       "distance": "Distance (m)",
       "apps": "Apps for dette arrangement",
-      "appsHint": "Kapsejladskontoret er altid med. Vælg, hvad arrangementet ellers har brug for; det kan til enhver tid ændres under „Indret arrangement › Apps“."
+      "appsHint": "Kapsejladskontoret er altid med. Vælg, hvad arrangementet ellers har brug for; det kan til enhver tid ændres under „Indstillinger › Apps“."
     },
     "nav": {
       "groups": {
@@ -5912,7 +5924,7 @@
     "page": {
       "title": "Indstillinger",
       "back": "Tilbage",
-      "overview": "Vælg et afsnit til venstre.",
+      "overview": "Vælg et afsnit.",
       "overviewWorkplaces": "Tidtagning og livestream indrettes på arbejdspladsen, ved siden af virkningen.",
       "toSections": "Alle afsnit"
     },
@@ -5959,11 +5971,26 @@
           "count_other": "{{count}} udbydere inviteret"
         }
       }
+    },
+    "team": {
+      "effect": "Hvem har hvilken rolle ved dette arrangement; rollerne gælder kun her."
+    },
+    "workplaces": {
+      "leitstand": {
+        "effect": "Bane, poster, forløb og profiler – i kontrolrummet, ved siden af virkningen."
+      },
+      "director": {
+        "effect": "Scene og grafik til streamen – i regien, ved siden af forhåndsvisningen."
+      }
+    },
+    "search": {
+      "label": "Søg i indstillinger",
+      "placeholder": "Søg en indstilling …",
+      "noResults": "Ingen passende indstilling."
     }
   },
   "team": {
     "title": "Team",
-    "effect": "Hvem har hvilken rolle ved dette arrangement. En rolle her gælder kun for dette arrangement.",
     "account": "Konto",
     "role": "Rolle",
     "since": "Siden",

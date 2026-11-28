@@ -24,3 +24,10 @@ export type {SettingInfoProps} from './SettingInfo.tsx'
 export type {SettingSectionProps} from './SettingSection.tsx'
 export {OrganizerCatalogNotice} from './OrganizerCatalogNotice.tsx'
 export type {OrganizerCatalog, OrganizerCatalogNoticeProps} from './OrganizerCatalogNotice.tsx'
+export {SettingAnchor} from './SettingAnchor.tsx'
+export {
+    SettingFocusContext,
+    SettingRevealContext,
+    settingFocusSx,
+    useSettingFocus,
+} from './settingFocus.ts'

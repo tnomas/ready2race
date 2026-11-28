@@ -477,7 +477,8 @@
     "groups": {
       "sections": "Sections",
       "competitions": "Competitions",
-      "events": "Events"
+      "events": "Events",
+      "settings": "Settings"
     },
     "loading": "Searching …",
     "noResults": "No matches",
@@ -5648,16 +5649,16 @@
     "raceOffice": {
       "eventDays": {
         "label": "Event days",
-        "effect": "The days of the event; “Operations from” sets when work on site starts that day.",
+        "effect": "The days of the event and when work on site starts each day.",
         "more": "From “Operations from”, accreditation, requirements and check-in count for that day; it may be the evening before. Empty means: from the start of the day. Competitions are assigned on the day’s page."
       },
       "ratingCategories": {
         "label": "Rating categories",
-        "effect": "Which rating categories the event uses, in which order and for which age."
+        "effect": "Which rating categories apply, in which order and for which age."
       },
       "mixedTeamTerm": {
         "label": "Term for mixed-club teams",
-        "effect": "Shown in result lists and start list exports for boats with athletes from several clubs.",
+        "effect": "Shown in result and start lists for boats with athletes from several clubs.",
         "empty": "not set"
       },
       "selfRegistration": {
@@ -5671,8 +5672,8 @@
       },
       "teamNumbers": {
         "label": "Start number = registration number",
-        "effect": "Finalising gives rental boats their boat number as registration number; newly created rounds use the registration number as start number.",
-        "more": "Takes effect at the next finalisation of registrations and when new rounds are created. Existing races keep their start numbers; to align them, delete a round without results and create it again."
+        "effect": "New rounds use the registration number as start number, for rental boats the boat number.",
+        "more": "Finalising registrations gives rental boats their boat number as registration number. Takes effect at the next finalisation of registrations and when new rounds are created. Existing races keep their start numbers; to align them, delete a round without results and create it again."
       },
       "requirements": {
         "label": "Participant requirements",
@@ -5703,7 +5704,7 @@
       },
       "autoRefresh": {
         "label": "Execution refreshes itself",
-        "effect": "The execution page fetches times and results at this interval, 5 to 60 seconds.",
+        "effect": "The execution page shows new times and results by itself, every 5 to 60 seconds.",
         "valueOn_one": "on, every second",
         "valueOn_other": "on, every {{count}} seconds",
         "seconds": "Interval in seconds",
@@ -5711,8 +5712,8 @@
       },
       "resultsRelease": {
         "label": "Release results",
-        "effect": "The result of a finished race only becomes public once someone from the results area releases it on the execution page.",
-        "more": "Until then the match appears on the results page and in “My Event” as “result to follow”, without places and times; displays and stream graphics do not show it as a result, placings and the results PDF leave the competition out. Workplaces with read access to results (execution, speaker) see everything. Matches already finished when the setting is switched on stay public. Any correction after the release revokes it. The next round does not wait for the release."
+        "effect": "Results only become public once they are released on the execution page.",
+        "more": "Releasing is up to whoever handles results. Until then the match appears on the results page and in “My Event” as “result to follow”, without places and times; displays and stream graphics do not show it as a result, placings and the results PDF leave the competition out. Workplaces with read access to results (execution, speaker) see everything. Matches already finished when the setting is switched on stay public. Any correction after the release revokes it. The next round does not wait for the release."
       },
       "publicResults": {
         "label": "Show results publicly from",
@@ -5777,10 +5778,10 @@
           "notOpened": "Registration closed until “Registration from” is set.",
           "toBeforeFrom": "The deadline is before “Registration from”: registration never opens.",
           "lateBeforeTo": "“Late registration until” is before the deadline: no late registration.",
-          "beforeWithLate": "Registration from {{from}}, regular until {{to}}, late until {{lateTo}}.",
+          "beforeWithLate": "From {{from}}, regular until {{to}}, late until {{lateTo}}.",
           "before": "Registration from {{from}}, regular until {{to}}, closed afterwards.",
           "beforeOpenEnd": "Registration from {{from}}, no deadline.",
-          "regularWithLate": "Regular until {{to}}, then late registration with late fee until {{lateTo}}.",
+          "regularWithLate": "Regular until {{to}}, then with late fee until {{lateTo}}.",
           "regular": "Regular until {{to}}, then registration closed.",
           "regularOpenEnd": "Registration open, no deadline.",
           "late": "Late registration with late fee until {{lateTo}}.",
@@ -5808,12 +5809,16 @@
         }
       },
       "hint": "Applies only to this browser on this device and takes effect immediately.",
-      "refereeTitle": "Judges dashboard"
+      "refereeTitle": "Judges dashboard",
+      "referee": {
+        "effect": "Filter, display and font size of the dashboard on this device."
+      }
     },
     "referee": {
       "checks": {
         "effect": "How serious an unmet check is per competition; the dashboard colors accordingly.",
-        "saveError": "Not saved. The values stay; the next change tries again."
+        "saveError": "Not saved. The values stay; the next change tries again.",
+        "label": "Severity of checks"
       }
     },
     "boards": {
@@ -5872,21 +5877,28 @@
         "effect": "Announcement and further files to download."
       },
       "apps": {
-        "effect": "Which apps this event uses. A switched-off app disappears for everyone from the app switcher, start page, navigation and settings; its data stays and is back once the app is switched on again.",
+        "effect": "Which apps this event uses. Switched-off apps disappear for everyone; their data stays.",
         "raceOffice": "Planning, registrations, race day, results and cash desk. Always on.",
         "referee": "The referee dashboard on the pontoon. Off: the dashboard and its settings disappear.",
-        "timing": "Control room, stations and mobile capture. Off: timing disappears and shared station links are rejected until it is switched on again.",
-        "boards": "Boards for screens on site. Off: the boards disappear and shared board links are rejected until the app is switched on again.",
+        "timing": "Control room, stations and mobile capture. Off: disappears, station links rest.",
+        "boards": "Boards for screens on site. Off: they disappear, shared board links rest.",
         "speaker": "The announcer board. Off: it disappears from the app switcher and start page.",
-        "livestream": "Director with scenes and graphics for the stream. Off: the director disappears and scene links for Wirecast or OBS are rejected until the app is switched on again.",
-        "helpers": "Team overview and the jump to the helper app. Off: the app disappears from the administration; the helper app on the phone stays reachable.",
-        "material": "Rental equipment from providers: requests, assignment, damages. Off: the app and “Invite providers” disappear, the registration wizard offers no rental equipment; existing requests are kept.",
+        "livestream": "Director with scenes and graphics for the stream. Off: disappears, scene links rest.",
+        "helpers": "Team overview and the way into the helper app. Off: the helper app stays reachable.",
+        "material": "Rental equipment from providers. Off: the registration wizard offers none.",
         "confirmOff": {
           "title": "Switch off {{app}}?",
           "content_one": "{{count}} valid device link currently depends on it, {{connected}} of them connected right now. Switching off disconnects it immediately and rejects it until {{app}} is on again.",
           "content_other": "{{count}} valid device links currently depend on it, {{connected}} of them connected right now. Switching off disconnects them immediately and rejects them until {{app}} is on again.",
           "unknown": "Could not check whether devices depend on {{app}}. Switching off immediately disconnects and rejects all device links of this app until it is on again.",
           "ok": "Switch off"
+        },
+        "more": {
+          "timing": "Shared station links are rejected until timing is switched on again; its data stays.",
+          "boards": "Shared board links are rejected until the app is switched on again; the boards are kept.",
+          "livestream": "Scene links for Wirecast or OBS are rejected until the app is switched on again; scenes and graphics stay.",
+          "helpers": "Switched off, the app disappears from the administration; the helper app on the phone stays reachable.",
+          "material": "Switched off, the app and “Providers of the event” disappear and the registration wizard offers no rental equipment; existing requests are kept."
         }
       }
     },
@@ -5894,7 +5906,7 @@
       "hint": "Registration period, publication and everything else are set up afterwards.",
       "distance": "Distance (m)",
       "apps": "Apps of this event",
-      "appsHint": "The race office is always included. Choose what else this event needs; you can change it at any time under “Set up event › Apps”."
+      "appsHint": "The race office is always included. Choose what else this event needs; you can change it at any time under “Settings › Apps”."
     },
     "nav": {
       "groups": {
@@ -5912,7 +5924,7 @@
     "page": {
       "title": "Settings",
       "back": "Back",
-      "overview": "Choose a section on the left.",
+      "overview": "Choose a section.",
       "overviewWorkplaces": "Timing and livestream are set up in their workplace, next to the effect.",
       "toSections": "All sections"
     },
@@ -5959,11 +5971,26 @@
           "count_other": "{{count}} providers invited"
         }
       }
+    },
+    "team": {
+      "effect": "Who holds which role at this event; these roles apply here only."
+    },
+    "workplaces": {
+      "leitstand": {
+        "effect": "Course, stations, sequences and profiles – in the control room, next to their effect."
+      },
+      "director": {
+        "effect": "Scene and graphics of the stream – in the director, next to the preview."
+      }
+    },
+    "search": {
+      "label": "Search settings",
+      "placeholder": "Search a setting …",
+      "noResults": "No matching setting."
     }
   },
   "team": {
     "title": "Team",
-    "effect": "Who holds which role at this event. A role here applies to this event only.",
     "account": "Account",
     "role": "Role",
     "since": "Since",

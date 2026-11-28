@@ -4,7 +4,7 @@ import {useTranslation} from 'react-i18next'
 import {readMaterialGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {eventSettingsRoute} from '@routes'
-import {SettingSection} from '@components/ui'
+import {SettingAnchor, SettingSection} from '@components/ui'
 import CheckSeverityPanel from '@components/event/liveDashboard/CheckSeverityPanel.tsx'
 import MaterialSettingsPanel from '@components/material/MaterialSettingsPanel.tsx'
 import {useMaterialOverview} from '@components/material/useMaterialOverview.ts'
@@ -21,6 +21,7 @@ import {
     TeamSection,
 } from './EventSetupSections.tsx'
 import DeviceSettingsSection from './DeviceSettingsSection.tsx'
+import {useSettingText} from './useSettingText.ts'
 
 export type SectionView = {id: SettingsSectionId; editable: boolean; readOnlyNote: string}
 
@@ -82,13 +83,16 @@ const ChecksSection = ({eventId, readOnly, readOnlyNote}: {eventId: string} & Re
             description={t('settings.referee.checks.effect')}
             readOnly={readOnly}
             readOnlyNote={readOnlyNote}>
-            <CheckSeverityPanel eventId={eventId} editable={!readOnly} />
+            <SettingAnchor settingId={'checks.severity'}>
+                <CheckSeverityPanel eventId={eventId} editable={!readOnly} />
+            </SettingAnchor>
         </SettingSection>
     )
 }
 
 const DisplaysSection = ({readOnly, readOnlyNote}: ReadOnly) => {
     const {t} = useTranslation()
+    const text = useSettingText()
     return (
         <SettingSection
             title={t('settings.sections.displays')}
@@ -96,8 +100,7 @@ const DisplaysSection = ({readOnly, readOnlyNote}: ReadOnly) => {
             readOnlyNote={readOnlyNote}>
             <EventSwitchSetting
                 field={'showBreaksOnPublicBoards'}
-                label={t('settings.boards.showBreaks.label')}
-                effect={t('settings.boards.showBreaks.effect')}
+                {...text('displays.showBreaks')}
                 affects={[t('settings.affects.athleteBoard'), t('settings.affects.boards')]}
             />
         </SettingSection>
@@ -127,13 +130,15 @@ const OffersSection = ({eventId, readOnlyNote}: {eventId: string; readOnlyNote: 
                 </Typography>
             ) : overview ? (
                 <Box sx={{py: 2}}>
-                    <MaterialSettingsPanel
-                        eventId={eventId}
-                        providerId={providerId}
-                        requestsClosed={overview.requestsClosed}
-                        canWrite={canWrite}
-                        reload={reload}
-                    />
+                    <SettingAnchor settingId={'offers.offers'}>
+                        <MaterialSettingsPanel
+                            eventId={eventId}
+                            providerId={providerId}
+                            requestsClosed={overview.requestsClosed}
+                            canWrite={canWrite}
+                            reload={reload}
+                        />
+                    </SettingAnchor>
                 </Box>
             ) : null}
         </SettingSection>
