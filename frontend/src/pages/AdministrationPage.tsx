@@ -17,7 +17,6 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {updateAdministrationConfigGlobal} from '@authorization/privileges.ts'
 import {FormInputRadioButtonGroup} from '@components/form/input/FormInputRadioButtonGroup.tsx'
 import {ThemeConfigForm} from '@components/administration/ThemeConfigForm.tsx'
-import {EmailTemplates} from '@components/administration/emailTemplates/EmailTemplates.tsx'
 import {PageHeader} from '@components/ui/PageHeader.tsx'
 import {useNavigate} from '@tanstack/react-router'
 import {administrationIndexRoute} from '@routes'
@@ -45,7 +44,7 @@ const AdministrationPage = () => {
     const [submitting, setSubmitting] = useState(true)
     const [resetting, setResetting] = useState(true)
     const {confirmAction} = useConfirmation()
-    // Der Reiter steht in der Adresse (`?tab=smtp|theme|email-templates`): Neuladen, Zurück und
+    // Der Reiter steht in der Adresse (`?tab=smtp|theme`): Neuladen, Zurück und
     // geteilte Links behalten ihn. Unbekannte Werte verwirft schon die Route.
     const {tab} = administrationIndexRoute.useSearch()
     const tabValue: AdministrationTab = tab ?? DEFAULT_ADMINISTRATION_TAB
@@ -55,7 +54,6 @@ const AdministrationPage = () => {
     const tabLabels: Record<AdministrationTab, string> = {
         smtp: t('administration.tabs.smtp'),
         theme: t('administration.tabs.theme'),
-        'email-templates': t('administration.tabs.emailTemplates'),
     }
 
     const currentConfig = useFetch(signal => getSmtpConfig({signal}), {
@@ -253,12 +251,6 @@ const AdministrationPage = () => {
                 {tabValue === 'theme' && (
                     <Box>
                         <ThemeConfigForm />
-                    </Box>
-                )}
-
-                {tabValue === 'email-templates' && (
-                    <Box>
-                        <EmailTemplates />
                     </Box>
                 )}
             </Stack>

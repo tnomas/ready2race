@@ -20,7 +20,7 @@ data class DataBankAccountsExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val bankAccounts = !BankAccountRepo.allAsJson().orDie()
+            val bankAccounts = !BankAccountRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json = !WebDAVExportService.serializeDataExportNew(record, mapOf("bankAccounts" to bankAccounts))
 

@@ -62,7 +62,8 @@ object MatchResultImportConfigRepo {
 
     fun delete(id: UUID) = MATCH_RESULT_IMPORT_CONFIG.delete { ID.eq(id) }
 
-    fun allAsJson() = MATCH_RESULT_IMPORT_CONFIG.selectAsJson()
+    /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
+    fun allAsJson(organizer: java.util.UUID?) = MATCH_RESULT_IMPORT_CONFIG.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
 
     fun insertJsonData(data: String) = MATCH_RESULT_IMPORT_CONFIG.insertJsonData(data)
 }

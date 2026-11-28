@@ -56,7 +56,8 @@ object FeeRepo{
     fun getOverlapIds(ids: List<UUID>) = FEE.select({ ID }) { ID.`in`(ids) }
 
 
-    fun allAsJson() = FEE.selectAsJson()
+    /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
+    fun allAsJson(organizer: java.util.UUID?) = FEE.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
 
     fun insertJsonData(data: String) = FEE.insertJsonData(data)
 }

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventRegistration.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
 
 import de.lambda9.ready2race.backend.app.App
@@ -68,11 +69,17 @@ import kotlin.random.Random
 
 object EventRegistrationService {
 
+    /**
+     * [requestedOrganizer]: Kopfzeile `X-Organizer`; wie bei den öffentlichen Listen grenzt sie auf
+     * einen Ausrichter ein, ohne sie gilt der einzige der Installation bzw. alle (B4b).
+     */
     fun pageView(
         params: PaginationParameters<EventRegistrationViewSort>,
+        requestedOrganizer: UUID? = null,
     ): App<Nothing, ApiResponse.Page<EventRegistrationViewDto, EventRegistrationViewSort>> = KIO.comprehension {
-        val total = !EventRegistrationRepo.countForView(params.search).orDie()
-        val page = !EventRegistrationRepo.pageForView(params).orDie()
+        val organizer = !OrganizerContext.forPublicList(requestedOrganizer)
+        val total = !EventRegistrationRepo.countForView(params.search, organizer).orDie()
+        val page = !EventRegistrationRepo.pageForView(params, organizer).orDie()
 
         page.traverse { it.toDto() }.map {
             ApiResponse.Page(

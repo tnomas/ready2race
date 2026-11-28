@@ -20,7 +20,7 @@ data class DataWorkTypesExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val workTypes = !WorkTypeRepo.allAsJson().orDie()
+            val workTypes = !WorkTypeRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json = !WebDAVExportService.serializeDataExportNew(record, mapOf("workTypes" to workTypes))
 

@@ -11956,6 +11956,7 @@ paths:
           $ref: '#/components/responses/500'
 
   /email/templates:
+    description: "Mail templates of the organizer of the request context (B4a); READ/UPDATE TEMPLATE there since B4b (before: ADMINISTRATION)."
     get:
       parameters:
         - in: query

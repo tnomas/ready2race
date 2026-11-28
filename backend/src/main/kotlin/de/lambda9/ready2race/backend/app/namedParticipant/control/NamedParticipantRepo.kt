@@ -68,7 +68,8 @@ object NamedParticipantRepo {
     fun getOverlapIds(ids: List<UUID>) = NAMED_PARTICIPANT.select({ ID }) { ID.`in`(ids) }
 
 
-    fun allAsJson() = NAMED_PARTICIPANT.selectAsJson()
+    /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
+    fun allAsJson(organizer: java.util.UUID?) = NAMED_PARTICIPANT.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
 
     fun insertJsonData(data: String) = NAMED_PARTICIPANT.insertJsonData(data)
 }

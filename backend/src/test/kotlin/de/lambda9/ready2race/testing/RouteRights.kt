@@ -86,6 +86,8 @@ object RouteRights {
         Entry("DELETE /gapDocumentTemplate/{gapDocumentTemplateId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         Entry("DELETE /matchResultImportConfig/{matchResultImportConfigId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         Entry("DELETE /namedParticipant/{namedParticipantId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
+        // Mailvorlagen (B4b): vorher ADMINISTRATION, Bestandsrollen per V202611281200 nachgezogen.
+        Entry("DELETE /email/templates", listOf(UpdateTemplateGlobal), listOf(UpdateTemplateGlobal)),
         // Auftritt des Ausrichters (B4b, ADR-0126): neu, vorher = nachher.
         Entry("DELETE /organizer/{organizerId}/theme", listOf(UpdateTemplateGlobal), listOf(UpdateTemplateGlobal)),
         Entry("DELETE /pace-reference/{paceReferenceId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
@@ -181,6 +183,7 @@ object RouteRights {
         Entry("GET /gapDocumentTemplateType", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, ReadEventGlobal)),
         Entry("GET /matchResultImportConfig", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateTimingGlobal, UpdateExecutionGlobal)),
         Entry("GET /namedParticipant", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateCompetitionGlobal, UpdateRegistrationGlobal)),
+        Entry("GET /email/templates", listOf(ReadTemplateGlobal), listOf(ReadTemplateGlobal)),
         Entry("GET /organizer", listOf(ReadTemplateGlobal), listOf(ReadTemplateGlobal)),
         Entry("GET /organizer/{organizerId}", listOf(ReadTemplateGlobal), listOf(ReadTemplateGlobal)),
         Entry("GET /namedParticipant/event/{eventId}", listOf(ReadEventGlobal), listOf(ReadEventOwn)),
@@ -328,6 +331,7 @@ object RouteRights {
         Entry("PUT /gapDocumentTemplateType/{documentType}/assignTemplate", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal), bodyFirst = true),
         Entry("PUT /matchResultImportConfig/{matchResultImportConfigId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         Entry("PUT /namedParticipant/{namedParticipantId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
+        Entry("PUT /email/templates", listOf(UpdateTemplateGlobal), listOf(UpdateTemplateGlobal)),
         Entry("PUT /organizer/{organizerId}", listOf(UpdateTemplateGlobal), listOf(UpdateTemplateGlobal)),
         Entry("PUT /organizer/{organizerId}/theme", listOf(UpdateTemplateGlobal), listOf(UpdateTemplateGlobal)),
         Entry("PUT /pace-reference/{paceReferenceId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),

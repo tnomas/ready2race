@@ -52,7 +52,7 @@ fun Route.email() {
         route("/templates") {
             get() {
                 call.respondComprehension {
-                    !authenticate(Privilege.ReadAdministrationConfigGlobal)
+                    !authenticate(Privilege.ReadTemplateGlobal)
                     !requireOrganizer()
                     val language = !queryParam("language", enum<EmailLanguage>())
                     EmailService.getTemplates(language)
@@ -61,7 +61,7 @@ fun Route.email() {
 
             delete() {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateAdministrationConfigGlobal)
+                    !authenticate(Privilege.UpdateTemplateGlobal)
                     !requireOrganizer()
                     val key = !queryParam("key", enum<EmailTemplateKey>())
                     val language = !queryParam("language", enum<EmailLanguage>())
@@ -71,7 +71,7 @@ fun Route.email() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateAdministrationConfigGlobal)
+                    val user = !authenticate(Privilege.UpdateTemplateGlobal)
                     !requireOrganizer()
                     val key = !queryParam("key", enum<EmailTemplateKey>())
                     val language = !queryParam("language", enum<EmailLanguage>())

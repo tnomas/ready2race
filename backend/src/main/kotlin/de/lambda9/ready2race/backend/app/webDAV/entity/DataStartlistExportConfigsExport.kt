@@ -20,7 +20,7 @@ data class DataStartlistExportConfigsExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val startlistExportConfigs = !StartListConfigRepo.allAsJson().orDie()
+            val startlistExportConfigs = !StartListConfigRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json = !WebDAVExportService.serializeDataExportNew(
                 record,

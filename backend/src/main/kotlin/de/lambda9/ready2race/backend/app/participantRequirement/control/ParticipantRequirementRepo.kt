@@ -54,7 +54,8 @@ object ParticipantRequirementRepo {
 
     fun get(id: UUID) = PARTICIPANT_REQUIREMENT.selectOne { ID.eq(id) }
 
-    fun allAsJson() = PARTICIPANT_REQUIREMENT.selectAsJson()
+    /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
+    fun allAsJson(organizer: java.util.UUID?) = PARTICIPANT_REQUIREMENT.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
 
     fun insertJsonData(data: String) = PARTICIPANT_REQUIREMENT.insertJsonData(data)
 

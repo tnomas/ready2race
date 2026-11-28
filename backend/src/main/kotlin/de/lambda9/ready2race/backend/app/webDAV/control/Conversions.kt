@@ -10,12 +10,14 @@ import java.util.*
 
 fun WebDAVExportRequest.toRecord(
     userId: UUID,
+    organizer: UUID,
 ): App<Nothing, WebdavExportProcessRecord> = KIO.ok(
     WebdavExportProcessRecord(
         id = UUID.randomUUID(),
         name = name,
         createdAt = LocalDateTime.now(),
         createdBy = userId,
+        organizer = organizer,
     )
 )
 

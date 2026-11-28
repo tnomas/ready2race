@@ -29,7 +29,9 @@ object RoleRepo {
 
     fun getAllIdsExceptStatic() = ROLE.select({ ID }) { STATIC.isFalse }
 
-    fun getAllExceptStaticAsJson() = ROLE.selectAsJson { STATIC.isFalse }
+    /** WebDAV-Export: eigene Rollen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
+    fun getAllExceptStaticAsJson(organizer: java.util.UUID?) =
+        ROLE.selectAsJson { STATIC.isFalse.and(organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition()) }
 
     fun existsExceptStatic() = ROLE.exists { STATIC.isFalse }
 

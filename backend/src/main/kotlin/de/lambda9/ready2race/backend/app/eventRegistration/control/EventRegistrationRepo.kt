@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventRegistration.control
 
+import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT
 import de.lambda9.ready2race.backend.app.competitionRegistration.control.CompetitionRegistrationRepo.competitionRgistrationReferenced
 import de.lambda9.ready2race.backend.app.eventRegistration.entity.*
 import de.lambda9.ready2race.backend.app.invoice.entity.RegistrationInvoiceType
@@ -60,23 +61,33 @@ object EventRegistrationRepo {
             EVENT_REGISTRATION.ID.eq(id)
         }
 
+    /** Nur Meldungen zu Veranstaltungen des Ausrichters [organizer]; `null` = alle (B4b). */
+    private fun ofOrganizer(organizer: UUID?): Condition =
+        organizer?.let {
+            EVENT_REGISTRATIONS_VIEW.EVENT_ID.`in`(
+                DSL.select(EVENT.ID).from(EVENT).where(EVENT.ORGANIZER.eq(it))
+            )
+        } ?: DSL.trueCondition()
+
     fun countForView(
         search: String?,
+        organizer: UUID?,
     ): JIO<Int> = Jooq.query {
         with(EVENT_REGISTRATIONS_VIEW) {
             fetchCount(
                 this,
-                search.metaSearch(searchFields())
+                DSL.and(ofOrganizer(organizer), search.metaSearch(searchFields()))
             )
         }
     }
 
     fun pageForView(
-        params: PaginationParameters<EventRegistrationViewSort>
+        params: PaginationParameters<EventRegistrationViewSort>,
+        organizer: UUID?,
     ): JIO<List<EventRegistrationsViewRecord>> = Jooq.query {
         with(EVENT_REGISTRATIONS_VIEW) {
             selectFrom(this)
-                .page(params, searchFields())
+                .page(params, searchFields()) { ofOrganizer(organizer) }
                 .fetch()
         }
     }

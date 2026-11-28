@@ -35,7 +35,7 @@ data class DataUsersExport(
             val appUsersJson = !AppUserRepo.getAllExceptSystemAdminAsJson().orDie()
 
             val roles = !RoleRepo.getAllIdsExceptStatic().orDie()
-            val rolesJson = !RoleRepo.getAllExceptStaticAsJson().orDie()
+            val rolesJson = !RoleRepo.getAllExceptStaticAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val privilegesJson = !PrivilegeRepo.allAsJson().orDie()
             val roleHasPrivilegesJson = !RoleHasPrivilegeRepo.getByRolesAsJson(roles).orDie()

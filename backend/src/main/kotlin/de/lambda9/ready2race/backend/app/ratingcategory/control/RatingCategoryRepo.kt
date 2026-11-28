@@ -49,7 +49,8 @@ object RatingCategoryRepo {
         }
     }
 
-    fun allAsJson() = RATING_CATEGORY.selectAsJson()
+    /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
+    fun allAsJson(organizer: java.util.UUID?) = RATING_CATEGORY.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
 
     fun insertJsonData(data: String) = RATING_CATEGORY.insertJsonData(data)
 

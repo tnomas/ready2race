@@ -47,7 +47,8 @@ object EventDocumentTypeRepo {
         }
     }
 
-    fun allAsJson() = EVENT_DOCUMENT_TYPE.selectAsJson()
+    /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
+    fun allAsJson(organizer: java.util.UUID?) = EVENT_DOCUMENT_TYPE.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
 
     fun insertJsonData(data: String) = EVENT_DOCUMENT_TYPE.insertJsonData(data)
 }

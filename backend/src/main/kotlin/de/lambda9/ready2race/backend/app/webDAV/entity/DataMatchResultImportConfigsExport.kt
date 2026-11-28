@@ -20,7 +20,7 @@ data class DataMatchResultImportConfigsExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val matchResultImportConfigs = !MatchResultImportConfigRepo.allAsJson().orDie()
+            val matchResultImportConfigs = !MatchResultImportConfigRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json = !WebDAVExportService.serializeDataExportNew(
                 record,

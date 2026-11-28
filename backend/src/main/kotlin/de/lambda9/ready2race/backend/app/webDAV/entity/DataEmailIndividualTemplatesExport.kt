@@ -20,7 +20,7 @@ data class DataEmailIndividualTemplatesExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val emailIndividualTemplates = !EmailIndividualTemplateRepo.allAsJson().orDie()
+            val emailIndividualTemplates = !EmailIndividualTemplateRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json = !WebDAVExportService.serializeDataExportNew(
                 record,

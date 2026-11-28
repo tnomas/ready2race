@@ -20,7 +20,7 @@ data class DataFeesExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val fees = !FeeRepo.allAsJson().orDie()
+            val fees = !FeeRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json = !WebDAVExportService.serializeDataExportNew(record, mapOf("fees" to fees))
 

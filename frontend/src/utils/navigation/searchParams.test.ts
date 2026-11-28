@@ -66,11 +66,12 @@ describe('validateAdministrationSearch', () => {
     it('übernimmt bekannte Reiter', () => {
         expect(validateAdministrationSearch({tab: 'smtp'}).tab).toBe('smtp')
         expect(validateAdministrationSearch({tab: 'theme'}).tab).toBe('theme')
-        expect(validateAdministrationSearch({tab: 'email-templates'}).tab).toBe('email-templates')
     })
 
     it('verwirft unbekannte Reiter', () => {
         expect(validateAdministrationSearch({tab: 'emailTemplates'}).tab).toBeUndefined()
+        // Seit B4b auf der Seite „Ausrichter“: alte Links fallen auf den ersten Reiter.
+        expect(validateAdministrationSearch({tab: 'email-templates'}).tab).toBeUndefined()
         expect(validateAdministrationSearch({tab: 2}).tab).toBeUndefined()
         expect(validateAdministrationSearch({}).tab).toBeUndefined()
     })

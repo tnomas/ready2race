@@ -20,7 +20,7 @@ data class DataCompetitionCategoriesExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val competitionCategories = !CompetitionCategoryRepo.allAsJson().orDie()
+            val competitionCategories = !CompetitionCategoryRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json = !WebDAVExportService.serializeDataExportNew(
                 record,

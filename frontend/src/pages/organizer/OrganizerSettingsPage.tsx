@@ -14,6 +14,7 @@ import {
     ErrorState,
     LoadingState,
     PageHeader,
+    SectionHeader,
     SettingRow,
     SettingSection,
     TextLink,
@@ -22,6 +23,7 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {useThemeConfig} from '@contexts/theme/ThemeContext.ts'
 import {updateTemplateGlobal} from '@authorization/privileges.ts'
 import {ThemeEditor} from '@components/administration/ThemeConfigForm.tsx'
+import {EmailTemplates} from '@components/administration/emailTemplates/EmailTemplates.tsx'
 import {
     isShortNameValid,
     organizerEntryPath,
@@ -53,6 +55,13 @@ const OrganizerSettingsPage = () => {
             <PageHeader title={t('organizer.settings.title')} subtitle={data.name} />
             <MasterDataSection organizer={data} canWrite={canWrite} onSaved={reload} />
             <AppearanceSection organizer={data} canWrite={canWrite} onSaved={reload} />
+            {/* Mailvorlagen des Ausrichters (READ/UPDATE TEMPLATE, B4b); vorher in der Systemseite. */}
+            {canWrite && (
+                <Card sx={{p: {xs: 2, sm: 3}}}>
+                    <SectionHeader title={t('administration.tabs.emailTemplates')} />
+                    <EmailTemplates />
+                </Card>
+            )}
             {error && (
                 <Typography color={'error'}>
                     {t('common.load.error.single', {entity: t('organizer.settings.title')})}

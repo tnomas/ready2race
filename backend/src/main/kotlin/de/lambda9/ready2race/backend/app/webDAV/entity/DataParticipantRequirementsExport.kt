@@ -20,7 +20,7 @@ data class DataParticipantRequirementsExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val participantRequirements = !ParticipantRequirementRepo.allAsJson().orDie()
+            val participantRequirements = !ParticipantRequirementRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json = !WebDAVExportService.serializeDataExportNew(
                 record,

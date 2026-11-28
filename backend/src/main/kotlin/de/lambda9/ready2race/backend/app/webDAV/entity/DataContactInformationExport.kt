@@ -20,7 +20,7 @@ data class DataContactInformationExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val contactInformation = !ContactInformationRepo.allAsJson().orDie()
+            val contactInformation = !ContactInformationRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json =
                 !WebDAVExportService.serializeDataExportNew(record, mapOf("contactInformation" to contactInformation))

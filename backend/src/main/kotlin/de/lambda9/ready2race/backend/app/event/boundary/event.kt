@@ -78,7 +78,7 @@ fun Route.event() {
             get {
                 call.respondComprehension {
                     val params = !pagination<EventRegistrationViewSort>()
-                    EventRegistrationService.pageView(params)
+                    EventRegistrationService.pageView(params, RequestContextResolver.headerOrganizer(call))
                 }
             }
         }

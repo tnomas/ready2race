@@ -47,7 +47,8 @@ object BankAccountRepo {
     fun getOverlapIds(ids: List<UUID>) = BANK_ACCOUNT.select({ ID }) { ID.`in`(ids) }
 
 
-    fun allAsJson() = BANK_ACCOUNT.selectAsJson()
+    /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
+    fun allAsJson(organizer: java.util.UUID?) = BANK_ACCOUNT.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
 
     fun insertJsonData(data: String) = BANK_ACCOUNT.insertJsonData(data)
 }

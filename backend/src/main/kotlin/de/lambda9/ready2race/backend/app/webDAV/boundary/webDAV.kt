@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.webDAV.boundary
 
+import de.lambda9.ready2race.backend.calls.requests.requireOrganizer
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.webDAV.boundary.WebDAVExportService.initializeExportData
 import de.lambda9.ready2race.backend.app.webDAV.boundary.WebDAVImportService.getImportOptionFolders
@@ -22,6 +23,8 @@ fun Route.webDAV() {
 
                 call.respondComprehension {
                     val user = !authenticate(Privilege.UpdateWebDavGlobal)
+                    // Der Export gehört einem Ausrichter (B4b); Betreiber nennen ihn per X-Organizer.
+                    !requireOrganizer()
 
                     val body = !receiveKIO(WebDAVExportRequest.example)
                     initializeExportData(body, user.id!!)
@@ -30,6 +33,7 @@ fun Route.webDAV() {
             get {
                 call.respondComprehension {
                     !authenticate(Privilege.ReadWebDavGlobal)
+                    !requireOrganizer()
 
                     WebDAVExportService.getExportStatus()
                 }

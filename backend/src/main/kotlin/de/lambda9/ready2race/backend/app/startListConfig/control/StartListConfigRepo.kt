@@ -58,7 +58,8 @@ object StartListConfigRepo {
 
     fun delete(id: UUID) = STARTLIST_EXPORT_CONFIG.delete { ID.eq(id) }
 
-    fun allAsJson() = STARTLIST_EXPORT_CONFIG.selectAsJson()
+    /** WebDAV-Export: die Zeilen des Ausrichters [organizer]; `null` = alle (Aufträge vor B4b). */
+    fun allAsJson(organizer: java.util.UUID?) = STARTLIST_EXPORT_CONFIG.selectAsJson { organizer?.let { ORGANIZER.eq(it) } ?: org.jooq.impl.DSL.trueCondition() }
 
     fun insertJsonData(data: String) = STARTLIST_EXPORT_CONFIG.insertJsonData(data)
 }

@@ -20,7 +20,7 @@ data class DataRatingCategoriesExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val ratingCategories = !RatingCategoryRepo.allAsJson().orDie()
+            val ratingCategories = !RatingCategoryRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json =
                 !WebDAVExportService.serializeDataExportNew(record, mapOf("ratingCategories" to ratingCategories))

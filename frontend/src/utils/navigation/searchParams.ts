@@ -30,7 +30,8 @@ export const validateEventIndexSearch = (search: Record<string, unknown>): Event
 })
 
 /** Reiter der Systemseite (`/administration?tab=…`), in Anzeigereihenfolge. */
-export const ADMINISTRATION_TABS = ['smtp', 'theme', 'email-templates'] as const
+/** Mailvorlagen gehören seit B4b dem Ausrichter (Seite „Ausrichter“, ADR-0126). */
+export const ADMINISTRATION_TABS = ['smtp', 'theme'] as const
 export type AdministrationTab = (typeof ADMINISTRATION_TABS)[number]
 export const DEFAULT_ADMINISTRATION_TAB: AdministrationTab = 'smtp'
 

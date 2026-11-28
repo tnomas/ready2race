@@ -20,7 +20,7 @@ data class DataEventDocumentTypesExport(
             record: WebdavExportDataRecord
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
-            val eventDocumentTypes = !EventDocumentTypeRepo.allAsJson().orDie()
+            val eventDocumentTypes = !EventDocumentTypeRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val json =
                 !WebDAVExportService.serializeDataExportNew(record, mapOf("eventDocumentTypes" to eventDocumentTypes))

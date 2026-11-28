@@ -27,7 +27,7 @@ data class DataCompetitionTemplatesExport(
         ): App<WebDAVError.WebDAVInternError, File> = KIO.comprehension {
 
             val templateIds = !CompetitionTemplateRepo.allIds().orDie()
-            val templates = !CompetitionTemplateRepo.allAsJson().orDie()
+            val templates = !CompetitionTemplateRepo.allAsJson(!WebDAVExportService.organizerOf(record)).orDie()
 
             val propertiesIds = !CompetitionPropertiesRepo.getIdsByCompetitionOrTemplateIds(templateIds).orDie()
             val properties = !CompetitionPropertiesRepo.getByCompetitionOrTemplateIdsAsJson(templateIds).orDie()

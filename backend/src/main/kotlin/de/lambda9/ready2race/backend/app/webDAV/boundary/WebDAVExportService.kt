@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.webDAV.boundary
 
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import com.fasterxml.jackson.databind.JsonNode
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.JEnv
@@ -73,8 +74,10 @@ object WebDAVExportService {
         userId: UUID
     ): App<ServiceError, ApiResponse.NoData> {
 
+        // Der Export gehört dem Ausrichter des Kontexts (B4b): nur seine Veranstaltungen, Kataloge und Vorlagen.
+        val organizer = !OrganizerContext.ofRequest()
         val events = !EventRepo.getEvents(request.events.map { it.eventId }).orDie()
-            .failIf({ it.size != request.events.size }) { EventError.NotFound }
+            .failIf({ it.size != request.events.size || it.any { e -> e.organizer != organizer } }) { EventError.NotFound }
             .map { records ->
                 renameDuplicateNameEntities(records.associate { it.id to it.name })
             }
@@ -89,7 +92,7 @@ object WebDAVExportService {
         }
 
 
-        val exportProcess = !request.toRecord(userId)
+        val exportProcess = !request.toRecord(userId, organizer)
         val processId = !WebDAVExportProcessRepo.create(exportProcess).orDie()
 
 
@@ -873,9 +876,19 @@ object WebDAVExportService {
         }
     }
 
+    /**
+     * Ausrichter des Export-Auftrags einer Datenzeile (B4b): Kataloge und Vorlagen nur dieses Ausrichters.
+     * `null` bei Aufträgen von vor B4b - die exportieren wie damals alles.
+     */
+    fun organizerOf(record: WebdavExportDataRecord): App<Nothing, UUID?> = KIO.comprehension {
+        val processId = record.webdavExportProcess
+        if (processId == null) KIO.ok(null)
+        else WebDAVExportProcessRepo.organizerOf(processId).orDie()
+    }
+
     fun getExportStatus(): App<Nothing, ApiResponse.ListDto<WebDAVExportStatusDto>> = KIO.comprehension {
 
-        val records = !WebDAVExportProcessRepo.all().orDie()
+        val records = !WebDAVExportProcessRepo.all(!OrganizerContext.ofRequest()).orDie()
 
         val dataExportEventIds = records.flatMap { process ->
             process.dataExports!!
