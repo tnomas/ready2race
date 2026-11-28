@@ -447,12 +447,12 @@ object ParticipantService {
             lastname = request.lastname
             year = request.year
             gender = request.gender
-            phone = request.phone
+            phone = request.phone.trimmedOrNull()
             external = request.external
-            externalClubName = request.externalClubName?.trim()?.takeIf { it.isNotBlank() }
+            externalClubName = request.externalClubName.trimmedOrNull()
             updatedBy = userId
             updatedAt = LocalDateTime.now()
-            email = request.email
+            email = request.email.trimmedOrNull()
         }.orDie()
             .onNullFail { ParticipantError.ParticipantNotFound }
             .map { ApiResponse.NoData }

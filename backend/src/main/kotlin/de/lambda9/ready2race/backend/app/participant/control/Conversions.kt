@@ -12,6 +12,12 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.*
 
+/**
+ * Optionale Textfelder einer Person (Telefon, E-Mail, Fremdverein): getrimmt, leer heißt NULL. Die
+ * Oberfläche schickt beim Leeren eines Felds `""`; gespeichert wird „keine Angabe“.
+ */
+fun String?.trimmedOrNull(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
+
 fun ParticipantUpsertDto.toRecord(userId: UUID, clubId: UUID): App<Nothing, ParticipantRecord> =
     KIO.ok(
         LocalDateTime.now().let { now ->
@@ -22,14 +28,14 @@ fun ParticipantUpsertDto.toRecord(userId: UUID, clubId: UUID): App<Nothing, Part
                 lastname = this.lastname,
                 year = this.year,
                 gender = this.gender,
-                phone = this.phone,
+                phone = this.phone.trimmedOrNull(),
                 external = this.external,
-                externalClubName = this.externalClubName?.trim()?.takeIf { it.isNotBlank() },
+                externalClubName = this.externalClubName.trimmedOrNull(),
                 createdAt = now,
                 createdBy = userId,
                 updatedAt = now,
                 updatedBy = userId,
-                email = email,
+                email = email.trimmedOrNull(),
             )
         }
     )
