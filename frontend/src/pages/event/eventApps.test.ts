@@ -26,6 +26,10 @@ import {
     visibleEventApps,
     workplaceBackLink,
     roleOfInactiveApp,
+    resolveSettingsSection,
+    settingsLinkFor,
+    settingsNav,
+    SettingsNavGroup,
 } from './eventApps.ts'
 
 // --- Testgerüst: dieselbe Rechte-Logik wie UserProvider (GLOBAL schließt OWN ein) --------------
@@ -667,5 +671,210 @@ describe('roleOfInactiveApp (Team, ADR-0125)', () => {
         expect(roleOfInactiveApp({job: 'ORGANIZER_MANAGEMENT'}, only())).toBe(false)
         expect(roleOfInactiveApp({}, only())).toBe(false)
         expect(roleOfInactiveApp({job: 'TIMEKEEPER'}, {activeApps: undefined})).toBe(false)
+    })
+})
+
+describe('Einstellungsseite: Navigation je Rolle (Spec 4.2)', () => {
+    const only = (access: EventAppAccess, activeApps: EventAppKey[]): EventAppAccess => ({
+        ...access,
+        activeApps,
+    })
+    const ids = (groups: SettingsNavGroup[]) =>
+        groups.map(g => [g.id, g.entries.map(e => (e.kind === 'section' ? e.id : e.workplace))])
+    const nav = (access: EventAppAccess) => ids(settingsNav(access))
+    const editableIds = (access: EventAppAccess) =>
+        settingsNav(access).flatMap(g =>
+            g.entries.flatMap(e => (e.kind === 'section' && e.editable ? [e.id] : [])),
+        )
+    const staffReader = accessOf([p('READ', 'EVENT'), p('READ', 'STAFF')])
+    const eventOwn = accessOf([p('READ', 'EVENT'), p('UPDATE', 'EVENT', 'OWN')])
+    // Job Leitung (Wettkampfleitung, Job.kt): alle App-Rechte, Team, kein MATERIAL.
+    const leitung = accessOf([
+        ...(['READ', 'UPDATE', 'CREATE', 'DELETE'] as const).map(a => p(a, 'EVENT')),
+        ...APP_RIGHTS.map(r => p('UPDATE', r)),
+        ...(
+            [
+                'TEMPLATE',
+                'REGISTRATION',
+                'INVOICE',
+                'RESULT',
+                'LIVE_DASHBOARD',
+                'BOARD',
+                'STREAM',
+            ] as const
+        ).map(r => p('READ', r)),
+        p('READ', 'CLUB'),
+        p('UPDATE', 'APP_TIMING'),
+        p('READ', 'USER'),
+        p('READ', 'STAFF'),
+        p('UPDATE', 'STAFF'),
+        p('READ', 'ROLE'),
+    ])
+
+    test('Leitung sieht alles außer Material (kein Recht auf MATERIAL)', () => {
+        expect(nav(leitung)).toEqual([
+            ['event', ['basics', 'publication', 'apps', 'providers', 'team']],
+            ['raceOffice', ['planning', 'registrations', 'raceDay', 'results', 'cash']],
+            ['referee', ['checks']],
+            ['boards', ['displays']],
+            ['workplaces', ['leitstand', 'director']],
+            ['device', ['device']],
+        ])
+        expect(editableIds(leitung)).toEqual([
+            'basics',
+            'publication',
+            'apps',
+            'providers',
+            'team',
+            'planning',
+            'registrations',
+            'raceDay',
+            'results',
+            'cash',
+            'checks',
+            'displays',
+            'device',
+        ])
+    })
+
+    test('Administration sieht zusätzlich die Angebote der Materialvermietung', () => {
+        expect(nav(admin).map(([id]) => id)).toEqual([
+            'event',
+            'raceOffice',
+            'referee',
+            'boards',
+            'material',
+            'workplaces',
+            'device',
+        ])
+    })
+
+    test('Kasse: „Kasse“ ändern, „Meldungen“ lesen – sonst nichts', () => {
+        expect(nav(finance)).toEqual([['raceOffice', ['registrations', 'cash']]])
+        expect(editableIds(finance)).toEqual(['cash'])
+        const registrations = settingsNav(finance)[0].entries[0]
+        expect(registrations).toMatchObject({
+            kind: 'section',
+            editable: false,
+            readOnlyNoteKey: 'settings.section.readOnlyBy.registration',
+        })
+    })
+
+    test('Beobachter (nur READ EVENT) und Sprecher sehen keinen Eintrag', () => {
+        expect(nav(readOnly)).toEqual([])
+        expect(nav(announcer)).toEqual([])
+        expect(nav(anonymous)).toEqual([])
+    })
+
+    test('Zeitnahme: nur „Zeitnahme einrichten ↗“; Posten-Erfassung ohne UPDATE TIMING nichts', () => {
+        expect(nav(timekeeper)).toEqual([['workplaces', ['leitstand']]])
+        expect(nav(capturing)).toEqual([])
+        expect(nav(streamDirector)).toEqual([['workplaces', ['director']]])
+    })
+
+    test('Schiedsrichter: Prüfungen und „Dieses Gerät“', () => {
+        expect(nav(judge)).toEqual([
+            ['referee', ['checks']],
+            ['device', ['device']],
+        ])
+    })
+
+    test('UPDATE EVENT allein richtet die Veranstaltung ein, ohne Team', () => {
+        expect(nav(eventOnly)).toEqual([['event', ['basics', 'publication', 'apps', 'providers']]])
+        expect(nav(eventOwn)).toEqual([['event', ['basics', 'publication', 'apps', 'providers']]])
+        expect(editableIds(eventOwn)).toEqual(['basics', 'publication', 'apps'])
+    })
+
+    test('READ STAFF allein: Team und die Veranstaltung lesend (wie die alte Seite)', () => {
+        expect(nav(staffReader)).toEqual([
+            ['event', ['basics', 'publication', 'apps', 'providers', 'team']],
+        ])
+        expect(editableIds(staffReader)).toEqual([])
+        expect(settingsNav(staffReader)[0].entries[0]).toMatchObject({
+            readOnlyNoteKey: 'settings.section.readOnlyBy.event',
+        })
+    })
+
+    test('abgeschaltete Apps fehlen samt Gruppe; Anbieter nur mit aktiver Materialvermietung', () => {
+        const access = only(leitung, ['referee'])
+        expect(nav(access)).toEqual([
+            ['event', ['basics', 'publication', 'apps', 'team']],
+            ['raceOffice', ['planning', 'registrations', 'raceDay', 'results', 'cash']],
+            ['referee', ['checks']],
+            ['device', ['device']],
+        ])
+        // Schiedsrichter an einer Veranstaltung ohne seine App: auch „Dieses Gerät“ fehlt.
+        expect(nav(only(judge, ['timing']))).toEqual([])
+    })
+
+    test('Materialanbieter (OWN): nur die Angebote', () => {
+        expect(nav(materialProvider)).toEqual([['material', ['offers']]])
+    })
+
+    test('jede Gruppe und jeder Eintrag ist in de, en und da übersetzt', () => {
+        const lookup = (tree: unknown, key: string) =>
+            key
+                .split('.')
+                .reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], tree)
+        for (const tree of [deTranslations, enTranslations, daTranslations]) {
+            for (const g of settingsNav(admin)) {
+                expect(typeof lookup(tree, g.labelKey), g.labelKey).toBe('string')
+                for (const e of g.entries) {
+                    const key = e.kind === 'section' ? `settings.sections.${e.id}` : e.labelKey
+                    expect(typeof lookup(tree, key), key).toBe('string')
+                    if (e.kind === 'section' && e.readOnlyNoteKey)
+                        expect(typeof lookup(tree, e.readOnlyNoteKey)).toBe('string')
+                }
+            }
+        }
+    })
+})
+
+describe('Einstellungsseite: Abschnitt auflösen und Zahnrad', () => {
+    test('ein sichtbarer Abschnitt bleibt, ein fremder oder unbekannter wird der erste sichtbare', () => {
+        expect(resolveSettingsSection('cash', finance)).toBe('cash')
+        expect(resolveSettingsSection('planning', finance)).toBe('registrations')
+        expect(resolveSettingsSection('quatsch', finance)).toBe('registrations')
+        expect(resolveSettingsSection(undefined, finance)).toBe('registrations')
+        expect(resolveSettingsSection('basics', readOnly)).toBeNull()
+        // Nur Arbeitsplätze: kein Abschnitt.
+        expect(resolveSettingsSection('planning', timekeeper)).toBeNull()
+    })
+
+    test('Abschnitt einer abgeschalteten App wird der erste sichtbare', () => {
+        expect(resolveSettingsSection('checks', {...admin, activeApps: ['timing']})).toBe('basics')
+    })
+
+    test('Zahnrad: Abschnitt des Bereichs, in dem man ist, sonst der erste sichtbare', () => {
+        const place = (access: EventAppAccess, tab: string) =>
+            locateInEvent({segment: null, tab}, access)
+        expect(settingsLinkFor('e1', place(finance, 'invoices'), finance)).toEqual({
+            to: '/event/$eventId/settings/$section',
+            params: {eventId: 'e1', section: 'cash'},
+        })
+        expect(settingsLinkFor('e1', place(admin, 'schedule'), admin)?.params).toEqual({
+            eventId: 'e1',
+            section: 'raceDay',
+        })
+        expect(settingsLinkFor('e1', null, admin)?.params).toEqual({
+            eventId: 'e1',
+            section: 'basics',
+        })
+        const dashboard = locateInEvent({segment: 'liveDashboard', tab: null}, judge)
+        expect(settingsLinkFor('e1', dashboard, judge)?.params).toEqual({
+            eventId: 'e1',
+            section: 'checks',
+        })
+        // Zeitnahme: nicht mehr in den Arbeitsplatz, sondern auf die Seite (Übersicht).
+        const leitstand = locateInEvent({segment: 'timing', tab: null}, timekeeper)
+        expect(settingsLinkFor('e1', leitstand, timekeeper)).toEqual({
+            to: '/event/$eventId/settings',
+            params: {eventId: 'e1'},
+        })
+    })
+
+    test('kein Eintrag ⇒ kein Zahnrad', () => {
+        expect(settingsLinkFor('e1', null, readOnly)).toBeNull()
+        expect(settingsLinkFor('e1', null, announcer)).toBeNull()
     })
 })

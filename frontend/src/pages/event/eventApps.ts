@@ -33,22 +33,26 @@ import {
     readLiveDashboardGlobal,
     readMaterialOwn,
     readRegistrationGlobal,
+    readStaffGlobal,
     readStreamGlobal,
     readUserGlobal,
     updateAppTimingGlobal,
     updateBoardGlobal,
     updateCompetitionGlobal,
+    updateEventGlobal,
     updateExecutionGlobal,
     updateInvoiceGlobal,
     updateLiveDashboardGlobal,
     updateRegistrationGlobal,
     updateResultGlobal,
+    updateStaffGlobal,
     updateStreamGlobal,
     updateTimingGlobal,
 } from '@authorization/privileges.ts'
 import {scanRightsOf} from '@components/qrApp/appAccess.ts'
 import type {CrumbLink} from '@utils/navigation/breadcrumbs.ts'
 import {isMaterialTab, MaterialTab} from '../material/materialDashboardLogic.ts'
+import {updateEventAnyScope} from './eventPageLogic.ts'
 
 /**
  * Das App-Verzeichnis: die EINE Wahrheit der Navigation innerhalb einer Veranstaltung (ADR-0112).
@@ -204,11 +208,18 @@ export type EventAppId =
     | 'club'
 
 /**
- * Ein Abschnitt in den Einstellungen einer App (Design 7.3). Sichtbar für wen den zugehörigen
- * Bereich bedient (`area`), ändern darf, wer `edit` erfüllt (das Recht des Abschnitts, ADR-0119);
- * alle anderen sehen die Werte ohne Bedienelemente und den Hinweis `readOnlyNoteKey`.
+ * Ein Abschnitt der Einstellungsseite (Spec 4.2). Die Abschnitte einer App sieht, wer den
+ * zugehörigen Bereich bedient (`area`), ändern darf, wer `edit` erfüllt (das Recht des Abschnitts,
+ * ADR-0119); alle anderen sehen die Werte ohne Bedienelemente und den Hinweis `readOnlyNoteKey`.
+ * Die Gruppe „Veranstaltung“ (`EVENT_SETUP_SECTIONS`) und „Dieses Gerät“ (`device`) gehören keiner
+ * App.
  */
 export type SettingsSectionId =
+    | 'basics'
+    | 'publication'
+    | 'apps'
+    | 'providers'
+    | 'team'
     | 'planning'
     | 'registrations'
     | 'raceDay'
@@ -217,6 +228,7 @@ export type SettingsSectionId =
     | 'checks'
     | 'displays'
     | 'offers'
+    | 'device'
 
 export type SettingsSection = {
     id: SettingsSectionId
@@ -240,12 +252,13 @@ export type ReadOnlyBy =
     | 'board'
     | 'provider'
     | 'event'
+    | 'staff'
 
 /**
- * Das Zahnrad der App (ADR-0116): eine Seitenfläche über dem Arbeitsbild mit den Abschnitten
- * „Für die Veranstaltung" und — wenn `device` gesetzt — Einstellungen „Dieses Gerät", sichtbar
- * für wen den Bereich `device` bedient. Oder (ADR-0118) der Arbeitsplatz der App im Zustand
- * „Einrichten": Zeitnahme und Livestream richtet man ein, wo man die Wirkung sieht.
+ * Die Einstellungen einer App: ihre Abschnitte auf der Einstellungsseite und — wenn `device`
+ * gesetzt — ein Teil von „Dieses Gerät“, sichtbar für wen den Bereich `device` bedient. Oder
+ * (ADR-0118) der Arbeitsplatz der App im Zustand „Einrichten“: Zeitnahme und Livestream richtet man
+ * ein, wo man die Wirkung sieht; die Einstellungsseite führt mit „… einrichten ↗“ dorthin.
  */
 export type AppSettings =
     | {
@@ -707,6 +720,171 @@ export const appSettingsVisible = (app: EventApp, access: EventAppAccess): boole
     if (s === undefined || !app.areas.some(ar => ar.visible(access))) return false
     if (s.kind === 'target') return s.visible(access)
     return visibleSettingsSections(app, access).length > 0 || deviceSettingsVisible(app, access)
+}
+
+// --- Einstellungsseite (Spec 4.1/4.2) ------------------------------------------------------------
+
+/**
+ * Die Gruppe „Veranstaltung“: was die Veranstaltung als Ganzes ausmacht (bis E2 die Seite
+ * „Veranstaltung einrichten“). Sehen darf sie, wer jene Seite öffnen durfte: wer die Veranstaltung
+ * einrichtet (UPDATE EVENT, auch OWN) oder ihr Team sieht (READ STAFF, ADR-0124) – dann lesend.
+ * Anbieter nur mit aktiver Materialvermietung (einladen prüft die Liste mit UPDATE EVENT GLOBAL),
+ * Team nur mit READ STAFF.
+ */
+export type EventSetupSection = {
+    id: 'basics' | 'publication' | 'apps' | 'providers' | 'team'
+    labelKey: `settings.sections.${SettingsSectionId}`
+    see: (access: EventAppAccess) => boolean
+    edit: (access: EventAppAccess) => boolean
+    readOnlyNoteKey: `settings.section.readOnlyBy.${ReadOnlyBy}`
+}
+
+const editsEvent: Rule = can(updateEventAnyScope)
+const seesEventSetup: Rule = any(editsEvent, can(readStaffGlobal))
+
+const setupSection = (
+    id: EventSetupSection['id'],
+    see: Rule,
+    edit: Rule,
+    by: ReadOnlyBy = 'event',
+): EventSetupSection => ({
+    id,
+    labelKey: `settings.sections.${id}`,
+    see,
+    edit,
+    readOnlyNoteKey: `settings.section.readOnlyBy.${by}`,
+})
+
+export const EVENT_SETUP_SECTIONS: readonly EventSetupSection[] = [
+    setupSection('basics', seesEventSetup, editsEvent),
+    setupSection('publication', seesEventSetup, editsEvent),
+    setupSection('apps', seesEventSetup, editsEvent),
+    setupSection(
+        'providers',
+        all(seesEventSetup, a => isAppIdActive('material', a)),
+        can(updateEventGlobal),
+    ),
+    setupSection('team', can(readStaffGlobal), can(updateStaffGlobal), 'staff'),
+]
+
+/** Wohin ein Eintrag „… einrichten ↗“ der Gruppe „Arbeitsplätze“ führt. */
+export type SettingsWorkplace = 'leitstand' | 'director'
+
+export type SettingsNavEntry =
+    | {kind: 'section'; id: SettingsSectionId; editable: boolean; readOnlyNoteKey?: string}
+    | {kind: 'workplace'; workplace: SettingsWorkplace; labelKey: string}
+
+export type SettingsNavGroup = {
+    id: 'event' | EventAppId | 'workplaces' | 'device'
+    labelKey: string
+    entries: SettingsNavEntry[]
+}
+
+const sectionEntry = (
+    id: SettingsSectionId,
+    editable: boolean,
+    readOnlyNoteKey: string,
+): SettingsNavEntry =>
+    editable ? {kind: 'section', id, editable} : {kind: 'section', id, editable, readOnlyNoteKey}
+
+/**
+ * Die Apps, deren „Dieses Gerät“ die Person sieht (heute der Reiter der Seitenfläche): Regattabüro
+ * mit dem Renntag, Schiedsrichter mit dem Dashboard – nur aktivierte Apps.
+ */
+export const deviceSettingsApps = (access: EventAppAccess): EventAppId[] =>
+    EVENT_APPS.filter(a => isAppActive(a, access) && deviceSettingsVisible(a, access)).map(
+        a => a.id,
+    )
+
+/**
+ * Die Navigation der Einstellungsseite: nur was die Person sieht, leere Gruppen fehlen. Reihenfolge:
+ * Veranstaltung, die Apps mit Abschnitten (Reihenfolge des Verzeichnisses), Arbeitsplätze, Gerät.
+ * Abschnitte einer App sieht, wer heute ihr Zahnrad mit diesem Abschnitt sah; „… einrichten ↗“, wer
+ * heute das Zahnrad von Zeitnahme bzw. Livestream sah (UPDATE TIMING bzw. UPDATE STREAM).
+ */
+export function settingsNav(access: EventAppAccess): SettingsNavGroup[] {
+    const groups: SettingsNavGroup[] = []
+    const event = EVENT_SETUP_SECTIONS.filter(s => s.see(access)).map(s =>
+        sectionEntry(s.id, s.edit(access), s.readOnlyNoteKey),
+    )
+    if (event.length > 0)
+        groups.push({id: 'event', labelKey: 'settings.nav.groups.event', entries: event})
+    const workplaces: SettingsNavEntry[] = []
+    for (const a of EVENT_APPS) {
+        if (!isAppActive(a, access)) continue
+        if (a.settings?.kind === 'sheet') {
+            const entries = visibleSettingsSections(a, access).map(s =>
+                sectionEntry(s.id, settingsSectionEditable(s, access), s.readOnlyNoteKey),
+            )
+            if (entries.length > 0) groups.push({id: a.id, labelKey: a.nameKey, entries})
+        } else if (
+            a.settings?.kind === 'target' &&
+            a.settings.target.kind === 'workplace' &&
+            a.settings.target.workplace !== 'speaker' &&
+            appSettingsVisible(a, access)
+        ) {
+            const workplace = a.settings.target.workplace
+            workplaces.push({
+                kind: 'workplace',
+                workplace,
+                labelKey: `settings.nav.workplaces.${workplace}`,
+            })
+        }
+    }
+    if (workplaces.length > 0)
+        groups.push({
+            id: 'workplaces',
+            labelKey: 'settings.nav.groups.workplaces',
+            entries: workplaces,
+        })
+    if (deviceSettingsApps(access).length > 0)
+        groups.push({
+            id: 'device',
+            labelKey: 'settings.nav.groups.device',
+            entries: [{kind: 'section', id: 'device', editable: true}],
+        })
+    return groups
+}
+
+/** Die Abschnitte der Navigation in Anzeigereihenfolge. */
+export const visibleSettingsSectionIds = (access: EventAppAccess): SettingsSectionId[] =>
+    settingsNav(access).flatMap(g => g.entries.flatMap(e => (e.kind === 'section' ? [e.id] : [])))
+
+/**
+ * Der Abschnitt, den die Seite zeigt: der verlangte, wenn die Person ihn sieht, sonst der erste
+ * sichtbare; `null`, wenn sie keinen sieht (dann Übersicht bzw. Startseite).
+ */
+export function resolveSettingsSection(
+    requested: unknown,
+    access: EventAppAccess,
+): SettingsSectionId | null {
+    const sections = visibleSettingsSectionIds(access)
+    const match = sections.find(s => s === requested)
+    return match ?? sections[0] ?? null
+}
+
+/**
+ * Das Zahnrad der Kopfleiste (Spec 4.1): in den Abschnitt des Bereichs, in dem man ist
+ * (Regattabüro › Kasse → „Kasse“), sonst in den ersten sichtbaren; sieht die Person nur Einträge
+ * „… einrichten ↗“, auf die Übersicht. `null` ⇒ kein Zahnrad.
+ */
+export function settingsLinkFor(
+    eventId: string,
+    place: EventPlace | null,
+    access: EventAppAccess,
+): CrumbLink | null {
+    const nav = settingsNav(access)
+    if (nav.length === 0) return null
+    const sections = visibleSettingsSectionIds(access)
+    const settings = place?.app.settings
+    const ofArea =
+        settings?.kind === 'sheet' && place?.area
+            ? settings.sections.find(s => s.area === place.area?.id && sections.includes(s.id))?.id
+            : undefined
+    const section = ofArea ?? sections[0]
+    return section === undefined
+        ? {to: '/event/$eventId/settings', params: {eventId}}
+        : {to: '/event/$eventId/settings/$section', params: {eventId, section}}
 }
 
 const areaMatches = (ar: EventArea): AreaMatch[] => {
