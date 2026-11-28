@@ -7,6 +7,7 @@ import de.lambda9.ready2race.backend.app.auth.entity.ResourceLevel
 import de.lambda9.ready2race.backend.app.auth.entity.level
 import de.lambda9.ready2race.backend.calls.responses.ApiError
 import de.lambda9.ready2race.backend.calls.responses.ErrorCode
+import de.lambda9.ready2race.backend.database.AdvisoryLock
 import de.lambda9.ready2race.backend.database.SYSTEM_USER
 import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER_HAS_ROLE
 import de.lambda9.ready2race.backend.database.generated.tables.references.PRIVILEGE
@@ -84,6 +85,10 @@ object PlatformOperators {
      * Systemkonto), wird so nicht blockiert.
      */
     fun requireRemaining(before: Set<UUID>): App<ServiceError, Unit> = KIO.comprehension {
+        // Zwei gleichzeitige Änderungen (zwei Betreiber herabgestuft) sähen sonst je den anderen noch und
+        // committeten beide. Die Sperre reiht sie hinter einander; die zweite liest danach (READ COMMITTED,
+        // neue Anweisung) den Stand der ersten. Sie gilt bis zum Ende der Transaktion.
+        !AdvisoryLock.lock("platform-operators", SYSTEM_USER).orDie()
         val after = !operators().orDie()
         KIO.failOn(before.isNotEmpty() && after.isEmpty()) { LastOperator }
     }

@@ -1,15 +1,24 @@
 package de.lambda9.ready2race.backend.app.appuser
 
 import com.fasterxml.jackson.databind.JsonNode
+import de.lambda9.ready2race.backend.app.appuser.boundary.PlatformAssignmentService
+import de.lambda9.ready2race.backend.app.appuser.entity.DemoteAssignmentRequest
+import de.lambda9.ready2race.backend.app.auth.boundary.PlatformOperators
 import de.lambda9.ready2race.backend.app.role.entity.Job
 import de.lambda9.ready2race.backend.calls.serialization.jsonMapper
 import de.lambda9.ready2race.backend.database.ADMIN_ROLE
 import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.database.ORGANIZER_MANAGEMENT_ROLE
+import de.lambda9.ready2race.backend.database.SUPERADMIN_ROLE
 import de.lambda9.ready2race.backend.database.SYSTEM_USER
 import de.lambda9.ready2race.backend.database.USER_ROLE
+import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER_WITH_PRIVILEGES
+import de.lambda9.ready2race.testing.ConcurrentTx
 import de.lambda9.ready2race.testing.TestApplicationComprehensionScope
 import de.lambda9.ready2race.testing.testApplicationComprehension
+import de.lambda9.ready2race.testing.testCommittingComprehension
+import de.lambda9.tailwind.core.extensions.exit.fold
+import de.lambda9.tailwind.core.extensions.kio.orDie
 import de.lambda9.tailwind.jooq.Jooq
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
@@ -19,6 +28,7 @@ import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.test.fail
 
 /**
  * Plattformweite Zuweisungen sichtbar machen und herabstufen, Sperre gegen den letzten Betreiber, Konto-Dialog
@@ -143,6 +153,40 @@ class PlatformAssignmentTest {
         assertEquals(ADMIN_ROLE, !Jooq.query {
             fetchValue("select role from app_user_has_role where id = ?", assignment) as UUID?
         }, "Zuweisung zurückgerollt")
+    }
+
+    /**
+     * Zwei Betreiber werden gleichzeitig herabgestuft (etwa vom Systemkonto in zwei Fenstern): Jede Transaktion
+     * sieht für sich den jeweils anderen noch, ohne Sperre committen beide - und die Plattform hat keinen
+     * Betreiber mehr. Mit Sperre wartet die zweite auf die erste und scheitert an `LAST_OPERATOR`.
+     */
+    @Test
+    fun `zwei gleichzeitige Herabstufungen lassen den letzten Betreiber stehen`() = testCommittingComprehension {
+        !Jooq.query {
+            execute(
+                "delete from app_user_has_role where organizer is null and event is null and app_user <> ? and role in (?, ?)",
+                SYSTEM_USER, ADMIN_ROLE, SUPERADMIN_ROLE,
+            )
+        }
+        val (_, a) = !account(ADMIN_ROLE)
+        val (_, b) = !account(ADMIN_ROLE)
+        val assignmentA = !assignmentOf(a, ADMIN_ROLE)
+        val assignmentB = !assignmentOf(b, ADMIN_ROLE)
+        val system = !Jooq.query {
+            selectFrom(APP_USER_WITH_PRIVILEGES).where(APP_USER_WITH_PRIVILEGES.ID.eq(SYSTEM_USER)).fetchOne()!!
+        }
+
+        val (_, second) = ConcurrentTx.runHoldingFirst(
+            env,
+            first = PlatformAssignmentService.demote(assignmentA, DemoteAssignmentRequest(FIRST_ORGANIZER), system),
+            second = PlatformAssignmentService.demote(assignmentB, DemoteAssignmentRequest(FIRST_ORGANIZER), system),
+        )
+        second.fold(
+            onSuccess = { fail("Die zweite gleichzeitige Herabstufung hätte den letzten Betreiber entfernt") },
+            onError = { assertEquals(PlatformOperators.LastOperator, it) },
+            onDefect = { fail("Die zweite Herabstufung starb: $it") },
+        )
+        assertEquals(setOf(b), !PlatformOperators.operators().orDie())
     }
 
     @Test
