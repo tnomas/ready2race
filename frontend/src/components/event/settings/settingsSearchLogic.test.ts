@@ -12,6 +12,7 @@ import {
 import {
     foldSearchText,
     searchSettings,
+    settingsCatalogFor,
     settingsHitLink,
     settingsHitPlaceKeys,
     settingsWorkplacesOf,
@@ -213,6 +214,30 @@ describe('Ort und Ziel eines Treffers', () => {
         const [workplace] = searchSettings('Wirecast', [], de, ['director'])
         expect(settingsHitLink('e1', workplace!, {})).toEqual(
             areaLink('e1', {kind: 'workplace', workplace: 'director', setup: true}),
+        )
+    })
+})
+
+describe('settingsCatalogFor – „Dieses Gerät“ je App', () => {
+    const deviceIds = (apps: Parameters<typeof settingsCatalogFor>[0]) =>
+        settingsCatalogFor(apps)
+            .filter(e => e.section === 'device')
+            .map(e => e.id)
+
+    test('wer nur das Dashboard bedient, findet die Zeitplan-Schalter nicht', () => {
+        expect(deviceIds(['referee'])).toEqual(['device.refereeDashboard'])
+        const hits = searchSettings('Fenster', ['device'], de, [], settingsCatalogFor(['referee']))
+        expect(hits.map(h => h.id)).not.toContain('device.newWindow')
+    })
+
+    test('wer den Renntag bedient, findet nur die Zeitplan-Schalter', () => {
+        expect(deviceIds(['raceOffice'])).toEqual(['device.shortLabels', 'device.newWindow'])
+    })
+
+    test('beide Apps: alles; andere Abschnitte bleiben unberührt', () => {
+        expect(deviceIds(['raceOffice', 'referee'])).toHaveLength(3)
+        expect(settingsCatalogFor([]).filter(e => e.section !== 'device')).toEqual(
+            SETTINGS_CATALOG.filter(e => e.section !== 'device'),
         )
     })
 })

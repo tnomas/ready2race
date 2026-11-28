@@ -3,6 +3,7 @@ import type {CrumbLink} from '@utils/navigation/breadcrumbs.ts'
 import {EventSettingsSearch, settingsCarry} from '@utils/navigation/searchParams.ts'
 import {areaLink} from '../../../pages/event/eventApps.ts'
 import type {
+    EventAppId,
     SettingsNavGroup,
     SettingsSectionId,
     SettingsWorkplace,
@@ -101,6 +102,17 @@ export function searchSettings(
     })
     return ranked.sort((a, b) => a.rank - b.rank || a.index - b.index).map(r => r.hit)
 }
+
+/**
+ * Der Katalog, den die Person durchsucht: „Dieses Gerät“ nur mit den Zeilen der Apps, deren Teil
+ * der Abschnitt ihr zeigt (`deviceSettingsApps`) – wer nur das Dashboard bedient, findet die
+ * Schalter des Zeitplans nicht.
+ */
+export const settingsCatalogFor = (
+    deviceApps: readonly EventAppId[],
+    catalog: readonly SettingsCatalogEntry[] = SETTINGS_CATALOG,
+): SettingsCatalogEntry[] =>
+    catalog.filter(e => e.deviceApp === undefined || deviceApps.includes(e.deviceApp))
 
 /** Die Arbeitsplätze, deren „… einrichten ↗“ die Navigation der Person zeigt. */
 export const settingsWorkplacesOf = (groups: readonly SettingsNavGroup[]): SettingsWorkplace[] =>

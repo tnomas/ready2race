@@ -1,4 +1,8 @@
-import type {SettingsSectionId, SettingsWorkplace} from '../../../pages/event/eventApps.ts'
+import type {
+    EventAppId,
+    SettingsSectionId,
+    SettingsWorkplace,
+} from '../../../pages/event/eventApps.ts'
 
 /**
  * Der Katalog der Einstellungen (Spec 4.6): jede Einstellung der Einstellungsseite genau einmal,
@@ -19,6 +23,11 @@ export type SettingsCatalogEntry = {
     labelKey: string
     effectKey: string
     keywords?: readonly string[]
+    /**
+     * Nur „Dieses Gerät“: die App, zu der die Zeile gehört. Der Abschnitt zeigt je App nur ihren
+     * Teil (`deviceSettingsApps`), die Suche ebenso (`settingsCatalogFor`).
+     */
+    deviceApp?: EventAppId
 }
 
 /** „Zeitnahme einrichten ↗“, „Livestream einrichten ↗“: kein Abschnitt, ein Weg in den Arbeitsplatz. */
@@ -182,6 +191,7 @@ export const SETTINGS_CATALOG = [
     {
         id: 'device.shortLabels',
         section: 'device',
+        deviceApp: 'raceOffice',
         labelKey: 'settings.device.schedule.shortLabels.label',
         effectKey: 'settings.device.schedule.shortLabels.effect',
         keywords: ['Kurzname', 'Rennnummer', 'Zeitplan', 'Darstellung'],
@@ -189,6 +199,7 @@ export const SETTINGS_CATALOG = [
     {
         id: 'device.newWindow',
         section: 'device',
+        deviceApp: 'raceOffice',
         labelKey: 'settings.device.schedule.newWindow.label',
         effectKey: 'settings.device.schedule.newWindow.effect',
         keywords: ['Fenster', 'Tab', 'Durchführung'],
@@ -196,6 +207,7 @@ export const SETTINGS_CATALOG = [
     {
         id: 'device.refereeDashboard',
         section: 'device',
+        deviceApp: 'referee',
         labelKey: 'settings.device.refereeTitle',
         effectKey: 'settings.device.referee.effect',
         keywords: ['Dashboard', 'Filter', 'Schriftgröße', 'Kompakt', 'nur heute', 'Crew', 'Takt'],
