@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.liveDashboard
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.club.CHAIN_SEED_TIME
 import de.lambda9.ready2race.backend.app.club.SeededClubChain
@@ -153,6 +154,7 @@ class LiveDashboardTeamNoteTest {
         val otherEventId = UUID.randomUUID()
         !EVENT.insert(
             EventRecord(
+                organizer = FIRST_ORGANIZER,
                 id = otherEventId,
                 name = "Fremde Regatta",
                 createdAt = CHAIN_SEED_TIME,

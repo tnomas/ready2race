@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participantRequirement
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.club.CHAIN_SEED_TIME
 import de.lambda9.ready2race.backend.app.club.MAINZ
 import de.lambda9.ready2race.backend.app.club.seedClubChain
@@ -112,6 +113,7 @@ class OpenRequirementRegistrantEmailTest {
         val requirementId = UUID.randomUUID()
         !PARTICIPANT_REQUIREMENT.insert(
             ParticipantRequirementRecord(
+                organizer = FIRST_ORGANIZER,
                 id = requirementId,
                 name = "Aktivenpass",
                 optional = false,

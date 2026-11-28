@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participantRequirement
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.participantRequirement.boundary.ParticipantRequirementService
 import de.lambda9.ready2race.backend.app.participantRequirement.control.ParticipantHasRequirementForEventRepo
@@ -76,7 +77,7 @@ class ParticipantRequirementApproveForParticipantTest {
         perCompetition: Boolean = false,
     ): Seed {
         val eventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
 
         val tagGestern = UUID.randomUUID()
         val tagHeute = UUID.randomUUID()
@@ -119,6 +120,7 @@ class ParticipantRequirementApproveForParticipantTest {
         val requirementId = UUID.randomUUID()
         !PARTICIPANT_REQUIREMENT.insert(
             ParticipantRequirementRecord(
+                organizer = FIRST_ORGANIZER,
                 id = requirementId,
                 name = "Waage",
                 optional = false,

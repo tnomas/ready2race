@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.raceclocker
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.raceclocker.control.RaceClockerRaceRepo
 import de.lambda9.ready2race.backend.database.generated.tables.records.EventRecord
@@ -27,7 +28,7 @@ class RaceClockerRaceRepoTest {
     private fun TestComprehensionScope<JEnv>.seedEvent(): UUID {
         val eventId = UUID.randomUUID()
         !EVENT.insert(
-            EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now)
+            EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now)
         )
         return eventId
     }

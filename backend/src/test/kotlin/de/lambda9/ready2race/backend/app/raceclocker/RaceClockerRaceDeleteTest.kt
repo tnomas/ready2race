@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.raceclocker
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.raceclocker.boundary.RaceClockerRaceService
 import de.lambda9.ready2race.backend.app.raceclocker.entity.RaceClockerRaceError
 import de.lambda9.ready2race.backend.database.generated.tables.records.CompetitionRecord
@@ -43,7 +44,7 @@ class RaceClockerRaceDeleteTest {
             val competitionId = UUID.randomUUID()
             val assignmentId = UUID.randomUUID()
 
-            !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+            !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
             !RACECLOCKER_RACE.insert(
                 RaceclockerRaceRecord(
                     id = raceId,

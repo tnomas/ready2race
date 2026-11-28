@@ -8,11 +8,12 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.*
 
-fun NamedParticipantRequest.toRecord(userId: UUID): App<Nothing, NamedParticipantRecord> =
+fun NamedParticipantRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, NamedParticipantRecord> =
     KIO.ok(
         LocalDateTime.now().let { now ->
             NamedParticipantRecord(
                 id = UUID.randomUUID(),
+                organizer = organizer,
                 name = name,
                 description = description,
                 createdAt = now,

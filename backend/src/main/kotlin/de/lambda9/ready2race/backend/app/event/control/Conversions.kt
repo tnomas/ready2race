@@ -21,11 +21,12 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.*
 
-fun CreateEventRequest.toRecord(userId: UUID): App<Nothing, EventRecord> =
+fun CreateEventRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, EventRecord> =
     KIO.ok(
         LocalDateTime.now().let { now ->
             EventRecord(
                 id = UUID.randomUUID(),
+                organizer = organizer,
                 name = name,
                 description = description,
                 location = location,

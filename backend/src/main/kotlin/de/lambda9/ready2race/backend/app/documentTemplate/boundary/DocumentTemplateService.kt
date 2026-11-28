@@ -413,9 +413,7 @@ object DocumentTemplateService {
         request: DocumentTemplateRequest,
     ): App<Nothing, ApiResponse.NoData> = KIO.comprehension {
 
-        val record = !request.toRecord(upload.name)
-
-        record.organizer = !OrganizerContext.ofRequest()
+        val record = !request.toRecord(upload.name, !OrganizerContext.ofRequest())
         val id = !DocumentTemplateRepo.create(record).orDie()
         !DocumentTemplateDataRepo.create(
             DocumentTemplateDataRecord(

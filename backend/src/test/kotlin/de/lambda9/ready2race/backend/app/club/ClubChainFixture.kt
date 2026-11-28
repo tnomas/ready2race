@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.club
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.club.boundary.ClubComposition
 import de.lambda9.ready2race.backend.app.competitionSetup.entity.CompetitionSetupPlacesOption
@@ -106,6 +107,7 @@ fun TestComprehensionScope<JEnv>.seedClubChain(): SeededClubChain {
 
     !EVENT.insert(
         EventRecord(
+            organizer = FIRST_ORGANIZER,
             id = eventId,
             name = "Testregatta",
             createdAt = CHAIN_SEED_TIME,
@@ -258,6 +260,7 @@ fun TestComprehensionScope<JEnv>.seedCrewMember(
 
     !NAMED_PARTICIPANT.insert(
         NamedParticipantRecord(
+            organizer = FIRST_ORGANIZER,
             id = namedParticipantId,
             name = role,
             createdAt = CHAIN_SEED_TIME,

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventSchedule
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.eventSchedule.boundary.EventScheduleService
 import de.lambda9.ready2race.backend.app.eventSchedule.entity.AdvanceScheduleRequest
@@ -49,7 +50,7 @@ class EventScheduleAdvanceServiceTest {
 
     private fun TestComprehensionScope<JEnv>.event(): UUID {
         val id = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = id, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = id, name = "Testregatta", createdAt = now, updatedAt = now))
         return id
     }
 

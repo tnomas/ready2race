@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventInfo
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.event.boundary.EventService
 import de.lambda9.ready2race.backend.app.event.entity.EventNoticeDto
 import de.lambda9.ready2race.backend.app.event.entity.EventNoticeSeverity
@@ -48,7 +49,7 @@ class EventNoticeInPublicViewsTest {
     @Test
     fun theBoardViewCarriesTheNotice() = testComprehension {
         val eventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
         val board = (!BoardService.createBoard(eventId, BoardRequest.example)).dto
 
         !EventService.updateEventNotice(eventId, SYSTEM_USER, request)
@@ -60,7 +61,7 @@ class EventNoticeInPublicViewsTest {
     @Test
     fun theLiveMatchesEnvelopeCarriesTheNotice() = testComprehension {
         val eventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", published = true, createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", published = true, createdAt = now, updatedAt = now))
 
         !EventService.updateEventNotice(eventId, SYSTEM_USER, request)
 

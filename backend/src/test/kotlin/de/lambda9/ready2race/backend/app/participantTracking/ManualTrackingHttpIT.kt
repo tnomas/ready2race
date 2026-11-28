@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participantTracking
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserHasRoleRepo
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserRepo
 import de.lambda9.ready2race.backend.app.email.entity.EmailLanguage
@@ -77,7 +78,7 @@ class ManualTrackingHttpIT {
             )
         )
         !EVENT.insert(
-            EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now)
+            EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now)
         )
 
         return participantId to eventId

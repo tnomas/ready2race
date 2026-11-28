@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.invoice
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.invoice.boundary.InvoiceService
 import de.lambda9.ready2race.backend.app.invoice.entity.InvoiceError
@@ -39,10 +40,10 @@ class InvoiceJobsOnceTest {
             update(EVENT).set(EVENT.REGISTRATION_AVAILABLE_TO, now.minusDays(1)).where(EVENT.ID.eq(eventId)).execute()
 
             val bankId = UUID.randomUUID()
-            executeInsert(BankAccountRecord(bankId, "Ausrichter", "DE02120300000000202051", "BYLADEM1001", "Bank", now, userId, now, userId))
+            executeInsert(BankAccountRecord(bankId, "Ausrichter", "DE02120300000000202051", "BYLADEM1001", "Bank", now, userId, now, userId, organizer = FIRST_ORGANIZER))
             executeInsert(PayeeBankAccountRecord(bankId, eventId, now, userId))
             val contactId = UUID.randomUUID()
-            executeInsert(ContactInformationRecord(contactId, "Ausrichter", "24937", "Flensburg", "Hafen 1", "a@example.com", now, userId, now, userId))
+            executeInsert(ContactInformationRecord(contactId, "Ausrichter", "24937", "Flensburg", "Hafen 1", "a@example.com", now, userId, now, userId, organizer = FIRST_ORGANIZER))
             executeInsert(ContactInformationUsageRecord(contactId, eventId, now, userId))
         }.orDie()
         !createTestMatchTeams(eventId, 2)

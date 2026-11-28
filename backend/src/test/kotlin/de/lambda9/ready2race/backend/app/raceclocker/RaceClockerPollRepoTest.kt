@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.raceclocker
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.competitionSetup.entity.CompetitionSetupPlacesOption
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
@@ -105,6 +106,7 @@ class RaceClockerPollRepoTest {
         val configId = UUID.randomUUID()
         !STARTLIST_EXPORT_CONFIG.insert(
             StartlistExportConfigRecord(
+                organizer = FIRST_ORGANIZER,
                 id = configId,
                 name = name,
                 createdAt = now,
@@ -156,6 +158,7 @@ class RaceClockerPollRepoTest {
 
         !EVENT.insert(
             EventRecord(
+                organizer = FIRST_ORGANIZER,
                 id = eventId,
                 name = "Testregatta",
                 createdAt = now,

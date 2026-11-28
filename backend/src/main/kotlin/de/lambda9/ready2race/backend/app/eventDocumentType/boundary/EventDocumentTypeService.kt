@@ -26,8 +26,7 @@ object EventDocumentTypeService {
         userId: UUID,
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
 
-        val record = !request.toRecord(userId)
-        record.organizer = !OrganizerContext.ofRequest()
+        val record = !request.toRecord(userId, !OrganizerContext.ofRequest())
         EventDocumentTypeRepo.create(record).orDie().map { ApiResponse.Created(it) }
 
     }

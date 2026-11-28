@@ -10,11 +10,12 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.UUID
 
-fun ContactInformationRequest.toRecord(userId: UUID): App<Nothing, ContactInformationRecord> =
+fun ContactInformationRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, ContactInformationRecord> =
     KIO.ok(
         LocalDateTime.now().let { now ->
             ContactInformationRecord(
                 id = UUID.randomUUID(),
+                organizer = organizer,
                 name = name,
                 addressZip = addressZip,
                 addressCity = addressCity,

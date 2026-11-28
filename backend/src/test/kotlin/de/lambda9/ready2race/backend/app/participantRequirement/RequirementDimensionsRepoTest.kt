@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participantRequirement
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.participantRequirement.boundary.RequirementScopeLogic
 import de.lambda9.ready2race.backend.app.participantRequirement.boundary.RequirementScopeLogic.Fulfillment
@@ -62,7 +63,7 @@ class RequirementDimensionsRepoTest {
      */
     private fun TestComprehensionScope<JEnv>.seed(): Seed {
         val eventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
 
         val tag2 = UUID.randomUUID()
         !EVENT_DAY.insert(
@@ -98,6 +99,7 @@ class RequirementDimensionsRepoTest {
         val requirementId = UUID.randomUUID()
         !PARTICIPANT_REQUIREMENT.insert(
             ParticipantRequirementRecord(
+                organizer = FIRST_ORGANIZER,
                 id = requirementId,
                 name = "Waage",
                 optional = false,
@@ -186,7 +188,7 @@ class RequirementDimensionsRepoTest {
         // Eine zweite Veranstaltung ganz ohne Wettkampftag: hier muss die Spalte null bleiben,
         // statt die Migration scheitern zu lassen.
         val ohneTagEventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = ohneTagEventId, name = "Ohne Tage", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = ohneTagEventId, name = "Ohne Tage", createdAt = now, updatedAt = now))
         !ParticipantHasRequirementForEventRepo.create(
             ParticipantHasRequirementForEventRecord(
                 participant = seed.participantId,

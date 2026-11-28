@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionExecution
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.competitionSetup.entity.CompetitionSetupPlacesOption
 import de.lambda9.ready2race.backend.database.generated.enums.Gender
@@ -49,6 +50,7 @@ internal object RaceDayFixture {
 
         !EVENT.insert(
             EventRecord(
+                organizer = FIRST_ORGANIZER,
                 id = eventId,
                 name = "Regatta-Probe",
                 timingSystem = TimingSystem.INTERN.name,
@@ -90,7 +92,7 @@ internal object RaceDayFixture {
             )
         )
         !NAMED_PARTICIPANT.insert(
-            NamedParticipantRecord(id = namedParticipantId, name = "Ruderer", createdAt = now, updatedAt = now)
+            NamedParticipantRecord(organizer = FIRST_ORGANIZER, id = namedParticipantId, name = "Ruderer", createdAt = now, updatedAt = now)
         )
 
         val boats = listOf("Ingwersen", "Sörensen", "Petersen", "Boysen").mapIndexed { index, lastName ->

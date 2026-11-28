@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionExecution
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
 import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchRepo
@@ -86,7 +87,7 @@ class MatchByeNamingTest {
         val propertiesId = UUID.randomUUID()
         val roundId = UUID.randomUUID()
 
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
         !COMPETITION.insert(
             CompetitionRecord(id = competitionId, event = eventId, createdAt = now, updatedAt = now)
         )

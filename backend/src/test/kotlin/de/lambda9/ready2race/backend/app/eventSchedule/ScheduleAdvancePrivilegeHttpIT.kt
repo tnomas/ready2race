@@ -71,7 +71,7 @@ class ScheduleAdvancePrivilegeHttpIT {
         val followingSlot = UUID.randomUUID()
         val refereeEmail = "schiedsrichter@example.org"
 
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
         !EVENT_SCHEDULE_SLOT.insert(
             EventScheduleSlotRecord(
                 id = cancelledSlot,

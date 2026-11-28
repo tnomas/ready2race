@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionExecution
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
 import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchTeamRepo
@@ -101,6 +102,7 @@ class EventStartlistBulkExportTest {
         val configId = UUID.randomUUID()
         !STARTLIST_EXPORT_CONFIG.insert(
             StartlistExportConfigRecord(
+                organizer = FIRST_ORGANIZER,
                 id = configId,
                 name = "Testpreset",
                 colTeamStartNumber = "Bib",
@@ -117,6 +119,7 @@ class EventStartlistBulkExportTest {
         val eventId = UUID.randomUUID()
         !EVENT.insert(
             EventRecord(
+                organizer = FIRST_ORGANIZER,
                 id = eventId,
                 name = "Testregatta",
                 createdAt = now,

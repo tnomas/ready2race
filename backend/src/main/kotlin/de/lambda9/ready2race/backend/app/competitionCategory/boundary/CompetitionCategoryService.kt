@@ -27,8 +27,7 @@ object CompetitionCategoryService {
         request: CompetitionCategoryRequest,
         userId: UUID,
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
-        val record = !request.toRecord(userId)
-        record.organizer = !OrganizerContext.ofRequest()
+        val record = !request.toRecord(userId, !OrganizerContext.ofRequest())
         val competitionCategoryId = !CompetitionCategoryRepo.create(record).orDie()
         KIO.ok(ApiResponse.Created(competitionCategoryId))
     }

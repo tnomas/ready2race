@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.event
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.bankAccount.control.PayeeBankAccountRepo
 import de.lambda9.ready2race.backend.app.contactInformation.control.ContactInformationUsageRepo
 import de.lambda9.ready2race.backend.app.event.boundary.EventService
@@ -50,10 +51,10 @@ class EventAppsTest {
         testComprehension {
             val (_, userId) = !createTestEventWithAdmin()
             val plain = CreateEventRequest.example
-            val withoutChoice = !plain.copy(apps = null).toRecord(userId)
+            val withoutChoice = !plain.copy(apps = null).toRecord(userId, FIRST_ORGANIZER)
             assertEquals(listOf(EventAppKey.raceOffice), EventAppKey.fromColumn(withoutChoice.apps))
 
-            val chosen = !plain.copy(apps = listOf(EventAppKey.material, EventAppKey.timing)).toRecord(userId)
+            val chosen = !plain.copy(apps = listOf(EventAppKey.material, EventAppKey.timing)).toRecord(userId, FIRST_ORGANIZER)
             assertEquals(
                 listOf(EventAppKey.raceOffice, EventAppKey.timing, EventAppKey.material),
                 EventAppKey.fromColumn(chosen.apps),

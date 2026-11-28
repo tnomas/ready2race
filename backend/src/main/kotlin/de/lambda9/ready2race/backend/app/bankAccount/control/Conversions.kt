@@ -20,10 +20,11 @@ fun BankAccountRecord.toDto(): App<Nothing, BankAccountDto> = KIO.ok(
     )
 )
 
-fun BankAccountRequest.toRecord(userId: UUID): App<Nothing, BankAccountRecord> = KIO.ok(
+fun BankAccountRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, BankAccountRecord> = KIO.ok(
     LocalDateTime.now().let { now ->
         BankAccountRecord(
             id = UUID.randomUUID(),
+            organizer = organizer,
             holder = holder,
             iban = iban,
             bic = bic,

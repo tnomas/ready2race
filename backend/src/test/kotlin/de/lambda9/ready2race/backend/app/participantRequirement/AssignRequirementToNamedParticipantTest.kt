@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participantRequirement
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.participantRequirement.boundary.ParticipantRequirementService
 import de.lambda9.ready2race.backend.app.participantRequirement.entity.ParticipantRequirementError
@@ -30,6 +31,7 @@ class AssignRequirementToNamedParticipantTest {
         val requirementId = UUID.randomUUID()
         !PARTICIPANT_REQUIREMENT.insert(
             ParticipantRequirementRecord(
+                organizer = FIRST_ORGANIZER,
                 id = requirementId,
                 name = "Waage-$requirementId",
                 optional = false,
@@ -38,7 +40,7 @@ class AssignRequirementToNamedParticipantTest {
             )
         )
         val roleId = UUID.randomUUID()
-        !NAMED_PARTICIPANT.insert(NamedParticipantRecord(id = roleId, name = "Steuer-$roleId", createdAt = now, updatedAt = now))
+        !NAMED_PARTICIPANT.insert(NamedParticipantRecord(organizer = FIRST_ORGANIZER, id = roleId, name = "Steuer-$roleId", createdAt = now, updatedAt = now))
         return Seed(eventId, userId, requirementId, roleId)
     }
 

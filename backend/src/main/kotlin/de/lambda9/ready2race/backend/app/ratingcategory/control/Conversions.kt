@@ -12,10 +12,11 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.UUID
 
-fun RatingCategoryRequest.toRecord(userId: UUID): App<Nothing, RatingCategoryRecord> = KIO.ok(
+fun RatingCategoryRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, RatingCategoryRecord> = KIO.ok(
     LocalDateTime.now().let { now ->
         RatingCategoryRecord(
             id = UUID.randomUUID(),
+            organizer = organizer,
             name = name,
             description = description,
             createdAt = now,

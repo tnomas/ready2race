@@ -34,8 +34,7 @@ object MatchResultImportConfigService {
         request: MatchResultImportConfigRequest,
         userId: UUID,
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
-        val record = !request.toRecord(userId)
-        record.organizer = !OrganizerContext.ofRequest()
+        val record = !request.toRecord(userId, !OrganizerContext.ofRequest())
         MatchResultImportConfigRepo.create(record).orDie().createdResponse()
     }
 

@@ -95,9 +95,7 @@ object GapDocumentTemplateService {
             !KIO.failOn(!checkValidFont(font.bytes)) { GapDocumentTemplateError.InvalidFont }
         }
 
-        val templateRecord = request.toRecord(file.name)
-
-        templateRecord.organizer = !OrganizerContext.ofRequest()
+        val templateRecord = request.toRecord(file.name, !OrganizerContext.ofRequest())
         val id = !GapDocumentTemplateRepo.create(templateRecord).orDie()
 
         val placeholderRecords = request.placeholders.map { it.toRecord(id) }

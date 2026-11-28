@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.awardCeremony
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.database.generated.tables.records.EventDayRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.EventRecord
@@ -133,6 +134,7 @@ class AwardCeremonyHttpIT {
         val eventId = UUID.randomUUID()
         !EVENT.insert(
             EventRecord(
+                organizer = FIRST_ORGANIZER,
                 id = eventId,
                 name = "Testregatta",
                 location = "Kiel",

@@ -17,11 +17,12 @@ import java.util.*
  * und lässt sich per `unsafeRunSync()` ohne echtes `JEnv` testen (siehe `CertificateService.
  * participantForEvent` für dieselbe Begründung ausführlicher).
  */
-fun ParticipantRequirementUpsertDto.toRecord(userId: UUID): IO<Nothing, ParticipantRequirementRecord> =
+fun ParticipantRequirementUpsertDto.toRecord(userId: UUID, organizer: UUID): IO<Nothing, ParticipantRequirementRecord> =
     KIO.ok(
         LocalDateTime.now().let { now ->
             ParticipantRequirementRecord(
                 id = UUID.randomUUID(),
+                organizer = organizer,
                 name = name,
                 description = description,
                 publicNote = publicNote,

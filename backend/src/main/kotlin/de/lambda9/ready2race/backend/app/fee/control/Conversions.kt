@@ -8,11 +8,12 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.UUID
 
-fun FeeRequest.toRecord(userId: UUID): App<Nothing, FeeRecord> =
+fun FeeRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, FeeRecord> =
     KIO.ok(
         LocalDateTime.now().let{ now ->
             FeeRecord(
                 id = UUID.randomUUID(),
+                organizer = organizer,
                 name = name,
                 description = description,
                 createdAt = now,

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventInfo
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.database.generated.enums.Gender
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.ClubRecord
@@ -116,7 +117,7 @@ object MyEventFixture {
         val eventId = UUID.randomUUID()
         // Veröffentlicht, weil "Mein Event" ein öffentlicher Weg ist - unveröffentlichte
         // Veranstaltungen antworten dort mit 404.
-        insertInto(EVENT).set(EventRecord(id = eventId, name = "Regatta $tag", published = true, createdAt = now, updatedAt = now))
+        insertInto(EVENT).set(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Regatta $tag", published = true, createdAt = now, updatedAt = now))
             .execute()
 
         // Wettkampf 1: hier ist die Testperson einem Lauf zugeordnet.
@@ -128,6 +129,7 @@ object MyEventFixture {
         val namedParticipantId = UUID.randomUUID()
         insertInto(NAMED_PARTICIPANT).set(
             NamedParticipantRecord(
+                organizer = FIRST_ORGANIZER,
                 id = namedParticipantId,
                 name = "Ruderin",
                 createdAt = now,
@@ -140,6 +142,7 @@ object MyEventFixture {
         val coxRoleId = UUID.randomUUID()
         insertInto(NAMED_PARTICIPANT).set(
             NamedParticipantRecord(
+                organizer = FIRST_ORGANIZER,
                 id = coxRoleId,
                 name = "Steuerfrau $tag",
                 createdAt = now,
@@ -537,6 +540,7 @@ object MyEventFixture {
         val id = UUID.randomUUID()
         insertInto(PARTICIPANT_REQUIREMENT).set(
             ParticipantRequirementRecord(
+                organizer = FIRST_ORGANIZER,
                 id = id,
                 name = name,
                 description = description,

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionExecution
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
 import de.lambda9.ready2race.backend.app.competitionExecution.control.CompetitionMatchTeamRepo
@@ -109,6 +110,7 @@ class RaceClockerStartNumberWriteTest {
 
         !EVENT.insert(
             EventRecord(
+                organizer = FIRST_ORGANIZER,
                 id = eventId,
                 name = "Testregatta",
                 createdAt = now,

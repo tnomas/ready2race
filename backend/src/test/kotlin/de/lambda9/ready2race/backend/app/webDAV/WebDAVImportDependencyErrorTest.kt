@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.webDAV
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.webDAV.boundary.WebDAVImportService
 import de.lambda9.ready2race.backend.database.generated.tables.records.WebdavImportDataRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.WebdavImportDependencyRecord
@@ -26,7 +27,7 @@ class WebDAVImportDependencyErrorTest {
     @Test
     fun errorPropagatesThroughTheWholeChain() = testComprehension {
         val processId = UUID.randomUUID()
-        !WEBDAV_IMPORT_PROCESS.insert(WebdavImportProcessRecord(processId, "Ordner", LocalDateTime.now()))
+        !WEBDAV_IMPORT_PROCESS.insert(WebdavImportProcessRecord(processId, "Ordner", LocalDateTime.now(), organizer = FIRST_ORGANIZER))
         val (a, b, c) = List(3) { UUID.randomUUID() }
         val unrelated = UUID.randomUUID()
         listOf(a, b, c, unrelated).forEach {

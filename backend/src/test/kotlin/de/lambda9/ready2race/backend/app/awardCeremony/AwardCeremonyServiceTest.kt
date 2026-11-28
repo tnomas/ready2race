@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.awardCeremony
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.awardCeremony.boundary.AwardCeremonyService
 import de.lambda9.ready2race.backend.app.awardCeremony.entity.AwardCeremonyError
@@ -709,6 +710,7 @@ class AwardCeremonyServiceTest {
         val eventId = UUID.randomUUID()
         !EVENT.insert(
             EventRecord(
+                organizer = FIRST_ORGANIZER,
                 id = eventId,
                 name = name,
                 location = "Kiel",
@@ -743,6 +745,7 @@ class AwardCeremonyServiceTest {
         val id = UUID.randomUUID()
         !RATING_CATEGORY.insert(
             RatingCategoryRecord(
+                organizer = FIRST_ORGANIZER,
                 id = id,
                 name = name,
                 createdAt = CHAIN_SEED_TIME,

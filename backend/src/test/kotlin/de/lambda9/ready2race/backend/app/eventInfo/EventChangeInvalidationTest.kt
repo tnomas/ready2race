@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventInfo
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.event.boundary.EventService
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.event.entity.EventNoticeDto
@@ -42,7 +43,7 @@ class EventChangeInvalidationTest {
     @Test
     fun aWriteInvalidatesTheBoardViewImmediately() = testComprehension {
         val eventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
         val board = (!BoardService.createBoard(eventId, BoardRequest.example)).dto
 
         // Cache warm machen: der erste Abruf baut den Eintrag, noch ohne Hinweis.
@@ -59,7 +60,7 @@ class EventChangeInvalidationTest {
     @Test
     fun withoutAWriteTheCachedBoardViewIsServed() = testComprehension {
         val eventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
         val board = (!BoardService.createBoard(eventId, BoardRequest.example)).dto
 
         !EventService.updateEventNotice(eventId, SYSTEM_USER, request)
@@ -94,7 +95,7 @@ class EventChangeInvalidationTest {
     @Test
     fun aWriteInvalidatesTheLiveMatchesImmediately() = testComprehension {
         val eventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", published = true, createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", published = true, createdAt = now, updatedAt = now))
 
         val first = (!EventInfoService.getLiveMatches(eventId, limit = 100)).dto
         assertNull(first.notice)

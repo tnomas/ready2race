@@ -70,7 +70,7 @@ class TimingArmedPrivilegeHttpIT {
         val stationId = UUID.randomUUID()
         val readerEmail = "nurlesen@example.org"
 
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
         !TIMING_STATION.insert(
             TimingStationRecord(
                 id = stationId,

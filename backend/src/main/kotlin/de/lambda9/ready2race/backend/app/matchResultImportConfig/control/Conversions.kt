@@ -11,10 +11,11 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.UUID
 
-fun MatchResultImportConfigRequest.toRecord(userId: UUID): App<Nothing, MatchResultImportConfigRecord> = KIO.ok(
+fun MatchResultImportConfigRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, MatchResultImportConfigRecord> = KIO.ok(
     LocalDateTime.now().let { now ->
         MatchResultImportConfigRecord(
             id = UUID.randomUUID(),
+            organizer = organizer,
             name = name,
             colTeamStartNumber = colTeamStartNumber,
             colTeamRegistrationId = colTeamRegistrationId,

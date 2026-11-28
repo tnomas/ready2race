@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionRegistration
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.email.entity.EmailLanguage
 import de.lambda9.ready2race.backend.database.generated.enums.Gender
@@ -65,6 +66,7 @@ fun TestComprehensionScope<JEnv>.seedEvent(
     val eventId = UUID.randomUUID()
     !EVENT.insert(
         EventRecord(
+            organizer = FIRST_ORGANIZER,
             id = eventId,
             name = "Testregatta $eventId",
             published = published,
@@ -116,7 +118,7 @@ fun TestComprehensionScope<JEnv>.seedSingleCompetition(
 fun TestComprehensionScope<JEnv>.seedNamedParticipant(name: String = "Ruderer"): UUID {
     val now = LocalDateTime.now()
     val id = UUID.randomUUID()
-    !NAMED_PARTICIPANT.insert(NamedParticipantRecord(id = id, name = "$name $id", createdAt = now, updatedAt = now))
+    !NAMED_PARTICIPANT.insert(NamedParticipantRecord(organizer = FIRST_ORGANIZER, id = id, name = "$name $id", createdAt = now, updatedAt = now))
     return id
 }
 

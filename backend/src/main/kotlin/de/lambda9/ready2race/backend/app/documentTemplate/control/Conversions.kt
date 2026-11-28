@@ -45,9 +45,10 @@ fun DocumentTemplateRecord.toDto(): App<Nothing, DocumentTemplateDto> = KIO.ok(
     )
 )
 
-fun DocumentTemplateRequest.toRecord(name: String): App<Nothing, DocumentTemplateRecord> = KIO.ok(
+fun DocumentTemplateRequest.toRecord(name: String, organizer: UUID): App<Nothing, DocumentTemplateRecord> = KIO.ok(
     DocumentTemplateRecord(
         id = UUID.randomUUID(),
+        organizer = organizer,
         name = name,
         pagePaddingTop = pagePaddingTop,
         pagePaddingLeft = pagePaddingLeft,
@@ -56,9 +57,10 @@ fun DocumentTemplateRequest.toRecord(name: String): App<Nothing, DocumentTemplat
     )
 )
 
-fun GapDocumentTemplateRequest.toRecord(name: String) =
+fun GapDocumentTemplateRequest.toRecord(name: String, organizer: UUID) =
     GapDocumentTemplateRecord(
         id = UUID.randomUUID(),
+        organizer = organizer,
         name = name,
         type = type.name,
         fontName = fontName,

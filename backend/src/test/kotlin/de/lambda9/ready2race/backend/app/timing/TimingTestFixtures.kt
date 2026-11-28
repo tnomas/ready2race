@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.timing
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserRepo
 import de.lambda9.ready2race.backend.app.club.control.ClubRepo
@@ -55,6 +56,7 @@ fun createTestEventWithAdmin(): App<Any?, Pair<UUID, UUID>> = KIO.comprehension 
     val eventId = UUID.randomUUID()
     !EventRepo.create(
         de.lambda9.ready2race.backend.database.generated.tables.records.EventRecord(
+            organizer = FIRST_ORGANIZER,
             id = eventId,
             name = "Timing Test Event",
             createdAt = now,

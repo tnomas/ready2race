@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionExecution
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.AutoRoundProgressionService
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
@@ -86,6 +87,7 @@ class StartNumbersFromTeamNumbersTest {
 
         !EVENT.insert(
             EventRecord(
+                organizer = FIRST_ORGANIZER,
                 id = eventId,
                 name = "Startnummer-Test",
                 createdAt = now,

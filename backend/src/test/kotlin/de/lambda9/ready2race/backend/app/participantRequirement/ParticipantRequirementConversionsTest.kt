@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participantRequirement
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.participantRequirement.control.toDto
 import de.lambda9.ready2race.backend.app.participantRequirement.control.toRecord
 import de.lambda9.ready2race.backend.app.participantRequirement.entity.ParticipantRequirementUpsertDto
@@ -43,7 +44,7 @@ class ParticipantRequirementConversionsTest {
         // darf sie in keiner Richtung vertauschen.
         val record = upsert(false)
             .copy(description = "intern", publicNote = "öffentlich")
-            .toRecord(UUID.randomUUID())
+            .toRecord(UUID.randomUUID(), FIRST_ORGANIZER)
             .unsafeRunSync().getOrNull()
         assertNotNull(record)
         assertEquals("intern", record.description)
@@ -57,14 +58,14 @@ class ParticipantRequirementConversionsTest {
 
     @Test
     fun upsertCarriesPubliclyVisibleIntoRecord() {
-        val record = upsert(true).toRecord(UUID.randomUUID()).unsafeRunSync().getOrNull()
+        val record = upsert(true).toRecord(UUID.randomUUID(), FIRST_ORGANIZER).unsafeRunSync().getOrNull()
         assertNotNull(record)
         assertEquals(true, record.publiclyVisible)
     }
 
     @Test
     fun missingPubliclyVisibleDefaultsToFalse() {
-        val record = upsert(null).toRecord(UUID.randomUUID()).unsafeRunSync().getOrNull()
+        val record = upsert(null).toRecord(UUID.randomUUID(), FIRST_ORGANIZER).unsafeRunSync().getOrNull()
         assertNotNull(record)
         assertEquals(false, record.publiclyVisible)
     }
@@ -73,6 +74,7 @@ class ParticipantRequirementConversionsTest {
     fun recordCarriesPubliclyVisibleIntoDto() {
         val now = LocalDateTime.of(2026, 8, 9, 12, 0)
         val record = ParticipantRequirementRecord(
+            organizer = FIRST_ORGANIZER,
             id = UUID.randomUUID(),
             name = "Aktivenpass",
             description = null,
@@ -105,7 +107,7 @@ class ParticipantRequirementConversionsTest {
     @Test
     fun scopeSwitchesTravelBothWaysAndDefaultToOff() {
         val record = upsert(false, perEventDay = true, perCompetition = true)
-            .toRecord(UUID.randomUUID())
+            .toRecord(UUID.randomUUID(), FIRST_ORGANIZER)
             .unsafeRunSync().getOrNull()
         assertNotNull(record)
         assertEquals(true, record.perEventDay)
@@ -117,7 +119,7 @@ class ParticipantRequirementConversionsTest {
         assertEquals(true, dto.perCompetition)
 
         val ohneAngabe = upsert(false, perEventDay = null, perCompetition = null)
-            .toRecord(UUID.randomUUID())
+            .toRecord(UUID.randomUUID(), FIRST_ORGANIZER)
             .unsafeRunSync().getOrNull()
         assertNotNull(ohneAngabe)
         assertEquals(false, ohneAngabe.perEventDay)

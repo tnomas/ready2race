@@ -8,10 +8,11 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.*
 
-fun WorkTypeUpsertDto.toRecord(userId: UUID): App<Nothing, WorkTypeRecord> = KIO.ok(
+fun WorkTypeUpsertDto.toRecord(userId: UUID, organizer: UUID): App<Nothing, WorkTypeRecord> = KIO.ok(
     LocalDateTime.now().let { now ->
         WorkTypeRecord(
             id = UUID.randomUUID(),
+            organizer = organizer,
             name = name,
             description = description,
             minUser = minUser,

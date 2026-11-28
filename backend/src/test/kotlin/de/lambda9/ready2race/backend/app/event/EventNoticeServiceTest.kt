@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.event
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.event.boundary.EventService
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.event.entity.EventNoticeDto
@@ -32,7 +33,7 @@ class EventNoticeServiceTest {
 
     private fun TestComprehensionScope<JEnv>.seedEvent(): UUID {
         val eventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
         return eventId
     }
 

@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventInfo
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.eventInfo.boundary.BoardService
 import de.lambda9.ready2race.backend.app.eventInfo.entity.*
 import de.lambda9.ready2race.backend.database.generated.tables.records.BoardRecord
@@ -32,7 +33,7 @@ class BoardServiceTest {
     @Test
     fun boardRoundTripAndViewResolution() = testComprehension {
         val eventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
 
         val created = (!BoardService.createBoard(eventId, BoardRequest.example)).dto
 
@@ -80,8 +81,8 @@ class BoardServiceTest {
     fun aCachedViewIsNotServedUnderAnotherEvent() = testComprehension {
         val eventId = UUID.randomUUID()
         val otherEventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
-        !EVENT.insert(EventRecord(id = otherEventId, name = "Fremde Regatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = otherEventId, name = "Fremde Regatta", createdAt = now, updatedAt = now))
         val boardId = (!BoardService.createBoard(eventId, BoardRequest.example)).dto.id
 
         // Füllt den Cache unter der eigenen Veranstaltung.
@@ -95,7 +96,7 @@ class BoardServiceTest {
     @Test
     fun aLegacyLayoutConfigIsNormalizedOnRead() = testComprehension {
         val eventId = UUID.randomUUID()
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
 
         val boardId = UUID.randomUUID()
         !BOARD.insert(

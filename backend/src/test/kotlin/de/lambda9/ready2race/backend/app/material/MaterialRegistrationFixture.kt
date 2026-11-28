@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.material
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.competitionSetup.entity.CompetitionSetupPlacesOption
 import de.lambda9.ready2race.backend.app.eventRegistration.entity.CompetitionRegistrationNamedParticipantUpsertDto
@@ -96,6 +97,7 @@ fun TestComprehensionScope<JEnv>.seedOpenTeamEvent(): SeededTeamEvent {
 
     !EVENT.insert(
         EventRecord(
+            organizer = FIRST_ORGANIZER,
             id = eventId,
             name = "Testregatta",
             published = true,
@@ -126,7 +128,7 @@ fun TestComprehensionScope<JEnv>.seedOpenTeamEvent(): SeededTeamEvent {
         )
     )
     !NAMED_PARTICIPANT.insert(
-        NamedParticipantRecord(id = namedParticipantId, name = "Ruderer", createdAt = seedTime, updatedAt = seedTime)
+        NamedParticipantRecord(organizer = FIRST_ORGANIZER, id = namedParticipantId, name = "Ruderer", createdAt = seedTime, updatedAt = seedTime)
     )
     // 2 gemischte Plätze - reicht für zwei Personen gleichen Geschlechts, ohne dass die
     // Geschlechterverteilung der Meldung geprüft werden muss.

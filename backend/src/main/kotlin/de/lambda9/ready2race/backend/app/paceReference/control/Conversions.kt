@@ -9,10 +9,11 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.UUID
 
-fun PaceReferenceRequest.toRecord(userId: UUID): App<Nothing, PaceReferenceRecord> = KIO.ok(
+fun PaceReferenceRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, PaceReferenceRecord> = KIO.ok(
     LocalDateTime.now().let { now ->
         PaceReferenceRecord(
             id = UUID.randomUUID(),
+            organizer = organizer,
             name = name,
             mode = mode.name,
             referenceMeters = referenceMeters,

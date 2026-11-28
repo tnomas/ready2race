@@ -27,8 +27,7 @@ object StartListConfigService {
         request: StartListConfigRequest,
         userId: UUID,
     ): App<Nothing, ApiResponse.Created> = KIO.comprehension {
-        val record = !request.toRecord(userId)
-        record.organizer = !OrganizerContext.ofRequest()
+        val record = !request.toRecord(userId, !OrganizerContext.ofRequest())
         StartListConfigRepo.create(record).orDie().createdResponse()
     }
 

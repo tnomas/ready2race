@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.club
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.club.boundary.ClubNameKey
 import de.lambda9.ready2race.backend.app.club.boundary.ClubShortNameService
@@ -122,7 +123,7 @@ class ClubShortNameServiceTest {
         val competitionRegistrationId = UUID.randomUUID()
         val namedParticipantId = UUID.randomUUID()
 
-        !EVENT.insert(EventRecord(id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
+        !EVENT.insert(EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = now, updatedAt = now))
         !EVENT_REGISTRATION.insert(
             EventRegistrationRecord(
                 id = eventRegistrationId,
@@ -144,7 +145,7 @@ class ClubShortNameServiceTest {
             )
         )
         !NAMED_PARTICIPANT.insert(
-            NamedParticipantRecord(id = namedParticipantId, name = "Ruderin", createdAt = now, updatedAt = now)
+            NamedParticipantRecord(organizer = FIRST_ORGANIZER, id = namedParticipantId, name = "Ruderin", createdAt = now, updatedAt = now)
         )
         participants.forEach { participantId ->
             !COMPETITION_REGISTRATION_NAMED_PARTICIPANT.insert(

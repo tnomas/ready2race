@@ -34,8 +34,7 @@ object PaceReferenceService {
         val nameTaken = !PaceReferenceRepo.existsByName(!OrganizerContext.ofRequest(), request.name).orDie()
         !KIO.failOn(nameTaken) { PaceReferenceError.NameTaken }
 
-        val record = !request.toRecord(userId)
-        record.organizer = !OrganizerContext.ofRequest()
+        val record = !request.toRecord(userId, !OrganizerContext.ofRequest())
         PaceReferenceRepo.create(record).orDie().createdResponse()
     }
 

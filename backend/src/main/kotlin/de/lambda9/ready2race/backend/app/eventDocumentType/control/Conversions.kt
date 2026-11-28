@@ -8,11 +8,12 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.UUID
 
-fun EventDocumentTypeRequest.toRecord(userId: UUID): App<Nothing, EventDocumentTypeRecord> =
+fun EventDocumentTypeRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, EventDocumentTypeRecord> =
     KIO.ok(
         LocalDateTime.now().let { now ->
             EventDocumentTypeRecord(
                 id = UUID.randomUUID(),
+                organizer = organizer,
                 name = name,
                 description = description,
                 required = required,

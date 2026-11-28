@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participantTracking
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.participantTracking.boundary.ParticipantTrackingService
@@ -46,6 +47,7 @@ class ParticipantTrackingLogFilterTest {
         val eventId = UUID.randomUUID()
         !EVENT.insert(
             EventRecord(
+                organizer = FIRST_ORGANIZER,
                 id = eventId,
                 name = "Testregatta",
                 createdAt = now,

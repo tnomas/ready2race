@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventRegistration
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.club.CHAIN_SEED_TIME
 import de.lambda9.ready2race.backend.app.club.seedClub
@@ -92,10 +93,11 @@ class RegistrationMailTest {
         val eventId = UUID.randomUUID()
         val otherEventId = UUID.randomUUID()
         !EVENT.insert(
-            EventRecord(id = eventId, name = "Testregatta", createdAt = CHAIN_SEED_TIME, updatedAt = CHAIN_SEED_TIME)
+            EventRecord(organizer = FIRST_ORGANIZER, id = eventId, name = "Testregatta", createdAt = CHAIN_SEED_TIME, updatedAt = CHAIN_SEED_TIME)
         )
         !EVENT.insert(
             EventRecord(
+                organizer = FIRST_ORGANIZER,
                 id = otherEventId,
                 name = "Nachbarregatta",
                 createdAt = CHAIN_SEED_TIME,

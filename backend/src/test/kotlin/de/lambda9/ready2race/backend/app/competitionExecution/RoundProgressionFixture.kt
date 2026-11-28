@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionExecution
 
+import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.competitionSetup.entity.CompetitionSetupPlacesOption
 import de.lambda9.ready2race.backend.database.generated.tables.records.ClubRecord
@@ -87,6 +88,7 @@ fun TestComprehensionScope<JEnv>.seedTwoRoundCompetition(
 
     !EVENT.insert(
         EventRecord(
+            organizer = FIRST_ORGANIZER,
             id = eventId,
             name = "Testregatta",
             createdAt = ROUND_PROGRESSION_SEED_TIME,

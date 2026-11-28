@@ -8,10 +8,11 @@ import de.lambda9.tailwind.core.KIO
 import java.time.LocalDateTime
 import java.util.UUID
 
-fun StartListConfigRequest.toRecord(userId: UUID): App<Nothing, StartlistExportConfigRecord> = KIO.ok(
+fun StartListConfigRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, StartlistExportConfigRecord> = KIO.ok(
     LocalDateTime.now().let { now ->
         StartlistExportConfigRecord(
             id = UUID.randomUUID(),
+            organizer = organizer,
             name = name,
             colParticipantFirstname = colParticipantFirstname,
             colParticipantLastname = colParticipantLastname,
