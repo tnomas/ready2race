@@ -9,6 +9,8 @@ import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.uuid
+import io.ktor.server.application.*
+import io.ktor.server.response.*
 import io.ktor.server.routing.*
 
 /**
@@ -69,12 +71,14 @@ fun Route.organizer() {
             }
 
             get("/logo") {
+                call.assetHeaders()
                 call.respondComprehension {
                     OrganizerService.asset(!pathParam("organizerId", uuid), OrganizerAssetKind.LOGO)
                 }
             }
 
             get("/font") {
+                call.assetHeaders()
                 call.respondComprehension {
                     OrganizerService.asset(!pathParam("organizerId", uuid), OrganizerAssetKind.FONT)
                 }
@@ -87,4 +91,14 @@ fun Route.organizer() {
             OrganizerService.themeOfEvent(!pathParam("eventId", uuid))
         }
     }
+}
+
+/**
+ * Logo und Schrift eines Ausrichters kommen vom selben Origin wie die App und stammen von Konten eines
+ * Ausrichters (erlaubt sind u. a. SVG). Sie werden nur als Bild bzw. Schrift eingebunden, nie als Seite:
+ * kein Erraten des Typs, und ein direkt geöffnetes SVG läuft ohne Skript in einer Sandbox.
+ */
+private fun ApplicationCall.assetHeaders() {
+    response.header("X-Content-Type-Options", "nosniff")
+    response.header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
 }

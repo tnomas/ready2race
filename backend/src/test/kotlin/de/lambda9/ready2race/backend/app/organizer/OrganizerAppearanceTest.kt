@@ -105,6 +105,21 @@ class OrganizerAppearanceTest {
     }
 
     @Test
+    fun `Logo und Schrift werden nie als Seite ausgeliefert`() = testApplicationComprehension {
+        !Jooq.query {
+            execute(
+                "insert into organizer_asset (organizer, kind, filename, content_type, data, updated_at) values (?, 'LOGO', 'logo.svg', 'image/svg+xml', ?, now())",
+                FIRST_ORGANIZER, "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>".toByteArray(),
+            )
+        }
+        val logo = client.get("/api/organizer/$FIRST_ORGANIZER/logo")
+        assertEquals(HttpStatusCode.OK, logo.status)
+        assertEquals("nosniff", logo.headers["X-Content-Type-Options"])
+        assertTrue(logo.headers["Content-Security-Policy"].orEmpty().contains("sandbox"), "ein SVG mit Skript läuft nicht")
+        assertTrue(logo.headers[HttpHeaders.ContentDisposition].orEmpty().startsWith("attachment"))
+    }
+
+    @Test
     fun `Einstiegsseite zeigt nur veroeffentlichte Veranstaltungen dieses Ausrichters ohne Absender`() = testApplicationComprehension {
         !seed()
         val page = client.get("/api/organizer/public/ausrichter")
