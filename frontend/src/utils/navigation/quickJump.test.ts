@@ -7,6 +7,8 @@ import {
     quickJumpContext,
     quickJumpGroup,
     quickJumpMatchRank,
+    quickJumpSettingOptions,
+    QUICK_JUMP_GROUP_LIMIT,
     quickJumpTarget,
     QuickJumpKeyInput,
     rankQuickJumpCompetitions,
@@ -159,6 +161,62 @@ describe('buildQuickJumpOptions / quickJumpGroup', () => {
             competitions: rankQuickJumpCompetitions('1', 'e1', [competition('c1', '1', 'Einer')]),
         })
         expect(options.map(quickJumpGroup)).toEqual(['sections', 'competitions', 'events'])
+    })
+
+    it('stellt Einstellungen hinter die Bereiche', () => {
+        const options = buildQuickJumpOptions({
+            competitions: rankQuickJumpCompetitions('1', 'e1', [competition('c1', '1', 'Einer')]),
+            settings: quickJumpSettingOptions('e1', [bankHit], {}),
+            sections: rankQuickJumpSections('', 'e1', [
+                {key: 'raceDay', label: 'Renntag', target: {kind: 'tab', tab: 'schedule'}},
+            ]),
+        })
+        expect(options.map(quickJumpGroup)).toEqual(['sections', 'settings', 'competitions'])
+    })
+})
+
+const bankHit = {
+    id: 'cash.bankAccount',
+    label: 'Bankverbindung',
+    effect: 'Steht als Empfänger auf den Rechnungen dieser Veranstaltung.',
+    match: 'keyword' as const,
+    target: {kind: 'section' as const, section: 'cash' as const},
+    place: 'Regattabüro › Kasse',
+}
+
+describe('quickJumpSettingOptions', () => {
+    it('führt in den Abschnitt mit Sprungziel und Rückweg', () => {
+        const [option] = quickJumpSettingOptions('e1', [bankHit], {from: '/event/e1?tab=invoices'})
+        expect(option).toMatchObject({kind: 'setting', label: 'Bankverbindung', newWindow: false})
+        expect(quickJumpTarget(option!, null)).toEqual({
+            to: '/event/$eventId/settings/$section',
+            params: {eventId: 'e1', section: 'cash'},
+            search: {
+                from: '/event/e1?tab=invoices',
+                provider: undefined,
+                focus: 'cash.bankAccount',
+            },
+        })
+    })
+
+    it('„… einrichten ↗“ öffnet ein eigenes Fenster', () => {
+        const [option] = quickJumpSettingOptions(
+            'e1',
+            [
+                {
+                    ...bankHit,
+                    id: 'workplace.director',
+                    target: {kind: 'workplace', workplace: 'director'},
+                },
+            ],
+            {},
+        )
+        expect(option?.newWindow).toBe(true)
+    })
+
+    it('höchstens so viele wie je Gruppe erlaubt', () => {
+        const many = Array.from({length: 20}, (_, i) => ({...bankHit, id: `x${i}`}))
+        expect(quickJumpSettingOptions('e1', many, {})).toHaveLength(QUICK_JUMP_GROUP_LIMIT)
     })
 })
 

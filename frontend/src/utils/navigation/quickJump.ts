@@ -1,5 +1,7 @@
 import {AreaTarget, areaLink, eventLocation} from '../../pages/event/eventApps.ts'
 import type {CrumbLink} from './breadcrumbs.ts'
+import type {EventSettingsSearch} from './searchParams.ts'
+import {SettingsHit, settingsHitLink} from '@components/event/settings/settingsSearchLogic.ts'
 import type {CompetitionTab} from '@components/event/competition/common.ts'
 import type {CompetitionSearch} from '../../pages/event/competitionPageLogic.ts'
 import {competitionTabSearch, isCompetitionTab} from '../../pages/event/competitionPageLogic.ts'
@@ -14,10 +16,15 @@ import {competitionTabSearch, isCompetitionTab} from '../../pages/event/competit
  * der Server, hier wird nur noch gereiht).
  */
 
-export type QuickJumpGroup = 'sections' | 'competitions' | 'events'
+export type QuickJumpGroup = 'sections' | 'settings' | 'competitions' | 'events'
 
 /** Anzeigereihenfolge der Gruppen im Aufklappfeld. */
-export const QUICK_JUMP_GROUPS: readonly QuickJumpGroup[] = ['sections', 'competitions', 'events']
+export const QUICK_JUMP_GROUPS: readonly QuickJumpGroup[] = [
+    'sections',
+    'settings',
+    'competitions',
+    'events',
+]
 
 /** Veranstaltungen werden erst ab so vielen Zeichen beim Server gesucht. */
 export const QUICK_JUMP_MIN_EVENT_QUERY = 2
@@ -37,6 +44,21 @@ export type QuickJumpSectionOption = {
     section: string
     label: string
     target: AreaTarget
+}
+
+/**
+ * Eine Einstellung der aktuellen Veranstaltung (Spec 4.6): dieselben Treffer wie das Suchfeld der
+ * Einstellungsseite; führt in den Abschnitt mit `?focus=` bzw. in den Arbeitsplatz (eigenes Fenster).
+ */
+export type QuickJumpSettingOption = {
+    kind: 'setting'
+    id: string
+    eventId: string
+    label: string
+    /** Wo sie steht („Regattabüro › Kasse“). */
+    place: string
+    link: CrumbLink
+    newWindow: boolean
 }
 
 export type QuickJumpCompetitionOption = {
@@ -62,15 +84,18 @@ export type QuickJumpEventOption = {
 
 export type QuickJumpOption =
     | QuickJumpSectionOption
+    | QuickJumpSettingOption
     | QuickJumpCompetitionOption
     | QuickJumpEventOption
 
 export const quickJumpGroup = (option: QuickJumpOption): QuickJumpGroup =>
     option.kind === 'section'
         ? 'sections'
-        : option.kind === 'competition'
-          ? 'competitions'
-          : 'events'
+        : option.kind === 'setting'
+          ? 'settings'
+          : option.kind === 'competition'
+            ? 'competitions'
+            : 'events'
 
 /**
  * Für Vergleiche: Kleinschreibung, ohne Akzente („Über" findet sich auch mit „uber"), Leerraum
@@ -241,10 +266,36 @@ export function rankQuickJumpEvents(
 /** Alle Treffer in Gruppenreihenfolge – so verlangt es `Autocomplete` mit `groupBy`. */
 export function buildQuickJumpOptions(groups: {
     sections?: readonly QuickJumpSectionOption[]
+    settings?: readonly QuickJumpSettingOption[]
     competitions?: readonly QuickJumpCompetitionOption[]
     events?: readonly QuickJumpEventOption[]
 }): QuickJumpOption[] {
-    return [...(groups.sections ?? []), ...(groups.competitions ?? []), ...(groups.events ?? [])]
+    return [
+        ...(groups.sections ?? []),
+        ...(groups.settings ?? []),
+        ...(groups.competitions ?? []),
+        ...(groups.events ?? []),
+    ]
+}
+
+/**
+ * Treffer der Einstellungssuche (`useSettingsSearch`, schon gereiht) als Einträge des
+ * Schnellsprungs; `carry` ist der Rückweg an die aktuelle Stelle.
+ */
+export function quickJumpSettingOptions(
+    eventId: string,
+    hits: readonly (SettingsHit & {place: string})[],
+    carry: EventSettingsSearch,
+): QuickJumpSettingOption[] {
+    return hits.slice(0, QUICK_JUMP_GROUP_LIMIT).map(hit => ({
+        kind: 'setting',
+        id: `setting:${hit.id}`,
+        eventId,
+        label: hit.label,
+        place: hit.place,
+        link: settingsHitLink(eventId, hit, carry),
+        newWindow: hit.target.kind === 'workplace',
+    }))
 }
 
 /** Wo man gerade steht: die Veranstaltung und – auf einer Wettkampfseite – deren Reiter. */
@@ -296,6 +347,8 @@ export function quickJumpTarget(
     switch (option.kind) {
         case 'section':
             return areaLink(option.eventId, option.target)
+        case 'setting':
+            return option.link
         case 'competition':
             return {
                 to: '/event/$eventId/competition/$competitionId',

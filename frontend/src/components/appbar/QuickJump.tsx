@@ -11,7 +11,14 @@ import {
     useMediaQuery,
     useTheme,
 } from '@mui/material'
-import {Close, EmojiEventsOutlined, Event as EventIcon, Search} from '@mui/icons-material'
+import {
+    Close,
+    EmojiEventsOutlined,
+    Event as EventIcon,
+    OpenInNewRounded,
+    Search,
+    SettingsOutlined,
+} from '@mui/icons-material'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useLocation, useNavigate, useRouter} from '@tanstack/react-router'
 import {useTranslation} from 'react-i18next'
@@ -27,6 +34,7 @@ import {
     QuickJumpGroup,
     quickJumpGroup,
     QuickJumpOption,
+    quickJumpSettingOptions,
     quickJumpTarget,
     rankQuickJumpCompetitions,
     rankQuickJumpEvents,
@@ -36,11 +44,18 @@ import {
 import {EVENT_APPS, visibleEventApps} from '../../pages/event/eventApps.ts'
 import {rememberForHelperApp} from '@components/event/apps/areaLinks.ts'
 import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
+import {useSettingsSearch} from '@components/event/settings/useSettingsSearch.ts'
+import {EventSettingsSearch, settingsCarry} from '@utils/navigation/searchParams.ts'
+import {fromOf} from '../../pages/event/eventSettingsPageLogic.ts'
 
 const INPUT_ID = 'ready2race-quick-jump'
 
+/** Auf der Einstellungsseite reist ihr Rückweg mit, statt auf sie selbst zu zeigen. */
+const SETTINGS_PATH = /\/event\/[^/]+\/settings(\/|$)/
+
 const GROUP_LABEL_KEYS = {
     sections: 'quickJump.groups.sections',
+    settings: 'quickJump.groups.settings',
     competitions: 'quickJump.groups.competitions',
     events: 'quickJump.groups.events',
 } as const satisfies Record<QuickJumpGroup, string>
@@ -145,11 +160,26 @@ const QuickJump = () => {
         [eventId, user, t],
     )
 
+    // Einstellungen der Veranstaltung: dieselbe Suche wie auf der Einstellungsseite, nur mit Eingabe.
+    // Rückweg: auf der Einstellungsseite der dortige, sonst die aktuelle Stelle.
+    const searchSettings = useSettingsSearch(user)
+    const settingsCarryHere = useMemo(
+        () =>
+            SETTINGS_PATH.test(location.pathname)
+                ? settingsCarry(location.search as EventSettingsSearch)
+                : {from: fromOf(location.href, router.basepath)},
+        [location.pathname, location.search, location.href, router.basepath],
+    )
+
     const options = useMemo(() => {
         if (!user.loggedIn) return []
         return buildQuickJumpOptions({
             sections:
                 eventId === undefined ? [] : rankQuickJumpSections(input, eventId, sectionInputs),
+            settings:
+                eventId === undefined
+                    ? []
+                    : quickJumpSettingOptions(eventId, searchSettings(input), settingsCarryHere),
             competitions:
                 eventId === undefined || !loadCompetitions
                     ? []
@@ -166,6 +196,8 @@ const QuickJump = () => {
         eventId,
         input,
         sectionInputs,
+        searchSettings,
+        settingsCarryHere,
         loadCompetitions,
         competitions.data,
         searchEvents,
@@ -212,6 +244,11 @@ const QuickJump = () => {
         const target = quickJumpTarget(option, context)
         if (option.kind === 'section') rememberForHelperApp(option.eventId, option.target)
         close()
+        // „… einrichten ↗“: der Arbeitsplatz im eigenen Fenster, wie in der Navigation.
+        if (option.kind === 'setting' && option.newWindow) {
+            window.open(router.buildLocation(target).href, '_blank')
+            return
+        }
         void navigate(target)
     }
 
@@ -297,6 +334,11 @@ const QuickJump = () => {
                             {option.kind === 'competition' && (
                                 <Typography variant={'caption'} color={'text.secondary'} noWrap>
                                     {option.name}
+                                </Typography>
+                            )}
+                            {option.kind === 'setting' && (
+                                <Typography variant={'caption'} color={'text.secondary'} noWrap>
+                                    {option.place}
                                 </Typography>
                             )}
                             {option.kind === 'event' && (
@@ -398,6 +440,8 @@ const OptionIcon = ({option}: {option: QuickJumpOption}) => {
         return Icon ? <Icon sx={sx} /> : null
     }
     if (option.kind === 'competition') return <EmojiEventsOutlined sx={sx} />
+    if (option.kind === 'setting')
+        return option.newWindow ? <OpenInNewRounded sx={sx} /> : <SettingsOutlined sx={sx} />
     return <EventIcon sx={sx} />
 }
 
