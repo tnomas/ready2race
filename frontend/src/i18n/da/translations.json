@@ -5617,14 +5617,14 @@
     },
     "row": {
       "affects": "Virker på",
-      "more": "Mere",
-      "less": "Mindre",
       "saving": "Gemmer",
       "saved": "Gemt",
       "error": "Ikke gemt",
       "apply": "Anvend",
       "required": "Må ikke være tom.",
-      "whenEmpty": "Uden værdi: {{value}}"
+      "whenEmpty": "Uden værdi: {{value}}",
+      "info": "Mere om „{{label}}“",
+      "lastSaved": "Gemt værdi: {{value}}."
     },
     "value": {
       "on": "til",

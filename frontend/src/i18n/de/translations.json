@@ -5617,14 +5617,14 @@
     },
     "row": {
       "affects": "Wirkt auf",
-      "more": "Mehr dazu",
-      "less": "Weniger",
       "saving": "Wird gespeichert",
       "saved": "Gespeichert",
       "error": "Nicht gespeichert",
       "apply": "Übernehmen",
       "required": "Darf nicht leer sein.",
-      "whenEmpty": "Ohne Wert: {{value}}"
+      "whenEmpty": "Ohne Wert: {{value}}",
+      "info": "Mehr zu „{{label}}“",
+      "lastSaved": "Gespeichert ist: {{value}}."
     },
     "value": {
       "on": "an",

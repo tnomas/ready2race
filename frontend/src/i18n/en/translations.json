@@ -5617,14 +5617,14 @@
     },
     "row": {
       "affects": "Affects",
-      "more": "More",
-      "less": "Less",
       "saving": "Saving",
       "saved": "Saved",
       "error": "Not saved",
       "apply": "Apply",
       "required": "Must not be empty.",
-      "whenEmpty": "Without value: {{value}}"
+      "whenEmpty": "Without value: {{value}}",
+      "info": "More about “{{label}}”",
+      "lastSaved": "Saved value: {{value}}."
     },
     "value": {
       "on": "on",

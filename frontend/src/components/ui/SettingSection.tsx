@@ -1,9 +1,34 @@
-import {ReactNode, useId, useState} from 'react'
-import {Box, Button, Collapse, Divider, Stack, Typography} from '@mui/material'
+import {isValidElement, ReactNode, useId, useState} from 'react'
+import {Box, Button, Collapse, Stack, Typography} from '@mui/material'
 import LockOutlined from '@mui/icons-material/LockOutlined'
 import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded'
 import {useTranslation} from 'react-i18next'
 import {flattenChildren} from './flattenChildren.ts'
+import {SettingGroup} from './SettingGroup.tsx'
+
+/**
+ * Lose Zeilen hintereinander bilden eine Gruppe ohne Titel; eine `SettingGroup` steht für sich.
+ * So sieht jeder Abschnitt gleich aus, ohne dass jeder Inhalt seine Zeilen selbst gruppiert.
+ */
+const asGroups = (nodes: ReactNode[]): ReactNode[] => {
+    const groups: ReactNode[] = []
+    let loose: ReactNode[] = []
+    const flush = () => {
+        if (loose.length === 0) return
+        groups.push(<SettingGroup key={`loose-${groups.length}`}>{loose}</SettingGroup>)
+        loose = []
+    }
+    for (const node of nodes) {
+        if (isValidElement(node) && node.type === SettingGroup) {
+            flush()
+            groups.push(node)
+        } else {
+            loose.push(node)
+        }
+    }
+    flush()
+    return groups
+}
 
 export type SettingSectionProps = {
     title: string
@@ -13,7 +38,7 @@ export type SettingSectionProps = {
     readOnly?: boolean
     /** Wer statt der Wettkampfleitung ändern darf (Satz unter der Überschrift). */
     readOnlyNote?: string
-    /** Höchstens sieben Einstellungen (Design 7.2). */
+    /** Zeilen und Gruppen (`SettingGroup`); lose Zeilen werden zu einer Gruppe ohne Titel. */
     children: ReactNode
     /** Selteneres, eingeklappt unter „Erweitert". */
     advanced?: ReactNode
@@ -26,9 +51,10 @@ export type SettingSectionProps = {
 }
 
 /**
- * Ein Abschnitt der Einstellungen (ADR-0116): Überschrift, die Zeilen untereinander mit feinen
- * Trennlinien, darunter eingeklappt „Erweitert". Schalter, die ganze Blöcke steuern, stehen als
- * erste Zeile — der Abschnitt sortiert nicht selbst, die Reihenfolge ist Entscheidung des Inhalts.
+ * Ein Abschnitt der Einstellungen (ADR-0116, Spec 4.3): Überschrift, darunter die Gruppen
+ * (umrandete Flächen, Zeilen durch Linien getrennt), zuletzt eingeklappt „Erweitert". Schalter, die
+ * ganze Blöcke steuern, stehen als erste Zeile — der Abschnitt sortiert nicht selbst, die
+ * Reihenfolge ist Entscheidung des Inhalts.
  */
 export const SettingSection = ({
     title,
@@ -81,14 +107,12 @@ export const SettingSection = ({
                     {rows}
                 </Box>
             ) : (
-                <Stack divider={<Divider flexItem />} sx={{mt: 1}}>
-                    {rows}
+                <Stack spacing={2} sx={{mt: 1.5}}>
+                    {asGroups(rows)}
                 </Stack>
             )}
             {advancedRows.length > 0 && (
-                // Selteneres sichtbar abgesetzt: eigene Fläche mit Linie links, damit man beim
-                // Aufklappen sieht, wo die üblichen Einstellungen enden.
-                <Box sx={{mt: 1, borderTop: 1, borderColor: 'divider', pt: 0.5}}>
+                <Box sx={{mt: 1}}>
                     <Button
                         size={'small'}
                         onClick={() => setAdvancedOpen(o => !o)}
@@ -106,17 +130,8 @@ export const SettingSection = ({
                         {t('settings.section.advanced')}
                     </Button>
                     <Collapse in={advancedOpen} id={advancedId}>
-                        <Stack
-                            divider={<Divider flexItem />}
-                            sx={{
-                                mt: 0.5,
-                                pl: {xs: 1.5, sm: 2},
-                                borderLeft: 3,
-                                borderColor: 'divider',
-                                bgcolor: 'action.hover',
-                                borderRadius: '0 4px 4px 0',
-                            }}>
-                            {advancedRows}
+                        <Stack spacing={2} sx={{mt: 0.5}}>
+                            {asGroups(advancedRows)}
                         </Stack>
                     </Collapse>
                 </Box>

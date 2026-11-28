@@ -1,19 +1,20 @@
 import {ReactNode, useEffect, useId, useState} from 'react'
-import {Box, Button, Chip, CircularProgress, Collapse, Stack, Typography} from '@mui/material'
+import {Box, CircularProgress, Stack, Typography} from '@mui/material'
 import CheckRounded from '@mui/icons-material/CheckRounded'
 import ErrorOutlineRounded from '@mui/icons-material/ErrorOutlineRounded'
 import {useTranslation} from 'react-i18next'
+import {SettingInfo} from './SettingInfo.tsx'
 
 export type SettingStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 export type SettingRowProps = {
     /** Bezeichnung der Einstellung. */
     label: string
-    /** Ein Satz zur Wirkung (höchstens 120 Zeichen, Design 7.2). */
+    /** Ein Satz zur Wirkung (höchstens 90 Zeichen, Spec 4.7). */
     effect: string
-    /** Die Stellen, an denen man die Wirkung sieht. */
+    /** Die Stellen, an denen man die Wirkung sieht (im Info-Popover). */
     affects?: readonly string[]
-    /** Längere Erklärung, eingeklappt hinter „Mehr dazu". */
+    /** Längere Erklärung (im Info-Popover). */
     more?: ReactNode
     /** Das Bedienelement (nur wer ändern darf). */
     control?: ReactNode
@@ -23,21 +24,28 @@ export type SettingRowProps = {
     inherited?: ReactNode
     /** Rückmeldung des Speicherns an der Zeile. */
     status?: SettingStatus
+    /**
+     * Was beim letzten Versuch schiefging (Grund, zuletzt gespeicherter Wert); bleibt stehen, bis
+     * der nächste Versuch gelingt.
+     */
+    errorText?: ReactNode
     /** Inhalt in voller Breite unter der Zeile (Listen, Tabellen). */
     children?: ReactNode
-    /** Bedienelement unter statt neben der Bezeichnung (breite Felder). */
+    /** Bedienelement unter statt neben der Bezeichnung (breite Felder, Gruppen von Feldern). */
     stacked?: boolean
     id?: string
 }
 
 /**
- * Eine Einstellung (Design 7.2, ADR-0116): Bezeichnung und Wert in einer Zeile, darunter genau
- * ein Satz zur Wirkung und „Wirkt auf", längere Erklärung hinter „Mehr dazu". Wer nicht ändern
+ * Eine Einstellung (Spec 4.3): links Bezeichnung mit Info-Symbol und ein Satz zur Wirkung, rechts
+ * das Bedienelement. „Wirkt auf" und „Mehr dazu" liegen hinter dem Info-Symbol. Wer nicht ändern
  * darf, sieht den Wert als Text.
  *
  * Speichern geschieht an der Zeile selbst; die linke Kante leuchtet nach dem Speichern kurz auf
  * (die einzige Bewegung der Einstellungen: sie antwortet auf die eigene Handlung), ein Fehler
  * bleibt rot stehen, bis der nächste Versuch gelingt.
+ *
+ * Die Wurzel trägt `data-setting-row`: `SettingGroup` rückt nur fremde Inhalte ein, Zeilen nicht.
  */
 export const SettingRow = ({
     label,
@@ -48,13 +56,12 @@ export const SettingRow = ({
     value,
     inherited,
     status = 'idle',
+    errorText,
     children,
     stacked = false,
     id,
 }: SettingRowProps) => {
     const {t} = useTranslation()
-    const [moreOpen, setMoreOpen] = useState(false)
-    const moreId = useId()
     const labelId = useId()
 
     // „Gespeichert" verblasst nach kurzer Zeit; der Fehler bleibt.
@@ -98,96 +105,75 @@ export const SettingRow = ({
         </Typography>
     )
 
+    const effectLine = (
+        <Typography
+            variant={'body2'}
+            color={'text.secondary'}
+            sx={{fontSize: '0.8125rem', lineHeight: 1.35, mt: 0.25, maxWidth: '70ch'}}>
+            {effect}
+        </Typography>
+    )
+
     return (
         <Box
             id={id}
             role={'group'}
             aria-labelledby={labelId}
+            data-setting-row={''}
             sx={{
                 position: 'relative',
-                py: 2,
-                pl: 2,
-                pr: {xs: 0, sm: 1},
+                py: 0.75,
+                pl: {xs: 1.5, sm: 2},
+                pr: {xs: 1, sm: 1.5},
                 borderLeft: 3,
                 borderColor: edge,
                 transition: 'border-color 600ms ease-out',
                 '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
             }}>
             <Stack
-                direction={stacked ? 'column' : {xs: 'column', sm: 'row'}}
-                spacing={stacked ? 1 : {xs: 1, sm: 2}}
-                alignItems={stacked ? 'stretch' : {xs: 'stretch', sm: 'center'}}>
-                <Typography
-                    id={labelId}
-                    component={'div'}
-                    sx={{flex: 1, minWidth: 0, fontWeight: 600, lineHeight: 1.35}}>
-                    {label}
-                </Typography>
+                direction={stacked ? 'column' : 'row'}
+                flexWrap={stacked ? 'nowrap' : 'wrap'}
+                columnGap={2}
+                rowGap={0.75}
+                alignItems={stacked ? 'stretch' : 'center'}>
+                <Box sx={{flex: stacked ? 'none' : '1 1 160px', minWidth: 0}}>
+                    <Stack direction={'row'} alignItems={'center'} spacing={0.25}>
+                        <Typography
+                            id={labelId}
+                            component={'div'}
+                            sx={{fontWeight: 600, fontSize: '0.9375rem', lineHeight: 1.3}}>
+                            {label}
+                        </Typography>
+                        <SettingInfo label={label} affects={affects} more={more} />
+                    </Stack>
+                    {!stacked && effectLine}
+                </Box>
                 <Stack
                     direction={'row'}
                     spacing={1}
                     alignItems={'center'}
                     justifyContent={stacked ? 'flex-start' : 'flex-end'}
-                    sx={{flexShrink: 0, maxWidth: '100%'}}>
+                    sx={{flex: '0 1 auto', minWidth: 0, maxWidth: '100%', ml: stacked ? 0 : 'auto'}}>
                     <Box sx={{minWidth: 0, maxWidth: '100%'}}>{shown}</Box>
                     {statusMark}
                 </Stack>
             </Stack>
-            <Typography variant={'body2'} color={'text.secondary'} sx={{mt: 0.5, maxWidth: '62ch'}}>
-                {effect}
-            </Typography>
+            {stacked && effectLine}
             {inherited && (
-                <Typography variant={'body2'} sx={{mt: 0.5}}>
+                <Typography variant={'body2'} sx={{mt: 0.5, fontSize: '0.8125rem'}}>
                     {inherited}
                 </Typography>
             )}
-            {(affects?.length || more) && (
-                <Stack
-                    direction={'row'}
-                    alignItems={'center'}
-                    flexWrap={'wrap'}
-                    gap={0.75}
-                    sx={{mt: 1}}>
-                    {affects && affects.length > 0 && (
-                        <>
-                            <Typography variant={'caption'} color={'text.secondary'}>
-                                {t('settings.row.affects')}
-                            </Typography>
-                            {affects.map(place => (
-                                <Chip
-                                    key={place}
-                                    size={'small'}
-                                    variant={'outlined'}
-                                    label={place}
-                                    sx={{height: 22, fontSize: '0.75rem'}}
-                                />
-                            ))}
-                        </>
-                    )}
-                    {more && (
-                        <Button
-                            size={'small'}
-                            onClick={() => setMoreOpen(o => !o)}
-                            aria-expanded={moreOpen}
-                            aria-controls={moreId}
-                            sx={{ml: 'auto', minHeight: 32, cursor: 'pointer'}}>
-                            {moreOpen ? t('settings.row.less') : t('settings.row.more')}
-                        </Button>
-                    )}
-                </Stack>
+            {status === 'error' && errorText && (
+                <Typography
+                    variant={'body2'}
+                    color={'error'}
+                    role={'alert'}
+                    sx={{mt: 0.5, fontSize: '0.8125rem'}}>
+                    {errorText}
+                </Typography>
             )}
-            {more && (
-                <Collapse in={moreOpen} id={moreId}>
-                    <Typography
-                        variant={'body2'}
-                        color={'text.secondary'}
-                        component={'div'}
-                        sx={{mt: 1, maxWidth: '62ch'}}>
-                        {more}
-                    </Typography>
-                </Collapse>
-            )}
-            {children && <Box sx={{mt: 1.5}}>{children}</Box>}
+            {children && <Box sx={{mt: 1}}>{children}</Box>}
         </Box>
     )
 }
