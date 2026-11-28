@@ -9,6 +9,7 @@ import de.lambda9.ready2race.backend.app.email.entity.EmailContent
 import de.lambda9.ready2race.backend.app.email.entity.MailSender
 import de.lambda9.ready2race.backend.app.role.entity.Job
 import de.lambda9.ready2race.backend.app.withRequestScope
+import de.lambda9.ready2race.backend.database.ADMIN_ROLE
 import de.lambda9.ready2race.backend.database.FIRST_ORGANIZER
 import de.lambda9.ready2race.backend.database.USER_ROLE
 import de.lambda9.ready2race.testing.testApplicationComprehension
@@ -108,5 +109,56 @@ class OrganizerMailSenderTest {
         invite(organizerB, "einl-b@example.org")
         assertEquals("Büro A" to "a@a.example", !senderOf("einl-a@example.org"))
         assertEquals("Büro B" to "b@b.example", !senderOf("einl-b@example.org"))
+    }
+
+    /**
+     * Entscheidung vom 28.11. (ADR-0128, Punkt 2): Ein Betreiber ohne Ausrichter-Kontext lädt bei genau einem
+     * Ausrichter in dessen Namen ein (Absender und Rollen-Ort). Bei mehreren ohne Auswahl bleibt es bei 400
+     * ORGANIZER_REQUIRED (ADR-0127).
+     */
+    @Test
+    fun `Einladung eines Betreibers ohne Kontext geht bei einem Ausrichter in dessen Namen`() = testApplicationComprehension {
+        val session = !Jooq.query {
+            execute(
+                "update organizer set mail_sender_name = 'Büro A', mail_reply_to = 'a@a.example' where id = ?",
+                FIRST_ORGANIZER,
+            )
+            val user = UUID.randomUUID()
+            execute(
+                "insert into app_user (id, email, password, firstname, lastname, language, created_at, updated_at) values (?, ?, 'x', 'B', 'T', 'de', now(), now())",
+                user, "$user@example.org",
+            )
+            execute("insert into app_user_has_role (app_user, role) values (?, ?)", user, USER_ROLE)
+            execute("insert into app_user_has_role (app_user, role) values (?, ?)", user, ADMIN_ROLE)
+            val token = user.toString().replace("-", "").take(30)
+            execute("insert into app_user_session (token, app_user, expires_at, created_at) values (?, ?, now() + interval '1 day', now())", token, user)
+            """{"token":"$token"}"""
+        }
+        suspend fun invite(email: String) = client.post("/api/user/invitation") {
+            header("X-Api-Session", session)
+            contentType(ContentType.Application.Json)
+            setBody("""{"email":"$email","firstname":"N","lastname":"E","language":"DE","roles":["${Job.RegistrationOffice.roleId}"],"callbackUrl":"http://localhost/accept/"}""")
+        }
+
+        val one = invite("betreiber-einl@example.org")
+        assertEquals(HttpStatusCode.NoContent, one.status, one.bodyAsText())
+        assertEquals("Büro A" to "a@a.example", !senderOf("betreiber-einl@example.org"))
+        val placedAt = !Jooq.query {
+            fetchOne(
+                "select h.organizer from app_user_invitation_has_role h join app_user_invitation i on i.id = h.app_user_invitation where i.email = ?",
+                "betreiber-einl@example.org",
+            )?.get(0)
+        }
+        assertEquals(FIRST_ORGANIZER, placedAt)
+
+        !Jooq.query {
+            execute(
+                "insert into organizer (id, name, short_name, created_at, updated_at) values (?, 'B', 'b-einl', now(), now())",
+                organizerB,
+            )
+        }
+        val two = invite("betreiber-einl-2@example.org")
+        assertEquals(HttpStatusCode.BadRequest, two.status, two.bodyAsText())
+        assert(two.bodyAsText().contains("ORGANIZER_REQUIRED")) { two.bodyAsText() }
     }
 }
