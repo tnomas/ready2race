@@ -6338,7 +6338,7 @@ export const releaseParticipantAccountLink = <ThrowOnError extends boolean = fal
 }
 
 /**
- * The home club invites the person to link the entry to an account (ADR-0129). The mail goes to the address entered at the person; a second call replaces link and expiry (7 days). The answer never depends on whether an account exists for the address. 422 PARTICIPANT_EMAIL_MISSING without address, 409 PARTICIPANT_ALREADY_LINKED if linked. callbackUrl is checked against FRONTEND_ORIGINS. UPDATE CLUB (OWN: own club).
+ * The home club invites the person to link the entry to an account (ADR-0129). The mail goes to the address entered at the person; a second call replaces link and expiry (7 days). The answer never depends on whether an account exists for the address. 422 PARTICIPANT_EMAIL_MISSING without address, 409 PARTICIPANT_ALREADY_LINKED if linked, 429 after three invitations for the same person within ten minutes. callbackUrl is checked against FRONTEND_ORIGINS. UPDATE CLUB (OWN: own club).
  */
 export const inviteParticipantAccountLink = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<InviteParticipantAccountLinkData, ThrowOnError>,

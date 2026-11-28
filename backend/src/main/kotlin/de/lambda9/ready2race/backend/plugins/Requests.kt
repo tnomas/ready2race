@@ -53,6 +53,13 @@ fun Application.configureRequests(trustedProxyHops: Int = 0) {
             rateLimiter(limit = 500, refillPeriod = 5.seconds)
             requestKey { call -> call.clientAddress(trustedProxyHops) }
         }
+        // Einladung zur Verbindung Person–Konto (ADR-0129): Die Mail geht an eine Adresse, die der Verein
+        // selbst einträgt. Wie beim Passwort-Reset je Empfänger begrenzt, hier je Person, damit „Erneut
+        // senden“ niemanden flutet; ein Tippfehler und ein zweiter Versuch bleiben möglich.
+        register(RateLimitName("participantLinkInvite")) {
+            rateLimiter(limit = 3, refillPeriod = 10.minutes)
+            requestKey { call -> call.parameters["participantId"] ?: "" }
+        }
     }
 }
 

@@ -75,11 +75,12 @@ interface ParticipantAccountLinkRoutes {
   @delete release(@path clubId: string, @path participantId: string): void;
   // Mail an die Adresse der Person; zweiter Aufruf ersetzt Link und Ablauf (7 Tage). Die Antwort hängt nie
   // davon ab, ob es zur Adresse ein Konto gibt. 422 PARTICIPANT_EMAIL_MISSING, 409 PARTICIPANT_ALREADY_LINKED.
+  // Je Person höchstens drei Einladungen in zehn Minuten, sonst 429.
   @post @route("/invitation") invite(
     @path clubId: string,
     @path participantId: string,
     @body request: ParticipantLinkInviteRequest,
-  ): void;
+  ): void | TooManyRequests;
 }
 
 // „Mein Event“ über die Verbindung: angemeldet, nur die eigene verbundene Person; sonst 404 wie ein unbekannter

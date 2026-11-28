@@ -11340,6 +11340,7 @@ export type InviteParticipantAccountLinkError =
     | BadRequestError
     | ApiError
     | UnprocessableEntityError
+    | TooManyRequestsError
 
 export type FinishLiveDashboardMatchData = {
     path: {

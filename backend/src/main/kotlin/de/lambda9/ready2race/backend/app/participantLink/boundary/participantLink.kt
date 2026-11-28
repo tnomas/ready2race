@@ -9,6 +9,7 @@ import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.uuid
+import io.ktor.server.plugins.ratelimit.*
 import io.ktor.server.routing.*
 
 /**
@@ -80,15 +81,18 @@ fun Route.participantAccountLink() {
             }
         }
 
-        post("/invitation") {
-            call.respondComprehension {
-                val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.CLUB)
-                val clubId = !pathParam("clubId", uuid)
-                val participantId = !pathParam("participantId", uuid)
-                !OwnAccess.requireClub(user, scope, clubId)
-                val body = !receiveKIO(ParticipantLinkInviteRequest.example)
-                !checkCallbackUrl(body.callbackUrl)
-                ParticipantLinkService.invite(clubId, participantId, body, user.id!!)
+        // Je Person begrenzt (Requests.kt): „Erneut senden“ darf keine Adresse fluten.
+        rateLimit(RateLimitName("participantLinkInvite")) {
+            post("/invitation") {
+                call.respondComprehension {
+                    val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.CLUB)
+                    val clubId = !pathParam("clubId", uuid)
+                    val participantId = !pathParam("participantId", uuid)
+                    !OwnAccess.requireClub(user, scope, clubId)
+                    val body = !receiveKIO(ParticipantLinkInviteRequest.example)
+                    !checkCallbackUrl(body.callbackUrl)
+                    ParticipantLinkService.invite(clubId, participantId, body, user.id!!)
+                }
             }
         }
     }
