@@ -382,7 +382,7 @@ const GlobalSettingsLink = () => {
     const user = useUser()
     if (!user.checkPrivilege(updateTemplateGlobal)) return null
     return (
-        <TextLink to={'/config'} search={{tab: 'global-settings'}} onClick={close}>
+        <TextLink to={'/organizer/templates'} search={{tab: 'defaults'}} onClick={close}>
             {t('settings.raceOffice.globalLink')}
         </TextLink>
     )

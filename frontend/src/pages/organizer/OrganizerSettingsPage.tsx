@@ -235,6 +235,7 @@ const AppearanceSection = ({organizer, canWrite, onSaved}: SectionProps) => {
                         title={t('organizer.settings.appearance.editorTitle')}
                         info={t('organizer.settings.appearance.editorInfo')}
                         resetLabel={t('organizer.settings.appearance.reset')}
+                        resetConfirmMessage={t('organizer.settings.appearance.resetConfirm')}
                         save={body =>
                             updateOrganizerTheme({path: {organizerId: organizer.id}, body})
                         }

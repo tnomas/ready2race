@@ -148,7 +148,9 @@ const AwardCertificateDialog = ({open, onClose, eventId, competitionId, registra
                                 {awardCertificateErrorLinksToConfig(errorKey) && (
                                     <>
                                         {' '}
-                                        <InlineLink to={'/config'} search={{tab: 'event-elements'}}>
+                                        <InlineLink
+                                            to={'/organizer/templates'}
+                                            search={{tab: 'event-elements'}}>
                                             <Trans
                                                 i18nKey={
                                                     'awardCertificate.download.error.missingTemplateLink'

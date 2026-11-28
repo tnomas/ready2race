@@ -3,9 +3,12 @@ import SidebarItem from '@components/sidebar/SidebarItem.tsx'
 import {
     AdminPanelSettings,
     Assessment,
+    Badge,
     ChevronLeft,
     ChevronRight,
+    CloudSync,
     Dashboard,
+    Domain,
     Event,
     Groups,
     Home,
@@ -14,6 +17,7 @@ import {
     Receipt,
     Sailing,
     Settings,
+    Timer,
     Work,
     Workspaces,
     Storefront,
@@ -23,18 +27,10 @@ import AppAreaNav from '@components/sidebar/AppAreaNav.tsx'
 import type {EventPlace} from '../../pages/event/eventApps.ts'
 import {useLocation, useRouter} from '@tanstack/react-router'
 import {isMaterialWorkplacePath} from '../../pages/material/materialDashboardLogic.ts'
-import {
-    readAdministrationConfigGlobal,
-    readClubGlobal,
-    readClubOwn,
-    readInvoiceGlobal,
-    readMaterialGlobal,
-    readMaterialOwn,
-    readRoleGlobal,
-    readUserGlobal,
-    updateTemplateGlobal,
-    readTemplateGlobal,
-} from '@authorization/privileges.ts'
+import {readClubOwn, readInvoiceGlobal, readMaterialOwn} from '@authorization/privileges.ts'
+import {isPlatformOperator} from '@authorization/access.ts'
+import {ManagementEntry, managementSections} from './managementNavLogic.ts'
+import OrganizerSwitcher from './OrganizerSwitcher.tsx'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useThemeConfig} from '@contexts/theme/ThemeContext.ts'
@@ -60,17 +56,13 @@ const SidebarContent = ({...props}: Props) => {
     // unter /material/admin haben ihren eigenen Eintrag im Verwaltungsblock.
     const materialActive = isMaterialWorkplacePath(location.pathname, router.basepath)
 
-    // Überschrift „Verwaltung" nur, wenn mindestens ein Eintrag darunter sichtbar ist.
-    const showManagement =
-        user.loggedIn &&
-        [
-            readUserGlobal,
-            readRoleGlobal,
-            updateTemplateGlobal,
-            readTemplateGlobal,
-            readMaterialGlobal,
-            readAdministrationConfigGlobal,
-        ].some(privilege => user.checkPrivilege(privilege))
+    // Bereiche „Ausrichter“ und „Plattform“ (ADR-0127): sichtbar ist nur, was der Nutzer hier bedienen kann.
+    const sections = user.loggedIn
+        ? managementSections(user.checkPrivilege, isPlatformOperator(user.grants))
+        : {clubsOnTop: false, organizer: [], platform: []}
+    const organizerHeading =
+        (user.loggedIn && user.organizers.length === 1 && user.organizers[0].name) ||
+        t('organizer.area.title')
 
     const showCustomLogo = logoUrl !== null
 
@@ -129,8 +121,8 @@ const SidebarContent = ({...props}: Props) => {
                     <Divider sx={{my: 1}} />
                 </>
             )}
-            {/* Verwaltung: die globalen Einträge, nur außerhalb einer Veranstaltung. Stufe C3 teilt
-                sie in „Ausrichter" und „Plattform". */}
+            {/* Verwaltung außerhalb einer Veranstaltung: oben die Arbeitslisten, darunter die Bereiche
+                „Ausrichter“ und „Plattform“ (Design 7.3, ADR-0127, Logik in managementNavLogic). */}
             {!props.inEvent && !user.loggedIn && (
                 <SidebarItem text={t('navigation.titles.landing')} icon={<Home />} to={'/'} exact />
             )}
@@ -158,15 +150,17 @@ const SidebarContent = ({...props}: Props) => {
                             params={{clubId: user.clubId}}
                         />
                     )}
-                    <SidebarItem
-                        text={t('navigation.titles.clubs')}
-                        icon={<Groups />}
-                        privilege={readClubGlobal}
-                        to={'/club'}
-                        exact
-                    />
+                    {sections.clubsOnTop && (
+                        <SidebarItem
+                            text={t('navigation.titles.clubs')}
+                            icon={<Groups />}
+                            authenticatedOnly
+                            to={'/club'}
+                            exact
+                        />
+                    )}
                     {/* Arbeitsplatz der Materialvermietung: READ MATERIAL OWN (der eigene Anbieter); wer
-                GLOBAL trägt, wählt dort einen Anbieter. Die Stammdaten stehen unter Verwaltung. */}
+                GLOBAL trägt, wählt dort einen Anbieter. Die Stammdaten stehen unter Plattform. */}
                     <SidebarItem
                         text={t('navigation.titles.material')}
                         icon={<Sailing />}
@@ -180,63 +174,24 @@ const SidebarContent = ({...props}: Props) => {
                         privilege={readInvoiceGlobal}
                         to={'/invoices'}
                     />
-                    {showManagement && (
+                    {sections.organizer.length > 0 && (
                         <>
-                            {props.drawerExpanded ? (
-                                <ListSubheader
-                                    disableSticky
-                                    sx={{
-                                        lineHeight: '32px',
-                                        mt: 1,
-                                        bgcolor: 'transparent',
-                                        fontSize: '0.75rem',
-                                        fontWeight: 600,
-                                        textTransform: 'uppercase',
-                                        letterSpacing: '0.04em',
-                                    }}>
-                                    {t('nav.management')}
-                                </ListSubheader>
-                            ) : (
-                                <Divider component={'li'} sx={{my: 0.5, mx: 1}} />
-                            )}
-                            <SidebarItem
-                                text={t('navigation.titles.users')}
-                                icon={<People />}
-                                privilege={readUserGlobal}
-                                to={'/user'}
+                            <AreaHeading expanded={props.drawerExpanded} label={organizerHeading} />
+                            {props.drawerExpanded && <OrganizerSwitcher />}
+                            {sections.organizer.map(entry => (
+                                <ManagementItem key={entry} entry={entry} />
+                            ))}
+                        </>
+                    )}
+                    {sections.platform.length > 0 && (
+                        <>
+                            <AreaHeading
+                                expanded={props.drawerExpanded}
+                                label={t('platform.area')}
                             />
-                            {/* Dasselbe Recht wie die Route (rolesIndexRoute). */}
-                            <SidebarItem
-                                text={t('navigation.titles.roles')}
-                                icon={<Work />}
-                                privilege={readRoleGlobal}
-                                to={'/role'}
-                            />
-                            <SidebarItem
-                                text={t('navigation.titles.config')}
-                                icon={<Settings />}
-                                privilege={updateTemplateGlobal}
-                                to={'/config'}
-                            />
-                            {/* Auftritt des Ausrichters (ADR-0126); C3 hängt ihn in den Bereich „Ausrichter“. */}
-                            <SidebarItem
-                                text={t('organizer.settings.nav')}
-                                icon={<Storefront />}
-                                privilege={readTemplateGlobal}
-                                to={'/organizer'}
-                            />
-                            <SidebarItem
-                                text={t('navigation.titles.materialAdmin')}
-                                icon={<Sailing />}
-                                privilege={readMaterialGlobal}
-                                to={'/material/admin'}
-                            />
-                            <SidebarItem
-                                text={t('navigation.titles.administration')}
-                                icon={<AdminPanelSettings />}
-                                privilege={readAdministrationConfigGlobal}
-                                to={'/administration'}
-                            />
+                            {sections.platform.map(entry => (
+                                <ManagementItem key={entry} entry={entry} />
+                            ))}
                         </>
                     )}
                 </>
@@ -295,3 +250,132 @@ const SidebarContent = ({...props}: Props) => {
 }
 
 export default SidebarContent
+
+/** Überschrift eines Bereichs; eingeklappt nur eine Trennlinie. */
+const AreaHeading = ({expanded, label}: {expanded: boolean; label: string}) =>
+    expanded ? (
+        <ListSubheader
+            disableSticky
+            sx={{
+                lineHeight: '32px',
+                mt: 1,
+                bgcolor: 'transparent',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+            }}>
+            {label}
+        </ListSubheader>
+    ) : (
+        <Divider component={'li'} sx={{my: 0.5, mx: 1}} />
+    )
+
+/** Ein Eintrag der Bereiche; die Sichtbarkeit hat `managementSections` schon entschieden. */
+const ManagementItem = ({entry}: {entry: ManagementEntry}) => {
+    const {t} = useTranslation()
+    switch (entry) {
+        case 'organizerAppearance':
+            return (
+                <SidebarItem
+                    text={t('organizer.area.appearance')}
+                    icon={<Storefront />}
+                    authenticatedOnly
+                    to={'/organizer'}
+                    exact
+                />
+            )
+        case 'organizerMembers':
+            return (
+                <SidebarItem
+                    text={t('organizer.area.members')}
+                    icon={<Badge />}
+                    authenticatedOnly
+                    to={'/organizer/members'}
+                />
+            )
+        case 'templatesOffice':
+            return (
+                <SidebarItem
+                    text={t('organizer.area.templatesOffice')}
+                    icon={<Settings />}
+                    authenticatedOnly
+                    to={'/organizer/templates'}
+                    exact
+                />
+            )
+        case 'templatesTiming':
+            return (
+                <SidebarItem
+                    text={t('organizer.area.templatesTiming')}
+                    icon={<Timer />}
+                    authenticatedOnly
+                    to={'/organizer/templates/timing'}
+                />
+            )
+        case 'templatesHelpers':
+            return (
+                <SidebarItem
+                    text={t('organizer.area.templatesHelpers')}
+                    icon={<Work />}
+                    authenticatedOnly
+                    to={'/organizer/templates/helpers'}
+                />
+            )
+        case 'organizerData':
+            return (
+                <SidebarItem
+                    text={t('organizer.area.data')}
+                    icon={<CloudSync />}
+                    authenticatedOnly
+                    to={'/organizer/data'}
+                />
+            )
+        case 'accounts':
+            return (
+                <SidebarItem
+                    text={t('navigation.titles.users')}
+                    icon={<People />}
+                    authenticatedOnly
+                    to={'/user'}
+                />
+            )
+        case 'platformOrganizers':
+            return (
+                <SidebarItem
+                    text={t('platform.organizers.title')}
+                    icon={<Domain />}
+                    authenticatedOnly
+                    to={'/platform/organizers'}
+                />
+            )
+        case 'clubs':
+            return (
+                <SidebarItem
+                    text={t('navigation.titles.clubs')}
+                    icon={<Groups />}
+                    authenticatedOnly
+                    to={'/club'}
+                    exact
+                />
+            )
+        case 'materialAdmin':
+            return (
+                <SidebarItem
+                    text={t('navigation.titles.materialAdmin')}
+                    icon={<Sailing />}
+                    authenticatedOnly
+                    to={'/material/admin'}
+                />
+            )
+        case 'system':
+            return (
+                <SidebarItem
+                    text={t('navigation.titles.administration')}
+                    icon={<AdminPanelSettings />}
+                    authenticatedOnly
+                    to={'/administration'}
+                />
+            )
+    }
+}

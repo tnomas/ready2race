@@ -421,17 +421,14 @@
     "color": "Farve"
   },
   "nav": {
-    "mainLabel": "Hovednavigation",
-    "management": "Administration"
+    "mainLabel": "Hovednavigation"
   },
   "navigation": {
     "titles": {
       "landing": "Start",
       "dashboard": "Overblik",
       "events": "Arrangementer",
-      "roles": "Roller",
       "users": "Brugere",
-      "config": "Skabeloner og stamdata",
       "clubs": "Klubber",
       "myClub": "Min klub",
       "invoices": "Fakturaer",
@@ -3476,24 +3473,21 @@
     }
   },
   "configuration": {
-    "configuration": "Skabeloner og stamdata",
     "tabs": {
       "competitionTemplates": "Konkurrenceskabeloner",
       "competitionElements": "Konkurrenceelementer",
-      "listsTiming": "Startlister og tidtagning",
       "eventElements": "Dokumenter og krav",
-      "organisation": "Organisation",
       "globalSettings": "Globale indstillinger",
-      "exportData": "Eksport / Import",
       "description": {
         "competitionTemplates": "Skabeloner for konkurrencer og rundestrukturer, som kan genbruges i alle arrangementer.",
         "competitionElements": "Byggesten til konkurrencer: kategorier, rangeringskategorier, deltagertyper og gebyrer.",
         "listsTiming": "Formater til eksport af startlister og import af resultater samt referencer for tempoangivelser.",
         "eventElements": "Dokumenttyper, dokument- og diplomskabeloner samt deltagerkrav.",
-        "organisation": "Arbejdstyper til vagtplanen, kontaktinformationer og bankforbindelser til fakturaer.",
         "globalSettings": "Standardværdier, som alle arrangementer bruger.",
-        "exportData": "Eksportér og importér data via WebDAV."
-      }
+        "exportData": "Eksportér og importér data via WebDAV.",
+        "finance": "Bankforbindelser og kontakter, som denne arrangørs fakturaer og begivenheder angiver."
+      },
+      "finance": "Økonomi & kontakter"
     },
     "ratingCategory": {
       "ratingCategory": "Rangeringskategori",
@@ -4530,7 +4524,8 @@
         "desktop": "Desktopvisning"
       }
     },
-    "liveEventsLink": "Resultater og live"
+    "liveEventsLink": "Resultater og live",
+    "organizerPage": "Til arrangørens side"
   },
   "panic": {
     "retry": "Prøv igen",
@@ -6000,7 +5995,6 @@
     },
     "settings": {
       "title": "Arrangør",
-      "nav": "Arrangør",
       "saved": "Gemt.",
       "saveFailed": "Kunne ikke gemme.",
       "shortNameTaken": "Denne korte adresse er allerede i brug.",
@@ -6042,7 +6036,82 @@
         "inherited": "som installationen",
         "editorTitle": "Eget udseende",
         "editorInfo": "Startværdierne er installationens, så længe intet eget udseende er gemt. Administration og arbejdspladser på løbsdagen beholder deres egen tæthed og alarmfarver.",
-        "reset": "Nulstil til installationen"
+        "reset": "Nulstil til installationen",
+        "resetConfirm": "Arrangørens eget udseende, logo og skrifttype fjernes; dens sider ser derefter ud som installationen."
+      }
+    },
+    "choice": {
+      "title": "Hvilken arrangør arbejder du for?",
+      "effect": "Din konto når flere arrangører. Det, du vedligeholder her – udseende, medlemmer, skabeloner, data –, tilhører den valgte; skift øverst i sidepanelet.",
+      "choose": "Vælg arrangør",
+      "switcher": "Arrangør i administrationen",
+      "rolesNeedOrganizer": "Du tildeler roller, så snart en arrangør er valgt øverst i sidepanelet – ellers ved serveren ikke, hvor de gælder."
+    },
+    "area": {
+      "title": "Arrangør",
+      "appearance": "Udseende & afsender",
+      "members": "Medlemmer & roller",
+      "rolesEffect": "Jobs gælder overalt; egne roller tilhører denne arrangør og kan kun tildeles her.",
+      "templatesOffice": "Skabeloner: regattakontor",
+      "templatesTiming": "Skabeloner: tidtagning",
+      "templatesHelpers": "Skabeloner: hjælpere",
+      "templatesHelpersEffect": "Arbejdstyper, som opgaver og vagter i hver af arrangørens begivenheder oprettes ud fra.",
+      "data": "Data",
+      "dataEffectNamed": "Eksporten tager begivenheder og skabeloner fra {{organizer}}; importen opretter dem hos {{organizer}}."
+    },
+    "otherOrganizers": "Andre arrangører"
+  },
+  "platform": {
+    "area": "Platform",
+    "organizers": {
+      "title": "Arrangører",
+      "effect": "Hver arrangør har egne begivenheder, skabeloner, medlemmer og en indgangsside; ingen ser en andens data.",
+      "create": "Opret arrangør",
+      "createSubmit": "Opret",
+      "created": "Arrangør oprettet",
+      "empty": "Endnu ingen arrangør",
+      "selected": "Valgt",
+      "select": "Vælg",
+      "events_one": "{{count}} begivenhed, {{published}} offentliggjort",
+      "events_other": "{{count}} begivenheder, {{published}} offentliggjort",
+      "lead": {
+        "some": "Ledelse: {{names}}",
+        "invited_one": "Ledelse inviteret, endnu ikke accepteret",
+        "invited_other": "{{count}} invitationer til ledelsen åbne",
+        "none": "Endnu ingen ledelse – kun operatører arbejder her",
+        "title": "Første ledelse",
+        "effect": "Får rollen „Arrangørledelse“ hos arrangøren: alle apps, skabeloner, roller og teamet – ingen platformsrettigheder.",
+        "later": "Senere"
+      },
+      "shortNameEffect": "Indgangsside under /o/{{shortName}}",
+      "shortNameChange": "En ændret kortadresse bryder gamle links til indgangssiden.",
+      "error": {
+        "load": "Arrangører kunne ikke indlæses.",
+        "shortNameTaken": "En anden arrangør har allerede denne kortadresse.",
+        "emailInUse": "Adressen er allerede i brug – vælg den som konto i stedet for at invitere.",
+        "forbidden": "Du mangler en platformsrettighed til dette.",
+        "unexpected": "Det lykkedes ikke. Prøv igen."
+      }
+    },
+    "assignments": {
+      "title": "Platformsdækkende tildelinger",
+      "effect": "Den, der står her, arbejder hos alle arrangører. Nedgradering binder tildelingen til én arrangør.",
+      "operator": "Operatør",
+      "error": {
+        "load": "Tildelinger kunne ikke indlæses.",
+        "lastOperator": "Dette er platformens sidste operatør – udpeg først en anden operatør.",
+        "self": "Ingen ændrer sine egne tildelinger.",
+        "subset": "Denne rolle har rettigheder, du ikke selv har.",
+        "unexpected": "Nedgradering lykkedes ikke."
+      },
+      "demote": {
+        "action": "Nedgrader til arrangør",
+        "title": "Nedgrader {{name}}",
+        "organizer": "Arrangør",
+        "effectOperator": "„{{role}}“ bliver arrangørledelse der: de samme rettigheder hos arrangøren, ingen på platformen eller hos andre arrangører.",
+        "effectSame": "„{{role}}“ forbliver samme rolle, men gælder kun hos denne arrangør og dens begivenheder.",
+        "done": "Tildeling nedgraderet",
+        "submit": "Nedgrader"
       }
     }
   }

@@ -1,6 +1,13 @@
 import {describe, expect, it} from 'vitest'
 import type {GrantDto} from '@api/types.gen.ts'
-import {isOrganizerRequired, organizerHeaderValue, organizersOfGrants} from './organizerHeader.ts'
+import {
+    isOrganizerRequired,
+    needsOrganizerChoice,
+    organizerHeaderValue,
+    organizersOfGrants,
+    reachableOrganizers,
+    selectedOrganizer,
+} from './organizerHeader.ts'
 
 const grant = (g: Partial<GrantDto>): GrantDto => ({
     privilegeId: 'p',
@@ -10,22 +17,51 @@ const grant = (g: Partial<GrantDto>): GrantDto => ({
     ...g,
 })
 
-describe('organizerHeader', () => {
-    it('sendet nichts ohne oder mit genau einem Ausrichter', () => {
-        expect(organizerHeaderValue(undefined, null)).toBeUndefined()
-        expect(organizerHeaderValue([grant({})], null)).toBeUndefined()
-        expect(organizerHeaderValue([grant({organizerId: 'a'}), grant({eventId: 'e', eventOrganizerId: 'a'})], 'b')).toBeUndefined()
+const a = {id: 'a', name: 'Ausrichter A', shortName: 'a'}
+const b = {id: 'b', name: 'Ausrichter B', shortName: 'b'}
+
+describe('erreichbare Ausrichter', () => {
+    it('kommen aus der Sitzung, bei einem alten Backend aus den Zuweisungen', () => {
+        expect(reachableOrganizers({organizers: [a, b], grants: []})).toEqual([a, b])
+        expect(
+            reachableOrganizers({
+                grants: [grant({organizerId: 'b'}), grant({eventId: 'e', eventOrganizerId: 'a'})],
+            }),
+        ).toEqual([{id: 'a'}, {id: 'b'}])
+        expect(reachableOrganizers(undefined)).toEqual([])
     })
 
     it('zählt Zuweisungen an Veranstaltungen über deren Ausrichter', () => {
-        expect(organizersOfGrants([grant({organizerId: 'b'}), grant({eventId: 'e', eventOrganizerId: 'a'})])).toEqual(['a', 'b'])
+        expect(
+            organizersOfGrants([
+                grant({organizerId: 'b'}),
+                grant({eventId: 'e', eventOrganizerId: 'a'}),
+            ]),
+        ).toEqual(['a', 'b'])
+    })
+})
+
+describe('Auswahl und Kopfzeile', () => {
+    it('ein Ausrichter: er gilt, keine Kopfzeile, keine Auswahl nötig', () => {
+        expect(selectedOrganizer([a], null)).toBe('a')
+        expect(selectedOrganizer([a], 'b')).toBe('a')
+        expect(organizerHeaderValue([a], 'a')).toBeUndefined()
+        expect(needsOrganizerChoice([a], null)).toBe(false)
     })
 
-    it('nimmt bei mehreren die gemerkte Auswahl, sonst den ersten', () => {
-        const grants = [grant({organizerId: 'b'}), grant({organizerId: 'a'})]
-        expect(organizerHeaderValue(grants, 'b')).toBe('b')
-        expect(organizerHeaderValue(grants, 'x')).toBe('a')
-        expect(organizerHeaderValue(grants, null)).toBe('a')
+    it('keiner erreichbar: nichts gewählt, keine Auswahl angeboten', () => {
+        expect(selectedOrganizer([], 'a')).toBeUndefined()
+        expect(needsOrganizerChoice([], null)).toBe(false)
+    })
+
+    it('mehrere: die gemerkte Auswahl, sonst keiner – kein stiller Rückfall auf den ersten', () => {
+        expect(selectedOrganizer([a, b], 'b')).toBe('b')
+        expect(organizerHeaderValue([a, b], 'b')).toBe('b')
+        expect(selectedOrganizer([a, b], null)).toBeUndefined()
+        expect(selectedOrganizer([a, b], 'x')).toBeUndefined()
+        expect(organizerHeaderValue([a, b], 'x')).toBeUndefined()
+        expect(needsOrganizerChoice([a, b], null)).toBe(true)
+        expect(needsOrganizerChoice([a, b], 'a')).toBe(false)
     })
 })
 

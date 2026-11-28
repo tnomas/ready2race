@@ -421,17 +421,14 @@
     "color": "Farbe"
   },
   "nav": {
-    "mainLabel": "Hauptnavigation",
-    "management": "Verwaltung"
+    "mainLabel": "Hauptnavigation"
   },
   "navigation": {
     "titles": {
       "landing": "Start",
       "dashboard": "Übersicht",
       "events": "Veranstaltungen",
-      "roles": "Rollen",
       "users": "Benutzer:innen",
-      "config": "Vorlagen & Stammdaten",
       "clubs": "Vereine",
       "myClub": "Mein Verein",
       "invoices": "Rechnungen",
@@ -3476,24 +3473,21 @@
     }
   },
   "configuration": {
-    "configuration": "Vorlagen & Stammdaten",
     "tabs": {
       "competitionTemplates": "Wettkampf-Vorlagen",
       "competitionElements": "Wettkampf-Bausteine",
-      "listsTiming": "Startlisten & Zeitnahme",
       "eventElements": "Dokumente & Bedingungen",
-      "organisation": "Organisation",
       "globalSettings": "Globale Einstellungen",
-      "exportData": "Export / Import",
       "description": {
         "competitionTemplates": "Vorlagen für Wettkämpfe und Rundenstrukturen, die in jeder Veranstaltung wiederverwendet werden.",
         "competitionElements": "Bausteine, aus denen Wettkämpfe bestehen: Kategorien, Wertungskategorien, Teilnehmertypen und Gebühren.",
         "listsTiming": "Formate für den Startlisten-Export und den Ergebnisimport sowie die Bezugsgrößen für Tempo-Angaben.",
         "eventElements": "Dokumenttypen, Dokument- und Urkundenvorlagen sowie Teilnahmebedingungen.",
-        "organisation": "Arbeitsarten für den Schichtplan, Kontaktinformationen und Bankverbindungen für Rechnungen.",
         "globalSettings": "Standardwerte, die alle Veranstaltungen verwenden.",
-        "exportData": "Daten per WebDAV exportieren und importieren."
-      }
+        "exportData": "Daten per WebDAV exportieren und importieren.",
+        "finance": "Bankverbindungen und Kontakte, die Rechnungen und Veranstaltungen dieses Ausrichters angeben."
+      },
+      "finance": "Finanzen & Kontakte"
     },
     "ratingCategory": {
       "ratingCategory": "Wertungskategorie",
@@ -4530,7 +4524,8 @@
         "desktop": "Desktopansicht"
       }
     },
-    "liveEventsLink": "Ergebnisse & Live"
+    "liveEventsLink": "Ergebnisse & Live",
+    "organizerPage": "Zur Seite des Ausrichters"
   },
   "panic": {
     "retry": "Erneut versuchen",
@@ -6000,7 +5995,6 @@
     },
     "settings": {
       "title": "Ausrichter",
-      "nav": "Ausrichter",
       "saved": "Gespeichert.",
       "saveFailed": "Speichern fehlgeschlagen.",
       "shortNameTaken": "Diese Kurzadresse ist schon vergeben.",
@@ -6042,7 +6036,82 @@
         "inherited": "wie die Installation",
         "editorTitle": "Eigenes Erscheinungsbild",
         "editorInfo": "Startwerte sind die der Installation, solange kein eigenes gespeichert ist. Verwaltung und Renntag-Arbeitsplätze behalten ihre eigene Dichte und Alarmfarben.",
-        "reset": "Auf die Installation zurücksetzen"
+        "reset": "Auf die Installation zurücksetzen",
+        "resetConfirm": "Eigenes Erscheinungsbild, Logo und Schrift dieses Ausrichters entfallen; seine Seiten sehen danach aus wie die Installation."
+      }
+    },
+    "choice": {
+      "title": "Für welchen Ausrichter arbeitest du?",
+      "effect": "Dein Konto erreicht mehrere Ausrichter. Was du hier pflegst – Auftritt, Mitglieder, Vorlagen, Daten –, gehört dem gewählten; der Wechsel steht oben in der Seitenleiste.",
+      "choose": "Ausrichter wählen",
+      "switcher": "Ausrichter der Verwaltung",
+      "rolesNeedOrganizer": "Rollen vergibst du, sobald oben in der Seitenleiste ein Ausrichter gewählt ist – sonst wüsste der Server nicht, wo sie gelten."
+    },
+    "area": {
+      "title": "Ausrichter",
+      "appearance": "Erscheinungsbild & Absender",
+      "members": "Mitglieder & Rollen",
+      "rolesEffect": "Jobs gelten überall; eigene Rollen gehören diesem Ausrichter und sind nur hier vergebbar.",
+      "templatesOffice": "Vorlagen: Regattabüro",
+      "templatesTiming": "Vorlagen: Zeitnahme",
+      "templatesHelpers": "Vorlagen: Helfer",
+      "templatesHelpersEffect": "Arbeitsarten, aus denen Aufgaben und Schichten jeder Veranstaltung dieses Ausrichters entstehen.",
+      "data": "Daten",
+      "dataEffectNamed": "Der Export nimmt Veranstaltungen und Vorlagen von {{organizer}}; der Import legt sie bei {{organizer}} an."
+    },
+    "otherOrganizers": "Weitere Ausrichter"
+  },
+  "platform": {
+    "area": "Plattform",
+    "organizers": {
+      "title": "Ausrichter",
+      "effect": "Jeder Ausrichter hat eigene Veranstaltungen, Vorlagen, Mitglieder und eine Einstiegsseite; keiner sieht die Daten eines anderen.",
+      "create": "Ausrichter anlegen",
+      "createSubmit": "Anlegen",
+      "created": "Ausrichter angelegt",
+      "empty": "Noch kein Ausrichter",
+      "selected": "Gewählt",
+      "select": "Wählen",
+      "events_one": "{{count}} Veranstaltung, {{published}} veröffentlicht",
+      "events_other": "{{count}} Veranstaltungen, {{published}} veröffentlicht",
+      "lead": {
+        "some": "Leitung: {{names}}",
+        "invited_one": "Leitung eingeladen, noch nicht angenommen",
+        "invited_other": "{{count}} Einladungen in die Leitung offen",
+        "none": "Noch keine Leitung – nur Betreiber arbeiten hier",
+        "title": "Erste Leitung",
+        "effect": "Bekommt die Rolle „Leitung des Ausrichters“ bei ihm: alle Apps, Vorlagen, Rollen und das Team – keine Rechte der Plattform.",
+        "later": "Später"
+      },
+      "shortNameEffect": "Einstiegsseite unter /o/{{shortName}}",
+      "shortNameChange": "Eine geänderte Kurzadresse bricht alte Links auf die Einstiegsseite.",
+      "error": {
+        "load": "Ausrichter konnten nicht geladen werden.",
+        "shortNameTaken": "Diese Kurzadresse hat schon ein anderer Ausrichter.",
+        "emailInUse": "Diese Adresse ist schon vergeben – als Konto wählen statt einladen.",
+        "forbidden": "Dafür fehlt dir ein Recht der Plattform.",
+        "unexpected": "Das hat nicht geklappt. Bitte erneut versuchen."
+      }
+    },
+    "assignments": {
+      "title": "Plattformweite Zuweisungen",
+      "effect": "Wer hier steht, arbeitet bei jedem Ausrichter. Herabstufen bindet die Zuweisung an einen Ausrichter.",
+      "operator": "Betreiber",
+      "error": {
+        "load": "Zuweisungen konnten nicht geladen werden.",
+        "lastOperator": "Das ist der letzte Betreiber der Plattform – zuerst einen weiteren Betreiber einsetzen.",
+        "self": "Die eigenen Zuweisungen ändert niemand selbst.",
+        "subset": "Diese Rolle trägt Rechte, die du selbst nicht hast.",
+        "unexpected": "Herabstufen hat nicht geklappt."
+      },
+      "demote": {
+        "action": "Auf Ausrichter herabstufen",
+        "title": "{{name}} herabstufen",
+        "organizer": "Ausrichter",
+        "effectOperator": "„{{role}}“ wird dort zur Leitung des Ausrichters: dieselben Rechte bei ihm, keine mehr auf der Plattform und bei anderen Ausrichtern.",
+        "effectSame": "„{{role}}“ bleibt dieselbe Rolle, gilt aber nur noch bei diesem Ausrichter und seinen Veranstaltungen.",
+        "done": "Zuweisung herabgestuft",
+        "submit": "Herabstufen"
       }
     }
   }

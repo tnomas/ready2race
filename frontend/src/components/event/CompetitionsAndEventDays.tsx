@@ -79,7 +79,7 @@ const CompetitionsAndEventDays = (props: Props) => {
                               <>
                                   {t('event.competition.tableHint.templates.part1')}
                                   <InlineLink
-                                      to={'/config'}
+                                      to={'/organizer/templates'}
                                       search={{tab: 'competition-templates'}}>
                                       {t('event.competition.tableHint.templates.part2Link')}
                                   </InlineLink>
@@ -87,7 +87,9 @@ const CompetitionsAndEventDays = (props: Props) => {
                               </>,
                               <>
                                   {t('event.competition.tableHint.competitionComponents.part1')}
-                                  <InlineLink to={'/config'} search={{tab: 'competition-elements'}}>
+                                  <InlineLink
+                                      to={'/organizer/templates'}
+                                      search={{tab: 'competition-elements'}}>
                                       {t(
                                           'event.competition.tableHint.competitionComponents.part2Link',
                                       )}

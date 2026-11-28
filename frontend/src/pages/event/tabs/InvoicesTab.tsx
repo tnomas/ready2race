@@ -161,7 +161,9 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                                   {checkPrivilege(updateTemplateGlobal) && (
                                       <>
                                           {' '}
-                                          <InlineLink to={'/config'} search={{tab: 'organisation'}}>
+                                          <InlineLink
+                                              to={'/organizer/templates'}
+                                              search={{tab: 'finance'}}>
                                               {t('invoice.tableHint.3')}
                                           </InlineLink>
                                       </>

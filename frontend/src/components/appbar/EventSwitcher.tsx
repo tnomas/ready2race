@@ -23,6 +23,9 @@ import {useFetch} from '@utils/hooks.ts'
 import {browserStore, readLastEvent, writeLastEvent} from '@utils/navigation/lastEvent.ts'
 import {sortCurrentEvents} from '@components/dashboard/currentEventsLogic.ts'
 import {EventPlace, switchEventLink} from '../../pages/event/eventApps.ts'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {groupByOrganizer} from '@utils/organizerGrouping.ts'
+import type {EventDto} from '@api/types.gen.ts'
 
 /** Wie viele Veranstaltungen das Menü zeigt; der Rest liegt hinter „Alle Veranstaltungen". */
 const SWITCHER_LIMIT = 8
@@ -71,10 +74,23 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
         if (current && current.id === eventId) writeLastEvent(current.id, browserStore())
     }, [current, eventId])
 
+    const user = useUser()
     const entries = useMemo(
         () => (events ? sortCurrentEvents(events.data, new Date()).slice(0, SWITCHER_LIMIT) : []),
         [events],
     )
+    // Mehrere Ausrichter unter den Einträgen: nach Ausrichter gruppiert (Design 5.2, ADR-0127).
+    const organizers = user.loggedIn ? user.organizers : undefined
+    const groups = useMemo(
+        () =>
+            groupByOrganizer<{event: EventDto}>(
+                entries,
+                e => e.event.organizerId,
+                organizers ?? [],
+            ) ?? [{organizer: null, items: entries}],
+        [entries, organizers],
+    )
+    const grouped = groups.length > 1
 
     const label =
         eventId === null ? t('apps.frame.management') : (current?.name ?? t('event.event'))
@@ -118,35 +134,43 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                 open={open}
                 onClose={() => setAnchor(null)}
                 slotProps={{paper: {sx: {minWidth: 280, maxWidth: 'calc(100vw - 32px)'}}}}>
-                <ListSubheader sx={{lineHeight: '32px'}}>
-                    {t('apps.frame.otherEvents')}
-                </ListSubheader>
-                {entries.map(({event}) => {
-                    const isCurrent = event.id === eventId
-                    return (
-                        <MenuItem
-                            key={event.id}
-                            selected={isCurrent}
-                            onClick={() =>
-                                go(() => void navigate(switchEventLink(event.id, place)))
-                            }
-                            sx={{cursor: 'pointer'}}>
-                            <ListItemIcon>{isCurrent && <Check fontSize={'small'} />}</ListItemIcon>
-                            <ListItemText
-                                primary={event.name}
-                                slotProps={{primary: {noWrap: true}}}
-                            />
-                            {event.id === remembered && (
-                                <Chip
-                                    size={'small'}
-                                    variant={'outlined'}
-                                    label={t('apps.frame.lastOpened')}
-                                    sx={{ml: 1}}
+                {groups.flatMap(group => [
+                    <ListSubheader
+                        key={`h-${group.organizer?.id ?? 'other'}`}
+                        sx={{lineHeight: '32px'}}>
+                        {grouped
+                            ? (group.organizer?.name ?? t('organizer.otherOrganizers'))
+                            : t('apps.frame.otherEvents')}
+                    </ListSubheader>,
+                    ...group.items.map(({event}) => {
+                        const isCurrent = event.id === eventId
+                        return (
+                            <MenuItem
+                                key={event.id}
+                                selected={isCurrent}
+                                onClick={() =>
+                                    go(() => void navigate(switchEventLink(event.id, place)))
+                                }
+                                sx={{cursor: 'pointer'}}>
+                                <ListItemIcon>
+                                    {isCurrent && <Check fontSize={'small'} />}
+                                </ListItemIcon>
+                                <ListItemText
+                                    primary={event.name}
+                                    slotProps={{primary: {noWrap: true}}}
                                 />
-                            )}
-                        </MenuItem>
-                    )
-                })}
+                                {event.id === remembered && (
+                                    <Chip
+                                        size={'small'}
+                                        variant={'outlined'}
+                                        label={t('apps.frame.lastOpened')}
+                                        sx={{ml: 1}}
+                                    />
+                                )}
+                            </MenuItem>
+                        )
+                    }),
+                ])}
                 {events === null && (
                     <MenuItem disabled>
                         <Typography variant={'body2'}>…</Typography>

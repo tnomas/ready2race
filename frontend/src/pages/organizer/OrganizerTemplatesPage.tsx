@@ -1,8 +1,8 @@
-import {lazy, Suspense, useMemo} from 'react'
+import {lazy, Suspense} from 'react'
 import {Box, Stack, Tab, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
-import {useLocation, useNavigate} from '@tanstack/react-router'
-import {configurationIndexRoute} from '@routes'
+import {useNavigate} from '@tanstack/react-router'
+import {organizerTemplatesRoute} from '@routes'
 import {
     BankAccountDto,
     CompetitionCategoryDto,
@@ -15,9 +15,7 @@ import {
     GapDocumentTemplateDto,
     NamedParticipantDto,
     ParticipantRequirementDto,
-    WorkTypeDto,
 } from '@api/types.gen.ts'
-import {useUser} from '@contexts/user/UserContext.ts'
 import {useEntityAdministration} from '@utils/hooks.ts'
 import {a11yProps} from '@utils/helpers.ts'
 import {loadChunk} from '@utils/chunkReload.ts'
@@ -45,22 +43,10 @@ import BankAccountTable from '@components/bankAccount/BankAccountTable.tsx'
 import BankAccountDialog from '@components/bankAccount/BankAccountDialog.tsx'
 import ContactInformationTable from '@components/contactInformation/ContactInformationTable.tsx'
 import ContactInformationDialog from '@components/contactInformation/ContactInformationDialog.tsx'
-import WorkTypeDialog from '@components/work/WorkTypeDialog.tsx'
-import WorkTypeTable from '@components/work/WorkTypeTable.tsx'
-import StartListConfigPanel from '@components/startListConfig/StartListConfigPanel.tsx'
 import RatingCategoryPanel from '@components/ratingCategory/RatingCategoryPanel.tsx'
-import MatchResultImportConfigPanel from '@components/matchResultImportConfig/MatchResultImportConfigPanel.tsx'
-import PaceReferencePanel from '@components/paceReference/PaceReferencePanel.tsx'
 import GlobalConfigurationsTab from '@components/configurations/GlobalConfigurationsTab.tsx'
-import WebDavExportImport from '@components/configurations/WebDavExportImport.tsx'
-import {
-    CONFIGURATION_TAB_TEXT_KEYS,
-    ConfigurationTab,
-    resolveConfigurationTab,
-    visibleConfigurationTabs,
-} from './configurationPageLogic.ts'
-
-export type {ConfigurationTab} from './configurationPageLogic.ts'
+import {OFFICE_TAB_TEXT_KEYS, OFFICE_TABS, OfficeTab} from './organizerTemplatesLogic.ts'
+import {useOrganizerName} from './useOrganizerName.ts'
 
 // Der Lückentext-Dialog bringt den PDF-Editor (pdf.js samt Worker) mit – das schwerste Stück der
 // Seite. Er lädt erst, wenn der Reiter „Dokumente & Bedingungen" offen ist.
@@ -68,23 +54,24 @@ const GapDocumentTemplateDialog = lazy(() =>
     loadChunk(() => import('@components/gapDocumentTemplate/GapDocumentTemplateDialog.tsx')),
 )
 
-const ConfigurationPage = () => {
+/**
+ * „Vorlagen: Regattabüro“ im Bereich „Ausrichter“ (Design 7.3, ADR-0127): Wettkampf- und Ablauf-Vorlagen,
+ * Kategorien, Wertungskategorien, Teilnehmertypen, Gebühren; Dokumente und Bedingungen; Finanzen
+ * (Bankverbindungen, Kontakte) und die Vorgaben des Ausrichters. Alles gehört dem gewählten Ausrichter.
+ */
+const OrganizerTemplatesPage = () => {
     const {t} = useTranslation()
-    const user = useUser()
     const navigate = useNavigate()
+    const organizerName = useOrganizerName()
 
-    const {tab} = configurationIndexRoute.useSearch()
-    const hash = useLocation({select: location => location.hash})
+    const {tab} = organizerTemplatesRoute.useSearch()
+    const activeTab: OfficeTab = tab ?? OFFICE_TABS[0]
 
-    const visible = useMemo(() => visibleConfigurationTabs(user.checkPrivilege), [user])
-    const activeTab = resolveConfigurationTab(tab, hash, visible)
-
-    // Ohne `hash` verwirft der Router den Anker; sonst hielte ein alter Anker den Reiter fest.
-    const switchTab = (next: ConfigurationTab) => {
-        navigate({to: '/config', search: {tab: next}}).then()
+    const switchTab = (next: OfficeTab) => {
+        navigate({to: '/organizer/templates', search: {tab: next}}).then()
     }
 
-    const tabProps = (value: ConfigurationTab) => a11yProps('configuration', value)
+    const tabProps = (value: OfficeTab) => a11yProps('configuration', value)
 
     const competitionTemplateAdministrationProps = useEntityAdministration<CompetitionTemplateDto>(
         t('event.competition.template.template'),
@@ -112,7 +99,6 @@ const ConfigurationPage = () => {
     const gapDocumentTemplateAdministrationProps = useEntityAdministration<GapDocumentTemplateDto>(
         t('gap.document.template.template'),
     )
-    const workTypeAdministrationProps = useEntityAdministration<WorkTypeDto>(t('work.type.type'))
     const bankAccountAdministrationProps = useEntityAdministration<BankAccountDto>(
         t('invoice.bank.account'),
     )
@@ -121,7 +107,7 @@ const ConfigurationPage = () => {
     )
 
     const globalSettingsLink = (text: string) => (
-        <InlineLink to={'/config'} search={{tab: 'global-settings'}}>
+        <InlineLink to={'/organizer/templates'} search={{tab: 'defaults'}}>
             {text}
         </InlineLink>
     )
@@ -173,14 +159,6 @@ const ConfigurationPage = () => {
                         <FeeDialog {...feeAdministrationProps.dialog} />
                     </>
                 )
-            case 'lists-timing':
-                return (
-                    <>
-                        <StartListConfigPanel />
-                        <MatchResultImportConfigPanel />
-                        <PaceReferencePanel />
-                    </>
-                )
             case 'event-elements':
                 return (
                     <>
@@ -223,16 +201,9 @@ const ConfigurationPage = () => {
                         />
                     </>
                 )
-            case 'organisation':
+            case 'finance':
                 return (
                     <>
-                        <WorkTypeTable
-                            {...workTypeAdministrationProps.table}
-                            id={'worktypes'}
-                            title={t('work.type.types')}
-                            hints={[t('work.type.tableHint')]}
-                        />
-                        <WorkTypeDialog {...workTypeAdministrationProps.dialog} />
                         <ContactInformationTable
                             {...contactInformationAdministrationProps.table}
                             title={t('contact.contacts')}
@@ -263,21 +234,19 @@ const ConfigurationPage = () => {
                         <BankAccountDialog {...bankAccountAdministrationProps.dialog} />
                     </>
                 )
-            case 'global-settings':
+            case 'defaults':
                 return <GlobalConfigurationsTab />
-            case 'export-data':
-                return <WebDavExportImport />
         }
     })()
 
     return (
         <Box>
-            <PageHeader title={t('configuration.configuration')} />
+            <PageHeader title={t('organizer.area.templatesOffice')} subtitle={organizerName} />
             <TabSelectionContainer activeTab={activeTab} setActiveTab={switchTab}>
-                {visible.map(value => (
+                {OFFICE_TABS.map(value => (
                     <Tab
                         key={value}
-                        label={t(CONFIGURATION_TAB_TEXT_KEYS[value].label)}
+                        label={t(OFFICE_TAB_TEXT_KEYS[value].label)}
                         sx={{cursor: 'pointer'}}
                         {...tabProps(value)}
                     />
@@ -289,7 +258,7 @@ const ConfigurationPage = () => {
                 aria-labelledby={`configuration-tab-${activeTab}`}
                 sx={{pt: 2}}>
                 <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 3}}>
-                    {t(CONFIGURATION_TAB_TEXT_KEYS[activeTab].description)}
+                    {t(OFFICE_TAB_TEXT_KEYS[activeTab].description)}
                 </Typography>
                 <Suspense fallback={<LoadingState />}>
                     <Stack spacing={4}>{panel}</Stack>
@@ -299,4 +268,4 @@ const ConfigurationPage = () => {
     )
 }
 
-export default ConfigurationPage
+export default OrganizerTemplatesPage

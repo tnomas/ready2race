@@ -1,6 +1,15 @@
 import {createContext, useContext} from 'react'
-import {Action, EventAppKey, GrantDto, LoginDto, Privilege, Resource, Scope} from '@api/types.gen.ts'
+import {
+    Action,
+    EventAppKey,
+    GrantDto,
+    LoginDto,
+    Privilege,
+    Resource,
+    Scope,
+} from '@api/types.gen.ts'
 import type {AccessContext} from '@authorization/access.ts'
+import type {OrganizerOption} from '@utils/organizerHeader.ts'
 import {Language} from '@i18n/config.ts'
 
 export type AuthenticatedUser = {
@@ -20,6 +29,14 @@ export type AuthenticatedUser = {
     accessContext?: AccessContext
     /** In einer Veranstaltung: ihre aktivierten Apps (ADR-0125, `EventUserScope`); fehlt = alle. */
     activeApps?: readonly EventAppKey[]
+    /** Die Ausrichter, für die das Konto in der Verwaltung arbeiten kann (ADR-0127). */
+    organizers: OrganizerOption[]
+    /** Der Ausrichter der Verwaltung: bei genau einem dieser, bei mehreren die Auswahl, sonst keiner. */
+    organizerId?: string
+    /** Wählt den Ausrichter der Verwaltung (die eine Stelle, die `organizer.selected` schreibt). */
+    selectOrganizer: (organizerId: string) => void
+    /** Liest die Sitzung neu (Zuweisungen, erreichbare Ausrichter), etwa nach dem Anlegen eines Ausrichters. */
+    refreshSession: () => Promise<void>
 }
 
 export type AnonymousUser = {

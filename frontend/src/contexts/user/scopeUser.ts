@@ -6,8 +6,6 @@ import {
     privilegeScope,
     privilegesIn,
 } from '@authorization/access.ts'
-import {organizerHeaderValue, organizersOfGrants} from '@utils/organizerHeader.ts'
-import type {GrantDto} from '@api/types.gen.ts'
 import type {User} from './UserContext.ts'
 
 /**
@@ -27,23 +25,11 @@ export const scopeUser = (user: User, context: AccessContext): User => {
 }
 
 /**
- * Der Ausrichter der Anfragen ohne Veranstaltung: die Auswahl der Kopfzeile bei mehreren, sonst der
- * einzige, an den die Zuweisungen binden (ADR-0123).
+ * Verengt auf die Verwaltung außerhalb einer Veranstaltung: den gewählten Ausrichter (`organizerId`, bei genau
+ * einem erreichbaren dieser), sonst die Plattform (ADR-0123, ADR-0127).
  */
-export const outsideOrganizer = (
-    grants: GrantDto[] | undefined,
-    stored: string | null,
-): string | undefined => {
-    const organizers = organizersOfGrants(grants)
-    return (
-        organizerHeaderValue(grants, stored) ??
-        (organizers.length === 1 ? organizers[0] : undefined)
-    )
-}
-
-/** Verengt auf die Verwaltung außerhalb einer Veranstaltung. */
-export const scopeUserOutside = (user: User, stored: string | null): User =>
-    user.loggedIn ? scopeUser(user, outsideContext(outsideOrganizer(user.grants, stored))) : user
+export const scopeUserOutside = (user: User): User =>
+    user.loggedIn ? scopeUser(user, outsideContext(user.organizerId)) : user
 
 /** Verengt auf eine Veranstaltung. */
 export const scopeUserToEvent = (

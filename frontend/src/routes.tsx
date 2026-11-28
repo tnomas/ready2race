@@ -1,6 +1,5 @@
 import {ComponentType, lazy, useEffect} from 'react'
 import {scopeUserOutside, scopeUserToEvent} from '@contexts/user/scopeUser.ts'
-import {readStoredOrganizer} from '@utils/organizerHeader.ts'
 import {
     createRootRouteWithContext,
     createRoute,
@@ -27,6 +26,8 @@ import {
     updateTimingGlobal,
     readLiveDashboardGlobal,
     readStreamGlobal,
+    readStaffGlobal,
+    readWebDavGlobal,
 } from './authorization/privileges.ts'
 import {
     deviceSessionForEvent,
@@ -46,7 +47,10 @@ import {
     validateMaterialEventSearch,
     validateMaterialProviderSearch,
 } from './pages/material/materialDashboardLogic.ts'
-import {validateConfigurationSearch} from './pages/configurationPageLogic.ts'
+import {
+    legacyConfigTarget,
+    validateOfficeTemplatesSearch,
+} from './pages/organizer/organizerTemplatesLogic.ts'
 import {readRememberedEvent} from './components/qrApp/appMemory.ts'
 import {browserStore, readLastEvent} from './utils/navigation/lastEvent.ts'
 import {startPageRedirect, workplaceBackLink} from './pages/event/eventApps.ts'
@@ -100,7 +104,6 @@ const RootLayout = lazyPage(() => import('./layouts/RootLayout.tsx'))
 const LoginPage = lazyPage(() => import('./pages/user/LoginPage.tsx'))
 const UsersPage = lazyPage(() => import('./pages/user/UsersPage.tsx'))
 const UserPage = lazyPage(() => import('./pages/user/UserPage.tsx'))
-const RolesPage = lazyPage(() => import('./pages/user/RolesPage.tsx'))
 const EventsPage = lazyPage(() => import('./pages/event/EventsPage.tsx'))
 const EventPage = lazyPage(() => import('./pages/event/EventPage.tsx'))
 const EventSetupPage = lazyPage(() => import('./pages/event/EventSetupPage.tsx'))
@@ -123,11 +126,23 @@ const ClubPage = lazyPage(() => import('./pages/club/ClubPage.tsx'))
 const EventRegistrationCreatePage = lazyPage(
     () => import('./pages/eventRegistration/EventRegistrationCreatePage.tsx'),
 )
-const ConfigurationPage = lazyPage(() => import('./pages/ConfigurationPage.tsx'))
 const AcceptInvitationPage = lazyPage(() => import('./pages/user/AcceptInvitationPage.tsx'))
 const Dashboard = lazyPage(() => import('./pages/Dashboard.tsx'))
 const OrganizerLandingPage = lazyPage(() => import('./pages/organizer/OrganizerLandingPage.tsx'))
 const OrganizerSettingsPage = lazyPage(() => import('./pages/organizer/OrganizerSettingsPage.tsx'))
+const OrganizerAreaLayout = lazyPage(() => import('./pages/organizer/OrganizerAreaLayout.tsx'))
+const OrganizerMembersPage = lazyPage(() => import('./pages/organizer/OrganizerMembersPage.tsx'))
+const OrganizerTemplatesPage = lazyPage(
+    () => import('./pages/organizer/OrganizerTemplatesPage.tsx'),
+)
+const OrganizerTimingTemplatesPage = lazyPage(
+    () => import('./pages/organizer/OrganizerTimingTemplatesPage.tsx'),
+)
+const OrganizerHelperTemplatesPage = lazyPage(
+    () => import('./pages/organizer/OrganizerHelperTemplatesPage.tsx'),
+)
+const OrganizerDataPage = lazyPage(() => import('./pages/organizer/OrganizerDataPage.tsx'))
+const PlatformOrganizersPage = lazyPage(() => import('./pages/platform/PlatformOrganizersPage.tsx'))
 const LandingPage = lazyPage(() => import('./pages/LandingPage.tsx'))
 const AppLayout = lazyPage(() => import('./layouts/AppLayout.tsx'))
 const AppLoginPage = lazyPage(() => import('./pages/app/AppLoginPage.tsx'))
@@ -221,7 +236,7 @@ export const mainLayoutRoute = createRoute({
     component: RootLayout,
     // Rechte aus den Zuweisungen (ADR-0124): Im Rahmen prüfen alle Guards im Kontext des Ausrichters
     // (Verwaltung); `eventRoute` verengt darunter auf die Veranstaltung.
-    beforeLoad: ({context}) => scopeUserOutside(context, readStoredOrganizer()),
+    beforeLoad: ({context}) => scopeUserOutside(context),
 })
 
 export const mobileRoute = createRoute({
@@ -356,17 +371,14 @@ export const userIndexRoute = createRoute({
     },
 })
 
+/**
+ * Alte Adresse der Rollen: Rollen stehen seit C3 unter „Mitglieder & Rollen“ des Ausrichters (ADR-0127).
+ */
 export const rolesRoute = createRoute({
     getParentRoute: () => mainLayoutRoute,
     path: 'role',
-})
-
-export const rolesIndexRoute = createRoute({
-    getParentRoute: () => rolesRoute,
-    path: '/',
-    component: RolesPage,
-    beforeLoad: ({context, location}) => {
-        checkAuth(context, location, readRoleGlobal)
+    beforeLoad: () => {
+        throw redirect({to: '/organizer/members', replace: true})
     },
 })
 
@@ -377,32 +389,90 @@ export const organizerLandingRoute = createRoute({
     component: OrganizerLandingPage,
 })
 
-/**
- * Auftritt des Ausrichters der Verwaltung (ADR-0126): Stammdaten, Einstiegsadresse, Erscheinungsbild,
- * Absender. Eigene Route, damit C3 sie in den Bereich „Ausrichter“ umhängen kann.
- */
-export const organizerSettingsRoute = createRoute({
+// --- Bereich „Ausrichter“ (ADR-0127) -----------------------------------------------------------
+//
+// Der gewählte Ausrichter der Verwaltung: Auftritt, Mitglieder & Rollen, Vorlagen, Daten. Wer mehrere
+// Ausrichter erreicht und keinen gewählt hat, sieht im Rahmen die Auswahl statt der Seite.
+
+const checkAuthAny = (context: User, location: ParsedLocation, privileges: Privilege[]) => {
+    checkAuth(context, location)
+    if (!privileges.some(privilege => context.checkPrivilege(privilege))) {
+        throw redirect({to: '/dashboard'})
+    }
+}
+
+export const organizerRoute = createRoute({
     getParentRoute: () => mainLayoutRoute,
     path: 'organizer',
-    component: OrganizerSettingsPage,
-    beforeLoad: ({context, location}) => {
-        checkAuth(context, location, readTemplateGlobal)
-    },
+    component: OrganizerAreaLayout,
+    beforeLoad: ({context, location}) => checkAuth(context, location),
 })
 
+/** Erscheinungsbild & Absender (ADR-0126): Stammdaten, Einstiegsadresse, Theme, Absender, Mailvorlagen. */
+export const organizerSettingsRoute = createRoute({
+    getParentRoute: () => organizerRoute,
+    path: '/',
+    component: OrganizerSettingsPage,
+    beforeLoad: ({context, location}) => checkAuth(context, location, readTemplateGlobal),
+})
+
+export const organizerMembersRoute = createRoute({
+    getParentRoute: () => organizerRoute,
+    path: 'members',
+    component: OrganizerMembersPage,
+    beforeLoad: ({context, location}) =>
+        checkAuthAny(context, location, [readStaffGlobal, readRoleGlobal]),
+})
+
+export const organizerTemplatesRoute = createRoute({
+    getParentRoute: () => organizerRoute,
+    path: 'templates',
+    component: OrganizerTemplatesPage,
+    beforeLoad: ({context, location}) => checkAuth(context, location, updateTemplateGlobal),
+    validateSearch: validateOfficeTemplatesSearch,
+})
+
+export const organizerTimingTemplatesRoute = createRoute({
+    getParentRoute: () => organizerRoute,
+    path: 'templates/timing',
+    component: OrganizerTimingTemplatesPage,
+    beforeLoad: ({context, location}) => checkAuth(context, location, updateTemplateGlobal),
+})
+
+export const organizerHelperTemplatesRoute = createRoute({
+    getParentRoute: () => organizerRoute,
+    path: 'templates/helpers',
+    component: OrganizerHelperTemplatesPage,
+    beforeLoad: ({context, location}) => checkAuth(context, location, updateTemplateGlobal),
+})
+
+export const organizerDataRoute = createRoute({
+    getParentRoute: () => organizerRoute,
+    path: 'data',
+    component: OrganizerDataPage,
+    beforeLoad: ({context, location}) => checkAuth(context, location, readWebDavGlobal),
+})
+
+/** Alte Adresse „Vorlagen & Stammdaten“: Reiter und Anker führen an den neuen Ort (ADR-0127). */
 export const configurationRoute = createRoute({
     getParentRoute: () => mainLayoutRoute,
     path: 'config',
+    validateSearch: (search: Record<string, unknown>): {tab?: string} => ({
+        tab: typeof search.tab === 'string' ? search.tab : undefined,
+    }),
+    beforeLoad: ({search, location}) => {
+        throw redirect({...legacyConfigTarget(search.tab, location.hash), replace: true})
+    },
 })
 
-export const configurationIndexRoute = createRoute({
-    getParentRoute: () => configurationRoute,
-    path: '/',
-    component: ConfigurationPage,
-    beforeLoad: ({context, location}) => {
-        checkAuth(context, location, updateTemplateGlobal)
-    },
-    validateSearch: validateConfigurationSearch,
+// --- Bereich „Plattform“ (ADR-0127): nur Betreiber ---------------------------------------------
+
+export const platformOrganizersRoute = createRoute({
+    getParentRoute: () => mainLayoutRoute,
+    path: 'platform/organizers',
+    component: PlatformOrganizersPage,
+    beforeLoad: ({context, location}) =>
+        checkAuth(context, location, readAdministrationConfigGlobal),
 })
 
 export const eventsRoute = createRoute({
@@ -1289,8 +1359,16 @@ const routeTree = rootRoute.addChildren([
         loginRoute,
         dashboardRoute,
         organizerLandingRoute,
-        organizerSettingsRoute,
-        configurationRoute.addChildren([configurationIndexRoute]),
+        organizerRoute.addChildren([
+            organizerSettingsRoute,
+            organizerMembersRoute,
+            organizerTemplatesRoute,
+            organizerTimingTemplatesRoute,
+            organizerHelperTemplatesRoute,
+            organizerDataRoute,
+        ]),
+        configurationRoute,
+        platformOrganizersRoute,
         administrationRoute.addChildren([administrationIndexRoute]),
         eventsRoute.addChildren([
             eventsIndexRoute,
@@ -1314,7 +1392,7 @@ const routeTree = rootRoute.addChildren([
             ]),
         ]),
         usersRoute.addChildren([usersIndexRoute, userRoute.addChildren([userIndexRoute])]),
-        rolesRoute.addChildren([rolesIndexRoute]),
+        rolesRoute,
         invitationTokenRoute,
         registrationRoute.addChildren([registrationIndexRoute, registrationTokenRoute]),
         resetPasswordRoute.addChildren([resetPasswordIndexRoute, resetPasswordTokenRoute]),

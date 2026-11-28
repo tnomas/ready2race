@@ -21,6 +21,8 @@ export type ThemeEditorProps = {
     title?: string
     info?: string
     resetLabel?: string
+    /** Text der Rückfrage beim Zurücksetzen (beim Ausrichter: „wie die Installation“). */
+    resetConfirmMessage?: string
 }
 
 /** Das Theme der Installation (Verwaltung › Konfiguration). */
@@ -48,6 +50,7 @@ export function ThemeEditor({
     title,
     info,
     resetLabel,
+    resetConfirmMessage,
 }: ThemeEditorProps) {
     const {t} = useTranslation()
     const {confirmAction} = useConfirmation()
@@ -188,7 +191,7 @@ export function ThemeEditor({
             },
             {
                 title: t('administration.theme.confirmReset.title'),
-                content: t('administration.theme.confirmReset.message'),
+                content: resetConfirmMessage ?? t('administration.theme.confirmReset.message'),
                 okText: t('administration.theme.reset'),
                 cancelText: t('common.cancel'),
                 cancelAction: () => setLoading(false),

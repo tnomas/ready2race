@@ -294,7 +294,16 @@ const RootLayoutFrame = () => {
                                         <Outlet />
                                     </LegacyThemeScope>
                                 ) : (
-                                    <Outlet />
+                                    // Außerhalb einer Veranstaltung trägt der Inhalt den gewählten Ausrichter
+                                    // als Schlüssel: Nach einem Wechsel lädt jede Seite neu, keine Daten des
+                                    // vorigen Ausrichters bleiben stehen (ADR-0127).
+                                    <Outlet
+                                        key={
+                                            eventId === null && user.loggedIn
+                                                ? (user.organizerId ?? 'none')
+                                                : 'event'
+                                        }
+                                    />
                                 )}
                                 {/* Kein „Anmelden / registrieren“ unter einem Arbeitsplatz im Vollbild: der
                                     geteilte Posten läuft per Geräte-Link ohne Konto (Befund R-27). */}

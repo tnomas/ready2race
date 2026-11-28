@@ -130,7 +130,9 @@ const SetupBody = () => {
                         more={
                             <>
                                 {t('event.document.tableHint.part1')}
-                                <InlineLink to={'/config'} search={{tab: 'event-elements'}}>
+                                <InlineLink
+                                    to={'/organizer/templates'}
+                                    search={{tab: 'event-elements'}}>
                                     {t('event.document.tableHint.part2Link')}
                                 </InlineLink>
                                 {t('event.document.tableHint.part3')}

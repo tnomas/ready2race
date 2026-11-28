@@ -3,13 +3,14 @@ import {alpha} from '@mui/material/styles'
 import {useTranslation} from 'react-i18next'
 import {useMemo} from 'react'
 import {ArrowForward, EventAvailable, Login} from '@mui/icons-material'
-import {getPublicEvents} from '@api/sdk.gen.ts'
+import {getPublicEvents, getPublicOrganizers} from '@api/sdk.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {ButtonLink, EmptyState, ErrorState, LoadingState, SectionHeader} from '@components/ui'
 import {CONTAINER_RADIUS} from '../theme/adminTheme.ts'
 import {primaryTextColor} from '../theme/themeColors.ts'
 import LandingEventCard from './LandingEventCard.tsx'
 import {groupEventsByPhase, todayIso} from './results/publicEventsLogic.ts'
+import {groupByOrganizer} from '@utils/organizerGrouping.ts'
 
 /** Genug, damit bei mehreren Veranstaltungen die laufenden nicht hinter dem Limit verschwinden. */
 const EVENTS_LIMIT = 20
@@ -58,7 +59,24 @@ const LandingPage = () => {
         [data],
     )
     // Die öffentliche Liste enthält keine vergangenen; was ohne Termin kommt, steht bei „Demnächst".
-    const upcoming = [...groups.upcoming, ...groups.undated, ...groups.past]
+    const upcoming = useMemo(
+        () => [...groups.upcoming, ...groups.undated, ...groups.past],
+        [groups],
+    )
+
+    // Mehrere Ausrichter mit Veröffentlichungen: dieselbe Seite, nach Ausrichter gruppiert, je Gruppe der Weg
+    // zu seiner Einstiegsseite (Design 6.6, ADR-0127). Mit einem bleibt sie, wie sie war.
+    const {data: organizers} = useFetch(signal => getPublicOrganizers({signal}))
+    const byOrganizer = useMemo(
+        () =>
+            groupByOrganizer(
+                [...groups.running, ...upcoming],
+                e => e.organizerId,
+                organizers ?? [],
+            ),
+        [groups, upcoming, organizers],
+    )
+    const running = new Set(groups.running.map(e => e.id))
 
     return (
         <Stack spacing={{xs: 4, md: 5}} sx={{pb: 4}}>
@@ -129,6 +147,31 @@ const LandingPage = () => {
                         description={t('landing.empty.description')}
                     />
                 </Card>
+            ) : byOrganizer !== null ? (
+                byOrganizer.map(group => (
+                    <Box component={'section'} key={group.organizer?.id ?? 'other'}>
+                        <SectionHeader
+                            title={group.organizer?.name ?? t('organizer.otherOrganizers')}
+                            actions={
+                                group.organizer?.shortName ? (
+                                    <ButtonLink
+                                        to={'/o/$slug'}
+                                        params={{slug: group.organizer.shortName}}
+                                        endIcon={<ArrowForward />}>
+                                        {t('landing.organizerPage')}
+                                    </ButtonLink>
+                                ) : undefined
+                            }
+                        />
+                        <Grid2 container spacing={2}>
+                            {group.items.map(event => (
+                                <Grid2 key={event.id} size={{xs: 12, md: 6}}>
+                                    <LandingEventCard event={event} live={running.has(event.id)} />
+                                </Grid2>
+                            ))}
+                        </Grid2>
+                    </Box>
+                ))
             ) : (
                 <>
                     {groups.running.length > 0 && (

@@ -7,6 +7,7 @@ import {
     hasPrivilege,
     isOrganizerOnly,
     isPlatformOnly,
+    isPlatformOperator,
     outsideContext,
     privilegeScope,
     privilegesIn,
@@ -237,5 +238,21 @@ describe('privilegesIn und Prüfung', () => {
     it('Kontext außerhalb: Ausrichter oder Plattform', () => {
         expect(outsideContext(orgA)).toEqual({kind: 'organizer', organizerId: orgA})
         expect(outsideContext(undefined)).toEqual({kind: 'platform'})
+    })
+})
+
+describe('Betreiber (isPlatformOperator, ADR-0127)', () => {
+    it('nur ein volles Plattform-Recht aus einer Zuweisung ohne Kontext', () => {
+        expect(isPlatformOperator([grant('READ', 'ADMINISTRATION', 'GLOBAL')])).toBe(true)
+        expect(isPlatformOperator([grant('UPDATE', 'MATERIAL', 'GLOBAL')])).toBe(true)
+    })
+    it('nicht: beim Ausrichter, OWN, Lesen von Konten, Ressourcen des Ausrichters', () => {
+        expect(
+            isPlatformOperator([grant('READ', 'ADMINISTRATION', 'GLOBAL', {organizer: orgA})]),
+        ).toBe(false)
+        expect(isPlatformOperator([grant('UPDATE', 'USER', 'OWN')])).toBe(false)
+        expect(isPlatformOperator([grant('READ', 'USER', 'GLOBAL')])).toBe(false)
+        expect(isPlatformOperator([grant('UPDATE', 'TEMPLATE', 'GLOBAL')])).toBe(false)
+        expect(isPlatformOperator(undefined)).toBe(false)
     })
 })

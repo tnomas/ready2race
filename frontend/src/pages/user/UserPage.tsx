@@ -46,8 +46,6 @@ import {RoleDto, UpdateAppUserRequest} from '@api/types.gen.ts'
 import PendingClubRepresentativeAlert from '@components/user/PendingClubRepresentativeAlert.tsx'
 import {roleLabel} from '@authorization/roleLabels.ts'
 import {dialogRoleIds, eventAssignmentCount} from '@components/team/teamLogic.ts'
-import {outsideOrganizer} from '@contexts/user/scopeUser.ts'
-import {readStoredOrganizer} from '@utils/organizerHeader.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 
 const NO_PROVIDER = ''
@@ -108,9 +106,7 @@ const UserPage = () => {
                         .filter(id =>
                             dialogRoleIds(
                                 data.assignments,
-                                user.loggedIn
-                                    ? outsideOrganizer(user.grants, readStoredOrganizer())
-                                    : undefined,
+                                user.loggedIn ? user.organizerId : undefined,
                             ).includes(id),
                         ),
                 })
@@ -127,8 +123,13 @@ const UserPage = () => {
     // Die Rollenauswahl hilft nur, wenn das Speichern auch durchgeht: PUT /user/{id} hängt an
     // UPDATE USER, die Rollenvergabe zusätzlich an UPDATE STAFF. Wer nur eines von beiden trägt
     // (z.B. der Job Wettkampfleitung), bekommt die Auswahl gar nicht erst zu sehen.
+    // Bei mehreren erreichbaren Ausrichtern ohne Auswahl wüsste der Server nicht, wo eine Rolle ohne
+    // Plattform-Recht landen soll (400 ORGANIZER_REQUIRED, ADR-0127): erst den Ausrichter wählen.
+    const organizerMissing = user.loggedIn && user.organizers.length > 1 && !user.organizerId
     const mayEditRoles =
-        user.checkPrivilege(updateStaffGlobal) && user.checkPrivilege(updateUserGlobal)
+        user.checkPrivilege(updateStaffGlobal) &&
+        user.checkPrivilege(updateUserGlobal) &&
+        !organizerMissing
 
     // Die Anbieter-Zuordnung vergibt die systemverwaltete Rolle Materialanbieter und folgt deshalb
     // denselben Vergaberegeln: STAFF wie oben, dazu die Material-Rechte der Rolle selbst
@@ -240,6 +241,11 @@ const UserPage = () => {
                                     label={t('user.lastname')}
                                     required
                                 />
+                                {organizerMissing && (
+                                    <Typography variant={'body2'} color={'text.secondary'}>
+                                        {t('organizer.choice.rolesNeedOrganizer')}
+                                    </Typography>
+                                )}
                                 {mayEditRoles
                                     ? (data?.data.length ?? 0) > 0 && (
                                           <Stack spacing={0.5}>

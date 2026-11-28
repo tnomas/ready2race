@@ -328,10 +328,7 @@ export const Shiftplan = () => {
                             <Typography variant={'h6'}>{t('work.type.types')}</Typography>
                             {workTypes?.data.length !== 0 &&
                                 user.checkPrivilege(updateTemplateGlobal) && (
-                                    <InlineLink
-                                        to={'/config'}
-                                        search={{tab: 'organisation'}}
-                                        hash={'worktypes'}>
+                                    <InlineLink to={'/organizer/templates/helpers'}>
                                         {t('common.manage')}
                                     </InlineLink>
                                 )}

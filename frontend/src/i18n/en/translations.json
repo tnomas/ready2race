@@ -421,17 +421,14 @@
     "color": "Color"
   },
   "nav": {
-    "mainLabel": "Main navigation",
-    "management": "Administration"
+    "mainLabel": "Main navigation"
   },
   "navigation": {
     "titles": {
       "landing": "Home",
       "dashboard": "Overview",
       "events": "Events",
-      "roles": "Roles",
       "users": "Users",
-      "config": "Templates & Master Data",
       "clubs": "Clubs",
       "myClub": "My Club",
       "invoices": "Invoices",
@@ -3476,24 +3473,21 @@
     }
   },
   "configuration": {
-    "configuration": "Templates & Master Data",
     "tabs": {
       "competitionTemplates": "Competition templates",
       "competitionElements": "Competition elements",
-      "listsTiming": "Start lists & timing",
       "eventElements": "Documents & requirements",
-      "organisation": "Organisation",
       "globalSettings": "Global settings",
-      "exportData": "Export / Import",
       "description": {
         "competitionTemplates": "Templates for competitions and round structures that can be reused in every event.",
         "competitionElements": "Building blocks of competitions: categories, rating categories, participant types and fees.",
         "listsTiming": "Formats for start list export and result import, and the references for pace figures.",
         "eventElements": "Document types, document and certificate templates, and participant requirements.",
-        "organisation": "Work types for the shift plan, contact information and bank accounts for invoices.",
         "globalSettings": "Defaults used by all events.",
-        "exportData": "Export and import data via WebDAV."
-      }
+        "exportData": "Export and import data via WebDAV.",
+        "finance": "Bank accounts and contacts stated on invoices and events of this organizer."
+      },
+      "finance": "Finance & contacts"
     },
     "ratingCategory": {
       "ratingCategory": "Rating category",
@@ -4530,7 +4524,8 @@
         "desktop": "Desktop View"
       }
     },
-    "liveEventsLink": "Results & Live"
+    "liveEventsLink": "Results & Live",
+    "organizerPage": "Organizer page"
   },
   "panic": {
     "retry": "Try again",
@@ -6000,7 +5995,6 @@
     },
     "settings": {
       "title": "Organizer",
-      "nav": "Organizer",
       "saved": "Saved.",
       "saveFailed": "Saving failed.",
       "shortNameTaken": "This short address is already taken.",
@@ -6042,7 +6036,82 @@
         "inherited": "as the installation",
         "editorTitle": "Own appearance",
         "editorInfo": "Initial values are the installation's as long as no own appearance is saved. Administration and race day workplaces keep their own density and alarm colours.",
-        "reset": "Reset to the installation"
+        "reset": "Reset to the installation",
+        "resetConfirm": "This organizer's own appearance, logo and font are removed; its pages then look like the installation."
+      }
+    },
+    "choice": {
+      "title": "Which organizer are you working for?",
+      "effect": "Your account reaches several organizers. What you maintain here – appearance, members, templates, data – belongs to the chosen one; switch at the top of the sidebar.",
+      "choose": "Choose organizer",
+      "switcher": "Organizer of the administration",
+      "rolesNeedOrganizer": "You can assign roles once an organizer is chosen at the top of the sidebar – otherwise the server would not know where they apply."
+    },
+    "area": {
+      "title": "Organizer",
+      "appearance": "Appearance & sender",
+      "members": "Members & roles",
+      "rolesEffect": "Jobs apply everywhere; custom roles belong to this organizer and can only be assigned here.",
+      "templatesOffice": "Templates: race office",
+      "templatesTiming": "Templates: timing",
+      "templatesHelpers": "Templates: helpers",
+      "templatesHelpersEffect": "Work types from which tasks and shifts of every event of this organizer are created.",
+      "data": "Data",
+      "dataEffectNamed": "The export takes events and templates of {{organizer}}; the import creates them at {{organizer}}."
+    },
+    "otherOrganizers": "Other organizers"
+  },
+  "platform": {
+    "area": "Platform",
+    "organizers": {
+      "title": "Organizers",
+      "effect": "Each organizer has its own events, templates, members and entry page; none sees another's data.",
+      "create": "Create organizer",
+      "createSubmit": "Create",
+      "created": "Organizer created",
+      "empty": "No organizer yet",
+      "selected": "Selected",
+      "select": "Select",
+      "events_one": "{{count}} event, {{published}} published",
+      "events_other": "{{count}} events, {{published}} published",
+      "lead": {
+        "some": "Lead: {{names}}",
+        "invited_one": "Lead invited, not yet accepted",
+        "invited_other": "{{count}} lead invitations pending",
+        "none": "No lead yet – only operators work here",
+        "title": "First lead",
+        "effect": "Gets the role “Organizer management” there: all apps, templates, roles and the team – no platform rights.",
+        "later": "Later"
+      },
+      "shortNameEffect": "Entry page at /o/{{shortName}}",
+      "shortNameChange": "A changed short name breaks old links to the entry page.",
+      "error": {
+        "load": "Organizers could not be loaded.",
+        "shortNameTaken": "Another organizer already has this short name.",
+        "emailInUse": "This address is already in use – choose it as an account instead of inviting.",
+        "forbidden": "You lack a platform right for this.",
+        "unexpected": "That did not work. Please try again."
+      }
+    },
+    "assignments": {
+      "title": "Platform-wide assignments",
+      "effect": "Whoever is listed here works at every organizer. Demoting binds the assignment to one organizer.",
+      "operator": "Operator",
+      "error": {
+        "load": "Assignments could not be loaded.",
+        "lastOperator": "This is the last operator of the platform – appoint another operator first.",
+        "self": "Nobody changes their own assignments.",
+        "subset": "This role carries rights you do not hold yourself.",
+        "unexpected": "Demoting did not work."
+      },
+      "demote": {
+        "action": "Demote to organizer",
+        "title": "Demote {{name}}",
+        "organizer": "Organizer",
+        "effectOperator": "“{{role}}” becomes organizer management there: the same rights at that organizer, none on the platform or at other organizers.",
+        "effectSame": "“{{role}}” stays the same role but applies only at this organizer and its events.",
+        "done": "Assignment demoted",
+        "submit": "Demote"
       }
     }
   }

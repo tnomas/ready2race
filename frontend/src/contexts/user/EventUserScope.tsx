@@ -2,7 +2,6 @@ import {PropsWithChildren, useMemo} from 'react'
 import {useLocation, useRouter} from '@tanstack/react-router'
 import {UserContext, useUser} from './UserContext.ts'
 import {scopeUserOutside, scopeUserToEvent} from './scopeUser.ts'
-import {readStoredOrganizer} from '@utils/organizerHeader.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {getEvent} from '@api/sdk.gen.ts'
 import {eventLocation} from '../../pages/event/eventApps.ts'
@@ -45,7 +44,7 @@ const EventUserScope = ({children}: PropsWithChildren) => {
         () =>
             eventId !== null
                 ? {...scopeUserToEvent(user, eventId), activeApps}
-                : scopeUserOutside(user, readStoredOrganizer()),
+                : scopeUserOutside(user),
         [user, eventId, activeApps],
     )
     return (

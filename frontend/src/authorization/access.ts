@@ -205,3 +205,16 @@ export const eventContext = (
  */
 export const outsideContext = (organizerId: string | undefined): AccessContext =>
     organizerId ? {kind: 'organizer', organizerId} : {kind: 'platform'}
+
+/**
+ * Betreiber (ADR-0127): eine Zuweisung ohne Kontext mit vollem Plattform-Recht (Spiegel von
+ * `PlatformOperators` im Backend). Nur Betreiber sehen den Bereich „Plattform“.
+ */
+export const isPlatformOperator = (grants: GrantDto[] | undefined): boolean =>
+    (grants ?? []).some(
+        g =>
+            !g.organizerId &&
+            !g.eventId &&
+            g.scope === 'GLOBAL' &&
+            isPlatformOnly(g.action, g.resource),
+    )

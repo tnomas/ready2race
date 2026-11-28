@@ -330,7 +330,7 @@ const FormatRow = ({
             more={
                 <>
                     {t('event.timing.formatsHint.1')}
-                    <TextLink to={'/config'} search={{tab: 'lists-timing'}} hash={'startlists'}>
+                    <TextLink to={'/organizer/templates/timing'}>
                         {t('event.timing.formatsHint.2')}
                     </TextLink>
                     {t('event.timing.formatsHint.3')}

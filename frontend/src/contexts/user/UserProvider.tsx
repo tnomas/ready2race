@@ -28,7 +28,10 @@ import {
     isOrganizerRequired,
     ORGANIZER_HEADER,
     organizerHeaderValue,
+    reachableOrganizers,
     readStoredOrganizer,
+    selectedOrganizer,
+    writeStoredOrganizer,
 } from '@utils/organizerHeader.ts'
 import {enqueueSnackbar} from 'notistack'
 import {
@@ -90,6 +93,8 @@ const UserProvider = ({children}: PropsWithChildren) => {
     // ist, wird mit wachsendem Abstand erneut gefragt; `attempt` zählt die Fehlschläge.
     const [connection, setConnection] = useState<{attempt: number; detail: string} | null>(null)
     const [slowStart, setSlowStart] = useState(false)
+    // Gemerkte Auswahl des Ausrichters der Verwaltung (ADR-0127); geschrieben nur über `selectOrganizer`.
+    const [storedOrganizer, setStoredOrganizer] = useState<string | null>(readStoredOrganizer)
 
     // Für Rückrufe, die einmal registriert werden (Interceptor) oder stabil bleiben sollen
     // (Kontextwert): Sie lesen den Zustand über Refs statt aus der Closure ihres ersten Renders.
@@ -195,8 +200,11 @@ const UserProvider = ({children}: PropsWithChildren) => {
             }
         }
         if (userData.token) {
-            // Ausrichter nur bei mehreren zur Wahl (ADR-0123); mit einem sendet die Oberfläche nichts.
-            const organizer = organizerHeaderValue(userData.userInfo?.grants, readStoredOrganizer())
+            // Ausrichter nur bei mehreren zur Wahl (ADR-0123/0127); mit einem sendet die Oberfläche nichts.
+            const organizer = organizerHeaderValue(
+                reachableOrganizers(userData.userInfo),
+                storedOrganizer,
+            )
             const f = async (req: Request) => {
                 req.headers.set('X-Api-Session', JSON.stringify({token: userData.token}))
                 if (organizer && !req.headers.has(ORGANIZER_HEADER)) {
@@ -208,7 +216,7 @@ const UserProvider = ({children}: PropsWithChildren) => {
             client.interceptors.request.use(f)
             return () => client.interceptors.request.eject(f)
         }
-    }, [userData])
+    }, [userData, storedOrganizer])
 
     const connectionFailed = (detail: string) => {
         setConnection(prev => ({attempt: prev === null ? 0 : prev.attempt + 1, detail}))
@@ -366,6 +374,34 @@ const UserProvider = ({children}: PropsWithChildren) => {
     const logoutRef = useRef(logout)
     logoutRef.current = logout
 
+    // Die eine Stelle, die die Auswahl schreibt. Der Rahmen baut den Inhalt danach neu auf (Schlüssel am
+    // Outlet), die Guards der Routen laufen neu: Keine Daten des vorigen Ausrichters bleiben stehen.
+    const selectOrganizer = useCallback((organizerId: string) => {
+        writeStoredOrganizer(organizerId)
+        setStoredOrganizer(organizerId)
+    }, [])
+
+    // Nach einem Wechsel des Ausrichters laufen die Wächter der Routen mit dem neuen Kontext (der Router
+    // hat ihn zu diesem Zeitpunkt schon); den Inhalt baut der Rahmen mit neuem Schlüssel auf.
+    const firstOrganizer = useRef(true)
+    useEffect(() => {
+        if (firstOrganizer.current) {
+            firstOrganizer.current = false
+            return
+        }
+        void router.invalidate()
+    }, [storedOrganizer])
+
+    // Sitzung neu lesen, ohne die Seite abzubauen: nur die Angaben des Kontos werden ersetzt.
+    const refreshSession = useCallback(async () => {
+        const {data} = await checkUserLogin()
+        const current = userDataRef.current
+        if (data !== undefined && current.authStatus === 'authenticated') {
+            writeSessionUser(data, current.isInApp)
+            setUserData({...current, userInfo: data})
+        }
+    }, [])
+
     const changeLanguage = useCallback(async (language: Language) => {
         await i18next.changeLanguage(language)
         setLanguage(language)
@@ -423,11 +459,16 @@ const UserProvider = ({children}: PropsWithChildren) => {
                     }
                 }, undefined)
 
+        const organizers = reachableOrganizers(userData.userInfo)
         return {
             language,
             changeLanguage,
             loggedIn: true,
             id: userData.userInfo.id,
+            organizers,
+            organizerId: selectedOrganizer(organizers, storedOrganizer),
+            selectOrganizer,
+            refreshSession,
             clubId: userData.userInfo.clubId,
             materialProviderId: userData.userInfo.materialProviderId,
             grants: userData.userInfo.grants,
@@ -436,7 +477,16 @@ const UserProvider = ({children}: PropsWithChildren) => {
             checkPrivilege,
             getPrivilegeScope,
         } satisfies AuthenticatedUser
-    }, [userData, language, changeLanguage, userLogin, userLogoutAction])
+    }, [
+        userData,
+        language,
+        changeLanguage,
+        userLogin,
+        userLogoutAction,
+        storedOrganizer,
+        selectOrganizer,
+        refreshSession,
+    ])
 
     const onDisplayRoute = isDisplayPath(router.state.resolvedLocation.pathname, router.basepath)
 

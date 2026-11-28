@@ -2,7 +2,7 @@ import {Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {updateTemplateGlobal} from '@authorization/privileges.ts'
-import type {ConfigurationTab} from '../../pages/configurationPageLogic.ts'
+import type {OfficeTab} from '../../pages/organizer/organizerTemplatesLogic.ts'
 import {EmptyState} from './EmptyState.tsx'
 import {ButtonLink} from './links.tsx'
 
@@ -16,14 +16,15 @@ export type OrganizerCatalog =
     | 'participantRequirement'
     | 'documentTemplate'
 
-const target: Record<OrganizerCatalog, {tab: ConfigurationTab; hash?: string}> = {
-    bankAccount: {tab: 'organisation'},
-    contact: {tab: 'organisation'},
-    workType: {tab: 'organisation', hash: 'worktypes'},
-    fee: {tab: 'competition-elements'},
-    ratingCategory: {tab: 'competition-elements'},
-    participantRequirement: {tab: 'event-elements'},
-    documentTemplate: {tab: 'event-elements'},
+/** Wo der Katalog gepflegt wird (Bereich „Ausrichter“, ADR-0127); Arbeitsarten unter „Vorlagen: Helfer“. */
+const target: Record<OrganizerCatalog, OfficeTab | 'helpers'> = {
+    bankAccount: 'finance',
+    contact: 'finance',
+    workType: 'helpers',
+    fee: 'competition-elements',
+    ratingCategory: 'competition-elements',
+    participantRequirement: 'event-elements',
+    documentTemplate: 'event-elements',
 }
 
 export type OrganizerCatalogNoticeProps = {
@@ -40,11 +41,17 @@ export type OrganizerCatalogNoticeProps = {
 export const OrganizerCatalogNotice = ({catalog, empty}: OrganizerCatalogNoticeProps) => {
     const {t} = useTranslation()
     const user = useUser()
-    const {tab, hash} = target[catalog]
+    const place = target[catalog]
     const action = user.checkPrivilege(updateTemplateGlobal) ? (
-        <ButtonLink to={'/config'} search={{tab}} hash={hash} size={'small'}>
-            {t('organizerCatalog.open')}
-        </ButtonLink>
+        place === 'helpers' ? (
+            <ButtonLink to={'/organizer/templates/helpers'} size={'small'}>
+                {t('organizerCatalog.open')}
+            </ButtonLink>
+        ) : (
+            <ButtonLink to={'/organizer/templates'} search={{tab: place}} size={'small'}>
+                {t('organizerCatalog.open')}
+            </ButtonLink>
+        )
     ) : undefined
     const who = t(`organizerCatalog.${catalog}.who`)
 
