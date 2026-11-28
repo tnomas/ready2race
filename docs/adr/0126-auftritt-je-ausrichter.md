@@ -1,6 +1,6 @@
 # ADR-0126: Ein Ausrichter hat einen eigenen Auftritt – Kurzadresse, Erscheinungsbild im Kontext, Absendername; ohne Einstellung bleibt alles wie die Installation
 
-- Status: angenommen
+- Status: angenommen; in einem Punkt ersetzt durch [ADR-0128](0128-konto-mails-mailvorlagen-webdav-im-namen-des-ausrichters.md) (Konto-Mails gehen im Namen des Ausrichters der Anfrage, nicht der Installation)
 - Datum: 2026-11-28
 - Bereich: backend | frontend | datenbank | api
 

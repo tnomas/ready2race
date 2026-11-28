@@ -557,3 +557,19 @@ Testclub C3“ (`kieler-testclub-c3`, Leitung eingeladen: `c3-leitung-kiel@test.
 | C3-15 | Rechnungen als Betreiber ohne Auswahl | Auswahl statt Fehler | 28.11. gegen 8141 gesehen |
 | C3-16 | Daten (WebDAV) mit gewähltem Ausrichter | Satz nennt den Ausrichter; Export mit `X-Organizer` | Satz gegen 8141 gesehen; Export selbst offen |
 | C3-17 | Erscheinungsbild eines Ausrichters zurücksetzen | Rückfrage „… sehen danach aus wie die Installation“ | offen |
+
+## Block „Entscheidungen 28.11.“ – Konto-Mails, Mailvorlagen, WebDAV (ADR-0128, 28.11.2026)
+
+Testdaten: Lauf-DB `r2r_apps_b2` (drei Ausrichter: A `ausrichter`, B `review-b` mit Absender, `kieler-testclub-c3`),
+Konto `e28-sprecher-b@test.invalid` (nur Job Sprecher bei B, Sitzung per SQL). Vorschau `b2-vorschau` (5180 → 8141).
+
+| Nr. | Schritt | Erwartung | Stand |
+|---|---|---|---|
+| E28-1 | Ein Ausrichter mit Absender: Registrierung, Passwort zurücksetzen, Vereinsfreigabe | Absendername, Antwortadresse und Vorlage des Ausrichters | per Test (`AccountMailSenderTest`); in der App offen (Registrierung und Passwort verlangen das Captcha) |
+| E28-2 | Zwei Ausrichter, kein Kontext: dieselben drei Mails | Absender und Vorlage der Installation | per Test; in der App offen (Captcha) |
+| E28-3 | Passwort zurücksetzen im Kontext von B | Absender und Vorlage von B | per Test; unangemeldet ohne Kontext nicht auslösbar (`X-Organizer` zählt dort bewusst nicht) |
+| E28-4 | Betreiber ohne Kontext lädt bei genau einem Ausrichter ein | Absender des Ausrichters, Rolle bei ihm; bei zwei Ausrichtern 400 `ORGANIZER_REQUIRED` | per Test (`OrganizerMailSenderTest`) |
+| E28-5 | Sprecher (nur READ TEMPLATE) bei B: `GET`, `PUT`, `DELETE /email/templates`; `GET /organizer` | 403, 403, 403; 200 | per Test; 28.11. per API gegen 8141 gesehen |
+| E28-6 | Derselbe Sprecher öffnet „Erscheinungsbild & Absender“ (`/organizer`) | Seite nur lesend, kein Abschnitt Mailvorlagen, kein Abruf von `/email/templates`, kein 403 | 28.11. gegen 8141 gesehen (Netzwerkliste: nur `/login`, `/organizer`, öffentliche Listen; Konsole nur die bekannten 404 auf `theme.json`) |
+| E28-7 | Migration V202611281300/1310 auf einer DB mit altem Auftrag ohne Ausrichter | Auftrag gehört dem ersten Ausrichter, Spalte not null | per Test (`WebDAVExportOrganizerMigrationTest`); auf `r2r_apps_b2` eingespielt (dort gab es keinen alten Auftrag) |
+| E28-8 | WebDAV-Statusliste als Betreiber mit `X-Organizer` A bzw. B | nur Aufträge des gewählten Ausrichters | per Test (`OrganizerB4aGapsTest`); in der App offen |

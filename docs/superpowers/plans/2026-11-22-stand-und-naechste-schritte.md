@@ -19,12 +19,13 @@ einer Session angewiesen ist.
 | B4a-Rest | Spalten-Vorgaben auf `FIRST_ORGANIZER` abgebaut (23 Spalten) | 0113, 0123 | V202611281000 |
 | B4b (reviewt) | Auftritt je Ausrichter: Stammdaten und Kurzadresse, Einstiegsseite `/o/{Kurzadresse}`, Erscheinungsbild im Kontext, Absendername/Antwortadresse; Lücken aus B4a (Meldungsliste, WebDAV-Export, Mailvorlagen) | 0126 | V202611281100, V202611281200 |
 | C3 | Bereiche „Ausrichter“ und „Plattform“: Ausrichter anlegen (leer oder als Kopie der Vorlagen), auswählen, plattformweite Zuweisungen herabstufen, letzter Betreiber bleibt; Wurzel und Veranstaltungsmenü nach Ausrichter gruppiert | 0127 | – |
+| Entscheidungen 28.11. | Konto-Mails mit Vorlage und Absender des Ausrichters der Anfrage, Einladung eines Betreibers bei einem Ausrichter in dessen Namen (gewollt), Mailvorlagen nur mit UPDATE TEMPLATE, alte WebDAV-Aufträge dem ersten Ausrichter | 0128 | V202611281300, V202611281310 |
 | Restposten 22.11. | Helfer-App (Handeingabe, „Meine Einsätze“), Hinweise zu Katalogen des Ausrichters, Spuren abgeschalteter Apps, Team-Einladungen im Kontext | – | – |
 
 Protokoll des Durchlaufs mit allen Befunden, Korrekturen und Reviews:
 `docs/superpowers/specs/2026-11-21-regatta-durchlauf-protokoll.md`. Offene Handtests:
 `docs/superpowers/specs/2026-11-14-apps-ausrichter-testkatalog.md` (Blöcke A1 bis C2, „Regatta-Durchlauf“ RD-01 bis
-RD-65, B4b, C3). Nächste ADR-Nummer: 0128.
+RD-65, B4b, C3, „Entscheidungen 28.11.“). Nächste ADR-Nummer: 0129.
 
 ## Offen – Stufen
 
@@ -44,11 +45,8 @@ RD-65, B4b, C3). Nächste ADR-Nummer: 0128.
 - Bekommt ein Boot, das im Vorlauf nicht antritt (DNS), einen Platz? (heute: teilt sich den Platz der Ausgeschiedenen)
 - R-13: Wertungskategorie unabhängig vom Jahrgang wählbar – prüfen oder sperren?
 - R-14: Personen anderer Vereine auch im Meldeassistenten melden, nicht nur auf der Wettkampfseite?
-- B4b: Plattform-Mails (Registrierung, Passwort, Vereinsfreigabe) gehen mit dem Absender der Installation, nehmen
-  aber die Mailvorlage des Ausrichters der Anfrage. Soll die Seite „Ausrichter“ diese Vorlagen überhaupt anbieten?
-- B4b: Die Einladung eines Betreibers ohne Ausrichter-Kontext geht bei genau einem Ausrichter in dessen Namen – gewollt?
-- B4b: Mailvorlagen sind über die API für jeden Job mit READ TEMPLATE lesbar (Sprecher, Schiedsrichter …) – so lassen?
-- B4b: Alte WebDAV-Aufträge ohne Ausrichter per Folge-Migration dem ersten Ausrichter zuordnen?
+- ~~B4b: Absender der Konto-Mails, Einladung eines Betreibers, Lesen der Mailvorlagen, alte WebDAV-Aufträge~~ –
+  entschieden und umgesetzt 28.11.2026 (ADR-0128).
 - Eigener Mailserver je Ausrichter (Design 6.6): Zugangsdaten lägen in der Datenbank; bisher nicht gebaut.
 - C3: Soll ein leerer Ausrichter (ohne Veranstaltungen) löschbar sein? Sollen Wettkampf- und Ablauf-Vorlagen und eigene
   Rollen mitkopiert werden? Soll das Systemkonto als Betreiber zählen (heute nicht: die Sperre „letzter Betreiber“ gilt
@@ -76,9 +74,10 @@ RD-65, B4b, C3). Nächste ADR-Nummer: 0128.
   neuen, und der Meldeassistent zeigt das Datum des Tages roh; K-7 der Ergebnis-Dialog sagt nicht, dass Speichern
   die Freigabe zurücknimmt. Dazu: Das Laufmenü bietet bei interner Zeitnahme „Ergebnis von RaceClocker holen“ an;
   eine Nachmeldung bekam Meldungsnummer 1; warum „Kasse“ im Team nicht als Rolle angeboten wird, ist ungeklärt.
-- B4b (Review vom 28.11.): die WebDAV-Statusliste zeigt alte Aufträge ohne Ausrichter in jedem Kontext (nur Betreiber
-  sehen sie); eine unbekannte Kurzadresse lädt einige Sekunden, bevor „gibt es nicht“ erscheint. (Kurzadresse im
-  Wettlauf und Dialogtext „Installation“ mit C3 behoben.)
+- B4b (Review vom 28.11.): eine unbekannte Kurzadresse lädt einige Sekunden, bevor „gibt es nicht“ erscheint.
+  (Kurzadresse im Wettlauf und Dialogtext „Installation“ mit C3 behoben, WebDAV-Statusliste mit ADR-0128.)
+- Konto-Mails bei mehreren Ausrichtern: Registrierung, Passwort und Vereinsfreigabe kommen ohne Kontext an und gehen
+  im Namen der Installation, auch eine Selbstregistrierung mit Wettkämpfen eines Ausrichters (ADR-0128, Konsequenzen).
 - Dänisch ist nirgends gegengelesen.
 
 ## Für den Betrieb vor einem Update der Produktion

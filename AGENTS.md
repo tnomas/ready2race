@@ -223,12 +223,15 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Hintergrundjobs bringen ihn mit (`RequestScope.forOrganizer`, WebDAV-Import: `webdav_import_process.organizer`).
 - **Hintergrundjobs:** DB-Tabellen als Warteschlangen, Scheduler in `Application.kt`
   (E-Mail, Rechnungen, Urkunden, WebDAV, Startsequenzen, RaceClocker-Poll, Aufräumen).
-- **Auftritt und Absender (ADR-0126):** `app/organizer/boundary/organizer.kt` (READ/UPDATE TEMPLATE beim Ausrichter;
-  Einstiegsseite, Logo, Schrift und `GET /event/{id}/theme` öffentlich). Den Absender einer Mail bestimmt nur
-  `EmailService.senderOf` beim Einreihen (`MailSender`: Vorgabe Ausrichter des Kontexts, in Jobs ohne Kontext
-  `MailSender.Organizer(event.organizer)`, Konto-Mails der Plattform `MailSender.Platform`); die technische
-  Absenderadresse bleibt die des SMTP-Kontos. Mailvorlagen verlangen READ/UPDATE TEMPLATE; der WebDAV-Export gehört
-  dem Ausrichter des Kontexts (`webdav_export_process.organizer`).
+- **Auftritt und Absender (ADR-0126, ADR-0128):** `app/organizer/boundary/organizer.kt` (READ/UPDATE TEMPLATE beim
+  Ausrichter; Einstiegsseite, Logo, Schrift und `GET /event/{id}/theme` öffentlich). Den Absender einer Mail bestimmt
+  nur `EmailService.senderOf` beim Einreihen (`MailSender`: Vorgabe Ausrichter des Kontexts, in Jobs ohne Kontext
+  `MailSender.Organizer(event.organizer)`); die technische Absenderadresse bleibt die des SMTP-Kontos. Konto-Mails
+  (Registrierung, Passwort, Vereinsfreigabe) holen Vorlage und Absender zusammen über `EmailService.accountMail`:
+  der Ausrichter der Anfrage (Kontext, sonst der einzige), ohne ihn beide der Installation (`MailSender.Platform`, nur
+  dieser Rückfall); Vorlage und Absender fallen nie auseinander. Mailvorlagen lesen und schreiben nur mit UPDATE
+  TEMPLATE beim Ausrichter (READ TEMPLATE reicht nicht). Jeder WebDAV-Export-Auftrag gehört einem Ausrichter
+  (`webdav_export_process.organizer` Pflicht, alte Aufträge dem ersten); die Statusliste zeigt nur die des Kontexts.
 - **Plattform (ADR-0127):** `app/organizer/boundary/platform.kt` – Ausrichter anlegen (auch als Kopie der Vorlagen,
   `OrganizerTemplateCopy`) und pflegen, plattformweite Zuweisungen herabstufen; READ/UPDATE ADMINISTRATION. Betreiber =
   Konto außer dem Systemkonto mit plattformweiter Rolle mit vollem Plattform-Recht; jeder Schreibweg, der plattformweite
