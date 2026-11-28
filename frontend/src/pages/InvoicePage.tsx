@@ -5,6 +5,7 @@ import {useTranslation} from 'react-i18next'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {getInvoices} from '@api/sdk.gen'
 import {PageHeader} from '@components/ui'
+import OrganizerGate from '@components/organizer/OrganizerGate.tsx'
 
 const InvoicePage = () => {
     const {t} = useTranslation()
@@ -14,8 +15,9 @@ const InvoicePage = () => {
         entityUpdate: false,
     })
 
+    // Rechnungen gehören dem Ausrichter: bei mehreren ohne Auswahl erst wählen (ADR-0127).
     return (
-        <>
+        <OrganizerGate>
             <PageHeader title={t('invoice.invoices')} />
             <InvoiceTable
                 {...invoiceAdministrationProps.table}
@@ -23,7 +25,7 @@ const InvoicePage = () => {
                     getInvoices({signal, query: {...params}})
                 }
             />
-        </>
+        </OrganizerGate>
     )
 }
 
