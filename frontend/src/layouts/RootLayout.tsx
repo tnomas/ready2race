@@ -32,6 +32,7 @@ import {useEventPlace} from '../pages/event/useEventPlace.ts'
 import {inactiveAppAt} from '../pages/event/eventApps.ts'
 import AppNotActivatedState from '@components/event/AppNotActivatedState.tsx'
 import EventUserScope from '@contexts/user/EventUserScope.tsx'
+import {workplaceCoversFrame} from './frameLogic.ts'
 
 /** Innere Inhaltsbreite des Verwaltungsrahmens (der Rahmen selbst ist vollflächig). */
 const CONTENT_MAX_WIDTH = 1600
@@ -84,6 +85,9 @@ const RootLayoutFrame = () => {
     const showSidebar = eventId === null || place !== null
     // Tiefer Link in eine abgeschaltete App (ADR-0125): der Rahmen zeigt den Zustand statt der Seite.
     const inactiveApp = eventLoc ? inactiveAppAt(eventLoc, user) : null
+    // Unter einem Vollbild-Arbeitsplatz gibt es keinen Rahmen: unsichtbar, aber sonst im
+    // Zugänglichkeitsbaum und in der Tab-Reihenfolge (`workplaceCoversFrame`).
+    const frameCovered = workplaceCoversFrame(eventLoc, inactiveApp !== null)
 
     const location = useLocation()
     const matchRoute = useMatchRoute()
@@ -124,110 +128,116 @@ const RootLayoutFrame = () => {
                     flexDirection: 'column',
                     bgcolor: 'canvas',
                 }}>
-                <AppBar position={'static'}>
-                    <Toolbar sx={{justifyContent: 'space-between', gap: 1}}>
-                        <Stack
-                            direction={'row'}
-                            spacing={{xs: 1, sm: 2}}
-                            alignItems={'center'}
-                            sx={{minWidth: 0}}>
-                            {isMobile && showSidebar && (
-                                <IconButton
-                                    edge={'start'}
-                                    aria-label={
-                                        drawerExpanded
-                                            ? t('navigation.sidebar.collapse')
-                                            : t('navigation.sidebar.expand')
-                                    }
-                                    aria-expanded={drawerExpanded}
-                                    onClick={() => setDrawerExpanded(prev => !prev)}>
-                                    {drawerExpanded ? <MenuOpen /> : <Menu />}
-                                </IconButton>
-                            )}
-                            <Box
-                                component={'img'}
-                                src={logo}
-                                alt={'Ready2Race Logo'}
-                                sx={{
-                                    height: {xs: 24, sm: 32, md: 40},
-                                    width: 'auto',
-                                    // Unter md braucht die Veranstaltung den Platz.
-                                    display: {
-                                        xs: user.loggedIn ? 'none' : 'block',
-                                        md: 'block',
-                                    },
-                                }}
-                            />
-                            {customLogo && !(user.loggedIn && isMobile) && (
-                                <>
-                                    <Typography
-                                        variant={'subtitle2'}
-                                        color={'text.secondary'}
-                                        sx={{display: {xs: 'none', sm: 'block'}}}>
-                                        {t('common.for')}
-                                    </Typography>
-                                    <Box
-                                        component={'img'}
-                                        src={customLogo}
-                                        alt={'Custom Logo'}
-                                        sx={{height: {xs: 24, sm: 32, md: 40}, width: 'auto'}}
-                                    />
-                                </>
-                            )}
-                            {user.loggedIn && !isFullscreenWorkplace && (
-                                <Stack
-                                    direction={'row'}
-                                    alignItems={'center'}
-                                    spacing={0.5}
-                                    sx={{minWidth: 0, pl: {xs: 0, sm: 1}}}>
-                                    <Divider
-                                        orientation={'vertical'}
-                                        flexItem
-                                        sx={{display: {xs: 'none', md: 'block'}, mr: 1}}
-                                    />
-                                    <EventSwitcher
-                                        eventId={eventId}
-                                        place={place}
-                                        compact={isPhone}
-                                    />
-                                    {eventId !== null && (
-                                        <AppSwitcher
+                {!frameCovered && (
+                    <AppBar position={'static'}>
+                        <Toolbar sx={{justifyContent: 'space-between', gap: 1}}>
+                            <Stack
+                                direction={'row'}
+                                spacing={{xs: 1, sm: 2}}
+                                alignItems={'center'}
+                                sx={{minWidth: 0}}>
+                                {isMobile && showSidebar && (
+                                    <IconButton
+                                        edge={'start'}
+                                        aria-label={
+                                            drawerExpanded
+                                                ? t('navigation.sidebar.collapse')
+                                                : t('navigation.sidebar.expand')
+                                        }
+                                        aria-expanded={drawerExpanded}
+                                        onClick={() => setDrawerExpanded(prev => !prev)}>
+                                        {drawerExpanded ? <MenuOpen /> : <Menu />}
+                                    </IconButton>
+                                )}
+                                <Box
+                                    component={'img'}
+                                    src={logo}
+                                    alt={'Ready2Race Logo'}
+                                    sx={{
+                                        height: {xs: 24, sm: 32, md: 40},
+                                        width: 'auto',
+                                        // Unter md braucht die Veranstaltung den Platz.
+                                        display: {
+                                            xs: user.loggedIn ? 'none' : 'block',
+                                            md: 'block',
+                                        },
+                                    }}
+                                />
+                                {customLogo && !(user.loggedIn && isMobile) && (
+                                    <>
+                                        <Typography
+                                            variant={'subtitle2'}
+                                            color={'text.secondary'}
+                                            sx={{display: {xs: 'none', sm: 'block'}}}>
+                                            {t('common.for')}
+                                        </Typography>
+                                        <Box
+                                            component={'img'}
+                                            src={customLogo}
+                                            alt={'Custom Logo'}
+                                            sx={{height: {xs: 24, sm: 32, md: 40}, width: 'auto'}}
+                                        />
+                                    </>
+                                )}
+                                {user.loggedIn && !isFullscreenWorkplace && (
+                                    <Stack
+                                        direction={'row'}
+                                        alignItems={'center'}
+                                        spacing={0.5}
+                                        sx={{minWidth: 0, pl: {xs: 0, sm: 1}}}>
+                                        <Divider
+                                            orientation={'vertical'}
+                                            flexItem
+                                            sx={{display: {xs: 'none', md: 'block'}, mr: 1}}
+                                        />
+                                        <EventSwitcher
                                             eventId={eventId}
                                             place={place}
                                             compact={isPhone}
                                         />
-                                    )}
-                                </Stack>
-                            )}
-                            {showModeChip && !isMobile && (
-                                <Chip
-                                    size={'small'}
-                                    label={Config.mode === 'development' ? 'Dev-Mode' : 'Test-Mode'}
-                                    color={Config.mode === 'development' ? 'warning' : 'secondary'}
-                                    sx={{fontWeight: 600}}
-                                />
-                            )}
-                        </Stack>
-                        <Stack
-                            direction={'row'}
-                            spacing={1}
-                            alignItems={'center'}
-                            sx={{flexShrink: 0}}>
-                            {eventLoc !== null && user.loggedIn && (
-                                <AppSettingsButton
-                                    eventId={eventLoc.eventId}
-                                    location={eventLoc}
-                                    place={place}
-                                />
-                            )}
-                            {user.loggedIn && !isFullscreenWorkplace && <QuickJump />}
-                            {!languageSet && <LanguageWidget />}
-                            <UserWidget />
-                        </Stack>
-                    </Toolbar>
-                </AppBar>
+                                        {eventId !== null && (
+                                            <AppSwitcher
+                                                eventId={eventId}
+                                                place={place}
+                                                compact={isPhone}
+                                            />
+                                        )}
+                                    </Stack>
+                                )}
+                                {showModeChip && !isMobile && (
+                                    <Chip
+                                        size={'small'}
+                                        label={
+                                            Config.mode === 'development' ? 'Dev-Mode' : 'Test-Mode'
+                                        }
+                                        color={
+                                            Config.mode === 'development' ? 'warning' : 'secondary'
+                                        }
+                                        sx={{fontWeight: 600}}
+                                    />
+                                )}
+                            </Stack>
+                            <Stack
+                                direction={'row'}
+                                spacing={1}
+                                alignItems={'center'}
+                                sx={{flexShrink: 0}}>
+                                {eventLoc !== null && user.loggedIn && (
+                                    <AppSettingsButton
+                                        eventId={eventLoc.eventId}
+                                        location={eventLoc}
+                                        place={place}
+                                    />
+                                )}
+                                {user.loggedIn && !isFullscreenWorkplace && <QuickJump />}
+                                {!languageSet && <LanguageWidget />}
+                                <UserWidget />
+                            </Stack>
+                        </Toolbar>
+                    </AppBar>
+                )}
                 <Box sx={{display: 'flex', position: 'relative', flex: 1}}>
-                    {!showSidebar ? null : isMobile ? (
+                    {!showSidebar || frameCovered ? null : isMobile ? (
                         <Drawer
                             variant="temporary"
                             open={drawerExpanded}
