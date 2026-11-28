@@ -4680,7 +4680,8 @@
         "noSelection": "Bitte wählen Sie mindestens einen Datentyp zum Importieren aus",
         "failed": "Beim Importieren der Daten ist ein Fehler aufgetreten",
         "loadFolders": "Beim Laden der verfügbaren Ordner vom WebDAV-Server ist ein Fehler aufgetreten",
-        "loadOptions": "Beim Laden der verfügbaren Importoptionen ist ein Fehler aufgetreten"
+        "loadOptions": "Beim Laden der verfügbaren Importoptionen ist ein Fehler aufgetreten",
+        "unreachable": "Der WebDAV-Server antwortet nicht. Prüfen Sie Adresse und Zugang in der Konfiguration der Installation oder versuchen Sie es später erneut."
       },
       "noEventsAvailable": "Keine Veranstaltungen zum Importieren verfügbar",
       "success": "Import erfolgreich gestartet",

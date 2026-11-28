@@ -6,11 +6,30 @@ import de.lambda9.ready2race.backend.app.webDAV.entity.WebDAVExportType
 import de.lambda9.ready2race.backend.config.Config
 import de.lambda9.tailwind.core.KIO
 import de.lambda9.tailwind.core.KIO.Companion.unit
+import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.http.*
+import kotlinx.coroutines.CancellationException
 import java.text.Normalizer
 import java.util.*
 
 object WebDAVService {
+
+    private val logger = KotlinLogging.logger {}
+
+    /**
+     * Ein Abruf beim WebDAV-Server, der ihn nicht erreicht (Verbindung abgelehnt, Zeitüberschreitung,
+     * Name unbekannt), ist ein Zustand draußen, kein Defekt: `null` statt einer Ausnahme, die als 500
+     * mit Stapel endete. Abbrüche der Koroutine laufen weiter.
+     */
+    suspend fun <T> reachServer(block: suspend () -> T): T? =
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn { "WebDAV server not reachable: ${e::class.simpleName}: ${e.message}" }
+            null
+        }
 
     /**
      * Umlaute lassen sich in Unicode auf zwei Arten schreiben: zusammengesetzt (NFC, „ü" als ein

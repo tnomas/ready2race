@@ -11971,6 +11971,7 @@ paths:
   /webDAV/import/options:
     get:
       operationId: getWebDAVImportOptionFolders
+      description: "Folders on the configured WebDAV server. 502 WEBDAV_UNREACHABLE if the server does not answer (connection refused, timeout, unknown host)."
       responses:
         200:
           description: WebDAV import options successfully retrieved
@@ -11999,6 +12000,7 @@ paths:
           type: string
     get:
       operationId: getWebDAVImportOptionTypes
+      description: "Data types and events in the manifest of a folder. 502 WEBDAV_UNREACHABLE if the server does not answer."
       responses:
         200:
           description: WebDAV import types successfully retrieved
@@ -12016,6 +12018,8 @@ paths:
           $ref: '#/components/responses/404'
         500:
           $ref: '#/components/responses/500'
+        502:
+          $ref: '#/components/responses/502'
 
 
   /event/{eventId}/competition/{competitionId}/competitionExecution/challenge/team-results/{competitionRegistrationId}:
@@ -14660,6 +14664,7 @@ components:
         - PARTICIPANT_EMAIL_MISSING
         - PARTICIPANT_ALREADY_LINKED
         - ACCOUNT_ALREADY_LINKED_IN_CLUB
+        - WEBDAV_UNREACHABLE
 
     Gender:
       type: string

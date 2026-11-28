@@ -83,12 +83,17 @@ object WebDAVImportService {
                         </d:propfind>
                     """.trimIndent()
 
-        val resp = client.request(propfindUrl) {
-            method = HttpMethod("PROPFIND")
-            header("Authorization", authHeader)
-            header("Depth", "1")
-            setBody(propfindBody)
-            contentType(ContentType.Application.Xml)
+        val resp = WebDAVService.reachServer {
+            client.request(propfindUrl) {
+                method = HttpMethod("PROPFIND")
+                header("Authorization", authHeader)
+                header("Depth", "1")
+                setBody(propfindBody)
+                contentType(ContentType.Application.Xml)
+            }
+        } ?: run {
+            client.close()
+            return KIO.fail(WebDAVError.ServerUnreachable)
         }
 
         !KIO.failOn(!resp.status.isSuccess()) {
@@ -151,9 +156,14 @@ object WebDAVImportService {
             pathSegments = "$folderName/manifest.json"
         )
 
-        val manifestResponse = client.request(manifestUrl) {
-            method = HttpMethod.Get
-            header("Authorization", authHeader)
+        val manifestResponse = WebDAVService.reachServer {
+            client.request(manifestUrl) {
+                method = HttpMethod.Get
+                header("Authorization", authHeader)
+            }
+        } ?: run {
+            client.close()
+            return KIO.fail(WebDAVError.ServerUnreachable)
         }
 
         if (!manifestResponse.status.isSuccess()) {

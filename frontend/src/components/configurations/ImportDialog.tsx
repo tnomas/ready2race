@@ -1,5 +1,6 @@
 import React, {memo, useState, useCallback, useMemo} from 'react'
 import {
+    Alert,
     Button,
     DialogActions,
     DialogContent,
@@ -24,6 +25,7 @@ import {
     importDataFromWebDav,
 } from '@api/sdk.gen.ts'
 import Throbber from '@components/Throbber.tsx'
+import {webDavLoadErrorKey} from './webDavError.ts'
 import {ImportForm, useImportDependencies} from '@components/configurations/common.ts'
 import SelectAllCheckbox from './SelectAllCheckbox'
 import FormInputLabel from '@components/form/input/FormInputLabel.tsx'
@@ -53,18 +55,16 @@ const ImportDialog = memo(
 
         const [submitting, setSubmitting] = useState<boolean>(false)
 
-        const {data: foldersData, pending: foldersPending} = useFetch(
-            signal => getWebDavImportOptionFolders({signal}),
-            {
-                onResponse: ({error}) => {
-                    if (error) {
-                        feedback.error(t('webDAV.import.error.loadFolders'))
-                    }
-                },
-                deps: [dialogOpen],
-                preCondition: () => dialogOpen,
-            },
-        )
+        // Ein gescheiterter Abruf der Ordner steht im Dialog selbst (eine Einblendung verschwindet,
+        // und der Dialog bliebe leer); ein unerreichbarer Server bekommt einen eigenen Satz.
+        const {
+            data: foldersData,
+            pending: foldersPending,
+            error: foldersError,
+        } = useFetch(signal => getWebDavImportOptionFolders({signal}), {
+            deps: [dialogOpen],
+            preCondition: () => dialogOpen,
+        })
 
         const {data: optionsData, pending: optionsPending} = useFetch(
             signal =>
@@ -75,7 +75,7 @@ const ImportDialog = memo(
             {
                 onResponse: ({data, error}) => {
                     if (error) {
-                        feedback.error(t('webDAV.import.error.loadOptions'))
+                        feedback.error(t(webDavLoadErrorKey(error, 'options')))
                         setFormData({
                             selectedFolder: '',
                             checkedResources: [],
@@ -267,6 +267,10 @@ const ImportDialog = memo(
                 <DialogContent sx={{display: 'flex', flexDirection: 'column'}}>
                     {foldersPending ? (
                         <Throbber />
+                    ) : foldersError ? (
+                        <Alert severity={'error'} sx={{mt: 1}}>
+                            {t(webDavLoadErrorKey(foldersError, 'folders'))}
+                        </Alert>
                     ) : (
                         <>
                             <TextField

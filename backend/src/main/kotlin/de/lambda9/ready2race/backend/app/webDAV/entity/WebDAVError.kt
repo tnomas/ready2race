@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.webDAV.entity
 
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.calls.responses.ApiError
+import de.lambda9.ready2race.backend.calls.responses.ErrorCode
 import io.ktor.http.*
 import java.util.*
 
@@ -32,6 +33,7 @@ sealed interface WebDAVError {
 
         override fun respond(): ApiError = ApiError(
             status = when (this) {
+                ServerUnreachable -> HttpStatusCode.BadGateway
                 ConfigIncomplete -> HttpStatusCode.BadRequest
                 is CannotMakeFolder -> HttpStatusCode.BadGateway
                 ExportFolderAlreadyExists -> HttpStatusCode.Conflict
@@ -48,6 +50,10 @@ sealed interface WebDAVError {
                 OnlyDataImportsAllowed -> HttpStatusCode.BadGateway
             },
             message = message,
+            errorCode = when (this) {
+                ServerUnreachable -> ErrorCode.WEBDAV_UNREACHABLE
+                else -> null
+            },
         )
     }
 
@@ -60,6 +66,9 @@ sealed interface WebDAVError {
 
     data object ManifestExportFailed : WebDAVExternError("Failed to export manifest.json file to the WebDAV Server.")
     data object CannotListFolders : WebDAVExternError("Failed to list folders from the WebDAV Server.")
+
+    /** Der Server antwortet gar nicht (Verbindung abgelehnt, Zeitüberschreitung, Name unbekannt). */
+    data object ServerUnreachable : WebDAVExternError("The WebDAV server could not be reached.")
     data object ManifestNotFound : WebDAVExternError("Manifest.json file not found in the specified folder.")
     data object ManifestParsingFailed : WebDAVExternError("Failed to parse manifest.json file from the WebDAV Server.")
     data object OnlyDataImportsAllowed : WebDAVExternError("Only Data import types allowed.")

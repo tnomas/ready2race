@@ -9,6 +9,7 @@ import io.ktor.http.*
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 
 /**
@@ -46,6 +47,25 @@ class WebDAVImportOptionsHttpIT {
 
         assertEquals(HttpStatusCode.BadRequest, response.status, response.bodyAsText())
         assertContains(response.bodyAsText(), "folder name")
+    }
+
+    /**
+     * Der Test-WebDAV-Server (`https://localhost`, siehe `testing.kt`) antwortet nicht. Das ist kein
+     * Defekt der Anwendung, sondern ein Zustand draußen: 502 mit Fehlercode, ohne Stapel im Rumpf.
+     */
+    @Test
+    fun einUnerreichbarerServerIstEinFehlerMitCodeKeinDefekt() = testApplicationComprehension {
+        val session = login()
+
+        listOf("/api/webDAV/import/options", "/api/webDAV/import/options/ordner").forEach { path ->
+            val response = client.get(path) {
+                header("X-Api-Session", session)
+            }
+            val body = response.bodyAsText()
+            assertEquals(HttpStatusCode.BadGateway, response.status, "$path: $body")
+            assertContains(body, "WEBDAV_UNREACHABLE")
+            assertFalse(body.contains("Exception"), "$path: kein Stapel im Rumpf")
+        }
     }
 
     private suspend fun TestApplicationComprehensionScope<JEnv>.login(): String {

@@ -7363,6 +7363,9 @@ export const getWebDavImportStatus = <ThrowOnError extends boolean = false>(
     })
 }
 
+/**
+ * Folders on the configured WebDAV server. 502 WEBDAV_UNREACHABLE if the server does not answer (connection refused, timeout, unknown host).
+ */
 export const getWebDavImportOptionFolders = <ThrowOnError extends boolean = false>(
     options?: OptionsLegacyParser<unknown, ThrowOnError>,
 ) => {
@@ -7376,6 +7379,9 @@ export const getWebDavImportOptionFolders = <ThrowOnError extends boolean = fals
     })
 }
 
+/**
+ * Data types and events in the manifest of a folder. 502 WEBDAV_UNREACHABLE if the server does not answer.
+ */
 export const getWebDavImportOptionTypes = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<GetWebDavImportOptionTypesData, ThrowOnError>,
 ) => {

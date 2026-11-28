@@ -214,6 +214,9 @@ enum ErrorCode {
 
   /** Das Konto ist in diesem Verein schon mit einer anderen Person verbunden; 409 (ADR-0129). */
   ACCOUNT_ALREADY_LINKED_IN_CLUB;
+
+  /** Der WebDAV-Server antwortet nicht (Verbindung, Zeitüberschreitung, Name); 502, kein Defekt. */
+  WEBDAV_UNREACHABLE;
 }
 
 model ApiResponse<Status, Body> {

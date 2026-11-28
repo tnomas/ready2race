@@ -4680,7 +4680,8 @@
         "noSelection": "Vælg venligst mindst én datatype til import",
         "failed": "Der opstod en fejl ved import af data",
         "loadFolders": "Der opstod en fejl ved indlæsning af tilgængelige mapper fra WebDAV-serveren",
-        "loadOptions": "Der opstod en fejl ved indlæsning af tilgængelige importmuligheder"
+        "loadOptions": "Der opstod en fejl ved indlæsning af tilgængelige importmuligheder",
+        "unreachable": "WebDAV-serveren svarer ikke. Kontrollér adresse og adgang i installationens konfiguration, eller prøv igen senere."
       },
       "noEventsAvailable": "Ingen arrangementer tilgængelige til import",
       "success": "Import startet",

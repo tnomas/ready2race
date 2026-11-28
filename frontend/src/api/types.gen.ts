@@ -1873,6 +1873,7 @@ export type ErrorCode =
     | 'PARTICIPANT_EMAIL_MISSING'
     | 'PARTICIPANT_ALREADY_LINKED'
     | 'ACCOUNT_ALREADY_LINKED_IN_CLUB'
+    | 'WEBDAV_UNREACHABLE'
 
 /**
  * Wählbare App einer Veranstaltung; Kennungen des App-Verzeichnisses (ADR-0125). Die App Verein ist nicht wählbar.

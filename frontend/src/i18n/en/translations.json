@@ -4680,7 +4680,8 @@
         "noSelection": "Please select at least one data type to import",
         "failed": "An error occurred while importing the data",
         "loadFolders": "An error occurred when loading the available folders from the WebDAV Server",
-        "loadOptions": "An error occurred when loading the available import options"
+        "loadOptions": "An error occurred when loading the available import options",
+        "unreachable": "The WebDAV server does not respond. Check the address and access in the installation's configuration or try again later."
       },
       "noEventsAvailable": "No events available to import",
       "success": "Import successfully started",

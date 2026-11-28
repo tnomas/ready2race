@@ -140,11 +140,15 @@ object WebDAVExportService {
             asCollection = true
         )
 
-        val checkFolderResponse =
+        val checkFolderResponse = WebDAVService.reachServer {
             client.request(checkFolderUrl) {
                 method = HttpMethod("PROPFIND")
                 header("Authorization", authHeader)
             }
+        } ?: run {
+            client.close()
+            return KIO.fail(WebDAVError.ServerUnreachable)
+        }
 
         !KIO.failOn(checkFolderResponse.status.isSuccess()) {
             client.close()

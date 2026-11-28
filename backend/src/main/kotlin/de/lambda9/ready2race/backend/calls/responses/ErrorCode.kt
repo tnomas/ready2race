@@ -216,4 +216,7 @@ enum class ErrorCode {
 
     /** Das Konto ist in diesem Verein schon mit einer anderen Person verbunden (ADR-0129). */
     ACCOUNT_ALREADY_LINKED_IN_CLUB,
+
+    /** Der WebDAV-Server antwortet nicht (Verbindung, Zeitüberschreitung, Name); 502, kein Defekt. */
+    WEBDAV_UNREACHABLE,
 }
