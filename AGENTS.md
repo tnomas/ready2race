@@ -228,14 +228,17 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   nur `EmailService.senderOf` beim Einreihen (`MailSender`: Vorgabe Ausrichter des Kontexts, in Jobs ohne Kontext
   `MailSender.Organizer(event.organizer)`); die technische Absenderadresse bleibt die des SMTP-Kontos. Konto-Mails
   (Registrierung, Passwort, Vereinsfreigabe) holen Vorlage und Absender zusammen über `EmailService.accountMail`:
-  der Ausrichter der Anfrage (Kontext, sonst der einzige), ohne ihn beide der Installation (`MailSender.Platform`, nur
-  dieser Rückfall); Vorlage und Absender fallen nie auseinander. Mailvorlagen lesen und schreiben nur mit UPDATE
+  der Ausrichter der Anfrage (Kontext, sonst der einzige; bei einer Registrierung mit Wettkämpfen der Ausrichter
+  ihrer Veranstaltung, nie ein vom Anfragenden frei gewählter), ohne ihn beide der Installation
+  (`MailSender.Platform`, nur dieser Rückfall); Vorlage und Absender fallen nie auseinander. Mailvorlagen lesen und schreiben nur mit UPDATE
   TEMPLATE beim Ausrichter (READ TEMPLATE reicht nicht). Jeder WebDAV-Export-Auftrag gehört einem Ausrichter
   (`webdav_export_process.organizer` Pflicht, alte Aufträge dem ersten); die Statusliste zeigt nur die des Kontexts.
 - **Plattform (ADR-0127):** `app/organizer/boundary/platform.kt` – Ausrichter anlegen (auch als Kopie der Vorlagen,
   `OrganizerTemplateCopy`) und pflegen, plattformweite Zuweisungen herabstufen; READ/UPDATE ADMINISTRATION. Betreiber =
   Konto außer dem Systemkonto mit plattformweiter Rolle mit vollem Plattform-Recht; jeder Schreibweg, der plattformweite
-  Zuweisungen oder Rollenrechte ändert, ruft danach `PlatformOperators.requireRemaining` (409 `LAST_OPERATOR`).
+  Zuweisungen oder Rollenrechte ändert, ruft danach `PlatformOperators.requireRemaining` (409 `LAST_OPERATOR`, unter
+  Transaktionssperre). Herabstufen weitet nie aus: zur Leitung des Ausrichters wird eine Rolle nur, wenn sie deren
+  Rechte schon trägt, sonst 409 `DEMOTE_WOULD_WIDEN`.
   `GET /login` nennt die erreichbaren Ausrichter (`organizers`).
 - **Websockets:** `/api/ws/event/{eventId}/{timing|info|board/{id}|stream/{id}}`; Änderungen werden
   über Change-Marker und Broadcaster (`eventInfo`, `timing`, `stream`) verteilt.
