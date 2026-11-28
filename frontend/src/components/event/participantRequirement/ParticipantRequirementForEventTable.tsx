@@ -72,8 +72,8 @@ const ParticipantRequirementForEventTable = (
         {
             field: 'active',
             headerName: t('participantRequirement.active'),
-            // Die Tabelle steht in der Seitenfläche des ⚙ (rund 560 px): schmale Spalten für die
-            // Symbole, die Beschreibung unter dem Namen statt als eigene Spalte (R-6).
+            // Schmale Spalten für die Symbole, die Beschreibung unter dem Namen statt als eigene
+            // Spalte (R-6; die Tabelle stand bis ADR-0131 in einer 560 px schmalen Seitenfläche).
             width: 64,
             sortable: false,
             renderCell: ({value}) =>

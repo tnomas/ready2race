@@ -9,7 +9,7 @@ import {PageHeader} from '@components/ui'
 const EventsPage = () => {
     const {t} = useTranslation()
 
-    // Bearbeitet wird eine Veranstaltung in „Veranstaltung einrichten" (ADR-0116), nicht hier.
+    // Bearbeitet wird eine Veranstaltung auf ihrer Einstellungsseite (ADR-0131), nicht hier.
     const administrationProps = useEntityAdministration<EventDto>(t('event.event'), {
         entityUpdate: false,
     })

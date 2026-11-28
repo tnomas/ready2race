@@ -22,7 +22,7 @@ export type {EventSettingsPatch} from './eventSettingsSections.ts'
  * Die EINE Stelle, über die Einstellungen der Veranstaltung geschrieben werden (ADR-0116, ADR-0120).
  *
  * Der Server nimmt sie in sieben Abschnitten an, je Abschnitt mit eigenem Recht (ADR-0119): die
- * Meldestelle schreibt Meldungen, die Kasse die Kasse, „Veranstaltung einrichten" die Stammdaten.
+ * Meldestelle schreibt Meldungen, die Kasse die Kasse, „Einrichten" die Stammdaten.
  * Der Patch wird nach `eventSettingsSections.ts` aufgeteilt; jeder Abschnitt bekommt nur seine
  * geänderten Felder (Teil-Update), geleert wird über `clear`. Frisch lesen vor dem Schreiben ist
  * damit nicht mehr nötig – niemand schickt Felder mit, die er nicht geändert hat. Schreibvorgänge

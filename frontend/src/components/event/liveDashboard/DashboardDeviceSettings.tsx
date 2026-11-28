@@ -46,9 +46,9 @@ type Props = {
 }
 
 /**
- * „Dieses Gerät" der App Schiedsrichter (ADR-0116): die Schalter des Dashboards, bis A3a ein
- * Popover am Zahnrad des Boards. Die Seite rendert sie per Portal in die Seitenfläche, weil
- * Wettkampfliste, Takt und Kurznamen an ihr hängen; alles bleibt geräte-lokal (deviceSettings).
+ * „Dieses Gerät" der App Schiedsrichter: die Schalter des Dashboards, bis A3a ein Popover am
+ * Zahnrad des Boards, heute auf der Einstellungsseite im Abschnitt „Dieses Gerät“
+ * (`DeviceSettingsSection`, ADR-0131); alles bleibt geräte-lokal (deviceSettings).
  * Gruppen: Fokus, Anzeige, Lesbarkeit (Kompakt neben Schriftgröße, beide verrechnen sich),
  * Aktualisierung.
  */

@@ -45,8 +45,8 @@ type Props = {
 }
 
 /**
- * Prüfungsschweregrad je Wettkampf, im Zahnrad der App Schiedsrichter (ADR-0116; bis A3a der
- * Dialog „Prüfungen verwalten"). Gegliedert nach Prüfung, nicht nach Wettkampf: der
+ * Prüfungsschweregrad je Wettkampf, Abschnitt „Prüfungen“ der Einstellungsseite (ADR-0131; bis
+ * A3a der Dialog „Prüfungen verwalten"). Gegliedert nach Prüfung, nicht nach Wettkampf: der
  * Schiedsrichter-Obmann entscheidet über "offene Rechnungen", nicht über "Wettkampf 7".
  * Jede Änderung gilt sofort (Spec 4.5): Der Server ersetzt die ganze Matrix, deshalb schickt jedes
  * Schreiben den jüngsten Stand, und Schreibvorgänge laufen über eine Schlange je Veranstaltung

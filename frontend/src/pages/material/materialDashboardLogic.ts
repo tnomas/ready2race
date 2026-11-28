@@ -5,7 +5,10 @@
  */
 
 /** Reiter in Anzeigereihenfolge; der erste ist der Rückfall. */
-/** „Einstellungen" ist seit A3a kein Reiter mehr, sondern das Zahnrad der App (ADR-0116). */
+/**
+ * „Einstellungen" ist kein Reiter mehr, sondern der Abschnitt „Angebote“ der Einstellungsseite
+ * (ADR-0131).
+ */
 export const MATERIAL_TABS = ['requests', 'assignment', 'damages'] as const
 export type MaterialTab = (typeof MATERIAL_TABS)[number]
 
