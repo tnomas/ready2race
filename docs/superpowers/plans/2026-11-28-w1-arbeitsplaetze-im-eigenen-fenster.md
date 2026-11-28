@@ -29,18 +29,18 @@ Veranstaltung, rechts Zustand · Zahnrad · Vollbild · Schließen. Rückpfeile 
 
 ## Aufgaben
 
-- [ ] Stufenplan committen
-- [ ] `workplaceWindow.test.ts` rot: Name stabil je Arbeitsplatz und Veranstaltung, `sameWorkplacePlace`,
+- [x] Stufenplan committen
+- [x] `workplaceWindow.test.ts` rot: Name stabil je Arbeitsplatz und Veranstaltung, `sameWorkplacePlace`,
       `openWorkplace` (neues Fenster, schon dort, woanders, blockiert), `closeDecision` (aus der Hauptanwendung,
       direkt, einziger Arbeitsplatz, Neuladen), Klick-Handler (Modifikator, Mittelklick); dann grün
-- [ ] `eventApps.test.ts` rot: `appSwitcherEntries` (Leitung: Zeitnahme oben über Posten, unten Leitstand, Regie,
+- [x] `eventApps.test.ts` rot: `appSwitcherEntries` (Leitung: Zeitnahme oben über Posten, unten Leitstand, Regie,
       Sprecher; Regie-Konto nur unten), `workplaceOf`, `soleWorkplace`; `workplaceBackLink`-Test weg; dann grün
-- [ ] Wege umstellen: `areaLinkProps`/`AreaButton`/Seitenleiste, App-Umschalter, Startseite, Schnellsprung (Bereiche
+- [x] Wege umstellen: `areaLinkProps`/`AreaButton`/Seitenleiste, App-Umschalter, Startseite, Schnellsprung (Bereiche
       und Einstellungs-Treffer), Einstellungsseite (Navigation, Suche), Textlinks in den Leitstand
-- [ ] `WorkplaceBar` + `useWorkplaceClose`; Leitstand, Regie, Sprecher umbauen; Rückpfeile weg
-- [ ] Tote Schlüssel und Code entfernen (`workplaceBackLink`, `event.stream.director.back`, `settings.nav.opensWindow`,
+- [x] `WorkplaceBar` + `useWorkplaceClose`; Leitstand, Regie, Sprecher umbauen; Rückpfeile weg
+- [x] Tote Schlüssel und Code entfernen (`workplaceBackLink`, `event.stream.director.back`, `settings.nav.opensWindow`,
       Knöpfe „Einrichten“), i18n de/en/da
-- [ ] Prüfbefehle, Belege im Browser, Übergabe
+- [x] Prüfbefehle, Belege im Browser, Übergabe
 
 ## Entscheidungen
 
@@ -51,3 +51,18 @@ Veranstaltung, rechts Zustand · Zahnrad · Vollbild · Schließen. Rückpfeile 
 - `WorkplaceBar` bekommt zusätzlich `children` (Mitte) und `sx`; `settings`/`fullscreen` optional, `close` ist eine
   Aktion (`button` oder `account`), weil der Leitstand der Helfer-App (`/app/timing/leitstand`) dieselbe Seite nutzt
   und dort zur Postenwahl schließt.
+
+## Stand (28.11.2026)
+
+Commits `483fc4191` (Plan), `ed916f0d4` (Fensterlogik), `7eb616053` (Wege, Kopf, Aufräumen). Prüfung: tsc 0,
+Lint 0 Fehler/80 Warnungen, 229 Dateien/2816 Tests, Build grün.
+
+Im Browser (Vorschau 5179, Abschlussregatta) belegt: Startseite, App-Umschalter, Einstellungsseite und Schnellsprung
+tragen die Arbeitsplätze als Links mit Ziel-Fenster `r2r-<arbeitsplatz>-<veranstaltung>`, `rel="opener"`, Symbol und
+Namen (Leitung); Köpfe von Leitstand, Regie, Sprecher mit derselben Reihenfolge rechts, Zahnrad schaltet
+„Einrichten“/„Fertig“ bzw. öffnet den Dialog, kein Rückpfeil; „Schließen“ im direkt geöffneten Leitstand führt auf die
+Startseite; Regie-Konto landet direkt in der Regie, dort Konto-Menü mit „Abmelden“; 375 px ohne Überlauf.
+
+Nicht belegbar im Browser-Pane: echtes zweites Fenster. Der Pane gibt `window.open` nicht her (`null`) und folgt
+Links mit Ziel-Fenster im selben Tab – zweiter Klick, „nach vorn holen“, kein Neuladen und „Schließen“ im aus der
+Hauptanwendung geöffneten Fenster sind Handtests.
