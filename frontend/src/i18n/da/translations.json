@@ -3342,7 +3342,7 @@
       "SELF": "Egen konto",
       "CLUB": "Klub",
       "EVENT": "Arrangement",
-      "ORGANIZER": "Organisator",
+      "ORGANIZER": "Arrangør",
       "GLOBAL": "Alle"
     },
     "deviation": {
@@ -5327,7 +5327,7 @@
       "withoutNumberMatchSummary_other": "{{count}} hold uden nummerlighed: Intet aktivt stykke i flåden bærer deres tilmeldingsnummer.",
       "deviatingMatches_one": "startnummer afviger i {{count}} heat",
       "deviatingMatches_other": "startnummer afviger i {{count}} heats",
-      "deviatingMatchesHint": "I disse heats bærer båden ikke det startnummer, holdet starter med der. Tavler, dommer-dashboard og heatkort viser „afviger“. Færdiggør arrangøren med „Tildel tilmeldingsnumre efter bådnumre“, er startnummeret tilmeldingsnummeret; så er der kun en afvigelse, hvor et stykke med et andet nummer bruges."
+      "deviatingMatchesHint": "I disse heats bærer båden ikke det startnummer, holdet starter med der. Tavler, dommer-dashboard og heatkort viser „afviger“. Færdiggør regattakontoret med „Tildel tilmeldingsnumre efter bådnumre“, er startnummeret tilmeldingsnummeret; så er der kun en afvigelse, hvor et stykke med et andet nummer bruges."
     },
     "conflict": {
       "OVERLAP": "Overlap",

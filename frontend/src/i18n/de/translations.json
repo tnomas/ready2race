@@ -3342,7 +3342,7 @@
       "SELF": "Eigenes Konto",
       "CLUB": "Verein",
       "EVENT": "Veranstaltung",
-      "ORGANIZER": "Veranstalter",
+      "ORGANIZER": "Ausrichter",
       "GLOBAL": "Gesamt"
     },
     "deviation": {
@@ -5327,7 +5327,7 @@
       "withoutNumberMatchSummary_other": "{{count}} Teams ohne Nummerngleichheit: Ihre Meldungsnummer trägt kein aktives Stück der Flotte.",
       "deviatingMatches_one": "Startnummer weicht in {{count}} Lauf ab",
       "deviatingMatches_other": "Startnummer weicht in {{count}} Läufen ab",
-      "deviatingMatchesHint": "In diesen Läufen trägt das Boot nicht die Startnummer, unter der das Team dort startet. Boards, Schiedsrichter-Dashboard und Lauf-Karte zeigen „abweichend“. Fixiert der Veranstalter mit „Meldungsnummern nach Bootsnummern“, ist die Startnummer die Meldungsnummer; dann bleibt eine Abweichung nur, wo ein Stück mit anderer Nummer fährt."
+      "deviatingMatchesHint": "In diesen Läufen trägt das Boot nicht die Startnummer, unter der das Team dort startet. Boards, Schiedsrichter-Dashboard und Lauf-Karte zeigen „abweichend“. Fixiert das Regattabüro mit „Meldungsnummern nach Bootsnummern“, ist die Startnummer die Meldungsnummer; dann bleibt eine Abweichung nur, wo ein Stück mit anderer Nummer fährt."
     },
     "conflict": {
       "OVERLAP": "Überschneidung",
