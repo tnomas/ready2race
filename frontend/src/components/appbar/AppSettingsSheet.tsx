@@ -208,17 +208,27 @@ const AppSettingsSheet = ({
         const id = sectionAnchor(request.section)
         // Die Abschnitte laden nach und verschieben das Ziel; nachkorrigiert wird, bis die Person
         // selbst scrollt (Rad, Berührung, Taste), höchstens sechs Sekunden lang.
-        const box = scrollRef.current
+        // Der Behälter wird erst im Takt gegriffen: Öffnet die Fläche per Adresse, hängt die
+        // Schublade ihren Inhalt erst nach diesem Effekt ein (Portal), `scrollRef` ist hier noch leer.
+        let box: HTMLElement | null = null
         let userScrolled = false
         const stop = () => {
             userScrolled = true
         }
         const events = ['wheel', 'touchmove', 'keydown'] as const
-        events.forEach(e => box?.addEventListener(e, stop, {passive: true}))
-        const started = Date.now()
+        // Die sechs Sekunden zählen ab dem Erscheinen des Abschnitts (bei kaltem Laden kommt er
+        // spät), insgesamt wird höchstens 20 Sekunden gewartet.
+        const opened = Date.now()
+        let found: number | null = null
         const timer = window.setInterval(() => {
+            if (box === null && scrollRef.current !== null) {
+                box = scrollRef.current
+                events.forEach(e => box?.addEventListener(e, stop, {passive: true}))
+            }
             const el = document.getElementById(id)
-            if (userScrolled || Date.now() - started > 6000) {
+            if (el && found === null) found = Date.now()
+            const now = Date.now()
+            if (userScrolled || (found !== null && now - found > 6000) || now - opened > 20000) {
                 window.clearInterval(timer)
                 return
             }
