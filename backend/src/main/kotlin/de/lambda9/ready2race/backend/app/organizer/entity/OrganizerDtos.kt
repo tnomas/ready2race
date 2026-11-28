@@ -29,6 +29,9 @@ data class OrganizerDto(
 /** Kurzadresse: klein, Ziffern und Bindestriche, nicht am Rand (gleiche Regel wie der Check der Tabelle). */
 val organizerShortNamePattern = Regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$")
 
+private val noControlCharacters = Regex("^\\P{Cntrl}*$")
+private val blankOrEmail = Regex("^\\s*$|${emailPattern.pattern}")
+
 data class OrganizerRequest(
     val name: String,
     val shortName: String,
@@ -41,7 +44,12 @@ data class OrganizerRequest(
         this::shortName validate pattern(organizerShortNamePattern),
         this::shortName validate maxLength(60),
         this::mailSenderName validate maxLength(200),
-        this::mailReplyTo validate pattern(emailPattern),
+        // Der Name steht in der From-Kopfzeile jeder Mail des Ausrichters: keine Zeilenumbrüche oder
+        // anderen Steuerzeichen (sonst scheitert jeder Versand bzw. eine Kopfzeile ließe sich anhängen).
+        this::mailSenderName validate pattern(noControlCharacters),
+        this::mailReplyTo validate maxLength(200),
+        // Leer heißt wie beim Namen „wie die Installation“ (der Dienst speichert dann null).
+        this::mailReplyTo validate pattern(blankOrEmail),
     )
 
     companion object {

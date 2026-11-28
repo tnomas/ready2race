@@ -88,6 +88,23 @@ class OrganizerAppearanceTest {
     }
 
     @Test
+    fun `Absendername ohne Steuerzeichen, leere Antwortadresse heisst wie die Installation`() = testApplicationComprehension {
+        !seed()
+        val leadB = !session(Job.OrganizerManagement.roleId, organizer = organizerB)
+        // Ein Zeilenumbruch im Anzeigenamen landet in der From-Kopfzeile jeder Mail des Ausrichters.
+        val crlf = """{"name":"B","shortName":"zweiter","mailSenderName":"Büro\r\nBcc: x@example.org","mailReplyTo":null}"""
+        assertEquals(HttpStatusCode.UnprocessableEntity, request(HttpMethod.Put, "/organizer/$organizerB", leadB, crlf).status)
+        val tab = """{"name":"B","shortName":"zweiter","mailSenderName":"Büro\tB","mailReplyTo":null}"""
+        assertEquals(HttpStatusCode.UnprocessableEntity, request(HttpMethod.Put, "/organizer/$organizerB", leadB, tab).status)
+
+        val blank = """{"name":"B","shortName":"zweiter","mailSenderName":" ","mailReplyTo":""}"""
+        assertEquals(HttpStatusCode.NoContent, request(HttpMethod.Put, "/organizer/$organizerB", leadB, blank).status)
+        val read = json(request(HttpMethod.Get, "/organizer/$organizerB", leadB))
+        assertTrue(read.path("mailSenderName").let { it.isMissingNode || it.isNull })
+        assertTrue(read.path("mailReplyTo").let { it.isMissingNode || it.isNull })
+    }
+
+    @Test
     fun `Einstiegsseite zeigt nur veroeffentlichte Veranstaltungen dieses Ausrichters ohne Absender`() = testApplicationComprehension {
         !seed()
         val page = client.get("/api/organizer/public/ausrichter")
