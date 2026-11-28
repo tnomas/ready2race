@@ -14,12 +14,22 @@ import de.lambda9.ready2race.backend.database.generated.tables.records.Privilege
 import de.lambda9.ready2race.backend.security.RandomUtilities
 import de.lambda9.tailwind.core.KIO
 import de.lambda9.tailwind.core.extensions.kio.traverse
+import de.lambda9.tailwind.core.extensions.kio.orDie
+import de.lambda9.ready2race.backend.app.auth.boundary.Access
+import de.lambda9.ready2race.backend.app.organizer.control.OrganizerRepo
+import de.lambda9.ready2race.backend.app.organizer.entity.OrganizerOptionDto
 import java.time.LocalDateTime
 import kotlin.time.Duration
 
-fun AppUserWithPrivilegesRecord.loginDto(): App<Nothing, LoginDto> =
-    privileges!!.toList().traverse { it!!.toPrivilegeDto() }.map {
-        LoginDto(
+fun AppUserWithPrivilegesRecord.loginDto(): App<Nothing, LoginDto> = KIO.comprehension {
+    val privilegeDtos = !privileges!!.toList().traverse { it!!.toPrivilegeDto() }
+    val everyOrganizer = Access.reachesEveryOrganizer(this@loginDto)
+    val bonds = Access.bondOrganizers(this@loginDto)
+    val organizers = (!OrganizerRepo.all().orDie())
+        .filter { everyOrganizer || it.id in bonds }
+        .map { OrganizerOptionDto(id = it.id, name = it.name, shortName = it.shortName) }
+    privilegeDtos.let {
+        KIO.ok(LoginDto(
             id = id!!,
             clubId = club,
             materialProviderId = materialProvider,
@@ -37,8 +47,10 @@ fun AppUserWithPrivilegesRecord.loginDto(): App<Nothing, LoginDto> =
                         eventOrganizerId = g.eventOrganizer,
                     )
                 },
-        )
+            organizers = organizers,
+        ))
     }
+}
 
 fun AppUserWithPrivilegesRecord.toSession(
     lifetime: Duration,

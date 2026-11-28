@@ -65,7 +65,9 @@ object OrganizerService {
             val organizer = !record(id)
             val shortName = request.shortName.trim()
             !KIO.failOn(!OrganizerRepo.shortNameTaken(shortName, id).orDie()) { OrganizerError.ShortNameTaken }
-            !OrganizerRepo.update(organizer) {
+            // Zwei gleichzeitige Speichervorgänge kommen beide an der Vorabprüfung vorbei; der zweite trifft
+            // dann den eindeutigen Index - auch das ist „Kurzadresse vergeben“ (409), kein Defekt.
+            val saved = !OrganizerRepo.updateUnlessShortNameTaken(organizer) {
                 name = request.name.trim()
                 this.shortName = shortName
                 mailSenderName = request.mailSenderName?.trim()?.takeIf { it.isNotEmpty() }
@@ -73,6 +75,7 @@ object OrganizerService {
                 updatedAt = LocalDateTime.now()
                 updatedBy = userId
             }.orDie()
+            !KIO.failOn(!saved) { OrganizerError.ShortNameTaken }
             KIO.ok(ApiResponse.NoData)
         }
 

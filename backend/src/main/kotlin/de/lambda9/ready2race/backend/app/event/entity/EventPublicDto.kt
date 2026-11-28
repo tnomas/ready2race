@@ -6,6 +6,8 @@ import java.util.*
 
 data class EventPublicDto(
     val id: UUID,
+    /** Ausrichter der Veranstaltung: Die Wurzel gruppiert danach, wenn es mehrere gibt (ADR-0127). */
+    val organizerId: UUID,
     val name: String,
     val description: String?,
     val location: String?,

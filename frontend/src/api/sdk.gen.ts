@@ -71,9 +71,19 @@ import type {
     ResendEventStaffInvitationResponse,
     GetCurrentOrganizerError,
     GetCurrentOrganizerResponse,
+    GetPublicOrganizersError,
+    GetPublicOrganizersResponse,
     GetPublicOrganizerData,
     GetPublicOrganizerError,
     GetPublicOrganizerResponse,
+    GetPlatformOrganizersError,
+    GetPlatformOrganizersResponse,
+    AddOrganizerData,
+    AddOrganizerError,
+    AddOrganizerResponse,
+    UpdatePlatformOrganizerData,
+    UpdatePlatformOrganizerError,
+    UpdatePlatformOrganizerResponse,
     GetOrganizerData,
     GetOrganizerError,
     GetOrganizerResponse,
@@ -1741,6 +1751,22 @@ export const getCurrentOrganizer = <ThrowOnError extends boolean = false>(
 }
 
 /**
+ * Organizers with at least one published event (ADR-0127): the root page groups its events by them. A new organizer without published events is not listed.
+ */
+export const getPublicOrganizers = <ThrowOnError extends boolean = false>(
+    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetPublicOrganizersResponse,
+        GetPublicOrganizersError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/organizer/public',
+    })
+}
+
+/**
  * Public entry page of an organizer by its short name: name, logo, contact, published events, appearance (ADR-0126).
  */
 export const getPublicOrganizer = <ThrowOnError extends boolean = false>(
@@ -1753,6 +1779,50 @@ export const getPublicOrganizer = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/organizer/public/{shortName}',
+    })
+}
+
+/**
+ * All organizers with their state: number of events, leads, pending lead invitations (ADR-0127). Requires READ ADMINISTRATION (only from an assignment without context: operator).
+ */
+export const getPlatformOrganizers = <ThrowOnError extends boolean = false>(
+    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetPlatformOrganizersResponse,
+        GetPlatformOrganizersError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/platform/organizer',
+    })
+}
+
+/**
+ * Create an organizer (ADR-0127), optionally with its first lead: an existing account (leadUserId) or an invitation (leadInvitation), not both. The lead gets the job ORGANIZER_MANAGEMENT at the new organizer under the team rules; if that fails, the organizer is not created. Requires UPDATE ADMINISTRATION. 409 ORGANIZER_SHORT_NAME_TAKEN.
+ */
+export const addOrganizer = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<AddOrganizerData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<AddOrganizerResponse, AddOrganizerError, ThrowOnError>({
+        ...options,
+        url: '/platform/organizer',
+    })
+}
+
+/**
+ * Name and short name of an organizer from the platform list (ADR-0127). Requires UPDATE ADMINISTRATION. 409 ORGANIZER_SHORT_NAME_TAKEN.
+ */
+export const updatePlatformOrganizer = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdatePlatformOrganizerData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdatePlatformOrganizerResponse,
+        UpdatePlatformOrganizerError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/platform/organizer/{organizerId}',
     })
 }
 

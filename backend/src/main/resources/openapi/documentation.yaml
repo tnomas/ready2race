@@ -588,6 +588,21 @@ paths:
           $ref: '#/components/responses/404'
         500:
           $ref: '#/components/responses/500'
+  /organizer/public:
+    get:
+      operationId: getPublicOrganizers
+      description: "Organizers with at least one published event (ADR-0127): the root page groups its events by them. A new organizer without published events is not listed."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrganizerOptionDto'
+        500:
+          $ref: '#/components/responses/500'
   /organizer/public/{shortName}:
     parameters:
       - name: shortName
@@ -607,6 +622,80 @@ paths:
                 $ref: '#/components/schemas/OrganizerPublicDto'
         404:
           $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+  /platform/organizer:
+    get:
+      operationId: getPlatformOrganizers
+      description: "All organizers with their state: number of events, leads, pending lead invitations (ADR-0127). Requires READ ADMINISTRATION (only from an assignment without context: operator)."
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrganizerOverviewDto'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        500:
+          $ref: '#/components/responses/500'
+    post:
+      operationId: addOrganizer
+      description: "Create an organizer (ADR-0127), optionally with its first lead: an existing account (leadUserId) or an invitation (leadInvitation), not both. The lead gets the job ORGANIZER_MANAGEMENT at the new organizer under the team rules; if that fails, the organizer is not created. Requires UPDATE ADMINISTRATION. 409 ORGANIZER_SHORT_NAME_TAKEN."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrganizerRequest'
+      responses:
+        201:
+          $ref: '#/components/responses/201'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /platform/organizer/{organizerId}:
+    parameters:
+      - $ref: '#/components/parameters/organizerId'
+    put:
+      operationId: updatePlatformOrganizer
+      description: "Name and short name of an organizer from the platform list (ADR-0127). Requires UPDATE ADMINISTRATION. 409 ORGANIZER_SHORT_NAME_TAKEN."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePlatformOrganizerRequest'
+      responses:
+        204:
+          description: Updated
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
         500:
           $ref: '#/components/responses/500'
   /organizer/{organizerId}:
@@ -14631,6 +14720,11 @@ components:
         materialProviderId:
           type: string
           format: uuid
+        organizers:
+          type: array
+          description: "Always sent (optional only for compatibility). The organizers this account can work for in the administration (ADR-0127): operators all, otherwise those of its assignments. More than one: the client offers a choice and sends it as X-Organizer."
+          items:
+            $ref: '#/components/schemas/OrganizerOptionDto'
 
 
     # pagination
@@ -15366,6 +15460,7 @@ components:
       type: object
       required:
         - id
+        - organizerId
         - name
         - competitionCount
         - createdAt
@@ -15377,6 +15472,10 @@ components:
         id:
           type: string
           format: uuid
+        organizerId:
+          type: string
+          format: uuid
+          description: "Organizer of the event (ADR-0127)."
         name:
           type: string
         description:
@@ -24138,6 +24237,114 @@ components:
           type: boolean
 
 
+    OrganizerOptionDto:
+      type: object
+      description: "An organizer to choose from (ADR-0127)."
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        shortName:
+          type: string
+      required:
+        - id
+        - name
+        - shortName
+    OrganizerLeadDto:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        firstname:
+          type: string
+        lastname:
+          type: string
+        email:
+          type: string
+      required:
+        - userId
+        - firstname
+        - lastname
+        - email
+    OrganizerOverviewDto:
+      type: object
+      description: "An organizer in the platform list with its state (ADR-0127)."
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        shortName:
+          type: string
+        eventCount:
+          type: integer
+        publishedEventCount:
+          type: integer
+        leads:
+          type: array
+          description: "Accounts with the job ORGANIZER_MANAGEMENT (or a copy) at this organizer."
+          items:
+            $ref: '#/components/schemas/OrganizerLeadDto'
+        pendingLeadInvitations:
+          type: integer
+      required:
+        - id
+        - name
+        - shortName
+        - eventCount
+        - publishedEventCount
+        - leads
+        - pendingLeadInvitations
+    OrganizerLeadInvitationRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        firstname:
+          type: string
+        lastname:
+          type: string
+        language:
+          $ref: '#/components/schemas/EmailLanguage'
+        callbackUrl:
+          type: string
+      required:
+        - email
+        - firstname
+        - lastname
+        - language
+        - callbackUrl
+    CreateOrganizerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        shortName:
+          type: string
+          description: "Lower case letters, digits and inner hyphens; unique."
+        leadUserId:
+          type: string
+          format: uuid
+        leadInvitation:
+          $ref: '#/components/schemas/OrganizerLeadInvitationRequest'
+      required:
+        - name
+        - shortName
+    UpdatePlatformOrganizerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        shortName:
+          type: string
+      required:
+        - name
+        - shortName
     OrganizerDto:
       type: object
       description: "Master data of an organizer (ADR-0126); null means: as the installation."

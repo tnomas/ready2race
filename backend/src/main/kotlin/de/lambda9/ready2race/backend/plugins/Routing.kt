@@ -4,6 +4,7 @@ import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.appuser.boundary.user
 import de.lambda9.ready2race.backend.app.appuser.boundary.staff
 import de.lambda9.ready2race.backend.app.organizer.boundary.organizer
+import de.lambda9.ready2race.backend.app.organizer.boundary.platform
 import de.lambda9.ready2race.backend.app.auth.boundary.auth
 import de.lambda9.ready2race.backend.app.bankAccount.boundary.bankAccount
 import de.lambda9.ready2race.backend.app.captcha.boundary.captcha
@@ -57,6 +58,7 @@ fun Application.configureRouting(config: Config, env: JEnv) {
             user()
             staff()
             organizer()
+            platform()
             role()
             event()
             eventInfo()

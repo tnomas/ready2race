@@ -91,6 +91,8 @@ class OrganizerListSeparationTest {
         "GET /materialType" to Kind.PLATFORM,
         "GET /privileges" to Kind.PLATFORM,
         "GET /user/registration" to Kind.PLATFORM,
+        // Bereich „Plattform“ (C3, ADR-0127): Ausrichter mit Zustand, plattformweite Zuweisungen - nur Betreiber.
+        "GET /platform/organizer" to Kind.PLATFORM,
         "GET /webDAV/export" to Kind.PLATFORM,
         "GET /webDAV/import" to Kind.PLATFORM,
         "GET /webDAV/import/options" to Kind.PLATFORM,
@@ -98,6 +100,8 @@ class OrganizerListSeparationTest {
         "GET /documentation/documentation.yaml" to Kind.PUBLIC,
         "GET /health" to Kind.PUBLIC,
         "GET /event/public" to Kind.PUBLIC,
+        // Ausrichter mit veröffentlichter Veranstaltung (Wurzel `/`, ADR-0127).
+        "GET /organizer/public" to Kind.PUBLIC,
         "GET /event/registration" to Kind.PUBLIC,
         "GET /user/registration/singleCompetitionSelfRegistrationsAvailable" to Kind.PUBLIC,
         "GET /login" to Kind.OWN,

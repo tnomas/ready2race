@@ -86,6 +86,10 @@ model LoginDto {
   // plattformweit, mit organizerId beim Ausrichter und all seinen Veranstaltungen, mit eventId nur
   // an dieser Veranstaltung. Die Oberfläche entscheidet damit je Veranstaltung.
   grants?: GrantDto[]; // immer gesendet; optional nur für bestehende Clients
+  // Die Ausrichter, für die das Konto in der Verwaltung arbeiten kann (ADR-0127): Betreiber (eine Zuweisung ohne
+  // Kontext mit vollem Recht auf einer Ressource des Ausrichters oder der Veranstaltung) alle, sonst die aus den
+  // Zuweisungen. Mehr als einer: die Oberfläche bietet die Auswahl an und sendet sie als `X-Organizer`.
+  organizers?: OrganizerOptionDto[]; // immer gesendet; optional nur für bestehende Clients
 }
 
 model GrantDto {

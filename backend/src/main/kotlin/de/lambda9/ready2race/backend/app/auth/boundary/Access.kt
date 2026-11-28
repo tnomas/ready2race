@@ -4,6 +4,8 @@ import de.lambda9.ready2race.backend.app.auth.entity.AccessScope
 import de.lambda9.ready2race.backend.app.auth.entity.Grant
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
+import de.lambda9.ready2race.backend.app.auth.entity.ResourceLevel
+import de.lambda9.ready2race.backend.app.auth.entity.level
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWithPrivilegesRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.PrivilegeRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.APP_USER_WITH_PRIVILEGES
@@ -95,4 +97,18 @@ object Access {
      */
     fun bondOrganizers(user: AppUserWithPrivilegesRecord): Set<UUID> =
         grantsOf(user).mapNotNull { it.bondOrganizer }.toSet()
+
+    /**
+     * Arbeitet das Konto bei jedem Ausrichter (ADR-0127)? Ja, wenn eine Zuweisung ohne Kontext ein volles
+     * Privileg auf einer Ressource des Ausrichters oder der Veranstaltung trägt (Betreiber). Dann sind alle
+     * Ausrichter erreichbar und wählbar, sonst nur die aus den Zuweisungen ([bondOrganizers]).
+     */
+    fun reachesEveryOrganizer(user: AppUserWithPrivilegesRecord): Boolean =
+        grantsOf(user).any {
+            it.cap == AccessScope.GLOBAL &&
+                it.scope == Privilege.Scope.GLOBAL.name &&
+                Privilege.Resource.entries.firstOrNull { r -> r.name == it.resource }?.level.let { level ->
+                    level != null && level != ResourceLevel.PLATFORM
+                }
+        }
 }

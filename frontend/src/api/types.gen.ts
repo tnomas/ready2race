@@ -1574,6 +1574,16 @@ export type CreateEventRequest = {
     apps?: Array<EventAppKey>
 }
 
+export type CreateOrganizerRequest = {
+    name: string
+    /**
+     * Lower case letters, digits and inner hyphens; unique.
+     */
+    shortName: string
+    leadUserId?: string
+    leadInvitation?: OrganizerLeadInvitationRequest
+}
+
 export type CreateSequenceRequest = {
     station: uuid
     mode: SequenceMode
@@ -2084,6 +2094,10 @@ export type EventPlanningSettingsRequest = {
 
 export type EventPublicDto = {
     id: string
+    /**
+     * Organizer of the event (ADR-0127).
+     */
+    organizerId: string
     name: string
     description?: string
     location?: string
@@ -3021,6 +3035,10 @@ export type LoginDto = {
     grants?: Array<GrantDto>
     clubId?: string
     materialProviderId?: string
+    /**
+     * Always sent (optional only for compatibility). The organizers this account can work for in the administration (ADR-0127): operators all, otherwise those of its assignments. More than one: the client offers a choice and sends it as X-Organizer.
+     */
+    organizers?: Array<OrganizerOptionDto>
 }
 
 export type LoginRequest = {
@@ -3863,6 +3881,46 @@ export type OrganizerDto = {
     mailSenderName?: string
     mailReplyTo?: string
     theme?: ThemeConfigDto
+}
+
+export type OrganizerLeadDto = {
+    userId: string
+    firstname: string
+    lastname: string
+    email: string
+}
+
+export type OrganizerLeadInvitationRequest = {
+    email: string
+    firstname: string
+    lastname: string
+    language: EmailLanguage
+    callbackUrl: string
+}
+
+/**
+ * An organizer to choose from (ADR-0127).
+ */
+export type OrganizerOptionDto = {
+    id: string
+    name: string
+    shortName: string
+}
+
+/**
+ * An organizer in the platform list with its state (ADR-0127).
+ */
+export type OrganizerOverviewDto = {
+    id: string
+    name: string
+    shortName: string
+    eventCount: number
+    publishedEventCount: number
+    /**
+     * Accounts with the job ORGANIZER_MANAGEMENT (or a copy) at this organizer.
+     */
+    leads: Array<OrganizerLeadDto>
+    pendingLeadInvitations: number
 }
 
 export type OrganizerPublicContactDto = {
@@ -6132,6 +6190,11 @@ export type UpdateMatchByeMustRaceRequest = {
     mustRace: boolean
 }
 
+export type UpdatePlatformOrganizerRequest = {
+    name: string
+    shortName: string
+}
+
 export type UpdateQrCodeRequirementDto = {
     requirementId: string
     namedParticipantId?: string
@@ -6574,6 +6637,10 @@ export type GetCurrentOrganizerResponse = OrganizerDto
 
 export type GetCurrentOrganizerError = BadRequestError | ApiError
 
+export type GetPublicOrganizersResponse = Array<OrganizerOptionDto>
+
+export type GetPublicOrganizersError = ApiError
+
 export type GetPublicOrganizerData = {
     path: {
         shortName: string
@@ -6583,6 +6650,29 @@ export type GetPublicOrganizerData = {
 export type GetPublicOrganizerResponse = OrganizerPublicDto
 
 export type GetPublicOrganizerError = ApiError
+
+export type GetPlatformOrganizersResponse = Array<OrganizerOverviewDto>
+
+export type GetPlatformOrganizersError = ApiError
+
+export type AddOrganizerData = {
+    body: CreateOrganizerRequest
+}
+
+export type AddOrganizerResponse = string
+
+export type AddOrganizerError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type UpdatePlatformOrganizerData = {
+    body: UpdatePlatformOrganizerRequest
+    path: {
+        organizerId: string
+    }
+}
+
+export type UpdatePlatformOrganizerResponse = void
+
+export type UpdatePlatformOrganizerError = BadRequestError | ApiError | UnprocessableEntityError
 
 export type GetOrganizerData = {
     path: {

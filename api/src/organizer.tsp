@@ -53,6 +53,55 @@ model OrganizerPublicEventDto {
   eventTo?: plainDate;
 }
 
+// Ein Ausrichter zur Auswahl (Umschalter der Verwaltung, Gruppierung der Wurzel; ADR-0127).
+model OrganizerOptionDto {
+  id: string;
+  name: string;
+  shortName: string;
+}
+
+// Bereich „Plattform“ (ADR-0127): ein Ausrichter mit seinem Zustand.
+model OrganizerOverviewDto {
+  id: string;
+  name: string;
+  shortName: string;
+  eventCount: int32; // alle Veranstaltungen, veröffentlicht oder nicht
+  publishedEventCount: int32;
+  leads: OrganizerLeadDto[]; // Konten mit „Leitung des Ausrichters“ (oder einer Kopie) bei ihm
+  pendingLeadInvitations: int32; // offene Einladungen in diese Rolle
+}
+
+model OrganizerLeadDto {
+  userId: string;
+  firstname: string;
+  lastname: string;
+  email: string;
+}
+
+// Erste Leitung per Einladung; hat die Adresse schon ein Konto, bestätigt es die Einladung angemeldet.
+model OrganizerLeadInvitationRequest {
+  email: string;
+  firstname: string;
+  lastname: string;
+  language: string; // EmailLanguage
+  callbackUrl: string; // geprüft wie jede Rückruf-Adresse (ADR-0106)
+}
+
+// Anlegen (Betreiber, Festlegung 3): erste Leitung entweder als bestehendes Konto oder als Einladung, nicht
+// beides (422). Die Leitung bekommt den Job ORGANIZER_MANAGEMENT beim neuen Ausrichter nach den Regeln des Teams;
+// scheitert das, gibt es auch den Ausrichter nicht (eine Transaktion).
+model CreateOrganizerRequest {
+  name: string;
+  shortName: string;
+  leadUserId?: string;
+  leadInvitation?: OrganizerLeadInvitationRequest;
+}
+
+model UpdatePlatformOrganizerRequest {
+  name: string;
+  shortName: string;
+}
+
 model OrganizerThemeDto {
   organizerId: string;
   theme?: unknown;
@@ -63,6 +112,8 @@ model OrganizerThemeDto {
 @route("/organizer")
 interface OrganizerRoutes {
   @get current(): OrganizerDto;
+  // Öffentlich: Ausrichter mit mindestens einer veröffentlichten Veranstaltung (Wurzel `/`, ADR-0127).
+  @get @route("/public") publicList(): OrganizerOptionDto[];
   @get @route("/public/{shortName}") publicPage(@path shortName: string): OrganizerPublicDto;
   @get @route("/{organizerId}") get(@path organizerId: string): OrganizerDto;
   @put @route("/{organizerId}") update(@path organizerId: string, @body request: OrganizerRequest): void;
@@ -78,4 +129,14 @@ interface OrganizerRoutes {
 @route("/event/{eventId}/theme")
 interface EventThemeRoutes {
   @get get(@path eventId: string): OrganizerThemeDto;
+}
+
+// Bereich „Plattform“ (ADR-0127): READ/UPDATE ADMINISTRATION, wirkt nur aus Zuweisungen ohne Kontext (Betreiber).
+// Gelöscht wird kein Ausrichter. Kurzadresse belegt (auch zwei gleichzeitige Speichervorgänge): 409
+// ORGANIZER_SHORT_NAME_TAKEN.
+@route("/platform/organizer")
+interface PlatformOrganizerRoutes {
+  @get list(): OrganizerOverviewDto[];
+  @post create(@body request: CreateOrganizerRequest): {@statusCode statusCode: 201; @body id: string};
+  @put @route("/{organizerId}") update(@path organizerId: string, @body request: UpdatePlatformOrganizerRequest): void;
 }

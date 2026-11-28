@@ -117,6 +117,7 @@ fun EventViewRecord.eventDto(scope: Privilege.Scope?, userClubId: UUID?, invoice
 fun EventPublicViewRecord.eventPublicDto(): App<Nothing, EventPublicDto> = KIO.ok(
     EventPublicDto(
         id = id!!,
+        organizerId = organizer!!,
         name = name!!,
         description = description,
         location = location,

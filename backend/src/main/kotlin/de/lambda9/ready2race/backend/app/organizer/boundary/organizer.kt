@@ -28,6 +28,14 @@ fun Route.organizer() {
             }
         }
 
+        // Ausrichter mit veröffentlichter Veranstaltung: die Wurzel gruppiert danach (ADR-0127). Ein neuer
+        // Ausrichter ohne Veröffentlichung steht hier nicht.
+        get("/public") {
+            call.respondComprehension {
+                PlatformOrganizerService.listPublic()
+            }
+        }
+
         get("/public/{shortName}") {
             call.respondComprehension {
                 val shortName = !pathParam("shortName")

@@ -118,7 +118,8 @@ interface EventRoutes {
     // Pagination parameters
   ): EventDto[];
 
-  // Get public events
+  // Get public events. Jede trägt `organizerId` (ADR-0127): Die Wurzel gruppiert danach, wenn mehrere Ausrichter
+  // veröffentlicht haben.
   @get
   @route("/public")
   listPublicEvents(

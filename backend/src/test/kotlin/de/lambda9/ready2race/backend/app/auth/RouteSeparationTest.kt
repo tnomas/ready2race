@@ -70,6 +70,7 @@ class RouteSeparationTest {
         "POST /captcha" to "öffentlich: Captcha",
         "GET /event/public" to "öffentlich: veröffentlichte Veranstaltungen",
         "GET /event/{eventId}/theme" to "öffentlich: Erscheinungsbild des Ausrichters einer Veranstaltung (ADR-0126)",
+        "GET /organizer/public" to "öffentlich: Ausrichter mit veröffentlichter Veranstaltung (ADR-0127)",
         "GET /organizer/public/{shortName}" to "öffentlich: Einstiegsseite des Ausrichters (ADR-0126)",
         "GET /organizer/{organizerId}/logo" to "öffentlich: Logo des Ausrichters (ADR-0126)",
         "GET /organizer/{organizerId}/font" to "öffentlich: Schrift des Ausrichters (ADR-0126)",
