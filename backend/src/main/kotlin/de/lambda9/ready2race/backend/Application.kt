@@ -144,7 +144,8 @@ private fun CoroutineScope.scheduleJobs(env: JEnv) = with(Scheduler(env)) {
                     .map { DynamicIntervalJobState.Processed }
                     .recoverDefault { error ->
                         when (error) {
-                            WebDAVError.ConfigIncomplete -> DynamicIntervalJobState.Fatal("WebDAV config incomplete")
+                            // Ohne WebDAV in der Konfiguration gibt es nichts zu exportieren: kein Fehler.
+                            WebDAVError.ConfigIncomplete -> DynamicIntervalJobState.Disabled("WebDAV is not configured")
                             WebDAVError.ConfigUnparsable -> DynamicIntervalJobState.Fatal("WebDAV config could not be parsed")
                             WebDAVError.NoFilesToExport -> DynamicIntervalJobState.Empty
                             is WebDAVError.CannotMakeFolder -> {

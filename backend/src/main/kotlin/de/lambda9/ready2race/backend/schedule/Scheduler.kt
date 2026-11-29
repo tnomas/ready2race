@@ -58,6 +58,10 @@ class Scheduler(val env: JEnv) {
                     logger.error { "Scheduled job '$name' stopped due to fatal error:\n ${curState.reason}." }
                     return@launch
                 }
+                is DynamicIntervalJobState.Disabled -> {
+                    logger.info { "Scheduled job '$name' is not running: ${curState.reason}." }
+                    return@launch
+                }
             }
             delay(duration)
             val exit = block().unsafeRunSync(env)
