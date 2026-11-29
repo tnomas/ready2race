@@ -319,7 +319,9 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   `RootLayout`), sonst auf den Ausrichter der Verwaltung bzw. die Plattform (`mainLayoutRoute.beforeLoad`). Die Regeln
   stehen an einer Stelle, `authorization/access.ts` (Spiegel von `Access.applies`, Tests mit den Fällen aus
   `AccessTest.kt`); ändert sich `AccessScope.kt`/`Access.kt`, ändert sich `access.ts` mit. Prüfstellen brauchen keinen
-  eigenen Kontext; eine Seite außerhalb des Rahmens, die Rechte einer Veranstaltung prüft, ruft `scopeUserToEvent`.
+  eigenen Kontext; eine Seite außerhalb des Rahmens, die Rechte einer Veranstaltung prüft, ruft `scopeUserAtEvent`
+  mit der geladenen Veranstaltung: Ihr Ausrichter gehört zur Verengung, sonst sieht die Leitung eines anderen
+  Ausrichters dort die volle Oberfläche (der Server weist sie ab).
   Ohne `grants` gilt die Vereinigung; die Helfer-App prüft sie weiter. Abrufe ohne Objekt, die eine Fläche an einer
   Veranstaltung braucht (Konten und Rollen im Team), senden `?event=<id>` – sonst prüft der Server beim Ausrichter, und
   ein Konto nur an der Veranstaltung bekommt 403; `GET /role?event=` rechnet `assignable` wie die Vergabe dort.

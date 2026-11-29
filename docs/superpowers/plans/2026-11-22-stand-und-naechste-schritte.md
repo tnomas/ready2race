@@ -70,6 +70,22 @@ lokalen `main`, nicht gepusht; nur Frontend, keine Migration, kein neuer Endpunk
   Kleinigkeiten: Die Auswahlfelder der Prüfungen haben keinen zugänglichen Namen; `app.stations.emptyHint` der Helfer-App nennt
   noch die „Verwaltung der Veranstaltung“.
 
+## Nachtrag 29.11.2026 – Absicherungs-Paket
+
+Nach der Übernahme in `main` geprüft und korrigiert (Testkatalog Block U): voller Backend-Build und alle
+`*HttpIT`-Klassen, Docker-Verbund des Endstands auf leerer Datenbank (166 Migrationen) samt Update mit erhaltenem
+Bestand, dritter Regatta-Durchlauf im Browser, Durchlauf mit zwei Ausrichtern, Englisch und Dänisch gegengelesen.
+Behoben: Posten-Link bei abgeschalteter Zeitnahme, Sprecher-Programm ohne überfällige Läufe, Band-Code als Freitext,
+Zahlungstermine der Startseite, drei Hinweise und Dialoge der Kasse und des Schichtplans, RaceClocker-Abruf bei
+eigener Zeitnahme, ERROR-Zeile ohne WebDAV, die Oberfläche an der Veranstaltung eines fremden Ausrichters; 209
+Übersetzungen. Kein Leck zwischen Ausrichtern gefunden.
+
+Fragen an den Besitzer aus dem Paket: Soll die Folgerunde erst nach der Freigabe der Vorläufe entstehen? Soll der
+Kopf der Start-Posten-Seite während des Countdowns beim laufenden Lauf bleiben? Soll „Gleichgestellt“ in der letzten
+Runde warnen (alle auf Platz 1)? Soll `GET /ratingCategory` ohne Anmeldung nur die Kategorien des Ausrichters der
+Veranstaltung liefern? Offen ohne Korrektur: die Startanzeige bei abgeschalteter Zeitnahme (U-4), der Ladezustand
+der Veranstaltungsliste (U-10), neun Übersetzungen für einen Muttersprachler.
+
 ## Offen – Entscheidungen des Besitzers
 
 - Sollen RaceClocker-Abruf und Startsequenzen ruhen, solange die Zeitnahme abgeschaltet ist? (heute: laufen weiter)

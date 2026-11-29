@@ -624,19 +624,19 @@ Nach den Korrekturen offen nachzuklicken (Backend erst nach dem Tausch auf `api-
 |---|---|---|---|
 | S-2 | Meldestelle öffnet `/event/<id>?settings=raceOffice.registrations` | Weiterleitung auf Meldungen, Fläche „Meldungen“ offen | 28.11. im Browser gesehen (Vite, Arbeitsbaum) |
 | S-3 | Kasse öffnet `/event/<id>?settings=raceOffice.cash` | Fläche offen, Abschnitt „Kasse“ oben | 28.11. im Browser gesehen |
-| S-4 | Planung › Wettkampf anlegen bei leerem Katalog der Wettkampf-Vorlagen | leerer Zustand „Noch keine Wettkampf-Vorlage angelegt“, Weg nur mit Recht beim Ausrichter | offen |
-| S-6 | Vereinskonto: Meldeassistent › Einzelwettkämpfe › Wettkampf mit Zusatzgebühr ankreuzen | keine Warnung „Cannot update a component …“ in der Konsole | offen (Testveranstaltung nach Meldeschluss) |
-| S-7 | Renntag mit einem Lauf ohne Slot und einer noch nicht angelegten Runde | Band „1 von 2 nicht verplanten Läufen aufrufbar“, Tabelle 2 Zeilen | offen |
-| S-8 | Leitstand › Einrichten › Profile | Hinweis nennt Abläufe/Grundlagen; Felder „Profil für …“ | Namen 28.11. gesehen; Hinweis (leere Veranstaltung) offen |
-| S-9 | Sprecher vor der Freigabe eines beendeten Laufs | „⏳ Beendet · noch nicht freigegeben“, im Programm „⏳ nicht freigegeben“; nach Freigabe „✓ Beendet“ | offen (braucht neues Jar) |
-| S-10 | Szene mit Grafik „Ergebnis“ (AUTO), Freigabe Minuten nach dem Beenden | Ergebnis kommt mit der Freigabe für die eingestellte Dauer auf Sendung | offen (braucht neues Jar) |
+| S-4 | Planung › Wettkampf anlegen bei leerem Katalog der Wettkampf-Vorlagen | leerer Zustand „Noch keine Wettkampf-Vorlage angelegt“, Weg nur mit Recht beim Ausrichter | 29.11. im Browser gesehen (Durchlauf 3) |
+| S-6 | Vereinskonto: Meldeassistent › Einzelwettkämpfe › Wettkampf mit Zusatzgebühr ankreuzen | keine Warnung „Cannot update a component …“ in der Konsole | 29.11.: Warnung trat beim Melden nicht auf; mit optionaler Zusatzgebühr weiter offen |
+| S-7 | Renntag mit einem Lauf ohne Slot und einer noch nicht angelegten Runde | Band „1 von 2 nicht verplanten Läufen aufrufbar“, Tabelle 2 Zeilen | 29.11. im Browser gesehen (Durchlauf 3) |
+| S-8 | Leitstand › Einrichten › Profile | Hinweis nennt Abläufe/Grundlagen; Felder „Profil für …“ | 29.11. im Browser gesehen (Durchlauf 3) |
+| S-9 | Sprecher vor der Freigabe eines beendeten Laufs | „⏳ Beendet · noch nicht freigegeben“, im Programm „⏳ nicht freigegeben“; nach Freigabe „✓ Beendet“ | 29.11. im Browser gesehen (Durchlauf 3) |
+| S-10 | Szene mit Grafik „Ergebnis“ (AUTO), Freigabe Minuten nach dem Beenden | Ergebnis kommt mit der Freigabe für die eingestellte Dauer auf Sendung | 29.11. im Browser gesehen: Freigabe 3½ Minuten nach dem Beenden, Grafik rund 30 s auf Sendung |
 | S-14 | Admin › Daten › Daten importieren ohne erreichbaren WebDAV-Server | Dialog zeigt „Der WebDAV-Server antwortet nicht …“, Server 502 `WEBDAV_UNREACHABLE` | per Test (`WebDAVImportOptionsHttpIT`); am Endstand per Abruf 28.11.: 502 mit Meldung statt 500 mit Stapel (dort „Ordner nicht lesbar“, der Server war erreichbar); Dialog in der App offen |
-| S-15 | Plattform › Ausrichter ohne Leitung | „Noch niemand mit der Rolle ‚Leitung des Ausrichters‘“ | offen |
-| S-16 | Mein Konto › Meine Personen, Bestätigungsseite `/personLink/<token>` | Anrede „Sie“ | offen |
-| S-17 | Verein › Person bearbeiten, E-Mail leeren | `participant.email` ist NULL | per Test; in der App offen |
+| S-15 | Plattform › Ausrichter ohne Leitung | „Noch niemand mit der Rolle ‚Leitung des Ausrichters‘“ | 29.11. im Browser gesehen (Durchlauf 3) |
+| S-16 | Mein Konto › Meine Personen, Bestätigungsseite `/personLink/<token>` | Anrede „Sie“ | 29.11.: „Meine Personen“ gesehen; Bestätigungsseite `/personLink/<token>` offen |
+| S-17 | Verein › Person bearbeiten, E-Mail leeren | `participant.email` ist NULL | 29.11. im Browser gesehen: `participant.email` ist NULL |
 | S-18 | Person nur per Ummeldung im Boot, verbunden | „Meine Personen“ bietet „Mein Event“ dieser Veranstaltung an | per Test; in der App offen |
 | S-19 | Zeitnahme aus, Sprecher öffnen | kein Feld „Zeitnahme“, keine Abrufe `timing/*` | 28.11. im Browser gesehen (Endstand): mit Zeitnahme Feld „Zeitnahme“ mit Startsequenzen und Zieleinlauf, nach dem Abschalten ohne; die Abrufe `timing/*` nicht einzeln gezählt |
-| S-20 | Posten-Link offen, Zeitnahme ab- und wieder einschalten | „Die Zeitnahme ist … abgeschaltet“ statt „Sitzung abgelaufen“; nach dem Einschalten binnen etwa 30 s wieder bereit ohne Neuladen | per Test (Server); in der App offen (braucht neues Jar und einen neu geteilten Geräte-Link) |
+| S-20 | Posten-Link offen, Zeitnahme ab- und wieder einschalten | „Die Zeitnahme ist … abgeschaltet“ statt „Sitzung abgelaufen“; nach dem Einschalten binnen etwa 30 s wieder bereit ohne Neuladen | 29.11.: im Durchlauf 3 zeigte der Posten weiter „Sitzung abgelaufen“ (D-3); nach der Korrektur `27e209c7` im Browser gesehen: Hinweis „Die Zeitnahme ist … abgeschaltet“, Chip „Abgeschaltet“, nach dem Einschalten nach 27 s ohne Neuladen „Verbunden“ |
 
 ## Block T – Einstellungen auf einer Seite, Arbeitsplätze im eigenen Fenster (ADR-0131, ADR-0132, 28.11.2026)
 
@@ -688,3 +688,41 @@ Offen nachzuklicken:
 | T-12 | Sprecher-Board ohne Anmeldung öffnen, „Schließen“ | führt auf `/speaker` | offen |
 | T-13 | Leitstand der Helfer-App (`/app/timing/leitstand`) | neuer Kopf, „Schließen“ führt zur Postenwahl | offen |
 | T-14 | Suche „Veranstaltungstage“ an einer Challenge bzw. „Selbst einreichen“ an einer Regatta | Treffer öffnet den Abschnitt, die Zeile fehlt dort (Katalog kennt den Typ nicht) | bekannt, offen ob gewünscht |
+
+## Block U – Absicherungs-Paket 29.11.2026
+
+Stand `main` nach der Einstellungsseite, geprüft und korrigiert (Befunde und Ursachen: Korrekturliste und
+Durchlauf-Protokoll der Session; Commits `f2f15f67`, `27e209c7` bis `3b6c1dc2`).
+
+Belegt:
+
+- **Backend:** `clean package` „Tests run: 2220, Failures: 0, Errors: 0, Skipped: 0“ (nach der Korrekturrunde), alle
+  17 `*HttpIT`-Klassen „Tests run: 56“ (vor der Korrekturrunde; sie berührte keine davon).
+- **Docker-Verbund des Endstands** (eigener Probelauf, getrennt vom laufenden Verbund): Bau beider Images, 166
+  Migrationen auf leerer Datenbank, Healthcheck, Anmeldung des gesäten Admins über die API, Rückfall der Oberfläche
+  für `/o/…`, `/event/…/settings/…`, `/organizer/…`, `/platform/…`, `/personLink/…`, `/app/…`; im Produktions-Build im
+  echten Chrome: Einstellungsseite, ein Schalter gespeichert, Leitstand im eigenen Fenster mit stehender Verbindung.
+- **Regatta-Durchlauf 3** („Regatta 29.11.“): Anlage, alle Einstellungen über die Einstellungsseite, Team, Planung,
+  Meldungen zweier Vereine, Nachmeldung, Abmeldung, Ummeldung, Fixierung, Runden, Zeitnahme über Geräte-Links,
+  **Folgerunde**, Freigabe (Sprecher, öffentliche Liste, Mein Event, Board, Stream-Grafik), Regie im „Einrichten“,
+  Zeitnahme ab- und einschalten, Rechnungen samt **Rechnung für die Nachmeldung** (PDF inhaltlich gelesen),
+  Siegerurkunden, Ergebnis- und Startlisten als PDF, Helfer-App mit **Check-in per Handeingabe**; Rollen Meldestelle,
+  Kasse, Schiedsrichter, Sprecher, Beobachter ohne 4xx.
+- **Nach der Korrekturrunde am neu gestarteten Backend:** Sprecher-Feed liefert überfällige, nicht aufgerufene Läufe;
+  ein Freitext als Band-Code wird abgewiesen (422).
+- **Englisch und Dänisch:** 824 geänderte oder neue Schlüssel gegen Deutsch gelesen, 82 bzw. 127 korrigiert.
+
+Offen nachzuklicken:
+
+| Nr. | Schritt | Erwartung | Stand |
+|---|---|---|---|
+| U-1 | Kasse › „Rechnungen erstellen“ mit gesetztem Zahlungsziel | Dialog nennt das Datum statt des 14-Tage-Standards | nur per Test; in der App waren beide Einträge gesperrt |
+| U-2 | Schichtplan › Schicht anlegen und speichern | Titel „Schicht anlegen“, Meldung „angelegt“; Bearbeiten einer bestehenden Schicht unverändert | Titel gesehen, Speichern nicht |
+| U-3 | Durchführung bei interner Zeitnahme, Menü eines Laufs | kein „Ergebnis von RaceClocker holen“ | nur per Test |
+| U-4 | Startanzeige eines Postens bei abgeschalteter Zeitnahme | zeigt heute den allgemeinen Fehler statt „abgeschaltet“ | bekannt, nicht geändert |
+| U-5 | Wettkampf aus einer Vorlage mit Platzvergabe „Gleichgestellt“ in der letzten Runde | alle Boote Platz 1 (so gewählt); die Vorlage „Nur Finale“ der Vorschau stand so und ist richtiggestellt | Daten, kein Codefehler; Frage, ob die Auswahl warnen soll |
+| U-6 | Englisch und Dänisch in der Oberfläche; neun Stellen „bitte von einem Muttersprachler prüfen“ | Texte passen, nichts abgeschnitten | offen |
+| U-7 | Zwei Ausrichter nebeneinander (zweites Test-Backend mit vier Ausrichtern) | getrennt je Ausrichter, kein Zugriff auf Fremdes | 29.11. im Browser gesehen: Betreiber wechselt A ↔ B (Stammdaten, Erscheinungsbild, Mailvorlagen je Ausrichter); eigene Primärfarbe bei B wirkt auf `/o/review-b` und seine Veranstaltungsseite, nicht auf A und nicht auf die Verwaltung; Listen und Kataloge zeigen nur Eigenes; Server weist jeden Zugriff auf Fremdes mit 403 ab. Gefunden und behoben (`bb2e133d`): Die Oberfläche zeigte der Leitung von A an der Veranstaltung von B alle Bedienelemente – jetzt nur die öffentliche Sicht, Leitstand „Nicht berechtigt“ |
+| U-8 | Board-Link einer Veranstaltung von B ohne Sitzung | Board im Erscheinungsbild von B | lädt; ob die Farbe von B ankommt, war nicht zu erkennen |
+| U-9 | `GET /api/ratingCategory?event=<fremde Veranstaltung>` | liefert die Wertungskategorien aller Ausrichter (die Route ist öffentlich); die übrigen Kataloge antworten 403 | bekannt, Frage an den Besitzer |
+| U-10 | Veranstaltungsliste beim Laden | Ladezustand statt „Noch keine Einträge vorhanden.“ für 1–3 s | bekannt, nicht geändert |
