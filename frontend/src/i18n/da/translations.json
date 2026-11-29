@@ -792,7 +792,7 @@
       "assignedCompetitions": "Konkurrencer på denne dag",
       "operationsStart": "Drift fra",
       "operationsStartHint": "Hvornår arbejdet på stedet begynder — akkreditering, betingelser, check-in. Må ligge aftenen før. Tom: fra dagens begyndelse.",
-      "inSettingsHint": "Arrangementsdage og „drift fra“ opsættes i indstillingerne, Kapsejladskontor › Planlægning.",
+      "inSettingsHint": "Arrangementsdage og „drift fra“ opsættes i indstillingerne, Regattakontor › Planlægning.",
       "setUpDays": "Opsæt dage"
     },
     "competition": {
@@ -2347,10 +2347,10 @@
         },
         "bundle": {
           "label": "Vedhæft mappedokumenter",
-          "hint": "Samler arrangementets eksportmappe – dokumenter og samlede startlister i den rækkefølge, der er fastlagt i indstillingerne (Kapsejladskontor › Resultater › Eksportmappe), hver kan fravælges.",
+          "hint": "Samler arrangementets eksportmappe – dokumenter og samlede startlister i den rækkefølge, der er fastlagt i indstillingerne (Regattakontor › Resultater › Eksportmappe), hver kan fravælges.",
           "skippedNonPdf": "ikke en PDF, springes over",
           "disabled": {
-            "onlyStartlists": "Eksportmappen indeholder intet at vedhæfte ud over de samlede startlister – dokumenter tilføjes i indstillingerne under Kapsejladskontor › Resultater › Eksportmappe.",
+            "onlyStartlists": "Eksportmappen indeholder intet at vedhæfte ud over de samlede startlister – dokumenter tilføjes i indstillingerne under Regattakontor › Resultater › Eksportmappe.",
             "loading": "Eksportmappen indlæses …",
             "loadFailed": "Eksportmappen kunne ikke indlæses – luk dialogen og prøv igen.",
             "forbidden": "Ingen tilladelse til at læse eksportmappen."
@@ -5440,7 +5440,7 @@
   "apps": {
     "ids": {
       "raceOffice": {
-        "name": "Kapsejladskontor",
+        "name": "Regattakontor",
         "description": "Planlæg konkurrencer, tjek tilmeldinger, styr løbsdagen i tidsplanen, resultater og kasse."
       },
       "referee": {
@@ -5449,7 +5449,7 @@
       },
       "timing": {
         "name": "Tidtagning",
-        "description": "Tidtagningsledelsens kontrolcenter, poster langs banen og deres registrering."
+        "description": "Tidtagningsledelsens kontrolpult, poster langs banen og deres registrering."
       },
       "boards": {
         "name": "Skærme",
@@ -5483,7 +5483,7 @@
       "results": "Resultater",
       "cash": "Kasse",
       "dashboard": "Dashboard",
-      "leitstand": "Kontrolcenter",
+      "leitstand": "Kontrolpult",
       "stations": "Poster",
       "boards": "Boards",
       "speakerBoard": "Speaker-board",
@@ -5514,7 +5514,7 @@
       "lastOpened": "senest åbnet",
       "newWindow": "åbner i et nyt vindue",
       "settings": "Indstillinger",
-      "readOnly": "kun læse"
+      "readOnly": "kun læsning"
     },
     "start": {
       "appsLabel": "Apps",
@@ -5562,9 +5562,9 @@
       }
     },
     "inactive": {
-      "title": "{{app}} er ikke aktiveret for dette stævne",
+      "title": "{{app}} er ikke aktiveret for dette arrangement",
       "canEdit": "Den kan slås til under „Indstillinger › Apps“.",
-      "ask": "Den, der opsætter stævnet, kan slå den til.",
+      "ask": "Den, der opsætter arrangementet, kan slå den til.",
       "action": "Opsæt apps"
     }
   },
@@ -6051,12 +6051,12 @@
       "empty": "Intet gebyr oprettet endnu"
     },
     "ratingCategory": {
-      "who": "Pointkategorier oprettes af arrangørens ledelse under Skabeloner: regattakontor › Konkurrenceelementer.",
-      "empty": "Ingen pointkategori oprettet endnu"
+      "who": "Vurderingskategorier oprettes af arrangørens ledelse under Skabeloner: regattakontor › Konkurrenceelementer.",
+      "empty": "Ingen vurderingskategori oprettet endnu"
     },
     "participantRequirement": {
-      "who": "Deltagerkrav oprettes af arrangørens ledelse under Skabeloner: regattakontor › Dokumenter og krav.",
-      "empty": "Intet deltagerkrav oprettet endnu"
+      "who": "Deltagerbetingelser oprettes af arrangørens ledelse under Skabeloner: regattakontor › Dokumenter og krav.",
+      "empty": "Ingen deltagerbetingelse oprettet endnu"
     },
     "documentTemplate": {
       "who": "Dokumentskabeloner oprettes af arrangørens ledelse under Skabeloner: regattakontor › Dokumenter og krav.",
@@ -6097,7 +6097,7 @@
       "shortName": {
         "label": "Kort adresse",
         "effect": "Startsidens adresse; gamle links holder op med at virke efter en ændring.",
-        "invalid": "Kun små bogstaver, tal og bindestreger (ikke i kanten)."
+        "invalid": "Kun små bogstaver, tal og bindestreger (ikke først eller sidst)."
       },
       "senderName": {
         "label": "Afsendernavn",
@@ -6129,7 +6129,7 @@
     },
     "choice": {
       "title": "Hvilken arrangør arbejder du for?",
-      "effect": "Din konto når flere arrangører. Det, du vedligeholder her – udseende, medlemmer, skabeloner, data –, tilhører den valgte; skift øverst i sidepanelet.",
+      "effect": "Din konto har adgang til flere arrangører. Det, du vedligeholder her – udseende, medlemmer, skabeloner, data –, tilhører den valgte; skift øverst i sidepanelet.",
       "choose": "Vælg arrangør",
       "switcher": "Arrangør i administrationen",
       "rolesNeedOrganizer": "Du tildeler roller, så snart en arrangør er valgt øverst i sidepanelet – ellers ved serveren ikke, hvor de gælder."
@@ -6144,9 +6144,9 @@
       "templatesOffice": "Skabeloner: regattakontor",
       "templatesTiming": "Skabeloner: tidtagning",
       "templatesHelpers": "Skabeloner: hjælpere",
-      "templatesHelpersEffect": "Arbejdstyper, som opgaver og vagter i hver af arrangørens begivenheder oprettes ud fra.",
+      "templatesHelpersEffect": "Arbejdstyper, som opgaver og vagter i hvert af arrangørens arrangementer oprettes ud fra.",
       "data": "Data",
-      "dataEffectNamed": "Eksporten tager begivenheder og skabeloner fra {{organizer}}; importen opretter dem hos {{organizer}}."
+      "dataEffectNamed": "Eksporten tager arrangementer og skabeloner fra {{organizer}}; importen opretter dem hos {{organizer}}."
     },
     "otherOrganizers": "Andre arrangører"
   },
