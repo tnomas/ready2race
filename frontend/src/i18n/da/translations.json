@@ -5576,7 +5576,7 @@
       "results": "Resultater",
       "cash": "Kasse",
       "checks": "Kontroller",
-      "displays": "Visninger",
+      "displays": "Skærme",
       "offers": "Tilbud og tildeling",
       "providers": "Arrangementets udbydere",
       "basics": "Stamdata",
@@ -5597,7 +5597,7 @@
         "liveDashboard": "Kun læsning – ændres af dommerne.",
         "board": "Kun læsning – ændres af den, der står for skærmene.",
         "provider": "Kun læsning – ændres af udbyderen.",
-        "event": "Kun læsning – ændres af den, der opretter arrangementet.",
+        "event": "Kun læsning – ændres af den, der opsætter arrangementet.",
         "staff": "Kun læsning – ændres af den, der administrerer teamet."
       }
     },
@@ -5636,7 +5636,7 @@
       "exportPdf": "Samlet PDF-eksport",
       "helperApp": "Hjælper-app",
       "startPage": "Startside",
-      "boards": "Visninger",
+      "boards": "Skærme",
       "participants": "Deltagere",
       "publicPage": "Offentlig side",
       "eventList": "Arrangementsliste",
@@ -5684,19 +5684,19 @@
         "effect": "Indsendte resultater vises først efter godkendelse."
       },
       "chainProgression": {
-        "label": "Afslut heat og kald det næste",
-        "effect": "Den, der afslutter et heat, kalder dermed det næste heat i tidsplanen.",
-        "more": "Løbskontoret kan altid afslutte heats via tidsplanen, uanset denne indstilling. „Manuelt“ betyder: Det næste heat kaldes i båndet „Nu“.",
+        "label": "Afslut løb og kald det næste",
+        "effect": "Den, der afslutter et løb, kalder dermed det næste løb i tidsplanen.",
+        "more": "Regattakontoret kan altid afslutte løb via tidsplanen, uanset denne indstilling. „Manuelt“ betyder: Det næste løb kaldes i båndet „Nu“.",
         "options": {
-          "SCHIEDSRICHTER": "Dommere afslutter, næste heat automatisk",
-          "REGATTABUERO": "Kun løbskontoret afslutter, næste heat automatisk",
-          "DEAKTIVIERT": "Dommere afslutter, næste heat manuelt"
+          "SCHIEDSRICHTER": "Dommere afslutter, næste løb automatisk",
+          "REGATTABUERO": "Kun regattakontoret afslutter, næste løb automatisk",
+          "DEAKTIVIERT": "Dommere afslutter, næste løb manuelt"
         }
       },
       "followingRounds": {
         "label": "Opret efterfølgende runder automatisk",
-        "effect": "Når en runde er afsluttet og vurderet, sættes næste rundes parringer af sig selv.",
-        "more": "Venter kæden („Afslut løb og kald næste“ sat til automatisk) på et løb i den nye runde, kalder den det bagefter. Hver konkurrence kan afvige i gennemførelsen; denne indstilling er standarden."
+        "effect": "Når en runde er afsluttet og vurderet, dannes næste rundes parringer automatisk.",
+        "more": "Venter kæden („Afslut løb og kald det næste“ sat til automatisk) på et løb i den nye runde, kalder den det bagefter. Hver konkurrence kan afvige i gennemførelsen; denne indstilling er standarden."
       },
       "autoRefresh": {
         "label": "Gennemførelsen opdaterer sig selv",
@@ -5709,20 +5709,20 @@
       "resultsRelease": {
         "label": "Frigiv resultater",
         "effect": "Resultater bliver først offentlige, når de er frigivet under gennemførelsen.",
-        "more": "Frigive må den, der betjener resultaterne. Indtil da står løbet på resultatsiden og i „Min begivenhed“ som „resultat følger“ uden placeringer og tider; skærme og stream-grafik viser det ikke som resultat, placeringer og resultat-PDF udelader konkurrencen. Arbejdspladser med læseadgang til resultater (afvikling, speaker) ser alt. Løb, der allerede er afsluttet, når indstillingen slås til, forbliver offentlige. Enhver rettelse efter frigivelsen tilbagekalder den. Næste runde venter ikke på frigivelsen."
+        "more": "Frigivelsen foretages af den, der står for resultaterne. Indtil da står løbet på resultatsiden og i „Min begivenhed“ som „resultat følger“ uden placeringer og tider; skærme og stream-grafik viser det ikke som resultat, placeringer og resultat-PDF udelader konkurrencen. Arbejdspladser med læseadgang til resultater (gennemførelse, speaker) ser alt. Løb, der allerede er afsluttet, når indstillingen slås til, forbliver offentlige. Enhver rettelse efter frigivelsen tilbagekalder den. Næste runde venter ikke på frigivelsen."
       },
       "publicResults": {
         "label": "Vis resultater offentligt fra",
-        "effect": "Fra hvilken tilstand et heat viser sit resultat offentligt.",
-        "more": "Indtil heatet er afsluttet, kan der stadig komme en tidsstraf, og et offentliggjort resultat kan ikke trækkes tilbage. Derfor er „heat afsluttet“ standarden.",
+        "effect": "Fra hvilken tilstand et løb viser sit resultat offentligt.",
+        "more": "Indtil løbet er afsluttet, kan der stadig komme en tidsstraf, og et offentliggjort resultat kan ikke trækkes tilbage. Derfor er „Løb afsluttet“ standarden.",
         "options": {
-          "FINISHED_ONLY": "Heat afsluttet",
-          "RESULTS_COMPLETE": "Heat fuldt vurderet"
+          "FINISHED_ONLY": "Løb afsluttet",
+          "RESULTS_COMPLETE": "Løb fuldt vurderet"
         }
       },
       "templates": {
         "label": "Skabeloner til diplomer og lister",
-        "effect": "Tildeles hos arrangøren; vist er, hvad der gælder dér.",
+        "effect": "Tildeles hos arrangøren; her vises, hvad der gælder dér.",
         "builtIn": "indbygget skabelon",
         "custom": "egen skabelon",
         "kinds": {
@@ -5752,7 +5752,7 @@
       },
       "invoiceTemplate": {
         "label": "Fakturaskabelon",
-        "effect": "Fakturaernes udformning; tildeles hos arrangøren, vist er dennes standard."
+        "effect": "Fakturaernes udformning; tildeles hos arrangøren, her vises dennes standard."
       },
       "payee": {
         "inherited": "Arvet fra arrangøren: {{value}}",
@@ -5762,33 +5762,33 @@
       "globalLink": "Til arrangørens standarder",
       "registrationPeriod": {
         "label": "Tilmeldingsperiode",
-        "effect": "Hvornår klubber kan tilmelde ordinært og hvornår efteranmelde.",
-        "more": "Uden „Tilmelding fra“ forbliver tilmeldingen lukket. Efteranmeldelse virker kun i konkurrencer, der tillader det; efteranmeldelsesgebyret gælder.",
+        "effect": "Hvornår klubber kan tilmelde ordinært, og hvornår de kan eftertilmelde.",
+        "more": "Uden „Tilmelding fra“ forbliver tilmeldingen lukket. Eftertilmelding er kun mulig i konkurrencer, der tillader det; her gælder eftertilmeldingsgebyret.",
         "from": "Tilmelding fra",
         "to": "Tilmeldingsfrist",
-        "lateTo": "Efteranmeldelse til",
-        "fromEmpty": "ikke sat",
+        "lateTo": "Eftertilmelding til",
+        "fromEmpty": "ikke angivet",
         "toEmpty": "ingen frist",
-        "lateToEmpty": "ingen efteranmeldelse",
+        "lateToEmpty": "ingen eftertilmelding",
         "summary": {
           "notOpened": "Tilmelding lukket, indtil „Tilmelding fra“ er sat.",
           "toBeforeFrom": "Fristen ligger før „Tilmelding fra“: tilmeldingen åbner aldrig.",
-          "lateBeforeTo": "„Efteranmeldelse til“ ligger før fristen: ingen efteranmeldelse.",
-          "beforeWithLate": "Fra {{from}}, ordinært til {{to}}, efteranmeldelse til {{lateTo}}.",
+          "lateBeforeTo": "„Eftertilmelding til“ ligger før fristen: ingen eftertilmelding.",
+          "beforeWithLate": "Fra {{from}}, ordinært til {{to}}, eftertilmelding til {{lateTo}}.",
           "before": "Tilmelding fra {{from}}, ordinært til {{to}}, derefter lukket.",
           "beforeOpenEnd": "Tilmelding fra {{from}}, uden frist.",
           "regularWithLate": "Ordinært til {{to}}, derefter med gebyr til {{lateTo}}.",
           "regular": "Ordinært til {{to}}, derefter lukket.",
           "regularOpenEnd": "Tilmelding åben, uden frist.",
-          "late": "Efteranmeldelse med gebyr til {{lateTo}}.",
+          "late": "Eftertilmelding med gebyr til {{lateTo}}.",
           "closed": "Tilmelding lukket."
         }
       },
       "paymentDue": {
         "label": "Betalingsfrister",
-        "effect": "Hvornår fakturaer for tilmeldings- og efteranmeldelsesgebyrer skal betales.",
+        "effect": "Hvornår fakturaer for tilmeldings- og eftertilmeldingsgebyrer skal betales.",
         "regular": "Tilmeldingsgebyrer",
-        "late": "Efteranmeldelsesgebyrer",
+        "late": "Eftertilmeldingsgebyrer",
         "regularEmpty": "14 dage efter fakturering"
       }
     },
@@ -5797,7 +5797,7 @@
         "title": "Tidsplan",
         "shortLabels": {
           "label": "Korte navne",
-          "effect": "Heats viser løbsnummer og kort navn i stedet for det fulde navn."
+          "effect": "Løb viser løbsnummer og kort navn i stedet for det fulde navn."
         },
         "newWindow": {
           "label": "Gennemførelse i nyt vindue",
@@ -5819,14 +5819,14 @@
     },
     "boards": {
       "showBreaks": {
-        "label": "Vis pauser på visninger",
-        "effect": "Pauser og programpunkter fra tidsplanen vises også på offentlige visninger."
+        "label": "Vis pauser på skærme",
+        "effect": "Pauser og programpunkter fra tidsplanen vises også på offentlige skærme."
       }
     },
     "material": {
       "offers": {
         "effect": "Hvad udbyderen tilbyder i dette arrangement, og om der stadig kan forespørges.",
-        "noProvider": "Vælg først en udbyder i materialeudlejningen."
+        "noProvider": "Vælg først en udbyder i materieludlejningen."
       },
       "providers": {
         "effect": "Hvilke udbydere der tilbyder materiel til dette arrangement."
@@ -5865,23 +5865,23 @@
       "published": {
         "label": "Offentliggjort",
         "effect": "Arrangementet vises offentligt med tidsplan og resultater.",
-        "more": "Uoffentliggjort ser kun tilmeldte konti med rettigheder til arrangementet det.",
+        "more": "Så længe arrangementet ikke er offentliggjort, kan kun konti, der er logget ind og har rettigheder til det, se det.",
         "link": "Se offentlig side"
       },
       "documents": {
         "label": "Arrangementets dokumenter",
-        "effect": "Udbud og andre filer til download."
+        "effect": "Indbydelse og andre filer til download."
       },
       "apps": {
-        "effect": "Hvilke apps arrangementet bruger. Slåede fra forsvinder for alle; deres data bliver.",
+        "effect": "Hvilke apps arrangementet bruger. Apps, der er slået fra, forsvinder for alle; data bevares.",
         "raceOffice": "Planlægning, tilmeldinger, løbsdag, resultater og kasse. Altid slået til.",
         "referee": "Dommer-dashboardet ved broen. Fra: dashboardet og dets indstillinger forsvinder.",
-        "timing": "Kontrolrum, poster og mobil registrering. Fra: forsvinder, post-links hviler.",
-        "boards": "Boards til skærme på stedet. Fra: forsvinder, delte board-links hviler.",
+        "timing": "Kontrolpult, poster og mobil registrering. Fra: skjult, post-links sat i bero.",
+        "boards": "Boards til skærme på stedet. Fra: skjult, delte board-links sat i bero.",
         "speaker": "Speaker-boardet. Fra: det forsvinder fra app-skifteren og startsiden.",
-        "livestream": "Regi med scener og grafik til streamen. Fra: forsvinder, scene-links hviler.",
-        "helpers": "Teamoversigt og vejen til hjælper-appen. Fra: Hjælper-appen kan stadig nås.",
-        "material": "Lejeudstyr fra udbydere. Fra: Tilmeldingsguiden tilbyder intet lejeudstyr.",
+        "livestream": "Regi med scener og grafik til streamen. Fra: skjult, scene-links sat i bero.",
+        "helpers": "Teamoversigt og adgang til hjælper-appen. Fra: Hjælper-appen kan stadig nås.",
+        "material": "Lejet materiel fra udbyderne. Fra: Tilmeldingsguiden tilbyder intet lejet materiel.",
         "confirmOff": {
           "title": "Slå {{app}} fra?",
           "content_one": "Lige nu afhænger {{count}} gyldigt enhedslink af den, heraf {{connected}} forbundet nu. Når du slår fra, afbrydes det straks og afvises, indtil {{app}} er slået til igen.",
@@ -5891,18 +5891,18 @@
         },
         "more": {
           "timing": "Delte post-links afvises, indtil tidtagningen slås til igen; dens data bliver.",
-          "boards": "Delte board-links afvises, indtil appen slås til igen; boardsene gemmes.",
+          "boards": "Delte board-links afvises, indtil appen slås til igen; boardene forbliver gemt.",
           "livestream": "Scene-links til Wirecast eller OBS afvises, indtil appen slås til igen; scener og grafik bliver.",
           "helpers": "Slået fra forsvinder appen fra administrationen; hjælper-appen på telefonen kan stadig nås.",
-          "material": "Slået fra forsvinder appen og „Arrangementets udbydere“, tilmeldingsguiden tilbyder intet lejeudstyr; eksisterende forespørgsler gemmes."
+          "material": "Slået fra forsvinder appen og „Arrangementets udbydere“, og tilmeldingsguiden tilbyder intet lejet materiel; eksisterende forespørgsler gemmes."
         }
       }
     },
     "create": {
-      "hint": "Tilmeldingsperiode, offentliggørelse og alt andet indrettes bagefter.",
+      "hint": "Tilmeldingsperiode, offentliggørelse og alt andet opsættes bagefter.",
       "distance": "Distance (m)",
       "apps": "Apps for dette arrangement",
-      "appsHint": "Kapsejladskontoret er altid med. Vælg, hvad arrangementet ellers har brug for; det kan til enhver tid ændres under „Indstillinger › Apps“."
+      "appsHint": "Regattakontoret er altid med. Vælg, hvad arrangementet ellers har brug for; det kan til enhver tid ændres under „Indstillinger › Apps“."
     },
     "nav": {
       "groups": {
@@ -5911,8 +5911,8 @@
         "device": "Denne enhed"
       },
       "workplaces": {
-        "leitstand": "Indret tidtagning",
-        "director": "Indret livestream"
+        "leitstand": "Opsæt tidtagning",
+        "director": "Opsæt livestream"
       },
       "label": "Indstillingernes afsnit"
     },
@@ -5920,7 +5920,7 @@
       "title": "Indstillinger",
       "back": "Tilbage",
       "overview": "Vælg et afsnit.",
-      "overviewWorkplaces": "Tidtagning og livestream indrettes på arbejdspladsen, ved siden af virkningen.",
+      "overviewWorkplaces": "Tidtagning og livestream opsættes på arbejdspladsen, hvor man ser virkningen.",
       "toSections": "Alle afsnit"
     },
     "list": {
@@ -5972,7 +5972,7 @@
     },
     "workplaces": {
       "leitstand": {
-        "effect": "Bane, poster, forløb og profiler – i kontrolrummet, ved siden af virkningen."
+        "effect": "Bane, poster, forløb og profiler – på kontrolpulten, hvor de virker."
       },
       "director": {
         "effect": "Scene og grafik til streamen – i regien, ved siden af forhåndsvisningen."
@@ -5980,7 +5980,7 @@
     },
     "search": {
       "label": "Søg i indstillinger",
-      "placeholder": "Søg en indstilling …",
+      "placeholder": "Søg efter en indstilling …",
       "noResults": "Ingen passende indstilling."
     }
   },
