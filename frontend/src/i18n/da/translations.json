@@ -5997,7 +5997,7 @@
     },
     "assign": "Tildel",
     "invite": "Inviter",
-    "inviteHint": "Har adressen allerede en konto, bekræfter personen invitationen efter login; ellers opretter den en konto.",
+    "inviteHint": "Har adressen allerede en konto, bekræfter personen invitationen efter login; ellers opretter vedkommende en konto.",
     "noAccounts": "Ingen passende konto",
     "noAssignableRoles": "Du kan ikke tildele nogen rolle her.",
     "assigned": "Rolle tildelt",
@@ -6006,7 +6006,7 @@
     "invited": "Invitation sendt til {{email}}",
     "remove": "Fjern",
     "removeTitle": "Fjern tildeling?",
-    "removeQuestion": "{{name}} mister rollen “{{role}}” her.",
+    "removeQuestion": "{{name}} mister rollen „{{role}}“ her.",
     "removeOf": "Fjern rollen {{role}} fra {{name}}",
     "changeRoleOf": "Rolle for {{name}}",
     "inherited": {
@@ -6082,7 +6082,7 @@
     "settings": {
       "saved": "Gemt.",
       "saveFailed": "Kunne ikke gemme.",
-      "shortNameTaken": "Denne korte adresse er allerede i brug.",
+      "shortNameTaken": "Denne kortadresse er allerede i brug.",
       "installationDefault": "som installationen",
       "master": {
         "title": "Stamdata"
@@ -6092,11 +6092,11 @@
       },
       "name": {
         "label": "Navn",
-        "effect": "Overskrift på arrangørens startside."
+        "effect": "Overskrift på arrangørens indgangsside."
       },
       "shortName": {
-        "label": "Kort adresse",
-        "effect": "Startsidens adresse; gamle links holder op med at virke efter en ændring.",
+        "label": "Kortadresse",
+        "effect": "Indgangssidens adresse; gamle links holder op med at virke efter en ændring.",
         "invalid": "Kun små bogstaver, tal og bindestreger (ikke først eller sidst)."
       },
       "senderName": {
@@ -6108,14 +6108,14 @@
         "effect": "Svar på disse mails går til denne adresse; tom betyder installationens."
       },
       "affects": {
-        "entryPage": "Startside",
+        "entryPage": "Indgangsside",
         "eventPages": "Arrangementernes sider",
         "helperApp": "Hjælper-app for et arrangement",
         "mails": "Tilmeldingsbekræftelse, faktura, teaminvitation, diplomer, materiel"
       },
       "appearance": {
         "label": "Udseende",
-        "effect": "Farver, skrift og logo på startsiden og alle sider for dens arrangementer.",
+        "effect": "Farver, skrift og logo på indgangssiden og alle sider for dens arrangementer.",
         "own": "eget",
         "inherited": "som installationen",
         "editorTitle": "Eget udseende",
@@ -6154,19 +6154,19 @@
     "area": "Platform",
     "organizers": {
       "title": "Arrangører",
-      "effect": "Hver arrangør har egne begivenheder, skabeloner, medlemmer og en indgangsside; ingen ser en andens data.",
+      "effect": "Hver arrangør har egne arrangementer, skabeloner, medlemmer og en indgangsside; ingen ser en andens data.",
       "create": "Opret arrangør",
       "createSubmit": "Opret",
       "created": "Arrangør oprettet",
       "empty": "Endnu ingen arrangør",
       "selected": "Valgt",
       "select": "Vælg",
-      "events_one": "{{count}} begivenhed, {{published}} offentliggjort",
-      "events_other": "{{count}} begivenheder, {{published}} offentliggjort",
+      "events_one": "{{count}} arrangement, {{published}} offentliggjort",
+      "events_other": "{{count}} arrangementer, {{published}} offentliggjort",
       "lead": {
         "some": "Ledelse: {{names}}",
         "invited_one": "Ledelse inviteret, endnu ikke accepteret",
-        "invited_other": "{{count}} invitationer til ledelsen åbne",
+        "invited_other": "{{count}} åbne invitationer til ledelsen",
         "none": "Endnu ingen har rollen „Arrangørledelse“",
         "title": "Første ledelse",
         "effect": "Får rollen „Arrangørledelse“ hos arrangøren: alle apps, skabeloner, roller og teamet – ingen platformsrettigheder.",
@@ -6206,7 +6206,7 @@
         "title": "Nedgrader {{name}}",
         "organizer": "Arrangør",
         "effectOperator": "„{{role}}“ bliver arrangørledelse der: de samme rettigheder hos arrangøren, ingen på platformen eller hos andre arrangører.",
-        "effectSame": "„{{role}}“ forbliver samme rolle, men gælder kun hos denne arrangør og dens begivenheder.",
+        "effectSame": "„{{role}}“ forbliver samme rolle, men gælder kun hos denne arrangør og dens arrangementer.",
         "done": "Tildeling nedgraderet",
         "submit": "Nedgrader"
       }
@@ -6216,21 +6216,21 @@
     "club": {
       "menu": "Forbindelse til konto",
       "title": "Forbindelse til en konto – {{name}}",
-      "effect": "Med en forbindelse åbner en konto \"Mit event\" for denne person uden adgangskode. Kun personen selv kan forbinde: vedkommende får et link til den e-mailadresse, der er angivet her, og bekræfter som logget ind. Intet ændres ved tilmeldinger eller klubben; I ser aldrig, hvilken konto det er.",
+      "effect": "Med en forbindelse kan en konto åbne „Min begivenhed“ for denne person uden adgangskode. Kun personen selv kan forbinde: vedkommende får et link til den e-mailadresse, der er angivet her, og bekræfter som logget ind. Intet ændres ved tilmeldinger eller klubben; I ser aldrig, hvilken konto det er.",
       "state": {
         "NONE": "Ikke forbundet.",
         "INVITED": "Inviteret den {{date}} på {{email}}; linket gælder til {{expires}}.",
         "LINKED": "Forbundet siden {{date}}.",
         "RELEASED": "Forbindelsen ophævet den {{date}}."
       },
-      "noEmail": "Uden e-mailadresse på personen kan der ikke sendes en invitation. Angiv den under \"Rediger\".",
+      "noEmail": "Uden e-mailadresse på personen kan der ikke sendes en invitation. Angiv den under „Rediger“.",
       "invite": "Inviter",
       "resend": "Send igen",
       "release": "Ophæv",
       "withdraw": "Træk invitationen tilbage",
       "invited": "Invitation sendt til {{email}}.",
       "releaseTitle": "Ophæv forbindelsen?",
-      "releaseConfirm": "Kontoen mister straks adgangen til \"Mit event\" for {{name}}. Personposten bliver.",
+      "releaseConfirm": "Kontoen mister straks adgangen til „Min begivenhed“ for {{name}}. Personposten bevares.",
       "releaseDone": "Forbindelsen er ophævet.",
       "withdrawTitle": "Træk invitationen tilbage?",
       "withdrawConfirm": "Linket til {{name}} bliver ugyldigt.",
@@ -6245,13 +6245,13 @@
     },
     "own": {
       "title": "Mine personer",
-      "description": "Personposter fra klubber, som du har forbundet med din konto. Med dem åbner du \"Mit event\" for personen uden adgangskode.",
+      "description": "Personposter fra klubber, som du har forbundet med din konto. Med dem åbner du „Min begivenhed“ for personen uden adgangskode.",
       "empty": "Endnu ingen forbindelse. En klub kan invitere dig til at forbinde din post med din konto.",
-      "noEvents": "Lige nu ikke tilmeldt noget offentliggjort event.",
-      "myEvent": "Mit event: {{event}}",
+      "noEvents": "Lige nu ikke tilmeldt noget offentliggjort arrangement.",
+      "myEvent": "Min begivenhed: {{event}}",
       "release": "Ophæv forbindelsen",
       "releaseTitle": "Ophæv forbindelsen?",
-      "releaseConfirm": "Din konto mister straks adgangen til \"Mit event\" for {{name}} ({{club}}). Posten hos klubben bliver.",
+      "releaseConfirm": "Din konto mister straks adgangen til „Min begivenhed“ for {{name}} ({{club}}). Posten hos klubben bevares.",
       "released": "Forbindelsen er ophævet.",
       "error": {
         "load": "Dine forbindelser kunne ikke indlæses.",
@@ -6264,22 +6264,22 @@
       "login": "Log ind",
       "register": "Opret konto",
       "registerHint": "Når du har oprettet og bekræftet din konto, så åbn linket fra e-mailen igen.",
-      "effect": "Med denne forbindelse åbner din konto \"Mit event\" for {{name}} uden adgangskode. Intet ændres ved tilmeldinger eller klubben.",
-      "release": "Du kan til enhver tid ophæve forbindelsen under \"Mine personer\" på din konto.",
+      "effect": "Med denne forbindelse åbner din konto „Min begivenhed“ for {{name}} uden adgangskode. Intet ændres ved tilmeldinger eller klubben.",
+      "release": "Du kan til enhver tid ophæve forbindelsen under „Mine personer“ på din konto.",
       "submit": "Forbind",
-      "linked": "Forbundet: din konto åbner nu \"Mit event\" for {{name}}.",
+      "linked": "Forbundet: din konto åbner nu „Min begivenhed“ for {{name}}.",
       "toMyPersons": "Til mine personer",
       "loadError": "Invitationen kunne ikke indlæses.",
       "outcome": {
         "notFound": "Dette link er ugyldigt, udløbet eller allerede brugt. Bed klubben om at sende invitationen igen.",
         "personTaken": "Denne person er allerede forbundet med en konto.",
-        "accountTaken": "Din konto er allerede forbundet med en anden person i denne klub. Ophæv først den forbindelse under \"Mine personer\".",
+        "accountTaken": "Din konto er allerede forbundet med en anden person i denne klub. Ophæv først den forbindelse under „Mine personer“.",
         "unexpected": "Det lykkedes ikke. Prøv igen senere."
       }
     },
     "myEvent": {
       "notLinked": "Din konto er ikke (længere) forbundet med denne person.",
-      "loginHint": "Log ind for at se \"Mit event\" for din forbundne person.",
+      "loginHint": "Log ind for at se „Min begivenhed“ for din forbundne person.",
       "login": "Log ind"
     }
   },
