@@ -5441,7 +5441,7 @@
     "ids": {
       "raceOffice": {
         "name": "Race office",
-        "description": "Plan competitions, check registrations, run race day from the schedule, results and payments."
+        "description": "Plan competitions, check registrations, run race day from the schedule, results and finance."
       },
       "referee": {
         "name": "Referee",
@@ -5457,7 +5457,7 @@
       },
       "speaker": {
         "name": "Announcer",
-        "description": "For the commentary: current and next race, start list and results on one screen, plus live timing when the timing app is on."
+        "description": "For commentary: current and next race, start list and results on one screen, plus live timing when the timing app is on."
       },
       "livestream": {
         "name": "Livestream",
@@ -5469,7 +5469,7 @@
       },
       "material": {
         "name": "Equipment rental",
-        "description": "Decide club requests, assign equipment, record damages."
+        "description": "Decide on club requests, assign equipment, record damage."
       },
       "club": {
         "name": "Club",
@@ -5481,18 +5481,18 @@
       "registrations": "Registrations",
       "raceDay": "Race day",
       "results": "Results",
-      "cash": "Payments",
+      "cash": "Finance",
       "dashboard": "Dashboard",
       "leitstand": "Control desk",
       "stations": "Stations",
       "boards": "Boards",
       "speakerBoard": "Announcer board",
-      "director": "Direction",
+      "director": "Director",
       "team": "Team & shifts",
       "helperApp": "Helper app",
       "requests": "Requests",
       "assignment": "Assignment",
-      "damages": "Damages",
+      "damages": "Damage",
       "fleet": "Fleet",
       "clubRegistration": "My registration",
       "clubParticipants": "Participants",
@@ -5709,7 +5709,7 @@
       "resultsRelease": {
         "label": "Release results",
         "effect": "Results only become public once they are released on the execution page.",
-        "more": "Releasing is up to whoever handles results. Until then the race appears on the results page and in “My Event” as “result to follow”, without places and times; displays and stream graphics do not show it as a result, placings and the results PDF leave the competition out. Workplaces with read access to results (execution, speaker) see everything. Races already finished when the setting is switched on stay public. Any correction after the release revokes it. The next round does not wait for the release."
+        "more": "Releasing is up to whoever handles results. Until then the race appears on the results page and in “My Event” as “result to follow”, without places and times; displays and stream graphics do not show it as a result, placings and the results PDF leave the competition out. Workplaces with read access to results (execution, announcer) see everything. Races already finished when the setting is switched on stay public. Any correction after the release revokes it. The next round does not wait for the release."
       },
       "publicResults": {
         "label": "Show results publicly from",
@@ -5878,7 +5878,7 @@
         "referee": "The referee dashboard on the pontoon. Off: the dashboard and its settings disappear.",
         "timing": "Control desk, stations and mobile capture. Off: hidden, station links suspended.",
         "boards": "Boards for screens on site. Off: hidden, shared board links suspended.",
-        "speaker": "The speaker board. Off: it disappears from the app switcher and start page.",
+        "speaker": "The announcer board. Off: it disappears from the app switcher and start page.",
         "livestream": "Director with scenes and graphics for the stream. Off: hidden, scene links suspended.",
         "helpers": "Team overview and access to the helper app. Off: the helper app stays reachable.",
         "material": "Rental equipment from providers. Off: the registration wizard offers none.",
@@ -6083,7 +6083,7 @@
       "saved": "Saved.",
       "saveFailed": "Saving failed.",
       "shortNameTaken": "This short address is already taken.",
-      "installationDefault": "as the installation",
+      "installationDefault": "same as installation",
       "master": {
         "title": "Master data"
       },
@@ -6097,7 +6097,7 @@
       "shortName": {
         "label": "Short address",
         "effect": "Address of the entry page; old links stop working after a change.",
-        "invalid": "Only lower case letters, digits and hyphens (not at the edges)."
+        "invalid": "Only lowercase letters, digits and hyphens (not at the start or end)."
       },
       "senderName": {
         "label": "Sender name",
@@ -6115,11 +6115,11 @@
       },
       "appearance": {
         "label": "Appearance",
-        "effect": "Colours, font and logo of the entry page and all pages of its events.",
+        "effect": "Colors, font and logo of the entry page and all pages of its events.",
         "own": "own",
-        "inherited": "as the installation",
+        "inherited": "same as installation",
         "editorTitle": "Own appearance",
-        "editorInfo": "Initial values are the installation's as long as no own appearance is saved. Administration and race day workplaces keep their own density and alarm colours.",
+        "editorInfo": "Initial values are the installation's as long as no own appearance is saved. Administration and race day workplaces keep their own density and alarm colors.",
         "reset": "Reset to the installation",
         "resetConfirm": "This organizer's own appearance, logo and font are removed; its pages then look like the installation."
       },
@@ -6129,7 +6129,7 @@
     },
     "choice": {
       "title": "Which organizer are you working for?",
-      "effect": "Your account reaches several organizers. What you maintain here – appearance, members, templates, data – belongs to the chosen one; switch at the top of the sidebar.",
+      "effect": "Your account has access to several organizers. What you maintain here – appearance, members, templates, data – belongs to the chosen one; switch at the top of the sidebar.",
       "choose": "Choose organizer",
       "switcher": "Organizer of the administration",
       "rolesNeedOrganizer": "You can assign roles once an organizer is chosen at the top of the sidebar – otherwise the server would not know where they apply."
@@ -6291,7 +6291,7 @@
       "speaker": "Announcer"
     },
     "opensWindow": "opens in its own window",
-    "inOwnWindow": "In own window",
+    "inOwnWindow": "In its own window",
     "settings": "Settings",
     "setup": "Set up",
     "done": "Done",
