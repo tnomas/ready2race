@@ -3642,8 +3642,9 @@
       },
       "info": {
         "paymentDueBy": {
-          "title": "Standard Zahlungsziel für Rechnungen",
-          "content": "Wenn für diese Veranstaltung kein Fälligkeitsdatum zur Begleichung der Rechnung definiert ist, wird ein Standardwert von 14 Tagen ab Erstellung der Rechnung verwendet."
+          "title": "Zahlungsziel der Rechnungen",
+          "content": "Wenn für diese Veranstaltung kein Fälligkeitsdatum zur Begleichung der Rechnung definiert ist, wird ein Standardwert von 14 Tagen ab Erstellung der Rechnung verwendet.",
+          "contentSet": "Die Rechnungen werden mit dem Zahlungsziel {{date}} erstellt, wie unter Einstellungen › Kasse festgelegt."
         }
       },
       "success": "Rechnungen werden erstellt und per E-Mail verschickt. Dies kann einige Minuten dauern.",

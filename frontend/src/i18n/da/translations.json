@@ -3642,8 +3642,9 @@
       },
       "info": {
         "paymentDueBy": {
-          "title": "Standard betalingsfrist for fakturaer",
-          "content": "Hvis der ikke er defineret en forfaldsdato for betaling af fakturaen for dette arrangement, bruges en standardværdi på 14 dage fra oprettelse af fakturaen."
+          "title": "Betalingsfrist for fakturaerne",
+          "content": "Hvis der ikke er defineret en forfaldsdato for betaling af fakturaen for dette arrangement, bruges en standardværdi på 14 dage fra oprettelse af fakturaen.",
+          "contentSet": "Fakturaerne oprettes med betalingsfristen {{date}}, som fastsat under Indstillinger › Kasse."
         }
       },
       "success": "Fakturaer oprettes og sendes via e-mail. Dette kan tage et par minutter.",

@@ -3642,8 +3642,9 @@
       },
       "info": {
         "paymentDueBy": {
-          "title": "Default deadline for payment",
-          "content": "If no invoice payment due date is defined for this event, a default value of 14 days from the invoice creation date will be used."
+          "title": "Payment deadline of the invoices",
+          "content": "If no invoice payment due date is defined for this event, a default value of 14 days from the invoice creation date will be used.",
+          "contentSet": "The invoices are produced with the payment deadline {{date}}, as set under Settings › Finance."
         }
       },
       "success": "Invoices will be produced and sent via email. This may take some minutes.",

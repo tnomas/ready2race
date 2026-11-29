@@ -25,6 +25,8 @@ import CatererTransactionTable from '@components/caterertransaction/CatererTrans
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {arrayOfNotNull, getRegistrationState} from '@utils/helpers.ts'
 import InlineLink from '@components/InlineLink.tsx'
+import {formatDueDate} from '../eventDetailsLogic.ts'
+import {dueDateForInvoiceType} from './invoicesTabLogic.ts'
 import SelectionMenu from '@components/SelectionMenu.tsx'
 import {Alert, Box, Card, CardContent, Stack, Typography} from '@mui/material'
 import {useFormatMoney} from '@utils/money.ts'
@@ -64,6 +66,7 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
         )
 
     const handleProduceInvoices = (type: RegistrationInvoiceType) => {
+        const dueDate = dueDateForInvoiceType(type, event)
         confirmAction(
             async () => {
                 const {data, error} = await produceInvoicesForEventRegistrations({
@@ -89,7 +92,11 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
             },
             {
                 title: t('invoice.produce.info.paymentDueBy.title'),
-                content: t('invoice.produce.info.paymentDueBy.content'),
+                content: dueDate
+                    ? t('invoice.produce.info.paymentDueBy.contentSet', {
+                          date: formatDueDate(dueDate, t('format.date')),
+                      })
+                    : t('invoice.produce.info.paymentDueBy.content'),
                 okText: t('event.action.produceInvoices'),
             },
         )
