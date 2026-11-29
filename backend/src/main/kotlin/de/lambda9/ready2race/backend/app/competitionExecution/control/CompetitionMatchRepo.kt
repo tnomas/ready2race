@@ -431,6 +431,26 @@ object CompetitionMatchRepo {
             .fetch()
     }
 
+    // Unverändert aus getMatchResults übernommene Teilbedingungen, hier als exists statt
+    // notExists: es gibt noch ein Team ohne Platz, das nicht ausgeschieden, nicht disqualifiziert
+    // und nicht abgemeldet ist - der Lauf ist also noch offen. Setzt COMPETITION_MATCH und
+    // COMPETITION_SETUP_ROUND in der äußeren Abfrage voraus.
+    private fun hasOpenTeam() =
+        DSL.exists(
+            DSL.selectOne()
+                .from(COMPETITION_MATCH_TEAM)
+                .where(COMPETITION_MATCH_TEAM.COMPETITION_MATCH.eq(COMPETITION_MATCH.COMPETITION_SETUP_MATCH))
+                .and(COMPETITION_MATCH_TEAM.PLACE.isNull)
+                .and(COMPETITION_MATCH_TEAM.OUT.isFalse)
+                .and(COMPETITION_MATCH_TEAM.FAILED.isFalse)
+                .and(DSL.notExists(
+                    DSL.selectOne()
+                        .from(COMPETITION_DEREGISTRATION)
+                        .where(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION))
+                        .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_ROUND.ID))
+                ))
+        )
+
     fun getUpcomingMatches(
         eventId: UUID,
         limit: Int
@@ -460,7 +480,18 @@ object CompetitionMatchRepo {
             .leftJoin(COMPETITION_VIEW).on(COMPETITION_VIEW.ID.eq(COMPETITION.ID))
             .where(COMPETITION.EVENT.eq(eventId))
             .and(COMPETITION_MATCH.START_TIME.isNotNull)
-            .and(COMPETITION_MATCH.START_TIME.gt(LocalDateTime.now()))
+            // Überfällig, aber noch nicht aufgerufen und offen (Befund D-2): Der Lauf ist weiter der
+            // nächste Start und darf aus dem Sprecher-Programm nicht verschwinden, nur weil die
+            // Regatta überzieht. Aufgerufene kommen über getRunningMatches, beendete über die
+            // Ergebnisse.
+            .and(
+                COMPETITION_MATCH.START_TIME.gt(LocalDateTime.now())
+                    .or(
+                        COMPETITION_MATCH.ACTIVATED_AT.isNull
+                            .and(COMPETITION_MATCH.FINISHED_AT.isNull)
+                            .and(hasOpenTeam())
+                    )
+            )
             .orderBy(
                 COMPETITION_MATCH.START_TIME.asc(),
                 COMPETITION_SETUP_MATCH.EXECUTION_ORDER.asc()
@@ -507,25 +538,7 @@ object CompetitionMatchRepo {
             .where(COMPETITION.EVENT.eq(eventId))
             .and(COMPETITION_MATCH.ACTIVATED_AT.isNull)
             .and(COMPETITION_MATCH.FINISHED_AT.isNull)
-            .and(
-                // Unverändert aus getMatchResults übernommene Teilbedingungen, hier als exists
-                // statt notExists: es gibt noch ein Team ohne Platz, das nicht ausgeschieden,
-                // nicht disqualifiziert und nicht abgemeldet ist - der Lauf ist also noch offen.
-                exists(
-                    selectOne()
-                        .from(COMPETITION_MATCH_TEAM)
-                        .where(COMPETITION_MATCH_TEAM.COMPETITION_MATCH.eq(COMPETITION_MATCH.COMPETITION_SETUP_MATCH))
-                        .and(COMPETITION_MATCH_TEAM.PLACE.isNull)
-                        .and(COMPETITION_MATCH_TEAM.OUT.isFalse)
-                        .and(COMPETITION_MATCH_TEAM.FAILED.isFalse)
-                        .and(notExists(
-                            selectOne()
-                                .from(COMPETITION_DEREGISTRATION)
-                                .where(COMPETITION_DEREGISTRATION.COMPETITION_REGISTRATION.eq(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION))
-                                .and(CompetitionDeregistrationRepo.appliesToRound(COMPETITION_SETUP_ROUND.ID))
-                        ))
-                )
-            )
+            .and(hasOpenTeam())
             .and(
                 COMPETITION_MATCH.START_TIME.isNull
                     .or(COMPETITION_MATCH.START_TIME.gt(threshold))

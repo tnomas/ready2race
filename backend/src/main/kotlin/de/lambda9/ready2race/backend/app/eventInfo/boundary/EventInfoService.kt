@@ -181,8 +181,8 @@ object EventInfoService {
             !CompetitionMatchRepo.getUpcomingMatches(eventId, limit).orDie()
 
         val real = !toUpcomingCompetitionMatchInfos(matches, clubShortNames)
-        // Ohne Nachfrist: CompetitionMatchRepo.getUpcomingMatches nimmt nur Läufe mit
-        // START_TIME > jetzt, für die Platzhalter der Kiosk-Ansicht gilt dieselbe Grenze.
+        // Ohne Nachfrist: CompetitionMatchRepo.getUpcomingMatches nimmt Läufe mit START_TIME > jetzt
+        // (dazu überfällige, nicht aufgerufene offene Läufe), für die Platzhalter gilt die Grenze jetzt.
         val result = !mergeWithPendingPlaceholders(eventId, real, limit, Duration.ZERO)
 
         KIO.ok(ApiResponse.ListDto(result))
