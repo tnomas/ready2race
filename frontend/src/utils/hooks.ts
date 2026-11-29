@@ -83,7 +83,12 @@ export const useFetch = <T, E, R = T>(
         data: null,
     }
 
-    const [result, setResult] = useState<UseFetchReturn<R, E>>(fetchInit)
+    // Der erste Abruf startet erst im Effekt nach dem ersten Bild. Ohne `pending` von Anfang an
+    // zeigte jede Liste für dieses Bild ihren Leerzustand („Noch keine Einträge vorhanden.“), in
+    // einem gedrosselten Tab sekundenlang. Ohne erfüllte Vorbedingung startet nichts.
+    const [result, setResult] = useState<UseFetchReturn<R, E>>(() =>
+        options?.preCondition?.() == false ? fetchInit : {...fetchInit, pending: true},
+    )
 
     useEffect(() => {
         if (options?.preCondition?.() == false) {
