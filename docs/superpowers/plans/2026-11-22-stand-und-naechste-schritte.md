@@ -83,8 +83,8 @@ eigener Zeitnahme, ERROR-Zeile ohne WebDAV, die Oberfläche an der Veranstaltung
 Fragen an den Besitzer aus dem Paket: Soll die Folgerunde erst nach der Freigabe der Vorläufe entstehen? Soll der
 Kopf der Start-Posten-Seite während des Countdowns beim laufenden Lauf bleiben? Soll „Gleichgestellt“ in der letzten
 Runde warnen (alle auf Platz 1)? Soll `GET /ratingCategory` ohne Anmeldung nur die Kategorien des Ausrichters der
-Veranstaltung liefern? Offen ohne Korrektur: die Startanzeige bei abgeschalteter Zeitnahme (U-4), der Ladezustand
-der Veranstaltungsliste (U-10), neun Übersetzungen für einen Muttersprachler.
+Veranstaltung liefern? Die Startanzeige bei abgeschalteter Zeitnahme (U-4) und der Ladezustand der Listen (U-10)
+sind nachgezogen. Offen: neun Übersetzungen für einen Muttersprachler.
 
 ## Offen – Entscheidungen des Besitzers
 
