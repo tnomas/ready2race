@@ -207,8 +207,8 @@ class RouteSeparationTest {
             Triple("PUT", "/assignedContact", """{"contact":"${objectsOfA["contactId"]}","event":"$eventA1"}"""),
             Triple("PUT", "/documentTemplateType/INVOICE/assignTemplate", """{"template":"${objectsOfA["documentTemplateId"]}","event":"$eventA1"}"""),
             // Review B2: Veranstaltung nur im Rumpf - das Band einer fremden Veranstaltung.
-            Triple("PUT", "/app/appuser", """{"id":"${UUID.randomUUID()}","qrCodeId":"qr-fremd","eventId":"$eventA1"}"""),
-            Triple("PUT", "/app/participant", """{"id":"${UUID.randomUUID()}","qrCodeId":"qr-fremd","eventId":"$eventA1"}"""),
+            Triple("PUT", "/app/appuser", """{"id":"${UUID.randomUUID()}","qrCodeId":"${UUID.randomUUID()}","eventId":"$eventA1"}"""),
+            Triple("PUT", "/app/participant", """{"id":"${UUID.randomUUID()}","qrCodeId":"${UUID.randomUUID()}","eventId":"$eventA1"}"""),
             // Review B2: eigene Veranstaltung im Pfad, Katalog-Objekte von A im Rumpf.
             Triple("POST", "/event/$eventB1/ratingCategories", """{"ratingCategories":[{"ratingCategory":"${objectsOfA["ratingCategoryId"]}","yearFrom":null,"yearTo":null}]}"""),
             Triple("POST", "/event/$eventB1/competition", propertiesWith(competitionCategory = objectsOfA["competitionCategoryId"])),
@@ -231,7 +231,7 @@ class RouteSeparationTest {
             Triple("PUT", "/event/$eventA1/competition/${objectsOfA["competitionId"]}/days", """{"days":["${objectsOfA2["eventDayId"]}"]}"""),
             Triple("POST", "/event/$eventA1/participantRequirement/approve/participant", """{"requirementId":"${objectsOfA["participantRequirementId"]}","participantId":"${UUID.randomUUID()}","approved":true,"competitionId":"${objectsOfA2["competitionId"]}"}"""),
             Triple("PUT", "/event/$eventA1/eventDay/${objectsOfA["eventDayId"]}/competitions", """{"competitions":["${objectsOfA2["competitionId"]}"]}"""),
-            Triple("PUT", "/app/appuser", """{"id":"${UUID.randomUUID()}","qrCodeId":"qr-a2","eventId":"$eventA2"}"""),
+            Triple("PUT", "/app/appuser", """{"id":"${UUID.randomUUID()}","qrCodeId":"${UUID.randomUUID()}","eventId":"$eventA2"}"""),
         ).forEach { (method, path, body) ->
             val r = client.request("/api$path") {
                 this.method = HttpMethod.parse(method)
@@ -249,7 +249,7 @@ class RouteSeparationTest {
             header("X-Api-Session", eventOnly)
             contentType(ContentType.Application.Json)
             // Das Systemkonto gibt es in jeder Datenbank (siehe Band im Seed).
-            setBody("""{"id":"00000000-0000-0000-0000-000000000000","qrCodeId":"qr-a1-neu","eventId":"$eventA1"}""")
+            setBody("""{"id":"00000000-0000-0000-0000-000000000000","qrCodeId":"${UUID.randomUUID()}","eventId":"$eventA1"}""")
         }
         assertTrue(ownQr.status.isSuccess(), "Band an A1 mit Rolle an A1: ${ownQr.status} ${ownQr.bodyAsText()}")
 

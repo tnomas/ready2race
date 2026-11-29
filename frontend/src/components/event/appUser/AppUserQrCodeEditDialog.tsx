@@ -1,4 +1,5 @@
 import {AppUserWithQrCodeDto} from "@api/types.gen.ts";
+import {parseBandCode} from '@utils/bandCode.ts'
 import {useTranslation} from "react-i18next";
 import {TextFieldElement, useForm} from "react-hook-form-mui";
 import {useEffect} from "react";
@@ -35,7 +36,8 @@ export const AppUserQrCodeEditDialog = ({
         return await updateQrCodeAppuser({
             body: {
                 id: entity.id,
-                qrCodeId: formData.qrCodeId,
+                // Die Kennung, wie die Helfer-App sie beim Scannen liest (Befund D-7).
+                qrCodeId: parseBandCode(formData.qrCodeId) ?? formData.qrCodeId,
                 eventId: eventId,
             },
         })
@@ -56,6 +58,11 @@ export const AppUserQrCodeEditDialog = ({
         >
             <TextFieldElement
                 name="qrCodeId"
+                required
+                rules={{
+                    validate: value =>
+                        parseBandCode(value) !== null || t('club.participant.qrCodeInvalid'),
+                }}
                 label={t('qrCode.value')}
                 fullWidth
             />

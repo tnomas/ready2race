@@ -9,7 +9,7 @@ import AppColumn from '@components/qrApp/AppColumn.tsx'
 import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
 import {useFeedback} from '@utils/hooks.ts'
 import Config from '../../Config.ts'
-import {parseBandCode} from './scanCodeLogic.ts'
+import {parseBandCode} from '@utils/bandCode.ts'
 
 /** Die Startseite der Scan-Welt. Sie ruft nichts ab: das Ergebnis lädt sich selbst. */
 const ScanPage = () => {

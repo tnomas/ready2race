@@ -550,12 +550,16 @@ const ParticipantForEventTable = ({eventData, ...props}: Props) => {
                 onClick={() => handleEditQr(entity)}
                 showInMenu
             />,
-            <GridActionsCellItem
-                icon={<Delete />}
-                label={t('club.participant.qrCodeDelete')}
-                onClick={() => handleDeleteQr(entity)}
-                showInMenu
-            />,
+            ...(entity.qrCodeId
+                ? [
+                      <GridActionsCellItem
+                          icon={<Delete />}
+                          label={t('club.participant.qrCodeDelete')}
+                          onClick={() => handleDeleteQr(entity)}
+                          showInMenu
+                      />,
+                  ]
+                : []),
             ...(eventData.challengeEvent && eventData.allowSelfSubmission && entity.email
                 ? [
                       <GridActionsCellItem

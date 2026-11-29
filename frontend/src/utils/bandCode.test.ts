@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {parseBandCode} from './scanCodeLogic.ts'
+import {parseBandCode} from './bandCode.ts'
 
 const id = 'b294a2e0-039d-4ede-bd84-c61a47dd9c04'
 
