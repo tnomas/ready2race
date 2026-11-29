@@ -44,7 +44,7 @@ import WorkplaceBar from '@components/workplace/WorkplaceBar.tsx'
 import {useWorkplaceClose} from '@components/workplace/useWorkplaceClose.ts'
 import NoticeJumpLink from '@components/eventNotice/NoticeJumpLink.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {scopeUserToEvent} from '@contexts/user/scopeUser.ts'
+import {scopeUserAtEvent} from '@contexts/user/scopeUser.ts'
 import {EVENT_APPS, EventAppAccess, isAppIdActive} from '../event/eventApps.ts'
 import AppNotActivatedState from '@components/event/AppNotActivatedState.tsx'
 
@@ -80,9 +80,18 @@ const SpeakerBoardPage = () => {
     )
     // Mit den aktivierten Apps der Veranstaltung (ADR-0125), wie `EventUserScope` im Rahmen.
     const activeApps = eventData?.apps
+    const loadedId = eventData?.id
+    const loadedOrganizerId = eventData?.organizerId
     const user = useMemo(
-        () => ({...scopeUserToEvent(unscoped, eventId), activeApps}),
-        [unscoped, eventId, activeApps],
+        () => ({
+            ...scopeUserAtEvent(
+                unscoped,
+                eventId,
+                loadedId ? {id: loadedId, organizerId: loadedOrganizerId} : null,
+            ),
+            activeApps,
+        }),
+        [unscoped, eventId, activeApps, loadedId, loadedOrganizerId],
     )
 
     // Die Einstellungen stehen hier oben, weil die Zeitnahme-Quelle (unten) die Länge des

@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import type {GrantDto} from '@api/types.gen.ts'
-import {scopeUserOutside} from './scopeUser.ts'
+import {scopeUserAtEvent, scopeUserOutside} from './scopeUser.ts'
 import type {AuthenticatedUser} from './UserContext.ts'
 
 /** Gegenstück zur Auflösung ohne Objekt (`RequestContextResolver`, ADR-0123/0127). */
@@ -52,5 +52,36 @@ describe('Verwaltung außerhalb einer Veranstaltung (scopeUserOutside)', () => {
         expect(
             scopeUserOutside(user([grant({organizerId: 'org-a'})])).checkPrivilege(updateTemplate),
         ).toBe(false)
+    })
+})
+
+describe('In einer Veranstaltung (scopeUserAtEvent)', () => {
+    const updateEvent = {action: 'UPDATE', resource: 'EVENT', scope: 'GLOBAL'} as const
+    const leadOfA = user([grant({resource: 'EVENT', organizerId: 'org-a'})], 'org-a')
+
+    it('die Leitung eines Ausrichters hat an der Veranstaltung eines anderen keine Rechte', () => {
+        const scoped = scopeUserAtEvent(leadOfA, 'ev-b', {id: 'ev-b', organizerId: 'org-b'})
+        expect(scoped.checkPrivilege(updateEvent)).toBe(false)
+    })
+
+    it('an einer Veranstaltung des eigenen Ausrichters gelten ihre Rechte', () => {
+        const scoped = scopeUserAtEvent(leadOfA, 'ev-a', {id: 'ev-a', organizerId: 'org-a'})
+        expect(scoped.checkPrivilege(updateEvent)).toBe(true)
+    })
+
+    it('die Antwort einer anderen Veranstaltung zählt nicht (beim Wechsel steht kurz die vorige)', () => {
+        const scoped = scopeUserAtEvent(leadOfA, 'ev-a', {id: 'ev-b', organizerId: 'org-b'})
+        expect(scoped.loggedIn && scoped.accessContext).toMatchObject({
+            kind: 'event',
+            eventId: 'ev-a',
+            organizerId: undefined,
+        })
+        expect(scoped.checkPrivilege(updateEvent)).toBe(true)
+    })
+
+    it('eine Zuweisung an genau dieser Veranstaltung gilt unabhängig vom Ausrichter', () => {
+        const helper = user([grant({resource: 'EVENT', eventId: 'ev-b'})])
+        const scoped = scopeUserAtEvent(helper, 'ev-b', {id: 'ev-b', organizerId: 'org-b'})
+        expect(scoped.checkPrivilege(updateEvent)).toBe(true)
     })
 })

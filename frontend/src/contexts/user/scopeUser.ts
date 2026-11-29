@@ -38,3 +38,21 @@ export const scopeUserToEvent = (
     facts?: {organizerId?: string; published?: boolean},
 ): User =>
     user.loggedIn && user.grants ? scopeUser(user, eventContext(user.grants, eventId, facts)) : user
+
+/**
+ * Verengt auf eine Veranstaltung mit dem, was ihre geladene Antwort sagt: Der Ausrichter der
+ * Veranstaltung entscheidet, ob eine Zuweisung beim Ausrichter hier gilt. Ohne ihn ließe die
+ * Oberfläche die Leitung eines Ausrichters an der Veranstaltung eines anderen alles bedienen (der
+ * Server weist dort jede Anfrage ab). Nur die Antwort zu genau dieser Veranstaltung zählt – beim
+ * Wechsel steht kurz noch die vorige; bis die Antwort da ist, bleibt der Ausrichter offen.
+ */
+export const scopeUserAtEvent = (
+    user: User,
+    eventId: string,
+    loaded?: {id: string; organizerId?: string} | null,
+): User =>
+    scopeUserToEvent(
+        user,
+        eventId,
+        loaded?.id === eventId ? {organizerId: loaded.organizerId} : undefined,
+    )

@@ -4746,7 +4746,7 @@
       "requiredPlaceholders": "Benötigte Platzhalter:",
       "optionalPlaceholders": "Optionale Platzhalter:",
       "requiredPlaceholdersMissing": "Alle benötigten Platzhalter müssen verwendet werden",
-      "resetTemplate": "Vorlage zurücksetzten",
+      "resetTemplate": "Vorlage zurücksetzen",
       "resetTemplateConfirmationText": "Sind Sie sicher, dass Sie die Vorlage zurücksetzen wollen?",
       "response": {
         "changeSuccessful": "{{key}}-Vorlage erfolgreich geändert",
@@ -4754,7 +4754,7 @@
         "changeFailed": "{{key}}-Vorlage konnte nicht verändert werden"
       },
       "formActions": {
-        "reset": "Template zurücksetzten",
+        "reset": "Vorlage zurücksetzen",
         "change": "Template ändern"
       }
     },

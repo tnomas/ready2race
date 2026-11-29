@@ -1,7 +1,7 @@
 import {PropsWithChildren, useMemo} from 'react'
 import {useLocation, useRouter} from '@tanstack/react-router'
 import {UserContext, useUser} from './UserContext.ts'
-import {scopeUserOutside, scopeUserToEvent} from './scopeUser.ts'
+import {scopeUserAtEvent, scopeUserOutside} from './scopeUser.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {getEvent} from '@api/sdk.gen.ts'
 import {eventLocation} from '../../pages/event/eventApps.ts'
@@ -40,12 +40,23 @@ const EventUserScope = ({children}: PropsWithChildren) => {
     const appsKey = fetchedApps?.join(',')
     // eslint-disable-next-line react-hooks/exhaustive-deps -- bewusst nur am Inhalt (appsKey)
     const activeApps = useMemo<readonly EventAppKey[] | undefined>(() => fetchedApps, [appsKey])
+    // Der Ausrichter der Veranstaltung gehört zur Verengung: sonst sähe die Leitung eines anderen
+    // Ausrichters hier die volle Oberfläche, obwohl der Server jede Anfrage abweist.
+    const loadedId = event?.id
+    const loadedOrganizerId = event?.organizerId
     const scoped = useMemo(
         () =>
             eventId !== null
-                ? {...scopeUserToEvent(user, eventId), activeApps}
+                ? {
+                      ...scopeUserAtEvent(
+                          user,
+                          eventId,
+                          loadedId ? {id: loadedId, organizerId: loadedOrganizerId} : null,
+                      ),
+                      activeApps,
+                  }
                 : scopeUserOutside(user),
-        [user, eventId, activeApps],
+        [user, eventId, activeApps, loadedId, loadedOrganizerId],
     )
     return (
         <EventAppsReloadContext.Provider value={reload}>
