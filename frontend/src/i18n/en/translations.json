@@ -792,7 +792,7 @@
       "assignedCompetitions": "Competitions on this day",
       "operationsStart": "Operations from",
       "operationsStartHint": "When on-site work starts — accreditation, requirements, check-in. May fall on the previous evening. Empty: from the start of the day.",
-      "inSettingsHint": "Event days and “operation from” are set up in the settings, Race office › Planning.",
+      "inSettingsHint": "Event days and “Operations from” are set up in the settings, Race office › Planning.",
       "setUpDays": "Set up days"
     },
     "competition": {
@@ -1429,7 +1429,7 @@
         "tabTitle": "Timing",
         "inheritedHint": {
           "1": "The timing system and the file formats apply to the whole event and are maintained ",
-          "2": "in the control desk under Set up › Basics",
+          "2": "at the control desk under Set up › Basics",
           "3": ". Here you only assign what this competition is timed with."
         },
         "incomplete": {
@@ -1439,7 +1439,7 @@
         },
         "stations": {
           "title": "Stations on the course",
-          "hint": "Which timing stations this competition passes and at which metre. Start and finish stations may be listed as well — the start at 0, the finish at the total distance — so the course is described in full. A split time is only created at stations of type “Split”, though: at the finish the official time is measured, so there is no split time there and consequently no pace for the last section. Split times are ordered by the metre, not by the order of the stations in the control room. The stations themselves are created at the control desk under Set up › Course.",
+          "hint": "Which timing stations this competition passes and at which metre. Start and finish stations may be listed as well — the start at 0, the finish at the total distance — so the course is described in full. A split time is only created at stations of type “Split”, though: at the finish the official time is measured, so there is no split time there and consequently no pace for the last section. Split times are ordered by the metre, not by the order of the stations at the control desk. The stations themselves are created at the control desk under Set up › Course.",
           "distance": "Metres",
           "noStations": "This event has no capturing timing stations yet. Display stations are not offered - they never capture a time.",
           "saved": "Stations on the course saved",
@@ -1560,8 +1560,8 @@
         },
         "whereNumbers": "Entry numbers were assigned per competition. They are shown in each competition’s “Registrations” tab (“Entry no. n” next to the team) and in the registration result (PDF, button above), and they order the seeding of the first round.",
         "rule": {
-          "on": "Rule: start number = registration number. Rental boats get their boat number as registration number; new rounds use it as start number.",
-          "off": "Rule: start number per race by seeding position. Registration numbers are assigned consecutively.",
+          "on": "Rule: start number = entry number. Rental boats get their boat number as entry number; new rounds use it as start number.",
+          "off": "Rule: start number per race by seeding position. Entry numbers are assigned consecutively.",
           "change": "Change rule"
         },
         "confirm": {
@@ -1827,7 +1827,7 @@
         "3": " and apply to all events."
       },
       "invalid": "The timing defaults could not be saved.",
-      "internHint": "Internal timing runs entirely in this app: stations capture time marks, start sequences pace the starts, the control desk computes the results. Timing types are under “Sequences”, their assignment to competitions under “Profiles”.",
+      "internHint": "Internal timing runs entirely in this app: stations capture time marks, start sequences pace the starts, the control desk computes the results. Timing modes are under “Sequences”, their assignment to competitions under “Profiles”.",
       "precision": {
         "label": "Precision of official times",
         "hint": "Raw times are still stored to the millisecond; this setting controls what is published as the official time on a race and shown in the app (truncated, never rounded up). Tenths match the accuracy of hand timing. Finer levels are only meaningful with timing hardware — hand-tapped times include human reaction time.",
@@ -1951,7 +1951,7 @@
         "toneSetInherit": "Inherits ({{name}})",
         "toneSetInheritNone": "Inherits the event's default set",
         "toneSetLoading": "Loading …",
-        "toneSetHelp": "Which four tones matches of this mode make: start sequence, split tone, false-start sequence and finish tone. Without a choice of its own the event's default set applies — a change to that set then reaches every mode inheriting it. The sets themselves are next to the sequences.",
+        "toneSetHelp": "Which four tones races of this mode make: start sequence, split tone, false-start sequence and finish tone. Without a choice of its own the event's default set applies — a change to that set then reaches every mode inheriting it. The sets themselves are next to the sequences.",
         "boatKeys": {
           "title": "Finish station key layout",
           "primary": "First row",
@@ -1999,7 +1999,7 @@
         "hint": "A timing profile is what a match is timed with: the race for RaceClocker, the timing mode for internal timing. It is inherited downwards from the event — competition, round and match may deviate, and the most specific level that is set applies. Every change is saved immediately. Rebuilding the competition setup itself makes its matches lose their own profiles — a round regenerated during execution keeps them.",
         "matchLevelExportHint": "The bulk start list export groups by competition. A match with a race of its own appears there under its competition's race — its start list has to be exported on its own.",
         "noSystem": "There are no profiles for this timing system. Choose the timing system in the “Basics” tab: “RaceClocker” or “Internal timing”.",
-        "noOptions": "No profile has been created yet. Create timing modes in the control room under Set up › Sequences, RaceClocker races under Set up › Basics.",
+        "noOptions": "No profile has been created yet. Create timing modes at the control desk under Set up › Sequences, RaceClocker races under Set up › Basics.",
         "selectFor": "Profile for {{name}}",
         "noCompetitions": "This event has no competitions yet.",
         "event": "Whole event",
@@ -2128,9 +2128,9 @@
         "uncall": "Withdraw call",
         "callNamed": "Call {{label}} to start",
         "uncallNamed": "Withdraw call of {{label}}",
-        "uncallConfirm": "Withdraw the call of \"{{label}}\"? The race is then upcoming again; an actual start already recorded is deleted and automatic polling is paused.",
-        "called": "\"{{label}}\" called – Preparing",
-        "uncalled": "Call of \"{{label}}\" withdrawn",
+        "uncallConfirm": "Withdraw the call of “{{label}}”? The race is then upcoming again; an actual start already recorded is deleted and automatic polling is paused.",
+        "called": "“{{label}}” called – Preparing",
+        "uncalled": "Call of “{{label}}” withdrawn",
         "error": {
           "alreadyFinished": "The race is already finished and cannot be called.",
           "failed": "The call could not be changed."
@@ -2244,7 +2244,7 @@
         "for": "Substituted for {{name}}"
       },
       "rowCheck": {
-        "requirement": "Participation requirement open – details in the boat dialog",
+        "requirement": "Participant requirement open – details in the boat dialog",
         "OK": "Checks fulfilled",
         "NEUTRAL": "Nothing open",
         "WARNING": "Invoice or arena needs attention – details in the boat dialog",
@@ -2427,7 +2427,7 @@
       "unskipConfirm": "Undo cancellation for \"{{label}}\" at {{time}}? The slot will be considered normally again.",
       "finish": "Finish race",
       "acknowledgeBye": "Acknowledge bye",
-      "finishConfirm": "Finish race \"{{label}}\" at {{time}} now? If the event advances automatically, this calls the next races.",
+      "finishConfirm": "Finish race “{{label}}” at {{time}} now? If the event advances automatically, this calls the next races.",
       "finishAnyway": "Finish anyway",
       "refereeModeWarning": "Referee mode is active: races are normally finished in the referee dashboard. Acting from here bypasses that route.",
       "managedHint": "Managed via the schedule",
@@ -2553,7 +2553,7 @@
       },
       "markStarted": "Record start (actual start)",
       "reopen": "Undo finish",
-      "reopenConfirm": "Undo finishing \"{{label}}\" at {{time}}? Call, actual start and results stay; a follow-up round that was already created may need to be deleted first.",
+      "reopenConfirm": "Undo finishing “{{label}}” at {{time}}? Call, actual start and results stay; a follow-up round that was already created may need to be deleted first.",
       "allDays": "All event days",
       "unskipShiftHint": "Cancellation lifted. If the day was advanced, it can be shifted back here."
     },
@@ -3034,15 +3034,15 @@
         "toDashboard": "Dashboard",
         "toExecution": "Execution",
         "automatic": {
-          "referee": "Automatic on: when the referee dashboard finishes a race, it calls the next start group.",
-          "office": "Automatic on: when the race office finishes a race in the schedule, it calls the next start group.",
-          "off": "Automatic off: after a race is finished, the next one is called by hand.",
+          "referee": "Automation on: when the referee dashboard finishes a race, it calls the next start group.",
+          "office": "Automation on: when the race office finishes a race in the schedule, it calls the next start group.",
+          "off": "Automation off: after a race is finished, the next one is called by hand.",
           "setting": "Setting"
         },
         "manual": {
           "firstOfDay": "First start of the day – call it by hand",
-          "chainOff": "Automatic off – call the next start by hand",
-          "idle": "Nothing called – the automatic only calls on the next finish"
+          "chainOff": "Automation off – call the next start by hand",
+          "idle": "Nothing called – automation only calls at the next finish"
         },
         "unplanned": {
           "title_one": "One unscheduled race",
@@ -3416,7 +3416,7 @@
     },
     "ORGANIZER_MANAGEMENT": {
       "name": "Organizer management",
-      "description": "Everything at the organizer: create and delete events, all apps, catalogues, custom roles and team."
+      "description": "Everything at the organizer: create and delete events, all apps, catalogs, custom roles and team."
     },
     "DISPLAYS": {
       "name": "Displays",
@@ -3625,8 +3625,8 @@
       "2": "Bank accounts and contact information for invoices are created by the organizer's management under Templates: race office › Finance & contacts.",
       "3": "Go to templates",
       "5": "Which bank account and contact appear on the invoices is set in ",
-      "6": "⚙ Payments",
-      "7": "; without a choice of its own the organiser's default applies. Without both, no invoices can be produced."
+      "6": "⚙ Finance",
+      "7": "; without a choice of its own the organizer's default applies. Without both, no invoices can be produced."
     },
     "action": {
       "setPaid": "Confirm receipt of payment",
@@ -3879,7 +3879,7 @@
       "error": "Your assignments could not be loaded.",
       "empty": {
         "title": "No assignments",
-        "description": "You are not assigned to any upcoming shift or open task. Assignments are made by the helper coordination."
+        "description": "You are not assigned to any upcoming shift or open task. Assignments are made by helper coordination."
       }
     }
   },
@@ -3977,7 +3977,7 @@
       "noMode": "no timing mode",
       "noModeHint": "No timing mode is assigned to this race — add one in the competition's timing settings, or set the sequence up manually.",
       "noStartSequenceHint": "The timing mode “{{mode}}” is not started by the app: this race is sent off by hand, so there is no countdown window here. The start time comes from the manual stamp, not from a sequence.",
-      "noStartSequenceNoCaptureHint": "The timing mode “{{mode}}” is not started by the app: this race is sent off by hand, so there is no countdown window here. The manual capture button is hidden — this board cannot record a start time at all right now. Turn it on at the control desk under Set up › Basics, switch \"Show the manual capture button on the start board\"; the board follows immediately.",
+      "noStartSequenceNoCaptureHint": "The timing mode “{{mode}}” is not started by the app: this race is sent off by hand, so there is no countdown window here. The manual capture button is hidden — this board cannot record a start time at all right now. Turn it on at the control desk under Set up › Basics, switch “Show the manual capture button on the start board”; the board follows immediately.",
       "noTeamsLeft": "Every boat of this race has already started.",
       "allStarted": "All races have been started — nothing left open.",
       "start": "Start sequence",
@@ -4428,7 +4428,7 @@
         "unavailable": "The stations could not be loaded; the control desk keeps trying. Setting up is possible once they are there."
       },
       "flows": {
-        "hint": "Every timing type as a sequence. Tap a step to hear what sounds there.",
+        "hint": "Every timing mode as a sequence. Tap a step to hear what sounds there.",
         "step": {
           "countdown": "Countdown",
           "start": "Start",
@@ -4453,8 +4453,8 @@
         "autoPull": "The server fetches the results of running races itself.",
         "intervalActive": "How often the server polls while a race is running.",
         "intervalUpcoming": "How often the server polls for an upcoming race.",
-        "watchBefore": "From when before the planned start a race is watched.",
-        "watchAfter": "Until when after the planned start a race is watched.",
+        "watchBefore": "How long before the planned start a race is watched.",
+        "watchAfter": "How long after the planned start a race is still watched.",
         "startlist": "The format in which the start list is exported for the timing system.",
         "resultImport": "The format in which results of the timing system are read.",
         "startDisplay": "What the start display shows for each boat and how large; set on the display itself (⚙).",
@@ -4476,7 +4476,7 @@
       "hint": "Open a station's capture or share it to a device by link.",
       "hintOpen": "Open the capture of a station.",
       "emptyLeitstand": "No stations yet. Create them under Set up › Course.",
-      "emptyOpen": "No stations yet. The timing lead creates them in the control desk.",
+      "emptyOpen": "No stations yet. The timing lead creates them at the control desk.",
       "loadError": "The stations could not be loaded.",
       "mobileCapture": "Mobile capture",
       "mobileCaptureHint": "Staff a station on a phone: in the helper app, in its own window.",
@@ -5667,9 +5667,9 @@
         "more": "The search starts at two characters. Master data stays with the home club; the entry is still made for your own club."
       },
       "teamNumbers": {
-        "label": "Start number = registration number",
-        "effect": "New rounds use the registration number as start number, for rental boats the boat number.",
-        "more": "Finalizing registrations gives rental boats their boat number as registration number. Takes effect at the next finalization of registrations and when new rounds are created. Existing races keep their start numbers; to align them, delete a round without results and create it again."
+        "label": "Start number = entry number",
+        "effect": "New rounds use the entry number as start number, for rental boats the boat number.",
+        "more": "Finalizing registrations gives rental boats their boat number as entry number. Takes effect at the next finalization of registrations and when new rounds are created. Existing races keep their start numbers; to align them, delete a round without results and create it again."
       },
       "requirements": {
         "label": "Participant requirements",
