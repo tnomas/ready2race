@@ -9,6 +9,7 @@ import {
 } from '@api/types.gen.ts'
 import {TimingWsMessage} from '@utils/timing/timingSocket.ts'
 import {TimingWsStatus, useTimingWebSocket} from '@utils/timing/useTimingWebSocket.ts'
+import {isAppInactiveError} from '@utils/timing/deviceAppInactive.ts'
 
 /**
  * A time mark as tracked on the board, extended with optimistic-update flags.
@@ -36,6 +37,11 @@ export type UseTimingBoardStateResult = {
     wsStatus: TimingWsStatus
     /** True while the last state load failed and a retry is pending — render a banner for this. */
     stateError: boolean
+    /**
+     * Der Geräte-Link ist gültig, aber die Zeitnahme der Veranstaltung ist abgeschaltet (403
+     * `EVENT_APP_INACTIVE`, ADR-0130): Die Seite zeigt „abgeschaltet“ statt „nicht autorisiert“.
+     */
+    appInactive: boolean
     /** Insert an optimistic local mark (flagged `pending: true`) — used by the capture flow. */
     applyLocalMark: (mark: TimeMarkDto) => void
     /** Clear the pending/failed flags of a local mark once its POST succeeded. */
@@ -216,6 +222,7 @@ export function useTimingBoardState(
     const [allMarks, setAllMarks] = useState<BoardMark[]>([])
     const [stations, setStations] = useState<TimingStationDto[]>([])
     const [stateError, setStateError] = useState(false)
+    const [appInactive, setAppInactive] = useState(false)
     const disposedRef = useRef(false)
 
     /** Monotonic refetch counter — only the newest in-flight refetch may apply its response. */
@@ -391,6 +398,7 @@ export function useTimingBoardState(
                 if (error !== undefined || data === undefined) {
                     inFlightRef.current = false
                     bufferRef.current = []
+                    setAppInactive(isAppInactiveError(error))
                     if (wsStatusRef.current !== 'UNAUTHORIZED') {
                         setStateError(true)
                         scheduleRetry()
@@ -404,6 +412,7 @@ export function useTimingBoardState(
                 retryAttemptRef.current = 0
                 clearRetryTimer()
                 setStateError(false)
+                setAppInactive(false)
             } catch {
                 if (disposedRef.current || epoch !== epochRef.current) return
                 inFlightRef.current = false
@@ -496,8 +505,22 @@ export function useTimingBoardState(
             // and clear the banner so the two don't stack.
             clearRetryTimer()
             setStateError(false)
+            // Warum der Kanal abweist, sagt er nicht: Ein Abruf des Zustands unterscheidet den
+            // ungültigen Link (401) von der abgeschalteten App (403 `EVENT_APP_INACTIVE`). Der Kanal
+            // versucht es im Takt weiter; verbindet er sich wieder, räumt der nächste Abruf auf.
+            let cancelled = false
+            void getTimingState({path: {eventId}})
+                .then(({error}) => {
+                    if (!cancelled && !disposedRef.current) {
+                        setAppInactive(isAppInactiveError(error))
+                    }
+                })
+                .catch(() => undefined)
+            return () => {
+                cancelled = true
+            }
         }
-    }, [wsStatus, clearRetryTimer])
+    }, [wsStatus, clearRetryTimer, eventId])
 
     const applyLocalMark = useCallback((mark: TimeMarkDto) => {
         locallyCreatedIdsRef.current.add(mark.id)
@@ -533,6 +556,7 @@ export function useTimingBoardState(
         refetch: refetchState,
         wsStatus,
         stateError,
+        appInactive,
         applyLocalMark,
         markSaved,
         markFailed,

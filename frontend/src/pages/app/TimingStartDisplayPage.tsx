@@ -207,7 +207,7 @@ const TimingStartDisplayPage = ({eventId, stationId}: TimingStartDisplayPageProp
         [sequenceState.sequence],
     )
 
-    const {stations, refetch, wsStatus, stateError} = useTimingBoardState(
+    const {stations, refetch, wsStatus, stateError, appInactive} = useTimingBoardState(
         eventId,
         stationId,
         sequenceState.applySequenceChanged,
@@ -560,10 +560,19 @@ const TimingStartDisplayPage = ({eventId, stationId}: TimingStartDisplayPageProp
                         : t('timing.startDisplay.title')
                 }
                 wsStatus={wsStatus}
+                appInactive={appInactive}
                 clockQuality={clock.quality}
                 now={clock.now}
                 clockScale={display.clockScale}
             />
+
+            {/* Gültiger Geräte-Link, aber die Zeitnahme der Veranstaltung ist abgeschaltet (ADR-0130):
+                derselbe Hinweis wie an der Erfassung des Postens statt „nicht autorisiert“. */}
+            {appInactive && (
+                <Alert severity="info" sx={{flexShrink: 0}}>
+                    {t('timing.board.banner.appInactive')}
+                </Alert>
+            )}
 
             {stateError && (
                 <Alert severity="error" sx={{flexShrink: 0}}>
