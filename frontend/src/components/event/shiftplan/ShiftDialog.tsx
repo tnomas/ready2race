@@ -18,6 +18,7 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {updateTaskGlobal} from '@authorization/privileges.ts'
 import {OrganizerCatalogNotice} from '@components/ui'
 import {catalogQuery} from '@utils/catalogQuery.ts'
+import {existingShift} from './shiftDialogLogic.ts'
 
 const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>) => {
     const {t} = useTranslation()
@@ -46,21 +47,11 @@ const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>
             body: formData,
         })
 
-    const editAction = async (
-        formData: WorkShiftUpsertDto,
-        entity: WorkShiftWithAssignedUsersDto,
-    ) => {
-        if (entity.id == null || entity.id === '') {
-            // Kopie ohne Id (z. B. aus dem Zeitplan): wird wie ein neuer Dienst angelegt. Die Id
-            // der Antwort braucht der Dialog nicht; er erwartet für „Bearbeiten" ein `void`.
-            const result = await addWorkShift({path: {eventId}, body: formData})
-            return result.error ? result : {...result, data: undefined}
-        }
-        return updateWorkShift({
+    const editAction = (formData: WorkShiftUpsertDto, entity: WorkShiftWithAssignedUsersDto) =>
+        updateWorkShift({
             path: {eventId, workShiftId: entity.id},
             body: formData,
         })
-    }
 
     const defaultValues: WorkShiftUpsertDto = {
         workType: '',
@@ -88,6 +79,9 @@ const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>
     return (
         <EntityDialog
             {...props}
+            // Vorbelegung aus dem Schichtplan ohne Kennung = neue Schicht (Titel, Meldung, POST);
+            // `onOpen` liest die Vorbelegung weiter aus `props.entity`.
+            entity={existingShift(props.entity)}
             formContext={formContext}
             onOpen={onOpen}
             showSaveAndNew={true}
