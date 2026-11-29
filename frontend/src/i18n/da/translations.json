@@ -761,7 +761,8 @@
       "compact": "Kompakt visning"
     },
     "invoice": {
-      "paymentDueBy": "Betalingsfrist for tilmeldingsgebyrer"
+      "paymentDueBy": "Betalingsfrist for tilmeldingsgebyrer",
+      "latePaymentDueBy": "Betalingsfrist for eftertilmeldingsgebyrer"
     },
     "invoices": {
       "infoCard": {

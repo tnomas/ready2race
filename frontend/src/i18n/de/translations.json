@@ -761,7 +761,8 @@
       "compact": "Kompakte Darstellung"
     },
     "invoice": {
-      "paymentDueBy": "Zahlungstermin Meldegebühren"
+      "paymentDueBy": "Zahlungstermin Meldegebühren",
+      "latePaymentDueBy": "Zahlungstermin Nachmeldegebühren"
     },
     "invoices": {
       "infoCard": {

@@ -761,7 +761,8 @@
       "compact": "Compact view"
     },
     "invoice": {
-      "paymentDueBy": "Registration payment due by"
+      "paymentDueBy": "Registration payment due by",
+      "latePaymentDueBy": "Late fees payment due by"
     },
     "invoices": {
       "infoCard": {

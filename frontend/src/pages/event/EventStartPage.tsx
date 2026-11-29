@@ -18,6 +18,7 @@ import Forward from '@mui/icons-material/Forward'
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
 import PlaceIcon from '@mui/icons-material/Place'
 import {format, parseISO} from 'date-fns'
+import {formatDueDate} from './eventDetailsLogic.ts'
 import {useTranslation} from 'react-i18next'
 import {
     getBoards,
@@ -428,7 +429,11 @@ export const EventDetails = ({event}: {event: EventDto}) => {
         event.registrationAvailableFrom || event.registrationAvailableTo,
     )
     const hasDetails = Boolean(
-        event.description || event.location || hasRegistrationPeriod || event.paymentDueBy,
+        event.description ||
+            event.location ||
+            hasRegistrationPeriod ||
+            event.paymentDueBy ||
+            event.latePaymentDueBy,
     )
     if (!hasDetails) return null
     return (
@@ -466,16 +471,23 @@ export const EventDetails = ({event}: {event: EventDto}) => {
                         />
                     </ListItem>
                 )}
-                {event.paymentDueBy && (
+                {(event.paymentDueBy || event.latePaymentDueBy) && (
                     <ListItem disableGutters>
                         <ListItemIcon>
                             <HourglassEmptyIcon />
                         </ListItemIcon>
                         <ListItemText
                             primary={
+                                event.paymentDueBy &&
                                 t('event.invoice.paymentDueBy') +
-                                ': ' +
-                                format(new Date(event.paymentDueBy), t('format.datetime'))
+                                    ': ' +
+                                    formatDueDate(event.paymentDueBy, t('format.date'))
+                            }
+                            secondary={
+                                event.latePaymentDueBy &&
+                                t('event.invoice.latePaymentDueBy') +
+                                    ': ' +
+                                    formatDueDate(event.latePaymentDueBy, t('format.date'))
                             }
                         />
                     </ListItem>
