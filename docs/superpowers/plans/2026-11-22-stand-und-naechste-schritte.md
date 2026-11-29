@@ -53,8 +53,8 @@ Auf den Umbau folgte am selben Tag eine zweite Runde nach dem Urteil des Besitze
 der Wechsel in Regie und Zeitnahme „fühlt sich falsch an“). Spec
 `docs/superpowers/specs/2026-11-28-einstellungen-und-arbeitsplaetze-design.md`, Plan
 `docs/superpowers/plans/2026-11-28-einstellungen-und-arbeitsplaetze.md` mit Stufenplänen E1–E3, W1, W2; ADR-0131 und
-ADR-0132. Zweig `claude/einstellungen-arbeitsplaetze-845799` (ab `845799f1`), nur Frontend, keine Migration, kein
-neuer Endpunkt. Nächste ADR-Nummer: 0133.
+ADR-0132. Zweig `claude/einstellungen-arbeitsplaetze-845799` (ab `845799f1`), seit dem 29.11.2026 per Fast-Forward im
+lokalen `main`, nicht gepusht; nur Frontend, keine Migration, kein neuer Endpunkt. Nächste ADR-Nummer: 0133.
 
 - **Einstellungsseite** `/event/$eventId/settings/$section` ersetzt Seitenfläche und „Veranstaltung einrichten“;
   kompakte Zeilen in Gruppen, Listen als Unterseiten, ein Speicherverhalten, Katalog mit Suche, Regeln für die Sätze
