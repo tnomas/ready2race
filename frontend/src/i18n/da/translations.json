@@ -3627,7 +3627,7 @@
       "2": "Bankforbindelser og kontaktoplysninger til fakturaer oprettes af arrangørens ledelse under Skabeloner: regattakontor › Økonomi & kontakter.",
       "3": "Til skabelonerne",
       "5": "Hvilken bankforbindelse og hvilken kontakt der står på fakturaerne, vælger du under ",
-      "6": "⚙ Kasse",
+      "6": "Indstillinger › Kasse",
       "7": "; uden eget valg gælder arrangørens standard. Uden begge kan der ikke oprettes fakturaer."
     },
     "action": {

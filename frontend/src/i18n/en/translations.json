@@ -3626,8 +3626,8 @@
       "1": "Invoices can be produced here once for all registrations of a event.",
       "2": "Bank accounts and contact information for invoices are created by the organizer's management under Templates: race office › Finance & contacts.",
       "3": "Go to templates",
-      "5": "Which bank account and contact appear on the invoices is set in ",
-      "6": "⚙ Finance",
+      "5": "Which bank account and contact appear on the invoices is set under ",
+      "6": "Settings › Finance",
       "7": "; without a choice of its own the organizer's default applies. Without both, no invoices can be produced."
     },
     "action": {

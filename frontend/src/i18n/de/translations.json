@@ -3626,8 +3626,8 @@
       "1": "Rechnungen können hier einmalig für alle Meldungen eines Events erstellt werden.",
       "2": "Bankverbindungen und Kontaktinformationen für Rechnungen legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Finanzen & Kontakte an.",
       "3": "Zu den Vorlagen",
-      "5": "Welche Bankverbindung und welcher Kontakt auf den Rechnungen stehen, legen Sie im ",
-      "6": "⚙ Kasse",
+      "5": "Welche Bankverbindung und welcher Kontakt auf den Rechnungen stehen, legen Sie unter ",
+      "6": "Einstellungen › Kasse",
       "7": " fest; ohne eigene Wahl gilt die Vorgabe des Ausrichters. Ohne beides lassen sich keine Rechnungen erstellen."
     },
     "action": {
