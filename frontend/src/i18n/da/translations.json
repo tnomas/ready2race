@@ -1137,9 +1137,9 @@
             "noSetupMatches": "Der er ingen kampe defineret i næste runde af konkurrenceforløbet.",
             "noRegistrations": "Der er ingen tilmeldinger til denne konkurrence.",
             "registrationsNotFinalized": {
-              "textStart": "Tilmeldingerne til dette arrangement er endnu ikke afsluttet. Tilmeldingerne kan ",
+              "textStart": "Tilmeldingerne til dette arrangement er endnu ikke færdiggjort. Tilmeldingerne kan ",
               "link": "her",
-              "textEnd": " afsluttes."
+              "textEnd": " færdiggøres."
             },
             "notEnoughTeamSpace": "Der er flere tilmeldinger til denne konkurrence end der er hold i konkurrenceforløbet. Sørg for, at der er nok hold eller kampe defineret til første runde.",
             "notAllPlacesSet": "Der mangler resultater. Indtast venligst alle placeringer for kampene."
@@ -1542,22 +1542,22 @@
       },
       "produceInvoices": "Opret fakturaer",
       "finalizeRegistrations": {
-        "finalize": "Afslut tilmeldinger",
+        "finalize": "Færdiggør tilmeldinger",
         "newRegistrations": {
           "altertTitle": "Der er nye tilmeldinger",
-          "hint": "Siden sidste afslutning er der kommet nye tilmeldinger. De nytilmeldte deltagere deltager ikke i konkurrencerne, før tilmeldingerne afsluttes igen."
+          "hint": "Siden sidste færdiggørelse er der kommet nye tilmeldinger. De nytilmeldte deltagere deltager ikke i konkurrencerne, før tilmeldingerne færdiggøres igen."
         },
-        "refinalize": "Afslut igen",
-        "refinalizeRegistrations": "Afslut tilmeldinger igen",
+        "refinalize": "Færdiggør igen",
+        "refinalizeRegistrations": "Færdiggør tilmeldinger igen",
         "keepTeamNumbers": {
           "keep": "Behold tildelte tilmeldingsnumre",
           "hint": "Behold: Kun nyligt tilmeldte hold får et nummer. Ellers tildeles numrene på ny, undtagen for hold i løb."
         },
         "reshuffle": "Alle hold har et nummer; en ny færdiggørelse tildeler dem på ny, undtagen for hold i løb.",
-        "success": "Tilmeldinger afsluttet: Hvert hold har et tilmeldingsnummer.",
+        "success": "Tilmeldinger færdiggjort: Hvert hold har et tilmeldingsnummer.",
         "material": {
-          "openRequestsHint_one": "{{count}} materialeanmodning er endnu ikke afgjort. Afgør først, afslut derefter, ellers rammer nummerligheden kun tilfældigt.",
-          "openRequestsHint_other": "{{count}} materialeanmodninger er endnu ikke afgjort. Afgør først, afslut derefter, ellers rammer nummerligheden kun tilfældigt.",
+          "openRequestsHint_one": "{{count}} materialeanmodning er endnu ikke afgjort. Afgør først, færdiggør derefter, ellers rammer nummerligheden kun tilfældigt.",
+          "openRequestsHint_other": "{{count}} materialeanmodninger er endnu ikke afgjort. Afgør først, færdiggør derefter, ellers rammer nummerligheden kun tilfældigt.",
           "existingMatches": "Eksisterende løb beholder deres startnumre. Tilpasning: slet en runde uden resultater og opret den igen."
         },
         "whereNumbers": "Der er tildelt tilmeldingsnumre pr. konkurrence. De står under fanen „Tilmeldinger“ i hver konkurrence („Tilmeldingsnr. n“ ved holdet) og i tilmeldingsresultatet (PDF, knappen ovenfor) og ordner seedningen i første runde.",
@@ -1812,7 +1812,7 @@
         "webscorer": "Webscorer",
         "intern": "Intern tidtagning"
       },
-      "raceclockerHint": "RaceClocker-løb hører til arrangementet, ikke til konkurrencen. Hvert løb oprettes én gang — fx „Langdistance“ og „Kortdistance“ —; hvilken konkurrence, runde eller kamp der køres i hvilket løb, angives under „Profiler“.",
+      "raceclockerHint": "RaceClocker-løb hører til arrangementet, ikke til konkurrencen. Hvert løb oprettes én gang (fx „Langdistance“ og „Kortdistance“); hvilken konkurrence, runde eller kamp der køres i hvilket løb, angives under „Profiler“.",
       "autoPull": {
         "enabled": "Hent resultater automatisk",
         "hint": "Når et heat er i gang, henter serveren resultaterne i det hurtige interval. Kommende heats overvåges i det langsomme interval for at opdage deres start; afsluttede heats hentes ikke.",

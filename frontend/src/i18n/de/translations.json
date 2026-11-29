@@ -1137,9 +1137,9 @@
             "noSetupMatches": "In der nächsten Runde des Wettbewerbsablaufs sind keine Partien festgelegt.",
             "noRegistrations": "Es gibt keine Meldungen für diesen Wettbewerb.",
             "registrationsNotFinalized": {
-              "textStart": "Die Meldungen für diese Veranstaltung sind noch nicht finalisiert. Die Meldungen können ",
+              "textStart": "Die Meldungen für diese Veranstaltung sind noch nicht fixiert. Die Meldungen können ",
               "link": "hier",
-              "textEnd": " finalisiert werden."
+              "textEnd": " fixiert werden."
             },
             "notEnoughTeamSpace": "Es gibt mehr Meldungen für diesen Wettbewerb als Teams in dem Wettbewerbsablauf definiert sind. Bitte vergewissern Sie sich, dass genügend Teams oder Partien für die erste Runde des Wettbewerbs definiert sind.",
             "notAllPlacesSet": "Es fehlen Ergebnisse. Bitte geben Sie alle Plätze für die Partien an."
@@ -1542,19 +1542,19 @@
       },
       "produceInvoices": "Rechnungen erstellen",
       "finalizeRegistrations": {
-        "finalize": "Meldungen finalisieren",
+        "finalize": "Meldungen fixieren",
         "newRegistrations": {
           "altertTitle": "Es gibt neue Meldungen",
-          "hint": "Seit der letzten Finalisierung wurden neue Meldungen abgegeben. Die neu gemeldeten Teilnehmer nehmen nicht an den Wettkämpfen teil, bis die Meldungen erneut finalisiert wurden."
+          "hint": "Seit der letzten Fixierung wurden neue Meldungen abgegeben. Die neu gemeldeten Teilnehmer nehmen nicht an den Wettkämpfen teil, bis die Meldungen erneut fixiert wurden."
         },
-        "refinalize": "Refinalisieren",
-        "refinalizeRegistrations": "Meldungen refinalisieren",
+        "refinalize": "Erneut fixieren",
+        "refinalizeRegistrations": "Meldungen erneut fixieren",
         "keepTeamNumbers": {
           "keep": "Vergebene Meldungsnummern behalten",
           "hint": "Behalten: Nur neu gemeldete Teams bekommen eine Nummer. Sonst wird neu vergeben, außer für Teams in Läufen."
         },
-        "reshuffle": "Alle Teams haben eine Nummer; Refinalisieren vergibt sie neu, außer für Teams in Läufen.",
-        "success": "Meldungen finalisiert: Jedes Team hat eine Meldungsnummer.",
+        "reshuffle": "Alle Teams haben eine Nummer; erneutes Fixieren vergibt sie neu, außer für Teams in Läufen.",
+        "success": "Meldungen fixiert: Jedes Team hat eine Meldungsnummer.",
         "material": {
           "openRequestsHint_one": "{{count}} Materialanfrage ist noch nicht entschieden. Erst entscheiden, dann fixieren, sonst greift die Nummerngleichheit nur zufällig.",
           "openRequestsHint_other": "{{count}} Materialanfragen sind noch nicht entschieden. Erst entscheiden, dann fixieren, sonst greift die Nummerngleichheit nur zufällig.",
@@ -1567,9 +1567,9 @@
           "change": "Regel ändern"
         },
         "confirm": {
-          "title": "Meldungen jetzt finalisieren?",
-          "content": "Jede Meldung bekommt je Wettkampf ihre Meldungsnummer, und das Meldeergebnis steht zum Herunterladen bereit. Spätere Meldungen bekommen ihre Nummer erst beim nächsten Finalisieren.",
-          "ok": "Finalisieren"
+          "title": "Meldungen jetzt fixieren?",
+          "content": "Jede Meldung bekommt je Wettkampf ihre Meldungsnummer, und das Meldeergebnis steht zum Herunterladen bereit. Spätere Meldungen bekommen ihre Nummer erst beim nächsten Fixieren.",
+          "ok": "Fixieren"
         }
       }
     },
@@ -1812,7 +1812,7 @@
         "webscorer": "Webscorer",
         "intern": "Interne Zeitnahme"
       },
-      "raceclockerHint": "RaceClocker-Rennen gehören zur Veranstaltung, nicht zum Wettkampf. Jedes Rennen wird einmal angelegt — etwa „Langstrecke“ und „Kurzstrecke“ —; welcher Wettkampf, welche Runde oder welche Partie in welchem Rennen gefahren wird, steht unter „Profile“.",
+      "raceclockerHint": "RaceClocker-Rennen gehören zur Veranstaltung, nicht zum Wettkampf. Jedes Rennen wird einmal angelegt (etwa „Langstrecke“ und „Kurzstrecke“); welcher Wettkampf, welche Runde oder welche Partie in welchem Rennen gefahren wird, steht unter „Profile“.",
       "autoPull": {
         "enabled": "Ergebnisse automatisch abrufen",
         "hint": "Läuft ein Lauf, holt der Server die Ergebnisse im schnellen Takt. Bevorstehende Läufe werden im langsamen Takt beobachtet, um ihren Start zu erkennen; beendete Läufe gar nicht.",
@@ -4432,7 +4432,7 @@
         "unavailable": "Die Posten konnten nicht geladen werden; der Leitstand versucht es weiter. Eingerichtet wird, sobald sie da sind."
       },
       "flows": {
-        "hint": "Jeder Zeitnahmetyp als Ablauf. Eine Station antippen, um zu hören, was dort klingt.",
+        "hint": "Jeder Zeitnahmetyp als Ablauf. Einen Schritt antippen, um zu hören, was dort klingt.",
         "step": {
           "countdown": "Countdown",
           "start": "Start",
@@ -5477,7 +5477,7 @@
       },
       "club": {
         "name": "Verein",
-        "description": "Die Meldung deines Vereins, eure Teilnehmenden, Rechnungen und Ergebnisse."
+        "description": "Die Meldung Ihres Vereins, Ihre Teilnehmenden, Rechnungen und Ergebnisse."
       }
     },
     "areas": {
@@ -5523,7 +5523,7 @@
     "start": {
       "appsLabel": "Apps",
       "openArea": "{{area}} öffnen",
-      "noApps": "Für diese Veranstaltung hast du keine App.",
+      "noApps": "Für diese Veranstaltung haben Sie keine App.",
       "noAppsHint": "Die öffentliche Seite zeigt Zeitplan, Live-Stand und Ergebnisse.",
       "publicPage": "Öffentliche Seite",
       "details": "Über die Veranstaltung"
@@ -5713,7 +5713,7 @@
       "resultsRelease": {
         "label": "Ergebnisse freigeben",
         "effect": "Ergebnisse werden erst öffentlich, wenn sie in der Durchführung freigegeben sind.",
-        "more": "Freigeben darf, wer die Ergebnisse bedient. Bis dahin steht der Lauf auf Ergebnisseite und in „Mein Event“ als „Ergebnis folgt“ ohne Plätze und Zeiten; Anzeigen und Stream-Grafiken zeigen ihn nicht als Ergebnis, Platzierungen und Ergebnis-PDF lassen den Wettkampf weg. Arbeitsplätze mit Leserecht auf Ergebnisse (Durchführung, Sprecher) sehen alles. Beim Einschalten bleiben schon beendete Läufe öffentlich. Jede Korrektur nach der Freigabe nimmt sie zurück. Die nächste Runde wartet nicht auf die Freigabe."
+        "more": "Freigeben darf, wer die Ergebnisse bedient. Bis dahin steht der Lauf auf der Ergebnisseite und in „Mein Event“ als „Ergebnis folgt“ ohne Plätze und Zeiten; Anzeigen und Stream-Grafiken zeigen ihn nicht als Ergebnis, Platzierungen und Ergebnis-PDF lassen den Wettkampf weg. Arbeitsplätze mit Leserecht auf Ergebnisse (Durchführung, Sprecher) sehen alles. Beim Einschalten bleiben schon beendete Läufe öffentlich. Jede Korrektur nach der Freigabe nimmt sie zurück. Die nächste Runde wartet nicht auf die Freigabe."
       },
       "publicResults": {
         "label": "Ergebnisse öffentlich ab",
@@ -6003,7 +6003,7 @@
     "invite": "Einladen",
     "inviteHint": "Hat die Adresse schon ein Konto, bestätigt die Person die Einladung nach dem Anmelden; sonst legt sie ein Konto an.",
     "noAccounts": "Kein passendes Konto",
-    "noAssignableRoles": "Du kannst hier keine Rolle vergeben.",
+    "noAssignableRoles": "Sie können hier keine Rolle vergeben.",
     "assigned": "Rolle zugewiesen",
     "changed": "Rolle geändert",
     "removed": "Zuweisung entfernt",
@@ -6024,9 +6024,9 @@
     "error": {
       "load": "Das Team konnte nicht geladen werden.",
       "self": "Die eigenen Zuweisungen ändert niemand selbst.",
-      "subset": "Diese Rolle trägt Rechte, die du hier nicht selbst hast.",
+      "subset": "Diese Rolle trägt Rechte, die Sie hier nicht selbst haben.",
       "context": "Diese Rolle lässt sich hier nicht vergeben (etwa eine Rolle mit Plattform-Rechten oder eine Rolle eines anderen Ausrichters).",
-      "forbidden": "Dir fehlt hier das Recht, das Team zu ändern.",
+      "forbidden": "Ihnen fehlt hier das Recht, das Team zu ändern.",
       "notFound": "Konto oder Zuweisung gibt es nicht mehr. Bitte neu laden.",
       "emailInUse": "Für diese Adresse läuft schon eine Einladung oder es gibt ein Konto.",
       "unexpected": "Das hat nicht geklappt. Bitte erneut versuchen."
@@ -6282,8 +6282,8 @@
       }
     },
     "myEvent": {
-      "notLinked": "Dein Konto ist mit dieser Person nicht (mehr) verbunden.",
-      "loginHint": "Melde dich an, um „Mein Event“ deiner verbundenen Person zu sehen.",
+      "notLinked": "Ihr Konto ist mit dieser Person nicht (mehr) verbunden.",
+      "loginHint": "Melden Sie sich an, um „Mein Event“ Ihrer verbundenen Person zu sehen.",
       "login": "Anmelden"
     }
   },

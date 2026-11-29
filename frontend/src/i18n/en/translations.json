@@ -1812,7 +1812,7 @@
         "webscorer": "Webscorer",
         "intern": "Internal timing"
       },
-      "raceclockerHint": "RaceClocker races belong to the event, not to the competition. Create each race once — e.g. “Long distance” and “Short distance” —; which competition, round or match runs in which race is set under “Profiles”.",
+      "raceclockerHint": "RaceClocker races belong to the event, not to the competition. Create each race once (e.g. “Long distance” and “Short distance”); which competition, round or match runs in which race is set under “Profiles”.",
       "autoPull": {
         "enabled": "Pull results automatically",
         "hint": "While a match is running, the server pulls its results at the fast interval. Upcoming matches are watched at the slow interval to detect their start; finished matches are not polled at all.",

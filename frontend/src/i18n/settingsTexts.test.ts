@@ -90,6 +90,10 @@ describe('Texte der Einstellungen', () => {
         const texts = [
             ...settingsOf(de),
             ...catalogKeys.map(k => [k, lookup(de, k) ?? ''] as [string, string]),
+            // Team, App-Verzeichnis und Verbindung Person–Konto siezen ebenso (Durchsicht 29.11.).
+            ...flatten(de.team as Tree, 'team'),
+            ...flatten(de.apps as Tree, 'apps'),
+            ...flatten(de.personLink as Tree, 'personLink'),
         ]
         const offenders = texts.filter(([, v]) => DU.test(v) || DU_IMPERATIVE.test(v))
         expect(offenders).toEqual([])
