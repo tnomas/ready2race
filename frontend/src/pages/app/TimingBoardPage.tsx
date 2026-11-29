@@ -1110,6 +1110,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                 stationName={station?.name}
                 stationType={station?.type}
                 wsStatus={wsStatus}
+                appInactive={appInactive}
                 clockQuality={clock.quality}
                 now={clock.now}
                 onBack={handleBack}

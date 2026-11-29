@@ -110,12 +110,17 @@ export const ServerClockText = ({
 export const TimingStatusChips = ({
     wsStatus,
     clockQuality,
+    appInactive = false,
 }: {
     wsStatus: TimingWsStatus
     clockQuality: ClockQuality
+    /** Geräte-Link gültig, App abgeschaltet: der Kanal ist abgewiesen, aber nicht „nicht autorisiert“. */
+    appInactive?: boolean
 }) => {
     const {t} = useTranslation()
-    const wsLabel = t(`timing.board.wsStatus.${wsStatus}`)
+    const wsLabel = appInactive
+        ? t('timing.board.wsStatus.appInactive')
+        : t(`timing.board.wsStatus.${wsStatus}`)
     const clockLabel = t(`timing.board.clockQuality.${clockQuality}`)
     return (
         <>
@@ -164,6 +169,8 @@ export type BoardHeaderProps = {
     stationType?: TimingStationType
     /** Zusätzliche Knöpfe rechts vor dem Status (etwa der Tagesablauf-Öffner auf dem Telefon). */
     actions?: ReactNode
+    /** App der Veranstaltung abgeschaltet (Geräte-Link gültig): Status sagt „abgeschaltet“. */
+    appInactive?: boolean
 }
 
 /**
@@ -181,6 +188,7 @@ const BoardHeader = ({
     onBack,
     stationType,
     actions,
+    appInactive,
 }: BoardHeaderProps) => {
     const {t} = useTranslation()
 
@@ -244,7 +252,11 @@ const BoardHeader = ({
                 <ServerClockText now={now} clockScale={clockScale} />
                 <Stack direction="row" spacing={1} alignItems="center">
                     {actions}
-                    <TimingStatusChips wsStatus={wsStatus} clockQuality={clockQuality} />
+                    <TimingStatusChips
+                        wsStatus={wsStatus}
+                        clockQuality={clockQuality}
+                        appInactive={appInactive}
+                    />
                 </Stack>
             </Stack>
         </Box>

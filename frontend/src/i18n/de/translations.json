@@ -4086,7 +4086,8 @@
         "CONNECTING": "Verbindet…",
         "OPEN": "Verbunden",
         "RECONNECTING": "Wird wiederhergestellt…",
-        "UNAUTHORIZED": "Nicht autorisiert"
+        "UNAUTHORIZED": "Nicht autorisiert",
+        "appInactive": "Abgeschaltet"
       },
       "clockQuality": {
         "SYNCING": "Synchronisiere…",

@@ -4086,7 +4086,8 @@
         "CONNECTING": "Forbinder…",
         "OPEN": "Forbundet",
         "RECONNECTING": "Genopretter forbindelse…",
-        "UNAUTHORIZED": "Ikke autoriseret"
+        "UNAUTHORIZED": "Ikke autoriseret",
+        "appInactive": "Slået fra"
       },
       "clockQuality": {
         "SYNCING": "Synkroniserer…",
