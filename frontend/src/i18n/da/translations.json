@@ -1215,7 +1215,7 @@
           "control": {
             "markStarted": "Registrér start",
             "finish": "Afslut løb",
-            "finishConfirm": "Afslut dette løb nu? Hvis stævnet skifter automatisk videre, kaldes de næste løb frem.",
+            "finishConfirm": "Afslut dette løb nu? Hvis arrangementet skifter automatisk videre, kaldes de næste løb frem.",
             "finishSuccess": "Løbet er afsluttet",
             "reopen": "Fortryd afslutning"
           },
@@ -1439,7 +1439,7 @@
         },
         "stations": {
           "title": "Poster på ruten",
-          "hint": "Hvilke tidtagningsposter denne konkurrence passerer, og ved hvilken meter. Start- og målposter må gerne føres med — starten ved 0, målet ved den samlede distance — så hele distancen er beskrevet. En mellemtid opstår dog kun ved poster af typen “Mellemtid”: ved målet måles den officielle tid, så der hverken står en mellemtid eller et tempo for den sidste strækning. Mellemtiderne ordnes efter meteren, ikke efter posternes rækkefølge i kontrolrummet. Posterne selv oprettes på kontrolpulten under Opsæt › Bane.",
+          "hint": "Hvilke tidtagningsposter denne konkurrence passerer, og ved hvilken meter. Start- og målposter må gerne føres med — starten ved 0, målet ved den samlede distance — så hele distancen er beskrevet. En mellemtid opstår dog kun ved poster af typen „Mellemtid“: ved målet måles den officielle tid, så der hverken står en mellemtid eller et tempo for den sidste strækning. Mellemtiderne ordnes efter meteren, ikke efter posternes rækkefølge på kontrolpulten. Posterne selv oprettes på kontrolpulten under Opsæt › Bane.",
           "distance": "Meter",
           "noStations": "Der er endnu ingen registrerende tidtagningsposter for dette arrangement. Visningsposter tilbydes ikke - de registrerer ingen tider.",
           "saved": "Poster på ruten gemt",
@@ -1549,14 +1549,14 @@
         "refinalizeRegistrations": "Afslut tilmeldinger igen",
         "keepTeamNumbers": {
           "keep": "Behold tildelte tilmeldingsnumre",
-          "hint": "Behold: Kun nyligt tilmeldte hold får et nummer. Ellers tildeles på ny, undtagen for hold i heats."
+          "hint": "Behold: Kun nyligt tilmeldte hold får et nummer. Ellers tildeles numrene på ny, undtagen for hold i løb."
         },
-        "reshuffle": "Alle hold har et nummer; genafslutning tildeler dem på ny, undtagen for hold i heats.",
+        "reshuffle": "Alle hold har et nummer; en ny færdiggørelse tildeler dem på ny, undtagen for hold i løb.",
         "success": "Tilmeldinger afsluttet: Hvert hold har et tilmeldingsnummer.",
         "material": {
           "openRequestsHint_one": "{{count}} materialeanmodning er endnu ikke afgjort. Afgør først, afslut derefter, ellers rammer nummerligheden kun tilfældigt.",
           "openRequestsHint_other": "{{count}} materialeanmodninger er endnu ikke afgjort. Afgør først, afslut derefter, ellers rammer nummerligheden kun tilfældigt.",
-          "existingMatches": "Eksisterende heats beholder deres startnumre. Tilpasning: slet en runde uden resultater og opret den igen."
+          "existingMatches": "Eksisterende løb beholder deres startnumre. Tilpasning: slet en runde uden resultater og opret den igen."
         },
         "whereNumbers": "Der er tildelt tilmeldingsnumre pr. konkurrence. De står under fanen „Tilmeldinger“ i hver konkurrence („Tilmeldingsnr. n“ ved holdet) og i tilmeldingsresultatet (PDF, knappen ovenfor) og ordner seedningen i første runde.",
         "rule": {
@@ -1565,9 +1565,9 @@
           "change": "Skift regel"
         },
         "confirm": {
-          "title": "Afslut tilmeldinger nu?",
-          "content": "Hver tilmelding får sit tilmeldingsnummer pr. konkurrence, og tilmeldingsresultatet kan downloades. Senere tilmeldinger får først deres nummer ved næste afslutning.",
-          "ok": "Afslut"
+          "title": "Færdiggør tilmeldinger nu?",
+          "content": "Hver tilmelding får sit tilmeldingsnummer pr. konkurrence, og tilmeldingsresultatet kan downloades. Senere tilmeldinger får først deres nummer ved næste færdiggørelse.",
+          "ok": "Færdiggør"
         }
       }
     },
@@ -1827,7 +1827,7 @@
         "3": " og gælder for alle arrangementer."
       },
       "invalid": "Tidtagningsstandarden kunne ikke gemmes.",
-      "internHint": "Den interne tidtagning kører helt i denne app: poster registrerer tidsmærker, startsekvenser styrer starterne, kontrolrummet beregner resultaterne. Tidtagningstyperne står under „Forløb“, deres tildeling til konkurrencerne under „Profiler“.",
+      "internHint": "Den interne tidtagning kører helt i denne app: poster registrerer tidsmærker, startsekvenser styrer starterne, kontrolpulten beregner resultaterne. Tidtagningstyperne står under „Forløb“, deres tildeling til konkurrencerne under „Profiler“.",
       "precision": {
         "label": "Nøjagtighed for officielle tider",
         "hint": "Råtider gemmes fortsat med millisekunder; indstillingen bestemmer, hvad der offentliggøres som officiel tid på et løb og vises i appen (afkortet, aldrig rundet op). Tiendedele svarer til nøjagtigheden af håndtidtagning. Finere trin giver først mening med tidtagningshardware — håndtastede tider indeholder menneskelig reaktionstid.",
@@ -1951,7 +1951,7 @@
         "toneSetInherit": "Arver ({{name}})",
         "toneSetInheritNone": "Arver stævnets standardsæt",
         "toneSetLoading": "Indlæses …",
-        "toneSetHelp": "Hvilke fire toner løb af denne type laver: startsekvens, mellemtone, tyvstart-sekvens og måltone. Uden et eget valg gælder stævnets standardsæt — en ændring i sættet når så alle typer, der arver det. Selve sættene står ved siden af forløbene.",
+        "toneSetHelp": "Hvilke fire toner løb af denne type laver: startsekvens, mellemtone, tyvstart-sekvens og måltone. Uden et eget valg gælder arrangementets standardsæt — en ændring i sættet når så alle typer, der arver det. Selve sættene står ved siden af forløbene.",
         "boatKeys": {
           "title": "Tastebelægning på målposten",
           "primary": "Første række",
@@ -1999,7 +1999,7 @@
         "hint": "En tidtagningsprofil er det, der tages tid med: løbet ved RaceClocker, tidtagningstypen ved intern tidtagning. Den arves nedad fra stævnet — konkurrence, runde og heat kan afvige, og det mest specifikke niveau, der er sat, gælder. Hver ændring gemmes med det samme. Ombygges selve konkurrenceforløbet, mister dets heats deres egne profiler — en runde, der genskabes under afviklingen, beholder dem.",
         "matchLevelExportHint": "Sameksporten af startlister grupperer pr. konkurrence. Et heat med sit eget løb optræder der under konkurrencens løb — dets startliste skal eksporteres for sig.",
         "noSystem": "Der findes ingen profiler for dette tidtagningssystem. Tidtagningssystemet vælges under fanen „Grundlag“: „RaceClocker“ eller „Intern tidtagning“.",
-        "noOptions": "Der er endnu ikke oprettet en profil. Tidtagningstyper oprettes i kontrolrummet under Opsæt › Forløb, RaceClocker-løb under Opsæt › Grundlag.",
+        "noOptions": "Der er endnu ikke oprettet en profil. Tidtagningstyper oprettes på kontrolpulten under Opsæt › Forløb, RaceClocker-løb under Opsæt › Grundlag.",
         "selectFor": "Profil for {{name}}",
         "noCompetitions": "Dette stævne har endnu ingen konkurrencer.",
         "event": "Hele stævnet",
@@ -2244,7 +2244,7 @@
         "for": "Ombyttet for {{name}}"
       },
       "rowCheck": {
-        "requirement": "Deltagelsesbetingelse åben – detaljer i bådens dialog",
+        "requirement": "Deltagerbetingelse åben – detaljer i bådens dialog",
         "OK": "Kontroller opfyldt",
         "NEUTRAL": "Intet åbent",
         "WARNING": "Faktura eller arena kræver opmærksomhed – detaljer i bådens dialog",
@@ -2427,7 +2427,7 @@
       "unskipConfirm": "Aflysning af „{{label}}“ kl. {{time}} fortrydes? Slotten indgår igen normalt.",
       "finish": "Afslut løb",
       "acknowledgeBye": "Kvittér oversidder",
-      "finishConfirm": "Afslut løb „{{label}}“ kl. {{time}} nu? Hvis stævnet skifter automatisk videre, kaldes de næste løb frem.",
+      "finishConfirm": "Afslut løb „{{label}}“ kl. {{time}} nu? Hvis arrangementet skifter automatisk videre, kaldes de næste løb frem.",
       "finishAnyway": "Afslut alligevel",
       "refereeModeWarning": "Dommertilstand er aktiv: løb afsluttes normalt i dommer-dashboardet. Et indgreb herfra omgår denne vej.",
       "managedHint": "Vedligeholdes via tidsplanen",
@@ -3029,13 +3029,13 @@
         "current": "Forbereder · I gang · Afklaring",
         "next": "Næste",
         "waiting": "Næste start venter på, at dens runde bliver sat",
-        "nothingCurrent": "Intet løb forbereder sig eller er i gang.",
+        "nothingCurrent": "Intet løb under forberedelse eller i gang.",
         "allDone": "Ingen åbne starter tilbage i tidsplanen.",
         "toDashboard": "Dashboard",
         "toExecution": "Afvikling",
         "automatic": {
           "referee": "Automatik til: når dommer-dashboardet afslutter et løb, kalder den næste startgruppe frem.",
-          "office": "Automatik til: når stævnekontoret afslutter et løb i tidsplanen, kalder den næste startgruppe frem.",
+          "office": "Automatik til: når regattakontoret afslutter et løb i tidsplanen, kalder den næste startgruppe frem.",
           "off": "Automatik fra: efter et afsluttet løb kaldes det næste manuelt frem.",
           "setting": "Indstilling"
         },
@@ -3048,8 +3048,8 @@
           "title_one": "Ét løb uden for tidsplanen",
           "title_other": "{{count}} løb uden for tidsplanen",
           "hint": "Løb uden plads i tidsplanen kaldes aldrig automatisk frem.",
-          "titleOf_one": "{{count}} af {{total}} ikke planlagte løb kan kaldes op",
-          "titleOf_other": "{{count}} af {{total}} ikke planlagte løb kan kaldes op",
+          "titleOf_one": "{{count}} af {{total}} ikke planlagte løb kan kaldes frem",
+          "titleOf_other": "{{count}} af {{total}} ikke planlagte løb kan kaldes frem",
           "notCallable": "De øvrige står i tabellen „Ikke planlagte løb“: Deres runde er endnu ikke oprettet, eller de er allerede afsluttet."
         }
       }
@@ -3485,7 +3485,7 @@
         "eventElements": "Dokumenttyper, dokument- og diplomskabeloner samt deltagerkrav.",
         "globalSettings": "Standardværdier, som alle arrangementer bruger.",
         "exportData": "Eksportér og importér data via WebDAV.",
-        "finance": "Bankforbindelser og kontakter, som denne arrangørs fakturaer og begivenheder angiver."
+        "finance": "Bankforbindelser og kontakter, som denne arrangørs fakturaer og arrangementer angiver."
       },
       "finance": "Økonomi & kontakter"
     },
@@ -3624,7 +3624,7 @@
       "1": "Fakturaer kan oprettes her én gang for alle tilmeldinger til et arrangement.",
       "2": "Bankforbindelser og kontaktoplysninger til fakturaer oprettes af arrangørens ledelse under Skabeloner: regattakontor › Økonomi & kontakter.",
       "3": "Til skabelonerne",
-      "5": "Hvilken bankkonto og hvilken kontakt der står på fakturaerne, vælger du under ",
+      "5": "Hvilken bankforbindelse og hvilken kontakt der står på fakturaerne, vælger du under ",
       "6": "⚙ Kasse",
       "7": "; uden eget valg gælder arrangørens standard. Uden begge kan der ikke oprettes fakturaer."
     },
@@ -3872,14 +3872,14 @@
       "title": "Mine opgaver",
       "entry": "Vagter og opgaver, du er sat på",
       "now": "Nu",
-      "next": "Som det næste",
+      "next": "Næste",
       "past": "Overstået",
       "tasks": "Åbne opgaver",
       "due": "Frist: {{when}}",
       "error": "Dine opgaver kunne ikke indlæses.",
       "empty": {
         "title": "Ingen opgaver",
-        "description": "Du er ikke sat på nogen kommende vagt eller åben opgave. Hjælperkoordinationen fordeler opgaverne."
+        "description": "Du er ikke sat på nogen kommende vagt eller åben opgave. Hjælperkoordineringen fordeler opgaverne."
       }
     }
   },
@@ -4218,7 +4218,7 @@
         "selectedCount_other": "{{count}} rækker valgt",
         "atMatch": "Ved løbet: {{result}}",
         "atMatchPenalty": "inkl. {{seconds}} s",
-        "atMatchHint": "Resultatet ved løbet afviger fra tidtagningen – det blev sat uden for tidtagningen, oftest i stævnekontoret (rettelse, tidsstraf). Offentligt vises resultatet ved løbet.",
+        "atMatchHint": "Resultatet ved løbet afviger fra tidtagningen – det blev sat uden for tidtagningen, oftest i regattakontoret (rettelse, tidsstraf). Offentligt vises resultatet ved løbet.",
         "pushableCount_one": "{{count}} række klar til overførsel",
         "pushableCount_other": "{{count}} rækker klar til overførsel",
         "penaltyValue": "+{{seconds}} s",
@@ -4425,7 +4425,7 @@
           "FINISH": "Mål {{n}}",
           "ANZEIGE": "Skærm {{n}}"
         },
-        "unavailable": "Posterne kunne ikke indlæses; kontrolrummet prøver fortsat. Opsætningen er mulig, så snart de er der."
+        "unavailable": "Posterne kunne ikke indlæses; kontrolpulten prøver fortsat. Opsætningen er mulig, så snart de er der."
       },
       "flows": {
         "hint": "Hver tidtagningstype som forløb. Tryk på et trin for at høre, hvad der lyder der.",
@@ -4436,7 +4436,7 @@
           "finish": "Mål",
           "falseStart": "Tyvstart"
         },
-        "leadIn": "{{seconds}} s forløb",
+        "leadIn": "{{seconds}} s før start",
         "perBoat": "tone pr. båd",
         "tones_one": "{{count}} tone",
         "tones_other": "{{count}} toner",
@@ -4446,15 +4446,15 @@
       "basics": {
         "title": "Grundlag",
         "description": "Hvad der gælder for alle konkurrencer og ikke har et sted på banen.",
-        "system": "Hvad arrangementet tages tid med; det afgør, hvilke profiler der findes.",
+        "system": "Hvad der bruges til tidtagningen; det afgør, hvilke profiler der findes.",
         "precision": "Til hvilket ciffer de officielle tider afkortes; råtider forbliver millisekundpræcise.",
         "manualCapture": "Viser et stempel i startboardet til starter uden sekvens.",
         "races": "Løbene hos RaceClocker, som resultater hentes fra.",
         "autoPull": "Serveren henter selv resultaterne af igangværende løb.",
         "intervalActive": "Hvor ofte serveren spørger, mens et løb kører.",
         "intervalUpcoming": "Hvor ofte serveren spørger ved et kommende løb.",
-        "watchBefore": "Fra hvornår før den planlagte start et løb overvåges.",
-        "watchAfter": "Til hvornår efter den planlagte start et løb overvåges.",
+        "watchBefore": "Hvor længe før den planlagte start et løb overvåges.",
+        "watchAfter": "Hvor længe efter den planlagte start et løb stadig overvåges.",
         "startlist": "I hvilket format startlisten eksporteres til tidtagningssystemet.",
         "resultImport": "I hvilket format resultater fra tidtagningssystemet indlæses.",
         "startDisplay": "Hvad startskærmen viser for hver båd og hvor stort; indstilles på selve skærmen (⚙).",
@@ -4473,7 +4473,7 @@
     },
     "stationList": {
       "heading": "Poster",
-      "hint": "Åbn en posts registrering eller del den til en enhed via link.",
+      "hint": "Åbn en posts registrering, eller del den med en enhed via link.",
       "hintOpen": "Åbn registreringen for en post.",
       "emptyLeitstand": "Endnu ingen poster. De oprettes under Opsæt › Bane.",
       "emptyOpen": "Endnu ingen poster. Tidtagningslederen opretter dem i kontrolpulten.",
@@ -4966,8 +4966,8 @@
     "liveCount": "{{count}} live",
     "openBoard": "Åbn speaker-board",
     "error": {
-      "feed_one": "En af de tre lister (program, aktuelle løb, resultater) kunne ikke indlæses – tavlen er ufuldstændig. Den prøver videre.",
-      "feed_other": "{{count}} af de tre lister (program, aktuelle løb, resultater) kunne ikke indlæses – tavlen er ufuldstændig. Den prøver videre."
+      "feed_one": "En af de tre lister (program, aktuelle løb, resultater) kunne ikke indlæses – boardet er ufuldstændigt. Det prøver videre.",
+      "feed_other": "{{count}} af de tre lister (program, aktuelle løb, resultater) kunne ikke indlæses – boardet er ufuldstændigt. Det prøver videre."
     },
     "tabs": {
       "timeline": "Tidslinje",
@@ -5335,7 +5335,7 @@
       "withoutNumberMatchSummary_other": "{{count}} hold uden nummerlighed: Intet aktivt stykke i flåden bærer deres tilmeldingsnummer.",
       "deviatingMatches_one": "startnummer afviger i {{count}} heat",
       "deviatingMatches_other": "startnummer afviger i {{count}} heats",
-      "deviatingMatchesHint": "I disse heats bærer båden ikke det startnummer, holdet starter med der. Tavler, dommer-dashboard og heatkort viser „afviger“. Færdiggør regattakontoret med „Tildel tilmeldingsnumre efter bådnumre“, er startnummeret tilmeldingsnummeret; så er der kun en afvigelse, hvor et stykke med et andet nummer bruges."
+      "deviatingMatchesHint": "I disse løb bærer båden ikke det startnummer, holdet starter med der. Boards, dommer-dashboard og løbskort viser „afviger“. Færdiggør regattakontoret med „Tildel tilmeldingsnumre efter bådnumre“, er startnummeret tilmeldingsnummeret; så er der kun en afvigelse, hvor et stykke med et andet nummer bruges."
     },
     "conflict": {
       "OVERLAP": "Overlap",
@@ -5528,7 +5528,7 @@
       "raceOffice": {
         "called_one": "{{count}} løb under forberedelse eller i gang",
         "called_other": "{{count}} løb under forberedelse eller i gang",
-        "none": "Intet løb kaldt op",
+        "none": "Intet løb kaldt frem",
         "next": "næste planlagte start {{time}}",
         "registrations_one": "Forberedelse · {{count}} tilmelding",
         "registrations_other": "Forberedelse · {{count}} tilmeldinger",
@@ -5640,7 +5640,7 @@
       "participants": "Deltagere",
       "publicPage": "Offentlig side",
       "eventList": "Arrangementsliste",
-      "finalize": "Fastlåsning af tilmeldinger"
+      "finalize": "Færdiggørelse af tilmeldinger"
     },
     "raceOffice": {
       "eventDays": {
@@ -5669,7 +5669,7 @@
       "teamNumbers": {
         "label": "Startnummer = tilmeldingsnummer",
         "effect": "Nye runder bruger tilmeldingsnummeret som startnummer, for lånebåde bådnummeret.",
-        "more": "Fastlåsningen af tilmeldingerne giver lånebåde deres bådnummer som tilmeldingsnummer. Virker ved næste fastlåsning af tilmeldingerne og når nye runder oprettes. Eksisterende løb beholder deres startnumre; for at tilpasse: slet en runde uden resultater og opret den igen."
+        "more": "Færdiggørelsen af tilmeldingerne giver lånebåde deres bådnummer som tilmeldingsnummer. Virker ved næste færdiggørelse af tilmeldingerne og når nye runder oprettes. Eksisterende løb beholder deres startnumre; for at tilpasse: slet en runde uden resultater og opret den igen."
       },
       "requirements": {
         "label": "Deltagerbetingelser",
@@ -6167,9 +6167,9 @@
         "some": "Ledelse: {{names}}",
         "invited_one": "Ledelse inviteret, endnu ikke accepteret",
         "invited_other": "{{count}} åbne invitationer til ledelsen",
-        "none": "Endnu ingen har rollen „Arrangørledelse“",
+        "none": "Endnu ingen har rollen „Arrangørens ledelse“",
         "title": "Første ledelse",
-        "effect": "Får rollen „Arrangørledelse“ hos arrangøren: alle apps, skabeloner, roller og teamet – ingen platformsrettigheder.",
+        "effect": "Får rollen „Arrangørens ledelse“ hos arrangøren: alle apps, skabeloner, roller og teamet – ingen platformsrettigheder.",
         "later": "Senere"
       },
       "shortNameEffect": "Indgangsside under /o/{{shortName}}",
