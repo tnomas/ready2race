@@ -1,3 +1,4 @@
+import {HelpButton} from '../learn/Help'
 import {Outlet, useLocation, useMatchRoute} from '@tanstack/react-router'
 import {
     AppBar,
@@ -112,7 +113,7 @@ const RootLayoutFrame = () => {
 
     // Auto-close drawer on navigation when on mobile
     useEffect(() => {
-        if (isMobile && drawerExpanded) {
+        if (isMobile) {
             setDrawerExpanded(false)
         }
     }, [location.pathname, isMobile])
@@ -128,16 +129,32 @@ const RootLayoutFrame = () => {
                     flexDirection: 'column',
                     bgcolor: 'canvas',
                     color: frameCovered ? undefined : 'text.primary',
-                    colorScheme: theme => frameCovered ? 'light' : theme.palette.mode,
+                    colorScheme: theme => (frameCovered ? 'light' : theme.palette.mode),
                 }}>
                 {!frameCovered && (
                     <AppBar position={'static'}>
-                        <Toolbar sx={{justifyContent: 'space-between', gap: 1}}>
+                        <Toolbar
+                            sx={{
+                                justifyContent: 'space-between',
+                                gap: 1,
+                                ...(eventLoc && user.loggedIn
+                                    ? {
+                                          flexWrap: {xs: 'wrap', sm: 'nowrap'},
+                                          py: {xs: 0.5, sm: 0},
+                                          rowGap: 0,
+                                      }
+                                    : {}),
+                            }}>
                             <Stack
                                 direction={'row'}
                                 spacing={{xs: 1, sm: 2}}
                                 alignItems={'center'}
-                                sx={{minWidth: 0}}>
+                                sx={{
+                                    minWidth: 0,
+                                    ...(eventLoc && user.loggedIn
+                                        ? {width: {xs: '100%', sm: 'auto'}}
+                                        : {}),
+                                }}>
                                 {isMobile && showSidebar && (
                                     <IconButton
                                         edge={'start'}
@@ -221,9 +238,9 @@ const RootLayoutFrame = () => {
                             </Stack>
                             <Stack
                                 direction={'row'}
-                                spacing={1}
+                                spacing={{xs: 0, md: 1}}
                                 alignItems={'center'}
-                                sx={{flexShrink: 0}}>
+                                sx={{flexShrink: 0, ml: 'auto'}}>
                                 {eventLoc !== null && user.loggedIn && (
                                     <AppSettingsButton
                                         eventId={eventLoc.eventId}
@@ -231,7 +248,12 @@ const RootLayoutFrame = () => {
                                         place={place}
                                     />
                                 )}
-                                {user.loggedIn && !isFullscreenWorkplace && <QuickJump />}
+                                {user.loggedIn && !isFullscreenWorkplace && (
+                                    <>
+                                        <QuickJump />
+                                        <HelpButton />
+                                    </>
+                                )}
                                 {!languageSet && <LanguageWidget />}
                                 <UserWidget />
                             </Stack>

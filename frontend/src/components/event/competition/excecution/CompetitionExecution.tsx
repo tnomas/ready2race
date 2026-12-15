@@ -1061,19 +1061,17 @@ const CompetitionExecution = ({
                 user.checkPrivilege(readRegistrationGlobal)
                 ? t('learning.guide.fix')
                 : t('learning.guide.ask')
-        {
-            return reason === 'NO_ROUNDS_IN_SETUP'
-                ? t('event.competition.execution.nextRound.reasons.noRoundsInSetup')
-                : reason === 'NO_SETUP_MATCHES'
-                  ? t('event.competition.execution.nextRound.reasons.noSetupMatches')
-                  : reason === 'NO_REGISTRATIONS'
-                    ? t('event.competition.execution.nextRound.reasons.noRegistrations')
-                    : reason === 'NOT_ENOUGH_TEAM_SPACE'
-                      ? t('event.competition.execution.nextRound.reasons.notEnoughTeamSpace')
-                      : reason === 'NOT_ALL_PLACES_SET'
-                        ? t('event.competition.execution.nextRound.reasons.notAllPlacesSet')
-                        : ''
-        }
+        return reason === 'NO_ROUNDS_IN_SETUP'
+            ? t('event.competition.execution.nextRound.reasons.noRoundsInSetup')
+            : reason === 'NO_SETUP_MATCHES'
+              ? t('event.competition.execution.nextRound.reasons.noSetupMatches')
+              : reason === 'NO_REGISTRATIONS'
+                ? t('event.competition.execution.nextRound.reasons.noRegistrations')
+                : reason === 'NOT_ENOUGH_TEAM_SPACE'
+                  ? t('event.competition.execution.nextRound.reasons.notEnoughTeamSpace')
+                  : reason === 'NOT_ALL_PLACES_SET'
+                    ? t('event.competition.execution.nextRound.reasons.notAllPlacesSet')
+                    : ''
     }
 
     const [accordionsOpen, setAccordionsOpen] = useState<boolean[][]>([])

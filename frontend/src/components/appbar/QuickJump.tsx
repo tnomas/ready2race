@@ -1,3 +1,5 @@
+import {matches, topics, Topic} from '../../learn/helpLogic'
+import {HelpOutline} from '@mui/icons-material'
 import {
     Autocomplete,
     Box,
@@ -50,17 +52,19 @@ import {useSettingsSearch} from '@components/event/settings/useSettingsSearch.ts
 import {EventSettingsSearch, settingsCarry} from '@utils/navigation/searchParams.ts'
 import {fromOf} from '../../pages/event/eventSettingsPageLogic.ts'
 
+type Option = QuickJumpOption | {kind: 'help'; id: string; topic: Topic; label: string}
 const INPUT_ID = 'ready2race-quick-jump'
 
 /** Auf der Einstellungsseite reist ihr Rückweg mit, statt auf sie selbst zu zeigen. */
 const SETTINGS_PATH = /\/event\/[^/]+\/settings(\/|$)/
 
 const GROUP_LABEL_KEYS = {
+    help: 'help.title',
     sections: 'quickJump.groups.sections',
     settings: 'quickJump.groups.settings',
     competitions: 'quickJump.groups.competitions',
     events: 'quickJump.groups.events',
-} as const satisfies Record<QuickJumpGroup, string>
+} as const satisfies Record<QuickJumpGroup | 'help', string>
 
 /** Ist gerade ein Dialog, Menü oder die Seitenleiste (als Schublade) offen? */
 const isModalOpen = (): boolean =>
@@ -174,9 +178,9 @@ const QuickJump = () => {
         [location.pathname, location.search, location.href, router.basepath],
     )
 
-    const options = useMemo(() => {
+    const options = useMemo<Option[]>(() => {
         if (!user.loggedIn) return []
-        return buildQuickJumpOptions({
+        const navigation = buildQuickJumpOptions({
             sections:
                 eventId === undefined ? [] : rankQuickJumpSections(input, eventId, sectionInputs),
             settings:
@@ -194,7 +198,25 @@ const QuickJump = () => {
                     ? rankQuickJumpEvents(input, events.data?.data ?? [])
                     : [],
         })
+        if (input.trim().length < 2) return navigation
+        const articles = topics.map(topic => ({
+            topic,
+            title: t(`help.${topic}.title`),
+            body: t(`help.${topic}.body`),
+        }))
+        return [
+            ...navigation,
+            ...matches(articles, input)
+                .slice(0, 4)
+                .map(a => ({
+                    kind: 'help' as const,
+                    id: 'help-' + a.topic,
+                    topic: a.topic,
+                    label: a.title,
+                })),
+        ]
     }, [
+        t,
         user.loggedIn,
         eventId,
         input,
@@ -243,7 +265,12 @@ const QuickJump = () => {
         return () => document.removeEventListener('keydown', onKeyDown)
     }, [user.loggedIn, focusInput])
 
-    const jump = (option: QuickJumpOption) => {
+    const jump = (option: Option) => {
+        if (option.kind === 'help') {
+            close()
+            void navigate({to: '/help/$topic', params: {topic: option.topic}})
+            return
+        }
         const target = quickJumpTarget(option, context)
         if (option.kind === 'section') rememberForHelperApp(option.eventId, option.target)
         close()
@@ -266,7 +293,7 @@ const QuickJump = () => {
               : t('quickJump.noResults')
 
     const field = (
-        <Autocomplete<QuickJumpOption, false, false, false>
+        <Autocomplete<Option, false, false, false>
             id={INPUT_ID}
             open={open}
             onOpen={() => setOpen(true)}
@@ -285,7 +312,7 @@ const QuickJump = () => {
                 if (option) jump(option)
             }}
             filterOptions={x => x}
-            groupBy={o => quickJumpGroup(o)}
+            groupBy={o => (o.kind === 'help' ? 'help' : quickJumpGroup(o))}
             getOptionLabel={o => o.label}
             getOptionKey={o => o.id}
             isOptionEqualToValue={(a, b) => a.id === b.id}
@@ -435,8 +462,9 @@ const QuickJump = () => {
     )
 }
 
-const OptionIcon = ({option}: {option: QuickJumpOption}) => {
+const OptionIcon = ({option}: {option: Option}) => {
     const sx = {color: 'text.secondary', fontSize: 20, flexShrink: 0}
+    if (option.kind === 'help') return <HelpOutline sx={sx} />
     if (quickJumpWorkplace(option) !== null) return <WorkplaceWindowIcon sx={sx} />
     if (option.kind === 'section') {
         const Icon = EVENT_APPS.flatMap(app => app.areas).find(
@@ -445,8 +473,7 @@ const OptionIcon = ({option}: {option: QuickJumpOption}) => {
         return Icon ? <Icon sx={sx} /> : null
     }
     if (option.kind === 'competition') return <EmojiEventsOutlined sx={sx} />
-    if (option.kind === 'setting')
-        return <SettingsOutlined sx={sx} />
+    if (option.kind === 'setting') return <SettingsOutlined sx={sx} />
     return <EventIcon sx={sx} />
 }
 

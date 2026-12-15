@@ -49,6 +49,7 @@ und steuert Helfer über eine QR-basierte App.
 | `frontend/src/components/timing/leitstand/setup/`, `frontend/src/components/event/stream/director/setup/` | Einrichten im Arbeitsplatz (ADR-0118): Leitstand › Strecke, Abläufe, Profile, Grundlagen; Regie › Szene und Grafiken mit Platz-Raster über der Vorschau; Schreibstellen `stationWrite.ts`, `streamSetupWrite.ts` |
 | `frontend/src/components/ui/` | gemeinsame Seitenbausteine (`PageHeader`, `EmptyState`, `ErrorState`, `LoadingState`, Link-Varianten), Import über `@components/ui` |
 | `frontend/src/pwa/` | Helfer-App als PWA unter `/app/` (eigener Service Worker) |
+| `frontend/src/learn/` | Leitfaden, kontextbezogene Hilfe und lokale Übungsregatta (ADR-0133). Keine Schreibzugriffe aus Übungen. |
 | `frontend/src/demo/` | Sprecher-Board-Demo und Livestream-Grafik-Galerie ohne Backend |
 | `docs/adr/` | Architecture Decision Records (Index in `README.md`, Vorlage `template.md`) |
 | `docs/superpowers/specs/`, `plans/` | Design-Specs, Testkataloge, Umsetzungspläne (Datumspräfix) |
@@ -337,7 +338,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Token. Geräte-Token für Posten, Boards und Stream-Szenen reisen in `X-Timing-Device-Token`.
 - **Anzeigen aktualisieren sich** über den öffentlichen Kanal `/api/ws/event/{id}/info` plus
   gestrecktes Polling als Sicherheitsnetz (`utils/eventChange`, `utils/polling.ts`); kein `setInterval`,
-  Timer starten erst nach der Antwort. Die App kennt nur den Light-Mode; Alarmfarben stehen fest im Code.
+  Timer starten erst nach der Antwort. Die Verwaltung unterstützt Hell, Dunkel und die Geräteeinstellung (ADR-0133). Öffentliche Anzeigen und Arbeitsplätze behalten ihr eigenes Theme.
 - **Erscheinungsbild im Kontext (ADR-0126):** Das Mandanten-Theme ist das des Ausrichters, wenn die Adresse ihn
   bestimmt (Veranstaltung im Pfad, `/o/$slug`, in der Helfer-App die gewählte Veranstaltung), sonst das der
   Installation. Kontext bestimmt nur `themeScopeOf` (`contexts/theme/themeScopeLogic.ts`), angewendet wird nur im

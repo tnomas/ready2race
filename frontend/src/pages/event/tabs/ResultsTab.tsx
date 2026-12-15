@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Box, Button, Card, Stack} from '@mui/material'
+import {Alert, Box, Button, Card, Stack} from '@mui/material'
 import EmojiEvents from '@mui/icons-material/EmojiEvents'
 import FileDownloadOutlined from '@mui/icons-material/FileDownloadOutlined'
 import FormatListNumbered from '@mui/icons-material/FormatListNumbered'
@@ -115,10 +115,17 @@ const ResultsTab = ({event}: Props) => {
                     title={t('event.results.public.title')}
                     description={t('event.results.public.description')}
                 />
+                {event.resultsRequireRelease !== undefined && (
+                    <Alert severity="info">
+                        {t(event.resultsRequireRelease ? 'practice.manual' : 'practice.automatic')}
+                    </Alert>
+                )}
                 <Box sx={buttonRowSx}>
                     <ButtonLink
                         to={'/results/event/$eventId'}
                         params={{eventId}}
+                        target="_blank"
+                        rel="noopener"
                         variant={'contained'}
                         startIcon={<PublicOutlined />}>
                         {t('event.toResults')}

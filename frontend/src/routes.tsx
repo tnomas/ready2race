@@ -1,3 +1,4 @@
+import {HelpPage} from './learn/Help'
 import {ComponentType, lazy, useEffect} from 'react'
 import {parsePersonSearch} from '@components/personLink/personLinkLogic.ts'
 import {scopeUserOutside, scopeUserToEvent} from '@contexts/user/scopeUser.ts'
@@ -246,6 +247,17 @@ export const mainLayoutRoute = createRoute({
     // Rechte aus den Zuweisungen (ADR-0124): Im Rahmen prüfen alle Guards im Kontext des Ausrichters
     // (Verwaltung); `eventRoute` verengt darunter auf die Veranstaltung.
     beforeLoad: ({context}) => scopeUserOutside(context),
+})
+
+const practiceRoute = createRoute({
+    getParentRoute: () => mainLayoutRoute,
+    path: 'help/practice',
+    component: lazyPage(() => import('./learn/Practice')),
+})
+const helpRoute = createRoute({
+    getParentRoute: () => mainLayoutRoute,
+    path: 'help/$topic',
+    component: HelpPage,
 })
 
 export const mobileRoute = createRoute({
@@ -1436,6 +1448,8 @@ export const streamSceneRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
     mainLayoutRoute.addChildren([
+        helpRoute,
+        practiceRoute,
         indexRoute,
         loginRoute,
         dashboardRoute,

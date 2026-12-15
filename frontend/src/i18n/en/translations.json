@@ -6414,12 +6414,113 @@
       "first": "Create first round",
       "blocked": "Before creating this round",
       "fix": "Finalise entries to assign a number to each team.",
-      "ask": "Ask the entries team to finalise entries."
+      "ask": "Ask the entries team to finalise entries.",
+      "timing": "Choose a timing system"
     }
   },
   "displayMode": {
     "light": "Light",
     "dark": "Dark",
     "system": "Use device setting"
+  },
+  "help": {
+    "title": "Help",
+    "find": "Search help",
+    "empty": "No matches. Try one word or open the glossary.",
+    "close": "Close help",
+    "open": "Open as page",
+    "all": "All topics",
+    "start": {
+      "title": "Your first 15 minutes",
+      "body": "Open your event. Check the name and date before making changes. Use the app switcher to reach the race office.\nOpen settings with the gear and add an event day. Go to planning and create a competition with the wizard.\nTry a straight final first. Check race day for a start time. Rehearse in the practice regatta first."
+    },
+    "event": {
+      "title": "Prepare an event",
+      "body": "Check the venue and days in basic settings. Enable the apps you need.\nSet the opening and closing dates for entries. Check the competitions and eligibility rules.\nReview what clubs should see before publishing. Publication and the entry window are separate settings."
+    },
+    "races": {
+      "title": "Create a race",
+      "body": "Go to planning and add a competition. Choose a short identifier for lists and a clear name for clubs.\nReview category, crew and fees. Save and open round planning.\nOne final is enough if everyone fits. Otherwise plan several heats and a qualification rule."
+    },
+    "rounds": {
+      "title": "Rounds and qualification",
+      "body": "A round groups heats at the same stage. For eight teams with four places per heat, plan two heats and a final.\nTake first and second from each heat into the final. This fills four places. Check the source of each place before saving.\nIn knockout playoffs the winner advances. A bye advances a team without an opponent. Check the lineup again if teams drop out."
+    },
+    "entries": {
+      "title": "Review and finalise entries",
+      "body": "After entries close, review teams per competition. Ask the entering club about missing people.\nFinalising assigns entry numbers. Check the numbering rule first. Existing heats keep their start numbers.\nFor withdrawals after the edit deadline, deregister the team. Fees still apply. Use substitution to replace a crew member."
+    },
+    "schedule": {
+      "title": "Schedule and start times",
+      "body": "Open race day. Select a day and look for unscheduled heats.\nAssign each heat to a time slot. Allow breaks and recovery before the next round.\nFor a missing heat, check round planning. For missing teams, check whether the round was created in execution."
+    },
+    "day": {
+      "title": "Run a heat",
+      "body": "Check finalised entries and the plan. Create the round in execution and check the start list.\nCall the heat once stations are ready. A call announces the heat. Timing records the start separately.\nCheck finish times and order. Resolve outstanding cases before assigning the next round."
+    },
+    "timing": {
+      "title": "Timing and RaceClocker",
+      "body": "Decide between local timing and a service such as RaceClocker. Check the competition timing profile.\nFor local timing check the course and start and finish stations in control. Ask both stations to confirm the heat.\nFor RaceClocker compare mappings and start numbers before syncing. Practise calculating times in the exercise first."
+    },
+    "results": {
+      "title": "Release results and certificates",
+      "body": "Compare times, places and withdrawals. Check whether results require release in settings.\nIf enabled, the public sees a pending result until release. Review and release again after corrections.\nCheck the public results list and the spelling of names before generating certificates."
+    },
+    "team": {
+      "title": "Team and missing permissions",
+      "body": "Missing a menu item? Check the event and app first. Roles can be limited to one event.\nAsk the organiser to check assignments under Team and enabled apps. Read access does not allow changes.\nAssign only the role needed for the task. Test access before race day."
+    },
+    "glossary": {
+      "title": "Glossary",
+      "body": "Competition – a discipline within an event.\nRound – a stage such as heats or final. Heat – a single start with one or more teams.\nSeeding – assigning teams to starting positions. An unseeded heat has no assigned lineup yet.\nSlot – a time window in the schedule.\nEntry number – identifies a team in a competition. Start number – the number for a specific heat."
+    },
+    "trouble": {
+      "title": "Troubleshooting",
+      "body": "Why can’t a club enter? Check publication, the entry window and club approval.\nWhy can’t I create the next round? Read the message in execution. Compare team count with starting places and check for missing placings.\nWhy are results missing? Check whether the heat has finished and release is pending. Recheck release after corrections."
+    }
+  },
+  "practice": {
+    "title": "Practice regatta",
+    "safe": "Fictional teams. Everything stays in this view. No emails or invoices are generated.",
+    "reset": "Reset exercise",
+    "role": "My role",
+    "manager": "Race director",
+    "timer": "Timekeeper",
+    "referee": "Referee",
+    "club": "Club",
+    "helper": "Volunteer",
+    "enter": "Enter the missing team in the competition.",
+    "add": "Enter team",
+    "format": "Choose a format for four teams and assign entry numbers.",
+    "direct": "Straight final",
+    "duel": "Two semi-finals and a final for the winners",
+    "lock": "Assign numbers",
+    "ready": "Check each team against the start list. Confirm each team present.",
+    "call": "Confirm readiness",
+    "measure": "Start the simulated clock, then record the finishes.",
+    "start": "Test start",
+    "finish": "Simulate finishes",
+    "judge": "Check the times. Select the fastest team.",
+    "wrong": "Compare the seconds. The shortest time wins.",
+    "release": "Release result",
+    "public": "Public preview",
+    "pending": "Result pending",
+    "certificate": "Winner’s certificate",
+    "done": "Task complete",
+    "next": "Next heat",
+    "continue": "Continue practising",
+    "heat": "Heat {{n}} of {{total}}",
+    "local": "Local test of elapsed time in this browser only. Devices and services are unaffected.",
+    "stop": "Record finish",
+    "preview": "Before finalising",
+    "count": "Unnumbered entries – {{n}} · Competitions affected – {{races}}",
+    "review": "Check the entry deadline, lineups and numbering rule. Finalising applies to all competitions.",
+    "path": "Path to the next round",
+    "test": "Set up and test timing",
+    "internal": "Internal timing",
+    "plan": "Race format",
+    "manual": "Times and places are public only after release. Release again after corrections.",
+    "automatic": "Times and places are public as soon as a heat ends. No separate release is needed.",
+    "check": "Review and finalise entries"
   }
 }

@@ -6414,12 +6414,113 @@
       "first": "Opret første runde",
       "blocked": "Før denne runde kan oprettes",
       "fix": "Afslut tilmeldingen for at give hvert hold et nummer.",
-      "ask": "Bed tilmeldingskontoret om at afslutte tilmeldingen."
+      "ask": "Bed tilmeldingskontoret om at afslutte tilmeldingen.",
+      "timing": "Vælg tidtagningssystem"
     }
   },
   "displayMode": {
     "light": "Lys",
     "dark": "Mørk",
     "system": "Følg enheden"
+  },
+  "help": {
+    "title": "Hjælp",
+    "find": "Søg i hjælp",
+    "empty": "Ingen resultater. Prøv ét ord eller åbn ordlisten.",
+    "close": "Luk hjælp",
+    "open": "Åbn som side",
+    "all": "Alle emner",
+    "start": {
+      "title": "De første 15 minutter",
+      "body": "Åbn dit stævne. Tjek navn og dato før du ændrer noget. Brug appmenuen til at finde regattakontoret.\nÅbn indstillinger med tandhjulet og tilføj en stævnedag. Gå til planlægning og opret en konkurrence med guiden.\nPrøv en direkte finale. Tjek starttiden på løbsdagen. Øv dig først i træningsregattaen."
+    },
+    "event": {
+      "title": "Forbered stævnet",
+      "body": "Tjek sted og dage under grundoplysninger. Aktivér de nødvendige apps.\nAngiv start og slut for tilmelding. Tjek konkurrencer og krav til deltagelse.\nGennemgå hvad klubber må se før offentliggørelse. Offentliggørelse og tilmeldingsperiode er separate indstillinger."
+    },
+    "races": {
+      "title": "Opret et løb",
+      "body": "Opret en konkurrence under planlægning. Vælg en kort kode til lister og et tydeligt navn til klubberne.\nTjek kategori, besætning og gebyrer. Gem og åbn rundeplanen.\nÉn finale er nok hvis alle kan være med. Ellers planlæg flere heat og en regel for avancement."
+    },
+    "rounds": {
+      "title": "Runder og avancement",
+      "body": "En runde samler heat på samme trin. Med otte hold og fire pladser pr. heat skal du planlægge to indledende heat og en finale.\nLad nr. 1 og 2 fra hvert heat gå videre. Det giver fire finalepladser. Tjek hvor hver plads kommer fra før du gemmer.\nI knockout går vinderen videre. En oversidder går videre uden modstander. Tjek opstillingen igen ved afbud."
+    },
+    "entries": {
+      "title": "Tjek og afslut tilmeldinger",
+      "body": "Tjek holdene i hver konkurrence efter fristen. Spørg klubben om manglende personer.\nVed afslutning tildeles tilmeldingsnumre. Tjek reglen først. Eksisterende heat beholder deres startnumre.\nBrug afmelding efter ændringsfristen. Gebyrerne gælder stadig. Brug udskiftning for at erstatte et besætningsmedlem."
+    },
+    "schedule": {
+      "title": "Tidsplan og starttider",
+      "body": "Åbn løbsdagen. Vælg dag og find heat uden starttid.\nTildel hvert heat et tidsrum. Husk pauser og hvile før næste runde.\nMangler et heat, så tjek rundeplanen. Mangler hold, så tjek om runden er oprettet under afvikling."
+    },
+    "day": {
+      "title": "Afvikl et heat",
+      "body": "Tjek afsluttede tilmeldinger og planen. Opret runden under afvikling og tjek startlisten.\nKald heatet frem når posterne er klar. Tidtagningen registrerer starten separat.\nTjek tider og rækkefølge i mål. Afklar åbne spørgsmål før næste runde."
+    },
+    "timing": {
+      "title": "Tidtagning og RaceClocker",
+      "body": "Vælg egen tidtagning eller en tjeneste som RaceClocker. Tjek konkurrencens tidtagningsprofil.\nTjek bane, start og mål i kontrolcentret ved egen tidtagning. Bed begge poster bekræfte heatet.\nVed RaceClocker skal du sammenligne tilknytning og startnumre før synkronisering. Øv tidsberegning først."
+    },
+    "results": {
+      "title": "Frigiv resultater og diplomer",
+      "body": "Sammenlign tider, placeringer og afmeldinger. Tjek om resultater kræver frigivelse.\nI så fald venter offentligheden på resultatet indtil frigivelse. Kontrollér og frigiv igen efter rettelser.\nTjek den offentlige resultatliste og stavningen af navne før du opretter diplomer."
+    },
+    "team": {
+      "title": "Team og manglende rettigheder",
+      "body": "Mangler et menupunkt? Tjek stævne og app først. En rolle kan være begrænset til ét stævne.\nBed arrangøren tjekke tildelinger under Team og aktive apps. Læseadgang giver ingen ret til ændringer.\nTildel kun den nødvendige rolle. Test adgang før løbsdagen."
+    },
+    "glossary": {
+      "title": "Ordliste",
+      "body": "Konkurrence – en disciplin ved et stævne.\nRunde – et trin som indledende heat eller finale. Heat – én start med et eller flere hold.\nSeedning – fordeling af hold på startpladser. Et useedet heat mangler sin opstilling.\nSlot – et tidsrum i tidsplanen.\nTilmeldingsnummer – identificerer et hold i en konkurrence. Startnummer – nummeret i et bestemt heat."
+    },
+    "trouble": {
+      "title": "Fejlfinding",
+      "body": "Hvorfor kan klubben ikke tilmelde sig? Tjek offentliggørelse, tilmeldingsfrist og godkendelse af klubben.\nHvorfor kan jeg ikke oprette næste runde? Læs beskeden under afvikling. Sammenlign hold og startpladser og tjek manglende placeringer.\nHvorfor mangler resultaterne? Tjek om heatet er afsluttet og resultatet afventer frigivelse. Tjek igen efter rettelser."
+    }
+  },
+  "practice": {
+    "title": "Træningsregatta",
+    "safe": "Fiktive hold. Alt bliver i denne visning. Der oprettes ingen mails eller fakturaer.",
+    "reset": "Nulstil øvelsen",
+    "role": "Min opgave",
+    "manager": "Regattaledelse",
+    "timer": "Tidtager",
+    "referee": "Dommer",
+    "club": "Klub",
+    "helper": "Frivillig",
+    "enter": "Tilmeld det manglende hold til konkurrencen.",
+    "add": "Tilmeld hold",
+    "format": "Vælg format for fire hold og tildel tilmeldingsnumre.",
+    "direct": "Direkte finale",
+    "duel": "To semifinaler og en finale for vinderne",
+    "lock": "Tildel numre",
+    "ready": "Sammenlign holdene med startlisten. Bekræft hvert fremmødt hold.",
+    "call": "Bekræft startklar",
+    "measure": "Start det simulerede ur og registrer derefter målpassager.",
+    "start": "Teststart",
+    "finish": "Simulér målpassager",
+    "judge": "Tjek tiderne. Vælg det hurtigste hold.",
+    "wrong": "Sammenlign sekunderne. Den korteste tid vinder.",
+    "release": "Frigiv resultat",
+    "public": "Offentlig visning",
+    "pending": "Resultat følger",
+    "certificate": "Vinderdiplom",
+    "done": "Opgave afsluttet",
+    "next": "Næste heat",
+    "continue": "Fortsæt træning",
+    "heat": "Heat {{n}} af {{total}}",
+    "local": "Lokal test af tidsforskellen i browseren. Enheder og tjenester påvirkes ikke.",
+    "stop": "Registrér mål",
+    "preview": "Før afslutning",
+    "count": "Tilmeldinger uden nummer – {{n}} · Berørte konkurrencer – {{races}}",
+    "review": "Tjek frist, opstilling og nummerregel. Afslutningen gælder alle konkurrencer.",
+    "path": "Vejen til næste runde",
+    "test": "Indstil og test tidtagning",
+    "internal": "Egen tidtagning",
+    "plan": "Løbsformat",
+    "manual": "Tider og placeringer er først offentlige efter frigivelse. Frigiv igen efter rettelser.",
+    "automatic": "Tider og placeringer er offentlige så snart heatet slutter. Særskilt frigivelse er ikke nødvendig.",
+    "check": "Tjek og afslut tilmeldinger"
   }
 }

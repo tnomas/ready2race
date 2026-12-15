@@ -39,7 +39,6 @@ import BaseDialog from '@components/BaseDialog.tsx'
 import {runDownload} from '@utils/download.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {showExistingMatchesHint} from './finalizeRegistrationsLogic.ts'
-import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useAppActive} from '../../../../pages/event/useAppActive.ts'
 
 type Props = {
@@ -68,7 +67,7 @@ const FinalizeRegistrations = ({
     const {t} = useTranslation()
     const materialActive = useAppActive('material')
     const feedback = useFeedback()
-    const confirmation = useConfirmation()
+    const [review, setReview] = useState(false)
 
     const {eventId} = eventRoute.useParams()
     const registrationSettings = useSettingsLink(eventId, {section: 'registrations'})
@@ -162,6 +161,24 @@ const FinalizeRegistrations = ({
     }
 
     // Die Regel zeigen und dorthin verweisen, wo man sie ändert (Einstellungen › Meldungen).
+    const counts = new Map<string, {name: string; count: number}>()
+    if (!finalized && canFinalize) {
+        for (const row of registrationsWithoutTeamNumber ?? []) {
+            const group = counts.get(row.competitionId)
+            if (group) group.count++
+            else
+                counts.set(row.competitionId, {
+                    name: row.competitionIdentifier + ' · ' + row.competitionName,
+                    count: 1,
+                })
+        }
+    }
+    const preview =
+        registrationsWithoutTeamNumber &&
+        t('practice.count', {
+            n: registrationsWithoutTeamNumber.length,
+            races: counts.size,
+        })
     const numbersRule = (
         <>
             <Alert
@@ -198,40 +215,86 @@ const FinalizeRegistrations = ({
                     finalized === false ? (
                         canFinalize && (
                             <Stack spacing={2} sx={{alignItems: 'start'}}>
-                                {numbersRule}
-                                {existingMatchesAlert}
+                                <Alert severity="info">{preview}</Alert>
                                 <Button
-                                    variant={'contained'}
+                                    variant="contained"
                                     disabled={finalizing}
-                                    onClick={() =>
-                                        // Erste Fixierung nur nach Rückfrage: Sie vergibt die
-                                        // Meldungsnummern für alle Wettkämpfe auf einmal.
-                                        confirmation.confirmAction(
-                                            () => void handleFinalizeRegistrations(false),
-                                            {
-                                                title: t(
-                                                    'event.action.finalizeRegistrations.confirm.title',
-                                                ),
-                                                // Die Rückfrage nennt die Regel, nach der vergeben wird.
-                                                content: `${t(
-                                                    'event.action.finalizeRegistrations.confirm.content',
-                                                )} ${
-                                                    teamNumbersAsStartNumbers
-                                                        ? t(
-                                                              'event.action.finalizeRegistrations.rule.on',
-                                                          )
-                                                        : t(
-                                                              'event.action.finalizeRegistrations.rule.off',
-                                                          )
-                                                }`,
-                                                okText: t(
-                                                    'event.action.finalizeRegistrations.confirm.ok',
-                                                ),
-                                            },
-                                        )
-                                    }>
-                                    {t('event.action.finalizeRegistrations.finalize')}
+                                    onClick={() => {
+                                        setReview(false)
+                                        openDialog()
+                                    }}>
+                                    {t('practice.check')}
                                 </Button>
+                                <BaseDialog
+                                    open={dialogIsOpen}
+                                    onClose={() => {
+                                        if (!finalizing) closeDialog()
+                                    }}
+                                    maxWidth="sm">
+                                    <DialogTitle>
+                                        {review
+                                            ? '2 / 2 · ' +
+                                              t('event.action.finalizeRegistrations.confirm.title')
+                                            : '1 / 2 · ' + t('practice.preview')}
+                                    </DialogTitle>
+                                    <DialogContent>
+                                        <Stack spacing={2} sx={{mt: 1}}>
+                                            {review ? (
+                                                <>
+                                                    <Alert severity="warning">
+                                                        {t(
+                                                            'event.action.finalizeRegistrations.confirm.content',
+                                                        )}
+                                                    </Alert>
+                                                    <Box>{preview}</Box>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Box>{t('practice.review')}</Box>
+                                                    <Box component="ul" sx={{pl: 3}}>
+                                                        {[...counts].map(([id, row]) => (
+                                                            <li key={id}>
+                                                                {row.name} · {row.count}
+                                                            </li>
+                                                        ))}
+                                                    </Box>
+                                                </>
+                                            )}
+                                            {numbersRule}
+                                            {existingMatchesAlert}
+                                        </Stack>
+                                    </DialogContent>
+                                    <DialogActions>
+                                        <Button disabled={finalizing} onClick={closeDialog}>
+                                            {t('common.cancel')}
+                                        </Button>
+                                        {review ? (
+                                            <>
+                                                <Button
+                                                    disabled={finalizing}
+                                                    onClick={() => setReview(false)}>
+                                                    {t('common.back')}
+                                                </Button>
+                                                <Button
+                                                    variant="contained"
+                                                    disabled={finalizing}
+                                                    onClick={() =>
+                                                        void handleFinalizeRegistrations(false)
+                                                    }>
+                                                    {t(
+                                                        'event.action.finalizeRegistrations.confirm.ok',
+                                                    )}
+                                                </Button>
+                                            </>
+                                        ) : (
+                                            <Button
+                                                variant="contained"
+                                                onClick={() => setReview(true)}>
+                                                {t('common.next')}
+                                            </Button>
+                                        )}
+                                    </DialogActions>
+                                </BaseDialog>
                             </Stack>
                         )
                     ) : (

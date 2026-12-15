@@ -58,6 +58,8 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 - [ADR-0104](0104-zwei-oberflaechen-drei-theme-geltungsbereiche.md) Zwei Oberflächen, drei Theme-Geltungsbereiche; je Lauf eine Primäraktion, Seltenes in ein flaches Menü
 - [ADR-0105](0105-frontend-anfragen-netzfehler-runrequest-download-sitzung-lazy.md) Frontend-Anfragen: Netzfehler als eigener Fall, `runRequest`, ein Download-Helfer, Sitzungsrichtlinie, alle Seiten lazy
 
+- [ADR-0133](0133-einstieg-und-uebungsregatta.md) Einstieg, lokale Übungsregatta und Farbauswahl in der Verwaltung (ergänzt ADR-0104)
+
 ### Domäne: Veranstaltung, Meldung, Wettkampf
 
 - [ADR-0022](0022-veranstaltungsstruktur-event-tage-wettkaempfe.md) Veranstaltungsstruktur Event → Veranstaltungstage → Wettkämpfe; „Competition" statt „Race"
@@ -206,7 +208,7 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 | [0029](0029-durchfuehrung-laeufe-startnummern-platzierung.md) | 2025-06-12 | Durchführung: Meldungen finalisieren, Läufe mit Startnummern; Platzierung deckt alle Starter | angenommen |
 | [0030](0030-tests-testcontainers-und-reine-logik.md) | 2025-03-14 | Tests gegen echtes Postgres via Testcontainers; Entscheidungen in reinen Logik-Objekten; Frontend nur reine Logik mit Vitest | angenommen |
 | [0031](0031-auslieferung-fat-jar-getrenntes-frontend.md) | 2024-12-19 | Auslieferung als Fat-Jar, Frontend getrennt gebaut; Docker-Build aus dem Repo entfernt; skipCodegen für Dev-Builds | angenommen |
-| [0032](0032-einbettbares-frontend-theme-je-instanz.md) | 2025-01-10 | Frontend einbettbar; Theme und Logo je Instanz konfigurierbar; nur Light-Mode | angenommen |
+| [0032](0032-einbettbares-frontend-theme-je-instanz.md) | 2025-01-10 | Frontend einbettbar; Theme und Logo je Instanz konfigurierbar; nur Light-Mode | teilweise ersetzt durch ADR-0133 |
 | [0033](0033-entitytable-entitydialog-grundmuster.md) | 2025-02-03 | Generische EntityTable und EntityDialog als Grundmuster; mobile Karten statt Tabellen | angenommen |
 | [0034](0034-eigenes-bild-captcha.md) | 2025-02-20 | Eigenes Bild-Captcha im Backend statt externem Dienst | angenommen |
 | [0035](0035-nutzer-onboarding-einladung-ohne-delete-privileg.md) | 2025-01-31 | Nutzer-Onboarding: Selbstregistrierung mit Verifikation, Einladung mit Rollen, Passwort-Reset; Einladungen zurückziehen ohne DELETE-Privileg | angenommen |
@@ -307,3 +309,4 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 | [0130](0130-ruhende-app-am-geraete-link-und-freigabe-als-juengste-aenderung.md) | 2026-11-28 | Ein gültiger Geräte-Link einer abgeschalteten App bekommt 403 `EVENT_APP_INACTIVE` statt desselben Fehlers wie ein ungültiges Token; die Freigabe eines Ergebnisses stempelt `updated_at` (jüngstes Ergebnis, Fenster der Stream-Grafik); der Sprecher kennzeichnet nicht freigegebene Ergebnisse (ersetzt einen Punkt von ADR-0125, ergänzt ADR-0122) | angenommen |
 | [0131](0131-einstellungen-der-veranstaltung-auf-einer-seite.md) | 2026-11-28 | Die Einstellungen einer Veranstaltung liegen auf einer Seite (`/event/$eventId/settings/$section`) mit Navigation, kompakten Zeilen, Listen als Unterseiten, Katalog und Suche; alles speichert sofort, Felder beim Verlassen (ersetzt in ADR-0116 Seitenfläche und „Übernehmen“) | angenommen |
 | [0132](0132-arbeitsplaetze-im-eigenen-fenster.md) | 2026-11-28 | Leitstand, Regie, Sprecher und Posten-Seite öffnen im eigenen, benannten Fenster und tragen einen gemeinsamen Kopf mit dem Zahnrad; Schließen statt Rückpfeil; Zeitnahme ohne Zwischenseite (ersetzt Punkte von ADR-0112 und ADR-0118) | angenommen |
+| [0133](0133-einstieg-und-uebungsregatta.md) | 2026-12-16 | Kontextbezogene Hilfe, lokale Übungsregatta und Farbauswahl der Verwaltung | angenommen |

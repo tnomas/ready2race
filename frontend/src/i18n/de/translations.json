@@ -1272,11 +1272,11 @@
         "cancelRound": {
           "action": "Runde entfällt",
           "confirmation": {
-            "content": "Die Runde „{{round}}“ entfällt komplett? In dieser Runde gibt es keine Läufe zu fahren (alle Boote haben ein Freilos). Die zugehörigen Slots im Zeitplan werden als entfallen markiert und von der Kette ausgelassen.",
+            "content": "Die Runde „{{round}}“ entfällt komplett? In dieser Runde gibt es keine Läufe zu fahren (alle Boote haben ein Freilos). Die zugehörigen Programmpunkte im Zeitplan werden als entfallen markiert und von der Kette ausgelassen.",
             "ok": "Runde entfällt"
           },
           "error": {
-            "notMaterialized": "Die Runde ist noch nicht gesetzt — es gibt noch keine Läufe, die entfallen könnten. Bitte zuerst die Runde setzen, oder die einzelnen Slots im Zeitplan entfallen lassen.",
+            "notMaterialized": "Für diese Runde gibt es noch keine Läufe. Lege zuerst die Runde an oder lasse einzelne Programmpunkte im Zeitplan entfallen.",
             "hasRunsToRace_one": "In dieser Runde steht noch {{count}} Lauf mit mindestens zwei Booten an. Er muss gefahren werden, damit die nächste Runde sauber ausgelost werden kann.",
             "hasRunsToRace_other": "In dieser Runde stehen noch {{count}} Läufe mit mindestens zwei Booten an. Sie müssen gefahren werden, damit die nächste Runde sauber ausgelost werden kann.",
             "unexpected": "Beim Entfallenlassen der Runde ist ein Fehler aufgetreten. Bitte die Ansicht neu laden und es erneut versuchen."
@@ -1511,7 +1511,7 @@
           "matchResultsLocked": "Bearbeiten lassen sich nur die Ergebnisse der aktuellen Runde. Für einen Lauf aus einer früheren Runde muss zuerst die neuere Runde zurückgenommen werden.",
           "matchIsBye": "Dieser Lauf ist ein Freilos: das Boot zieht ohne zu fahren weiter, es gibt kein Ergebnis einzutragen.",
           "placesNotContinuous": "Die Plätze müssen lückenlos bei 1 beginnen. Erwartet war Platz {{expected}}, eingetragen ist Platz {{actual}}.",
-          "startTimeManagedBySchedule": "Die Startzeit dieses Laufs wird über den Zeitplan gepflegt und lässt sich hier nicht ändern. Bitte den Slot im Zeitplan-Tab anpassen.",
+          "startTimeManagedBySchedule": "Die Startzeit dieses Laufs wird über den Zeitplan gepflegt und lässt sich hier nicht ändern. Bitte den Programmpunkt im Zeitplan-Tab anpassen.",
           "resetBlockedByNextRound": "Der Lauf lässt sich nicht mehr zurücksetzen: Aus den Ergebnissen wurde bereits die nächste Runde erstellt. Zuerst die neuere Runde löschen, dann den Lauf zurücksetzen.",
           "teamsNotMatching": "Die übertragenen Boote passen nicht zu den Booten dieses Laufs — vermutlich hat sich die Aufstellung zwischenzeitlich geändert (Ummeldung oder Abmeldung). Bitte die Ansicht neu laden und erneut speichern."
         }
@@ -2133,7 +2133,7 @@
       }
     },
     "info": {
-      "pendingRound": "Lauf noch nicht gesetzt",
+      "pendingRound": "Startliste noch nicht erstellt",
       "freeSlot": "Programmpunkt",
       "athleteBoard": {
         "running": "Aktueller Lauf",
@@ -2415,10 +2415,10 @@
     },
     "schedule": {
       "tab": "Zeitplan",
-      "slot": "Slot",
+      "slot": "Programmpunkt",
       "showShortNames": "Kurznamen zeigen",
       "showFullNames": "Ausgeschriebene Namen zeigen",
-      "addSlot": "Slot hinzufügen",
+      "addSlot": "Programmpunkt hinzufügen",
       "startlistExport": {
         "button": "Startlisten",
         "title": "Startlisten exportieren",
@@ -2475,7 +2475,7 @@
         }
       },
       "slotType": "Art",
-      "freeSlot": "Freier Slot",
+      "freeSlot": "Freier Programmpunkt",
       "matchSlot": "Lauf",
       "competition": "Wettkampf",
       "round": "Runde",
@@ -2486,7 +2486,7 @@
       "durationValue": "{{minutes}} min",
       "state": {
         "FREE": "Programmpunkt",
-        "WAITING": "Lauf noch nicht gesetzt",
+        "WAITING": "Startliste noch nicht erstellt",
         "LINKED": "Verknüpft",
         "OBSOLETE": "Verfallen",
         "SKIPPED": "Entfällt",
@@ -2504,18 +2504,18 @@
       "advance": {
         "title": "Zeitplan vorziehen",
         "intro": "„{{label}}“ um {{time}} ist entfallen. Dadurch werden {{minutes}} Minuten frei.",
-        "targetSlot": "Bis-Slot",
-        "help": "Alle Slots vom nächsten bis einschließlich des gewählten Bis-Slots rücken um {{minutes}} Minuten nach vorn. Alles danach behält seine Zeit — dort entsteht ein Puffer.",
+        "targetSlot": "Endpunkt",
+        "help": "Alle Programmpunkte vom nächsten bis einschließlich des gewählten letzten Programmpunkts rücken um {{minutes}} Minuten nach vorn. Alles danach behält seine Zeit — dort entsteht ein Puffer.",
         "apply": "Vorziehen",
         "decline": "Nicht vorziehen",
         "success": "Der Zeitplan wurde um {{minutes}} Minuten vorgezogen.",
         "error": {
-          "noDelta": "Aus diesem Slot lässt sich keine frei gewordene Zeit ableiten — er hat keine gepflegte Dauer und keinen Slot hinter sich am selben Renntag. Der Zeitplan lässt sich über „Zeitplan anpassen“ von Hand verschieben.",
-          "slotNotSkipped": "Dieser Slot ist nicht (mehr) entfallen — vorgezogen wird nur in die Zeit, die eine Absage frei macht. Bitte den Zeitplan neu laden.",
-          "targetInvalid": "Der Bis-Slot gehört nicht zu den Slots, die nachrücken können. Bitte den Zeitplan neu laden und einen Slot hinter dem entfallenen wählen."
+          "noDelta": "Aus diesem Programmpunkt lässt sich keine frei gewordene Zeit ableiten — er hat keine gepflegte Dauer und keinen Programmpunkt hinter sich am selben Renntag. Der Zeitplan lässt sich über „Zeitplan anpassen“ von Hand verschieben.",
+          "slotNotSkipped": "Dieser Programmpunkt ist nicht (mehr) entfallen — vorgezogen wird nur in die Zeit, die eine Absage frei macht. Bitte den Zeitplan neu laden.",
+          "targetInvalid": "Der Endpunkt gehört nicht zu den Programmpunkten, die nachrücken können. Bitte den Zeitplan neu laden und einen Programmpunkt hinter dem entfallenen wählen."
         }
       },
-      "unskipConfirm": "Entfall für „{{label}}“ um {{time}} aufheben? Der Slot wird wieder normal berücksichtigt.",
+      "unskipConfirm": "Entfall für „{{label}}“ um {{time}} aufheben? Der Programmpunkt wird wieder normal berücksichtigt.",
       "finish": "Lauf beenden",
       "acknowledgeBye": "Freilos quittieren",
       "finishConfirm": "Lauf „{{label}}“ um {{time}} jetzt beenden? Wenn die Veranstaltung automatisch weiterschaltet, werden dabei die nächsten Läufe aufgerufen.",
@@ -2534,23 +2534,23 @@
         "templateHint": "Sie wissen nicht, wie die Datei aufgebaut sein muss?",
         "template": "Beispieldatei herunterladen",
         "templateError": "Die Beispieldatei konnte nicht heruntergeladen werden.",
-        "replacesAll": "Der Import ersetzt alle vorhandenen Slots.",
+        "replacesAll": "Der Import ersetzt alle vorhandenen Programmpunkte.",
         "runningWarning": "Der aktuelle Zeitplan enthält bereits gestartete oder beendete Läufe. Auch diese werden beim Import ersetzt.",
         "row": "Zeile",
         "time": "Zeit",
         "text": "Text",
         "rowLinked": "Verknüpft: {{target}}",
-        "rowFree": "Freier Slot",
-        "rowCompetitionNotFound": "Wettkampf nicht gefunden — wird als freier Slot importiert",
+        "rowFree": "Freier Programmpunkt",
+        "rowCompetitionNotFound": "Wettkampf nicht gefunden — wird als freier Programmpunkt importiert",
         "rowMatchNotFound": "Lauf nicht gefunden — im Wettkampf gibt es: {{available}}",
-        "rowMatchNotFoundEmpty": "Wettkampf hat keine Läufe — wird als freier Slot importiert",
-        "rowAmbiguous": "Nicht eindeutig — wird als freier Slot importiert",
+        "rowMatchNotFoundEmpty": "Wettkampf hat keine Läufe — wird als freier Programmpunkt importiert",
+        "rowAmbiguous": "Nicht eindeutig — wird als freier Programmpunkt importiert",
         "rowDuplicate": "Doppelt in der Datei — Import blockiert",
-        "summary_one": "{{count}} Zeile in der Datei: {{linked}} verknüpft, {{free}} als freier Slot geplant.",
-        "summary_other": "{{count}} Zeilen in der Datei: {{linked}} verknüpft, {{free}} als freier Slot geplant.",
+        "summary_one": "{{count}} Zeile in der Datei: {{linked}} verknüpft, {{free}} als freier Programmpunkt geplant.",
+        "summary_other": "{{count}} Zeilen in der Datei: {{linked}} verknüpft, {{free}} als freier Programmpunkt geplant.",
         "unmatchedWarning_one": "{{count}} Zeile konnte keinem Lauf zugeordnet werden",
         "unmatchedWarning_other": "{{count}} Zeilen konnten keinem Lauf zugeordnet werden",
-        "unmatchedHint": "Diese Zeilen werden als freie Slots angelegt — der jeweilige Lauf bleibt danach unter „Nicht verplante Läufe“ stehen und fehlt im Zeitstrahl. Meist heißt der Lauf in der Datei anders als im Wettkampf-Setup, weil eine Runde bei weniger Meldungen schrumpft. Bitte die Statusspalte der markierten Zeilen prüfen.",
+        "unmatchedHint": "Diese Zeilen werden als freie Programmpunkte angelegt — der jeweilige Lauf bleibt danach unter „Nicht verplante Läufe“ stehen und fehlt im Zeitstrahl. Meist heißt der Lauf in der Datei anders als im Wettkampf-Setup, weil eine Runde bei weniger Meldungen schrumpft. Bitte die Statusspalte der markierten Zeilen prüfen.",
         "unmatchedConfirm": "Ich habe die nicht zugeordneten Zeilen geprüft",
         "onlyNoteworthy_one": "Nur Auffälligkeiten zeigen ({{count}} Zeile)",
         "onlyNoteworthy_other": "Nur Auffälligkeiten zeigen ({{count}} Zeilen)",
@@ -2563,13 +2563,13 @@
       },
       "shift": {
         "title": "Zeitplan anpassen",
-        "fromSlot": "Start-Slot",
+        "fromSlot": "Startpunkt",
         "modePlus": "+X Minuten",
         "modeRange": "Bereich verschieben",
         "modeSetTime": "Startzeit setzen",
         "modeCompress": "Aufholen bis",
-        "targetSlot": "Ziel-Slot",
-        "toSlot": "Bis-Slot",
+        "targetSlot": "Zielpunkt",
+        "toSlot": "Endpunkt",
         "minutes": "Minuten",
         "newTime": "Neue Startzeit",
         "preview": "Vorschau",
@@ -2577,35 +2577,35 @@
         "old": "Alt",
         "new": "Neu",
         "unchanged": "„Anwenden“ ist nur möglich, solange sich das Formular seit der Vorschau nicht geändert hat. Bitte die Vorschau erneut ausführen.",
-        "impossible": "Aufholen nicht möglich — nur {{max}} Minuten Spielraum. Wähle einen späteren Ziel-Slot.",
+        "impossible": "Aufholen nicht möglich — nur {{max}} Minuten Spielraum. Wähle einen späteren Zielpunkt.",
         "error": {
           "withoutChange": "Die Verschiebung beträgt 0 Minuten — am Zeitplan würde sich nichts ändern. Bitte eine Minutenzahl ungleich 0 eintragen oder eine Startzeit wählen, die von der bisherigen abweicht.",
-          "targetNotAfterStart": "Der Ziel-Slot muss am selben Renntag nach dem Start-Slot liegen. Bitte einen späteren Slot aus der Liste wählen.",
+          "targetNotAfterStart": "Der Zielpunkt muss am selben Renntag nach dem Startpunkt liegen. Bitte einen späteren Programmpunkt aus der Liste wählen.",
           "negativeDelay": "Beim Aufholen muss der Verzug größer als 0 Minuten sein — aufgeholt wird eine Verspätung. Zum Vorziehen bitte die Methode „+X Minuten“ mit einem negativen Wert verwenden.",
           "leavesRaceDay": "Die Verschiebung schiebt „{{slot}}“ auf {{time}} und damit über den Renntag hinaus. Bitte weniger weit verschieben; der Zeitplan des Folgetags wird getrennt angepasst.",
-          "leavesRaceDayNoSlot": "Die Verschiebung schiebt einen Slot auf {{time}} und damit über den Renntag hinaus. Bitte weniger weit verschieben; der Zeitplan des Folgetags wird getrennt angepasst.",
-          "leavesRaceDayPlain": "Die Verschiebung schiebt mindestens einen Slot über den Renntag hinaus. Bitte weniger weit verschieben; der Zeitplan des Folgetags wird getrennt angepasst.",
-          "overtakesPredecessor": "So weit vorziehen ist nicht möglich: Der vorherige Slot beginnt um {{earliest}} und würde überholt. Höchstens {{max}} Minuten vorziehen — vor {{earliest}} darf kein verschobener Lauf starten.",
-          "overtakesPredecessorPlain": "So weit vorziehen ist nicht möglich: Der verschobene Block würde den vorherigen Slot überholen. Bitte weniger weit vorziehen.",
-          "overtakesFollower": "So weit verzögern ist nicht möglich: Der nächste Slot dahinter beginnt um {{latest}} und würde eingeholt. Höchstens {{max}} Minuten verzögern — oder den Bis-Slot weiter nach hinten wählen.",
-          "overtakesFollowerPlain": "So weit verzögern ist nicht möglich: Der verschobene Bereich würde den ersten Slot dahinter einholen. Bitte weniger weit verzögern oder den Bis-Slot weiter hinten wählen.",
+          "leavesRaceDayNoSlot": "Die Verschiebung schiebt einen Programmpunkt auf {{time}} und damit über den Renntag hinaus. Bitte weniger weit verschieben; der Zeitplan des Folgetags wird getrennt angepasst.",
+          "leavesRaceDayPlain": "Die Verschiebung schiebt mindestens einen Programmpunkt über den Renntag hinaus. Bitte weniger weit verschieben; der Zeitplan des Folgetags wird getrennt angepasst.",
+          "overtakesPredecessor": "So weit vorziehen ist nicht möglich: Der vorherige Programmpunkt beginnt um {{earliest}} und würde überholt. Höchstens {{max}} Minuten vorziehen — vor {{earliest}} darf kein verschobener Lauf starten.",
+          "overtakesPredecessorPlain": "So weit vorziehen ist nicht möglich: Der verschobene Block würde den vorherigen Programmpunkt überholen. Bitte weniger weit vorziehen.",
+          "overtakesFollower": "So weit verzögern ist nicht möglich: Der nächste Programmpunkt dahinter beginnt um {{latest}} und würde eingeholt. Höchstens {{max}} Minuten verzögern — oder den Endpunkt weiter nach hinten wählen.",
+          "overtakesFollowerPlain": "So weit verzögern ist nicht möglich: Der verschobene Bereich würde den ersten Programmpunkt dahinter einholen. Bitte weniger weit verzögern oder den Endpunkt weiter hinten wählen.",
           "unexpected": "Die Verschiebung wurde abgelehnt. Bitte die Angaben im Formular prüfen und die Vorschau erneut ausführen."
         },
         "mode": "Methode",
         "delayMinutes": "Verzug (Minuten)",
         "help": {
-          "plus": "Alle Slots ab dem gewählten Slot werden um die angegebenen Minuten verschoben (negativ = vorziehen).",
-          "range": "Nur die Slots vom Start-Slot bis einschließlich Bis-Slot werden um die angegebenen Minuten verschoben (negativ = vorziehen). Alles davor und dahinter behält seine Zeit.",
-          "setTime": "Der gewählte Slot bekommt die neue Startzeit; alle folgenden Slots behalten ihre Abstände.",
-          "compress": "Der angegebene Verzug wird bis zum Ziel-Slot aufgeholt: Die Abstände dazwischen werden verkürzt, der Ziel-Slot behält seine ursprüngliche Zeit."
+          "plus": "Alle Programmpunkte ab dem gewählten Programmpunkt werden um die angegebenen Minuten verschoben (negativ = vorziehen).",
+          "range": "Nur die Programmpunkte vom Startpunkt bis einschließlich Endpunkt werden um die angegebenen Minuten verschoben (negativ = vorziehen). Alles davor und dahinter behält seine Zeit.",
+          "setTime": "Der gewählte Programmpunkt bekommt die neue Startzeit; alle folgenden Programmpunkte behalten ihre Abstände.",
+          "compress": "Der angegebene Verzug wird bis zum Zielpunkt aufgeholt: Die Abstände dazwischen werden verkürzt, der Zielpunkt behält seine ursprüngliche Zeit."
         }
       },
       "allPlanned": "Alle geplanten Läufe sind bereits eingeplant.",
       "planTarget": "Einplanen auf",
-      "planTargetNew": "Neuer Slot",
-      "planTargetExisting": "Vorhandener freier Slot",
-      "planTargetSlot": "Freier Slot",
-      "planTargetHint": "Startzeit und Dauer werden vom gewählten Slot übernommen. Der freie Slot wird dabei zum Lauf-Slot, sein Name entfällt.",
+      "planTargetNew": "Neuer Programmpunkt",
+      "planTargetExisting": "Vorhandener freier Programmpunkt",
+      "planTargetSlot": "Freier Programmpunkt",
+      "planTargetHint": "Startzeit und Dauer werden vom gewählten Programmpunkt übernommen. Der freie Programmpunkt wird dabei zum Lauf, sein Name entfällt.",
       "goToExecution": "Zur Durchführung",
       "eventMode": {
         "enable": "Veranstaltungs-Modus einschalten: Zeitplan und Durchführung nebeneinander",
@@ -2628,7 +2628,7 @@
           "awaitingFinish": "Wartet auf Beenden",
           "clarification": "Klärung",
           "linked": "Verknüpft",
-          "waiting": "Lauf noch nicht gesetzt",
+          "waiting": "Startliste noch nicht erstellt",
           "free": "Programmpunkt",
           "skipped": "Übersprungen",
           "bye": "Freilos"
@@ -2637,9 +2637,9 @@
       "error": {
         "matchAlreadyStarted": "Der Lauf ist bereits aufgerufen oder hat schon einen Ist-Start. Bitte zuerst den Aufruf zurücknehmen, danach ist die Aktion wieder möglich.",
         "matchAlreadyFinished": "Der Lauf ist bereits beendet und lässt sich nicht noch einmal aufrufen.",
-        "slotNotSkippable": "Der Slot ist verfallen — den zugehörigen Lauf gibt es im Wettkampf-Setup nicht mehr. Es gibt nichts, was entfallen könnte; der Slot lässt sich stattdessen löschen.",
-        "slotNotLinked": "Für diesen Slot gibt es noch keinen Lauf. Bitte die Runde zuerst unter Wettkampf → Durchführung setzen, danach lässt sich der Lauf aufrufen und beenden.",
-        "setupMatchAlreadyPlanned": "Dieser Lauf ist bereits in einem anderen Slot eingeplant. Bitte den Zeitplan neu laden und einen noch nicht verplanten Lauf wählen.",
+        "slotNotSkippable": "Der Programmpunkt ist verfallen — den zugehörigen Lauf gibt es im Wettkampf-Setup nicht mehr. Es gibt nichts, was entfallen könnte; der Programmpunkt lässt sich stattdessen löschen.",
+        "slotNotLinked": "Für diesen Programmpunkt gibt es noch keinen Lauf. Lege die Runde zuerst unter Wettkampf → Durchführung an. Danach lässt sich der Lauf aufrufen und beenden.",
+        "setupMatchAlreadyPlanned": "Dieser Lauf ist bereits in einem anderen Programmpunkt eingeplant. Bitte den Zeitplan neu laden und einen noch nicht verplanten Lauf wählen.",
         "unexpected": "Die Aktion konnte nicht ausgeführt werden. Bitte den Zeitplan neu laden und es erneut versuchen."
       },
       "markStarted": "Start erfassen (Ist-Start)",
@@ -3138,7 +3138,7 @@
         "unplanned": {
           "title_one": "Ein nicht verplanter Lauf",
           "title_other": "{{count}} nicht verplante Läufe",
-          "hint": "Läufe ohne Slot im Zeitplan ruft die Automatik nie auf.",
+          "hint": "Läufe ohne Programmpunkt im Zeitplan ruft die Automatik nie auf.",
           "titleOf_one": "{{count}} von {{total}} nicht verplanten Läufen aufrufbar",
           "titleOf_other": "{{count}} von {{total}} nicht verplanten Läufen aufrufbar",
           "notCallable": "Die übrigen stehen in der Tabelle „Nicht verplante Läufe“: Ihre Runde ist noch nicht angelegt, oder sie sind schon beendet."
@@ -6414,12 +6414,113 @@
       "first": "Erste Runde anlegen",
       "blocked": "Für diese Runde fehlt noch etwas",
       "fix": "Fixieren Sie die Meldungen, damit jedes Team eine Meldungsnummer erhält.",
-      "ask": "Bitten Sie das Meldebüro, die Meldungen zu fixieren."
+      "ask": "Bitten Sie das Meldebüro, die Meldungen zu fixieren.",
+      "timing": "Zeitnahmesystem wählen"
     }
   },
   "displayMode": {
     "light": "Hell",
     "dark": "Dunkel",
     "system": "Wie das Gerät"
+  },
+  "help": {
+    "title": "Hilfe",
+    "find": "Hilfe durchsuchen",
+    "empty": "Kein Treffer. Versuche ein einzelnes Wort oder öffne das Glossar.",
+    "close": "Hilfe schließen",
+    "open": "Als Seite öffnen",
+    "all": "Alle Themen",
+    "start": {
+      "title": "Die ersten 15 Minuten",
+      "body": "Öffne deine Veranstaltung. Prüfe oben den Namen und das Datum, bevor du etwas änderst. Über den App-Wechsel erreichst du das Regattabüro.\nÖffne über das Zahnrad die Einstellungen und lege einen Veranstaltungstag an. Wechsle zur Planung und erstelle einen Wettkampf mit dem Assistenten.\nPlane zum Einstieg ein direktes Finale. Prüfe im Renntag, ob der Lauf eine Startzeit hat. Teste den Ablauf zuerst in der Übungsregatta."
+    },
+    "event": {
+      "title": "Veranstaltung vorbereiten",
+      "body": "Prüfe in den Stammdaten Ort und Veranstaltungstage. Aktiviere unter Apps die benötigten Bereiche.\nLege in den Einstellungen für Meldungen Beginn und Ende fest. Prüfe die Wettkämpfe und ihre Teilnahmebedingungen.\nPrüfe vor der Veröffentlichung, was Vereine sehen sollen. Die Veröffentlichung und der Meldezeitraum sind getrennte Einstellungen."
+    },
+    "races": {
+      "title": "Ein Rennen anlegen",
+      "body": "Öffne die Planung und lege einen Wettkampf an. Vergib eine kurze Kennung für Listen und einen Namen, den die Vereine verstehen.\nPrüfe Kategorie, Besetzung und Gebühren. Speichere und öffne die Rundenplanung.\nPassen alle Teams in einen Lauf, genügt ein Finale. Bei mehr Teams brauchst du mehrere Läufe und eine Regel für das Weiterkommen."
+    },
+    "rounds": {
+      "title": "Runden und Weiterkommen",
+      "body": "Eine Runde bündelt Läufe derselben Stufe. Beispiel mit acht Teams und vier Startplätzen je Lauf – lege zwei Vorläufe und ein Finale an.\nÜbernimm Platz 1 und 2 aus jedem Vorlauf ins Finale. So ergeben sich vier Finalplätze. Kontrolliere die Herkunft jedes Platzes vor dem Speichern.\nIm K.-o.-System (Playoffs) kommt bei einem Duell der Sieger weiter. Ein Freilos bedeutet Weiterkommen ohne Gegner. Prüfe bei fehlenden Teams die Besetzung erneut."
+    },
+    "entries": {
+      "title": "Meldungen prüfen und fixieren",
+      "body": "Prüfe nach Meldeschluss die Teams je Wettkampf. Kläre fehlende Personen mit dem meldenden Verein.\nBeim Fixieren vergibt das System Meldungsnummern. Prüfe vorher die Nummernregel. Bestehende Läufe behalten ihre Startnummern.\nBei einem Ausfall nach der Änderungsfrist nutze die Abmeldung. Gebühren bleiben bestehen. Für einen Austausch in der Besetzung nutze die Ummeldung."
+    },
+    "schedule": {
+      "title": "Zeitplan und Startzeiten",
+      "body": "Öffne den Renntag. Wähle den Tag und suche noch nicht eingeplante Läufe.\nOrdne jeden Lauf einem Programmpunkt mit Startzeit zu. Plane Pausen und genügend Erholung vor der nächsten Runde ein.\nFehlt ein Lauf, prüfe die Rundenplanung. Fehlen Teams im Lauf, prüfe in der Durchführung, ob die Runde schon angelegt wurde."
+    },
+    "day": {
+      "title": "Einen Lauf durchführen",
+      "body": "Prüfe vor der ersten Runde die fixierten Meldungen und den Rundenplan. Lege in der Durchführung die Runde an und kontrolliere die Startliste.\nRufe den Lauf erst auf, wenn die Posten bereit sind. Ein Aufruf kündigt den Lauf an. Die Zeitnahme erfasst den Start getrennt.\nPrüfe Zeiten und Reihenfolge im Ziel. Kläre offene Fälle, bevor du die Folgerunde besetzt."
+    },
+    "timing": {
+      "title": "Zeitnahme und RaceClocker",
+      "body": "Kläre, ob ihr selbst messt oder einen Dienst wie RaceClocker verwendet. Prüfe das Zeitnahmeprofil des Wettkampfs.\nBei eigener Messung im Leitstand die Strecke und die Posten für Start und Ziel prüfen. Lass dir von beiden Posten den richtigen Lauf bestätigen.\nBei RaceClocker vor dem Abgleich die Zuordnung und Startnummern vergleichen. Teste das Rechnen mit Zeiten zuerst in der Übung."
+    },
+    "results": {
+      "title": "Ergebnisse freigeben und Urkunden",
+      "body": "Vergleiche Zeiten, Platzierungen und Abmeldungen. Prüfe in den Ergebniseinstellungen, ob eine Freigabe erforderlich ist.\nBei aktiver Freigabe steht öffentlich „Ergebnis folgt“, bis du das Ergebnis freigibst. Nach einer Korrektur erneut prüfen und freigeben.\nKontrolliere die öffentliche Ergebnisliste und die Schreibweise der Namen, bevor du Urkunden erzeugst."
+    },
+    "team": {
+      "title": "Team und fehlende Rechte",
+      "body": "Fehlt ein Menüpunkt? Prüfe zuerst Veranstaltung und App. Eine Rolle kann auf eine einzelne Veranstaltung beschränkt sein.\nBitte die Leitung, unter Team die Zuweisung und die aktivierten Apps zu prüfen. Leserechte erlauben keine Änderungen.\nVergib nur die Rolle für die konkrete Aufgabe. Teste den Zugang vor dem Renntag."
+    },
+    "glossary": {
+      "title": "Glossar",
+      "body": "Wettkampf – die ausgeschriebene Disziplin innerhalb einer Veranstaltung.\nRunde – eine Stufe wie Vorlauf oder Finale. Lauf – ein einzelner Start mit mehreren Teams oder einem Team.\nSetzen – Teams auf Startplätze verteilen. Ein noch nicht gesetzter Lauf hat noch keine zugewiesene Besetzung.\nProgrammpunkt (Slot) – ein Zeitfenster im Zeitplan.\nMeldungsnummer – Kennung eines Teams im Wettkampf. Startnummer – Nummer für einen bestimmten Lauf."
+    },
+    "trouble": {
+      "title": "Was tun, wenn etwas fehlt?",
+      "body": "Warum kann ein Verein nicht melden? Prüfe die Veröffentlichung, die Meldefrist und die Freigabe des Vereins.\nWarum lässt sich die nächste Runde nicht anlegen? Lies den Hinweis in der Durchführung. Vergleiche die Zahl der Teams mit den Startplätzen und prüfe fehlende Platzierungen.\nWarum fehlen Ergebnisse? Kontrolliere, ob der Lauf beendet ist und eine Freigabe aussteht. Prüfe nach Korrekturen die Freigabe erneut."
+    }
+  },
+  "practice": {
+    "title": "Übungsregatta",
+    "safe": "Fiktive Teams. Alles bleibt in dieser Ansicht. Es werden keine E-Mails oder Rechnungen erzeugt.",
+    "reset": "Übung zurücksetzen",
+    "role": "Meine Aufgabe",
+    "manager": "Regattaleitung",
+    "timer": "Zeitnahme",
+    "referee": "Schiedsgericht",
+    "club": "Verein",
+    "helper": "Helferteam",
+    "enter": "Melde das fehlende Team für den Wettkampf an.",
+    "add": "Team melden",
+    "format": "Wähle den Ablauf für vier Teams und vergib die Meldungsnummern.",
+    "direct": "Direktes Finale",
+    "duel": "Zwei Halbfinals und ein Finale der Sieger",
+    "lock": "Nummern vergeben",
+    "ready": "Vergleiche die Startliste mit den anwesenden Teams. Bestätige jedes Team einzeln.",
+    "call": "Startbereitschaft melden",
+    "measure": "Starte die simulierte Uhr und erfasse anschließend die Zieleinläufe.",
+    "start": "Teststart",
+    "finish": "Zieleinläufe simulieren",
+    "judge": "Prüfe die Zeiten. Wähle das schnellste Team aus.",
+    "wrong": "Vergleiche die Sekunden. Die kleinste Zeit gewinnt.",
+    "release": "Ergebnis freigeben",
+    "public": "Öffentliche Vorschau",
+    "pending": "Ergebnis folgt",
+    "certificate": "Siegerurkunde",
+    "done": "Aufgabe abgeschlossen",
+    "next": "Nächster Lauf",
+    "continue": "Weiterüben",
+    "heat": "Lauf {{n}} von {{total}}",
+    "local": "Lokaler Funktionstest. Prüft nur die Zeitdifferenz im Browser. Geräte und Dienste bleiben unberührt.",
+    "stop": "Ziel erfassen",
+    "preview": "Vor dem Fixieren",
+    "count": "Meldungen ohne Nummer – {{n}} · Betroffene Wettkämpfe – {{races}}",
+    "review": "Meldeschluss und Besetzung prüfen, dann die Nummernregel kontrollieren. Die Fixierung gilt für alle Wettkämpfe.",
+    "path": "Weg in die nächste Runde",
+    "test": "Zeitnahme einrichten und testen",
+    "internal": "Eigene Zeitnahme",
+    "plan": "Rennformat",
+    "manual": "Erst nach der Freigabe sind Zeiten und Plätze öffentlich. Nach einer Korrektur musst du erneut freigeben.",
+    "automatic": "Sobald ein Lauf beendet ist, sind Zeiten und Plätze ohne zusätzliche Freigabe öffentlich sichtbar.",
+    "check": "Meldungen prüfen und fixieren"
   }
 }

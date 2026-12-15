@@ -32,6 +32,11 @@ const CompetitionSetupMatch = ({formContext, roundIndex, fieldInfo, ...props}: P
     const next = rounds[roundIndex + 1]
     const match = current.matches[fieldInfo.index]
     const targets = destinations(next?.matches ?? [])
+    const paths = new Map<number, number[]>()
+    props.outcomes.forEach((seed, i) => {
+        const indices = targets.get(seed)
+        if (indices?.length === 1) paths.set(indices[0], [...(paths.get(indices[0]) ?? []), i + 1])
+    })
     const destination = (seed: number) => {
         const indices = targets.get(seed)
         if (!indices) return next?.matches.length ? plan('out') : plan('ranking')
@@ -158,6 +163,57 @@ const CompetitionSetupMatch = ({formContext, roundIndex, fieldInfo, ...props}: P
                 placeholder={t('event.competition.setup.match.teams.unlimited')}
             />
             {watchTeams === '' && <Typography variant="body2">{plan('unlimited')}</Typography>}
+            {paths.size > 0 && (
+                <Box component="figure" sx={{m: 0, mb: 1}}>
+                    <Typography component="figcaption" variant="caption" color="text.secondary">
+                        {t('practice.path')}
+                    </Typography>
+                    {[...paths].map(([index, places]) => (
+                        <Box
+                            key={index}
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns: 'minmax(0,1fr) 32px minmax(0,1.4fr)',
+                                alignItems: 'center',
+                                my: 0.75,
+                                overflowWrap: 'anywhere',
+                                fontSize: '0.875rem',
+                            }}>
+                            <Box sx={{bgcolor: 'canvas', p: 1, borderRadius: 1}}>
+                                {places
+                                    .map(p =>
+                                        i18n.language.startsWith('en')
+                                            ? formatPlaceOrdinal(p)
+                                            : p + '.',
+                                    )
+                                    .join(' · ')}
+                            </Box>
+                            <Box
+                                component="svg"
+                                viewBox="0 0 32 20"
+                                sx={{width: 32, color: 'primaryText'}}
+                                aria-hidden="true">
+                                <path
+                                    d="M0 10 H29 M22 4 L29 10 L22 16"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    fill="none"
+                                />
+                            </Box>
+                            <Box
+                                sx={{
+                                    p: 1,
+                                    border: 1,
+                                    borderColor: 'primary.main',
+                                    borderRadius: 1,
+                                    fontWeight: 600,
+                                }}>
+                                {destination(props.outcomes[places[0] - 1])}
+                            </Box>
+                        </Box>
+                    ))}
+                </Box>
+            )}
             {props.outcomes.length > 0 && (
                 <TableContainer sx={{maxHeight: 224}}>
                     <Table

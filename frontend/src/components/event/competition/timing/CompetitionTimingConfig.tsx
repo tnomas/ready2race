@@ -1,3 +1,4 @@
+import {TimingCheck} from '../../../../learn/TimingCheck'
 import {Box, Stack, Typography} from '@mui/material'
 import {Trans, useTranslation} from 'react-i18next'
 import {competitionRoute, eventRoute} from '@routes'
@@ -45,6 +46,7 @@ const CompetitionTimingConfig = () => {
                         <Trans i18nKey={'event.competition.timing.inheritedHint.3'} />
                     </Typography>
                 </Box>
+                <TimingCheck key={competitionId} eventId={eventId} />
                 <TimingProfileTree eventId={eventId} competitionId={competitionId} />
                 {/* Womit gestoppt wird, steht oben; hier steht, WO auf der Strecke gestoppt wird. */}
                 <CompetitionTimingStations eventId={eventId} competitionId={competitionId} />
