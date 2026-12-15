@@ -3,7 +3,6 @@ import {
     Box,
     Card,
     Divider,
-    Stack,
     Table,
     TableBody,
     TableCell,
@@ -20,13 +19,28 @@ import {
 import CompetitionSetupParticipants from '@components/event/competition/setup/CompetitionSetupParticipants.tsx'
 import {FormInputSeconds} from '@components/form/input/FormInputSeconds.tsx'
 import {useTranslation} from 'react-i18next'
-import {Info} from '@mui/icons-material'
-import {HtmlTooltip} from '@components/HtmlTooltip.tsx'
+import {destinations} from './roundPreview'
+import {formatPlaceOrdinal} from '@utils/placeOrdinal'
 import {FormInputSelect} from '@components/form/input/FormInputSelect.tsx'
 
 type Props = CompetitionSetupMatchOrGroupProps
 const CompetitionSetupMatch = ({formContext, roundIndex, fieldInfo, ...props}: Props) => {
-    const {t} = useTranslation()
+    const {t, i18n} = useTranslation()
+    const {t: plan} = useTranslation(undefined, {keyPrefix: 'event.competition.setup.plan'})
+    const rounds = formContext.watch('rounds')
+    const current = rounds[roundIndex]
+    const next = rounds[roundIndex + 1]
+    const match = current.matches[fieldInfo.index]
+    const targets = destinations(next?.matches ?? [])
+    const destination = (seed: number) => {
+        const indices = targets.get(seed)
+        if (!indices) return next?.matches.length ? plan('out') : plan('ranking')
+        if (indices.length > 1) return plan('duplicate')
+        const index = indices[0]
+        const target = next.matches[index]
+        const name = target.name?.trim() || plan('heatNumber', {number: target.executionOrder})
+        return next.name && next.name !== name ? `${next.name} · ${name}` : name
+    }
     const {fields: participantFields} = useFieldArray({
         control: formContext.control,
         name: `rounds.${roundIndex}.matches.${fieldInfo.index}.participants`,
@@ -52,18 +66,29 @@ const CompetitionSetupMatch = ({formContext, roundIndex, fieldInfo, ...props}: P
 
     return (
         <Card
+            variant="outlined"
             sx={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 2,
+                gap: 1.5,
+                minWidth: 0,
+                boxShadow: 'none',
                 p: 2,
                 boxSizing: 'border-box',
             }}>
+            <Typography fontWeight={700} sx={{overflowWrap: 'anywhere'}}>
+                {match?.name?.trim() || plan('heatNumber', {number: match?.executionOrder})}
+            </Typography>
+            {watchTeams === '1' && !current.required && (
+                <Typography variant="body2" color="text.secondary">
+                    {plan('bye')}
+                </Typography>
+            )}
             {watchParticipants.length > 0 && (
                 <>
                     <Box>
-                        <Typography sx={{fontSize: '1.1rem'}}>
-                            {t('event.competition.setup.match.participants')}:
+                        <Typography variant="body2" color="text.secondary">
+                            {t('event.competition.setup.match.participants')}
                         </Typography>
                         <CompetitionSetupParticipants
                             fieldInfo={fieldInfo}
@@ -81,6 +106,7 @@ const CompetitionSetupMatch = ({formContext, roundIndex, fieldInfo, ...props}: P
                 label={t('event.competition.setup.match.name')}
             />
             <FormInputSelect
+                slotProps={{select: {readOnly: current.updatable === false}}}
                 name={`rounds.${roundIndex}.matches.${fieldInfo.index}.executionOrder`}
                 label={t('event.competition.setup.match.executionOrder')}
                 options={executionOrderOptions}
@@ -115,7 +141,10 @@ const CompetitionSetupMatch = ({formContext, roundIndex, fieldInfo, ...props}: P
                                 formContext.getValues(`rounds.${roundIndex}.placesOption`) ===
                                 'CUSTOM'
                             ) {
-                                formContext.setValue(`rounds.${roundIndex}.placesOption`, 'ASCENDING')
+                                formContext.setValue(
+                                    `rounds.${roundIndex}.placesOption`,
+                                    'ASCENDING',
+                                )
                             }
                         },
                     )
@@ -128,48 +157,40 @@ const CompetitionSetupMatch = ({formContext, roundIndex, fieldInfo, ...props}: P
                 }}
                 placeholder={t('event.competition.setup.match.teams.unlimited')}
             />
-            <Divider />
-            <Typography sx={{fontSize: '1.1rem'}}>
-                {t('event.competition.setup.match.outcome.outcomes')}:
-            </Typography>
-            <Stack direction={'row'} spacing={2}>
-                <Typography>
-                    {props.outcomes.join(', ') + (watchTeams === '' ? ', ...' : '')}
-                </Typography>
-                <HtmlTooltip
-                    title={
-                        <Stack p={1}>
-                            <Typography fontWeight={500}>
-                                {t('event.competition.setup.match.outcome.tooltip')}
-                            </Typography>
-                            <TableContainer>
-                                <Table>
-                                    <TableHead>
-                                        <TableRow>
-                                            <TableCell>
-                                                {t('event.competition.setup.match.outcome.result')}{' '}
-                                                ({t('event.competition.setup.match.match')})
-                                            </TableCell>
-                                            <TableCell>
-                                                {t('event.competition.setup.match.outcome.outcome')}
-                                            </TableCell>
-                                        </TableRow>
-                                    </TableHead>
-                                    <TableBody>
-                                        {props.outcomes.map((outcome, index) => (
-                                            <TableRow key={`${outcome}-${index}`}>
-                                                <TableCell>{index + 1}</TableCell>
-                                                <TableCell>{outcome}</TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        </Stack>
-                    }>
-                    <Info color={'info'} fontSize={'small'} />
-                </HtmlTooltip>
-            </Stack>
+            {watchTeams === '' && <Typography variant="body2">{plan('unlimited')}</Typography>}
+            {props.outcomes.length > 0 && (
+                <TableContainer sx={{maxHeight: 224}}>
+                    <Table
+                        size="small"
+                        stickyHeader
+                        sx={{'& .MuiTableCell-root': {px: 0.75, overflowWrap: 'anywhere'}}}>
+                        <TableHead>
+                            <TableRow>
+                                <TableCell>{plan('finish')}</TableCell>
+                                <TableCell>
+                                    {t('event.competition.setup.match.outcome.outcome')}
+                                </TableCell>
+                                <TableCell>{plan('then')}</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {props.outcomes.map((seed, i) => (
+                                <TableRow key={seed}>
+                                    <TableCell>
+                                        {i18n.language.startsWith('en')
+                                            ? formatPlaceOrdinal(i + 1)
+                                            : `${i + 1}.`}
+                                    </TableCell>
+                                    <TableCell>#{seed}</TableCell>
+                                    <TableCell sx={{fontWeight: targets.has(seed) ? 700 : 400}}>
+                                        {destination(seed)}
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            )}
         </Card>
     )
 }

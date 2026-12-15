@@ -1,4 +1,4 @@
-import {Button, Stack, Typography, useTheme} from '@mui/material'
+import {Box, Button, Stack, Typography} from '@mui/material'
 import {useFieldArray, UseFormReturn} from 'react-hook-form-mui'
 import CompetitionSetupRound from '@components/event/competition/setup/CompetitionSetupRound.tsx'
 import {RefObject, useRef, useState, Fragment} from 'react'
@@ -32,10 +32,8 @@ type Props = {
 const CompetitionSetup = ({formContext, ...props}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
-    const theme = useTheme()
+    const {t: plan} = useTranslation(undefined, {keyPrefix: 'event.competition.setup.plan'})
     const confirmation = useConfirmation()
-
-    const [roundsError] = useState<string | null>(null)
 
     const {
         fields: roundFields,
@@ -50,10 +48,9 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
 
     // Rounds that have already been created during execution are locked. They always form the leading block,
     // so the index of the last locked round marks where new rounds may be inserted (only after it).
-    const lastLockedRoundIndex = formWatch?.reduce(
-        (acc, round, index) => (round.updatable === false ? index : acc),
-        -1,
-    ) ?? -1
+    const lastLockedRoundIndex =
+        formWatch?.reduce((acc, round, index) => (round.updatable === false ? index : acc), -1) ??
+        -1
     const hasLockedRounds = lastLockedRoundIndex >= 0
 
     // The bracket consists of the non-qualification, non-group rounds (in order). Their per-match team
@@ -178,53 +175,112 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
             handleFormSubmission={props.handleFormSubmission}
             handleSubmit={props.handleSubmit}
             treeHelperPortalContainer={ownTreeHelperPortalContainer}>
-            <Stack
-                direction="row"
-                sx={{
-                    justifyContent: 'end',
-                    mb: 2,
-                    gap: 1,
-                    [theme.breakpoints.down('md')]: {flexDirection: 'column', alignItems: 'start'},
-                }}>
-                <Button
-                    variant="outlined"
-                    disabled={hasLockedRounds}
-                    onClick={() => resetForm([])}>
-                    {t('event.competition.setup.reset')}
-                </Button>
-                <SelectionMenu
-                    buttonContent={t('event.competition.setup.template.select')}
-                    disabled={hasLockedRounds}
-                    onSelectItem={id =>
-                        handleSelectTemplate(templatesData?.data.find(dto => dto.id === id))
-                    }
-                    keyLabel={'competition-setup-template-selection'}
-                    items={templatesData?.data.map(template => ({
-                        id: template.id,
-                        label: template.name,
-                    }))}
-                />
-                {!hasLockedRounds && (
-                    <CompetitionSetupTreeHelper
-                        resetSetupForm={(formDataRounds: Array<FormSetupRound>) => {
-                            resetForm(formDataRounds)
-                        }}
-                        currentFormData={formWatch}
-                        portalContainer={
-                            props.treeHelperPortalContainer ?? ownTreeHelperPortalContainer
-                        }
-                    />
+            <Stack spacing={2} sx={{mb: 2}}>
+                <Typography variant="body2" color="text.secondary" sx={{maxWidth: '78ch'}}>
+                    {formWatch?.length ? plan('intro') : plan('empty')}
+                </Typography>
+                {roundFields.length > 0 && (
+                    <Box
+                        component="nav"
+                        aria-label={plan('overview')}
+                        sx={{display: 'flex', flexWrap: 'wrap', gap: 1}}>
+                        {roundFields.map(({id}, index) => {
+                            const item = formWatch[index]
+                            const capacity = getTeamCountForRound(index, item?.isGroupRound)
+                            return (
+                                <Button
+                                    key={id}
+                                    onClick={() => {
+                                        const section = document.getElementById(id)
+                                        section?.focus({preventScroll: true})
+                                        section?.scrollIntoView({block: 'start'})
+                                    }}
+                                    sx={{
+                                        textAlign: 'left',
+                                        justifyContent: 'start',
+                                        flex: '1 1 175px',
+                                        minWidth: 0,
+                                        gap: 1.5,
+                                        p: 1.5,
+                                        bgcolor: 'action.hover',
+                                        borderBottom: 3,
+                                        borderColor: 'primary.main',
+                                        textTransform: 'none',
+                                    }}>
+                                    <Box
+                                        component="span"
+                                        sx={{fontSize: '1.5rem', fontWeight: 700}}>
+                                        {index + 1}
+                                    </Box>
+                                    <Box
+                                        component="span"
+                                        sx={{overflowWrap: 'anywhere', color: 'text.primary'}}>
+                                        {item?.name || plan('untitled')}
+                                        <Typography
+                                            component="span"
+                                            display="block"
+                                            variant="body2"
+                                            color="text.secondary">
+                                            {plan('matches', {count: item?.matches.length ?? 0})}
+                                            {capacity > 0 &&
+                                                ' · ' + plan('slots', {count: capacity})}
+                                        </Typography>
+                                    </Box>
+                                </Button>
+                            )
+                        })}
+                    </Box>
                 )}
-                {props.handleFormSubmission && (
-                    <SubmitButton submitting={props.submitting ?? false}>
-                        {t('event.competition.setup.save.save')}
-                    </SubmitButton>
-                )}
+                <Box sx={{display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1}}>
+                    {!hasLockedRounds && !!formWatch?.length && (
+                        <Button
+                            color="error"
+                            onClick={() =>
+                                confirmation.confirmAction(() => resetForm([]), {
+                                    title: plan('clearTitle'),
+                                    content: plan('clearText'),
+                                    okText: t('event.competition.setup.reset'),
+                                    destructive: true,
+                                })
+                            }>
+                            {t('event.competition.setup.reset')}
+                        </Button>
+                    )}
+                    {!hasLockedRounds && !!templatesData?.data.length && (
+                        <SelectionMenu
+                            buttonContent={t('event.competition.setup.template.select')}
+                            onSelectItem={id =>
+                                handleSelectTemplate(templatesData?.data.find(dto => dto.id === id))
+                            }
+                            keyLabel={'competition-setup-template-selection'}
+                            items={templatesData?.data.map(template => ({
+                                id: template.id,
+                                label: template.name,
+                            }))}
+                        />
+                    )}
+                    {!hasLockedRounds && (
+                        <CompetitionSetupTreeHelper
+                            resetSetupForm={(formDataRounds: Array<FormSetupRound>) => {
+                                resetForm(formDataRounds)
+                            }}
+                            currentFormData={formWatch}
+                            portalContainer={
+                                props.treeHelperPortalContainer ?? ownTreeHelperPortalContainer
+                            }
+                        />
+                    )}
+                    <Box sx={{flexGrow: 1}} />
+                    {props.handleFormSubmission && (
+                        <SubmitButton submitting={props.submitting ?? false}>
+                            {t('event.competition.setup.save.save')}
+                        </SubmitButton>
+                    )}
+                </Box>
             </Stack>
-            <Stack spacing={6}>
+            <Stack spacing={1.5}>
                 {lastLockedRoundIndex < 0 && <AddRoundButton index={0} insertRound={insertRound} />}
-                {roundsError && <Typography color={'error'}>{roundsError}</Typography>}
-                <Stack spacing={6}>
+                <Stack spacing={1.5}>
                     {roundFields.map((roundField, roundIndex) => (
                         <Fragment key={roundField.id}>
                             <CompetitionSetupRound
@@ -266,6 +322,13 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
                     ))}
                 </Stack>
             </Stack>
+            {props.handleFormSubmission && !!roundFields.length && (
+                <Box sx={{display: 'flex', justifyContent: 'end', mt: 2}}>
+                    <SubmitButton submitting={props.submitting ?? false}>
+                        {t('event.competition.setup.save.save')}
+                    </SubmitButton>
+                </Box>
+            )}
         </CompetitionSetupContainersWrapper>
     )
 }

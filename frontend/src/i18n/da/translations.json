@@ -811,7 +811,7 @@
           "general": "Generelt",
           "registrations": "Tilmeldinger",
           "teams": "Hold",
-          "setup": "Rundestruktur",
+          "setup": "Rundeplanlægning",
           "timing": "Tidtagning",
           "execution": "Afvikling",
           "places": "Placeringer"
@@ -990,27 +990,27 @@
         }
       },
       "setup": {
-        "setup": "Rundestruktur",
+        "setup": "Rundeplanlægning",
         "save": {
-          "save": "Gem",
-          "error": "Der opstod en fejl - konkurrenceforløbet kunne ikke gemmes",
-          "success": "Konkurrenceforløbet blev gemt"
+          "save": "Gem rundeplan",
+          "error": "Rundeplanen kunne ikke gemmes. Prøv igen.",
+          "success": "Rundeplan gemt"
         },
-        "reset": "Nulstil forløb",
+        "reset": "Fjern alle runder",
         "round": {
           "round": "Runde",
-          "name": "Navn",
-          "useDefaultSeeding": "Brug standard seedning til matchups",
-          "required": "Runden skal gennemføres",
-          "lockedInfo": "Denne runde er allerede startet og kan ikke længere redigeres. Ændringer er kun mulige for efterfølgende runder.",
-          "isQualification": "Kvalifikationsrunde",
-          "isQualificationHint": "Bestemmer desuden, hvilket af de to RaceClocker-løb der først søges efter resultater i: enkeltstartsløbet når markeret, ellers heat-løbet.",
+          "name": "Rundens navn",
+          "useDefaultSeeding": "Fordel hold automatisk på løbene",
+          "required": "Gennemfør løb med kun ét hold",
+          "lockedInfo": "Runden er allerede oprettet til afvikling. Du kan kun ændre senere runder, der endnu ikke er oprettet.",
+          "isQualification": "Brug som kvalifikationsrunde",
+          "isQualificationHint": "Kvalifikationen ligger før knockout-runderne. RaceClocker søger først efter kvalifikationsresultater i tidskørslen og ellers i løbene.",
           "finals": {
             "long": {
               "final": {
                 "round": "Finalerunde",
                 "final": "Finale",
-                "matchForThirdPlace": "Kamp om 3. plads"
+                "matchForThirdPlace": "Løb om tredjepladsen"
               },
               "semifinal": "Semifinale",
               "quarterfinal": "Kvartfinale",
@@ -1027,21 +1027,21 @@
           "remove": "Fjern runde"
         },
         "naming": {
-          "title": "Navngivning pr. deltagerantal",
-          "hint": "Definér matchnavn og rækkefølge afhængigt af deltagerantallet (N, antal kvalificerede). Kun afvigelser fra standarden gemmes.",
-          "participantCount": "Deltagerantal (N)",
+          "title": "Tilpas navne og rækkefølge ved færre hold",
+          "hint": "Vælg antal kvalificerede hold. Ændringer gælder kun for dette antal. Tomme felter bruger værdierne ovenfor.",
+          "participantCount": "Kvalificerede hold",
           "matchup": "Parring",
           "name": "Navn",
           "order": "Rækkefølge"
         },
         "match": {
-          "match": "Kamp",
-          "participants": "Matchup",
-          "name": "Navn",
-          "executionOrder": "Udførelsesrækkefølge",
+          "match": "Løb",
+          "participants": "Seedninger fra forrige runde",
+          "name": "Løbets navn",
+          "executionOrder": "Startrækkefølge",
           "teams": {
-            "teams": "Antal hold",
-            "unlimited": "Ubegrænset"
+            "teams": "Hold i løbet",
+            "unlimited": "Tomt felt giver ingen grænse"
           },
           "outcome": {
             "outcome": "Seedning",
@@ -1049,29 +1049,29 @@
             "tooltip": "Resulterende seedninger for denne kamp",
             "result": "Resultat"
           },
-          "remove": "Fjern kamp",
+          "remove": "Fjern løb",
           "info": {
-            "roundOneFillMatches": "Kampene fyldes jævnt med tilfældigt valgte hold."
+            "roundOneFillMatches": "Holdene fordeles tilfældigt og så jævnt som muligt på løbene."
           }
         },
         "place": {
           "place": "Placering",
-          "places": "Samlede placeringer",
+          "places": "Placering",
           "placesOption": {
-            "equal": "Ligestillet: alle udgåede deler placering {{place}} (målrækkefølgen tæller ikke)",
-            "ascending": "Efter målrækkefølge (placering = placering i løbet, på tværs af runden)",
-            "custom": "Brugerdefineret",
-            "perMatch": "Pr. kamp (placering = placering i kampen)"
+            "equal": "Samme plads til alle",
+            "ascending": "Efter seedning",
+            "custom": "Fordel pladser manuelt",
+            "perMatch": "Bedøm hvert løb for sig"
           }
         },
         "tournamentTree": {
-          "generate": "Generér",
-          "generateTree": "Generér turneringstræ",
+          "generate": "Føj til planen",
+          "generateTree": "Planlæg knockout-runder",
           "participatingTeams": "Deltagende hold",
-          "includeMatchForThirdPlace": "Opret kamp om 3. plads",
-          "overwriteSetup": "Overskriv eksisterende forløb",
+          "includeMatchForThirdPlace": "Medtag løb om tredjepladsen",
+          "overwriteSetup": "Erstat eksisterende runder",
           "info": {
-            "noOverwrite": "De genererede runder tilføjes til slutningen af det eksisterende forløb."
+            "noOverwrite": "Nye runder tilføjes efter de eksisterende."
           }
         },
         "template": {
@@ -1087,14 +1087,14 @@
           }
         },
         "startTimeOffset": {
-          "startTimeOffset": "Forskudt starttid",
-          "enable": "Tillad forskudte starttider"
+          "startTimeOffset": "Interval mellem starter",
+          "enable": "Start holdene forskudt i hvert løb"
         },
         "validation": {
           "duplicateParticipants": {
-            "one": "Holdet: {{participants}} bruges flere gange.",
-            "multiple": "Holdene: {{participants}} bruges flere gange.",
-            "message": "Tilføj venligst hvert hold til højst ét matchup pr. runde."
+            "one": "Seedning #{{participants}} bruges to gange.",
+            "multiple": "Disse seedninger bruges flere gange {{participants}}.",
+            "message": "Brug kun hver seedning én gang pr. runde."
           },
           "duplicatePositions": {
             "one": "I udførelsesrækkefølgen bruges {{positions}} flere gange.",
@@ -1102,7 +1102,96 @@
             "message": "Tilføj venligst hver værdi til højst én kamp pr. runde."
           }
         },
-        "tableHint": "Muliggør hurtig oprettelse af konkurrenceforløb for forskellige konkurrencer."
+        "tableHint": "Muliggør hurtig oprettelse af konkurrenceforløb for forskellige konkurrencer.",
+        "plan": {
+          "intro": "En runde består af et eller flere løb. Vælg en runde for at se løbene og hvem der går videre.",
+          "empty": "Start med en runde, og tilføj løb. Ved dueller kan du planlægge alle knockout-runder på én gang.",
+          "overview": "Rundeoversigt",
+          "untitled": "Uden navn",
+          "matches_one": "{{count}} løb",
+          "matches_other": "{{count}} løb",
+          "slots_one": "{{count}} startplads",
+          "slots_other": "{{count}} startpladser",
+          "clearTitle": "Fjern alle runder fra planen?",
+          "clearText": "Ikke-gemte ændringer går tabt. Den gemte plan bevares, indtil du gemmer igen.",
+          "first": "Indsæt en ny første runde",
+          "after": "Indsæt en runde efter runde {{number}}",
+          "roundNumber": "Runde {{number}}",
+          "automatic": "Seedninger fra forrige runde fordeles automatisk. Slå fra for selv at vælge.",
+          "manual": "Angiv seedninger fra forrige runde i hvert løb. Brug hver seedning én gang.",
+          "delay": "Angiv intervallet mellem starter i hvert løb nedenfor.",
+          "eliminated": "Hvordan placeres hold, der ikke går videre?",
+          "last": "Hvordan placeres holdene i sidste runde?",
+          "ASCENDING": "Seedningen ved mål bliver den samlede placering. Løbsvinderne får de første pladser.",
+          "PER_MATCH": "Hvert løb har sin egen vinder, f.eks. i A- og B-finalen.",
+          "EQUAL": "Alle får plads {{place}} uanset målrækkefølge.",
+          "CUSTOM": "Angiv den samlede placering for hver seedning.",
+          "heats": "Løb og avancement",
+          "noMatches": "Tilføj første løb, og vælg antal hold i løbet.",
+          "seedHint": "Målrækkefølgen afgør seedningen (#) i næste runde. Visningen forudsætter fulde løb.",
+          "heatNumber": "Løb {{number}}",
+          "out": "Ude",
+          "ranking": "Placering",
+          "duplicate": "Brugt to gange",
+          "unlimited": "Ingen holdgrænse. Den endelige fordeling afhænger af startfeltet.",
+          "finish": "Mål",
+          "then": "Derefter",
+          "preview": "Planen omfatter {{rounds}} knockout-runder. Vinderne går videre.",
+          "byes_one": "Et hold går videre uden modstander i første runde.",
+          "byes_other": "{{count}} hold går videre uden modstander i første runde.",
+          "replace": "Når planen anvendes, går ikke-gemte ændringer i den nuværende plan tabt.",
+          "bye": "Frirunde – holdet får førstepladsen i løbet uden at starte.",
+          "finalHint": "Målrækkefølgen afgør seedningen (#) i denne runde. Reglen ovenfor afgør den endelige placering."
+        },
+        "wizard": {
+          "title": "Planlæg ny konkurrence",
+          "basics": "Løb",
+          "crew": "Hold",
+          "options": "Tilmelding",
+          "format": "Runder",
+          "review": "Tjek",
+          "basicsTitle": "Hvad hedder løbet?",
+          "basicsHint": "Koden er løbsnummeret i programmet. Du behøver kun nummer og navn her.",
+          "example": "Dobbeltsculler for kvinder",
+          "crewTitle": "Hvem starter på hvert hold?",
+          "crewHint": "Vælg en rolle og antal pr. hold. For en toer uden kønskrav angives 2 uden kønskrav.",
+          "noRoles": "Der mangler deltagerroller. Arrangøren kan tilføje dem under konkurrenceskabeloner.",
+          "optionsTitle": "Hvilke regler gælder ved tilmelding?",
+          "optionsHint": "Tjek indstillingerne, og tilføj gebyrer efter behov.",
+          "checkIn": "Hold skal melde sig før start og efter løbet",
+          "noOptions": "Ingen yderligere krav",
+          "formatTitle": "Hvordan afgøres konkurrencen?",
+          "formatHint": "Du kan ændre planen senere i rundeplanlægningen.",
+          "final": "Direkte finale",
+          "finalHint": "Alle hold starter i ét løb. Målrækkefølgen afgør resultatet.",
+          "qualifying": "Kvalifikation og finale",
+          "qualifier": "Kvalifikation",
+          "qualifyingHint": "Alle starter i ét indledende løb. De bedste går videre til finalen.",
+          "knockout": "Knockout",
+          "knockoutHint": "To hold mødes i hvert løb. Vinderen går videre.",
+          "template": "Brug rundeskabelon",
+          "templateHint": "Brug en plan gemt af arrangøren.",
+          "later": "Planlæg senere",
+          "laterHint": "Opret konkurrencen uden runder nu.",
+          "teams": "Antal hold",
+          "finalists": "Pladser i finalen",
+          "range": "Angiv et helt tal fra {{min}} til 128.",
+          "advance": "De første {{count}} hold går videre til finalen.",
+          "reviewTitle": "Er planen korrekt?",
+          "reviewHint": "Brug trinnene ovenfor til at ændre oplysninger. Rundeplanen åbnes efter oprettelsen. Starttider planlægges separat.",
+          "next": "Næste",
+          "back": "Tilbage",
+          "create": "Opret konkurrence",
+          "replace": "Brug skabelon?",
+          "replaceHint": "Skabelonen erstatter dine indtastninger.",
+          "noTemplate": "Ingen rundeskabelon tilgængelig. Vælg et andet format.",
+          "needTemplate": "Vælg en skabelon eller et andet format.",
+          "failed": "Konkurrencen kunne ikke oprettes. Tjek dine oplysninger, og prøv igen.",
+          "partial": "Konkurrencen er oprettet, men rundeplanen kunne ikke gemmes. Prøv igen, eller tilføj den senere.",
+          "retry": "Gem runder igen",
+          "identifier": "Løbsnummer (kode)",
+          "addRole": "Tilføj en rolle"
+        }
       },
       "execution": {
         "tabTitle": "Afvikling",

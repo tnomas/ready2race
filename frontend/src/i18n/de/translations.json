@@ -811,7 +811,7 @@
           "general": "Allgemein",
           "registrations": "Meldungen",
           "teams": "Teams",
-          "setup": "Rundenstruktur",
+          "setup": "Rundenplanung",
           "timing": "Zeitnahme",
           "execution": "Durchführung",
           "places": "Platzierungen"
@@ -990,27 +990,27 @@
         }
       },
       "setup": {
-        "setup": "Rundenstruktur",
+        "setup": "Rundenplanung",
         "save": {
-          "save": "Speichern",
-          "error": "Ein Fehler ist aufgetreten - Der Wettbewerbsablauf konnte nicht gespeichert werden",
-          "success": "Wettbewerbsablauf erfolgreich gespeichert"
+          "save": "Rundenplan speichern",
+          "error": "Der Rundenplan konnte nicht gespeichert werden. Bitte erneut versuchen.",
+          "success": "Rundenplan gespeichert"
         },
-        "reset": "Ablauf zurücksetzen",
+        "reset": "Alle Runden entfernen",
         "round": {
           "round": "Runde",
-          "name": "Name",
-          "useDefaultSeeding": "Normales Seeding für Matchups nutzen",
-          "required": "Runde muss durchgeführt werden",
-          "lockedInfo": "Diese Runde wurde bereits gestartet und kann nicht mehr bearbeitet werden. Änderungen sind nur für Folgerunden möglich.",
-          "isQualification": "Qualifikationsrunde",
-          "isQualificationHint": "Bestimmt außerdem, in welchem der beiden RaceClocker-Rennen Ergebnisse zuerst gesucht werden: markiert im Zeitfahren-Rennen, sonst im Läufe-Rennen.",
+          "name": "Name der Runde",
+          "useDefaultSeeding": "Teams automatisch auf die Läufe verteilen",
+          "required": "Läufe auch mit nur einem Team durchführen",
+          "lockedInfo": "Diese Runde wurde in der Durchführung bereits angelegt. Sie können nur spätere, noch nicht angelegte Runden bearbeiten.",
+          "isQualification": "Als Qualifikation zählen",
+          "isQualificationHint": "Die Qualifikation liegt vor den K.-o.-Runden. RaceClocker sucht ihre Ergebnisse zuerst im Zeitfahren, sonst zuerst in den Läufen.",
           "finals": {
             "long": {
               "final": {
                 "round": "Finalrunde",
                 "final": "Finale",
-                "matchForThirdPlace": "Partie um Platz 3"
+                "matchForThirdPlace": "Lauf um Platz 3"
               },
               "semifinal": "Halbfinale",
               "quarterfinal": "Viertelfinale",
@@ -1027,51 +1027,51 @@
           "remove": "Runde entfernen"
         },
         "naming": {
-          "title": "Benennung je Teilnehmerzahl",
-          "hint": "Lege Name und Reihenfolge der Matches abhängig von der Teilnehmerzahl (N, Anzahl der Qualifizierten) fest. Es werden nur Abweichungen vom Standard gespeichert.",
-          "participantCount": "Teilnehmerzahl (N)",
+          "title": "Bei weniger Teams Namen und Reihenfolge anpassen",
+          "hint": "Wählen Sie die Zahl der qualifizierten Teams. Ihre Änderungen gelten nur für diese Anzahl. Leere Felder übernehmen die Werte aus den Läufen oben.",
+          "participantCount": "Qualifizierte Teams",
           "matchup": "Paarung",
           "name": "Name",
           "order": "Reihenfolge"
         },
         "match": {
-          "match": "Partie",
-          "participants": "Matchup",
-          "name": "Name",
-          "executionOrder": "Durchführungsreihenfolge",
+          "match": "Lauf",
+          "participants": "Setzplätze aus der Vorrunde",
+          "name": "Name des Laufs",
+          "executionOrder": "Startreihenfolge",
           "teams": {
-            "teams": "Teamanzahl",
-            "unlimited": "Unbegrenzt"
+            "teams": "Teams im Lauf",
+            "unlimited": "Leer lassen für unbegrenzt"
           },
           "outcome": {
-            "outcome": "Setzung",
+            "outcome": "Setzplatz",
             "outcomes": "Setzungen",
             "tooltip": "Resultierende Setzungen dieser Partie",
             "result": "Ergebnis"
           },
-          "remove": "Partie entfernen",
+          "remove": "Lauf entfernen",
           "info": {
-            "roundOneFillMatches": "Die Partien werden gleichmäßig mit zufällig gewählten Teams befüllt."
+            "roundOneFillMatches": "Die Teams werden zufällig und möglichst gleichmäßig auf die Läufe verteilt."
           }
         },
         "place": {
           "place": "Platz",
-          "places": "Gesamtplatzierungen",
+          "places": "Wertung",
           "placesOption": {
-            "equal": "Gleichgestellt: alle Ausgeschiedenen auf Platz {{place}} (Einlauf zählt nicht)",
-            "ascending": "Nach Zieleinlauf (Platz = Platz im Lauf, über alle Läufe der Runde)",
-            "custom": "Benutzerdefiniert",
-            "perMatch": "Pro Partie (Platz = Platz in der Partie)"
+            "equal": "Gleicher Platz für alle",
+            "ascending": "Nach Setzplatz",
+            "custom": "Plätze selbst zuordnen",
+            "perMatch": "Jeden Lauf einzeln werten"
           }
         },
         "tournamentTree": {
-          "generate": "Generieren",
-          "generateTree": "Turnierbaum generieren",
+          "generate": "In den Plan übernehmen",
+          "generateTree": "K.-o.-Runden planen",
           "participatingTeams": "Teilnehmende Teams",
-          "includeMatchForThirdPlace": "Partie um Platz 3 erstellen",
-          "overwriteSetup": "Bisherigen Ablauf überschreiben",
+          "includeMatchForThirdPlace": "Lauf um Platz 3 einplanen",
+          "overwriteSetup": "Vorhandene Runden ersetzen",
           "info": {
-            "noOverwrite": "Die generierten Runden werden an das Ende des bisherigen Ablaufs angehängt."
+            "noOverwrite": "Die neuen Runden werden an den bisherigen Plan angehängt."
           }
         },
         "template": {
@@ -1087,14 +1087,14 @@
           }
         },
         "startTimeOffset": {
-          "startTimeOffset": "Versetzte Startzeit",
-          "enable": "Versetzte Startzeiten erlauben"
+          "startTimeOffset": "Abstand zwischen den Starts",
+          "enable": "Teams eines Laufs zeitversetzt starten lassen"
         },
         "validation": {
           "duplicateParticipants": {
-            "one": "Das Team: {{participants}} wird mehrfach verwendet.",
-            "multiple": "Die Teams: {{participants}} werden mehrfach verwendet.",
-            "message": "Bitte fügen Sie jedes Team nur je einem Matchup pro Runde hinzu."
+            "one": "Setzplatz #{{participants}} ist doppelt belegt.",
+            "multiple": "Mehrfach belegte Setzplätze sind {{participants}}.",
+            "message": "Vergeben Sie jeden Setzplatz nur einmal pro Runde."
           },
           "duplicatePositions": {
             "one": "In der Durchführungsreihenfolge wird {{positions}} mehrfach verwendet.",
@@ -1102,7 +1102,96 @@
             "message": "Bitte fügen Sie jeden Wert nur je einer Partie pro Runde hinzu."
           }
         },
-        "tableHint": "Ermöglichen ein schnelles Erstellen von Wettbewerbsabläufen für verschiedene Wettbewerbe."
+        "tableHint": "Ermöglichen ein schnelles Erstellen von Wettbewerbsabläufen für verschiedene Wettbewerbe.",
+        "plan": {
+          "intro": "Eine Runde besteht aus einem oder mehreren Läufen. Wählen Sie eine Runde, um ihre Läufe und das Weiterkommen zu prüfen.",
+          "empty": "Beginnen Sie mit einer Runde, etwa einem Vorlauf, und fügen Sie die Läufe hinzu. Für direkte Duelle können Sie alle K.-o.-Runden auf einmal planen.",
+          "overview": "Runden im Überblick",
+          "untitled": "Ohne Namen",
+          "matches_one": "{{count}} Lauf",
+          "matches_other": "{{count}} Läufe",
+          "slots_one": "{{count}} Startplatz",
+          "slots_other": "{{count}} Startplätze",
+          "clearTitle": "Alle Runden aus dem Plan entfernen?",
+          "clearText": "Auch ungespeicherte Eingaben gehen verloren. Der gespeicherte Plan bleibt bis zum nächsten Speichern erhalten.",
+          "first": "Neue erste Runde einfügen",
+          "after": "Nach Runde {{number}} eine Runde einfügen",
+          "roundNumber": "Runde {{number}}",
+          "automatic": "Die Setzplätze aus der vorherigen Runde werden automatisch verteilt. Schalten Sie die Option aus, um die Zuordnung selbst festzulegen.",
+          "manual": "Tragen Sie in jedem Lauf die gewünschten Setzplätze der vorherigen Runde ein. Jeder Setzplatz darf nur einmal vorkommen.",
+          "delay": "Legen Sie unten für jeden Lauf den Abstand zwischen zwei Starts fest.",
+          "eliminated": "Wie werden Teams gewertet, die nicht weiterkommen?",
+          "last": "Wie werden die Teams in der letzten Runde gewertet?",
+          "ASCENDING": "Der Setzplatz aus dem Zieleinlauf wird zum Gesamtplatz. Bei mehreren Läufen erhalten die Laufsieger die ersten Plätze.",
+          "PER_MATCH": "Jeder Lauf hat einen eigenen ersten Platz, etwa bei Finale A und Finale B.",
+          "EQUAL": "Alle erhalten Platz {{place}}, unabhängig vom Zieleinlauf.",
+          "CUSTOM": "Tragen Sie für jeden Setzplatz den gewünschten Gesamtplatz ein.",
+          "heats": "Läufe und Weiterkommen",
+          "noMatches": "Fügen Sie den ersten Lauf hinzu und legen Sie fest, wie viele Teams darin starten.",
+          "seedHint": "Der Zieleinlauf bestimmt den Setzplatz (#) innerhalb der Runde. Die nächste Runde greift diese Nummer auf. Die Vorschau geht von voll besetzten Läufen aus.",
+          "heatNumber": "Lauf {{number}}",
+          "out": "Ausgeschieden",
+          "ranking": "Wertung",
+          "duplicate": "Doppelt vergeben",
+          "unlimited": "Die Anzahl der Teams ist offen. Die endgültige Zuordnung hängt vom Starterfeld ab.",
+          "finish": "Einlauf",
+          "then": "Danach",
+          "preview": "Der Plan umfasst {{rounds}} K.-o.-Runden. Wer gewinnt, kommt weiter.",
+          "byes_one": "Ein Team kommt in der ersten Runde ohne Gegner weiter (Freilos).",
+          "byes_other": "{{count}} Teams kommen in der ersten Runde ohne Gegner weiter (Freilose).",
+          "replace": "Beim Übernehmen gehen ungespeicherte Änderungen am bisherigen Plan verloren.",
+          "bye": "Freilos – das Team erhält ohne Rennen den ersten Platz im Lauf.",
+          "finalHint": "Der Zieleinlauf bestimmt den Setzplatz (#) in dieser Runde. Die Wertung oben legt fest, wie daraus die Platzierung entsteht."
+        },
+        "wizard": {
+          "title": "Neuen Wettkampf planen",
+          "basics": "Rennen",
+          "crew": "Besetzung",
+          "options": "Meldung",
+          "format": "Runden",
+          "review": "Prüfen",
+          "basicsTitle": "Wie heißt das Rennen?",
+          "basicsHint": "Die Kennung ist die Rennnummer in der Ausschreibung. Für den Anfang reichen Rennnummer und Name.",
+          "example": "Frauen-Doppelzweier",
+          "crewTitle": "Wer startet in einem Team?",
+          "crewHint": "Wählen Sie eine Rolle und geben Sie die Anzahl pro Team an. Für einen Zweier ohne Geschlechtervorgabe tragen Sie bei „Anzahl Beliebige“ eine 2 ein.",
+          "noRoles": "Es fehlen Teilnehmerrollen. Der Ausrichter kann sie unter Vorlagen für Wettkämpfe anlegen.",
+          "optionsTitle": "Welche Regeln gelten für die Meldung?",
+          "optionsHint": "Prüfen Sie die Vorgaben. Gebühren können Sie bei Bedarf ergänzen.",
+          "checkIn": "Teams müssen sich vor dem Start an- und danach abmelden",
+          "noOptions": "Keine zusätzlichen Meldebedingungen",
+          "formatTitle": "Wie wird der Wettkampf entschieden?",
+          "formatHint": "Sie können den Ablauf später in der Rundenplanung anpassen.",
+          "final": "Direktes Finale",
+          "finalHint": "Alle Teams starten in einem Lauf. Der Zieleinlauf entscheidet.",
+          "qualifying": "Qualifikation und Finale",
+          "qualifier": "Qualifikation",
+          "qualifyingHint": "Alle starten in einem Vorlauf. Die besten Teams erreichen das Finale.",
+          "knockout": "K.-o.-System",
+          "knockoutHint": "Je zwei Teams treten gegeneinander an. Wer gewinnt, kommt weiter.",
+          "template": "Rundenvorlage verwenden",
+          "templateHint": "Einen gespeicherten Ablauf des Ausrichters übernehmen.",
+          "later": "Später planen",
+          "laterHint": "Den Wettkampf zunächst ohne Runden anlegen.",
+          "teams": "Anzahl der Teams",
+          "finalists": "Startplätze im Finale",
+          "range": "Bitte eine ganze Zahl von {{min}} bis 128 eingeben.",
+          "advance": "Die ersten {{count}} Teams aus der Qualifikation starten im Finale.",
+          "reviewTitle": "Stimmt der Ablauf?",
+          "reviewHint": "Über die Schritte oben können Sie Angaben ändern. Nach dem Anlegen öffnen wir den Rundenplan. Die Startzeiten planen Sie separat.",
+          "next": "Weiter",
+          "back": "Zurück",
+          "create": "Wettkampf anlegen",
+          "replace": "Vorlage übernehmen?",
+          "replaceHint": "Die Vorlage ersetzt Ihre bisherigen Eingaben.",
+          "noTemplate": "Keine Rundenvorlage vorhanden. Bitte wählen Sie einen anderen Ablauf.",
+          "needTemplate": "Bitte wählen Sie eine Vorlage oder einen anderen Ablauf.",
+          "failed": "Der Wettkampf konnte nicht angelegt werden. Prüfen Sie die Angaben und versuchen Sie es erneut.",
+          "partial": "Der Wettkampf ist angelegt. Der Rundenplan konnte nicht gespeichert werden. Sie können ihn erneut speichern oder später ergänzen.",
+          "retry": "Rundenplan erneut speichern",
+          "identifier": "Rennnummer (Kennung)",
+          "addRole": "Weitere Rolle hinzufügen"
+        }
       },
       "execution": {
         "tabTitle": "Durchführung",

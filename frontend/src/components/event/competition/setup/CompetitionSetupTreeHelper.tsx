@@ -3,10 +3,11 @@ import {Alert, Box, Button, DialogActions, DialogContent, DialogTitle, Stack} fr
 import {CheckboxElement, FormContainer, useForm} from 'react-hook-form-mui'
 import {SubmitButton} from '@components/form/SubmitButton.tsx'
 import FormInputNumber from '@components/form/input/FormInputNumber.tsx'
-import FormInputLabel from '@components/form/input/FormInputLabel.tsx'
+import {knockoutSize} from './roundPreview'
 import {useTranslation} from 'react-i18next'
 import {createPortal} from 'react-dom'
-import {FormSetupRound, getWeightings} from '@components/event/competition/setup/common.ts'
+import {knockoutRounds} from './racePlan'
+import {FormSetupRound} from '@components/event/competition/setup/common.ts'
 import BaseDialog from '@components/BaseDialog.tsx'
 
 type Form = {
@@ -45,139 +46,8 @@ const CompetitionSetupTreeHelper = ({resetSetupForm, currentFormData, portalCont
     }
 
     const updateSetupForm = ({teams, matchForPlaceThree, replaceAll}: Form) => {
-        const roundCount = Math.ceil(Math.log(teams / 2) / Math.log(2)) + 1
-
-        type TreeHelperMatch = {
-            name: string
-            teams: number
-            position: number
-        }
-        type TreeHelperRound = {
-            matches: TreeHelperMatch[]
-            name: string
-        }
-        const rounds: TreeHelperRound[] = []
-
-        const teamsMatchesDiff = Math.pow(2, roundCount) - teams
-
-        for (let r = 0; r < roundCount; r++) {
-            const matchesTeams: number[] = []
-
-            // Normally MatchCount is two to the power of r except in the final round, if third place match is selected
-            const matchCount = matchForPlaceThree && r === 0 ? 2 : Math.pow(2, r)
-
-            for (let m = 0; m < matchCount; m++) {
-                // If this is the first round and the participants are not fitting into default "two to the power of X(Round count)"
-                // then some matches will have only a teams of 1 (Starting with Match Weighting 1 going upwards)
-                const teams = r === roundCount - 1 && m <= teamsMatchesDiff - 1 ? 2 - 1 : 2
-
-                matchesTeams.push(teams)
-            }
-
-            const getRoundName = (short: boolean, matchForPlaceThree?: boolean) => {
-                let result = t('event.competition.setup.round.round') + ` ${roundCount - r}`
-
-                if (r === roundCount - 1 && teamsMatchesDiff > 0) {
-                    return result
-                }
-
-                if (r === 0) {
-                    result = t(
-                        `event.competition.setup.round.finals.long.final.${!short ? 'round' : matchForPlaceThree ? 'matchForThirdPlace' : 'final'}`,
-                    )
-                } else if (r === 1) {
-                    result = t(
-                        `event.competition.setup.round.finals.${short ? 'short' : 'long'}.semifinal`,
-                    )
-                } else if (r === 2) {
-                    result = t(
-                        `event.competition.setup.round.finals.${short ? 'short' : 'long'}.quarterfinal`,
-                    )
-                } else if (r === 3) {
-                    result = t(
-                        `event.competition.setup.round.finals.${short ? 'short' : 'long'}.roundOf16`,
-                    )
-                } else if (r === 4) {
-                    result = t(
-                        `event.competition.setup.round.finals.${short ? 'short' : 'long'}.roundOf32`,
-                    )
-                }
-                return result
-            }
-
-            // Sort the matches so that the name and execution order match the displayed matches but the teams are assigned
-            // based on the match weighting (which is represented by the matches list index) e.g. 1,2,3,4,5,6,7,8 -> 1,8,5,4,3,6,7,2
-            const matchesInBracketOrder: {
-                name: string
-                position: number
-            }[] = getWeightings(matchesTeams.length).map(w => {
-                return r === 0
-                    ? {
-                          name: `${getRoundName(true, w === 2)}`,
-                          position: w,
-                      }
-                    : {
-                          name: `${getRoundName(true)}-${w}`,
-                          position: w,
-                      }
-            })
-
-            const matches: TreeHelperMatch[] = matchesTeams.map((v, index) => ({
-                teams: v,
-                name: matchesInBracketOrder[index].name,
-                position: matchesInBracketOrder[index].position,
-            }))
-
-            const newRound: TreeHelperRound = {
-                matches: matches,
-                name: getRoundName(false),
-            }
-            rounds.push(newRound)
-        }
-
-        const tree: Array<FormSetupRound> = rounds
-            .map((r, index) => ({round: r, index: index}))
-            .sort((a, b) => b.index - a.index)
-            .map(({round}, roundIndex) => ({
-                name: round.name,
-                required: roundIndex === roundCount - 1, // Only last round is required
-                matches: round.matches.map((match, matchIndex) => ({
-                    teams: match.teams.toString(),
-                    name: match.name,
-                    participants:
-                        matchForPlaceThree && roundIndex === roundCount - 1
-                            ? matchIndex === 0
-                                ? [{seed: 1}, {seed: 2}]
-                                : teams > 3
-                                  ? [{seed: 3}, {seed: 4}]
-                                  : [{seed: 3}]
-                            : [],
-                    executionOrder: match.position,
-                })),
-                groups: [],
-                statisticEvaluations: undefined,
-                isQualification: false,
-                matchNamings: [],
-                useDefaultSeeding: matchForPlaceThree ? roundIndex !== roundCount - 1 : true,
-                placesOption:
-                    roundIndex === roundCount - 1
-                        ? matchForPlaceThree
-                            ? 'CUSTOM'
-                            : 'ASCENDING'
-                        : 'EQUAL',
-                isGroupRound: false,
-                useStartTimeOffsets: false,
-                places:
-                    roundIndex === roundCount - 1 && matchForPlaceThree
-                        ? [
-                              {roundOutcome: 1, place: 1},
-                              {roundOutcome: 2, place: 3},
-                              {roundOutcome: 3, place: 4},
-                              {roundOutcome: 4, place: 2},
-                          ]
-                        : [],
-            }))
-
+        const tree = knockoutRounds(Number(teams), matchForPlaceThree, t)
+        if (!tree.length) return
         if (replaceAll) {
             resetSetupForm(tree)
         } else {
@@ -189,16 +59,7 @@ const CompetitionSetupTreeHelper = ({resetSetupForm, currentFormData, portalCont
         closeTournamentTreeDialog()
     }
 
-    const FormPortal = (props: PropsWithChildren) => {
-        const [domReady, setDomReady] = useState(false)
-
-        useEffect(() => {
-            setDomReady(true)
-        }, [])
-
-        return domReady ? createPortal(props.children, portalContainer.current!) : null
-    }
-
+    const preview = knockoutSize(Number(formContext.watch('teams')))
     const watchReplaceAll = formContext.watch('replaceAll')
 
     return (
@@ -206,7 +67,7 @@ const CompetitionSetupTreeHelper = ({resetSetupForm, currentFormData, portalCont
             <Button variant="outlined" onClick={openTournamentTreeDialog}>
                 {t('event.competition.setup.tournamentTree.generateTree')}
             </Button>
-            <FormPortal>
+            <FormPortal container={portalContainer}>
                 <BaseDialog
                     open={tournamentTreeDialogOpen}
                     onClose={closeTournamentTreeDialog}
@@ -224,43 +85,43 @@ const CompetitionSetupTreeHelper = ({resetSetupForm, currentFormData, portalCont
                                     label={t(
                                         'event.competition.setup.tournamentTree.participatingTeams',
                                     )}
+                                    required
                                     integer
                                     min={3}
                                     max={128}
                                 />
-                                <Box>
-                                    <CheckboxElement
-                                        name={`matchForPlaceThree`}
-                                        label={
-                                            <FormInputLabel
-                                                label={t(
-                                                    'event.competition.setup.tournamentTree.includeMatchForThirdPlace',
-                                                )}
-                                                required={true}
-                                                horizontal
-                                            />
-                                        }
-                                    />
-                                    <CheckboxElement
-                                        name={`replaceAll`}
-                                        label={
-                                            <FormInputLabel
-                                                label={t(
-                                                    'event.competition.setup.tournamentTree.overwriteSetup',
-                                                )}
-                                                required={true}
-                                                horizontal
-                                            />
-                                        }
-                                    />
-                                    {!watchReplaceAll && (
-                                        <Alert severity="info">
-                                            {t(
-                                                'event.competition.setup.tournamentTree.info.noOverwrite',
-                                            )}
-                                        </Alert>
+                                {preview && (
+                                    <Alert severity="info">
+                                        {t('event.competition.setup.plan.preview', preview)}{' '}
+                                        {preview.byes > 0 &&
+                                            t('event.competition.setup.plan.byes', {
+                                                count: preview.byes,
+                                            })}
+                                    </Alert>
+                                )}
+                                <CheckboxElement
+                                    name="matchForPlaceThree"
+                                    label={t(
+                                        'event.competition.setup.tournamentTree.includeMatchForThirdPlace',
                                     )}
-                                </Box>
+                                />
+                                {!!currentFormData?.length && (
+                                    <Box>
+                                        <CheckboxElement
+                                            name="replaceAll"
+                                            label={t(
+                                                'event.competition.setup.tournamentTree.overwriteSetup',
+                                            )}
+                                        />
+                                        <Alert severity={watchReplaceAll ? 'warning' : 'info'}>
+                                            {watchReplaceAll
+                                                ? t('event.competition.setup.plan.replace')
+                                                : t(
+                                                      'event.competition.setup.tournamentTree.info.noOverwrite',
+                                                  )}
+                                        </Alert>
+                                    </Box>
+                                )}
                             </Stack>
                         </DialogContent>
                         <DialogActions>
@@ -278,4 +139,12 @@ const CompetitionSetupTreeHelper = ({resetSetupForm, currentFormData, portalCont
     )
 }
 
+function FormPortal({
+    children,
+    container,
+}: PropsWithChildren<{container: RefObject<HTMLDivElement>}>) {
+    const [ready, setReady] = useState(false)
+    useEffect(() => setReady(true), [])
+    return ready && container.current ? createPortal(children, container.current) : null
+}
 export default CompetitionSetupTreeHelper

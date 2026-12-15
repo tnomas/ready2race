@@ -22,9 +22,9 @@ import CompetitionSetupMatch from '@components/event/competition/setup/Competiti
 import CompetitionSetupRoundNaming from '@components/event/competition/setup/CompetitionSetupRoundNaming.tsx'
 import {useEffect, useState} from 'react'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
-import FormInputLabel from '@components/form/input/FormInputLabel.tsx'
 import {
     CompetitionSetupForm,
+    FormSetupRound,
     CompetitionSetupMatchOrGroupProps,
     fillSeedingList,
     getHighestTeamsCount,
@@ -38,8 +38,6 @@ import {
 import FormInputNumber from '@components/form/input/FormInputNumber.tsx'
 import {useTranslation} from 'react-i18next'
 import Add from '@mui/icons-material/Add'
-import Info from '@mui/icons-material/Info'
-import {HtmlTooltip} from '@components/HtmlTooltip.tsx'
 
 type Props = {
     round: {index: number; id: string}
@@ -64,6 +62,9 @@ type Props = {
 const CompetitionSetupRound = ({round, formContext, removeRound, teamCounts, ...props}: Props) => {
     const defaultMatchTeamSize = 2
     const defaultGroupTeamSize = 4
+    const {t: plan} = useTranslation(undefined, {keyPrefix: 'event.competition.setup.plan'})
+    const roundName = formContext.watch(`rounds.${round.index}.name`)
+    const next = formContext.watch('rounds')[round.index + 1]
 
     const theme = useTheme()
     const {t} = useTranslation()
@@ -357,13 +358,44 @@ const CompetitionSetupRound = ({round, formContext, removeRound, teamCounts, ...
                         },
                     }) => (
                         <Stack
+                            id={round.id}
+                            tabIndex={-1}
+                            component="section"
                             spacing={2}
                             sx={{
-                                borderLeft: 1,
-                                borderColor: theme.palette.primary.main,
-                                pl: 4,
-                                py: 2,
+                                scrollMarginTop: 140,
+                                border: 1,
+                                borderColor: 'divider',
+                                borderRadius: 2,
+                                p: {xs: 1.5, md: 3},
+                                bgcolor: 'background.paper',
+                                minWidth: 0,
                             }}>
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 1.5,
+                                    flexWrap: 'wrap',
+                                }}>
+                                <Typography
+                                    variant="h3"
+                                    sx={{flexGrow: 1, overflowWrap: 'anywhere'}}>
+                                    {plan('roundNumber', {number: round.index + 1})}
+                                    {roundName &&
+                                        roundName !==
+                                            plan('roundNumber', {number: round.index + 1}) &&
+                                        ' · ' + roundName}
+                                </Typography>
+                                {!props.locked && (
+                                    <Button
+                                        color="error"
+                                        size="small"
+                                        onClick={() => removeRound(round.index)}>
+                                        {t('event.competition.setup.round.remove')}
+                                    </Button>
+                                )}
+                            </Box>
                             {props.locked && (
                                 <Alert severity="info">
                                     {t('event.competition.setup.round.lockedInfo')}
@@ -376,118 +408,80 @@ const CompetitionSetupRound = ({round, formContext, removeRound, teamCounts, ...
                                     border: 0,
                                     p: 0,
                                     m: 0,
-                                    minInlineSize: 'auto',
-                                    ...(props.locked && {pointerEvents: 'none', opacity: 0.6}),
+                                    minInlineSize: 0,
+                                    display: 'grid',
+                                    gap: 2,
+                                    gridTemplateColumns: 'minmax(0,1fr)',
+                                    ...(props.locked && {
+                                        '& [role="combobox"]': {pointerEvents: 'none'},
+                                        '& input': {
+                                            WebkitTextFillColor: 'currentColor',
+                                            color: 'text.secondary',
+                                        },
+                                    }),
                                 }}>
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        justifyContent: 'space-between',
-                                        // Schmal: die Spalte „Gesamtplatzierungen" rutscht unter die
-                                        // Rundeneinstellungen, statt rechts aus dem Bild zu laufen.
-                                        flexWrap: {xs: 'wrap', md: 'nowrap'},
-                                    }}>
-                                    <Stack spacing={2}>
+                                <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 3}}>
+                                    <Stack spacing={1} sx={{flex: '2 1 300px', minWidth: 0}}>
+                                        <FormInputText
+                                            name={`rounds.${round.index}.name`}
+                                            label={t('event.competition.setup.round.name')}
+                                            required
+                                        />
+                                        {!isFirstRound && (
+                                            <Box>
+                                                <FormControlLabel
+                                                    control={
+                                                        <Checkbox
+                                                            checked={useDefSeedingValue}
+                                                            onChange={useDefSeedingOnChange}
+                                                        />
+                                                    }
+                                                    label={t(
+                                                        'event.competition.setup.round.useDefaultSeeding',
+                                                    )}
+                                                />
+                                                <Typography variant="body2" color="text.secondary">
+                                                    {useDefSeedingValue
+                                                        ? plan('automatic')
+                                                        : plan('manual')}
+                                                </Typography>
+                                            </Box>
+                                        )}
                                         <Box>
-                                            <Button
-                                                variant="outlined"
-                                                onClick={() => {
-                                                    removeRound(round.index)
-                                                }}>
-                                                {t('event.competition.setup.round.remove')}
-                                            </Button>
-                                        </Box>
-                                        {/*<CheckboxElement
-                            name={`rounds[${round.index}].isGroupRound`}
-                            label={<FormInputLabel label={'Group Phase'} required={true} horizontal />}
-                        />*/}
-                                        <Box sx={{maxWidth: 250}}>
-                                            <FormInputText
-                                                name={`rounds.${round.index}.name`}
-                                                label={t('event.competition.setup.round.name')}
-                                                required
-                                            />
-                                        </Box>
-
-                                        <Box sx={{flexShrink: 'inherit', alignSelf: 'start'}}>
-                                            <FormControlLabel
-                                                control={
-                                                    <Checkbox
-                                                        checked={useDefSeedingValue}
-                                                        onChange={useDefSeedingOnChange}
-                                                    />
-                                                }
-                                                label={
-                                                    <FormInputLabel
-                                                        label={t(
-                                                            'event.competition.setup.round.useDefaultSeeding',
-                                                        )}
-                                                        required={true}
-                                                        horizontal
-                                                    />
-                                                }
-                                            />
-                                        </Box>
-                                        <Box sx={{flexShrink: 'inherit', alignSelf: 'start'}}>
                                             <FormControlLabel
                                                 control={
                                                     <Checkbox
                                                         checked={useStartTimeOffsetsValue}
-                                                        onChange={e => {
-                                                            onStartTimeOffsetsChange(e)
-                                                        }}
+                                                        onChange={onStartTimeOffsetsChange}
                                                     />
                                                 }
-                                                label={
-                                                    <FormInputLabel
-                                                        label={t(
-                                                            'event.competition.setup.startTimeOffset.enable',
-                                                        )}
-                                                        required={true}
-                                                        horizontal
-                                                    />
-                                                }
+                                                label={t(
+                                                    'event.competition.setup.startTimeOffset.enable',
+                                                )}
                                             />
+                                            {useStartTimeOffsetsValue && (
+                                                <Typography variant="body2" color="text.secondary">
+                                                    {plan('delay')}
+                                                </Typography>
+                                            )}
                                         </Box>
                                         <CheckboxElement
                                             name={`rounds.${round.index}.required`}
-                                            label={
-                                                <FormInputLabel
-                                                    label={t(
-                                                        'event.competition.setup.round.required',
-                                                    )}
-                                                    required={true}
-                                                    horizontal
-                                                />
-                                            }
+                                            label={t('event.competition.setup.round.required')}
                                         />
-                                        <Stack direction={'row'} alignItems={'center'} spacing={1}>
+                                        <Box>
                                             <CheckboxElement
                                                 name={`rounds.${round.index}.isQualification`}
-                                                label={
-                                                    <FormInputLabel
-                                                        label={t(
-                                                            'event.competition.setup.round.isQualification',
-                                                        )}
-                                                        required={true}
-                                                        horizontal
-                                                    />
-                                                }
+                                                label={t(
+                                                    'event.competition.setup.round.isQualification',
+                                                )}
                                             />
-                                            {/* The flag also decides which of the two RaceClocker races a
-                                            result pull looks into first, which is not obvious from a
-                                            tournament tree setting. */}
-                                            <HtmlTooltip
-                                                title={
-                                                    <Typography p={1}>
-                                                        {t(
-                                                            'event.competition.setup.round.isQualificationHint',
-                                                        )}
-                                                    </Typography>
-                                                }>
-                                                <Info color={'info'} fontSize={'small'} />
-                                            </HtmlTooltip>
-                                        </Stack>
+                                            <Typography variant="body2" color="text.secondary">
+                                                {t(
+                                                    'event.competition.setup.round.isQualificationHint',
+                                                )}
+                                            </Typography>
+                                        </Box>
                                     </Stack>
                                     <Controller
                                         name={`rounds.${round.index}.placesOption`}
@@ -507,14 +501,29 @@ const CompetitionSetupRound = ({round, formContext, removeRound, teamCounts, ...
                                                     <Stack
                                                         spacing={2}
                                                         sx={{
-                                                            flex: 1,
-                                                            maxWidth: 250,
-                                                            m: 2,
+                                                            flex: '1 1 250px',
+                                                            minWidth: 0,
+                                                            bgcolor: 'action.hover',
+                                                            borderRadius: 1,
+                                                            p: 2,
+                                                            alignSelf: 'start',
                                                         }}>
                                                         <Typography variant={'h3'}>
                                                             {`${t('event.competition.setup.place.places')}`}
                                                         </Typography>
+                                                        <Typography variant="body2">
+                                                            {next?.matches.length
+                                                                ? plan('eliminated')
+                                                                : plan('last')}
+                                                        </Typography>
                                                         <Select
+                                                            disabled={props.locked}
+                                                            inputProps={{
+                                                                'aria-label': t(
+                                                                    'event.competition.setup.place.places',
+                                                                ),
+                                                            }}
+                                                            size="small"
                                                             value={placesOptionValue}
                                                             onChange={e => {
                                                                 placesOptionOnChange(e)
@@ -547,6 +556,14 @@ const CompetitionSetupRound = ({round, formContext, removeRound, teamCounts, ...
                                                                 </MenuItem>
                                                             )}
                                                         </Select>
+                                                        <Typography
+                                                            variant="body2"
+                                                            color="text.secondary">
+                                                            {plan(
+                                                                placesOptionValue as FormSetupRound['placesOption'],
+                                                                {place: teamCounts.nextRound + 1},
+                                                            )}
+                                                        </Typography>
                                                         {placesOptionValue === 'CUSTOM' &&
                                                             controlledPlacesFields.length > 0 && (
                                                                 <>
@@ -622,48 +639,44 @@ const CompetitionSetupRound = ({round, formContext, removeRound, teamCounts, ...
                                             flexDirection: 'column',
                                         },
                                     }}>
-                                    <Stack spacing={2} sx={{flex: 1, alignSelf: 'start'}}>
-                                        <Box sx={{alignSelf: 'start'}}>
-                                            {!watchIsGroupRound ? (
-                                                <Button
-                                                    variant="outlined"
-                                                    onClick={() => {
-                                                        appendMatch({
-                                                            teams: `${defaultMatchTeamSize}`,
-                                                            name: '',
-                                                            participants: watchUseDefaultSeeding
-                                                                ? []
-                                                                : appendPreparedParticipants,
-                                                            executionOrder: matchFields.length + 1,
-                                                        })
-                                                    }}
-                                                    sx={{width: 1}}
-                                                    startIcon={<Add />}>
-                                                    {t('entity.add.action', {
-                                                        entity: t(
-                                                            'event.competition.setup.match.match',
-                                                        ),
-                                                    })}
-                                                </Button>
-                                            ) : (
-                                                <></>
-                                                /*<Button
-                                                variant="outlined"
-                                                onClick={() => {
-                                                    appendGroup({
-                                                        weighting: groupFields.length + 1,
-                                                        teams: `${defaultGroupTeamSize}`,
-                                                        name: '',
-                                                        matches: [],
-                                                        participants: appendPreparedParticipants,
-                                                        matchTeams: 2,
-                                                    })
-                                                }}
-                                                sx={{width: 1}}>
-                                                Add Group
-                                            </Button>*/
-                                            )}
+                                    <Stack spacing={2} sx={{width: 1, minWidth: 0}}>
+                                        <Box>
+                                            <Typography variant="h3">{plan('heats')}</Typography>
+                                            <Typography variant="body2" color="text.secondary">
+                                                {!watchMatches.length
+                                                    ? plan('noMatches')
+                                                    : next
+                                                      ? plan('seedHint')
+                                                      : plan('finalHint')}
+                                            </Typography>
                                         </Box>
+                                        {!props.locked && (
+                                            <Box sx={{alignSelf: 'start'}}>
+                                                {!watchIsGroupRound ? (
+                                                    <Button
+                                                        variant="outlined"
+                                                        onClick={() => {
+                                                            appendMatch({
+                                                                teams: `${defaultMatchTeamSize}`,
+                                                                name: '',
+                                                                participants: watchUseDefaultSeeding
+                                                                    ? []
+                                                                    : appendPreparedParticipants,
+                                                                executionOrder:
+                                                                    matchFields.length + 1,
+                                                            })
+                                                        }}
+                                                        sx={{width: 1}}
+                                                        startIcon={<Add />}>
+                                                        {t('entity.add.action', {
+                                                            entity: t(
+                                                                'event.competition.setup.match.match',
+                                                            ),
+                                                        })}
+                                                    </Button>
+                                                ) : null}
+                                            </Box>
+                                        )}
                                         {matchesError && (
                                             <Typography color={'error'}>{matchesError}</Typography>
                                         )}
@@ -677,11 +690,10 @@ const CompetitionSetupRound = ({round, formContext, removeRound, teamCounts, ...
                                             )}
                                         <Box
                                             sx={{
-                                                display: 'flex',
-                                                flexWrap: 'wrap',
-                                                justifyContent: 'start',
-                                                gap: 4,
-                                                flex: 1,
+                                                display: 'grid',
+                                                gridTemplateColumns:
+                                                    'repeat(auto-fit,minmax(min(100%, 270px),1fr))',
+                                                gap: 2,
                                             }}>
                                             {watchIsGroupRound === false ? (
                                                 <>
@@ -689,7 +701,7 @@ const CompetitionSetupRound = ({round, formContext, removeRound, teamCounts, ...
                                                         <Stack
                                                             key={match.id}
                                                             spacing={1}
-                                                            sx={{maxWidth: 240, mb: 4}}>
+                                                            sx={{minWidth: 0}}>
                                                             <CompetitionSetupMatch
                                                                 {...getGroupOrMatchProps(
                                                                     false,
@@ -705,44 +717,22 @@ const CompetitionSetupRound = ({round, formContext, removeRound, teamCounts, ...
                                                                     useStartTimeOffsetsValue,
                                                                 )}
                                                             />
-                                                            <Button
-                                                                variant="outlined"
-                                                                onClick={() => {
-                                                                    removeMatch(matchIndex)
-                                                                }}>
-                                                                {t(
-                                                                    'event.competition.setup.match.remove',
-                                                                )}
-                                                            </Button>
+                                                            {!props.locked && (
+                                                                <Button
+                                                                    color="error"
+                                                                    size="small"
+                                                                    onClick={() => {
+                                                                        removeMatch(matchIndex)
+                                                                    }}>
+                                                                    {t(
+                                                                        'event.competition.setup.match.remove',
+                                                                    )}
+                                                                </Button>
+                                                            )}
                                                         </Stack>
                                                     ))}
                                                 </>
-                                            ) : (
-                                                <>
-                                                    {/*
-                                                {groupFields.map((group, groupIndex) => (
-                                                    <Stack
-                                                        key={group.id}
-                                                        direction="column"
-                                                        spacing={1}
-                                                        sx={{maxWidth: 450}}>
-                                                        <CompetitionSetupGroup
-                                                            {...getGroupOrMatchProps(true, groupInfo, useStartTimeOffsetsValue)}
-                                                            getLowestGroupMatchPosition={
-                                                                getLowestGroupMatchPosition
-                                                            }
-                                                        />
-                                                        <Button
-                                                            variant="outlined"
-                                                            onClick={() => {
-                                                                removeGroup(groupIndex)
-                                                            }}>
-                                                            Remove Group
-                                                        </Button>
-                                                    </Stack>
-                                                ))}*/}
-                                                </>
-                                            )}
+                                            ) : null}
                                         </Box>
                                     </Stack>
                                 </Box>

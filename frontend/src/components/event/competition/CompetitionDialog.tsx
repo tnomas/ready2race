@@ -1,4 +1,5 @@
 import {BaseEntityDialogProps} from '@utils/types.ts'
+import CompetitionWizard from './CompetitionWizard'
 import EntityDialog from '@components/EntityDialog.tsx'
 import {Box, Stack} from '@mui/material'
 import {useTranslation} from 'react-i18next'
@@ -89,7 +90,13 @@ const CompetitionDialog = ({
                   )
                 : competitionFormDefaultValues,
         )
-    }, [props.entity])
+    }, [props.entity, formContext, t])
+
+    if (!props.entity && !isChallengeEvent) {
+        return props.dialogIsOpen ? (
+            <CompetitionWizard {...props} eventId={eventId} templates={templatesData?.data ?? []} />
+        ) : null
+    }
 
     return (
         <EntityDialog

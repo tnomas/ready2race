@@ -58,7 +58,8 @@ const CompetitionSetupRoundNaming = ({formContext, roundIndex, matchupSeedings}:
 
     // How many matches are contested for a given N (matches with at least minTeamsPerMatch real seeds).
     const contestedMatchCount = (n: number) =>
-        matchupSeedings?.filter(seeds => seeds.filter(s => s <= n).length >= minTeamsPerMatch).length ?? 0
+        matchupSeedings?.filter(seeds => seeds.filter(s => s <= n).length >= minTeamsPerMatch)
+            .length ?? 0
 
     // The selectable range is bounded to the N values that actually yield contested matches. This accounts for
     // the required flag: with byes excluded, a non-required round only has contested matches once N exceeds the
@@ -92,7 +93,11 @@ const CompetitionSetupRoundNaming = ({formContext, roundIndex, matchupSeedings}:
     const findNaming = (weighting: number) =>
         namings.find(n => n.participantCount === count && n.matchWeighting === weighting)
 
-    const setNaming = (weighting: number, field: 'name' | 'executionOrder', value: string | number | undefined) => {
+    const setNaming = (
+        weighting: number,
+        field: 'name' | 'executionOrder',
+        value: string | number | undefined,
+    ) => {
         const others = namings.filter(
             n => !(n.participantCount === count && n.matchWeighting === weighting),
         )
@@ -130,90 +135,90 @@ const CompetitionSetupRoundNaming = ({formContext, roundIndex, matchupSeedings}:
     }
 
     return (
-        <Stack spacing={1} sx={{maxWidth: 600}}>
-            <Typography variant="h3">
-                {t('event.competition.setup.naming.title')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-                {t('event.competition.setup.naming.hint')}
-            </Typography>
-            <Box sx={{maxWidth: 220}}>
-                <TextField
-                    type="number"
-                    size="small"
-                    label={t('event.competition.setup.naming.participantCount')}
-                    value={count}
-                    onChange={e => {
-                        const v = Number(e.target.value)
-                        if (!Number.isNaN(v)) {
-                            setCount(clamp(v))
-                        }
-                    }}
-                    slotProps={{htmlInput: {min: minCount, max: maxCount, step: 1}}}
-                />
-            </Box>
-            <TableContainer>
-                <Table size="small">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell>{t('event.competition.setup.match.match')}</TableCell>
-                            <TableCell>{t('event.competition.setup.naming.matchup')}</TableCell>
-                            <TableCell>{t('event.competition.setup.naming.name')}</TableCell>
-                            <TableCell>{t('event.competition.setup.naming.order')}</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {matches.map((match, index) => {
-                            const weighting = index + 1
-                            const matchup = matchupForWeighting(index)
-                            // Show only contested matches when seeding info is available: at least one real team
-                            // for required rounds, at least two (no byes) for non-required rounds.
-                            if (matchup !== null && matchup.length < minTeamsPerMatch) {
-                                return null
+        <Box component="details" sx={{'& summary': {cursor: 'pointer', fontWeight: 600}}}>
+            <summary>{t('event.competition.setup.naming.title')}</summary>
+            <Stack spacing={2} sx={{mt: 2, maxWidth: 650}}>
+                <Typography variant="body2" color="text.secondary">
+                    {t('event.competition.setup.naming.hint')}
+                </Typography>
+                <Box sx={{maxWidth: 220}}>
+                    <TextField
+                        type="number"
+                        size="small"
+                        label={t('event.competition.setup.naming.participantCount')}
+                        value={count}
+                        onChange={e => {
+                            const v = Number(e.target.value)
+                            if (!Number.isNaN(v)) {
+                                setCount(clamp(v))
                             }
-                            const naming = findNaming(weighting)
-                            return (
-                                <TableRow key={weighting}>
-                                    <TableCell>{match.name || `#${weighting}`}</TableCell>
-                                    <TableCell>
-                                        {matchup && matchup.length > 0
-                                            ? getMatchupsString(matchup)
-                                            : '–'}
-                                    </TableCell>
-                                    <TableCell>
-                                        <TextField
-                                            size="small"
-                                            placeholder={match.name || `#${weighting}`}
-                                            value={naming?.name ?? ''}
-                                            onChange={e =>
-                                                setNaming(weighting, 'name', e.target.value)
-                                            }
-                                        />
-                                    </TableCell>
-                                    <TableCell sx={{maxWidth: 90}}>
-                                        <TextField
-                                            type="number"
-                                            size="small"
-                                            placeholder={`${match.executionOrder}`}
-                                            value={naming?.executionOrder ?? ''}
-                                            onChange={e => {
-                                                const v = e.target.value
-                                                setNaming(
-                                                    weighting,
-                                                    'executionOrder',
-                                                    v === '' ? undefined : Number(v),
-                                                )
-                                            }}
-                                            slotProps={{htmlInput: {min: 1, step: 1}}}
-                                        />
-                                    </TableCell>
-                                </TableRow>
-                            )
-                        })}
-                    </TableBody>
-                </Table>
-            </TableContainer>
-        </Stack>
+                        }}
+                        slotProps={{htmlInput: {min: minCount, max: maxCount, step: 1}}}
+                    />
+                </Box>
+                <TableContainer>
+                    <Table size="small">
+                        <TableHead>
+                            <TableRow>
+                                <TableCell>{t('event.competition.setup.match.match')}</TableCell>
+                                <TableCell>{t('event.competition.setup.naming.matchup')}</TableCell>
+                                <TableCell>{t('event.competition.setup.naming.name')}</TableCell>
+                                <TableCell>{t('event.competition.setup.naming.order')}</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {matches.map((match, index) => {
+                                const weighting = index + 1
+                                const matchup = matchupForWeighting(index)
+                                // Show only contested matches when seeding info is available: at least one real team
+                                // for required rounds, at least two (no byes) for non-required rounds.
+                                if (matchup !== null && matchup.length < minTeamsPerMatch) {
+                                    return null
+                                }
+                                const naming = findNaming(weighting)
+                                return (
+                                    <TableRow key={weighting}>
+                                        <TableCell>{match.name || `#${weighting}`}</TableCell>
+                                        <TableCell>
+                                            {matchup && matchup.length > 0
+                                                ? getMatchupsString(matchup)
+                                                : '–'}
+                                        </TableCell>
+                                        <TableCell>
+                                            <TextField
+                                                size="small"
+                                                placeholder={match.name || `#${weighting}`}
+                                                value={naming?.name ?? ''}
+                                                onChange={e =>
+                                                    setNaming(weighting, 'name', e.target.value)
+                                                }
+                                            />
+                                        </TableCell>
+                                        <TableCell sx={{maxWidth: 90}}>
+                                            <TextField
+                                                type="number"
+                                                size="small"
+                                                placeholder={`${match.executionOrder}`}
+                                                value={naming?.executionOrder ?? ''}
+                                                onChange={e => {
+                                                    const v = e.target.value
+                                                    setNaming(
+                                                        weighting,
+                                                        'executionOrder',
+                                                        v === '' ? undefined : Number(v),
+                                                    )
+                                                }}
+                                                slotProps={{htmlInput: {min: 1, step: 1}}}
+                                            />
+                                        </TableCell>
+                                    </TableRow>
+                                )
+                            })}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            </Stack>
+        </Box>
     )
 }
 

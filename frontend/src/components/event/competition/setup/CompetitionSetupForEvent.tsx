@@ -58,8 +58,8 @@ const CompetitionSetupForEvent = () => {
             feedback.error(t('event.competition.setup.save.error'))
         } else {
             feedback.success(t('event.competition.setup.save.success'))
+            setReloadData(!reloadData)
         }
-        setReloadData(!reloadData)
     }
 
     return (

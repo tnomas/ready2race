@@ -811,7 +811,7 @@
           "general": "General",
           "registrations": "Registrations",
           "teams": "Teams",
-          "setup": "Round structure",
+          "setup": "Round planning",
           "timing": "Timing",
           "execution": "Execution",
           "places": "Results"
@@ -990,27 +990,27 @@
         }
       },
       "setup": {
-        "setup": "Round Structure",
+        "setup": "Round planning",
         "save": {
-          "save": "Save",
-          "error": "An error has occurred when saving the competition setup",
-          "success": "Competition setup successfully saved"
+          "save": "Save round plan",
+          "error": "Could not save the round plan. Please try again.",
+          "success": "Round plan saved"
         },
-        "reset": "Reset setup",
+        "reset": "Remove all rounds",
         "round": {
           "round": "Round",
-          "name": "Name",
-          "useDefaultSeeding": "Use default seeding for matchups",
-          "required": "Round must be held",
-          "lockedInfo": "This round has already been started and can no longer be edited. Changes are only possible for following rounds.",
-          "isQualification": "Qualification round",
-          "isQualificationHint": "Also decides which of the two RaceClocker races results are looked for first: the time trial race when marked, the heats race otherwise.",
+          "name": "Round name",
+          "useDefaultSeeding": "Assign teams to heats automatically",
+          "required": "Run heats even with only one team",
+          "lockedInfo": "This round has already been created for racing. Only later rounds that have not yet been created can be edited.",
+          "isQualification": "Treat as a qualifying round",
+          "isQualificationHint": "Qualifying precedes the knockout rounds. RaceClocker looks for qualifying results in the time trial first and other results in the heats first.",
           "finals": {
             "long": {
               "final": {
                 "round": "Finals",
                 "final": "Final",
-                "matchForThirdPlace": "Match for 3rd place"
+                "matchForThirdPlace": "Third-place race"
               },
               "semifinal": "Semi-final",
               "quarterfinal": "Quarter-final",
@@ -1027,51 +1027,51 @@
           "remove": "Remove round"
         },
         "naming": {
-          "title": "Naming per participant count",
-          "hint": "Define match name and execution order depending on the participant count (N, number of qualifiers). Only deviations from the default are stored.",
-          "participantCount": "Participant count (N)",
+          "title": "Adjust names and order for smaller fields",
+          "hint": "Choose the number of qualifying teams. Changes apply only to this number. Leave fields blank to use the values above.",
+          "participantCount": "Qualified teams",
           "matchup": "Matchup",
           "name": "Name",
           "order": "Order"
         },
         "match": {
-          "match": "Match",
-          "participants": "Matchup",
-          "name": "Name",
-          "executionOrder": "Order of execution",
+          "match": "Heat",
+          "participants": "Seeds from the previous round",
+          "name": "Heat name",
+          "executionOrder": "Start order",
           "teams": {
-            "teams": "Number of teams",
-            "unlimited": "Unlimited"
+            "teams": "Teams in heat",
+            "unlimited": "Leave blank for no limit"
           },
           "outcome": {
-            "outcome": "Seeding",
+            "outcome": "Seed",
             "outcomes": "Seedings",
             "tooltip": "Resulting seedings of this match",
             "result": "Result"
           },
-          "remove": "Remove match",
+          "remove": "Remove heat",
           "info": {
-            "roundOneFillMatches": "The matches are filled evenly with randomly selected teams."
+            "roundOneFillMatches": "Teams are drawn at random and distributed evenly across the heats."
           }
         },
         "place": {
           "place": "Place",
-          "places": "Overall placings",
+          "places": "Ranking",
           "placesOption": {
-            "equal": "Equal: everyone eliminated shares place {{place}} (finishing order ignored)",
-            "ascending": "By finishing order (place = place in the race, across the round)",
-            "custom": "Custom",
-            "perMatch": "Per match (Place = Place within the match)"
+            "equal": "Same place for all",
+            "ascending": "By seed",
+            "custom": "Assign places manually",
+            "perMatch": "Rank each heat separately"
           }
         },
         "tournamentTree": {
-          "generate": "Generate",
-          "generateTree": "Generate tournament tree",
+          "generate": "Apply to plan",
+          "generateTree": "Plan knockout rounds",
           "participatingTeams": "Participating Teams",
-          "includeMatchForThirdPlace": "Include match for 3rd place",
-          "overwriteSetup": "Overwrite current setup",
+          "includeMatchForThirdPlace": "Include a third-place race",
+          "overwriteSetup": "Replace existing rounds",
           "info": {
-            "noOverwrite": "The generated rounds will be added to the end of your current setup."
+            "noOverwrite": "New rounds will follow the existing rounds."
           }
         },
         "template": {
@@ -1087,14 +1087,14 @@
           }
         },
         "startTimeOffset": {
-          "startTimeOffset": "Offset start time",
-          "enable": "Enable start time offsets"
+          "startTimeOffset": "Interval between starts",
+          "enable": "Stagger team starts within each heat"
         },
         "validation": {
           "duplicateParticipants": {
-            "one": "The team: {{participants}} is used several times.",
-            "multiple": "The teams: {{participants}} are used several times.",
-            "message": "Please select each team only for one matchup per round."
+            "one": "Seed #{{participants}} is assigned twice.",
+            "multiple": "Seeds assigned more than once include {{participants}}.",
+            "message": "Assign each seed only once per round."
           },
           "duplicatePositions": {
             "one": "In the order of execution, {{positions}} is used several times.",
@@ -1102,7 +1102,96 @@
             "message": "Please select each value only once per round."
           }
         },
-        "tableHint": "Enable the quick creation of setups for different competitions."
+        "tableHint": "Enable the quick creation of setups for different competitions.",
+        "plan": {
+          "intro": "Each round contains one or more heats. Select a round to review its heats and see who advances.",
+          "empty": "Start with a round, then add its heats. For head-to-head races you can plan all knockout rounds at once.",
+          "overview": "Round overview",
+          "untitled": "Untitled",
+          "matches_one": "{{count}} heat",
+          "matches_other": "{{count}} heats",
+          "slots_one": "{{count}} starting slot",
+          "slots_other": "{{count}} starting slots",
+          "clearTitle": "Remove all rounds from the plan?",
+          "clearText": "Unsaved edits will be lost. The saved plan stays in place until you save again.",
+          "first": "Insert a new first round",
+          "after": "Insert a round after round {{number}}",
+          "roundNumber": "Round {{number}}",
+          "automatic": "Seeds from the previous round are distributed automatically. Turn this off to assign them yourself.",
+          "manual": "Enter the seeds from the previous round in each heat. Use each seed only once.",
+          "delay": "Set the interval between consecutive starts for each heat below.",
+          "eliminated": "How are teams that do not advance ranked?",
+          "last": "How are teams ranked in the last round?",
+          "ASCENDING": "The seed earned at the finish becomes the overall place. Heat winners take the top places.",
+          "PER_MATCH": "Each heat has its own winner, for example in finals A and B.",
+          "EQUAL": "Everyone receives place {{place}} regardless of finish order.",
+          "CUSTOM": "Enter the overall place for each seed.",
+          "heats": "Heats and progression",
+          "noMatches": "Add the first heat and set how many teams can start in it.",
+          "seedHint": "Finish order determines the seed (#) used by the next round. The preview assumes full heats.",
+          "heatNumber": "Heat {{number}}",
+          "out": "Eliminated",
+          "ranking": "Ranking",
+          "duplicate": "Assigned twice",
+          "unlimited": "There is no team limit. Final assignments depend on the field.",
+          "finish": "Finish",
+          "then": "Next",
+          "preview": "The plan includes {{rounds}} knockout rounds. Winners advance.",
+          "byes_one": "One team advances without an opponent in the first round (bye).",
+          "byes_other": "{{count}} teams advance without an opponent in the first round (byes).",
+          "replace": "Applying this plan discards unsaved changes to the current plan.",
+          "bye": "Bye – the team takes first place in this heat without racing.",
+          "finalHint": "Finish order determines the seed (#) in this round. The ranking rule above determines the final place."
+        },
+        "wizard": {
+          "title": "Plan a new competition",
+          "basics": "Race",
+          "crew": "Crew",
+          "options": "Entry",
+          "format": "Rounds",
+          "review": "Review",
+          "basicsTitle": "What is the race called?",
+          "basicsHint": "The identifier is the race number on the programme. Only the number and name are needed here.",
+          "example": "Women’s double sculls",
+          "crewTitle": "Who races on each team?",
+          "crewHint": "Choose a role and enter the number per team. For an open double enter 2 in the unrestricted field.",
+          "noRoles": "No roles are available. The organiser can add roles under competition templates.",
+          "optionsTitle": "Which entry rules apply?",
+          "optionsHint": "Review the settings and add fees if needed.",
+          "checkIn": "Teams must check in before racing and check out afterwards",
+          "noOptions": "No additional entry requirements",
+          "formatTitle": "How is the winner decided?",
+          "formatHint": "You can adjust the plan later in round planning.",
+          "final": "Straight final",
+          "finalHint": "All teams race in one heat. Finish order determines the result.",
+          "qualifying": "Qualifying and final",
+          "qualifier": "Qualifying",
+          "qualifyingHint": "All teams enter one qualifying heat. The top teams advance to the final.",
+          "knockout": "Knockout",
+          "knockoutHint": "Teams race head to head. Winners advance.",
+          "template": "Use a round template",
+          "templateHint": "Use a plan saved by the organiser.",
+          "later": "Plan later",
+          "laterHint": "Create the competition without rounds for now.",
+          "teams": "Number of teams",
+          "finalists": "Places in the final",
+          "range": "Enter a whole number from {{min}} to 128.",
+          "advance": "The first {{count}} teams qualify for the final.",
+          "reviewTitle": "Does the plan look right?",
+          "reviewHint": "Use the steps above to make changes. The round plan opens after creation. Schedule start times separately.",
+          "next": "Next",
+          "back": "Back",
+          "create": "Create competition",
+          "replace": "Apply template?",
+          "replaceHint": "This template replaces your current entries.",
+          "noTemplate": "No round template available. Choose another format.",
+          "needTemplate": "Select a template or another format.",
+          "failed": "Could not create the competition. Check your entries and try again.",
+          "partial": "The competition was created but the round plan could not be saved. Retry now or add it later.",
+          "retry": "Retry saving rounds",
+          "identifier": "Race number (identifier)",
+          "addRole": "Add another role"
+        }
       },
       "execution": {
         "tabTitle": "Live",
