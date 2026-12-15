@@ -1208,7 +1208,7 @@
         },
         "noRounds": {
           "title": "No round created yet",
-          "description": "The first round is drawn from the competition setup via “Create next round”."
+          "description": "Create the first round to assign teams to heats."
         },
         "progress": {
           "error": "The matches of the competition could not be loaded."
@@ -1222,16 +1222,16 @@
           "error": "Next round could not be created.",
           "success": "Next round created",
           "reasons": {
-            "noRoundsInSetup": "There are no rounds defined in the competition setup.",
-            "noSetupMatches": "There are no matches defined for the next round in the competition setup",
+            "noRoundsInSetup": "Plan your first round with at least one heat.",
+            "noSetupMatches": "Add a heat to the next round.",
             "noRegistrations": "There are no registrations for this competition.",
             "registrationsNotFinalized": {
               "textStart": "The registrations for this event are not finalized. The registrations can be finalized ",
               "link": "here",
               "textEnd": "."
             },
-            "notEnoughTeamSpace": "There are more registrations for this competition than there are teams defined in the competition setup. Please make sure that there are enough teams or matches defined for the first round of the competition setup.",
-            "notAllPlacesSet": "Match results are missing. Please enter all places in the match results."
+            "notEnoughTeamSpace": "More teams entered than there are places. Add places or heats in round one.",
+            "notAllPlacesSet": "Enter the missing places before creating the next round."
           }
         },
         "roundProgression": {
@@ -6390,5 +6390,36 @@
     "done": "Done",
     "fullscreen": "Fullscreen",
     "close": "Close"
+  },
+  "learning": {
+    "guide": {
+      "title": "Prepare your event",
+      "hide": "Hide",
+      "show": "Show setup guide",
+      "days": "Add event days",
+      "races": "Create the first competition",
+      "rounds": "Plan a heat for each competition",
+      "missing_one": "One competition still needs a heat",
+      "missing_other": "{{count}} competitions still need heats",
+      "period": "Set the entry window",
+      "publish": "Review publication",
+      "numbers": "Review entries and assign numbers",
+      "schedule": "Schedule all heats",
+      "retry": "Retry",
+      "unknown": "Could not load preparation status.",
+      "progress": "{{done}} of {{total}} steps complete",
+      "all": "Review all steps",
+      "done": "Done",
+      "open": "Open",
+      "first": "Create first round",
+      "blocked": "Before creating this round",
+      "fix": "Finalise entries to assign a number to each team.",
+      "ask": "Ask the entries team to finalise entries."
+    }
+  },
+  "displayMode": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Use device setting"
   }
 }

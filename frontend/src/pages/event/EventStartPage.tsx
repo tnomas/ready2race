@@ -1,3 +1,4 @@
+import {EventGuide} from '../../learn/EventGuide'
 import {ReactNode} from 'react'
 import {
     Box,
@@ -116,6 +117,7 @@ const EventStartPage = ({event, eventDays, apps, hasOwnRegistration}: Props) => 
                 actions={actions}
             />
             <Stack spacing={3}>
+                <EventGuide event={event} days={eventDays.length} />
                 {apps.length === 0 ? (
                     <EmptyState
                         icon={<AppsOutlined />}

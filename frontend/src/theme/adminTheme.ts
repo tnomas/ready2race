@@ -20,11 +20,22 @@ export const CONTAINER_RADIUS = 12
  * Abstände im 8-px-Raster: 0.5 innerhalb einer Zeile, 1 zwischen eng verwandten Elementen,
  * 2 zwischen Feldern/Karteninhalt, 3 zwischen Abschnitten in Karten, 4 zwischen Seitenabschnitten.
  */
-export const adminTheme = (outer: Theme): Theme => {
-    const {palette, breakpoints} = outer
+export const adminTheme = (outer: Theme, dark = false): Theme => {
+    const {breakpoints} = outer
+    const paperDark = '#192530'
+    const accent = readableColor(outer.palette.primary.main, paperDark, 6)
+    const palette = dark
+        ? createTheme({
+              palette: {
+                  mode: 'dark',
+                  background: {default: '#101820', paper: paperDark},
+                  primary: {main: accent, light: darken(accent, 0.72)},
+              },
+          }).palette
+        : outer.palette
     const paper = palette.background.paper
     const textPrimary = palette.text.primary
-    const canvas = darken(paper, 0.025)
+    const canvas = dark ? palette.background.default : darken(paper, 0.025)
     const border = alpha(textPrimary, 0.12)
     const primaryText = readableColor(palette.primary.main, paper)
     const focusRing = {
@@ -40,7 +51,7 @@ export const adminTheme = (outer: Theme): Theme => {
             color: {
                 main,
                 ...(light ? {light} : {}),
-                contrastText: contrastTextOn(main, textPrimary),
+                contrastText: contrastTextOn(main, dark ? '#101820' : textPrimary),
             },
         })
 
@@ -49,7 +60,7 @@ export const adminTheme = (outer: Theme): Theme => {
     return createTheme(
         // contrastThreshold muss schon beim Erzeugen der Palette gelten, sonst wirkt er nicht
         // auf getContrastText (z. B. Chips mit eigener Farbe).
-        {...outer, palette: {...outer.palette, contrastThreshold: 4.5}},
+        {...outer, palette: {...palette, contrastThreshold: 4.5}},
         {
             palette: {
                 primary: tone(palette.primary.main, palette.primary.light),

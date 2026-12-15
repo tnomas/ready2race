@@ -1,5 +1,14 @@
+import {DisplayContext, modes} from '../../theme/displayMode.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {IconButton, IconButtonProps, Menu, MenuItem, Stack, Tooltip, Typography} from '@mui/material'
+import {
+    IconButton,
+    IconButtonProps,
+    Menu,
+    MenuItem,
+    Stack,
+    Tooltip,
+    Typography,
+} from '@mui/material'
 import {AccountCircle, Login, Logout, Person} from '@mui/icons-material'
 import {Link} from '@tanstack/react-router'
 import {IconButtonLink} from '@components/ui'
@@ -13,6 +22,7 @@ type Props = {
 
 const UserWidget = ({color}: Props) => {
     const user = useUser()
+    const display = React.useContext(DisplayContext)
     const {t} = useTranslation()
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
@@ -70,6 +80,17 @@ const UserWidget = ({color}: Props) => {
                             </Stack>
                         </Link>
                     </MenuItem>
+                    {display &&
+                        modes.map(mode => (
+                            <MenuItem
+                                key={mode}
+                                role="menuitemradio"
+                                aria-checked={display.mode === mode}
+                                selected={display.mode === mode}
+                                onClick={() => display.select(mode)}>
+                                {t(`displayMode.${mode}`)} {display.mode === mode && '✓'}
+                            </MenuItem>
+                        ))}
                     <MenuItem onClick={handleLogout}>
                         <Stack direction="row" spacing={2}>
                             <Logout />

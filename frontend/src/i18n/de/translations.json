@@ -1208,7 +1208,7 @@
         },
         "noRounds": {
           "title": "Noch keine Runde erstellt",
-          "description": "Die erste Runde entsteht aus dem Wettbewerbsablauf über „Erstelle nächste Runde“."
+          "description": "Legen Sie die erste Runde an, um die gemeldeten Teams auf die Läufe zu verteilen."
         },
         "progress": {
           "error": "Die Partien des Wettbewerbs konnten nicht geladen werden."
@@ -1218,20 +1218,20 @@
           "disconnected": "Keine Verbindung"
         },
         "nextRound": {
-          "create": "Erstelle nächste Runde",
+          "create": "Nächste Runde anlegen",
           "error": "Nächste Runde konnte nicht erstellt werden",
           "success": "Nächste Runde erstellt",
           "reasons": {
-            "noRoundsInSetup": "In dem Wettbewerbsablauf sind keine Runden festgelegt.",
-            "noSetupMatches": "In der nächsten Runde des Wettbewerbsablaufs sind keine Partien festgelegt.",
+            "noRoundsInSetup": "Legen Sie in der Rundenplanung die erste Runde mit mindestens einem Lauf an.",
+            "noSetupMatches": "Fügen Sie der nächsten Runde einen Lauf hinzu.",
             "noRegistrations": "Es gibt keine Meldungen für diesen Wettbewerb.",
             "registrationsNotFinalized": {
               "textStart": "Die Meldungen für diese Veranstaltung sind noch nicht fixiert. Die Meldungen können ",
               "link": "hier",
               "textEnd": " fixiert werden."
             },
-            "notEnoughTeamSpace": "Es gibt mehr Meldungen für diesen Wettbewerb als Teams in dem Wettbewerbsablauf definiert sind. Bitte vergewissern Sie sich, dass genügend Teams oder Partien für die erste Runde des Wettbewerbs definiert sind.",
-            "notAllPlacesSet": "Es fehlen Ergebnisse. Bitte geben Sie alle Plätze für die Partien an."
+            "notEnoughTeamSpace": "Es sind mehr Teams gemeldet als Startplätze vorgesehen. Ergänzen Sie in der ersten Runde Startplätze oder Läufe.",
+            "notAllPlacesSet": "Tragen Sie die fehlenden Platzierungen ein, bevor Sie die nächste Runde anlegen."
           }
         },
         "roundProgression": {
@@ -6390,5 +6390,36 @@
     "done": "Fertig",
     "fullscreen": "Vollbild",
     "close": "Schließen"
+  },
+  "learning": {
+    "guide": {
+      "title": "Veranstaltung vorbereiten",
+      "hide": "Ausblenden",
+      "show": "Leitfaden anzeigen",
+      "days": "Veranstaltungstage anlegen",
+      "races": "Ersten Wettkampf anlegen",
+      "rounds": "Für jeden Wettkampf einen Lauf planen",
+      "missing_one": "Für einen Wettkampf fehlt noch ein Lauf",
+      "missing_other": "Für {{count}} Wettkämpfe fehlen noch Läufe",
+      "period": "Beginn und Ende der Meldefrist festlegen",
+      "publish": "Veröffentlichung prüfen",
+      "numbers": "Meldungen prüfen und Nummern vergeben",
+      "schedule": "Startzeiten für alle Läufe planen",
+      "retry": "Erneut versuchen",
+      "unknown": "Der Vorbereitungsstand konnte nicht geladen werden.",
+      "progress": "{{done}} von {{total}} Schritten erledigt",
+      "all": "Alle Schritte prüfen",
+      "done": "Erledigt",
+      "open": "Offen",
+      "first": "Erste Runde anlegen",
+      "blocked": "Für diese Runde fehlt noch etwas",
+      "fix": "Fixieren Sie die Meldungen, damit jedes Team eine Meldungsnummer erhält.",
+      "ask": "Bitten Sie das Meldebüro, die Meldungen zu fixieren."
+    }
+  },
+  "displayMode": {
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "Wie das Gerät"
   }
 }

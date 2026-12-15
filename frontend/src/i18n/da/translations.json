@@ -1208,7 +1208,7 @@
         },
         "noRounds": {
           "title": "Der er endnu ikke oprettet nogen runde",
-          "description": "Den første runde trækkes fra konkurrenceforløbet via „Opret næste runde“."
+          "description": "Opret første runde for at fordele holdene på løb."
         },
         "progress": {
           "error": "Kampene i konkurrencen kunne ikke indlæses."
@@ -1222,16 +1222,16 @@
           "error": "Næste runde kunne ikke oprettes",
           "success": "Næste runde oprettet",
           "reasons": {
-            "noRoundsInSetup": "Der er ingen runder defineret i konkurrenceforløbet.",
-            "noSetupMatches": "Der er ingen kampe defineret i næste runde af konkurrenceforløbet.",
+            "noRoundsInSetup": "Planlæg første runde med mindst ét løb.",
+            "noSetupMatches": "Tilføj et løb til næste runde.",
             "noRegistrations": "Der er ingen tilmeldinger til denne konkurrence.",
             "registrationsNotFinalized": {
               "textStart": "Tilmeldingerne til dette arrangement er endnu ikke færdiggjort. Tilmeldingerne kan ",
               "link": "her",
               "textEnd": " færdiggøres."
             },
-            "notEnoughTeamSpace": "Der er flere tilmeldinger til denne konkurrence end der er hold i konkurrenceforløbet. Sørg for, at der er nok hold eller kampe defineret til første runde.",
-            "notAllPlacesSet": "Der mangler resultater. Indtast venligst alle placeringer for kampene."
+            "notEnoughTeamSpace": "Der er flere hold end pladser. Tilføj pladser eller løb i første runde.",
+            "notAllPlacesSet": "Angiv de manglende placeringer før næste runde."
           }
         },
         "roundProgression": {
@@ -6390,5 +6390,36 @@
     "done": "Færdig",
     "fullscreen": "Fuld skærm",
     "close": "Luk"
+  },
+  "learning": {
+    "guide": {
+      "title": "Forbered arrangementet",
+      "hide": "Skjul",
+      "show": "Vis vejledning",
+      "days": "Tilføj arrangementsdage",
+      "races": "Opret første konkurrence",
+      "rounds": "Planlæg et løb for hver konkurrence",
+      "missing_one": "Én konkurrence mangler et løb",
+      "missing_other": "{{count}} konkurrencer mangler løb",
+      "period": "Angiv tilmeldingsperioden",
+      "publish": "Tjek offentliggørelse",
+      "numbers": "Tjek tilmeldinger og tildel numre",
+      "schedule": "Planlæg starttider for alle løb",
+      "retry": "Prøv igen",
+      "unknown": "Status kunne ikke indlæses.",
+      "progress": "{{done}} af {{total}} trin gennemført",
+      "all": "Se alle trin",
+      "done": "Udført",
+      "open": "Åben",
+      "first": "Opret første runde",
+      "blocked": "Før denne runde kan oprettes",
+      "fix": "Afslut tilmeldingen for at give hvert hold et nummer.",
+      "ask": "Bed tilmeldingskontoret om at afslutte tilmeldingen."
+    }
+  },
+  "displayMode": {
+    "light": "Lys",
+    "dark": "Mørk",
+    "system": "Følg enheden"
   }
 }

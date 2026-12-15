@@ -18,7 +18,6 @@ import {
     Box,
     Checkbox,
     Chip,
-    Divider,
     FormControlLabel,
     InputAdornment,
     Stack,
@@ -36,7 +35,7 @@ import {
 } from '@mui/material'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {Trans, useTranslation} from 'react-i18next'
-import {BaseSyntheticEvent, Fragment, useEffect, useMemo, useRef, useState} from 'react'
+import {BaseSyntheticEvent, useEffect, useMemo, useRef, useState} from 'react'
 import {format} from 'date-fns'
 import LoadingButton from '@components/form/LoadingButton.tsx'
 import {Controller, FormContainer, useFieldArray, useForm} from 'react-hook-form-mui'
@@ -61,19 +60,22 @@ import {
 import CompetitionExecutionMatchDialog from '@components/event/competition/excecution/CompetitionExecutionMatchDialog.tsx'
 import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
 import FormInputDateTime from '@components/form/input/FormInputDateTime.tsx'
-import {HtmlTooltip} from '@components/HtmlTooltip.tsx'
-import WarningIcon from '@mui/icons-material/Warning'
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined'
 import MoreTimeOutlinedIcon from '@mui/icons-material/MoreTimeOutlined'
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined'
 import SyncProblemIcon from '@mui/icons-material/SyncProblem'
-import Info from '@mui/icons-material/Info'
 import InlineLink from '@components/InlineLink.tsx'
 import CompetitionExecutionRound from '@components/event/competition/excecution/CompetitionExecutionRound.tsx'
 import {executionMatchDomId} from '@components/event/competition/excecution/executionMatchDomId.ts'
 import RoundProgressionSetting from '@components/event/competition/excecution/RoundProgressionSetting.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateExecutionGlobal, updateResultGlobal} from '@authorization/privileges.ts'
+import {
+    updateCompetitionGlobal,
+    readRegistrationGlobal,
+    updateRegistrationGlobal,
+    updateExecutionGlobal,
+    updateResultGlobal,
+} from '@authorization/privileges.ts'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import BaseDialog from '@components/BaseDialog.tsx'
 import MatchResultUploadDialog from '@components/event/competition/excecution/MatchResultUploadDialog.tsx'
@@ -1054,26 +1056,12 @@ const CompetitionExecution = ({
         progressDto?.canNotCreateRoundReasons.find(r => r === 'ALL_ROUNDS_CREATED') !== undefined
 
     const getReasonText = (reason: CompetitionExecutionCanNotCreateRoundReason) => {
-        if (reason === 'REGISTRATIONS_NOT_FINALIZED') {
-            return (
-                <>
-                    {t(
-                        'event.competition.execution.nextRound.reasons.registrationsNotFinalized.textStart',
-                    )}
-                    <InlineLink
-                        to={'/event/$eventId'}
-                        params={{eventId}}
-                        search={{tab: 'registrations'}}>
-                        {t(
-                            'event.competition.execution.nextRound.reasons.registrationsNotFinalized.link',
-                        )}
-                    </InlineLink>
-                    {t(
-                        'event.competition.execution.nextRound.reasons.registrationsNotFinalized.textEnd',
-                    )}
-                </>
-            )
-        } else {
+        if (reason === 'REGISTRATIONS_NOT_FINALIZED')
+            return user.checkPrivilege(updateRegistrationGlobal) &&
+                user.checkPrivilege(readRegistrationGlobal)
+                ? t('learning.guide.fix')
+                : t('learning.guide.ask')
+        {
             return reason === 'NO_ROUNDS_IN_SETUP'
                 ? t('event.competition.execution.nextRound.reasons.noRoundsInSetup')
                 : reason === 'NO_SETUP_MATCHES'
@@ -1165,6 +1153,39 @@ const CompetitionExecution = ({
                     </InlineLink>
                 </Alert>
             )}
+            {canExecute && !allRoundsCreated && progressDto.canNotCreateRoundReasons.length > 0 && (
+                <Alert severity="info" sx={{mt: 2}}>
+                    <Typography fontWeight={600}>{t('learning.guide.blocked')}</Typography>
+                    {progressDto.canNotCreateRoundReasons.map(reason => (
+                        <Box key={reason} sx={{mt: 0.5}}>
+                            {getReasonText(reason)}{' '}
+                            {[
+                                'NO_ROUNDS_IN_SETUP',
+                                'NO_SETUP_MATCHES',
+                                'NOT_ENOUGH_TEAM_SPACE',
+                            ].includes(reason) &&
+                                user.checkPrivilege(updateCompetitionGlobal) && (
+                                    <InlineLink
+                                        to="/event/$eventId/competition/$competitionId"
+                                        params={{eventId, competitionId}}
+                                        search={{tab: 'setup'}}>
+                                        {t('event.competition.setup.setup')}
+                                    </InlineLink>
+                                )}
+                            {(reason === 'NO_REGISTRATIONS' ||
+                                reason === 'REGISTRATIONS_NOT_FINALIZED') &&
+                                user.checkPrivilege(readRegistrationGlobal) && (
+                                    <InlineLink
+                                        to="/event/$eventId"
+                                        params={{eventId}}
+                                        search={{tab: 'registrations'}}>
+                                        {t('event.competition.page.tabs.registrations')}
+                                    </InlineLink>
+                                )}
+                        </Box>
+                    ))}
+                </Alert>
+            )}
             {canExecute && !allRoundsCreated && (
                 <Box
                     sx={{
@@ -1180,29 +1201,10 @@ const CompetitionExecution = ({
                             disabled={progressDto.canNotCreateRoundReasons.length > 0}
                             variant={'contained'}
                             onClick={handleCreateNextRound}>
-                            {t('event.competition.execution.nextRound.create')}
+                            {sortedRounds.length === 0
+                                ? t('learning.guide.first')
+                                : t('event.competition.execution.nextRound.create')}
                         </LoadingButton>
-                        {progressDto.canNotCreateRoundReasons.length > 0 && (
-                            <HtmlTooltip
-                                placement={'right'}
-                                title={
-                                    <Stack spacing={1} p={1}>
-                                        {progressDto.canNotCreateRoundReasons.map((reason, idx) => (
-                                            <Fragment key={reason}>
-                                                <Stack direction={'row'} spacing={1}>
-                                                    <WarningIcon color={'warning'} />
-                                                    <Typography>{getReasonText(reason)}</Typography>
-                                                </Stack>
-                                                {idx <
-                                                    progressDto.canNotCreateRoundReasons.length -
-                                                        1 && <Divider />}
-                                            </Fragment>
-                                        ))}
-                                    </Stack>
-                                }>
-                                <Info sx={{ml: 1}} color={'info'} fontSize={'small'} />
-                            </HtmlTooltip>
-                        )}
                     </Box>
                     {/* Abweichung am Objekt (ADR-0116): „Vorgabe: … · abweichen“ neben dem Knopf,
                         den sie betrifft; die Vorgabe liegt im Zahnrad des Regattabüros. */}
@@ -1222,17 +1224,18 @@ const CompetitionExecution = ({
                 }
                 label={t('event.competition.execution.startList.showMaterial')}
             />
-            {sortedRounds.length === 0 && (
-                <EmptyState
-                    dense
-                    title={t('event.competition.execution.noRounds.title')}
-                    description={
-                        allRoundsCreated
-                            ? undefined
-                            : t('event.competition.execution.noRounds.description')
-                    }
-                />
-            )}
+            {sortedRounds.length === 0 &&
+                (!canExecute || !progressDto.canNotCreateRoundReasons.length) && (
+                    <EmptyState
+                        dense
+                        title={t('event.competition.execution.noRounds.title')}
+                        description={
+                            allRoundsCreated
+                                ? undefined
+                                : t('event.competition.execution.noRounds.description')
+                        }
+                    />
+                )}
             <Stack spacing={4}>
                 {sortedRounds.map((round, roundIndex) => (
                     <CompetitionExecutionRound

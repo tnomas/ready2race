@@ -65,7 +65,7 @@ const useIsLegacyThemeRoute = (): boolean => {
  * Einträgen. Die zuletzt geöffnete Veranstaltung merkt sich das Gerät (`EventSwitcher`).
  */
 const RootLayout = () => (
-    <AdminThemeScope>
+    <AdminThemeScope adjustable>
         <EventUserScope>
             <RootLayoutFrame />
         </EventUserScope>
@@ -127,6 +127,8 @@ const RootLayoutFrame = () => {
                     display: 'flex',
                     flexDirection: 'column',
                     bgcolor: 'canvas',
+                    color: frameCovered ? undefined : 'text.primary',
+                    colorScheme: theme => frameCovered ? 'light' : theme.palette.mode,
                 }}>
                 {!frameCovered && (
                     <AppBar position={'static'}>

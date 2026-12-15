@@ -1,4 +1,6 @@
-import {PropsWithChildren, useContext, useMemo} from 'react'
+import {DisplayContext, displayKey, DisplayMode, initialMode} from './displayMode.ts'
+import {useMediaQuery} from '@mui/material'
+import {PropsWithChildren, useContext, useMemo, useState} from 'react'
 import {ThemeProvider, useTheme} from '@mui/material/styles'
 import {adminTheme} from './adminTheme.ts'
 import {OuterThemeContext} from './outerThemeContext.ts'
@@ -8,12 +10,28 @@ import {OuterThemeContext} from './outerThemeContext.ts'
  * `ResultsLayout` – alles andere (Boards, Stream-Szenen, Sprecher, Demo, Helfer-App) bleibt
  * beim Mandanten-Theme. Ändert sich das Mandanten-Theme (theme.json, Sprache), wird neu abgeleitet.
  */
-export const AdminThemeScope = ({children}: PropsWithChildren) => {
+export const AdminThemeScope = ({
+    children,
+    adjustable,
+}: PropsWithChildren<{adjustable?: boolean}>) => {
     const outer = useTheme()
-    const theme = useMemo(() => adminTheme(outer), [outer])
+    const [mode, setMode] = useState(initialMode)
+    const prefersDark = useMediaQuery('(prefers-color-scheme: dark)')
+    const dark = !!adjustable && (mode === 'dark' || (mode === 'system' && prefersDark))
+    const theme = useMemo(() => adminTheme(outer, dark), [outer, dark])
+    const select = (value: DisplayMode) => {
+        setMode(value)
+        try {
+            localStorage.setItem(displayKey, value)
+        } catch {
+            // Ohne Gerätespeicher gilt die Wahl bis zum Neuladen.
+        }
+    }
     return (
         <OuterThemeContext.Provider value={outer}>
-            <ThemeProvider theme={theme}>{children}</ThemeProvider>
+            <DisplayContext.Provider value={adjustable ? {mode, select} : null}>
+                <ThemeProvider theme={theme}>{children}</ThemeProvider>
+            </DisplayContext.Provider>
         </OuterThemeContext.Provider>
     )
 }
@@ -26,5 +44,11 @@ export const AdminThemeScope = ({children}: PropsWithChildren) => {
  */
 export const LegacyThemeScope = ({children}: PropsWithChildren) => {
     const outer = useContext(OuterThemeContext)
-    return outer ? <ThemeProvider theme={outer}>{children}</ThemeProvider> : <>{children}</>
+    return outer ? (
+        <DisplayContext.Provider value={null}>
+            <ThemeProvider theme={outer}>{children}</ThemeProvider>
+        </DisplayContext.Provider>
+    ) : (
+        <>{children}</>
+    )
 }
