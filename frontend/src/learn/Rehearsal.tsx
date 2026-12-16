@@ -1,4 +1,5 @@
-import {useMemo, useState} from 'react'
+import {begin, exercise, nextOpen} from './exercise'
+import {useMemo, useReducer, useState} from 'react'
 import {
     Alert,
     Box,
@@ -67,30 +68,34 @@ export function PlanTools({
 
 function Exercise({runs, close}: {runs: Run[]; close: () => void}) {
     const {t} = useTranslation()
-    const [index, setIndex] = useState(0)
-    const [step, setStep] = useState(0)
-    const [delay, setDelay] = useState(0)
-    const current = runs[index]
-    const next = runs[index + 1]
-    const label = (r: Run) => format(addMinutes(parseISO(r.time), delay), t('format.datetime'))
-    const advance = () => {
-        if (step === 2) {
-            setIndex(index + 1)
-            setStep(0)
-            if (next?.time.slice(0, 10) !== current.time.slice(0, 10)) setDelay(0)
-        } else setStep(step + 1)
-    }
+    const [state, dispatch] = useReducer(exercise, runs, begin)
+    const {index, offline} = state
+    const current = state.runs[index]
+    const next = state.runs[nextOpen(state.runs, index)]
+    const finished = state.runs.filter(r => r.phase === 'finished')
+    const label = (run: typeof current) =>
+        format(addMinutes(parseISO(run.time), run.delay), t('format.datetime'))
+    const duration = (seconds: number) =>
+        String(Math.floor(seconds / 60)).padStart(2, '0') +
+        ':' +
+        String(seconds % 60).padStart(2, '0')
+    const count = t('drill.count', {done: finished.length, total: runs.length})
     return (
         <Dialog open fullWidth maxWidth="sm" onClose={close} aria-labelledby="exercise-title">
             <DialogTitle id="exercise-title">{t('operations.try')}</DialogTitle>
             <DialogContent>
                 <Stack spacing={2} sx={{pt: 1}}>
                     <Alert severity="info">{t('operations.isolated')}</Alert>
-                    <LinearProgress
-                        variant="determinate"
-                        value={(100 * (index + step / 3)) / runs.length}
-                        aria-label={t('operations.try')}
-                    />
+                    <Box>
+                        <Typography variant="body2" role="status">
+                            {count}
+                        </Typography>
+                        <LinearProgress
+                            variant="determinate"
+                            value={(100 * finished.length) / runs.length}
+                            aria-label={count}
+                        />
+                    </Box>
                     {current ? (
                         <>
                             <TextField
@@ -98,28 +103,30 @@ function Exercise({runs, close}: {runs: Run[]; close: () => void}) {
                                 size="small"
                                 label={t('operations.run')}
                                 value={index}
-                                onChange={e => {
-                                    setIndex(Number(e.target.value))
-                                    setStep(0)
-                                    setDelay(0)
-                                }}>
-                                {runs.map((r, i) => (
-                                    <MenuItem key={r.id} value={i} sx={{whiteSpace: 'normal'}}>
-                                        {i + 1} / {runs.length} · {r.label}
+                                disabled={offline}
+                                onChange={e =>
+                                    dispatch({type: 'select', index: Number(e.target.value)})
+                                }>
+                                {state.runs.map((r, i) => (
+                                    <MenuItem
+                                        key={r.id}
+                                        value={i}
+                                        disabled={r.phase === 'finished'}
+                                        sx={{whiteSpace: 'normal'}}>
+                                        {i + 1} / {runs.length} · {r.label} ·{' '}
+                                        {t(`drill.${r.phase}`)}
                                     </MenuItem>
                                 ))}
                             </TextField>
-                            <Box sx={{borderLeft: 4, borderColor: 'primary.main', pl: 2}}>
+                            <Box
+                                sx={{borderLeft: 4, borderColor: 'primary.main', pl: 2}}
+                                aria-live="polite">
                                 <Typography variant="body2" color="text.secondary">
-                                    {t(
-                                        (
-                                            [
-                                                'operations.waiting',
-                                                'operations.called',
-                                                'operations.running',
-                                            ] as const
-                                        )[step],
-                                    )}
+                                    {current.phase === 'pending'
+                                        ? t('drill.pending')
+                                        : current.phase === 'finished'
+                                          ? t('drill.finished')
+                                          : t(`operations.${current.phase}`)}
                                 </Typography>
                                 <Typography variant="h3" sx={{fontVariantNumeric: 'tabular-nums'}}>
                                     {label(current)}
@@ -127,51 +134,165 @@ function Exercise({runs, close}: {runs: Run[]; close: () => void}) {
                                 <Typography sx={{overflowWrap: 'anywhere'}}>
                                     {current.label}
                                 </Typography>
+                                {current.restarts > 0 && (
+                                    <Typography color="text.secondary" variant="body2">
+                                        {t('drill.restarts', {total: current.restarts})}
+                                    </Typography>
+                                )}
                             </Box>
-                            <TextField
-                                select
-                                size="small"
-                                label={t('operations.delay')}
-                                value={delay}
-                                disabled={step > 0}
-                                onChange={e => setDelay(Number(e.target.value))}>
-                                {[0, 5, 10, 15, 20, 30, 45, 60].map(n => (
-                                    <MenuItem key={n} value={n}>
-                                        {n} min
-                                    </MenuItem>
-                                ))}
-                            </TextField>
+                            {current.phase === 'waiting' && (
+                                <TextField
+                                    select
+                                    size="small"
+                                    label={t('operations.delay')}
+                                    value={current.delay}
+                                    onChange={e =>
+                                        dispatch({type: 'delay', minutes: Number(e.target.value)})
+                                    }>
+                                    {[0, 5, 10, 15, 20, 30, 45, 60].map(n => (
+                                        <MenuItem key={n} value={n}>
+                                            {n} min
+                                        </MenuItem>
+                                    ))}
+                                </TextField>
+                            )}
+                            {(current.phase === 'running' || current.phase === 'pending') && (
+                                <Box
+                                    sx={{
+                                        border: 1,
+                                        borderColor: 'divider',
+                                        borderRadius: 2,
+                                        p: 1.5,
+                                    }}>
+                                    <Stack
+                                        direction="row"
+                                        gap={1}
+                                        alignItems="baseline"
+                                        flexWrap="wrap">
+                                        <Typography
+                                            variant="h2"
+                                            component="span"
+                                            sx={{fontVariantNumeric: 'tabular-nums'}}>
+                                            {duration(current.elapsed)}
+                                        </Typography>
+                                        <Typography variant="body2" color="text.secondary">
+                                            {t('drill.clock')}
+                                        </Typography>
+                                    </Stack>
+                                    {current.phase === 'running' && (
+                                        <Stack
+                                            direction="row"
+                                            useFlexGap
+                                            flexWrap="wrap"
+                                            gap={1}
+                                            sx={{mt: 1}}>
+                                            {([30, 60, 300] as const).map(seconds => (
+                                                <Button
+                                                    variant="outlined"
+                                                    sx={{
+                                                        minWidth: 0,
+                                                        flex: 1,
+                                                        px: 0.5,
+                                                        whiteSpace: 'nowrap',
+                                                    }}
+                                                    key={seconds}
+                                                    onClick={() =>
+                                                        dispatch({type: 'tick', seconds})
+                                                    }>
+                                                    + {duration(seconds)}
+                                                </Button>
+                                            ))}
+                                        </Stack>
+                                    )}
+                                </Box>
+                            )}
+                            {offline && (
+                                <Alert severity="warning">
+                                    {current.phase === 'pending'
+                                        ? t('drill.buffer')
+                                        : t('drill.disconnected')}
+                                </Alert>
+                            )}
+                            {current.phase === 'waiting' && (
+                                <Button
+                                    variant="contained"
+                                    onClick={() => dispatch({type: 'call'})}>
+                                    {t('operations.call')}
+                                </Button>
+                            )}
+                            {current.phase === 'called' && (
+                                <>
+                                    <Button
+                                        variant="contained"
+                                        onClick={() => dispatch({type: 'start'})}>
+                                        {t('operations.start')}
+                                    </Button>
+                                    <Button onClick={() => dispatch({type: 'withdraw'})}>
+                                        {t('drill.withdraw')}
+                                    </Button>
+                                </>
+                            )}
+                            {current.phase === 'running' && (
+                                <>
+                                    <Button
+                                        variant="contained"
+                                        onClick={() => dispatch({type: 'finish'})}>
+                                        {t('operations.finish')}
+                                    </Button>
+                                    {!offline && (
+                                        <Button
+                                            variant="outlined"
+                                            onClick={() => dispatch({type: 'falseStart'})}>
+                                            {t('drill.falseStart')}
+                                        </Button>
+                                    )}
+                                </>
+                            )}
+                            {(current.phase === 'running' || offline) && (
+                                <Button
+                                    variant={offline ? 'contained' : 'outlined'}
+                                    onClick={() => dispatch({type: 'network'})}>
+                                    {offline ? t('drill.restore') : t('drill.interrupt')}
+                                </Button>
+                            )}
                             {next && (
                                 <Typography variant="body2">
-                                    {t('operations.next', {
-                                        time:
-                                            next.time.slice(0, 10) === current.time.slice(0, 10)
-                                                ? label(next)
-                                                : format(parseISO(next.time), t('format.datetime')),
-                                        name: next.label,
-                                    })}
+                                    {t('drill.next', {time: label(next), name: next.label})}
                                 </Typography>
                             )}
-                            <Button variant="contained" onClick={advance}>
-                                {step === 0
-                                    ? t('operations.call')
-                                    : step === 1
-                                      ? t('operations.start')
-                                      : t('operations.finish')}
-                            </Button>
                         </>
                     ) : (
                         <Alert severity="success">{t('operations.complete')}</Alert>
                     )}
+                    {finished.length > 0 && (
+                        <Box>
+                            <Typography variant="subtitle2">{t('drill.summary')}</Typography>
+                            {finished.map(r => (
+                                <Stack
+                                    direction="row"
+                                    key={r.id}
+                                    justifyContent="space-between"
+                                    gap={1}
+                                    sx={{borderTop: 1, borderColor: 'divider', py: 1}}>
+                                    <Typography variant="body2" sx={{overflowWrap: 'anywhere'}}>
+                                        {label(r)} · {r.label}
+                                        {r.restarts > 0
+                                            ? ' · ' + t('drill.restarts', {total: r.restarts})
+                                            : ''}
+                                    </Typography>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{fontVariantNumeric: 'tabular-nums'}}>
+                                        {r.elapsed ? duration(r.elapsed) : '–'}
+                                    </Typography>
+                                </Stack>
+                            ))}
+                        </Box>
+                    )}
                 </Stack>
             </DialogContent>
             <DialogActions>
-                <Button
-                    onClick={() => {
-                        setIndex(0)
-                        setDelay(0)
-                        setStep(0)
-                    }}>
+                <Button onClick={() => dispatch({type: 'restart'})}>
                     {t('operations.restart')}
                 </Button>
                 <Button onClick={close}>{t('common.close')}</Button>

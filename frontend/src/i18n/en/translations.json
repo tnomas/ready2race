@@ -6621,5 +6621,23 @@
     "pending": "Assignment pending",
     "remaining": "Starting places without a destination in the next round: {{total}}.",
     "open": "Go to {{round}}"
+  },
+  "drill": {
+    "count": "{{done}} of {{total}} heats completed",
+    "restarts": "False starts {{total}}",
+    "finished": "Finished",
+    "pending": "Finish time awaiting sync",
+    "running": "Racing",
+    "called": "Called",
+    "waiting": "Scheduled",
+    "withdraw": "Undo call",
+    "falseStart": "Simulate a false start",
+    "interrupt": "Simulate connection loss",
+    "disconnected": "Simulated outage. Advance the practice clock and record the finish.",
+    "buffer": "This finish is held only in this exercise. Restore the simulated connection to complete the heat.",
+    "restore": "Restore simulated connection",
+    "clock": "Practice clock · min and sec",
+    "summary": "Completed practice heats · Duration in min and sec",
+    "next": "Next open heat · {{time}} · {{name}}"
   }
 }

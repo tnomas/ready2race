@@ -6621,5 +6621,23 @@
     "pending": "Afventer tildeling",
     "remaining": "Startpladser uden tildeling i næste runde: {{total}}.",
     "open": "Gå til {{round}}"
+  },
+  "drill": {
+    "count": "{{done}} af {{total}} løb gennemført",
+    "restarts": "Tyvstarter {{total}}",
+    "finished": "Afsluttet",
+    "pending": "Sluttid afventer synkronisering",
+    "running": "I gang",
+    "called": "Kaldt til start",
+    "waiting": "Planlagt",
+    "withdraw": "Fortryd opkald",
+    "falseStart": "Simuler tyvstart",
+    "interrupt": "Simuler tab af forbindelse",
+    "disconnected": "Simuleret udfald. Stil øvelsesuret frem og registrer målgangen.",
+    "buffer": "Målgangen er kun gemt i denne øvelse. Genopret den simulerede forbindelse for at afslutte løbet.",
+    "restore": "Genopret simuleret forbindelse",
+    "clock": "Øvelsesur · min. og sek.",
+    "summary": "Afsluttede øvelsesløb · Varighed i min. og sek.",
+    "next": "Næste åbne løb · {{time}} · {{name}}"
   }
 }

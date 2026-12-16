@@ -52,3 +52,7 @@ Der Laufdialog zeigte nach einem im Browser unterbrochenen Zeitplanabruf den Neu
 ## Siebter Abschnitt
 
 Zeitplan und Durchführung warten bei Änderungsmeldungen langsame Antworten ab. Der Sicherheitstakt zählt ab Antwort, Netzrückkehr und Vordergrund lösen einen Abgleich aus. Offene Runden behalten ihren Zustand. Nach einem Fehler zeigt die Durchführung auch bei abgeschalteter Automatik den letzten Stand und einen Neuversuch. Die Zeitplanprobe bleibt bei Netzfehler oder HTTP 503 geöffnet, der letzte Notfallplan verfügbar. Bei HTTP 403 wird die Kopie verworfen. Lokale Browserproben mit simulierten Antworten, fünf Netzmeldungen während eines langsamen Abrufs, offener Laufbearbeitung und Wiederanlauf. 2916 Tests in 246 Dateien, Build und ESLint bestanden. Ausstehend sind insbesondere der Abgleich zwischen realen Geräten und die Konfliktprüfung bei konkurrierenden Schreibzugriffen.
+
+## Achter Abschnitt
+
+Die lokale Generalprobe hat eine manuell schaltbare Übungsuhr, Aufrufrücknahme, Fehlstart, simuliertes Funkloch mit vorgemerktem Zieleinlauf und eine Zusammenfassung. Beim Wechsel bleiben die einzelnen Läufe erhalten. Nur beendete Probeläufe zählen für den Fortschritt. Der dunkle Verwaltungsmodus hält in Dialogen und beim Überfahren von Primärknöpfen den Kontrast. 2920 Tests in 247 Dateien, Build und ESLint bestanden. Im Browser bei 375 Pixeln Fehlstart, 30 Sekunden, Unterbrechung, Rückkehr und Neustart ohne schreibende API-Anfrage geprüft. Die Simulation ist flüchtig und testet weder Serverwarteschlangen noch Geräte. Die Mehrpersonenprobe bleibt offen.

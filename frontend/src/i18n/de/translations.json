@@ -6608,7 +6608,7 @@
     "discard": "Nur die angezeigten Zeiten dieser Veranstaltung werden unwiderruflich gelöscht. Anzahl: {{total}}.",
     "scheduleAsOf": "Zeitplan vom {{date}}",
     "lastKnown": "Verbindung unterbrochen. Der Check zeigt den zuletzt geladenen Zeitplan.",
-    "executionStale": "Abgleich fehlgeschlagen. Die angezeigten Läufe sind vom Stand um {{time}}. Prüfe vor Änderungen den aktuellen Stand."
+    "executionStale": "Abgleich fehlgeschlagen. Die Laufdaten sind von {{time}}. Aktualisiere sie vor Änderungen."
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",
@@ -6621,5 +6621,23 @@
     "pending": "Zuordnung offen",
     "remaining": "Startplätze ohne Zuordnung zur nächsten Runde: {{total}}.",
     "open": "Zu {{round}}"
+  },
+  "drill": {
+    "count": "{{done}} von {{total}} Läufen geübt",
+    "restarts": "Fehlstarts {{total}}",
+    "finished": "Beendet",
+    "pending": "Zielzeit wartet auf Abgleich",
+    "running": "Unterwegs",
+    "called": "Aufgerufen",
+    "waiting": "Geplant",
+    "withdraw": "Aufruf zurücknehmen",
+    "falseStart": "Fehlstart simulieren",
+    "interrupt": "Funkloch simulieren",
+    "disconnected": "Simuliertes Funkloch. Lass die Übungsuhr weiterlaufen und erfasse den Zieleinlauf.",
+    "buffer": "Der Zieleinlauf ist nur in dieser Übung vorgemerkt. Stelle die Übungsverbindung wieder her, um den Lauf abzuschließen.",
+    "restore": "Übungsverbindung wiederherstellen",
+    "clock": "Übungsuhr · Min. und Sek.",
+    "summary": "Abgeschlossene Übungsläufe · Laufzeit in Min. und Sek.",
+    "next": "Nächster offener Lauf · {{time}} · {{name}}"
   }
 }

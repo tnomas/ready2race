@@ -55,6 +55,9 @@ export const adminTheme = (outer: Theme, dark = false): Theme => {
             },
         })
 
+    const primary = tone(palette.primary.main, palette.primary.light)
+    // MUI dunkelt gefüllte Knöpfe beim Überfahren ab. Auch darauf muss die Schrift lesbar bleiben.
+    if (dark) primary.dark = readableColor(primary.dark, primary.contrastText)
     const flatPaper = {boxShadow: 'none', border: `1px solid ${border}`}
 
     return createTheme(
@@ -63,7 +66,7 @@ export const adminTheme = (outer: Theme, dark = false): Theme => {
         {...outer, palette: {...palette, contrastThreshold: 4.5}},
         {
             palette: {
-                primary: tone(palette.primary.main, palette.primary.light),
+                primary,
                 // Vom Mandanten nicht gesetzt; statt MUI-Lila ein ruhiges Grau aus der Textfarbe.
                 secondary: tone(palette.text.secondary),
                 success: tone(palette.success.main),
@@ -140,6 +143,9 @@ export const adminTheme = (outer: Theme, dark = false): Theme => {
                 },
                 MuiPaper: {
                     styleOverrides: {
+                        // Die weiße Aufhellung hoher Ebenen würde den Kontrast der auf
+                        // paper abgestimmten Aktionen in Dialogen und Menüs verringern.
+                        ...(dark ? {elevation: {backgroundImage: 'none'}} : {}),
                         outlined: {borderColor: border},
                         rounded: {borderRadius: CONTAINER_RADIUS},
                         // Flache Inhaltsflächen: Rahmen statt Schatten. Schwebendes (Menü 8,
