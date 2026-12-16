@@ -6605,6 +6605,8 @@
     "backupMarks": "Gem viste tider som JSON",
     "storageError": "Enhedens lager er ikke tilgængeligt. Prøv igen.",
     "otherEvents": "Tider fra andre arrangementer på denne enhed: {{total}}. Åbn det relevante arrangement for at administrere dem.",
-    "discard": "Kun de viste tider for dette arrangement slettes permanent. Antal: {{total}}."
+    "discard": "Kun de viste tider for dette arrangement slettes permanent. Antal: {{total}}.",
+    "scheduleAsOf": "Tidsplan fra {{date}}",
+    "lastKnown": "Forbindelsen er afbrudt. Kontrollen viser den senest indlæste tidsplan."
   }
 }

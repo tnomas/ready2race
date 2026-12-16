@@ -40,3 +40,7 @@ Nächste Schritte zur Synchronisation und Progression. In CompetitionExecution.t
 ## Vierter Abschnitt
 
 Der Laufdialog lädt die Zeitplanbindung bei jedem Öffnen und zeigt bei Ladefehlern einen Neuversuch. Anzeige und Speichern verwenden dieselbe verwaltete Startzeit. 2908 Tests, Build und ESLint bestanden. Zuerst diesen Dialog im Browser bei Netzabbruch und geänderter Startzeit prüfen, danach Statussynchronisation und Progressionsvisualisierung wie oben fortsetzen.
+
+## Fünfter Abschnitt
+
+Der Laufdialog zeigte nach einem im Browser unterbrochenen Zeitplanabruf den Neuversuch und danach die geänderte Zeit 11:22 aus dem simulierten Zeitplan. Startseite und Veranstaltungscheck nutzen gemeinsam den Änderungskanal mit gestrecktem Polling und Nachladen bei Netzrückkehr. Während eines laufenden Abrufs werden Änderungen einmal nachgeholt. Im Browser blieb die Probe beim Netzabbruch im begonnenen Schritt, der Check kennzeichnete den letzten Stand und sprang nach Rückkehr auf sechs abgeschlossene Läufe. Der Schichtplan wird alle zwei Minuten geprüft. 2910 Tests in 244 Dateien, Build und ESLint bestanden. Kein Test mit zwei physischen Geräten.

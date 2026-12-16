@@ -1,3 +1,5 @@
+import {useRefreshAfterChange} from '@utils/eventChange/useRefreshAfterChange'
+import {stretchedPollMs} from '@utils/eventChange/eventChangePush'
 import {StartCheck} from './StartCheck'
 import {operatingPhase} from './operations'
 import {PlanReview} from './PlanReview'
@@ -30,7 +32,8 @@ import {useLocation} from '@tanstack/react-router'
 import type {CrumbLink} from '@utils/navigation/breadcrumbs'
 import {planStatus} from './guide'
 
-export function EventGuide({event, days}: {event: EventDto; days: string[]}) {
+type GuideProps = {event: EventDto; days: string[]; version: number; connected: boolean}
+export function EventGuide({event, days, version, connected}: GuideProps) {
     const user = useUser()
     const timing = useAppActive('timing') && user.checkPrivilege(updateTimingGlobal)
     if (
@@ -45,10 +48,19 @@ export function EventGuide({event, days}: {event: EventDto; days: string[]}) {
         event.challengeEvent
     )
         return null
-    return <Preparation timing={timing} key={event.id} event={event} days={days} />
+    return (
+        <Preparation
+            version={version}
+            connected={connected}
+            timing={timing}
+            key={event.id}
+            event={event}
+            days={days}
+        />
+    )
 }
 
-function Preparation({event, days, timing}: {event: EventDto; days: string[]; timing: boolean}) {
+function Preparation({event, days, timing, version, connected}: GuideProps & {timing: boolean}) {
     const {t} = useTranslation(undefined, {keyPrefix: 'learning.guide'})
     const user = useUser()
     const {t: label} = useTranslation()
@@ -81,6 +93,7 @@ function Preparation({event, days, timing}: {event: EventDto; days: string[]; ti
         onResponse: () => setShiftOffline(false),
         preCondition: () => loadShifts,
         deps: [loadShifts, id],
+        autoReloadInterval: 120000,
     })
     const system = useFetch(signal => getEventTimingConfig({signal, path: {eventId: id}}), {
         preCondition: () => timing && !hidden,
@@ -97,8 +110,10 @@ function Preparation({event, days, timing}: {event: EventDto; days: string[]; ti
             if (data) setAsOf(Date.now())
         },
         preCondition: () => loadPlan,
-        deps: [loadPlan, id],
+        deps: [loadPlan, id, connected],
+        autoReloadInterval: stretchedPollMs(30000, connected),
     })
+    useRefreshAfterChange(version, loadPlan, schedule.pending, schedule.reload)
     const dayLink = useSettingsLink(id, {list: 'days'})
     const registration = useSettingsLink(id, {section: 'registrations'})
     const publish = useSettingsLink(id, {section: 'publication'})
@@ -191,12 +206,12 @@ function Preparation({event, days, timing}: {event: EventDto; days: string[]; ti
                     {t('hide')}
                 </Button>
             </Stack>
-            {(loadPlan && (list.error || schedule.error || offline)) || (timing && system.error) ? (
+            {(loadPlan && (list.error || schedule.error || (offline && !schedule.data))) ||
+            (timing && system.error) ? (
                 <Alert severity="warning" action={<Button onClick={refresh}>{t('retry')}</Button>}>
                     {t('unknown')}
                 </Alert>
-            ) : (loadPlan && (!status || list.pending || schedule.pending)) ||
-              (timing && system.pending) ? (
+            ) : (loadPlan && (!status || list.pending)) || (timing && system.pending) ? (
                 <LinearProgress aria-label={t('title')} />
             ) : (
                 <>
@@ -220,7 +235,7 @@ function Preparation({event, days, timing}: {event: EventDto; days: string[]; ti
                                             flexWrap="wrap"
                                             gap={1}>
                                             <Typography color="text.secondary" variant="body2">
-                                                {label('operations.asOf', {
+                                                {label('operations.scheduleAsOf', {
                                                     date: format(asOf, label('format.datetime')),
                                                 })}
                                             </Typography>
@@ -228,11 +243,16 @@ function Preparation({event, days, timing}: {event: EventDto; days: string[]; ti
                                                 {label('operations.refresh')}
                                             </Button>
                                         </Stack>
+                                        {offline && (
+                                            <Alert severity="warning">
+                                                {label('operations.lastKnown')}
+                                            </Alert>
+                                        )}
                                         <PlanReview
                                             schedule={schedule.data}
                                             days={days}
                                             shifts={
-                                                loadShifts && !shiftOffline && !shifts.pending
+                                                loadShifts && !shiftOffline
                                                     ? shifts.data?.data
                                                     : undefined
                                             }

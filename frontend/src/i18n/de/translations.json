@@ -6605,6 +6605,8 @@
     "backupMarks": "Angezeigte Zeiten als JSON sichern",
     "storageError": "Der Gerätespeicher ist nicht erreichbar. Versuche es erneut.",
     "otherEvents": "Zeiten anderer Veranstaltungen auf diesem Gerät: {{total}}. Öffne die jeweilige Veranstaltung, um sie zu bearbeiten.",
-    "discard": "Nur die angezeigten Zeiten dieser Veranstaltung werden unwiderruflich gelöscht. Anzahl: {{total}}."
+    "discard": "Nur die angezeigten Zeiten dieser Veranstaltung werden unwiderruflich gelöscht. Anzahl: {{total}}.",
+    "scheduleAsOf": "Zeitplan vom {{date}}",
+    "lastKnown": "Verbindung unterbrochen. Der Check zeigt den zuletzt geladenen Zeitplan."
   }
 }

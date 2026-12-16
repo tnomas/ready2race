@@ -1,6 +1,9 @@
+import {useRefreshAfterChange} from '@utils/eventChange/useRefreshAfterChange'
+import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket'
+import {stretchedPollMs} from '@utils/eventChange/eventChangePush'
 import {canRegisterClub} from '@contexts/user/scopeUser.ts'
 import {EventGuide} from '../../learn/EventGuide'
-import {ReactNode, useState} from 'react'
+import {ReactNode, useState, useEffect} from 'react'
 import {
     Box,
     Card,
@@ -90,18 +93,30 @@ const EventStartPage = ({
     const showRaceStatus = apps.some(
         app => app.id === 'raceOffice' && app.visibleAreas.some(a => a.id === 'raceDay'),
     )
+    const [version, notify] = useState(0)
+    const {connected} = useEventChangeSocket(showRaceStatus ? event.id : null, () =>
+        notify(n => n + 1),
+    )
+    useEffect(() => {
+        if (!showRaceStatus) return
+        const online = () => notify(n => n + 1)
+        window.addEventListener('online', online)
+        return () => window.removeEventListener('online', online)
+    }, [showRaceStatus])
     const [offline, setOffline] = useState(false)
     const {
         data: loadedMatches,
+        pending: matchesPending,
         error: matchError,
         reload: retryMatches,
     } = useFetch(signal => getEventMatches({signal, path: {eventId: event.id}}), {
         preCondition: () => showRaceStatus,
-        deps: [showRaceStatus, event.id],
-        autoReloadInterval: 30000,
+        deps: [showRaceStatus, event.id, connected],
+        autoReloadInterval: stretchedPollMs(30000, connected),
         onPanic: () => setOffline(true),
         onResponse: () => setOffline(false),
     })
+    useRefreshAfterChange(version, showRaceStatus, matchesPending, retryMatches)
     const matches = showRaceStatus && !offline ? loadedMatches : null
 
     const guide = daysError ? (
@@ -113,7 +128,7 @@ const EventStartPage = ({
     ) : daysPending ? (
         <LoadingState />
     ) : (
-        <EventGuide event={event} days={eventDays} />
+        <EventGuide event={event} days={eventDays} version={version} connected={connected} />
     )
     const range = eventDateRange(eventDays)
     const formatDay = (date: string) => format(parseISO(date), t('format.date'))
