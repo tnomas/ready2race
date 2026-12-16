@@ -6600,6 +6600,7 @@
     "stale": "Tidsplanen er ændret. Luk dialogen, og opret en ny forhåndsvisning.",
     "difference": "Korte intervaller før {{previous}}, efter {{after}}. Nye tilfælde {{added}}.",
     "uncertain": "Ændringen blev ikke bekræftet. Luk dialogen, og kontrollér den genindlæste tidsplan, før du flytter igen.",
-    "affected": "Ændrede starttider i forhåndsvisningen: {{total}}"
+    "affected": "Ændrede starttider i forhåndsvisningen: {{total}}",
+    "notConfirmed": "Handlingen blev ikke bekræftet. Kontrollér den opdaterede tidsplan, før du prøver igen."
   }
 }

@@ -1,6 +1,6 @@
+import {useSchedulePreview} from './useSchedulePreview'
 import {StartCheck} from '../../../learn/StartCheck'
-import {runRequest, isRequestNetworkError} from '@utils/request'
-import {useEffect, useMemo, useState, useRef} from 'react'
+import {useEffect, useMemo, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {FormContainer, useForm, useWatch} from 'react-hook-form-mui'
 import {
@@ -29,7 +29,7 @@ import {SubmitButton} from '@components/form/SubmitButton.tsx'
 import {shiftEventSchedule} from '@api/sdk.gen.ts'
 import {EventScheduleSlotDto, ShiftMode, ShiftScheduleRequest} from '@api/types.gen.ts'
 import {useFeedback} from '@utils/hooks.ts'
-import {buildShiftPreviewRows, defaultFromSlotId, slotLabel, slotsAfter} from './common.ts'
+import {defaultFromSlotId, slotLabel, slotsAfter} from './common.ts'
 import {ScheduleErrorText, shiftErrorText} from './scheduleError.ts'
 import {parseShiftMinutes} from './shiftMinutes.ts'
 
@@ -85,26 +85,7 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
 
     const formContext = useForm<ShiftForm>({defaultValues: blankValues(slots)})
 
-    const [previewRows, setPreviewRows] = useState<ReturnType<typeof buildShiftPreviewRows> | null>(
-        null,
-    )
-    const [previewSnapshot, setPreviewSnapshot] = useState<string | null>(null)
     const [previewError, setPreviewError] = useState<ScheduleErrorText | null>(null)
-    const [previewing, setPreviewing] = useState(false)
-    const [applying, setApplying] = useState(false)
-    const busy = useRef(false)
-    const [uncertain, setUncertain] = useState(false)
-
-    useEffect(() => {
-        if (open) {
-            formContext.reset(blankValues(slots))
-            setUncertain(false)
-            setPreviewRows(null)
-            setPreviewSnapshot(null)
-            setPreviewError(null)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open])
 
     const mode = useWatch({control: formContext.control, name: 'mode'})
     const fromSlotId = useWatch({control: formContext.control, name: 'fromSlotId'})
@@ -130,7 +111,6 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
 
     // Vorschau gilt nur so lange als gültig, wie sich seit dem letzten Vorschau-Aufruf kein
     // Formularfeld geändert hat - jede Änderung "entwertet" sie, "Anwenden" bleibt dann gesperrt.
-    const previewStale = previewSnapshot !== null && previewSnapshot !== JSON.stringify(watched)
 
     // Server-Meldungen nennen Slot und Zeitpunkt nur als ID bzw. ISO-Zeit; lesbar macht sie erst
     // die Slot-Liste, die dieser Dialog ohnehin hat. Ein Slot, der über den Renntag hinausrutscht,
@@ -147,82 +127,41 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
         [slots, t],
     )
 
-    const runPreview = async (data: ShiftForm) => {
-        if (busy.current || uncertain) return
-        busy.current = true
-        setPreviewRows(null)
-        setPreviewSnapshot(null)
+    const {
+        previewRows,
+        previewSnapshot,
+        previewing,
+        applying,
+        problem,
+        resetPreview,
+        close,
+        preview,
+        apply,
+    } = useSchedulePreview(slots, onClose, reloadData, error => {
+        if (error.status?.value === 422) setPreviewError(shiftErrorText(error, errorContext))
+        else feedback.error(t('common.error.unexpected'))
+    })
+    const request = (data: ShiftForm) => (dryRun: boolean) =>
+        shiftEventSchedule({path: {eventId}, body: toRequest(data, dryRun)})
+    const runPreview = (data: ShiftForm) => {
         setPreviewError(null)
-        const {data: result, error} = await runRequest(setPreviewing, () =>
-            shiftEventSchedule({
-                path: {eventId},
-                body: toRequest(data, true),
-            }),
-        ).finally(() => {
-            busy.current = false
-        })
-        if (isRequestNetworkError(error)) {
-            feedback.error(t('common.error.network'))
-            return
-        }
-        if (error) {
-            setPreviewRows(null)
-            setPreviewSnapshot(null)
-            if (error.status.value === 422) {
-                setPreviewError(shiftErrorText(error, errorContext))
-            } else {
-                feedback.error(t('common.error.unexpected'))
-            }
-        } else if (result) {
-            setPreviewRows(buildShiftPreviewRows(result.entries, slots))
-            setPreviewSnapshot(JSON.stringify(data))
-        }
+        return preview(JSON.stringify(data), request({...data}))
     }
-
-    const handleApply = async () => {
-        if (!previewRows || previewStale || busy.current || uncertain) {
-            return
-        }
-        busy.current = true
-        const {error, data: result} = await runRequest(setApplying, () =>
-            shiftEventSchedule({
-                path: {eventId},
-                body: toRequest(formContext.getValues(), false),
-            }),
-        ).finally(() => {
-            busy.current = false
-        })
-        if (isRequestNetworkError(error) || (!error && !result?.applied)) {
-            setPreviewRows(null)
-            setPreviewSnapshot(null)
-            setUncertain(true)
-            return
-        }
-        if (error) {
-            // Zwischen Vorschau und Anwenden kann sich der Zeitplan geändert haben (Zeitnahme,
-            // zweiter Nutzer) - dann trifft dieselbe Ablehnung wie in der Vorschau zu und verdient
-            // dieselbe Meldung, statt in einem pauschalen "unerwarteter Fehler" zu verschwinden.
-            if (error.status.value === 422) {
-                setPreviewRows(null)
-                setPreviewSnapshot(null)
-                setPreviewError(shiftErrorText(error, errorContext))
-            } else {
-                feedback.error(t('common.error.unexpected'))
-            }
-        } else {
-            reloadData()
-            onClose()
-        }
+    const handleApply = () => {
+        const data = {...formContext.getValues()}
+        return apply(JSON.stringify(data), request(data))
     }
-
     const changed = previewRows?.filter(row => row.changed).length ?? 0
-    const canApply = changed > 0 && !previewStale && !applying && !previewing && !uncertain
-    const close = () => {
-        if (busy.current) return
-        if (uncertain) reloadData()
-        onClose()
-    }
-
+    const previewStale = previewSnapshot !== null && previewSnapshot !== JSON.stringify(watched)
+    const canApply = changed > 0 && !previewStale && !applying && !previewing && !problem
+    useEffect(() => {
+        if (open) {
+            formContext.reset(blankValues(slots))
+            resetPreview()
+            setPreviewError(null)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open])
     return (
         <BaseDialog open={open} onClose={close} maxWidth={'sm'}>
             <DialogTitle>{t('event.schedule.shift.title')}</DialogTitle>
@@ -302,7 +241,15 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
                                 {t(previewError.key, previewError.values)}
                             </Alert>
                         )}
-                        {uncertain && <Alert severity="warning">{t('operations.uncertain')}</Alert>}
+                        {problem && (
+                            <Alert severity="warning">
+                                {t(
+                                    problem === 'uncertain'
+                                        ? 'operations.uncertain'
+                                        : 'operations.stale',
+                                )}
+                            </Alert>
+                        )}
                         {previewRows && !previewStale && (
                             <>
                                 <Typography>
@@ -364,7 +311,7 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
                     <Button onClick={close} disabled={previewing || applying}>
                         {t('common.cancel')}
                     </Button>
-                    <SubmitButton disabled={applying || uncertain} submitting={previewing}>
+                    <SubmitButton disabled={applying || !!problem} submitting={previewing}>
                         {t('event.schedule.shift.preview')}
                     </SubmitButton>
                     <SubmitButton

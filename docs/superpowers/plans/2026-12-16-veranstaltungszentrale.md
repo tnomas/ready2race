@@ -24,3 +24,9 @@ Neue Ausrichter sollen eine erste Veranstaltung selbstständig durchführen kön
 ## Prüfstand
 
 Erster Abschnitt lokal ab 6870d46af. 2901 Frontendtests in 242 Dateien, Build und ESLint der geänderten Dateien erfolgreich. Lokale ADH-Demo mit vier prüfbaren und zwei ungeklärten Läufen. Browserproben auf Telefonbreite und Desktop. Versand, echte Zeitplanänderungen und Rechnungen bleiben aus. Die Verschiebung wurde mit abgefangenen Anfragen inkl. Verbindungsabbrüchen geprüft. Kein geändertes Datenbankschema.
+
+## Zweiter Abschnitt
+
+Verschieben und Vorziehen teilen Schutz vor Doppelklick und unbestätigten Änderungen. Vor dem Anwenden werden die Ergebnisse einer zweiten Vorschau verglichen. Das Zeitfenster zwischen dieser Prüfung und dem Schreiben bleibt offen, bis der Server selbst eine Revision prüft. Direkte Aktionen wie Aufruf, Absage, Ist-Start, Beenden und Wiederöffnen berücksichtigen Netzfehler. 2906 Tests in 243 Dateien, Build und ESLint bestanden. Im Browser wurden ein geänderter Stand und ein Abbruch beim Anwenden simuliert.
+
+Zusätzlicher Auftrag vom 16.12.2026 für alle Abschnitte. Laufstatus über alle Arbeitsplätze zuverlässig abgleichen und das Weiterkommen verständlicher darstellen. Fachregeln für Zustand, Wertung und Progression erhalten. Besonders Statuswechsel bei Funklöchern prüfen, Ansichten aus vorhandenen gemeinsamen Ableitungen speisen und Herkunft sowie Ziel jedes Platzes herausarbeiten.

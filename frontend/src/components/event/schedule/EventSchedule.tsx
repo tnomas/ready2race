@@ -1,3 +1,5 @@
+import {isRequestNetworkError, runRequest} from '@utils/request'
+import type {NetworkError} from '@utils/hooks'
 import {StartCheck} from '../../../learn/StartCheck'
 import {ErrorState} from '@components/ui'
 import {PlanTools} from '../../../learn/Rehearsal'
@@ -320,7 +322,12 @@ const EventSchedule = ({event}: Props) => {
     // Warum die Slot-Aktion abgelehnt wurde, statt des bisherigen "Es ist ein Fehler aufgetreten".
     // [fallback] erlaubt der aufrufenden Aktion, für den unbekannten Rest bei ihrer eigenen,
     // spezifischeren Sammelmeldung zu bleiben (z. B. "Löschen fehlgeschlagen").
-    const showSlotActionError = (error: ScheduleApiError, fallback?: string) => {
+    const showSlotActionError = (error: ScheduleApiError | NetworkError, fallback?: string) => {
+        if (isRequestNetworkError(error)) {
+            setOffline(true)
+            feedback.error(t('operations.notConfirmed'))
+            return
+        }
         const {key, values} = slotActionErrorText(error)
         feedback.error(
             key === slotActionUnexpectedKey && fallback !== undefined ? fallback : t(key, values),
@@ -359,7 +366,9 @@ const EventSchedule = ({event}: Props) => {
 
     const handleDelete = (slot: EventScheduleSlotDto) => {
         confirmAction(async () => {
-            const {error} = await deleteScheduleSlot({path: {eventId, slotId: slot.id}})
+            const {error} = await runRequest(undefined, () =>
+                deleteScheduleSlot({path: {eventId, slotId: slot.id}}),
+            )
             if (error) {
                 showSlotActionError(
                     error,
@@ -378,7 +387,9 @@ const EventSchedule = ({event}: Props) => {
             : 0
         confirmAction(
             async () => {
-                const {error} = await skipScheduleSlot({path: {eventId, slotId: slot.id}})
+                const {error} = await runRequest(undefined, () =>
+                    skipScheduleSlot({path: {eventId, slotId: slot.id}}),
+                )
                 if (error) {
                     showSlotActionError(error)
                 } else if (advanceOffer(data?.slots ?? [], slot) !== null) {
@@ -418,7 +429,9 @@ const EventSchedule = ({event}: Props) => {
     const handleUnskip = (slot: EventScheduleSlotDto) => {
         confirmAction(
             async () => {
-                const {error} = await unskipScheduleSlot({path: {eventId, slotId: slot.id}})
+                const {error} = await runRequest(undefined, () =>
+                    unskipScheduleSlot({path: {eventId, slotId: slot.id}}),
+                )
                 if (error) {
                     showSlotActionError(error)
                 } else {
@@ -453,7 +466,9 @@ const EventSchedule = ({event}: Props) => {
 
         confirmAction(
             async () => {
-                const {error} = await finishScheduleSlot({path: {eventId, slotId: slot.id}})
+                const {error} = await runRequest(undefined, () =>
+                    finishScheduleSlot({path: {eventId, slotId: slot.id}}),
+                )
                 if (error) {
                     showSlotActionError(error)
                 }
@@ -484,13 +499,15 @@ const EventSchedule = ({event}: Props) => {
     /** Ist-Start aus dem Büro — dasselbe „Läuft" wie im Schiedsrichter-Dashboard, ohne Dialog. */
     const handleMarkStarted = async (slot: EventScheduleSlotDto) => {
         if (!slot.matchId || !slot.competitionId) return
-        const {error} = await markMatchStartedFromExecution({
-            path: {
-                eventId,
-                competitionId: slot.competitionId,
-                competitionMatchId: slot.matchId,
-            },
-        })
+        const {error} = await runRequest(undefined, () =>
+            markMatchStartedFromExecution({
+                path: {
+                    eventId,
+                    competitionId: slot.competitionId!,
+                    competitionMatchId: slot.matchId!,
+                },
+            }),
+        )
         if (error) {
             showSlotActionError(error)
         }
@@ -515,13 +532,15 @@ const EventSchedule = ({event}: Props) => {
         if (!slot.matchId || !slot.competitionId) return
         confirmAction(
             async () => {
-                const {error} = await reopenMatch({
-                    path: {
-                        eventId,
-                        competitionId: slot.competitionId!,
-                        competitionMatchId: slot.matchId!,
-                    },
-                })
+                const {error} = await runRequest(undefined, () =>
+                    reopenMatch({
+                        path: {
+                            eventId,
+                            competitionId: slot.competitionId!,
+                            competitionMatchId: slot.matchId!,
+                        },
+                    }),
+                )
                 if (error) {
                     showSlotActionError(error)
                 }

@@ -6600,6 +6600,7 @@
     "stale": "Der Zeitplan hat sich geändert. Schließe den Dialog und erstelle eine neue Vorschau.",
     "difference": "Zu kurze Abstände vorher {{previous}}, nachher {{after}}. Neu hinzugekommen sind {{added}}.",
     "uncertain": "Die Änderung wurde nicht bestätigt. Schließe den Dialog und prüfe den neu geladenen Zeitplan, bevor du erneut verschiebst.",
-    "affected": "Geänderte Startzeiten in der Vorschau: {{total}}"
+    "affected": "Geänderte Startzeiten in der Vorschau: {{total}}",
+    "notConfirmed": "Die Aktion wurde nicht bestätigt. Prüfe den aktualisierten Zeitplan, bevor du sie wiederholst."
   }
 }
