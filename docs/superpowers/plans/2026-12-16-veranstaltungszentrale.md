@@ -48,3 +48,7 @@ Der Laufdialog zeigte nach einem im Browser unterbrochenen Zeitplanabruf den Neu
 ## Sechster Abschnitt
 
 „Wer kommt in welchen Lauf?“ verbindet den Zieleinlauf mit den Setzplätzen der Folgerunde. Das nutzt dieselbe Setzliste wie die Laufkarten, berücksichtigt manuelle Zuordnungen und zeigt doppelte oder unerreichbare Plätze. Bei offener Teamzahl bleibt die Aussage vorläufig. Gruppenrunden haben noch keine grafische Zuordnung. In der lokalen ADH-Demo bei 375 Pixeln und am Desktop geprüft, inklusive Fokussprung zum Finale. 2914 Tests in 245 Dateien, Build und ESLint bestanden. Keine Änderung der Wettkampfregeln.
+
+## Siebter Abschnitt
+
+Zeitplan und Durchführung warten bei Änderungsmeldungen langsame Antworten ab. Der Sicherheitstakt zählt ab Antwort, Netzrückkehr und Vordergrund lösen einen Abgleich aus. Offene Runden behalten ihren Zustand. Nach einem Fehler zeigt die Durchführung auch bei abgeschalteter Automatik den letzten Stand und einen Neuversuch. Die Zeitplanprobe bleibt bei Netzfehler oder HTTP 503 geöffnet, der letzte Notfallplan verfügbar. Bei HTTP 403 wird die Kopie verworfen. Lokale Browserproben mit simulierten Antworten, fünf Netzmeldungen während eines langsamen Abrufs, offener Laufbearbeitung und Wiederanlauf. 2916 Tests in 246 Dateien, Build und ESLint bestanden. Ausstehend sind insbesondere der Abgleich zwischen realen Geräten und die Konfliktprüfung bei konkurrierenden Schreibzugriffen.

@@ -1,3 +1,4 @@
+import {useEventRefresh} from '@utils/eventChange/useEventRefresh'
 import {
     createNextCompetitionRound,
     downloadRoundStartList,
@@ -17,7 +18,7 @@ import {
     AlertTitle,
     Box,
     Checkbox,
-    Chip,
+    Button,
     FormControlLabel,
     InputAdornment,
     Stack,
@@ -63,7 +64,6 @@ import FormInputDateTime from '@components/form/input/FormInputDateTime.tsx'
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined'
 import MoreTimeOutlinedIcon from '@mui/icons-material/MoreTimeOutlined'
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined'
-import SyncProblemIcon from '@mui/icons-material/SyncProblem'
 import InlineLink from '@components/InlineLink.tsx'
 import CompetitionExecutionRound from '@components/event/competition/excecution/CompetitionExecutionRound.tsx'
 import {executionMatchDomId} from '@components/event/competition/excecution/executionMatchDomId.ts'
@@ -96,8 +96,6 @@ import {
     refreshIntervalMs,
     syncStatus,
 } from '@components/event/competition/excecution/autoRefresh.ts'
-import {stretchedPollMs} from '@utils/eventChange/eventChangePush.ts'
-import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket.ts'
 import {
     CompetitionScopeProps,
     useCompetitionScope,
@@ -265,49 +263,6 @@ const CompetitionExecution = ({
     const anyDialogOpen = resultsDialogOpen || editMatchDialogOpen || resultImportMatch !== null
     const workingIntervalMs = refreshIntervalMs(autoRefresh, anyDialogOpen)
 
-    /**
-     * Neueste `reloadProgress`-Fassung für den Push-Kanal. Nötig, weil sich die beiden bedingen:
-     * der Takt unten braucht `pushConnected`, der Kanal braucht das Neuladen — und das entsteht
-     * erst im `useFetch` darunter. Die Ref bricht den Kreis, ohne die Reihenfolge zu verbiegen.
-     */
-    const reloadProgressRef = useRef<() => void>(() => {})
-
-    /**
-     * Die Durchführungsseite hängt am Veranstaltungs-Kanal, nicht nur am Takt. Am Renntag schreiben
-     * Schiedsrichter-Dashboard, Zeitnahme und Kette an denselben Läufen; bis hierher kam das erst
-     * mit dem nächsten Takt an — bei 60 Sekunden eine Minute, in der zwei Leute verschiedene Stände
-     * sehen. Der Push löst genau dasselbe Neuladen aus wie der Takt (`reloadProgress`), nichts
-     * anderes: der ETag-Weg darunter bleibt unangetastet, ein unveränderter Stand kommt weiterhin
-     * als 304 und die Seite rührt sich nicht. Genau diese Ruhe hält Scrollposition und aufgeklappte
-     * Runden — ein Push, der ins Leere lädt, kostet also nichts.
-     *
-     * Zwei Fälle liefern bewusst NICHT aus:
-     * - Offener Dialog: dieselbe Begründung wie beim Takt (die Liste unter der Eingabe darf sich
-     *   nicht verschieben). Nachgeladen wird beim Schließen — dafür braucht es hier nichts
-     *   Eigenes: `workingIntervalMs` wechselt dabei von `undefined` auf den Takt, und weil der
-     *   Wert in den `deps` des Abrufs steht, holt das Schließen den Stand ohnehin sofort nach.
-     * - Abgleich ausgeschaltet: „nicht automatisch nachladen" ist eine Ansage der Veranstaltung
-     *   (`event.execution_auto_refresh`) über die Seite, nicht über einen Übertragungsweg. Ein
-     *   Push, der die abgeschaltete Automatik hintenherum wieder einschaltet, wäre eine
-     *   Überraschung.
-     */
-    const {connected: pushConnected} = useEventChangeSocket(eventId, () => {
-        if (!autoRefresh.enabled || anyDialogOpen) {
-            return
-        }
-        reloadProgressRef.current()
-    })
-
-    // Solange der Kanal steht, ist der Takt nur noch das Sicherheitsnetz gegen stumm gestorbene
-    // Verbindungen (Proxy hält die Leitung, der Server hat den Abonnenten verloren) — er wird
-    // gestreckt statt abgeschaltet. Fällt der Kanal aus, gilt unverändert der eingestellte Takt;
-    // ohne Socket wird die Seite also nie schlechter als vorher. `undefined` (aus, oder Dialog
-    // offen) bleibt `undefined` — das ist die Aussage „keinen Wecker stellen", kein Zahlenwert.
-    const autoReloadInterval =
-        workingIntervalMs === undefined
-            ? undefined
-            : stretchedPollMs(workingIntervalMs, pushConnected)
-
     const {pending: progressDtoPending, reload: reloadProgress} = useFetch(
         signal =>
             getCompetitionExecutionProgress({
@@ -323,7 +278,6 @@ const CompetitionExecution = ({
                 cache: 'no-store',
             }),
         {
-            autoReloadInterval,
             onResponse: ({data, error, response}) => {
                 if (response.status === 304) {
                     // Unverändert: Hier wird bewusst nichts gesetzt außer dem Verbindungszustand,
@@ -339,7 +293,7 @@ const CompetitionExecution = ({
                     // Kein Snackbar im Takt: Bei stehendem Netz stünde alle fünf Sekunden einer
                     // auf dem Schirm. Beim ersten Laden gibt es ihn weiter, da ist er die einzige
                     // Rückmeldung.
-                    if (autoReloadInterval === undefined) {
+                    if (workingIntervalMs === undefined) {
                         feedback.error(t('event.competition.execution.progress.error'))
                     }
                     setFailures(prev => prev + 1)
@@ -349,32 +303,17 @@ const CompetitionExecution = ({
                 setProgressDto(data)
                 setLastUpdated(new Date())
                 setFailures(0)
-                handleAccordionExpandedChange()
             },
             // Ein abgebrochener Request (Seitenwechsel) landet hier nicht — useFetch prüft das
             // Abort-Signal. Was hier ankommt, ist ein echter Netzfehler.
             onPanic: () => {
                 setFailures(prev => prev + 1)
             },
-            deps: [eventId, competitionId, reloadData, autoReloadInterval],
+            deps: [eventId, competitionId, reloadData, workingIntervalMs],
         },
     )
 
-    // Die Ref des Push-Kanals nachziehen (siehe oben) — depless, damit sie in jedem Render die
-    // aktuelle Fassung trägt.
-    useEffect(() => {
-        reloadProgressRef.current = reloadProgress
-    })
-
-    // Zurück im Netz: nicht bis zum nächsten Takt warten. Der Browser meldet das selbst, und beim
-    // Abgleich im Minutentakt ist das der Unterschied zwischen "sofort" und "irgendwann". Der
-    // Listener geht über dieselbe Ref wie der Push-Kanal, damit er einmal hängt und trotzdem die
-    // aktuelle Fassung von reloadProgress ruft.
-    useEffect(() => {
-        const onOnline = () => reloadProgressRef.current()
-        window.addEventListener('online', onOnline)
-        return () => window.removeEventListener('online', onOnline)
-    }, [])
+    useEventRefresh(eventId, workingIntervalMs, progressDtoPending, reloadProgress)
 
     /** Nach dem Sprung kurz aufleuchtende Lauf-Karte (siehe [focusMatchId]). */
     const [highlightedMatchId, setHighlightedMatchId] = useState<string | null>(null)
@@ -1003,7 +942,9 @@ const CompetitionExecution = ({
                         competitionMatchId: selectedMatchId,
                     },
                     body: {
-                        startTime: managedStarts.get(selectedMatchId) ?? takeIfNotEmpty(formData.startTime),
+                        startTime:
+                            managedStarts.get(selectedMatchId) ??
+                            takeIfNotEmpty(formData.startTime),
                         teams: formData.teams.map(team => ({
                             registrationId: team.registrationId,
                             startNumber: Number(team.startNumber),
@@ -1074,58 +1015,32 @@ const CompetitionExecution = ({
                     : ''
     }
 
-    const [accordionsOpen, setAccordionsOpen] = useState<boolean[][]>([])
-    const handleAccordionExpandedChange = (expandedProps?: {
-        roundIndex: number
-        accordionIndex: number
-        isExpanded: boolean
-    }) => {
-        setAccordionsOpen(
-            sortedRounds?.map((_, idx) => [
-                expandedProps &&
-                expandedProps.accordionIndex === 0 &&
-                expandedProps.roundIndex === idx
-                    ? expandedProps.isExpanded
-                    : (accordionsOpen[idx]?.[0] ?? false),
-                expandedProps &&
-                expandedProps.accordionIndex === 1 &&
-                expandedProps.roundIndex === idx
-                    ? expandedProps.isExpanded
-                    : (accordionsOpen[idx]?.[1] ?? false),
-            ]) ?? [],
-        )
-    }
-
     return progressDto && sortedRounds ? (
         <Box>
-            {/* Der Abgleich meldet sich nur, wenn er läuft — bei abgeschalteter Automatik hätte
-                eine Uhrzeit hier nichts zu sagen. Rechtsbündig und klein: Der Hinweis soll
-                auffallen, wenn die Verbindung weg ist, und sonst nicht im Weg stehen. */}
-            {autoRefresh.enabled && (lastUpdated !== null || connection === 'stale') && (
-                <Stack
-                    direction={'row'}
-                    spacing={1}
-                    alignItems={'center'}
-                    justifyContent={'flex-end'}
-                    sx={{mt: 1}}>
-                    {connection === 'stale' && (
-                        <Chip
-                            size={'small'}
-                            variant={'outlined'}
-                            color={'warning'}
-                            icon={<SyncProblemIcon />}
-                            label={t('event.competition.execution.autoRefresh.disconnected')}
-                        />
-                    )}
-                    {lastUpdated && (
-                        <Typography variant={'caption'} color={'text.secondary'} noWrap>
-                            {t('event.competition.execution.autoRefresh.lastUpdated', {
-                                time: format(lastUpdated, t('format.timeWithSeconds')),
-                            })}
-                        </Typography>
-                    )}
-                </Stack>
-            )}
+            {connection === 'stale' ? (
+                <Alert
+                    severity="warning"
+                    sx={{my: 1}}
+                    action={
+                        <Button
+                            size="small"
+                            color="inherit"
+                            disabled={progressDtoPending || anyDialogOpen}
+                            onClick={reloadProgress}>
+                            {t('ui.retry')}
+                        </Button>
+                    }>
+                    {t('operations.executionStale', {
+                        time: lastUpdated ? format(lastUpdated, t('format.timeWithSeconds')) : '–',
+                    })}
+                </Alert>
+            ) : autoRefresh.enabled && lastUpdated ? (
+                <Typography component="div" textAlign="right" variant="caption" color="text.secondary">
+                    {t('event.competition.execution.autoRefresh.lastUpdated', {
+                        time: format(lastUpdated, t('format.timeWithSeconds')),
+                    })}
+                </Typography>
+            ) : null}
             {timingWarnings.length > 0 && (
                 <Alert variant={'outlined'} severity={'warning'} sx={{my: 2}}>
                     <AlertTitle>
@@ -1252,10 +1167,6 @@ const CompetitionExecution = ({
                         submitting={submitting}
                         openResultsDialog={openResultsDialog}
                         openEditMatchDialog={openEditMatchDialog}
-                        accordionsExpanded={accordionsOpen[roundIndex]}
-                        handleAccordionExpandedChange={(accordionIndex, isExpanded) =>
-                            handleAccordionExpandedChange({roundIndex, accordionIndex, isExpanded})
-                        }
                         smallScreenLayout={smallScreenLayout}
                         setResultImportMatch={setResultImportMatch}
                         handleUploadRaceClockerFile={handleUploadRaceClockerFile}

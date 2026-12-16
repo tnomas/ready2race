@@ -71,8 +71,6 @@ type Props = CompetitionScopeProps & {
     submitting: boolean
     openResultsDialog: (matchIndex: number) => void
     openEditMatchDialog: (roundIndex: number, matchIndex: number) => void
-    accordionsExpanded: boolean[] | undefined
-    handleAccordionExpandedChange: (accordionIndex: number, isExpanded: boolean) => void
     smallScreenLayout: boolean
     setResultImportMatch: Dispatch<SetStateAction<string | null>>
     /** Notfallweg: eine heruntergeladene RaceClocker-Ergebnis-xlsx auf den Lauf schreiben. */
@@ -232,9 +230,11 @@ const CompetitionExecutionRound = ({
         )
     }
 
+    // Die Runde bleibt über ihre setupRoundId gemountet, auch bei einer späten Serverantwort.
+    const [expanded, setExpanded] = useState([false, false])
     const handleAccordionExpandedChange =
         (accordionIndex: number) => (_: SyntheticEvent, isExpanded: boolean) => {
-            props.handleAccordionExpandedChange(accordionIndex, isExpanded)
+            setExpanded(prev => prev.map((value, i) => (i === accordionIndex ? isExpanded : value)))
         }
 
     /** Ist-Start aus dem Büro — idempotent, aktiviert nebenbei (siehe Backend-KDoc). */
@@ -588,7 +588,7 @@ const CompetitionExecutionRound = ({
                     {byes.length > 0 && (
                         <Accordion
                             disableGutters
-                            expanded={props.accordionsExpanded?.[0] ?? false}
+                            expanded={expanded[0]}
                             onChange={handleAccordionExpandedChange(0)}>
                             <AccordionSummary
                                 expandIcon={<ExpandMoreIcon />}
@@ -614,7 +614,7 @@ const CompetitionExecutionRound = ({
                     )}
                     <Accordion
                         disableGutters
-                        expanded={props.accordionsExpanded?.[1] ?? false}
+                        expanded={expanded[1]}
                         onChange={handleAccordionExpandedChange(1)}>
                         <AccordionSummary
                             expandIcon={<ExpandMoreIcon />}

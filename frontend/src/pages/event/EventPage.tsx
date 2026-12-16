@@ -275,7 +275,7 @@ const EventAreaPage = ({
                         {/* Der geschaltete Hinweis für alle steht über dem Band, wie auf den
                             Anzeigen; geschaltet wird er über „Hinweis schalten" im Kopf. */}
                         {event.notice && <EventNoticeBanner notice={event.notice} />}
-                        <EventSchedule event={event} />
+                        <EventSchedule key={event.id} event={event} />
                     </Stack>
                 )
             case 'organization':

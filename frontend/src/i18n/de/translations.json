@@ -6607,7 +6607,8 @@
     "otherEvents": "Zeiten anderer Veranstaltungen auf diesem Gerät: {{total}}. Öffne die jeweilige Veranstaltung, um sie zu bearbeiten.",
     "discard": "Nur die angezeigten Zeiten dieser Veranstaltung werden unwiderruflich gelöscht. Anzahl: {{total}}.",
     "scheduleAsOf": "Zeitplan vom {{date}}",
-    "lastKnown": "Verbindung unterbrochen. Der Check zeigt den zuletzt geladenen Zeitplan."
+    "lastKnown": "Verbindung unterbrochen. Der Check zeigt den zuletzt geladenen Zeitplan.",
+    "executionStale": "Abgleich fehlgeschlagen. Die angezeigten Läufe sind vom Stand um {{time}}. Prüfe vor Änderungen den aktuellen Stand."
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",

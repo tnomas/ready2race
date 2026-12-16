@@ -6607,7 +6607,8 @@
     "otherEvents": "Tider fra andre arrangementer på denne enhed: {{total}}. Åbn det relevante arrangement for at administrere dem.",
     "discard": "Kun de viste tider for dette arrangement slettes permanent. Antal: {{total}}.",
     "scheduleAsOf": "Tidsplan fra {{date}}",
-    "lastKnown": "Forbindelsen er afbrudt. Kontrollen viser den senest indlæste tidsplan."
+    "lastKnown": "Forbindelsen er afbrudt. Kontrollen viser den senest indlæste tidsplan.",
+    "executionStale": "Synkronisering mislykkedes. De viste løb er fra kl. {{time}}. Opdater før du foretager ændringer."
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",

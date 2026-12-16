@@ -1,3 +1,4 @@
+import {useEventRefresh} from '@utils/eventChange/useEventRefresh'
 import {isRequestNetworkError, runRequest} from '@utils/request'
 import type {NetworkError} from '@utils/hooks'
 import {StartCheck} from '../../../learn/StartCheck'
@@ -53,10 +54,13 @@ import {
     skipScheduleSlot,
     unskipScheduleSlot,
 } from '@api/sdk.gen.ts'
-import {EventDto, EventScheduleSlotDto, UnplannedSetupMatchDto} from '@api/types.gen.ts'
+import {
+    EventDto,
+    EventScheduleDto,
+    EventScheduleSlotDto,
+    UnplannedSetupMatchDto,
+} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
-import {stretchedPollMs} from '@utils/eventChange/eventChangePush.ts'
-import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {updateExecutionGlobal} from '@authorization/privileges.ts'
@@ -186,20 +190,7 @@ const EventSchedule = ({event}: Props) => {
 
     const canEdit = user.checkPrivilege(updateExecutionGlobal)
 
-    const [lastRequested, setLastRequested] = useState(Date.now())
-    const reload = () => setLastRequested(Date.now())
-
-    // Der Zeitplan zieht sich selbst nach: Am Regattatag arbeiten Schiedsrichter-Dashboard und
-    // Kette an denselben Läufen, und ein Zeitplan, der nur bei eigenen Aktionen neu lädt, zeigte
-    // deren Stand erst nach einem Reload (beobachtet am 10.08.2026). Seit dem Push-Kanal meldet
-    // der Server Änderungen sofort (entprellt); der Takt darunter bleibt als Sicherheitsnetz —
-    // gestreckt, solange der Kanal steht, sonst wie bisher 30 Sekunden. Ein verdeckter Tab lädt
-    // weiterhin nicht (der Kanal merkt sich Pushes und feuert beim Zurückkehren einmal).
-    //
-    // Solange ein Dialog offen ist (Slot bearbeiten, Verschieben, Vorziehen, Import), lädt die
-    // Automatik nicht nach: Der Dialog hält die Eingaben seines Nutzers und bekäme sonst unter
-    // den Händen neue Listen (Slots, ungeplante Läufe). Ein verpasster Abruf wird beim Schließen
-    // einmal nachgeholt. Eigene Aktionen (`reload`) laden weiterhin sofort.
+    // Eingaben vor automatischem Austausch der zugrunde liegenden Listen schützen.
     const [dialogOpen, setDialogOpen] = useState(false)
     const [shiftDialogOpen, setShiftDialogOpen] = useState(false)
     // Der eben entfallene Slot, solange das Vorziehen angeboten wird - undefined heißt "kein
@@ -208,34 +199,6 @@ const EventSchedule = ({event}: Props) => {
     const [importDialogOpen, setImportDialogOpen] = useState(false)
     const anyDialogOpen =
         dialogOpen || shiftDialogOpen || advanceSlot !== undefined || importDialogOpen
-    const anyDialogOpenRef = useRef(anyDialogOpen)
-    anyDialogOpenRef.current = anyDialogOpen
-    const missedAutoReloadRef = useRef(false)
-    const autoReload = () => {
-        if (anyDialogOpenRef.current) {
-            missedAutoReloadRef.current = true
-        } else {
-            setLastRequested(Date.now())
-        }
-    }
-    useEffect(() => {
-        if (!anyDialogOpen && missedAutoReloadRef.current) {
-            missedAutoReloadRef.current = false
-            setLastRequested(Date.now())
-        }
-    }, [anyDialogOpen])
-
-    const {connected: pushConnected} = useEventChangeSocket(eventId, autoReload)
-    const safetyPollMs = stretchedPollMs(30_000, pushConnected)
-    useEffect(() => {
-        const id = window.setInterval(() => {
-            if (document.visibilityState === 'visible') {
-                autoReload()
-            }
-        }, safetyPollMs)
-        return () => window.clearInterval(id)
-    }, [safetyPollMs])
-
     // Tages-Auswahl in der Adresse (`?day=all|YYYY-MM-DD`), damit Neuladen und Zurück den Tag
     // behalten. Fehlt sie, gewinnt der heutige Tag, wenn die Veranstaltung heute läuft, sonst
     // alle Tage (resolveScheduleDay). Erst ein Klick legt die Wahl fest; er ersetzt den
@@ -274,13 +237,6 @@ const EventSchedule = ({event}: Props) => {
     const [eventModeSelection, setEventModeSelection] = useState<EventModeSelection>(null)
     useFullWidthLayout(eventMode)
 
-    // Änderungen aus der rechten Durchführung sofort links zeigen, statt auf den
-    // 30-Sekunden-Takt zu warten. Entprellt, damit Aktions-Serien („Speichern & weiter")
-    // keinen Abruf-Sturm auslösen; useMemo hält dieselbe Instanz über Re-Renders, sonst
-    // liefe jede Entprellung ins Leere. setLastRequested (in reload) ist stabil.
-    const reloadDebounced = useMemo(() => debounce(reload, 500), [])
-    useEffect(() => () => reloadDebounced.cancel(), [reloadDebounced])
-
     const now = useLocalClock(30_000)
     const rowRefs = useRef(new Map<string, HTMLTableRowElement>())
     const [highlightedSlotId, setHighlightedSlotId] = useState<string | null>(null)
@@ -305,20 +261,30 @@ const EventSchedule = ({event}: Props) => {
     )
 
     const [offline, setOffline] = useState(false)
-    const [asOf, setAsOf] = useState(0)
-    const {
-        data,
-        pending,
-        error: loadError,
-    } = useFetch(signal => getEventSchedule({signal, path: {eventId}}), {
+    const [snapshot, setSnapshot] = useState<{
+        schedule: EventScheduleDto
+        asOf: number
+        version: number
+    } | null>(null)
+    const {pending, reload} = useFetch(signal => getEventSchedule({signal, path: {eventId}}), {
         onPanic: () => setOffline(true),
-        onResponse: ({data}) => {
-            setOffline(false)
-            if (data) setAsOf(Date.now())
+        onResponse: ({data, response}) => {
+            setOffline(!data)
+            if (data) {
+                const asOf = Date.now()
+                setSnapshot(prev => ({schedule: data, asOf, version: (prev?.version ?? 0) + 1}))
+            } else if (response.status < 500) {
+                setSnapshot(null)
+                setEventModeSelection(null)
+            }
         },
-        deps: [eventId, lastRequested],
+        deps: [eventId],
     })
-
+    useEventRefresh(eventId, 30000, pending || anyDialogOpen, reload)
+    // Änderungen aus der rechten Durchführung als Serie einmal links nachladen.
+    const reloadDebounced = useMemo(() => debounce(reload, 500), [reload])
+    useEffect(() => () => reloadDebounced.cancel(), [reloadDebounced])
+    const data = snapshot?.schedule
     // Warum die Slot-Aktion abgelehnt wurde, statt des bisherigen "Es ist ein Fehler aufgetreten".
     // [fallback] erlaubt der aufrufenden Aktion, für den unbekannten Rest bei ihrer eigenen,
     // spezifischeren Sammelmeldung zu bleiben (z. B. "Löschen fehlgeschlagen").
@@ -585,7 +551,7 @@ const EventSchedule = ({event}: Props) => {
 
     // Der eigentliche Zeitplan — im Normalfall die ganze Tab-Fläche, im Veranstaltungs-Modus die
     // linke Spalte des Splits.
-    const scheduleContent = (
+    const editor = offline ? null : (
         <Stack spacing={4}>
             {/* Band „Jetzt" (Design 5.5): was gerade ist, was die Automatik tut, wo ein Handgriff
                 nötig ist. Ersetzt seit dem 14.11.2026 den Dialog „Laufende Läufe verwalten". */}
@@ -594,7 +560,7 @@ const EventSchedule = ({event}: Props) => {
                     eventId={eventId}
                     challengeEvent={event.challengeEvent}
                     schedule={data}
-                    version={lastRequested}
+                    version={snapshot?.version ?? 0}
                     matchCall={matchCall}
                     now={now}
                 />
@@ -634,9 +600,6 @@ const EventSchedule = ({event}: Props) => {
                     justifyContent={'flex-end'}>
                     {canEdit && (
                         <>
-                            {data && data.slots.length > 0 && (
-                                <PlanTools name={event.name} schedule={data} asOf={asOf} />
-                            )}
                             <StartCheck eventId={eventId} />
                             <ScheduleStartlistExportButton eventId={eventId} />
                             <Button variant={'outlined'} onClick={openImportDialog}>
@@ -1326,14 +1289,15 @@ const EventSchedule = ({event}: Props) => {
             )}
         </Stack>
     )
-
-    if (offline || loadError)
-        return (
-            <Stack spacing={2}>
-                <ErrorState onRetry={reload} message={t('operations.scheduleOffline')} />
-                {data && <PlanTools schedule={data} name={event.name} asOf={asOf} />}
-            </Stack>
-        )
+    const scheduleContent = (
+        <Stack spacing={2}>
+            {offline && <ErrorState onRetry={reload} message={t('operations.scheduleOffline')} />}
+            {canEdit && snapshot && snapshot.schedule.slots.length > 0 && (
+                <PlanTools name={event.name} schedule={snapshot.schedule} asOf={snapshot.asOf} />
+            )}
+            {editor}
+        </Stack>
+    )
     if (!eventMode) {
         return scheduleContent
     }
