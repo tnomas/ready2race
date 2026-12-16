@@ -57,3 +57,51 @@ it('vergleicht Verschiebungen auch mit unverschobenen Läufen und verändert den
     expect(report.current.map(c => c.after.id)).toEqual(['b'])
     expect(entries[1].time).toBe(18 * 60000)
 })
+
+it('berechnet Einzelstarts nach Startnummer auch mit Lücken und Abmeldungen', () => {
+    const startTime = '2027-04-04T10:00:00'
+    const schedule = {
+        slots: [{id: 'slot', matchId: 'race', state: 'LINKED', startTime, durationMinutes: 5}],
+    } as EventScheduleDto
+    const team = (startNumber: number, deregistered = false) => ({
+        startNumber,
+        deregistered,
+        namedParticipants: [
+            {participants: [{participantId: String(startNumber), firstName: 'A', lastName: 'B'}]},
+        ],
+    })
+    const match = {
+        startTime,
+        startTimeOffset: 45,
+        teams: [team(99), team(1, true), team(7)],
+    } as unknown as CompetitionMatchDto
+    const {starts, checked} = startsForCheck(schedule, new Map([['race', match]]))
+    expect(checked).toBe(1)
+    expect(starts.map(s => s.time - Date.parse(startTime))).toEqual([0, 45000])
+    expect(starts[1].end).toBe(Date.parse(startTime) + 300000)
+    expect(starts[1].people[0].id).toBe('99')
+})
+it('erhält den Einzelstartversatz und das Ende des Zeitfensters beim Verschieben', () => {
+    const shifted = {...start('a', 1), offsetMs: 60000, end: 300000}
+    const report = compareShift(
+        [shifted, start('b', 14)],
+        [
+            {
+                slotId: 'a',
+                oldStartTime: new Date(0).toISOString(),
+                newStartTime: new Date(600000).toISOString(),
+            },
+        ],
+        2,
+    )
+    expect(report.added).toBe(1)
+    expect(report.current[0]).toMatchObject({gap: 3, overlaps: true, before: {end: 900000}})
+    expect(shifted.end).toBe(300000)
+})
+it('findet verschachtelte Zeitfenster und erlaubt nahtlosen Wechsel', () => {
+    const conflicts = startConflicts(
+        [{...start('a', 0), end: 20 * 60000}, start('b', 5), start('c', 10), start('d', 20)],
+        0,
+    )
+    expect(conflicts.map(c => c.after.id)).toEqual(['b', 'c'])
+})

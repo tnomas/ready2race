@@ -2,8 +2,22 @@ import type {CompetitionMatchDto, EventScheduleDto} from '@api/types.gen'
 import {activeRuns, runLabel} from './operations'
 
 type Entry = {id: string; name: string}
-export type Start = {id: string; label: string; time: number; people: Entry[]}
-export type StartConflict = {person: Entry; before: Start; after: Start; gap: number}
+export type Start = {
+    id: string
+    label: string
+    time: number
+    people: Entry[]
+    offsetMs?: number
+    end?: number
+    registrationId?: string
+}
+export type StartConflict = {
+    person: Entry
+    before: Start
+    after: Start
+    gap: number
+    overlaps: boolean
+}
 
 /** Tatsächliche Besetzung aus der Durchführung. Namen dienen ausschließlich der Anzeige. */
 export function startsForCheck(
@@ -11,7 +25,9 @@ export function startsForCheck(
     matches: ReadonlyMap<string, CompetitionMatchDto>,
 ) {
     const starts: Start[] = []
-    let unavailable = 0
+    let unavailable = 0,
+        checked = 0,
+        incomplete = 0
     for (const slot of activeRuns(schedule)) {
         const match = slot.matchId ? matches.get(slot.matchId) : undefined
         const time = Date.parse(slot.startTime)
@@ -25,22 +41,42 @@ export function startsForCheck(
             unavailable++
             continue
         }
-        const teams = match.teams.filter(team => !team.deregistered)
-        const people = teams.flatMap(team =>
-            team.namedParticipants.flatMap(group =>
+
+        // Wie die Startliste in CompetitionExecutionService: nur Starter, nach Startnummer,
+        // der Versatz folgt dem Index und nicht der möglicherweise lückenhaften Nummer.
+        const teams = match.teams
+            .filter(team => !team.deregistered)
+            .sort((a, b) => a.startNumber - b.startNumber)
+        const initial = starts.length
+        teams.forEach((team, index) => {
+            const people = team.namedParticipants.flatMap(group =>
                 group.participants.map(p => ({
                     id: p.participantId,
                     name: p.firstName + ' ' + p.lastName,
                 })),
-            ),
-        )
-        if (!people.length) {
-            unavailable++
-            continue
+            )
+            if (!people.length) return
+            const offsetMs = index * (match.startTimeOffset ?? 0) * 1000
+            starts.push({
+                id: slot.id,
+                registrationId: team.registrationId,
+                label: runLabel(slot),
+                time: time + offsetMs,
+                offsetMs,
+                end:
+                    slot.durationMinutes && slot.durationMinutes > 0
+                        ? time + slot.durationMinutes * 60000
+                        : undefined,
+                people: [...new Map(people.map(p => [p.id, p])).values()],
+            })
+        })
+        if (starts.length === initial) unavailable++
+        else {
+            checked++
+            if (starts.length - initial < teams.length) incomplete++
         }
-        starts.push({id: slot.id, time, label: runLabel(slot), people})
     }
-    return {starts, unavailable}
+    return {starts, unavailable, checked, incomplete}
 }
 
 /** Alle Paare im Zeitfenster, auch bei drei Starts in kurzem Abstand. Der Grenzwert selbst ist zulässig. */
@@ -49,15 +85,16 @@ export function startConflicts(starts: readonly Start[], minutes: number) {
     const conflicts: StartConflict[] = []
     for (const start of [...starts].sort((a, b) => a.time - b.time)) {
         for (const person of start.people) {
-            const prior = seen.get(person.id) ?? []
-            for (let i = prior.length - 1; i >= 0; i--) {
-                const before = prior[i]
+            // Ein früherer langer Lauf kann einen späteren kurzen vollständig umschließen.
+            const active = (seen.get(person.id) ?? []).filter(before => {
                 const gap = (start.time - before.time) / 60000
-                if (gap > 0 && gap >= minutes) break
-                conflicts.push({person, before, after: start, gap})
-            }
-            prior.push(start)
-            seen.set(person.id, prior)
+                const overlaps = before.end !== undefined && before.end > start.time
+                if (!overlaps && gap > 0 && gap >= minutes) return false
+                conflicts.push({person, before, after: start, gap, overlaps})
+                return true
+            })
+            active.unshift(start)
+            seen.set(person.id, active)
         }
     }
     return conflicts
@@ -67,9 +104,17 @@ export type ShiftTimes = readonly {slotId: string; oldStartTime: string; newStar
 /** Geänderte Starts mit den unveränderten Läufen vergleichen, auch über Tagesgrenzen. */
 export function compareShift(starts: readonly Start[], rows: ShiftTimes, minutes: number) {
     const times = new Map(rows.map(row => [row.slotId, Date.parse(row.newStartTime)]))
-    const projected = starts.map(s => ({...s, time: times.get(s.id) ?? s.time}))
+    const projected = starts.map(s => {
+        const planned = times.get(s.id)
+        if (planned === undefined) return s
+        const time = planned + (s.offsetMs ?? 0)
+        return {...s, time, end: s.end === undefined ? undefined : s.end + (time - s.time)}
+    })
     const key = (c: StartConflict) =>
-        JSON.stringify([c.person.id, ...[c.before.id, c.after.id].sort()])
+        JSON.stringify([
+            c.person.id,
+            ...[c.before, c.after].map(s => [s.id, s.registrationId]).sort(),
+        ])
     const previous = new Set(startConflicts(starts, minutes).map(key))
     const current = startConflicts(projected, minutes)
     return {

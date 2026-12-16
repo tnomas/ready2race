@@ -142,33 +142,65 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
                 slotProps={{htmlInput: {min: 0, max: 1440, step: 1}}}
             />
             <Typography variant="body2">
-                {t('operations.coverage', {total: data.starts.length, unknown: data.unavailable})}
+                {t('operations.coverage', {total: data.checked, unknown: data.unavailable})}
             </Typography>
+            {data.incomplete > 0 && (
+                <Alert severity="info">
+                    {t('operations.partialTeams', {total: data.incomplete})}
+                </Alert>
+            )}
             {valid && data.starts.length > 0 && (
                 <Alert
-                    severity={conflicts.length ? 'warning' : data.unavailable ? 'info' : 'success'}>
+                    severity={
+                        conflicts.length
+                            ? 'warning'
+                            : data.unavailable || data.incomplete
+                              ? 'info'
+                              : 'success'
+                    }>
                     {t('operations.found', {total: conflicts.length})}
                 </Alert>
             )}
             <CheckPanel
-                items={conflicts.map(({person, before, after, gap}, i) => ({
+                items={conflicts.map(({person, before, after, gap, overlaps}, i) => ({
                     id: String(i),
-                    title: person.name + ' · ' + t('operations.gap', {minutes: Math.floor(gap)}),
-                    severity: gap === 0 ? 'error' : 'warning',
+                    title:
+                        person.name +
+                        ' · ' +
+                        t('operations.exactGap', {
+                            minutes: Math.floor(gap),
+                            seconds: Math.floor((after.time - before.time) / 1000) % 60,
+                        }),
+                    severity: overlaps || gap === 0 ? 'error' : 'warning',
                     detail: (
                         <>
+                            {overlaps && before.end !== undefined && (
+                                <Typography variant="body2" fontWeight={600}>
+                                    {t('operations.slotOverlap', {
+                                        time: format(before.end, t('format.timeWithSeconds')),
+                                    })}
+                                </Typography>
+                            )}
                             <RunLink
                                 close={close}
                                 eventId={rows ? undefined : eventId}
                                 target={'slot:' + before.id}>
-                                {format(before.time, t('format.datetime'))} · {before.label}
+                                {format(
+                                    before.time,
+                                    t('format.date') + ' ' + t('format.timeWithSeconds'),
+                                )}{' '}
+                                · {before.label}
                             </RunLink>
                             <br />
                             <RunLink
                                 close={close}
                                 eventId={rows ? undefined : eventId}
                                 target={'slot:' + after.id}>
-                                {format(after.time, t('format.datetime'))} · {after.label}
+                                {format(
+                                    after.time,
+                                    t('format.date') + ' ' + t('format.timeWithSeconds'),
+                                )}{' '}
+                                · {after.label}
                             </RunLink>
                         </>
                     ),
