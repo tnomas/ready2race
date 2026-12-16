@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {existingShift} from './shiftDialogLogic.ts'
+import {existingShift, shiftWindow, minimumForShift} from './shiftDialogLogic.ts'
 
 describe('existingShift', () => {
     it('eine Vorbelegung ohne Kennung ist eine neue Schicht, kein Bearbeiten', () => {
@@ -12,4 +12,24 @@ describe('existingShift', () => {
         const shift = {id: 'a', timeFrom: '2026-11-29T10:00:00'}
         expect(existingShift(shift)).toBe(shift)
     })
+})
+
+it('legt einen Vorschlag am angezeigten Tag an und verändert die Kalenderzeit nicht', () => {
+    const day = new Date(2027, 4, 22, 18, 4)
+    const {start, end} = shiftWindow(day)
+    expect(start).toEqual(new Date(2027, 4, 22, 8))
+    expect(end.getTime() - start.getTime()).toBe(3600000)
+    expect(day.getHours()).toBe(18)
+})
+it('verwendet die Mindestbesetzung der gewählten Arbeitsart für neue Schichten', () => {
+    expect(
+        minimumForShift(
+            [
+                {id: 'a', minUser: 2},
+                {id: 'b', minUser: 5},
+            ],
+            'b',
+        ),
+    ).toBe(5)
+    expect(minimumForShift([], 'b')).toBe(0)
 })

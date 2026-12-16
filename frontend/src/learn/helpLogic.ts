@@ -9,6 +9,10 @@ export const topics = [
     'timing',
     'results',
     'team',
+    'helpers',
+    'displays',
+    'material',
+    'cash',
     'trouble',
     'glossary',
 ] as const
@@ -18,6 +22,12 @@ export function contextTopic(path: string, tab: unknown): Topic {
     if (path.includes('/help/')) return topics.find(id => id === section) ?? 'start'
     if (path.includes('/settings')) {
         switch (section) {
+            case 'providers':
+                return 'material'
+            case 'cash':
+                return 'cash'
+            case 'displays':
+                return 'displays'
             case 'team':
                 return 'team'
             case 'planning':
@@ -32,9 +42,19 @@ export function contextTopic(path: string, tab: unknown): Topic {
                 return 'event'
         }
     }
+    if (path.includes('/material')) return 'material'
+    if (section === 'liveDashboard') return 'day'
+    if (section === 'info' || section === 'streamPanel' || section === 'streamScenes')
+        return 'displays'
     if (path.includes('/timing')) return 'timing'
     if (path.includes('/registration/') || section === 'register') return 'entries'
     switch (tab) {
+        case 'invoices':
+            return 'cash'
+        case 'organization':
+            return 'helpers'
+        case 'participants':
+            return 'entries'
         case 'execution':
             return 'day'
         case 'competitions':

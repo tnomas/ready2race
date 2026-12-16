@@ -4,7 +4,6 @@ import {
     Box,
     Card,
     Chip,
-    Divider,
     List,
     ListItem,
     ListItemIcon,
@@ -33,7 +32,14 @@ import {readEventGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {getRegistrationPeriods, getRegistrationState} from '@utils/helpers.ts'
-import {ButtonLink, EmptyState, PageHeader, SectionHeader} from '@components/ui'
+import {
+    ButtonLink,
+    EmptyState,
+    ErrorState,
+    LoadingState,
+    PageHeader,
+    SectionHeader,
+} from '@components/ui'
 import AreaButton from '@components/event/apps/AreaButton.tsx'
 import {requestFilterCounts} from '@components/material/materialWorkplace.ts'
 import {primaryTextColor, statusTextColor} from '../../theme/themeColors.ts'
@@ -46,19 +52,30 @@ type Props = {
     eventDays: string[]
     apps: VisibleEventApp[]
     /** Hat der eigene Verein schon gemeldet (nur mit Meldungs-Leserecht OWN verlässlich)? */
-    hasOwnRegistration: boolean
+    hasOwnRegistration: boolean | null
+    daysError?: boolean
+    retryDays?: () => void
+    daysPending?: boolean
 }
 
 /**
  * Startseite der Veranstaltung (Design 5.3, ADR-0112): ersetzt „Übersicht" und „Betrieb". Je
- * eigener App eine Zeile mit Zustand und der häufigsten Handlung; darunter, was die Veranstaltung
+ * eigener App eine Karte mit Zustand und der häufigsten Handlung; darunter, was die Veranstaltung
  * ausmacht (Beschreibung, Ort, Meldezeitraum). Der Hinweis für alle Anzeigen wohnt jetzt im
  * Bereich Renntag des Regattabüros.
  *
  * Zustandszeilen kommen nur aus bestehenden Endpunkten (`eventAppStatus.ts`); Apps ohne günstige
  * Quelle (Schiedsrichter, Sprecher, Helfer) zeigen ihre Beschreibung.
  */
-const EventStartPage = ({event, eventDays, apps, hasOwnRegistration}: Props) => {
+const EventStartPage = ({
+    event,
+    eventDays,
+    apps,
+    hasOwnRegistration,
+    daysError,
+    retryDays,
+    daysPending,
+}: Props) => {
     const {t} = useTranslation()
     const user = useUser()
 
@@ -66,8 +83,36 @@ const EventStartPage = ({event, eventDays, apps, hasOwnRegistration}: Props) => 
     const hasRegistrationPeriod = Boolean(
         event.registrationAvailableFrom || event.registrationAvailableTo,
     )
-    const canRegister = user.loggedIn && Boolean(user.clubId) && registrationState !== 'CLOSED'
+    const canRegister =
+        hasOwnRegistration !== null &&
+        user.loggedIn &&
+        Boolean(user.clubId) &&
+        registrationState !== 'CLOSED'
 
+    const showRaceStatus = apps.some(
+        app => app.id === 'raceOffice' && app.visibleAreas.some(a => a.id === 'raceDay'),
+    )
+    const {
+        data: matches,
+        error: matchError,
+        reload: retryMatches,
+    } = useFetch(signal => getEventMatches({signal, path: {eventId: event.id}}), {
+        preCondition: () => showRaceStatus,
+        deps: [showRaceStatus, event.id],
+        autoReloadInterval: 30000,
+    })
+    const raceDay = !!matches?.length
+    const guide = daysError ? (
+        <ErrorState
+            dense
+            onRetry={retryDays}
+            message={t('common.load.error.multiple.short', {entity: t('event.eventDay.eventDays')})}
+        />
+    ) : daysPending ? (
+        <LoadingState />
+    ) : (
+        <EventGuide event={event} days={eventDays.length} />
+    )
     const range = eventDateRange(eventDays)
     const formatDay = (date: string) => format(parseISO(date), t('format.date'))
     const subtitleParts = [
@@ -117,7 +162,10 @@ const EventStartPage = ({event, eventDays, apps, hasOwnRegistration}: Props) => 
                 actions={actions}
             />
             <Stack spacing={3}>
-                <EventGuide event={event} days={eventDays.length} />
+                {!raceDay && guide}
+                {matchError && (
+                    <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
+                )}
                 {apps.length === 0 ? (
                     <EmptyState
                         icon={<AppsOutlined />}
@@ -133,22 +181,26 @@ const EventStartPage = ({event, eventDays, apps, hasOwnRegistration}: Props) => 
                         }
                     />
                 ) : (
-                    <Card
-                        component={'section'}
+                    <Box
+                        component="section"
                         aria-label={t('apps.start.appsLabel')}
-                        sx={{p: 0, overflow: 'hidden'}}>
-                        <Stack divider={<Divider flexItem />}>
-                            {apps.map(app => (
-                                <AppRow
-                                    key={app.id}
-                                    app={app}
-                                    event={event}
-                                    hasOwnRegistration={hasOwnRegistration}
-                                />
-                            ))}
-                        </Stack>
-                    </Card>
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 340px),1fr))',
+                            gap: 2,
+                        }}>
+                        {apps.map(app => (
+                            <AppRow
+                                key={app.id}
+                                app={app}
+                                event={event}
+                                hasOwnRegistration={hasOwnRegistration}
+                                matches={matches ?? undefined}
+                            />
+                        ))}
+                    </Box>
                 )}
+                {raceDay && guide}
                 <EventDetails event={event} />
             </Stack>
         </Box>
@@ -196,38 +248,41 @@ const AppRow = ({
     app,
     event,
     hasOwnRegistration,
+    matches,
 }: {
     app: VisibleEventApp
     event: EventDto
-    hasOwnRegistration: boolean
+    hasOwnRegistration: boolean | null
+    matches: MatchForRunningStatusDto[] | undefined
 }) => {
     const {t} = useTranslation()
     const Icon = app.icon
     const user = useUser()
-    // Regattabüro: alle Läufe (auch gewertete), damit die Vorbereitung vom Renntag unterscheidbar
-    // ist (R-2); der Zustand rechnet die offenen selbst heraus.
-    const raceOfficeMatches =
-        app.id === 'raceOffice' && app.visibleAreas.some(a => a.id === 'raceDay')
-    const {data: matches} = useFetch(
-        signal => getEventMatches({signal, path: {eventId: event.id}}),
-        {preCondition: () => raceOfficeMatches, deps: [event.id, raceOfficeMatches]},
-    )
-    const phase = matches
-        ? raceOfficePhase(matches.length, event.registrationCount ?? 0)
-        : undefined
+    const phase =
+        app.id === 'raceOffice' && matches
+            ? raceOfficePhase(matches.length, event.registrationCount ?? 0)
+            : undefined
+    const office = app.id === 'raceOffice'
     const primary = appPrimaryArea(app, user, phase)
     const readOnly = appReadOnly(app, user)
     return (
-        <Box
+        <Card
+            component="article"
             sx={{
                 display: 'flex',
-                flexDirection: {xs: 'column', sm: 'row'},
-                alignItems: {xs: 'stretch', sm: 'center'},
-                gap: {xs: 1.5, sm: 2},
-                px: {xs: 2, sm: 3},
-                py: 2,
+                flexDirection: 'column',
+                gap: 2,
+                p: 2.5,
+                minWidth: 0,
+                gridColumn: office ? '1 / -1' : undefined,
+                borderColor: office ? 'primary.main' : 'divider',
+                backgroundImage: 'none',
             }}>
-            <Stack direction={'row'} spacing={2} alignItems={'center'} sx={{flex: 1, minWidth: 0}}>
+            <Stack
+                direction={'row'}
+                spacing={2}
+                alignItems="flex-start"
+                sx={{flex: 1, minWidth: 0}}>
                 <Box
                     aria-hidden
                     sx={{
@@ -237,8 +292,8 @@ const AppRow = ({
                         borderRadius: 1,
                         display: 'grid',
                         placeItems: 'center',
-                        bgcolor: 'action.hover',
-                        color: 'primary.main',
+                        bgcolor: office ? 'primary.main' : 'action.hover',
+                        color: office ? 'primary.contrastText' : 'primaryText',
                     }}>
                     <Icon />
                 </Box>
@@ -265,16 +320,34 @@ const AppRow = ({
                     </Typography>
                 </Box>
             </Stack>
-            <Box sx={{flexShrink: 0}}>
+            <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center'}}>
                 <AreaButton
                     eventId={event.id}
                     target={primary.target}
-                    variant={'outlined'}
-                    fullWidth>
+                    variant={office ? 'contained' : 'outlined'}
+                    sx={{width: office ? {xs: '100%', sm: 'auto'} : '100%', minHeight: 44}}>
                     {t('apps.start.openArea', {area: t(areaNameKey(primary))})}
                 </AreaButton>
+                {office &&
+                    app.visibleAreas
+                        .filter(a => a.id !== primary.id)
+                        .map(a => (
+                            <AreaButton
+                                key={a.id}
+                                eventId={event.id}
+                                target={a.target}
+                                variant="text"
+                                startIcon={<a.icon />}
+                                sx={{
+                                    minHeight: 44,
+                                    justifyContent: {xs: 'flex-start', sm: 'center'},
+                                    flex: {xs: '1 1 43%', sm: '0 1 auto'},
+                                }}>
+                                {t(areaNameKey(a))}
+                            </AreaButton>
+                        ))}
             </Box>
-        </Box>
+        </Card>
     )
 }
 
@@ -287,7 +360,7 @@ const AppStatus = ({
 }: {
     app: VisibleEventApp
     event: EventDto
-    hasOwnRegistration: boolean
+    hasOwnRegistration: boolean | null
     /** Läufe der Veranstaltung (nur Regattabüro, sonst `undefined`). */
     matches: MatchForRunningStatusDto[] | undefined
 }): ReactNode => {
@@ -313,6 +386,7 @@ const AppStatus = ({
         case 'material':
             return <MaterialStatus eventId={event.id} fallback={t(app.descriptionKey)} />
         case 'club':
+            if (hasOwnRegistration === null) return t(app.descriptionKey)
             return hasOwnRegistration
                 ? t('apps.status.club.registered')
                 : t('apps.status.club.notRegistered')
@@ -351,7 +425,7 @@ const RaceOfficeStatus = ({
             : t('apps.status.raceOffice.none'),
         status.nextStart &&
             t('apps.status.raceOffice.next', {
-                time: format(new Date(status.nextStart), 'HH:mm'),
+                time: format(new Date(status.nextStart), t('format.datetime')),
             }),
     ].filter(Boolean)
     return parts.join(' · ')

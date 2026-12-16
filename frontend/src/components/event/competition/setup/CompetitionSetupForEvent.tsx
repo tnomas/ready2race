@@ -1,3 +1,4 @@
+import {ErrorState, LoadingState} from '@components/ui'
 import {competitionRoute, eventRoute} from '@routes'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useState} from 'react'
@@ -21,29 +22,23 @@ const CompetitionSetupForEvent = () => {
     const {eventId} = eventRoute.useParams()
     const {competitionId} = competitionRoute.useParams()
 
-    const [reloadData, setReloadData] = useState(false)
-
     const formContext = useForm<CompetitionSetupForm>()
 
-    useFetch(
+    const {pending, error, data, reload} = useFetch(
         signal =>
             getCompetitionSetup({signal, path: {eventId: eventId, competitionId: competitionId}}),
         {
             onResponse: ({data}) => {
                 if (data) {
                     formContext.reset(mapCompetitionSetupDtoToForm(data))
-                } else {
-                    feedback.error(
-                        t('common.load.error.multiple.short', {
-                            entity: t('event.competition.setup.setup'),
-                        }),
-                    )
                 }
             },
-            deps: [eventId, competitionId, reloadData],
+            deps: [eventId, competitionId],
         },
     )
 
+    if (pending) return <LoadingState />
+    if (error || !data) return <ErrorState onRetry={reload} message={t('appReview.planError')} />
     const handleSubmit = async (formData: CompetitionSetupForm) => {
         const {error} = await runRequest(setSubmitting, () =>
             updateCompetitionSetup({
@@ -58,7 +53,7 @@ const CompetitionSetupForEvent = () => {
             feedback.error(t('event.competition.setup.save.error'))
         } else {
             feedback.success(t('event.competition.setup.save.success'))
-            setReloadData(!reloadData)
+            reload()
         }
     }
 

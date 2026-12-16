@@ -30,7 +30,7 @@ import * as React from 'react'
 import Checkbox from '@mui/material/Checkbox'
 import FormInputLabel from '@components/form/input/FormInputLabel.tsx'
 import Throbber from '@components/Throbber.tsx'
-import {TextLink} from '@components/ui'
+import {ErrorState, TextLink} from '@components/ui'
 import ReplayIcon from '@mui/icons-material/Replay'
 import DownloadIcon from '@mui/icons-material/Download'
 import {HtmlTooltip} from '@components/HtmlTooltip.tsx'
@@ -118,15 +118,14 @@ const FinalizeRegistrations = ({
         }
     }
 
-    const {data: registrationsWithoutTeamNumber, pending: pendingRegistrationsWithoutTeamNumber} =
-        useFetch(signal => getRegistrationsWithoutTeamNumber({signal, path: {eventId}}), {
-            onResponse: ({error}) => {
-                if (error) {
-                    feedback.error(t('common.error.unexpected'))
-                }
-            },
-            deps: [eventId, finalized],
-        })
+    const {
+        data: registrationsWithoutTeamNumber,
+        pending: pendingRegistrationsWithoutTeamNumber,
+        error: loadError,
+        reload: retry,
+    } = useFetch(signal => getRegistrationsWithoutTeamNumber({signal, path: {eventId}}), {
+        deps: [eventId, finalized],
+    })
 
     // Offene Materialanfragen: erst entscheiden, dann fixieren (sonst greift die Nummerngleichheit
     // nur zufällig).
@@ -468,8 +467,10 @@ const FinalizeRegistrations = ({
                             </BaseDialog>
                         </>
                     )
+                ) : pendingRegistrationsWithoutTeamNumber ? (
+                    <Throbber />
                 ) : (
-                    pendingRegistrationsWithoutTeamNumber && <Throbber />
+                    loadError && <ErrorState onRetry={retry} />
                 )}
             </Stack>
         </Box>

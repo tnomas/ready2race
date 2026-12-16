@@ -58,6 +58,11 @@ const CompetitionPlaces = lazy(() =>
 )
 
 const CompetitionPage = () => {
+    const {competitionId} = competitionRoute.useParams()
+    return <CompetitionContent key={competitionId} />
+}
+
+const CompetitionContent = () => {
     const {t} = useTranslation()
     const areaCrumb = useEventAreaCrumb()
     const feedback = useFeedback()

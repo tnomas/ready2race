@@ -1,3 +1,4 @@
+import {OuterThemeContext} from '../theme/outerThemeContext'
 import {HelpButton} from '../learn/Help'
 import {Outlet, useLocation, useMatchRoute} from '@tanstack/react-router'
 import {
@@ -13,7 +14,7 @@ import {
     useMediaQuery,
     useTheme,
 } from '@mui/material'
-import {useEffect, useState} from 'react'
+import {useContext, useEffect, useState} from 'react'
 import {Login, Menu, MenuOpen} from '@mui/icons-material'
 import UserWidget from '@components/appbar/UserWidget.tsx'
 import {useTranslation} from 'react-i18next'
@@ -104,6 +105,15 @@ const RootLayoutFrame = () => {
     // Inhaltsbreite vorübergehend auf — siehe fullWidthLayout.ts.
     const [fullWidth, setFullWidth] = useState(false)
     const legacyTheme = useIsLegacyThemeRoute()
+    const original = useContext(OuterThemeContext)
+    const legacySurface =
+        legacyTheme && !inactiveApp && original
+            ? {
+                  colorScheme: original.palette.mode,
+                  bgcolor: original.palette.background.default,
+                  color: original.palette.text.primary,
+              }
+            : {}
     // Regie und Zeitnahme liegen als Vollbild über dem Rahmen und haben eigene Tastenbelegungen:
     // dort kein Schnellsprung (auch nicht dessen Tastenkürzel „/").
     const isFullscreenWorkplace = Boolean(
@@ -173,6 +183,10 @@ const RootLayoutFrame = () => {
                                     src={logo}
                                     alt={'Ready2Race Logo'}
                                     sx={{
+                                        filter:
+                                            theme.palette.mode === 'dark'
+                                                ? 'brightness(0) invert(1)'
+                                                : undefined,
                                         height: {xs: 24, sm: 32, md: 40},
                                         width: 'auto',
                                         // Unter md braucht die Veranstaltung den Platz.
@@ -303,7 +317,9 @@ const RootLayoutFrame = () => {
                     )}
                     <Stack
                         component={'main'}
+                        key={eventId ?? 'management'}
                         sx={{
+                            ...legacySurface,
                             padding: {xs: 2, sm: 3, md: 4},
                             boxSizing: 'border-box',
                             flex: 1,

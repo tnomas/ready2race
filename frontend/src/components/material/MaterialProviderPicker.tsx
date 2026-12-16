@@ -2,7 +2,7 @@ import {FormControl, InputLabel, MenuItem, Select} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {getMaterialProviders} from '@api/sdk.gen.ts'
 import {useFetch} from '@utils/hooks.ts'
-import {EmptyState, ErrorState, LoadingState} from '@components/ui'
+import {ButtonLink, EmptyState, ErrorState, LoadingState} from '@components/ui'
 import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined'
 
 type Props = {
@@ -47,7 +47,18 @@ const MaterialProviderPicker = ({mayReadGlobal, onSelect}: Props) => {
         return <LoadingState variant={'section'} />
     }
     if ((data?.data.length ?? 0) === 0) {
-        return <EmptyState icon={<Inventory2Outlined />} title={t('material.provider.none')} />
+        return (
+            <EmptyState
+                icon={<Inventory2Outlined />}
+                title={t('material.provider.none')}
+                description={t('appReview.providers')}
+                action={
+                    <ButtonLink to="/material/admin" variant="outlined">
+                        {t('navigation.titles.materialAdmin')}
+                    </ButtonLink>
+                }
+            />
+        )
     }
 
     return (

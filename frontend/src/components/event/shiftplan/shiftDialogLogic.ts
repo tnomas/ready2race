@@ -5,3 +5,14 @@
  */
 export const existingShift = <T extends {id: string}>(entity: T | undefined): T | undefined =>
     entity?.id ? entity : undefined
+
+/** Start auf dem sichtbaren Kalendertag, mit einer Stunde als änderbarer Vorgabe. */
+export function shiftWindow(day: Date) {
+    const start = new Date(day)
+    start.setHours(8, 0, 0, 0)
+    const end = new Date(start)
+    end.setHours(9)
+    return {start, end}
+}
+export const minimumForShift = (types: readonly {id: string; minUser: number}[], id: string) =>
+    types.find(type => type.id === id)?.minUser ?? 0

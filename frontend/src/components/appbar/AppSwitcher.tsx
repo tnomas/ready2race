@@ -67,16 +67,18 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
                 sx={{
                     cursor: 'pointer',
                     minWidth: 0,
+                    flexShrink: 0,
+                    maxWidth: compact ? '40vw' : 'none',
                     textTransform: 'none',
                     fontWeight: 600,
                     px: 1,
-                    '& .MuiButton-startIcon': compact ? {mr: 0} : undefined,
+                    '& .MuiButton-startIcon': compact ? {mr: 0.75} : undefined,
                 }}>
-                {!compact && (
-                    <Box component={'span'} sx={{whiteSpace: 'nowrap'}}>
-                        {label}
-                    </Box>
-                )}
+                <Box
+                    component={'span'}
+                    sx={{whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden'}}>
+                    {label}
+                </Box>
             </Button>
             <Menu
                 id={menuId}

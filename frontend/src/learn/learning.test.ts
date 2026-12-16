@@ -49,3 +49,14 @@ describe('Übungsregatta', () => {
         expect(topics).toContain(training[role].topic)
     })
 })
+
+it.each([
+    ['/event/e/material', 'damages', 'material'],
+    ['/event/e/liveDashboard', undefined, 'day'],
+    ['/event/e/info', undefined, 'displays'],
+    ['/event/e', 'invoices', 'cash'],
+    ['/event/e', 'organization', 'helpers'],
+    ['/event/e/settings/providers', undefined, 'material'],
+])('führt aus %s zur aufgabenbezogenen Hilfe', (path, tab, topic) =>
+    expect(contextTopic(path!, tab)).toBe(topic),
+)

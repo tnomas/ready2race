@@ -44,7 +44,12 @@ export const ErrorState = ({message, title, onRetry, dense}: ErrorStateProps) =>
                         </Button>
                     )
                 }
-                sx={{alignItems: 'center'}}>
+                sx={{
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    '& .MuiAlert-message': {flex: '1 1 175px', overflowWrap: 'anywhere'},
+                    '& .MuiAlert-action': {ml: 'auto', pl: 0, py: 0},
+                }}>
                 {title && <AlertTitle>{title}</AlertTitle>}
                 {message ?? t('ui.loadError')}
             </Alert>

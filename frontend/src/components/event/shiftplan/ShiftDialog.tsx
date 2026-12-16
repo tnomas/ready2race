@@ -1,7 +1,7 @@
 import {BaseEntityDialogProps} from '@utils/types.ts'
 import {useTranslation} from 'react-i18next'
-import {useForm, useWatch} from 'react-hook-form-mui'
-import {useCallback, useEffect, useMemo} from 'react'
+import {useForm} from 'react-hook-form-mui'
+import {useCallback, useMemo} from 'react'
 import EntityDialog from '@components/EntityDialog.tsx'
 import {Stack} from '@mui/material'
 import FormInputDateTime from '@components/form/input/FormInputDateTime.tsx'
@@ -53,28 +53,22 @@ const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>
             body: formData,
         })
 
-    const defaultValues: WorkShiftUpsertDto = {
-        workType: '',
-        timeFrom: nowAsFormValue(),
-        timeTo: nowAsFormValue(),
-        minUser: 0,
-        assignedUsers: [],
-    }
+    const defaultValues = useCallback(
+        (): WorkShiftUpsertDto => ({
+            workType: '',
+            timeFrom: nowAsFormValue(),
+            timeTo: nowAsFormValue(),
+            minUser: 0,
+            assignedUsers: [],
+        }),
+        [],
+    )
 
     const formContext = useForm<WorkShiftUpsertDto>()
 
     const onOpen = useCallback(() => {
-        formContext.reset(props.entity ? mapDtoToForm(props.entity) : defaultValues)
-    }, [props.entity])
-
-    const type = useWatch({control: formContext.control, name: 'workType'})
-
-    useEffect(() => {
-        const minUser = workTypes?.data.filter(wt => wt.id === type)?.[0]?.minUser
-        if (minUser !== undefined) {
-            formContext.setValue('minUser', minUser)
-        }
-    }, [type])
+        formContext.reset(props.entity ? mapDtoToForm(props.entity) : defaultValues())
+    }, [props.entity, formContext, defaultValues])
 
     return (
         <EntityDialog
@@ -98,7 +92,14 @@ const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>
                     matchId
                     name={'workType'}
                     options={workTypes?.data || []}
-                    autocompleteProps={{getOptionLabel: wt => wt.name, disabled: !userCanEdit}}
+                    autocompleteProps={{
+                        getOptionLabel: wt => wt.name,
+                        disabled: !userCanEdit,
+                        onChange: (_, value) => {
+                            if (value)
+                                formContext.setValue('minUser', value.minUser, {shouldDirty: true})
+                        },
+                    }}
                 />
                 <FormInputDateTime
                     required

@@ -6477,6 +6477,22 @@
     "trouble": {
       "title": "Fejlfinding",
       "body": "Hvorfor kan klubben ikke tilmelde sig? Tjek offentliggørelse, tilmeldingsfrist og godkendelse af klubben.\nHvorfor kan jeg ikke oprette næste runde? Læs beskeden under afvikling. Sammenlign hold og startpladser og tjek manglende placeringer.\nHvorfor mangler resultaterne? Tjek om heatet er afsluttet og resultatet afventer frigivelse. Tjek igen efter rettelser."
+    },
+    "helpers": {
+      "title": "Planlæg frivillige og vagter",
+      "body": "Angiv arbejdstyper og minimumsbemanding i skabeloner for frivillige. Spørg arrangøren hvis du mangler adgang.\nVælg dag og arbejdstype i vagtplanen. Tjek tider og bemanding for hver ny vagt.\nTildel frivillige og tjek at de kan se opgaverne i appen."
+    },
+    "displays": {
+      "title": "Skærme, speaker og livestream",
+      "body": "Opret en skærm og tjek felterne i et separat vindue. Test linket på den rigtige skærm.\nKontrollér forbindelsen og det valgte heat hos speakeren. Foreløbige resultater kan være synlige her.\nAfprøv scenen med testdata. Slå testtilstand fra før udsendelsen."
+    },
+    "material": {
+      "title": "Lejeudstyr og tildeling",
+      "body": "Platformens administratorer opretter udbyderen. Arrangøren inviterer via indstillingerne.\nGennemgå som udbyder hvert holds forespørgsler og afgør hvilke du kan opfylde.\nKontrollér numre og hold ved tildeling. Registrér skader på det berørte udstyr."
+    },
+    "cash": {
+      "title": "Betaling og fakturaer",
+      "body": "Tjek bankoplysninger, kontakt og betalingsfrist under indstillinger.\nKontrollér frist og gebyrer før fakturering. Ordinære og sene tilmeldinger faktureres separat.\nGennemgå fakturalisten bagefter. Ved afbrudt forbindelse skal du opdatere listen før du prøver igen."
     }
   },
   "practice": {
@@ -6522,5 +6538,13 @@
     "manual": "Tider og placeringer er først offentlige efter frigivelse. Frigiv igen efter rettelser.",
     "automatic": "Tider og placeringer er offentlige så snart heatet slutter. Særskilt frigivelse er ikke nødvendig.",
     "check": "Tjek og afslut tilmeldinger"
+  },
+  "appReview": {
+    "raceError": "Aktuel heatstatus er ikke tilgængelig.",
+    "entriesError": "Din klubs tilmelding kunne ikke kontrolleres.",
+    "planError": "Rundeplanen kunne ikke indlæses. Gemte heat er uændrede.",
+    "providers": "Platformens administratorer opretter udbydere. Derefter kan arrangøren invitere dem.",
+    "zoomIn": "Zoom ind på tidslinjen",
+    "zoomOut": "Zoom ud på tidslinjen"
   }
 }

@@ -78,10 +78,14 @@ const EventPage = () => {
         activeTab === null && user.activeApps !== undefined ? startPageRedirect(user) : null
 
     // Zeitraum für den Kopf der Startseite aus den Tagen; ohne Tage bleibt er einfach weg.
-    const {data: eventDays} = useFetch(
-        signal => getEventDays({signal, path: {eventId}, query: {limit: 100}}),
-        {deps: [eventId]},
-    )
+    const {
+        data: eventDays,
+        error: daysError,
+        pending: daysPending,
+        reload: retryDays,
+    } = useFetch(signal => getEventDays({signal, path: {eventId}, query: {limit: 100}}), {
+        deps: [eventId],
+    })
 
     // Hat der eigene Verein schon gemeldet? Verlässlich nur mit Leserecht im Umfang OWN: dann
     // liefert die Meldungsliste genau die Meldung(en) des eigenen Vereins.
@@ -89,11 +93,18 @@ const EventPage = () => {
         user.loggedIn &&
         Boolean(user.clubId) &&
         user.getPrivilegeScope('READ', 'REGISTRATION') === 'OWN'
-    const {data: ownRegistrations} = useFetch(
-        signal => getRegistrationsForEvent({signal, path: {eventId}, query: {limit: 1}}),
-        {preCondition: () => ownRegistrationScope, deps: [eventId, ownRegistrationScope]},
-    )
-    const hasOwnRegistration = ownRegistrationScope && (ownRegistrations?.pagination.total ?? 0) > 0
+    const {
+        data: ownRegistrations,
+        error: ownError,
+        reload: retryOwn,
+    } = useFetch(signal => getRegistrationsForEvent({signal, path: {eventId}, query: {limit: 1}}), {
+        preCondition: () => ownRegistrationScope,
+        deps: [eventId, ownRegistrationScope],
+    })
+    const hasOwnRegistration =
+        ownRegistrationScope && !ownRegistrations
+            ? null
+            : (ownRegistrations?.pagination.total ?? 0) > 0
 
     useDocumentTitle(data?.name)
 
@@ -135,22 +146,37 @@ const EventPage = () => {
     if (activeTab === null) {
         if (redirectArea !== null) return <LoadingState variant={'page'} />
         return (
-            <EventStartPage
-                event={data}
-                eventDays={eventDays?.data.map(d => d.date) ?? []}
-                apps={apps}
-                hasOwnRegistration={hasOwnRegistration}
-            />
+            <>
+                {' '}
+                {ownError && (
+                    <ErrorState dense onRetry={retryOwn} message={t('appReview.entriesError')} />
+                )}
+                <EventStartPage
+                    daysPending={daysPending}
+                    daysError={!!daysError}
+                    retryDays={retryDays}
+                    event={data}
+                    eventDays={eventDays?.data.map(d => d.date) ?? []}
+                    apps={apps}
+                    hasOwnRegistration={hasOwnRegistration}
+                />
+            </>
         )
     }
 
     return (
-        <EventAreaPage
-            event={data}
-            reloadEvent={reload}
-            tab={activeTab}
-            hasOwnRegistration={hasOwnRegistration}
-        />
+        <>
+            {' '}
+            {ownError && (
+                <ErrorState dense onRetry={retryOwn} message={t('appReview.entriesError')} />
+            )}
+            <EventAreaPage
+                event={data}
+                reloadEvent={reload}
+                tab={activeTab}
+                hasOwnRegistration={hasOwnRegistration}
+            />
+        </>
     )
 }
 
@@ -164,7 +190,7 @@ const EventAreaPage = ({
     event: EventDto
     reloadEvent: () => void
     tab: EventTabKey
-    hasOwnRegistration: boolean
+    hasOwnRegistration: boolean | null
 }) => {
     const {t} = useTranslation()
     const user = useUser()
@@ -215,6 +241,7 @@ const EventAreaPage = ({
                 return place?.app.id === 'club' &&
                     user.loggedIn &&
                     user.clubId &&
+                    hasOwnRegistration !== null &&
                     registrationOpen ? (
                     <RegisterButton eventId={eventId} edit={hasOwnRegistration} />
                 ) : undefined

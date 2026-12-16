@@ -33,7 +33,8 @@ const SpeakerTimeline = ({matches, badges, now, onSelectMatch}: Props) => {
     const pxPerMinute = ZOOM_LEVELS[zoomIndex]
 
     const timed = useMemo(
-        () => matches.filter((match): match is SpeakerMatch & {startTime: Date} => !!match.startTime),
+        () =>
+            matches.filter((match): match is SpeakerMatch & {startTime: Date} => !!match.startTime),
         [matches],
     )
 
@@ -131,6 +132,7 @@ const SpeakerTimeline = ({matches, badges, now, onSelectMatch}: Props) => {
                 <Button
                     size={'small'}
                     variant={'outlined'}
+                    aria-label={t('speaker.timeline.now')}
                     onClick={scrollToNow}
                     sx={{
                         color: colors.now,
@@ -143,16 +145,30 @@ const SpeakerTimeline = ({matches, badges, now, onSelectMatch}: Props) => {
                     size={'small'}
                     variant={'outlined'}
                     onClick={() => setZoomIndex(index => Math.max(0, index - 1))}
+                    aria-label={t('appReview.zoomOut')}
                     disabled={zoomIndex === 0}
-                    sx={{color: colors.text, borderColor: colors.border, minWidth: 40}}>
+                    sx={{
+                        color: colors.text,
+                        borderColor: colors.border,
+                        minWidth: 44,
+                        minHeight: 44,
+                    }}>
                     −
                 </Button>
                 <Button
                     size={'small'}
                     variant={'outlined'}
-                    onClick={() => setZoomIndex(index => Math.min(ZOOM_LEVELS.length - 1, index + 1))}
+                    onClick={() =>
+                        setZoomIndex(index => Math.min(ZOOM_LEVELS.length - 1, index + 1))
+                    }
+                    aria-label={t('appReview.zoomIn')}
                     disabled={zoomIndex === ZOOM_LEVELS.length - 1}
-                    sx={{color: colors.text, borderColor: colors.border, minWidth: 40}}>
+                    sx={{
+                        color: colors.text,
+                        borderColor: colors.border,
+                        minWidth: 44,
+                        minHeight: 44,
+                    }}>
                     +
                 </Button>
                 <Stack direction={'row'} spacing={2} sx={{ml: 'auto'}}>
@@ -166,9 +182,7 @@ const SpeakerTimeline = ({matches, badges, now, onSelectMatch}: Props) => {
                                     bgcolor: statusColorOf(colors, status),
                                 }}
                             />
-                            <Typography
-                                variant={'caption'}
-                                sx={{color: colors.textSecondary}}>
+                            <Typography variant={'caption'} sx={{color: colors.textSecondary}}>
                                 {t(`speaker.status.${status}`)}
                             </Typography>
                         </Stack>
@@ -195,9 +209,7 @@ const SpeakerTimeline = ({matches, badges, now, onSelectMatch}: Props) => {
                                 borderLeft: `1px solid ${colors.border}`,
                                 pl: 0.5,
                             }}>
-                            <Typography
-                                variant={'caption'}
-                                sx={{color: colors.textSecondary}}>
+                            <Typography variant={'caption'} sx={{color: colors.textSecondary}}>
                                 {format(hour, t('format.time'))}
                             </Typography>
                         </Box>
@@ -261,10 +273,10 @@ const SpeakerTimeline = ({matches, badges, now, onSelectMatch}: Props) => {
                                               : match.preparing
                                                 ? ` · ${t('speaker.status.preparingShort')}`
                                                 : match.status === 'RUNNING'
-                                                ? ` · ${t('speaker.status.liveShort')}`
-                                                : match.status === 'FINISHED'
-                                                  ? ' · ✓'
-                                                  : ''}
+                                                  ? ` · ${t('speaker.status.liveShort')}`
+                                                  : match.status === 'FINISHED'
+                                                    ? ' · ✓'
+                                                    : ''}
                                     </Typography>
                                     <Typography variant={'caption'}>{emoji}</Typography>
                                 </Stack>

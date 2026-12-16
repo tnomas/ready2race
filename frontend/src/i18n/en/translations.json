@@ -6477,6 +6477,22 @@
     "trouble": {
       "title": "Troubleshooting",
       "body": "Why can’t a club enter? Check publication, the entry window and club approval.\nWhy can’t I create the next round? Read the message in execution. Compare team count with starting places and check for missing placings.\nWhy are results missing? Check whether the heat has finished and release is pending. Recheck release after corrections."
+    },
+    "helpers": {
+      "title": "Plan volunteers and shifts",
+      "body": "Define work types and minimum staffing in volunteer templates. Ask the organiser if you lack access.\nSelect a date and work type in the shift plan. Check times and required staff for each new shift.\nAssign volunteers and verify that they can see their tasks in the volunteer app."
+    },
+    "displays": {
+      "title": "Displays, announcer and live stream",
+      "body": "Create a board and check its tiles in another window. Test the link on the intended screen.\nCheck the connection and selected heat on the announcer board. Provisional results may already be visible here.\nUse trial data to rehearse the scene. Turn off test mode before broadcasting."
+    },
+    "material": {
+      "title": "Rental equipment and allocation",
+      "body": "Platform administrators create providers. Organisers invite them through event settings.\nAs a provider, review requests per team and decide which ones you can fulfil.\nCheck item numbers and teams during allocation. Record damage against the affected item."
+    },
+    "cash": {
+      "title": "Payments and invoices",
+      "body": "Check bank details, contact and payment due date in payment settings.\nCheck the deadline and fees before creating invoices. Regular and late entries have separate invoice runs.\nReview the invoice list afterwards. If disconnected, refresh the list before trying again."
     }
   },
   "practice": {
@@ -6522,5 +6538,13 @@
     "manual": "Times and places are public only after release. Release again after corrections.",
     "automatic": "Times and places are public as soon as a heat ends. No separate release is needed.",
     "check": "Review and finalise entries"
+  },
+  "appReview": {
+    "raceError": "Current heat status unavailable.",
+    "entriesError": "Your club’s entry could not be checked.",
+    "planError": "Could not load the round plan. Saved heats are unchanged.",
+    "providers": "Platform administrators create providers. Event organisers can then invite them.",
+    "zoomIn": "Zoom in on timeline",
+    "zoomOut": "Zoom out on timeline"
   }
 }

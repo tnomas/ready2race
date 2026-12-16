@@ -1,3 +1,5 @@
+import {ErrorState, LoadingState} from '@components/ui'
+import {minimumForShift, shiftWindow} from './shiftDialogLogic'
 import {format, formatISO, getDay, parse, startOfWeek} from 'date-fns'
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {
@@ -24,7 +26,7 @@ import {de} from 'date-fns/locale/de'
 import {enGB} from 'date-fns/locale/en-GB'
 import {da} from 'date-fns/locale/da'
 import withDragAndDrop, {EventInteractionArgs} from 'react-big-calendar/lib/addons/dragAndDrop'
-import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
+import {useEntityAdministration, useFetch} from '@utils/hooks.ts'
 import ShiftDialog from '@components/event/shiftplan/ShiftDialog.tsx'
 import {getWorkShifts, getWorkTypes} from '@api/sdk.gen.ts'
 import {useTranslation} from 'react-i18next'
@@ -85,12 +87,12 @@ const lang = {
 
 export const Shiftplan = () => {
     const {t} = useTranslation()
-    const feedback = useFeedback()
+
     const user = useUser()
 
     const [activeResources, setActiveResources] = useState<Record<string, boolean>>({})
     const [currentView, setCurrentView] = useState<View>('week')
-    const [lastRequested, setLastRequested] = useState(Date.now())
+    const [day, setDay] = useState(() => new Date())
 
     const {eventId} = eventIndexRoute.useParams()
 
@@ -98,26 +100,16 @@ export const Shiftplan = () => {
         t('work.shift.shift'),
     )
 
-    const {data: workTypes} = useFetch(
-        signal => getWorkTypes({signal, query: catalogQuery(eventId)}),
-        {
-            onResponse: ({error}) => {
-                if (error) {
-                    feedback.error(t('common.load.error.single', {entity: t('work.type.types')}))
-                }
-            },
-        },
-    )
-
-    const {data: shiftsData} = useFetch(signal => getWorkShifts({signal, path: {eventId}}), {
-        onResponse: ({error}) => {
-            if (error) {
-                feedback.error(t('common.load.error.single', {entity: t('work.shift.shifts')}))
-            }
-        },
-        deps: [lastRequested],
-    })
-
+    const {
+        data: workTypes,
+        error: typeError,
+        reload: reloadTypes,
+    } = useFetch(signal => getWorkTypes({signal, query: catalogQuery(eventId)}), {deps: [eventId]})
+    const {
+        data: shiftsData,
+        error: shiftError,
+        reload: reloadShifts,
+    } = useFetch(signal => getWorkShifts({signal, path: {eventId}}), {deps: [eventId]})
     const shifts = useMemo(() => {
         return (
             shiftsData?.data
@@ -150,7 +142,7 @@ export const Shiftplan = () => {
         } else {
             return {messages: lang['en-GB'], culture: 'en-GB'}
         }
-    }, [user.language, lang])
+    }, [user.language])
 
     const localizer = dateFnsLocalizer({
         format,
@@ -215,7 +207,7 @@ export const Shiftplan = () => {
         const backgroundColor =
             event.assignedUsers.length >= event.minUser
                 ? workTypes?.data.find(r => r.id === event.workType)?.color
-                : workTypes?.data.find(r => r.id === event.workType)?.color + '75'
+                : (workTypes?.data.find(r => r.id === event.workType)?.color ?? '#455a64') + '75'
         const style = {
             backgroundColor: backgroundColor,
             opacity: 0.8,
@@ -229,7 +221,7 @@ export const Shiftplan = () => {
     const dayStyleGetter: DayPropGetter = (_, resourceId) => {
         const backgroundColor = workTypes?.data.find(r => r.id === resourceId)?.color
         const style = {
-            backgroundColor: backgroundColor + '25',
+            backgroundColor: backgroundColor ? backgroundColor + '25' : undefined,
         }
         return {
             style: style,
@@ -271,32 +263,18 @@ export const Shiftplan = () => {
             [dialogProps.table],
         )
 
-    const resizeEvent: (args: EventInteractionArgs<WorkShiftWithAssignedUsersDto>) => void =
-        useCallback(
-            ({event, start, end, resourceId}) => {
-                dialogProps.table.openDialog({
-                    ...event,
-                    timeFrom: formatISO(start).slice(0, 19),
-                    timeTo: formatISO(end).slice(0, 19),
-                    workType: resourceId?.toString() || event.workType,
-                })
-            },
-            [dialogProps.table],
+    const handleSelectSlot = ({start, end, resourceId, action}: SlotInfo) => {
+        if (
+            userCanEdit &&
+            filteredResources.length &&
+            (currentView !== 'month' || action === 'doubleClick')
         )
-
-    const handleSelectSlot: (slotInfo: SlotInfo) => void = useCallback(
-        ({start, end, resourceId, action}) => {
-            if (currentView != 'month' || action === 'doubleClick') {
-                openDialog(start, end, resourceId as string)
-            }
-        },
-        [currentView],
-    )
-
+            openDialog(start, end, resourceId?.toString() ?? filteredResources[0]?.id ?? '')
+    }
     const openDialog = (start: Date, end: Date, resourceId: string) => {
         dialogProps.table.openDialog({
             id: '',
-            minUser: 0,
+            minUser: minimumForShift(workTypes?.data ?? [], resourceId),
             timeFrom: formatISO(start).slice(0, 19),
             timeTo: formatISO(end).slice(0, 19),
             workType: resourceId,
@@ -318,6 +296,26 @@ export const Shiftplan = () => {
         setCurrentView(view)
     }
 
+    if (typeError || shiftError)
+        return (
+            <ErrorState
+                message={t('common.load.error.single', {
+                    entity: t(typeError ? 'work.type.types' : 'work.shift.shifts'),
+                })}
+                onRetry={() => {
+                    if (typeError) reloadTypes()
+                    if (shiftError) reloadShifts()
+                }}
+            />
+        )
+    if (!workTypes || !shiftsData) return <LoadingState />
+    if (!workTypes.data.length)
+        return (
+            <Stack spacing={1}>
+                <Typography variant="h2">{t('work.shift.plan')}</Typography>
+                <OrganizerCatalogNotice catalog="workType" empty />
+            </Stack>
+        )
     return (
         <Stack spacing={2}>
             <Typography variant={'h2'}>{t('work.shift.plan')}</Typography>
@@ -333,10 +331,6 @@ export const Shiftplan = () => {
                                     </InlineLink>
                                 )}
                         </Stack>
-                        {/* Arbeitsarten pflegt der Ausrichter; die Helfer-Koordination legt keine an (R-42). */}
-                        {workTypes?.data.length === 0 && (
-                            <OrganizerCatalogNotice catalog={'workType'} empty />
-                        )}
                         <FormGroup row>
                             {workTypes?.data.map(wt => (
                                 <FormControlLabel
@@ -365,18 +359,21 @@ export const Shiftplan = () => {
                     <Button
                         variant={'outlined'}
                         startIcon={<Add />}
-                        onClick={() =>
-                            openDialog(new Date(), new Date(), workTypes?.data[0]?.id || '')
-                        }>
+                        disabled={!filteredResources.length}
+                        onClick={() => {
+                            const {start, end} = shiftWindow(day)
+                            openDialog(start, end, filteredResources[0].id)
+                        }}>
                         {t('entity.add.action', {entity: t('work.shift.shift')})}
                     </Button>
                 </Stack>
             )}
-            <ShiftDialog {...dialogProps.dialog} reloadData={() => setLastRequested(Date.now())} />
+            <ShiftDialog {...dialogProps.dialog} reloadData={reloadShifts} />
             <Box height={800} maxWidth={'100%'}>
                 <DragAndDropCalendar
                     culture={culture}
                     defaultDate={defaultDate}
+                    onNavigate={date => setDay(date)}
                     components={components}
                     messages={messages}
                     localizer={localizer}
@@ -385,9 +382,10 @@ export const Shiftplan = () => {
                     eventPropGetter={eventStyleGetter}
                     dayPropGetter={dayStyleGetter}
                     resources={filteredResources}
-                    onEventDrop={moveEvent}
+                    draggableAccessor={() => userCanEdit}
+                    onEventDrop={userCanEdit ? moveEvent : undefined}
                     onView={handleViewChange}
-                    onEventResize={resizeEvent}
+                    onEventResize={userCanEdit ? moveEvent : undefined}
                     onSelectSlot={handleSelectSlot}
                     onDoubleClickEvent={handleSelectEvent}
                     step={15}
@@ -401,8 +399,8 @@ export const Shiftplan = () => {
                             return `- ${format(r.end, 'HH:mm')}`
                         },
                     }}
-                    resizable
-                    selectable
+                    resizable={userCanEdit}
+                    selectable={userCanEdit && filteredResources.length > 0}
                     popup
                     scrollToTime={scrollToTime}
                     resourceGroupingLayout

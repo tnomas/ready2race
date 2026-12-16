@@ -1,3 +1,6 @@
+import {ErrorState} from '@components/ui'
+import {isRequestNetworkError, runRequest} from '@utils/request'
+import {useState} from 'react'
 import {useSettingsLink} from '@components/event/settings/useSettingsLink.ts'
 import InvoiceTable from '@components/invoice/InvoiceTable.tsx'
 import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
@@ -65,15 +68,19 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
             },
         )
 
+    const [producing, setProducing] = useState(false)
     const handleProduceInvoices = (type: RegistrationInvoiceType) => {
         const dueDate = dueDateForInvoiceType(type, event)
         confirmAction(
             async () => {
-                const {data, error} = await produceInvoicesForEventRegistrations({
-                    path: {eventId: event.id},
-                    body: {type},
-                })
-                if (error !== undefined) {
+                const {error} = await runRequest(setProducing, () =>
+                    produceInvoicesForEventRegistrations({
+                        path: {eventId: event.id},
+                        body: {type},
+                    }),
+                )
+                if (isRequestNetworkError(error)) feedback.error(t('common.error.network'))
+                else if (error !== undefined) {
                     let reason = t('common.error.unexpected')
                     if (error.status.value === 409) {
                         switch (error.errorCode) {
@@ -85,9 +92,11 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                         }
                     }
                     feedback.error(reason)
-                } else if (data !== undefined) {
+                } else {
                     feedback.success(t('invoice.produce.success'))
                     reloadEvent()
+                    reloadInvoicingInfo()
+                    reloadData()
                 }
             },
             {
@@ -122,13 +131,20 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
     // Summen der Veranstaltung nur mit READ INVOICE GLOBAL; die Vereinsvertretung (OWN) sieht
     // ihre eigenen Rechnungen in der Tabelle.
     const mayReadTotals = checkPrivilege(readInvoiceGlobal)
-    const {data, reload: reloadInvoicingInfo} = useFetch(
-        signal => getEventInvoicingInfo({signal, path: {eventId: event.id}}),
-        {preCondition: () => mayReadTotals, deps: [event.id, mayReadTotals]},
-    )
+    const {
+        data,
+        error: totalsError,
+        reload: reloadInvoicingInfo,
+    } = useFetch(signal => getEventInvoicingInfo({signal, path: {eventId: event.id}}), {
+        preCondition: () => mayReadTotals,
+        deps: [event.id, mayReadTotals],
+    })
 
     return (
         <Stack spacing={4}>
+            {totalsError && totalsError.status !== 404 && (
+                <ErrorState dense onRetry={reloadInvoicingInfo} />
+            )}
             {data && (
                 <Card>
                     <CardContent>
@@ -198,6 +214,7 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                 customTableActions={
                     checkPrivilege(createInvoiceGlobal) ? (
                         <SelectionMenu
+                            disabled={producing || data?.producing}
                             anchor={{
                                 button: {
                                     vertical: 'bottom',

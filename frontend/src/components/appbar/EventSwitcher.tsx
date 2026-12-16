@@ -63,7 +63,12 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
     // (Design 5.2): je Ausrichter ein Abruf mit seiner Kopfzeile statt nur der des gewählten.
     const organizerIds = user.loggedIn ? user.organizers.map(o => o.id) : []
     const organizersKey = organizerIds.join(',')
-    const {data: events} = useFetch(
+    const {
+        data: events,
+        error,
+        pending,
+        reload,
+    } = useFetch(
         signal => {
             const query = {limit: 200, sort: JSON.stringify([{field: 'NAME', direction: 'ASC'}])}
             if (organizerIds.length < 2) return getEvents({signal, query})
@@ -72,7 +77,7 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                     getEvents({signal, query, headers: {[ORGANIZER_HEADER]: id}}),
                 ),
             ).then(results => {
-                const first = results[0]
+                const first = results.find(r => r.error !== undefined) ?? results[0]
                 const seen = new Set<string>()
                 const merged = results
                     .flatMap(r => r.data?.data ?? [])
@@ -111,7 +116,11 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
     const grouped = groups.length > 1
 
     const label =
-        eventId === null ? t('apps.frame.management') : (current?.name ?? t('event.event'))
+        eventId === null
+            ? t('apps.frame.management')
+            : current?.id === eventId
+              ? current.name
+              : t('event.event')
 
     const go = (to: () => void) => {
         setAnchor(null)
@@ -189,9 +198,18 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                         )
                     }),
                 ])}
-                {events === null && (
+                {error && !pending && (
+                    <MenuItem onClick={reload}>
+                        <ListItemText
+                            primary={t('ui.retry')}
+                            secondary={t('ui.loadError')}
+                            sx={{whiteSpace: 'normal'}}
+                        />
+                    </MenuItem>
+                )}
+                {pending && (
                     <MenuItem disabled>
-                        <Typography variant={'body2'}>…</Typography>
+                        <Typography variant={'body2'}>{t('ui.loading')}</Typography>
                     </MenuItem>
                 )}
                 <Divider />

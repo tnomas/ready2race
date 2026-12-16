@@ -3,7 +3,14 @@ import {PropsWithChildren} from 'react'
 
 const InlineLink = ({children, ...props}: PropsWithChildren<LinkComponentProps<'a'>>) => {
     return (
-        <Link style={{color: 'revert', textDecoration: 'revert'}} {...props}>
+        <Link
+            style={{
+                color: 'inherit',
+                textDecoration: 'underline',
+                textUnderlineOffset: '0.18em',
+                fontWeight: 600,
+            }}
+            {...props}>
             {children}
         </Link>
     )
