@@ -346,21 +346,31 @@ export async function listDead(): Promise<PendingTimeMark[]> {
     return withStore<PendingTimeMark[]>(DEAD_STORE_NAME, 'readonly', store => store.getAll())
 }
 
-/**
- * Move every dead letter back into the pending queue with `attempts` reset, so the next `drain`
- * treats them as fresh. One transaction over both stores, so a requeue is all-or-nothing: no item can
- * end up in both stores or in neither. `lastStatus` is dropped along with `attempts` — it describes
- * the failed history, not the new attempt.
- *
- * The usual reason a requeue is what the operator wants: the marks were dead-lettered by a status
- * that *was* their fault at the time (a 404 while the event was still being set up, say) and the
- * underlying cause has since been fixed. Returns the number of items moved.
- *
- * The rebuilt row lists its fields explicitly (rather than spreading) so the reset of `attempts` and
- * `lastStatus` is visible — which means every *carried* field has to be named here too, including
- * `competitionMatchTeam`: dropping it would silently turn a direct-tap capture into an unassigned one.
- */
-export async function requeueDead(): Promise<number> {
+// Nur unveränderte, im Dialog tatsächlich angezeigte Einträge bearbeiten.
+export function confirmedMarks(
+    current: readonly PendingTimeMark[],
+    shown: readonly PendingTimeMark[],
+) {
+    const confirmed = new Map(shown.map(m => [m.id, m]))
+    return current.filter(m => {
+        const before = confirmed.get(m.id)
+        return (
+            before &&
+            before.eventId === m.eventId &&
+            before.station === m.station &&
+            before.timestampMillis === m.timestampMillis &&
+            before.competitionMatchTeam === m.competitionMatchTeam &&
+            before.attempts === m.attempts &&
+            before.lastStatus === m.lastStatus &&
+            before.deadReason === m.deadReason
+        )
+    })
+}
+
+export const requeueDead = (shown: readonly PendingTimeMark[]) => resolveDead(shown, true)
+export const discardDead = (shown: readonly PendingTimeMark[]) => resolveDead(shown, false)
+
+async function resolveDead(shown: readonly PendingTimeMark[], retry: boolean): Promise<number> {
     const db = await openDb()
     try {
         return await new Promise<number>((resolve, reject) => {
@@ -377,15 +387,16 @@ export async function requeueDead(): Promise<number> {
             const pending = tx.objectStore(STORE_NAME)
             const all = dead.getAll()
             all.onsuccess = () => {
-                for (const item of all.result as PendingTimeMark[]) {
-                    pending.put({
-                        id: item.id,
-                        eventId: item.eventId,
-                        station: item.station,
-                        timestampMillis: item.timestampMillis,
-                        competitionMatchTeam: item.competitionMatchTeam,
-                        attempts: 0,
-                    })
+                for (const item of confirmedMarks(all.result as PendingTimeMark[], shown)) {
+                    if (retry)
+                        pending.put({
+                            id: item.id,
+                            eventId: item.eventId,
+                            station: item.station,
+                            timestampMillis: item.timestampMillis,
+                            competitionMatchTeam: item.competitionMatchTeam,
+                            attempts: 0,
+                        })
                     dead.delete(item.id)
                     moved++
                 }
@@ -402,14 +413,6 @@ export async function requeueDead(): Promise<number> {
     } finally {
         db.close()
     }
-}
-
-/**
- * Delete every dead letter. This is the only path that ever destroys a captured time, so it must only
- * ever be reached through an explicit operator confirmation — the queue itself never drops anything.
- */
-export async function discardDead(): Promise<void> {
-    await withStore(DEAD_STORE_NAME, 'readwrite', store => store.clear())
 }
 
 export async function counts(): Promise<QueueCounts> {

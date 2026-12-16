@@ -1,3 +1,4 @@
+import {downloadBlob} from '@utils/download'
 import {
     Alert,
     Box,
@@ -75,13 +76,13 @@ import {
     requeueDead,
 } from '@utils/timing/offlineQueue.ts'
 
-/** Time of day at 1s precision — enough for an operator to recognise which capture a dead letter is. */
+/** Zielzeiten können innerhalb derselben Sekunde liegen. */
 function formatTimeOfDay(ms: number): string {
     const date = new Date(ms)
     const hh = String(date.getHours()).padStart(2, '0')
     const mm = String(date.getMinutes()).padStart(2, '0')
     const ss = String(date.getSeconds()).padStart(2, '0')
-    return `${hh}:${mm}:${ss}`
+    return [hh, mm, ss].join(':') + '.' + String(date.getMilliseconds()).padStart(3, '0')
 }
 
 /**
@@ -363,6 +364,15 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
      * non-empty".
      */
     const [unbufferedMarks, setUnbufferedMarks] = useState<Set<string>>(new Set())
+    useEffect(() => {
+        if (!unbufferedMarks.size) return
+        const warn = (e: BeforeUnloadEvent) => {
+            e.preventDefault()
+            e.returnValue = true
+        }
+        window.addEventListener('beforeunload', warn)
+        return () => window.removeEventListener('beforeunload', warn)
+    }, [unbufferedMarks.size])
     const queueCountRef = useRef(0)
     /**
      * True while we don't know the real queue size — before the first successful count, or after one
@@ -980,32 +990,31 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
 
     // --- Dead-letter recovery ------------------------------------------------------------------
     //
-    // A dead letter is a captured time the server refused for good; dropping it silently would be data
-    // loss, but leaving it in a store nobody can reach is only marginally better. The error banner is
-    // therefore a way in: it opens a dialog listing what is stuck, from which the operator either
-    // requeues everything (the usual case — the cause was fixed in the meantime) or explicitly throws
-    // it away.
+    // Der Gerätespeicher ist global. Eine Bestätigung gilt nur für die hier gezeigten Zeiten.
     const [deadDialogOpen, setDeadDialogOpen] = useState(false)
-    const [deadItems, setDeadItems] = useState<PendingTimeMark[]>([])
+    const [allDead, setDeadItems] = useState<PendingTimeMark[]>([])
+    const deadItems = useMemo(
+        () => allDead.filter(item => item.eventId === eventId),
+        [allDead, eventId],
+    )
+    const [deadError, setDeadError] = useState(false)
     const [deadBusy, setDeadBusy] = useState(false)
 
-    /** Re-read the dead store; also refreshes the banner counts so the two can't disagree. */
-    const refreshDead = useCallback(() => {
+    const openDeadDialog = useCallback(() => {
+        setDeadItems([])
+        setDeadError(false)
+        setDeadBusy(true)
+        setDeadDialogOpen(true)
         void listDead()
             .then(items =>
-                setDeadItems([...items].sort((a, b) => b.timestampMillis - a.timestampMillis)),
+                setDeadItems(items.sort((a, b) => b.timestampMillis - a.timestampMillis)),
             )
-            .catch((error: unknown) => console.warn('[timing] dead letter list failed', error))
+            .catch(() => setDeadError(true))
+            .finally(() => setDeadBusy(false))
     }, [])
-
-    const openDeadDialog = useCallback(() => {
-        refreshDead()
-        setDeadDialogOpen(true)
-    }, [refreshDead])
-
     const handleRequeueDead = useCallback(() => {
         setDeadBusy(true)
-        void requeueDead()
+        void requeueDead(deadItems)
             .then(() => {
                 setDeadDialogOpen(false)
                 setDeadItems([])
@@ -1014,32 +1023,31 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                 runDrain()
                 refreshCounts()
             })
-            .catch((error: unknown) => console.warn('[timing] dead letter requeue failed', error))
+            .catch(() => feedback.error(t('operations.storageError')))
             .finally(() => setDeadBusy(false))
-    }, [runDrain, refreshCounts])
+    }, [runDrain, refreshCounts, deadItems, feedback, t])
 
     const handleDiscardDead = useCallback(() => {
         confirmAction(
             () => {
                 setDeadBusy(true)
-                void discardDead()
+                void discardDead(deadItems)
                     .then(() => {
                         setDeadDialogOpen(false)
                         setDeadItems([])
                         refreshCounts()
                     })
-                    .catch((error: unknown) =>
-                        console.warn('[timing] dead letter discard failed', error),
-                    )
+                    .catch(() => feedback.error(t('operations.storageError')))
                     .finally(() => setDeadBusy(false))
             },
             {
                 title: t('timing.board.deadDialog.discardConfirm.title'),
-                content: t('timing.board.deadDialog.discardConfirm.content'),
+                destructive: true,
+                content: t('operations.discard', {total: deadItems.length}),
                 okText: t('timing.board.deadDialog.discard'),
             },
         )
-    }, [confirmAction, refreshCounts, t])
+    }, [confirmAction, refreshCounts, t, deadItems, feedback])
 
     // The store can empty out underneath an open dialog (a requeued-elsewhere item, or a drain that
     // resolved things), so follow the count down to zero rather than showing a stale empty list.
@@ -1167,8 +1175,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
             {deadCount > 0 && (
                 <Alert
                     severity="error"
-                    sx={{flexShrink: 0, cursor: 'pointer'}}
-                    onClick={openDeadDialog}
+                    sx={{flexShrink: 0}}
                     action={
                         <Button color="inherit" size="small" onClick={openDeadDialog}>
                             {t('timing.board.deadDialog.open')}
@@ -1533,7 +1540,9 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
 
             <Dialog
                 open={deadDialogOpen}
-                onClose={() => setDeadDialogOpen(false)}
+                onClose={() => {
+                    if (!deadBusy) setDeadDialogOpen(false)
+                }}
                 fullWidth
                 maxWidth="xs">
                 <DialogTitle>{t('timing.board.deadDialog.title')}</DialogTitle>
@@ -1541,6 +1550,38 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                     <DialogContentText sx={{mb: 2}}>
                         {t('timing.board.deadDialog.description')}
                     </DialogContentText>
+                    {deadError && (
+                        <Alert
+                            severity="error"
+                            action={
+                                <Button onClick={openDeadDialog}>
+                                    {t('learning.guide.retry')}
+                                </Button>
+                            }>
+                            {t('operations.storageError')}
+                        </Alert>
+                    )}
+                    {allDead.length > deadItems.length && (
+                        <Alert severity="info">
+                            {t('operations.otherEvents', {
+                                total: allDead.length - deadItems.length,
+                            })}
+                        </Alert>
+                    )}
+                    {deadItems.length > 0 && (
+                        <Button
+                            disabled={deadBusy}
+                            onClick={() =>
+                                downloadBlob(
+                                    new Blob([JSON.stringify(deadItems, null, 2)], {
+                                        type: 'application/json',
+                                    }),
+                                    'Ready2Race-' + eventId + '-' + Date.now() + '.json',
+                                )
+                            }>
+                            {t('operations.backupMarks')}
+                        </Button>
+                    )}
                     <Stack
                         divider={<Box sx={{borderBottom: 1, borderColor: 'divider'}} />}
                         sx={{width: 1}}>
@@ -1552,6 +1593,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                                         fontFamily: 'monospace',
                                         fontVariantNumeric: 'tabular-nums',
                                     }}>
+                                    {new Date(item.timestampMillis).toLocaleDateString()}{' '}
                                     {formatTimeOfDay(item.timestampMillis)}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary">
@@ -1575,10 +1617,16 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                     <Button onClick={() => setDeadDialogOpen(false)} disabled={deadBusy}>
                         {t('common.close')}
                     </Button>
-                    <Button color="error" onClick={handleDiscardDead} disabled={deadBusy}>
+                    <Button
+                        color="error"
+                        onClick={handleDiscardDead}
+                        disabled={deadBusy || !deadItems.length}>
                         {t('timing.board.deadDialog.discard')}
                     </Button>
-                    <Button variant="contained" onClick={handleRequeueDead} disabled={deadBusy}>
+                    <Button
+                        variant="contained"
+                        onClick={handleRequeueDead}
+                        disabled={deadBusy || !deadItems.length}>
                         {t('timing.board.deadDialog.requeue')}
                     </Button>
                 </DialogActions>

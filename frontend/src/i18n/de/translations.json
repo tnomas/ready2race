@@ -6601,6 +6601,10 @@
     "difference": "Zu kurze Abstände vorher {{previous}}, nachher {{after}}. Neu hinzugekommen sind {{added}}.",
     "uncertain": "Die Änderung wurde nicht bestätigt. Schließe den Dialog und prüfe den neu geladenen Zeitplan, bevor du erneut verschiebst.",
     "affected": "Geänderte Startzeiten in der Vorschau: {{total}}",
-    "notConfirmed": "Die Aktion wurde nicht bestätigt. Prüfe den aktualisierten Zeitplan, bevor du sie wiederholst."
+    "notConfirmed": "Die Aktion wurde nicht bestätigt. Prüfe den aktualisierten Zeitplan, bevor du sie wiederholst.",
+    "backupMarks": "Angezeigte Zeiten als JSON sichern",
+    "storageError": "Der Gerätespeicher ist nicht erreichbar. Versuche es erneut.",
+    "otherEvents": "Zeiten anderer Veranstaltungen auf diesem Gerät: {{total}}. Öffne die jeweilige Veranstaltung, um sie zu bearbeiten.",
+    "discard": "Nur die angezeigten Zeiten dieser Veranstaltung werden unwiderruflich gelöscht. Anzahl: {{total}}."
   }
 }

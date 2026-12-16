@@ -6601,6 +6601,10 @@
     "difference": "Short intervals before {{previous}}, after {{after}}. Newly introduced {{added}}.",
     "uncertain": "The change was not confirmed. Close the dialog and check the reloaded schedule before shifting again.",
     "affected": "Changed start times in preview: {{total}}",
-    "notConfirmed": "The action was not confirmed. Check the refreshed schedule before trying again."
+    "notConfirmed": "The action was not confirmed. Check the refreshed schedule before trying again.",
+    "backupMarks": "Save displayed times as JSON",
+    "storageError": "Device storage is unavailable. Try again.",
+    "otherEvents": "Times for other events on this device: {{total}}. Open the corresponding event to manage them.",
+    "discard": "Only the displayed times for this event will be permanently deleted. Count: {{total}}."
   }
 }

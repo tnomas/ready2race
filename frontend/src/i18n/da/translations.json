@@ -6601,6 +6601,10 @@
     "difference": "Korte intervaller før {{previous}}, efter {{after}}. Nye tilfælde {{added}}.",
     "uncertain": "Ændringen blev ikke bekræftet. Luk dialogen, og kontrollér den genindlæste tidsplan, før du flytter igen.",
     "affected": "Ændrede starttider i forhåndsvisningen: {{total}}",
-    "notConfirmed": "Handlingen blev ikke bekræftet. Kontrollér den opdaterede tidsplan, før du prøver igen."
+    "notConfirmed": "Handlingen blev ikke bekræftet. Kontrollér den opdaterede tidsplan, før du prøver igen.",
+    "backupMarks": "Gem viste tider som JSON",
+    "storageError": "Enhedens lager er ikke tilgængeligt. Prøv igen.",
+    "otherEvents": "Tider fra andre arrangementer på denne enhed: {{total}}. Åbn det relevante arrangement for at administrere dem.",
+    "discard": "Kun de viste tider for dette arrangement slettes permanent. Antal: {{total}}."
   }
 }

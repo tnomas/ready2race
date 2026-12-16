@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import {
+    confirmedMarks,
     classifyStatus,
     failedAttempt,
     hasCredentialFor,
@@ -47,12 +48,10 @@ describe('hasCredentialFor', () => {
     })
 
     it('eine Nutzersitzung reicht für jede Veranstaltung', () => {
-        expect(
-            hasCredentialFor(item('a', 1), {deviceEventId: 'event-9', userLoggedIn: true}),
-        ).toBe(true)
-        expect(hasCredentialFor(item('a', 1), {deviceEventId: null, userLoggedIn: true})).toBe(
+        expect(hasCredentialFor(item('a', 1), {deviceEventId: 'event-9', userLoggedIn: true})).toBe(
             true,
         )
+        expect(hasCredentialFor(item('a', 1), {deviceEventId: null, userLoggedIn: true})).toBe(true)
     })
 
     it('Geräte-Token einer fremden Veranstaltung ohne Sitzung reicht nicht', () => {
@@ -67,10 +66,13 @@ describe('hasCredentialFor', () => {
 
 describe('failedAttempt', () => {
     it('zählt den Versuch und merkt sich den Status', () => {
-        const updated = failedAttempt({...item('a', 1), attempts: 2}, {
-            outcome: 'retryable',
-            status: 503,
-        })
+        const updated = failedAttempt(
+            {...item('a', 1), attempts: 2},
+            {
+                outcome: 'retryable',
+                status: 503,
+            },
+        )
         expect(updated.attempts).toBe(3)
         expect(updated.lastStatus).toBe(503)
         expect(updated.deadReason).toBeUndefined()
@@ -122,5 +124,25 @@ describe('classifyStatus', () => {
         expect(classifyStatus(400)).toBe('permanent')
         expect(classifyStatus(404)).toBe('permanent')
         expect(classifyStatus(422)).toBe('permanent')
+    })
+})
+
+describe('Bestätigte Zeiten', () => {
+    it('lässt nachträglich eingetroffene Zeiten und geänderte Einträge stehen', () => {
+        const a = item('a', 100)
+        const b = item('b', 200)
+        const c = item('c', 300)
+        expect(confirmedMarks([a, {...b, attempts: 2}, c], [a, b])).toEqual([a])
+        expect(confirmedMarks([a, b], [])).toEqual([])
+    })
+    it('beachtet Veranstaltung, Posten und Zuordnung auch bei identischer Kennung', () => {
+        const a = item('a', 100)
+        for (const change of [
+            {eventId: 'fremd'},
+            {station: 'anderer'},
+            {competitionMatchTeam: 'team'},
+            {timestampMillis: 101},
+        ])
+            expect(confirmedMarks([{...a, ...change}], [a])).toEqual([])
     })
 })
