@@ -1,4 +1,6 @@
-import {useEffect, useMemo, useState} from 'react'
+import {StartCheck} from '../../../learn/StartCheck'
+import {runRequest, isRequestNetworkError} from '@utils/request'
+import {useEffect, useMemo, useState, useRef} from 'react'
 import {useTranslation} from 'react-i18next'
 import {FormContainer, useForm, useWatch} from 'react-hook-form-mui'
 import {
@@ -90,10 +92,13 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
     const [previewError, setPreviewError] = useState<ScheduleErrorText | null>(null)
     const [previewing, setPreviewing] = useState(false)
     const [applying, setApplying] = useState(false)
+    const busy = useRef(false)
+    const [uncertain, setUncertain] = useState(false)
 
     useEffect(() => {
         if (open) {
             formContext.reset(blankValues(slots))
+            setUncertain(false)
             setPreviewRows(null)
             setPreviewSnapshot(null)
             setPreviewError(null)
@@ -143,13 +148,23 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
     )
 
     const runPreview = async (data: ShiftForm) => {
-        setPreviewing(true)
+        if (busy.current || uncertain) return
+        busy.current = true
+        setPreviewRows(null)
+        setPreviewSnapshot(null)
         setPreviewError(null)
-        const {data: result, error} = await shiftEventSchedule({
-            path: {eventId},
-            body: toRequest(data, true),
+        const {data: result, error} = await runRequest(setPreviewing, () =>
+            shiftEventSchedule({
+                path: {eventId},
+                body: toRequest(data, true),
+            }),
+        ).finally(() => {
+            busy.current = false
         })
-        setPreviewing(false)
+        if (isRequestNetworkError(error)) {
+            feedback.error(t('common.error.network'))
+            return
+        }
         if (error) {
             setPreviewRows(null)
             setPreviewSnapshot(null)
@@ -165,15 +180,24 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
     }
 
     const handleApply = async () => {
-        if (!previewRows || previewStale) {
+        if (!previewRows || previewStale || busy.current || uncertain) {
             return
         }
-        setApplying(true)
-        const {error} = await shiftEventSchedule({
-            path: {eventId},
-            body: toRequest(formContext.getValues(), false),
+        busy.current = true
+        const {error, data: result} = await runRequest(setApplying, () =>
+            shiftEventSchedule({
+                path: {eventId},
+                body: toRequest(formContext.getValues(), false),
+            }),
+        ).finally(() => {
+            busy.current = false
         })
-        setApplying(false)
+        if (isRequestNetworkError(error) || (!error && !result?.applied)) {
+            setPreviewRows(null)
+            setPreviewSnapshot(null)
+            setUncertain(true)
+            return
+        }
         if (error) {
             // Zwischen Vorschau und Anwenden kann sich der Zeitplan geändert haben (Zeitnahme,
             // zweiter Nutzer) - dann trifft dieselbe Ablehnung wie in der Vorschau zu und verdient
@@ -191,10 +215,16 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
         }
     }
 
-    const canApply = previewRows !== null && !previewStale && !applying
+    const changed = previewRows?.filter(row => row.changed).length ?? 0
+    const canApply = changed > 0 && !previewStale && !applying && !previewing && !uncertain
+    const close = () => {
+        if (busy.current) return
+        if (uncertain) reloadData()
+        onClose()
+    }
 
     return (
-        <BaseDialog open={open} onClose={onClose} maxWidth={'sm'}>
+        <BaseDialog open={open} onClose={close} maxWidth={'sm'}>
             <DialogTitle>{t('event.schedule.shift.title')}</DialogTitle>
             <FormContainer formContext={formContext} onSuccess={runPreview}>
                 <DialogContent>
@@ -210,16 +240,23 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
                             label={t('event.schedule.shift.mode')}
                             options={[
                                 {id: 'PLUS_MINUTES', label: t('event.schedule.shift.modePlus')},
-                                {id: 'PLUS_MINUTES_RANGE', label: t('event.schedule.shift.modeRange')},
+                                {
+                                    id: 'PLUS_MINUTES_RANGE',
+                                    label: t('event.schedule.shift.modeRange'),
+                                },
                                 {id: 'SET_TIME', label: t('event.schedule.shift.modeSetTime')},
-                                {id: 'COMPRESS_TO_TARGET', label: t('event.schedule.shift.modeCompress')},
+                                {
+                                    id: 'COMPRESS_TO_TARGET',
+                                    label: t('event.schedule.shift.modeCompress'),
+                                },
                             ]}
                         />
                         <Typography variant={'body2'} color={'text.secondary'}>
                             {mode === 'PLUS_MINUTES' && t('event.schedule.shift.help.plus')}
                             {mode === 'PLUS_MINUTES_RANGE' && t('event.schedule.shift.help.range')}
                             {mode === 'SET_TIME' && t('event.schedule.shift.help.setTime')}
-                            {mode === 'COMPRESS_TO_TARGET' && t('event.schedule.shift.help.compress')}
+                            {mode === 'COMPRESS_TO_TARGET' &&
+                                t('event.schedule.shift.help.compress')}
                         </Typography>
                         {(mode === 'PLUS_MINUTES' ||
                             mode === 'COMPRESS_TO_TARGET' ||
@@ -265,6 +302,15 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
                                 {t(previewError.key, previewError.values)}
                             </Alert>
                         )}
+                        {uncertain && <Alert severity="warning">{t('operations.uncertain')}</Alert>}
+                        {previewRows && !previewStale && (
+                            <>
+                                <Typography>
+                                    {t('operations.affected', {total: changed})}
+                                </Typography>
+                                {changed > 0 && <StartCheck eventId={eventId} rows={previewRows} />}
+                            </>
+                        )}
                         {previewRows && (
                             <TableContainer>
                                 <Table size={'small'}>
@@ -290,10 +336,16 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
                                                 }>
                                                 <TableCell>{row.label}</TableCell>
                                                 <TableCell>
-                                                    {format(new Date(row.oldStartTime), t('format.time'))}
+                                                    {format(
+                                                        new Date(row.oldStartTime),
+                                                        t('format.time'),
+                                                    )}
                                                 </TableCell>
                                                 <TableCell>
-                                                    {format(new Date(row.newStartTime), t('format.time'))}
+                                                    {format(
+                                                        new Date(row.newStartTime),
+                                                        t('format.time'),
+                                                    )}
                                                 </TableCell>
                                             </TableRow>
                                         ))}
@@ -309,10 +361,10 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
                     </Stack>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={onClose} disabled={previewing || applying}>
+                    <Button onClick={close} disabled={previewing || applying}>
                         {t('common.cancel')}
                     </Button>
-                    <SubmitButton submitting={previewing}>
+                    <SubmitButton disabled={applying || uncertain} submitting={previewing}>
                         {t('event.schedule.shift.preview')}
                     </SubmitButton>
                     <SubmitButton

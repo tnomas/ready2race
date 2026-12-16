@@ -103,7 +103,7 @@ const EventStartPage = ({
         onResponse: () => setOffline(false),
     })
     const matches = showRaceStatus && !offline ? loadedMatches : null
-    const raceDay = showRaceStatus && !!loadedMatches?.length
+
     const guide = daysError ? (
         <ErrorState
             dense
@@ -113,7 +113,7 @@ const EventStartPage = ({
     ) : daysPending ? (
         <LoadingState />
     ) : (
-        <EventGuide event={event} days={eventDays.length} />
+        <EventGuide event={event} days={eventDays} />
     )
     const range = eventDateRange(eventDays)
     const formatDay = (date: string) => format(parseISO(date), t('format.date'))
@@ -164,7 +164,7 @@ const EventStartPage = ({
                 actions={actions}
             />
             <Stack spacing={3}>
-                {!raceDay && guide}
+                {guide}
                 {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
                 )}
@@ -202,7 +202,7 @@ const EventStartPage = ({
                         ))}
                     </Box>
                 )}
-                {raceDay && guide}
+
                 <EventDetails event={event} />
             </Stack>
         </Box>

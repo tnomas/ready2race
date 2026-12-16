@@ -1,3 +1,6 @@
+import {StartCheck} from '../../../learn/StartCheck'
+import {ErrorState} from '@components/ui'
+import {PlanTools} from '../../../learn/Rehearsal'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {
@@ -299,11 +302,17 @@ const EventSchedule = ({event}: Props) => {
         [],
     )
 
-    const {data, pending} = useFetch(signal => getEventSchedule({signal, path: {eventId}}), {
-        onResponse: ({error}) => {
-            if (error) {
-                feedback.error(t('common.load.error.single', {entity: t('event.schedule.tab')}))
-            }
+    const [offline, setOffline] = useState(false)
+    const [asOf, setAsOf] = useState(0)
+    const {
+        data,
+        pending,
+        error: loadError,
+    } = useFetch(signal => getEventSchedule({signal, path: {eventId}}), {
+        onPanic: () => setOffline(true),
+        onResponse: ({data}) => {
+            setOffline(false)
+            if (data) setAsOf(Date.now())
         },
         deps: [eventId, lastRequested],
     })
@@ -606,6 +615,10 @@ const EventSchedule = ({event}: Props) => {
                     justifyContent={'flex-end'}>
                     {canEdit && (
                         <>
+                            {data && data.slots.length > 0 && (
+                                <PlanTools name={event.name} schedule={data} asOf={asOf} />
+                            )}
+                            <StartCheck eventId={eventId} />
                             <ScheduleStartlistExportButton eventId={eventId} />
                             <Button variant={'outlined'} onClick={openImportDialog}>
                                 {t('event.schedule.import')}
@@ -1295,6 +1308,13 @@ const EventSchedule = ({event}: Props) => {
         </Stack>
     )
 
+    if (offline || loadError)
+        return (
+            <Stack spacing={2}>
+                <ErrorState onRetry={reload} message={t('operations.scheduleOffline')} />
+                {data && <PlanTools schedule={data} name={event.name} asOf={asOf} />}
+            </Stack>
+        )
     if (!eventMode) {
         return scheduleContent
     }

@@ -1,0 +1,26 @@
+# Veranstaltungszentrale für Ready2Race
+
+## Ziel und Abnahme
+
+Neue Ausrichter sollen eine erste Veranstaltung selbstständig durchführen können. Erfahrene Teams behalten die schnelle Bedienung. Die folgenden Punkte konkretisieren den Auftrag vom 16.12.2026. Teilergebnisse sind ausdrücklich als solche markiert. Bestehende Funktionen zuerst prüfen und erweitern. Rechte im Veranstaltungskontext, tatsächliche Besetzung, bestehende Statuslogik und Übersetzungen in drei Sprachen erhalten.
+
+## Erste fünf Schwerpunkte
+
+1. **Cockpit und Prüfungen, begonnen.** Der Veranstaltungscheck kombiniert Vorbereitung, Renntag, ausstehende Abschlüsse und Nachbereitung. Er zeigt fehlende Zeiten, Starts außerhalb der Veranstaltungstage, parallele Starts, Klärungen, unterbesetzte und überlappende Schichten. Offen sind direkte Sprünge zum betroffenen Datensatz, einheitliche Aktualität aller Datenquellen, Meldungen, Nachweise, Finanzen, Zeitnahmeposten, Freigaben, Vorlagen und Lösungsangebote.
+2. **Designsystem, begonnen.** Gemeinsame Befundliste in der Oberfläche, responsiver Veranstaltungscheck. Weiter mit durchgängigen Seitenköpfen, Aktionen, Tabellen, Detailansichten, Hell/Dunkel/System, Sonnenlicht, Tastatur, Barrierefreiheit, geführtem und kompaktem Modus. Mobile und breite Ansicht in jeder App prüfen.
+3. **Konflikte und Planung, begonnen.** Geplante Startabstände aus tatsächlicher Besetzung je Person auf Abruf. Vergleich auch beim Verschieben eines Zeitplans. Die frei wählbare Beispielgrenze ist keine Wettkampfregel. Offen sind Laufdauer und Einzelstarts, fixe Zeitfenster, Bootskonflikte über stabile Materialkennungen, Rundenabhängigkeiten, Pausen, Zeitplanvarianten und automatische Optimierung mit nachvollziehbarer Vorschau. Vorhandene Verschiebefunktionen nutzen.
+4. **Generalprobe, begonnen.** Isolierte lokale Kopie der geplanten Laufzeiten mit Aufruf, Start, Zieleinlauf und Tagesverzögerung. Offen ist die vollständige, separat gekennzeichnete Mehrpersonenprobe mit isoliertem Datenbestand, Testgeräten, simulierter Uhr, Meldung, Ergebnissen, Qualifikation, Disqualifikation, Ausfallszenarien, Sprecher und Stream. Keine Außenwirkung, echte Benachrichtigungen oder Abrechnung. Abgrenzung und Löschung testen.
+5. **Ausfallsicherheit, begonnen.** Zeitplan sperrt Aktionen bei fehlendem Abruf. Abrufstand und Textdownload der geplanten Zeiten für den Notfall. Netzabbrüche beim Verschieben erlauben keine blinde Wiederholung. Nächster Schritt ist die Absicherung der übrigen Zeitplanaktionen. Danach lokale Erfassung und Wiederanlauf der Zeitnahme, Synchronisierung ohne Duplikate, Entwürfe, Revisionen und Versionskonflikte, Änderungsverlauf, Rücknahme, Geräteüberwachung, vollständige Notfallunterlagen und Wiederherstellungstests. Vor neuen Architekturentscheidungen ADR erstellen.
+
+## Weitere sechs Themen des Auftrags
+
+- Persönliche Arbeitsplätze und Aufgaben für Leitung, Büro, Zeitnahme, Schiedsgericht, Helfer, Sprecher, Vereine, Athleten und Publikum.
+- Globale Suche und Schnellaktionen auf Basis des vorhandenen Schnellsprungs. Ergebnisse nach Rechten filtern.
+- Mein Wettkampftag mit Starts, Hinweisen, persönlichen Ergebnissen und Urkunden.
+- Öffentliche Favoriten, Live-Ticker, Medaillen, Stream, Lageplan und teilbare Ergebnisse.
+- Jahresübernahme mit selektiven Veranstaltungs- und Sportvorlagen ohne personenbezogene Meldungen oder Ergebnisse.
+- Kontextbezogene Hilfen mit konkreten Gründen und Lösungswegen, aufbauend auf Leitfaden, Hilfe und Übungen. Externe Dienste sind für diese Regeln entbehrlich.
+
+## Prüfstand
+
+Erster Abschnitt lokal ab 6870d46af. 2901 Frontendtests in 242 Dateien, Build und ESLint der geänderten Dateien erfolgreich. Lokale ADH-Demo mit vier prüfbaren und zwei ungeklärten Läufen. Browserproben auf Telefonbreite und Desktop. Versand, echte Zeitplanänderungen und Rechnungen bleiben aus. Die Verschiebung wurde mit abgefangenen Anfragen inkl. Verbindungsabbrüchen geprüft. Kein geändertes Datenbankschema.

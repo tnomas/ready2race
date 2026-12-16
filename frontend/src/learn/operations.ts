@@ -1,0 +1,120 @@
+import type {
+    EventScheduleDto,
+    EventScheduleSlotDto as Slot,
+    WorkShiftWithAssignedUsersDto as Shift,
+} from '@api/types.gen'
+import {slotMatchStatus} from '@components/event/match/matchStatusChip'
+import {slotLabel, competitionTag} from '@components/event/schedule/common'
+
+export const runLabel = (slot: Slot) =>
+    [
+        competitionTag(slot),
+        slotLabel(slot.matchName === slot.roundName ? {...slot, matchName: null} : slot),
+    ]
+        .filter(Boolean)
+        .join(' · ')
+const timed = (slot: Slot) => Number.isFinite(Date.parse(slot.startTime))
+export const activeRuns = (schedule: EventScheduleDto) =>
+    schedule.slots
+        .filter(s => (s.state === 'WAITING' || s.state === 'LINKED') && (!s.bye || s.bye.mustRace))
+        .sort((a, b) => a.startTime.localeCompare(b.startTime))
+
+/** Gleichzeitig geplante Starts können gewollt sein. Sie sind ein Prüfhinweis, keine Sperre. */
+export function inspectPlan(schedule: EventScheduleDto, days: readonly string[]) {
+    const runs = activeRuns(schedule)
+    const groups = new Map<number, Slot[]>()
+    const outside: Slot[] = [],
+        invalid: Slot[] = [],
+        clarify: Slot[] = []
+    const dates = new Set(days)
+    for (const slot of runs) {
+        if (slot.matchFinishedAt) continue
+        if (slotMatchStatus(slot)?.state === 'CLARIFICATION') clarify.push(slot)
+        if (!timed(slot)) {
+            invalid.push(slot)
+            continue
+        }
+        if (dates.size && !dates.has(slot.startTime.slice(0, 10))) outside.push(slot)
+        const time = Date.parse(slot.startTime)
+        const group = groups.get(time) ?? []
+        group.push(slot)
+        groups.set(time, group)
+    }
+    const parallel = [...groups.values()].filter(g => g.length > 1)
+    const missing = schedule.unplannedSetupMatches.filter(
+        m => !m.matchFinishedAt && (!m.bye || m.bye.mustRace),
+    )
+    return {
+        runs,
+        parallel,
+        outside,
+        invalid,
+        clarify,
+        missing,
+        finished: runs.filter(s => s.matchFinishedAt).length,
+    }
+}
+
+export function inspectShifts(
+    shifts: readonly Pick<Shift, 'id' | 'assignedUsers' | 'timeFrom' | 'timeTo' | 'minUser'>[],
+) {
+    const short = new Set<string>(),
+        overlap = new Set<string>()
+    const ends = new Map<string, {time: number; id: string}>()
+    for (const shift of [...shifts].sort(
+        (a, b) => Date.parse(a.timeFrom) - Date.parse(b.timeFrom),
+    )) {
+        const ids = new Set(shift.assignedUsers.map(u => u.id))
+        if (ids.size < shift.minUser) short.add(shift.id)
+        const start = Date.parse(shift.timeFrom),
+            time = Date.parse(shift.timeTo)
+        if (!(time > start)) continue
+        for (const id of ids) {
+            const prev = ends.get(id)
+            if (prev && prev.time > start) {
+                overlap.add(prev.id)
+                overlap.add(shift.id)
+            }
+            if (!prev || prev.time < time) ends.set(id, {time, id: shift.id})
+        }
+    }
+    return {short, overlap}
+}
+
+/** Nur der lokale Übungsstand. Die echten Aufrufe und die automatische Kette bleiben unberührt. */
+export function rehearsalPlan(schedule: EventScheduleDto) {
+    return activeRuns(schedule)
+        .filter(timed)
+        .map(s => ({id: s.id, label: runLabel(s), time: s.startTime}))
+}
+
+export function emergencySheet(
+    schedule: EventScheduleDto,
+    name: string,
+    heading: string,
+    stamp: string,
+) {
+    const line = (text: string) => text.replace(/[\r\n\t]+/g, ' ')
+    const rows = schedule.slots
+        .filter(s => s.state !== 'OBSOLETE' && s.state !== 'SKIPPED' && (!s.bye || s.bye.mustRace))
+        .sort((a, b) => a.startTime.localeCompare(b.startTime))
+        .map(s => [s.startTime.replace('T', ' '), line(runLabel(s))].join('   '))
+    return [line(name), heading, stamp, '', ...rows].join('\n')
+}
+
+export function operatingPhase(plan: EventScheduleDto, days: readonly string[], today: string) {
+    const {runs, finished, missing} = inspectPlan(plan, days)
+    if (!runs.length) return 'prepare'
+    if (finished === runs.length && !missing.length) return 'review'
+    if (
+        runs.some(
+            r =>
+                !r.matchFinishedAt &&
+                (r.matchActivatedAt || r.matchStartedAt || r.matchClarificationSince),
+        )
+    )
+        return 'race'
+    if (days.includes(today) || runs.some(r => r.startTime.startsWith(today))) return 'race'
+    if (days.length && days.every(d => d < today)) return 'unfinished'
+    return 'prepare'
+}
