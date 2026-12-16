@@ -211,16 +211,15 @@ const CompetitionExecution = ({
     // Startzeit-Feld hier read-only, damit die Kette (Task 10) nicht durch eine hier eingegebene
     // abweichende Zeit ausgehebelt wird. Events ohne Zeitstrahl liefern eine leere Slot-Liste,
     // dann bleibt das Feld wie bisher editierbar.
-    const {data: eventSchedule} = useFetch(signal => getEventSchedule({signal, path: {eventId}}), {
-        deps: [eventId],
-    })
-    const slotManagedMatchIds = useMemo(
-        () =>
-            new Set(
-                (eventSchedule?.slots ?? [])
-                    .filter(slot => slot.matchId != null)
-                    .map(slot => slot.matchId as string),
-            ),
+    // Beim Öffnen erneut prüfen. Eine fehlende Antwort ist keine Freigabe zur manuellen Eingabe.
+    const {data: eventSchedule, error: scheduleError, reload: retrySchedule} = useFetch(
+        signal => getEventSchedule({signal, path: {eventId}}),
+        {preCondition: () => editMatchDialogOpen, deps: [eventId, competitionId, editMatchDialogOpen]},
+    )
+    const managedStarts = useMemo(
+        () => new Map((eventSchedule?.slots ?? []).flatMap(slot =>
+            slot.matchId ? [[slot.matchId, slot.startTime] as const] : [],
+        )),
         [eventSchedule],
     )
 
@@ -994,6 +993,7 @@ const CompetitionExecution = ({
         if (formData.selectedMatchDto === null || currentRound === undefined) {
             feedback.error(t('common.error.unexpected'))
         } else {
+            if (!eventSchedule) return
             const selectedMatchId = formData.selectedMatchDto.id
             const {error} = await runRequest(setSubmitting, () =>
                 updateMatchData({
@@ -1003,7 +1003,7 @@ const CompetitionExecution = ({
                         competitionMatchId: selectedMatchId,
                     },
                     body: {
-                        startTime: takeIfNotEmpty(formData.startTime),
+                        startTime: managedStarts.get(selectedMatchId) ?? takeIfNotEmpty(formData.startTime),
                         teams: formData.teams.map(team => ({
                             registrationId: team.registrationId,
                             startNumber: Number(team.startNumber),
@@ -1589,7 +1589,11 @@ const CompetitionExecution = ({
                 fullScreen={smallScreenLayout}>
                 <Box sx={{m: 2}}>
                     <FormContainer formContext={editMatchFormContext} onSuccess={onSubmitEditMatch}>
-                        {selectedEditMatch && currentRoundMatches && (
+                        {scheduleError ? (
+                            <ErrorState onRetry={retrySchedule} message={t('operations.scheduleOffline')} />
+                        ) : !eventSchedule ? (
+                            <LoadingState />
+                        ) : selectedEditMatch && currentRoundMatches && (
                             <CompetitionExecutionMatchDialog
                                 enterResults={false}
                                 title={
@@ -1606,18 +1610,13 @@ const CompetitionExecution = ({
                                     currentRoundMatches.length >
                                     selectedMatchIndex(selectedEditMatch) + 1
                                 }>
-                                {slotManagedMatchIds.has(selectedEditMatch.id) ? (
+                                {managedStarts.has(selectedEditMatch.id) ? (
                                     <Box sx={{mb: 2}}>
                                         <Typography sx={{fontSize: '1.1rem', mb: 1}}>
                                             {t('event.competition.execution.match.startTime')}
                                         </Typography>
                                         <Typography>
-                                            {selectedEditMatch.startTime
-                                                ? format(
-                                                      new Date(selectedEditMatch.startTime),
-                                                      t('format.datetime'),
-                                                  )
-                                                : '—'}
+                                            {format(new Date(managedStarts.get(selectedEditMatch.id)!), t('format.datetime'))}
                                         </Typography>
                                         <Typography
                                             variant="body2"
