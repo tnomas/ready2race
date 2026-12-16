@@ -249,6 +249,7 @@ function Preparation({event, days, timing, version, connected}: GuideProps & {ti
                                             </Alert>
                                         )}
                                         <PlanReview
+                                            eventId={execution ? id : undefined}
                                             schedule={schedule.data}
                                             days={days}
                                             shifts={

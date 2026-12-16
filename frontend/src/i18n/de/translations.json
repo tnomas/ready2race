@@ -6608,7 +6608,8 @@
     "discard": "Nur die angezeigten Zeiten dieser Veranstaltung werden unwiderruflich gelöscht. Anzahl: {{total}}.",
     "scheduleAsOf": "Zeitplan vom {{date}}",
     "lastKnown": "Verbindung unterbrochen. Der Check zeigt den zuletzt geladenen Zeitplan.",
-    "executionStale": "Abgleich fehlgeschlagen. Die Laufdaten sind von {{time}}. Aktualisiere sie vor Änderungen."
+    "executionStale": "Abgleich fehlgeschlagen. Die Laufdaten sind von {{time}}. Aktualisiere sie vor Änderungen.",
+    "runGone": "Dieser Lauf ist im aktuellen Zeitplan nicht mehr zu finden. Prüfe den neuen Stand."
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",

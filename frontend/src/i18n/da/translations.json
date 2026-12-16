@@ -6608,7 +6608,8 @@
     "discard": "Kun de viste tider for dette arrangement slettes permanent. Antal: {{total}}.",
     "scheduleAsOf": "Tidsplan fra {{date}}",
     "lastKnown": "Forbindelsen er afbrudt. Kontrollen viser den senest indlæste tidsplan.",
-    "executionStale": "Synkronisering mislykkedes. De viste løb er fra kl. {{time}}. Opdater før du foretager ændringer."
+    "executionStale": "Synkronisering mislykkedes. De viste løb er fra kl. {{time}}. Opdater før du foretager ændringer.",
+    "runGone": "Løbet findes ikke længere i den aktuelle tidsplan. Tjek den nye tidsplan."
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",

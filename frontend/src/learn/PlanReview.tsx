@@ -1,3 +1,5 @@
+import {Fragment, type ReactNode} from 'react'
+import {RunLink} from './RunLink'
 import {useTranslation} from 'react-i18next'
 import {Box, Stack, Typography} from '@mui/material'
 import {format, parseISO} from 'date-fns'
@@ -6,10 +8,12 @@ import {CheckPanel, type CheckItem} from '@components/ui'
 import {inspectPlan, inspectShifts, runLabel} from './operations'
 
 export function PlanReview({
+    eventId,
     schedule,
     days,
     shifts,
 }: {
+    eventId?: string
     schedule: EventScheduleDto
     days: readonly string[]
     shifts?: WorkShiftWithAssignedUsersDto[]
@@ -17,10 +21,15 @@ export function PlanReview({
     const {t} = useTranslation()
     const report = inspectPlan(schedule, days)
     const items: CheckItem[] = []
+    const link = (s: EventScheduleDto['slots'][number]) => (
+        <RunLink eventId={eventId} target={'slot:' + s.id}>
+            {runLabel(s)}
+        </RunLink>
+    )
     function add(
         id: string,
         title: string,
-        lines: string[],
+        lines: ReactNode[],
         severity: CheckItem['severity'] = 'warning',
     ) {
         if (!lines.length) return
@@ -45,32 +54,41 @@ export function PlanReview({
             severity,
         })
     }
-    add('clarify', t('operations.clarify'), report.clarify.map(runLabel), 'error')
+    add('clarify', t('operations.clarify'), report.clarify.map(link), 'error')
     add('invalid', t('operations.invalid'), report.invalid.map(runLabel), 'error')
     add(
         'outside',
         t('operations.outside'),
-        report.outside.map(
-            s => format(parseISO(s.startTime), t('format.datetime')) + ' · ' + runLabel(s),
-        ),
+        report.outside.map(s => (
+            <>
+                {format(parseISO(s.startTime), t('format.datetime'))} · {link(s)}
+            </>
+        )),
         'error',
     )
     add(
         'missing',
         t('operations.missing'),
-        report.missing.map(m =>
-            [m.competitionName, m.roundName, m.matchName].filter(Boolean).join(' · '),
-        ),
+        report.missing.map(m => (
+            <RunLink eventId={eventId} target={'match:' + m.setupMatchId}>
+                {[m.competitionName, m.roundName, m.matchName].filter(Boolean).join(' · ')}
+            </RunLink>
+        )),
     )
     add(
         'parallel',
         t('operations.parallel'),
-        report.parallel.map(
-            g =>
-                format(parseISO(g[0].startTime), t('format.datetime')) +
-                ' · ' +
-                g.map(runLabel).join(' / '),
-        ),
+        report.parallel.map(g => (
+            <>
+                {format(parseISO(g[0].startTime), t('format.datetime'))} ·{' '}
+                {g.map((s, i) => (
+                    <Fragment key={s.id}>
+                        {i > 0 ? ' / ' : ''}
+                        {link(s)}
+                    </Fragment>
+                ))}
+            </>
+        )),
         'info',
     )
     if (shifts) {

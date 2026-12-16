@@ -1,3 +1,4 @@
+import {parseScheduleFocus} from './scheduleFocus'
 import {EventTabKey, isEventTabKey} from '../../pages/event/eventApps.ts'
 import {parseScheduleDay, ScheduleDay} from './scheduleDay.ts'
 
@@ -12,6 +13,7 @@ import {parseScheduleDay, ScheduleDay} from './scheduleDay.ts'
 export type EventIndexSearch = {
     tab?: EventTabKey
     day?: ScheduleDay
+    run?: string
     notice?: true
 }
 
@@ -19,6 +21,7 @@ export type EventIndexSearch = {
 export const validateEventIndexSearch = (search: Record<string, unknown>): EventIndexSearch => ({
     tab: isEventTabKey(search.tab) ? search.tab : undefined,
     day: parseScheduleDay(search.day),
+    run: search.tab === 'schedule' ? parseScheduleFocus(search.run) : undefined,
     notice: search.notice === true || search.notice === 'true' ? true : undefined,
 })
 

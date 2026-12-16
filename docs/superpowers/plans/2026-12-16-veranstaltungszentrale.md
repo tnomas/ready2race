@@ -56,3 +56,7 @@ Zeitplan und Durchführung warten bei Änderungsmeldungen langsame Antworten ab.
 ## Achter Abschnitt
 
 Die lokale Generalprobe hat eine manuell schaltbare Übungsuhr, Aufrufrücknahme, Fehlstart, simuliertes Funkloch mit vorgemerktem Zieleinlauf und eine Zusammenfassung. Beim Wechsel bleiben die einzelnen Läufe erhalten. Nur beendete Probeläufe zählen für den Fortschritt. Der dunkle Verwaltungsmodus hält in Dialogen und beim Überfahren von Primärknöpfen den Kontrast. 2920 Tests in 247 Dateien, Build und ESLint bestanden. Im Browser bei 375 Pixeln Fehlstart, 30 Sekunden, Unterbrechung, Rückkehr und Neustart ohne schreibende API-Anfrage geprüft. Die Simulation ist flüchtig und testet weder Serverwarteschlangen noch Geräte. Die Mehrpersonenprobe bleibt offen.
+
+## Neunter Abschnitt
+
+Der Veranstaltungscheck verlinkt bei Renntag-Recht Klärungen, parallele Starts, falsche Tage und ungeplante Läufe direkt in die passende Zeile. Die Startabstandsprüfung verlinkt beide Läufe außerhalb der Verschiebevorschau. Der Zeitplan löst das Ziel ausschließlich in den geladenen Daten auf und erkennt inzwischen eingeplante Läufe über die Setup-Kennung. Bei veraltetem Link steht ein Hinweis. Browserprobe mit simuliertem Parallelstart bei 375 Pixeln bestätigte Tastaturfokus auf der richtigen Zeile und den Hinweis bei fehlendem Ziel. 2923 Tests in 248 Dateien, Build und ESLint bestanden. Schichten bleiben vorerst über den Schichtplan erreichbar.

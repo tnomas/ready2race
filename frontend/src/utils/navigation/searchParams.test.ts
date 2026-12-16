@@ -7,6 +7,16 @@ import {
 } from './searchParams.ts'
 
 describe('validateEventIndexSearch', () => {
+    it('akzeptiert ausschließlich Zeitfenster und Laufkennungen im Zeitplan', () => {
+        const run = 'match:ad260000-0000-0000-0000-000000000001'
+        expect(validateEventIndexSearch({tab: 'schedule', run}).run).toBe(run)
+        expect(
+            validateEventIndexSearch({tab: 'schedule', run: run.replace('match', 'slot')}).run,
+        ).toBe(run.replace('match', 'slot'))
+        for (const invalid of ['slot:0', 'xxx', ['match'], run + '?', null])
+            expect(validateEventIndexSearch({tab: 'schedule', run: invalid}).run).toBeUndefined()
+        expect(validateEventIndexSearch({tab: 'organization', run}).run).toBeUndefined()
+    })
     it('übernimmt gültigen Bereich und Tag', () => {
         expect(validateEventIndexSearch({tab: 'schedule', day: '2026-08-14'})).toEqual({
             tab: 'schedule',
@@ -46,6 +56,7 @@ describe('validateEventIndexSearch', () => {
         expect(Object.keys(validateEventIndexSearch({tab: 'general', foo: 'bar'})).sort()).toEqual([
             'day',
             'notice',
+            'run',
             'tab',
         ])
     })

@@ -6608,7 +6608,8 @@
     "discard": "Only the displayed times for this event will be permanently deleted. Count: {{total}}.",
     "scheduleAsOf": "Schedule as of {{date}}",
     "lastKnown": "Connection lost. The check shows the last schedule loaded.",
-    "executionStale": "Sync failed. The heats shown are from {{time}}. Refresh before making changes."
+    "executionStale": "Sync failed. The heats shown are from {{time}}. Refresh before making changes.",
+    "runGone": "This heat is no longer in the current schedule. Check the latest plan."
   },
   "progression": {
     "title": "Who advances to which race?",

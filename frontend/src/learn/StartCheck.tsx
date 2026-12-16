@@ -1,3 +1,4 @@
+import {RunLink} from './RunLink'
 import {useEffect, useState} from 'react'
 import {
     Alert,
@@ -37,7 +38,12 @@ export function StartCheck({eventId, rows}: {eventId: string; rows?: ShiftTimes}
                     aria-labelledby="starts-title">
                     <DialogTitle id="starts-title">{t('operations.checkStarts')}</DialogTitle>
                     <DialogContent>
-                        <Check key={eventId} eventId={eventId} rows={rows} />
+                        <Check
+                            close={() => setOpen(false)}
+                            key={eventId}
+                            eventId={eventId}
+                            rows={rows}
+                        />
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={() => setOpen(false)}>{t('common.close')}</Button>
@@ -77,7 +83,7 @@ async function load(eventId: string, signal: AbortSignal, rows?: ShiftTimes) {
     await Promise.all([worker(), worker()])
     return startsForCheck(schedule, matches)
 }
-function Check({eventId, rows}: {eventId: string; rows?: ShiftTimes}) {
+function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; close: () => void}) {
     const {t} = useTranslation()
     const [version, retry] = useState(0)
     const [data, setData] = useState<ReturnType<typeof startsForCheck> | null>(null)
@@ -151,9 +157,19 @@ function Check({eventId, rows}: {eventId: string; rows?: ShiftTimes}) {
                     severity: gap === 0 ? 'error' : 'warning',
                     detail: (
                         <>
-                            {format(before.time, t('format.datetime'))} · {before.label}
+                            <RunLink
+                                close={close}
+                                eventId={rows ? undefined : eventId}
+                                target={'slot:' + before.id}>
+                                {format(before.time, t('format.datetime'))} · {before.label}
+                            </RunLink>
                             <br />
-                            {format(after.time, t('format.datetime'))} · {after.label}
+                            <RunLink
+                                close={close}
+                                eventId={rows ? undefined : eventId}
+                                target={'slot:' + after.id}>
+                                {format(after.time, t('format.datetime'))} · {after.label}
+                            </RunLink>
                         </>
                     ),
                 }))}

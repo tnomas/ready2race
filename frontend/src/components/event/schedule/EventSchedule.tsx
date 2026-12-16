@@ -1,3 +1,4 @@
+import {scheduleFocus} from '@utils/navigation/scheduleFocus'
 import {useEventRefresh} from '@utils/eventChange/useEventRefresh'
 import {isRequestNetworkError, runRequest} from '@utils/request'
 import type {NetworkError} from '@utils/hooks'
@@ -7,6 +8,7 @@ import {PlanTools} from '../../../learn/Rehearsal'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {
+    Alert,
     Box,
     Button,
     Chip,
@@ -203,10 +205,10 @@ const EventSchedule = ({event}: Props) => {
     // behalten. Fehlt sie, gewinnt der heutige Tag, wenn die Veranstaltung heute läuft, sonst
     // alle Tage (resolveScheduleDay). Erst ein Klick legt die Wahl fest; er ersetzt den
     // Verlaufseintrag, statt für jeden Tageswechsel einen neuen anzulegen.
-    const {day: selectedDay} = eventIndexRoute.useSearch()
+    const {day: selectedDay, run} = eventIndexRoute.useSearch()
     const navigate = eventIndexRoute.useNavigate()
     const setSelectedDay = (day: ScheduleDay) =>
-        navigate({search: prev => ({...prev, day}), replace: true})
+        navigate({search: prev => ({...prev, day, run: undefined}), replace: true})
 
     const [editingSlot, setEditingSlot] = useState<EventScheduleSlotDto | undefined>(undefined)
     const [presetMatch, setPresetMatch] = useState<UnplannedSetupMatchDto | undefined>(undefined)
@@ -528,8 +530,30 @@ const EventSchedule = ({event}: Props) => {
     // 'all' oder ein Datum (YYYY-MM-DD). Die Vorauswahl spart den täglichen Klick: Wer den
     // Zeitplan am Renntag öffnet, will fast immer den heutigen Tag sehen.
     const today = format(new Date(), 'yyyy-MM-dd')
+    const target = run && data ? scheduleFocus(data, run) : null
+    const focused = useRef<string>()
+    useEffect(() => {
+        if (!run) {
+            focused.current = undefined
+            return
+        }
+        if (!target?.key || offline || focused.current === run) return
+        const row = rowRefs.current.get(target.key)
+        if (!row) return
+        const frame = window.requestAnimationFrame(() => {
+            if (!row.isConnected) return
+            focused.current = run
+            row.focus({preventScroll: true})
+            row.scrollIntoView({block: 'center', inline: 'nearest'})
+            setHighlightedSlotId(target.key)
+            if (highlightTimeoutRef.current != null)
+                window.clearTimeout(highlightTimeoutRef.current)
+            highlightTimeoutRef.current = window.setTimeout(() => setHighlightedSlotId(null), 3000)
+        })
+        return () => window.cancelAnimationFrame(frame)
+    }, [run, target?.key, offline])
     const effectiveDay = resolveScheduleDay(
-        selectedDay,
+        target?.day ?? selectedDay,
         daySections.map(section => section.date),
         today,
     )
@@ -719,6 +743,7 @@ const EventSchedule = ({event}: Props) => {
                                     return (
                                         <TableRow
                                             key={slot.id}
+                                            tabIndex={-1}
                                             ref={el => {
                                                 if (el) {
                                                     rowRefs.current.set(slot.id, el)
@@ -1188,7 +1213,17 @@ const EventSchedule = ({event}: Props) => {
                                     const status = unplannedMatchStatus(match)
                                     const chip = status && matchStatusChip(status, null, now)
                                     return (
-                                        <TableRow key={match.setupMatchId}>
+                                        <TableRow
+                                            key={match.setupMatchId}
+                                            tabIndex={-1}
+                                            ref={el => {
+                                                const key = 'match:' + match.setupMatchId
+                                                if (el) rowRefs.current.set(key, el)
+                                                else rowRefs.current.delete(key)
+                                            }}
+                                            selected={
+                                                highlightedSlotId === 'match:' + match.setupMatchId
+                                            }>
                                             <TableCell>
                                                 {competitionTag(match) && (
                                                     <Box
@@ -1294,6 +1329,9 @@ const EventSchedule = ({event}: Props) => {
             {offline && <ErrorState onRetry={reload} message={t('operations.scheduleOffline')} />}
             {canEdit && snapshot && snapshot.schedule.slots.length > 0 && (
                 <PlanTools name={event.name} schedule={snapshot.schedule} asOf={snapshot.asOf} />
+            )}
+            {run && data && !offline && !target && (
+                <Alert severity="info">{t('operations.runGone')}</Alert>
             )}
             {editor}
         </Stack>
