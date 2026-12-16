@@ -18,15 +18,14 @@ import {
 } from '@api/sdk.gen.ts'
 import {TimingStationDto} from '@api/types.gen.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
-import Throbber from '@components/Throbber.tsx'
-import {splitStationAssignments, StationMeters} from './stationAssignments.ts'
+import {ErrorState, LoadingState} from '@components/ui'
+import {runRequest, isRequestNetworkError} from '@utils/request'
+import {isValidMeters, splitStationAssignments, StationMeters} from './stationAssignments.ts'
 
 type Props = {
     eventId: string
     competitionId: string
 }
-
-const isValidMeters = (value: string) => /^\d+$/.test(value.trim())
 
 /**
  * Wo die Posten der Veranstaltung auf der Strecke DIESES Wettkampfs stehen.
@@ -43,28 +42,27 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
 
+    const [assignmentOffline, setAssignmentOffline] = useState(false)
     const [meters, setMeters] = useState<StationMeters>({})
     const [submitting, setSubmitting] = useState(false)
 
-    const {data: stationsData, pending: stationsPending} = useFetch(
-        signal => getTimingStations({signal, path: {eventId}}),
-        {
-            onResponse: ({error}) => {
-                if (error) feedback.error(t('common.error.unexpected'))
-            },
-            deps: [eventId],
-        },
-    )
+    const {
+        data: stationsData,
+        pending: stationsPending,
+        reload: reloadStations,
+    } = useFetch(signal => getTimingStations({signal, path: {eventId}}), {
+        deps: [eventId],
+    })
 
     const {
         data: assignedData,
         pending: assignedPending,
         reload: reloadAssigned,
     } = useFetch(signal => getCompetitionTimingStations({signal, path: {eventId, competitionId}}), {
-        onResponse: ({data, error}) => {
-            if (error) {
-                feedback.error(t('common.error.unexpected'))
-            } else if (data) {
+        onPanic: () => setAssignmentOffline(true),
+        onResponse: ({data}) => {
+            setAssignmentOffline(false)
+            if (data) {
                 setMeters(
                     Object.fromEntries(
                         data.map(station => [
@@ -147,9 +145,8 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
             feedback.info(t('event.competition.timing.stations.nothingEntered'))
             return
         }
-        setSubmitting(true)
-        try {
-            const {error} = await setCompetitionTimingStations({
+        const {error} = await runRequest(setSubmitting, () =>
+            setCompetitionTimingStations({
                 path: {eventId, competitionId},
                 body: {
                     stations: checkedEntries.map(([timingStation, value]) => ({
@@ -157,31 +154,36 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
                         distanceMeters: Number(value),
                     })),
                 },
-            })
-
-            if (error) {
-                feedback.error(t('common.error.unexpected'))
-            } else {
-                feedback.success(
-                    t(
-                        checkedEntries.length === 0
-                            ? 'event.competition.timing.stations.cleared'
-                            : 'event.competition.timing.stations.saved',
-                    ),
-                )
-                reloadAssigned()
-            }
-        } finally {
-            // Der erzeugte Client liefert Fehler als Wert und wirft im Normalfall nicht - fliegt
-            // dennoch etwas (Netzabbruch im Fetch), bliebe der Knopf ohne diesen Zweig bis zum
-            // Verlassen der Seite tot.
-            setSubmitting(false)
+            }),
+        )
+        if (isRequestNetworkError(error)) feedback.error(t('common.error.network'))
+        else if (error !== undefined) {
+            feedback.error(t('common.error.unexpected'))
+        } else {
+            feedback.success(
+                t(
+                    checkedEntries.length === 0
+                        ? 'event.competition.timing.stations.cleared'
+                        : 'event.competition.timing.stations.saved',
+                ),
+            )
+            reloadAssigned()
         }
     }
 
     if (stationsPending || assignedPending) {
-        return <Throbber />
+        return <LoadingState />
     }
+    if (assignmentOffline || !stationsData || !assignedData)
+        return (
+            <ErrorState
+                message={t('appReview.stationError')}
+                onRetry={() => {
+                    reloadStations()
+                    reloadAssigned()
+                }}
+            />
+        )
 
     return (
         <Box>
@@ -192,7 +194,7 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
                 {t('event.competition.timing.stations.hint')}
             </Typography>
 
-            {orderedStations.length === 0 ? (
+            {orderedStations.length === 0 && !orphanedEntries.length && !assignedData.length ? (
                 <Typography variant={'body2'} color={'text.secondary'}>
                     {t('event.competition.timing.stations.noStations')}
                 </Typography>
@@ -205,16 +207,17 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
                             return (
                                 <Stack
                                     key={station.id}
-                                    direction={'row'}
-                                    spacing={2}
-                                    alignItems={'center'}>
+                                    direction={{xs: 'column', sm: 'row'}}
+                                    spacing={{xs: 1, sm: 2}}
+                                    alignItems={{xs: 'stretch', sm: 'center'}}>
                                     <FormControlLabel
                                         className={'cursor-pointer'}
-                                        sx={{minWidth: 260}}
+                                        sx={{minWidth: {xs: 0, sm: 260}, overflowWrap: 'anywhere'}}
                                         control={
                                             <Checkbox
                                                 className={'cursor-pointer'}
                                                 checked={checked}
+                                                disabled={submitting}
                                                 onChange={event =>
                                                     toggle(station.id, event.target.checked)
                                                 }
@@ -225,8 +228,8 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
                                     <TextField
                                         size={'small'}
                                         type={'number'}
-                                        sx={{width: 160}}
-                                        disabled={!checked}
+                                        sx={{width: {xs: '100%', sm: 160}}}
+                                        disabled={!checked || submitting}
                                         value={value ?? ''}
                                         onChange={event =>
                                             setMeters(prev => ({
@@ -235,7 +238,17 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
                                             }))
                                         }
                                         label={t('event.competition.timing.stations.distance')}
-                                        slotProps={{htmlInput: {min: 0, step: 1}}}
+                                        slotProps={{
+                                            htmlInput: {
+                                                min: 0,
+                                                step: 1,
+                                                max: 2147483647,
+                                                'aria-label':
+                                                    station.name +
+                                                    ' – ' +
+                                                    t('event.competition.timing.stations.distance'),
+                                            },
+                                        }}
                                     />
                                 </Stack>
                             )
@@ -251,6 +264,7 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
                                     className={'cursor-pointer'}
                                     color={'inherit'}
                                     size={'small'}
+                                    disabled={submitting}
                                     onClick={() => toggle(stationId, false)}>
                                     {t('common.remove')}
                                 </Button>
@@ -284,7 +298,7 @@ const CompetitionTimingStations = ({eventId, competitionId}: Props) => {
                         <Button
                             className={'cursor-pointer'}
                             variant={'contained'}
-                            disabled={submitting || missingDistance}
+                            disabled={submitting || missingDistance || orphanedEntries.length > 0}
                             onClick={() => void save()}>
                             {t('common.save')}
                         </Button>

@@ -116,7 +116,7 @@ const EntityDialog = <
     }
 
     const onSubmit = async (formData: Form, event: BaseSyntheticEvent | undefined) => {
-        if (submittingRef.current) return
+        if (disableSave || submittingRef.current) return
         const addNew =
             showSaveAndNew &&
             entity == null &&
@@ -230,6 +230,7 @@ const EntityDialog = <
                     </Button>
                     {showSaveAndNew && entity == null && (
                         <SubmitButton
+                            disabled={disableSave}
                             id={'saveAndNew'}
                             variant={'outlined'}
                             submitting={submitting}>

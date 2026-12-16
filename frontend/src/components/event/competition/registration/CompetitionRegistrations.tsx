@@ -1,3 +1,5 @@
+import {canRegisterClub} from '@contexts/user/scopeUser.ts'
+import {readRegistrationOwn} from '@authorization/privileges.ts'
 import CompetitionRegistrationDialog from '@components/event/competition/registration/CompetitionRegistrationDialog.tsx'
 import CompetitionRegistrationTable from '@components/event/competition/registration/CompetitionRegistrationTable.tsx'
 import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
@@ -54,8 +56,8 @@ const CompetitionRegistrations = ({eventData, competitionData, reloadEvent}: Pro
                     feedback.error(t('common.error.unexpected'))
                 }
             },
-            deps: [eventData],
-            preCondition: () => user.clubId != null,
+            deps: [eventData.id, user.clubId, user.checkPrivilege(readRegistrationOwn)],
+            preCondition: () => user.clubId != null && user.checkPrivilege(readRegistrationOwn),
         },
     )
     const registrationInitialized = (eventData.registrationCount ?? 0) > 0
@@ -64,7 +66,7 @@ const CompetitionRegistrations = ({eventData, competitionData, reloadEvent}: Pro
         <Stack spacing={2}>
             {registrationPossible &&
                 !registrationInitialized &&
-                user.clubId &&
+                canRegisterClub(user) &&
                 !eventData.challengeEvent && (
                     <Alert severity={'info'}>
                         <Typography sx={{mb: 1}}>

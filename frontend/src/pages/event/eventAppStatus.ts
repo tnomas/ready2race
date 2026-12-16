@@ -28,6 +28,7 @@ export function raceOfficeStatus(
     const upcoming = open
         .filter(m => m.activatedAt == null && m.startTime)
         .map(m => m.startTime as string)
+        .filter(time => Number.isFinite(Date.parse(time)))
         .sort((a, b) => Date.parse(a) - Date.parse(b))
     return {called, nextStart: upcoming[0] ?? null}
 }

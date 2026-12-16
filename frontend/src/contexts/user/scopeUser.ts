@@ -1,3 +1,4 @@
+import {createRegistrationOwn} from '@authorization/privileges.ts'
 import {
     AccessContext,
     eventContext,
@@ -56,3 +57,7 @@ export const scopeUserAtEvent = (
         eventId,
         loaded?.id === eventId ? {organizerId: loaded.organizerId} : undefined,
     )
+
+/** Anlegen und Ändern der Vereinsmeldung nutzen beide POST /register. */
+export const canRegisterClub = (user: User) =>
+    user.loggedIn && Boolean(user.clubId) && user.checkPrivilege(createRegistrationOwn)

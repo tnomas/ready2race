@@ -1,5 +1,6 @@
+import {canRegisterClub} from '@contexts/user/scopeUser.ts'
 import {EventGuide} from '../../learn/EventGuide'
-import {ReactNode} from 'react'
+import {ReactNode, useState} from 'react'
 import {
     Box,
     Card,
@@ -84,24 +85,25 @@ const EventStartPage = ({
         event.registrationAvailableFrom || event.registrationAvailableTo,
     )
     const canRegister =
-        hasOwnRegistration !== null &&
-        user.loggedIn &&
-        Boolean(user.clubId) &&
-        registrationState !== 'CLOSED'
+        hasOwnRegistration !== null && canRegisterClub(user) && registrationState !== 'CLOSED'
 
     const showRaceStatus = apps.some(
         app => app.id === 'raceOffice' && app.visibleAreas.some(a => a.id === 'raceDay'),
     )
+    const [offline, setOffline] = useState(false)
     const {
-        data: matches,
+        data: loadedMatches,
         error: matchError,
         reload: retryMatches,
     } = useFetch(signal => getEventMatches({signal, path: {eventId: event.id}}), {
         preCondition: () => showRaceStatus,
         deps: [showRaceStatus, event.id],
         autoReloadInterval: 30000,
+        onPanic: () => setOffline(true),
+        onResponse: () => setOffline(false),
     })
-    const raceDay = !!matches?.length
+    const matches = showRaceStatus && !offline ? loadedMatches : null
+    const raceDay = showRaceStatus && !!loadedMatches?.length
     const guide = daysError ? (
         <ErrorState
             dense
@@ -163,7 +165,7 @@ const EventStartPage = ({
             />
             <Stack spacing={3}>
                 {!raceDay && guide}
-                {matchError && (
+                {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
                 )}
                 {apps.length === 0 ? (
@@ -424,9 +426,14 @@ const RaceOfficeStatus = ({
             ? t('apps.status.raceOffice.called', {count: status.called})
             : t('apps.status.raceOffice.none'),
         status.nextStart &&
-            t('apps.status.raceOffice.next', {
-                time: format(new Date(status.nextStart), t('format.datetime')),
-            }),
+            t(
+                Date.parse(status.nextStart) < Date.now()
+                    ? 'appReview.pastStart'
+                    : 'apps.status.raceOffice.next',
+                {
+                    time: format(new Date(status.nextStart), t('format.datetime')),
+                },
+            ),
     ].filter(Boolean)
     return parts.join(' · ')
 }

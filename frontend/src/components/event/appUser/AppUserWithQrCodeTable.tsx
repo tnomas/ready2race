@@ -1,3 +1,6 @@
+import {useUser} from '@contexts/user/UserContext.ts'
+import {updateAppQrManagementGlobal, updateUserGlobal} from '@authorization/privileges.ts'
+import {runRequest, isRequestNetworkError} from '@utils/request'
 import {useTranslation} from 'react-i18next'
 import {GridActionsCellItem, GridColDef, GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
 import {eventIndexRoute} from '@routes'
@@ -31,6 +34,9 @@ const AppUserWithQrCodeTable = (props: BaseEntityTableProps<AppUserWithQrCodeDto
     const {eventId} = eventIndexRoute.useParams()
     const {confirmAction} = useConfirmation()
     const feedback = useFeedback()
+    const user = useUser()
+    const mayEdit = user.checkPrivilege(updateAppQrManagementGlobal)
+    const mayDelete = user.checkPrivilege(updateUserGlobal)
 
     const [editDialogOpen, setEditDialogOpen] = useState(false)
     const [editQrUser, setEditQrUser] = useState<AppUserWithQrCodeDto | null>(null)
@@ -75,7 +81,9 @@ const AppUserWithQrCodeTable = (props: BaseEntityTableProps<AppUserWithQrCodeDto
                         <HtmlTooltip
                             title={
                                 <Box sx={{p: 1}}>
-                                    <Typography fontWeight={'bold'} gutterBottom>{t('qrCode.value')}:</Typography>
+                                    <Typography fontWeight={'bold'} gutterBottom>
+                                        {t('qrCode.value')}:
+                                    </Typography>
                                     <Typography>{row.qrCodeId}</Typography>
                                 </Box>
                             }>
@@ -114,10 +122,13 @@ const AppUserWithQrCodeTable = (props: BaseEntityTableProps<AppUserWithQrCodeDto
     const handleDeleteQr = (appUser: AppUserWithQrCodeDto) => {
         confirmAction(
             async () => {
-                const {error} = await deleteQrCodeForEvent({
-                    path: {eventId, qrCodeId: appUser.qrCodeId},
-                })
-                if (error) {
+                const {error} = await runRequest(undefined, () =>
+                    deleteQrCodeForEvent({
+                        path: {eventId, qrCodeId: appUser.qrCodeId},
+                    }),
+                )
+                if (isRequestNetworkError(error)) feedback.error(t('common.error.network'))
+                else if (error !== undefined) {
                     feedback.error(t('qrAppuser.deleteError'))
                 } else {
                     feedback.success(t('qrAssign.deleteSuccess'))
@@ -125,6 +136,7 @@ const AppUserWithQrCodeTable = (props: BaseEntityTableProps<AppUserWithQrCodeDto
                 props.reloadData()
             },
             {
+                destructive: true,
                 content: t('qrCode.deleteConfirm'),
                 okText: t('common.delete'),
             },
@@ -132,24 +144,29 @@ const AppUserWithQrCodeTable = (props: BaseEntityTableProps<AppUserWithQrCodeDto
     }
 
     const customEntityActions = (entity: AppUserWithQrCodeDto) => [
-        <GridActionsCellItem
-            icon={<Edit />}
-            label={t('qrCode.edit')}
-            onClick={() => handleEditQr(entity)}
-            showInMenu
-        />,
-        <GridActionsCellItem
-            icon={<Delete />}
-            label={t('qrCode.delete')}
-            onClick={() => handleDeleteQr(entity)}
-            showInMenu
-        />,
+        mayEdit && (
+            <GridActionsCellItem
+                icon={<Edit />}
+                label={t('qrCode.edit')}
+                onClick={() => handleEditQr(entity)}
+                showInMenu
+            />
+        ),
+        mayDelete && (
+            <GridActionsCellItem
+                icon={<Delete />}
+                label={t('qrCode.delete')}
+                onClick={() => handleDeleteQr(entity)}
+                showInMenu
+            />
+        ),
     ]
 
     return (
         <Fragment>
             <EntityTable
                 {...props}
+                hideEntityActions={!mayEdit && !mayDelete}
                 customEntityActions={customEntityActions}
                 gridProps={{getRowId: row => row.id}}
                 parentResource={'USER'}
@@ -161,7 +178,7 @@ const AppUserWithQrCodeTable = (props: BaseEntityTableProps<AppUserWithQrCodeDto
                 entityName={t('qrCode.appUsersWithQrCode')}
             />
             <AppUserQrCodeEditDialog
-                dialogIsOpen={editDialogOpen}
+                dialogIsOpen={mayEdit && editDialogOpen}
                 closeDialog={handleEditQrCancel}
                 reloadData={handleEditQrReload}
                 entity={editQrUser}

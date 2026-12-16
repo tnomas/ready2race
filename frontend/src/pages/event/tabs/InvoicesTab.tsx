@@ -1,6 +1,6 @@
 import {ErrorState} from '@components/ui'
 import {isRequestNetworkError, runRequest} from '@utils/request'
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {useSettingsLink} from '@components/event/settings/useSettingsLink.ts'
 import InvoiceTable from '@components/invoice/InvoiceTable.tsx'
 import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
@@ -26,10 +26,10 @@ import {
 } from '@authorization/privileges.ts'
 import CatererTransactionTable from '@components/caterertransaction/CatererTransactionTable.tsx'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
-import {arrayOfNotNull, getRegistrationState} from '@utils/helpers.ts'
+import {arrayOfNotNull} from '@utils/helpers.ts'
 import InlineLink from '@components/InlineLink.tsx'
 import {formatDueDate} from '../eventDetailsLogic.ts'
-import {dueDateForInvoiceType} from './invoicesTabLogic.ts'
+import {dueDateForInvoiceType, invoiceDeadlineProblem} from './invoicesTabLogic.ts'
 import SelectionMenu from '@components/SelectionMenu.tsx'
 import {Alert, Box, Card, CardContent, Stack, Typography} from '@mui/material'
 import {useFormatMoney} from '@utils/money.ts'
@@ -111,19 +111,22 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
         )
     }
 
-    const registrationState = getRegistrationState(event)
-
     const problems: Record<
         InvoiceType,
-        ('INVOICES_ALREADY_PRODUCED' | 'EVENT_REGISTRATION_ONGOING' | 'NO_LATE_REGISTRATIONS')[]
+        (
+            | 'INVOICES_ALREADY_PRODUCED'
+            | 'EVENT_REGISTRATION_ONGOING'
+            | 'MISSING_DEADLINE'
+            | 'NO_LATE_REGISTRATIONS'
+        )[]
     > = {
         REGULAR: arrayOfNotNull(
             event.invoicesProduced ? 'INVOICES_ALREADY_PRODUCED' : null,
-            registrationState === 'REGULAR' ? 'EVENT_REGISTRATION_ONGOING' : null,
+            invoiceDeadlineProblem('REGULAR', event),
         ),
         LATE: arrayOfNotNull(
             event.lateInvoicesProduced ? 'INVOICES_ALREADY_PRODUCED' : null,
-            registrationState === 'LATE' ? 'EVENT_REGISTRATION_ONGOING' : null,
+            invoiceDeadlineProblem('LATE', event),
             event.hasLateRegistrations ? null : 'NO_LATE_REGISTRATIONS',
         ),
     }
@@ -134,12 +137,24 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
     const {
         data,
         error: totalsError,
+        pending: totalsPending,
         reload: reloadInvoicingInfo,
     } = useFetch(signal => getEventInvoicingInfo({signal, path: {eventId: event.id}}), {
         preCondition: () => mayReadTotals,
+        onResponse: ({data: latest}) => {
+            if (data?.producing && latest && !latest.producing) {
+                reloadData()
+                reloadEvent()
+            }
+        },
         deps: [event.id, mayReadTotals],
     })
 
+    useEffect(() => {
+        if (!data?.producing || totalsPending) return
+        const timer = setTimeout(reloadInvoicingInfo, 5000)
+        return () => clearTimeout(timer)
+    }, [data?.producing, totalsPending, reloadInvoicingInfo])
     return (
         <Stack spacing={4}>
             {totalsError && totalsError.status !== 404 && (

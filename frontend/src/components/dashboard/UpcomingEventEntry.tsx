@@ -1,3 +1,5 @@
+import {useUser} from '@contexts/user/UserContext.ts'
+import {scopeUserAtEvent, canRegisterClub} from '@contexts/user/scopeUser.ts'
 import {Box, Divider, ListItem, ListItemText, Stack, Typography, useTheme} from '@mui/material'
 import {Event, Forward, LocationOn} from '@mui/icons-material'
 import {ClockIcon} from '@mui/x-date-pickers'
@@ -17,6 +19,9 @@ const UpcomingEventEntry = ({event, hideRegistration}: Props) => {
 
     const {registrationPeriod, lateRegistrationPeriod} = getRegistrationPeriods(event, t)
 
+    const user = useUser()
+    const showRegistration =
+        !user.loggedIn || canRegisterClub(scopeUserAtEvent(user, event.id, event))
     const registrationState = getRegistrationState(event)
 
     return (
@@ -133,7 +138,7 @@ const UpcomingEventEntry = ({event, hideRegistration}: Props) => {
                         </Stack>
                     }
                 />
-                {!hideRegistration && registrationState !== 'CLOSED' && (
+                {showRegistration && !hideRegistration && registrationState !== 'CLOSED' && (
                     <Box sx={{alignSelf: 'center', mt: {xs: 2, md: 0}}}>
                         <ButtonLink
                             to={`/event/$eventId/register`}

@@ -1,3 +1,4 @@
+import {canRegisterClub} from '@contexts/user/scopeUser.ts'
 import {HelpPage} from './learn/Help'
 import {ComponentType, lazy, useEffect} from 'react'
 import {parsePersonSearch} from '@components/personLink/personLinkLogic.ts'
@@ -634,7 +635,7 @@ export const eventRegisterIndexRoute = createRoute({
     component: EventRegistrationCreatePage,
     beforeLoad: ({context, location}) => {
         checkAuth(context, location)
-        if (context.loggedIn && context.clubId == undefined) {
+        if (!canRegisterClub(context)) {
             throw redirect({to: '..'})
         }
     },

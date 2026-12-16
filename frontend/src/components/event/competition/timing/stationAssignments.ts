@@ -22,3 +22,7 @@ export const splitStationAssignments = (
     })
     return {visible, orphaned}
 }
+
+// Der Server speichert die Position als nicht negativen Kotlin-Int.
+export const isValidMeters = (value: string) =>
+    /^\d+$/.test(value.trim()) && Number(value) <= 2_147_483_647

@@ -1,3 +1,4 @@
+import type {WorkTypeDto, WorkShiftWithAssignedUsersDto} from '@api/types.gen.ts'
 /**
  * Der Schichtplan öffnet „Schicht anlegen“ mit einer Vorbelegung (Zeit, Art) ohne Kennung. Für den
  * Dialog ist das eine neue Schicht – Titel „anlegen“, Meldung „angelegt“, Anlegen über POST; nur eine
@@ -16,3 +17,20 @@ export function shiftWindow(day: Date) {
 }
 export const minimumForShift = (types: readonly {id: string; minUser: number}[], id: string) =>
     types.find(type => type.id === id)?.minUser ?? 0
+
+export type ShiftResource = Pick<WorkTypeDto, 'id' | 'name' | 'minUser' | 'color'>
+/** Ohne Katalogrecht stammen die sichtbaren Arbeitstypen allein aus den lesbaren Schichten. */
+export function resourcesFromShifts(
+    shifts: readonly Pick<WorkShiftWithAssignedUsersDto, 'workType' | 'workTypeName' | 'minUser'>[],
+): ShiftResource[] {
+    const resources = new Map<string, ShiftResource>()
+    for (const shift of shifts) {
+        if (!resources.has(shift.workType))
+            resources.set(shift.workType, {
+                id: shift.workType,
+                name: shift.workTypeName || shift.workType,
+                minUser: shift.minUser,
+            })
+    }
+    return [...resources.values()]
+}

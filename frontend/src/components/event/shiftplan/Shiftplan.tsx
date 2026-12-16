@@ -1,5 +1,5 @@
 import {ErrorState, LoadingState} from '@components/ui'
-import {minimumForShift, shiftWindow} from './shiftDialogLogic'
+import {minimumForShift, shiftWindow, resourcesFromShifts, ShiftResource} from './shiftDialogLogic'
 import {format, formatISO, getDay, parse, startOfWeek} from 'date-fns'
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {
@@ -31,16 +31,20 @@ import ShiftDialog from '@components/event/shiftplan/ShiftDialog.tsx'
 import {getWorkShifts, getWorkTypes} from '@api/sdk.gen.ts'
 import {useTranslation} from 'react-i18next'
 import {eventIndexRoute} from '@routes'
-import {WorkShiftWithAssignedUsersDto, WorkTypeDto} from '@api/types.gen.ts'
+import {WorkShiftWithAssignedUsersDto} from '@api/types.gen.ts'
 import InlineLink from '@components/InlineLink.tsx'
 import {Add, CheckCircleOutlined, FilterAlt} from '@mui/icons-material'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateTaskGlobal, updateTemplateGlobal} from '@authorization/privileges.ts'
+import {
+    readTemplateGlobal,
+    updateTaskGlobal,
+    updateTemplateGlobal,
+} from '@authorization/privileges.ts'
 import {OrganizerCatalogNotice} from '@components/ui'
 import {catalogQuery} from '@utils/catalogQuery.ts'
 
-const DragAndDropCalendar = withDragAndDrop<WorkShiftWithAssignedUsersDto, WorkTypeDto>(
-    Calendar<WorkShiftWithAssignedUsersDto, WorkTypeDto>,
+const DragAndDropCalendar = withDragAndDrop<WorkShiftWithAssignedUsersDto, ShiftResource>(
+    Calendar<WorkShiftWithAssignedUsersDto, ShiftResource>,
 )
 
 const locales = {
@@ -89,6 +93,8 @@ export const Shiftplan = () => {
     const {t} = useTranslation()
 
     const user = useUser()
+    const userCanEdit = user.checkPrivilege(updateTaskGlobal)
+    const canReadCatalog = userCanEdit || user.checkPrivilege(readTemplateGlobal)
 
     const [activeResources, setActiveResources] = useState<Record<string, boolean>>({})
     const [currentView, setCurrentView] = useState<View>('week')
@@ -101,15 +107,27 @@ export const Shiftplan = () => {
     )
 
     const {
-        data: workTypes,
+        data: catalog,
         error: typeError,
         reload: reloadTypes,
-    } = useFetch(signal => getWorkTypes({signal, query: catalogQuery(eventId)}), {deps: [eventId]})
+    } = useFetch(signal => getWorkTypes({signal, query: catalogQuery(eventId)}), {
+        preCondition: () => canReadCatalog,
+        deps: [eventId, canReadCatalog],
+    })
     const {
         data: shiftsData,
         error: shiftError,
         reload: reloadShifts,
     } = useFetch(signal => getWorkShifts({signal, path: {eventId}}), {deps: [eventId]})
+    const workTypes = useMemo(
+        () =>
+            canReadCatalog
+                ? catalog
+                : shiftsData
+                  ? {data: resourcesFromShifts(shiftsData.data)}
+                  : null,
+        [canReadCatalog, catalog, shiftsData],
+    )
     const shifts = useMemo(() => {
         return (
             shiftsData?.data
@@ -126,8 +144,6 @@ export const Shiftplan = () => {
             }, {}) || {},
         )
     }, [workTypes])
-
-    const userCanEdit = useMemo(() => user.checkPrivilege(updateTaskGlobal), [user])
 
     const filteredResources = useMemo(
         () => workTypes?.data?.filter(r => activeResources[r.id]) || [],
@@ -313,7 +329,11 @@ export const Shiftplan = () => {
         return (
             <Stack spacing={1}>
                 <Typography variant="h2">{t('work.shift.plan')}</Typography>
-                <OrganizerCatalogNotice catalog="workType" empty />
+                {canReadCatalog ? (
+                    <OrganizerCatalogNotice catalog="workType" empty />
+                ) : (
+                    <Typography color="text.secondary">{t('appReview.noShifts')}</Typography>
+                )}
             </Stack>
         )
     return (
@@ -368,7 +388,11 @@ export const Shiftplan = () => {
                     </Button>
                 </Stack>
             )}
-            <ShiftDialog {...dialogProps.dialog} reloadData={reloadShifts} />
+            <ShiftDialog
+                workTypes={workTypes.data}
+                {...dialogProps.dialog}
+                reloadData={reloadShifts}
+            />
             <Box height={800} maxWidth={'100%'}>
                 <DragAndDropCalendar
                     culture={culture}
@@ -387,7 +411,7 @@ export const Shiftplan = () => {
                     onView={handleViewChange}
                     onEventResize={userCanEdit ? moveEvent : undefined}
                     onSelectSlot={handleSelectSlot}
-                    onDoubleClickEvent={handleSelectEvent}
+                    onSelectEvent={handleSelectEvent}
                     step={15}
                     timeslots={4}
                     showMultiDayTimes

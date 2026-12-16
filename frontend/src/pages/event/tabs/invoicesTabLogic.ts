@@ -8,4 +8,19 @@ import type {EventDto, RegistrationInvoiceType} from '@api/types.gen.ts'
 export const dueDateForInvoiceType = (
     type: RegistrationInvoiceType,
     event: Pick<EventDto, 'paymentDueBy' | 'latePaymentDueBy'>,
-): string | undefined => (type === 'REGULAR' ? event.paymentDueBy : event.latePaymentDueBy) ?? undefined
+): string | undefined =>
+    (type === 'REGULAR' ? event.paymentDueBy : event.latePaymentDueBy) ?? undefined
+
+/** Der Rechnungslauf braucht einen abgelaufenen Meldeschluss, unabhängig vom Meldebeginn. */
+export const invoiceDeadlineProblem = (
+    type: RegistrationInvoiceType,
+    event: Pick<EventDto, 'registrationAvailableTo' | 'lateRegistrationAvailableTo'>,
+    now = Date.now(),
+) => {
+    const deadline = Date.parse(
+        (type === 'REGULAR' ? event.registrationAvailableTo : event.lateRegistrationAvailableTo) ??
+            '',
+    )
+    if (!Number.isFinite(deadline)) return 'MISSING_DEADLINE' as const
+    return deadline > now ? ('EVENT_REGISTRATION_ONGOING' as const) : null
+}

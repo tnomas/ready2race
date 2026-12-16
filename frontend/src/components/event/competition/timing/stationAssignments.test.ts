@@ -1,12 +1,12 @@
 import {describe, expect, it} from 'vitest'
-import {splitStationAssignments} from './stationAssignments.ts'
+import {isValidMeters, splitStationAssignments} from './stationAssignments.ts'
 
 describe('splitStationAssignments', () => {
     it('zählt nur Posten, die als Zeile sichtbar sind', () => {
-        const split = splitStationAssignments(
-            {'station-start': '0', 'station-ziel': '2000'},
-            ['station-start', 'station-ziel'],
-        )
+        const split = splitStationAssignments({'station-start': '0', 'station-ziel': '2000'}, [
+            'station-start',
+            'station-ziel',
+        ])
         expect(split.visible).toEqual([
             ['station-start', '0'],
             ['station-ziel', '2000'],
@@ -27,10 +27,9 @@ describe('splitStationAssignments', () => {
 
     it('hält verwaiste Einträge aus den Meter-Warnungen heraus', () => {
         // Die verwaiste 2000 darf nicht als Doppelung zum sichtbaren Ziel bei 2000 gelten.
-        const split = splitStationAssignments(
-            {'station-weg': '2000', 'station-ziel': '2000'},
-            ['station-ziel'],
-        )
+        const split = splitStationAssignments({'station-weg': '2000', 'station-ziel': '2000'}, [
+            'station-ziel',
+        ])
         expect(split.visible).toEqual([['station-ziel', '2000']])
     })
 
@@ -40,4 +39,10 @@ describe('splitStationAssignments', () => {
             orphaned: [],
         })
     })
+})
+
+it('akzeptiert nur ganze Meter im Wertebereich des Servers', () => {
+    for (const value of ['0', ' 300 ', '2147483647']) expect(isValidMeters(value)).toBe(true)
+    for (const value of ['', '-1', '1.5', '2e4', '2147483648'])
+        expect(isValidMeters(value)).toBe(false)
 })

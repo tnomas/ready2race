@@ -1,13 +1,4 @@
-import {
-    Box,
-    List,
-    ListItem,
-    ListItemText,
-    Menu,
-    MenuItem,
-    PopoverOrigin,
-    Tooltip,
-} from '@mui/material'
+import {Box, ListItemText, Menu, MenuItem, PopoverOrigin} from '@mui/material'
 import {MouseEvent, ReactNode, useState} from 'react'
 import LoadingButton from '@components/form/LoadingButton.tsx'
 
@@ -40,7 +31,7 @@ const SelectionMenu = ({items, keyLabel, anchor, ...props}: Props) => {
             <LoadingButton
                 id={`${keyLabel}-button`}
                 variant="outlined"
-                aria-controls={menuOpen ? `id="${keyLabel}-menu"` : undefined}
+                aria-controls={menuOpen ? `${keyLabel}-menu` : undefined}
                 aria-haspopup={'true'}
                 aria-expanded={menuOpen ? 'true' : undefined}
                 onClick={handleMenuClick}
@@ -59,39 +50,30 @@ const SelectionMenu = ({items, keyLabel, anchor, ...props}: Props) => {
                 }}
                 anchorOrigin={anchor?.button}
                 transformOrigin={anchor?.menu}>
-                {items?.map((item, idx) => (
-                    <Tooltip
+                {items?.map(item => (
+                    <MenuItem
                         key={item.id}
-                        title={
-                            item.problems &&
-                            item.problems.length > 0 && (
-                                <List>
-                                    {item.problems.map(p => (
-                                        <ListItem key={p}>
-                                            <ListItemText primary={p} />
-                                        </ListItem>
-                                    ))}
-                                </List>
-                            )
-                        }>
-                        <Box>
-                            <MenuItem
-                                key={idx + item.id}
-                                disabled={(item.problems?.length ?? 0) > 0}
-                                onClick={() => {
-                                    void props.onSelectItem(item.id)
-                                    handleMenuClose()
-                                }}
-                                value={item.id}>
-                                {item.icon !== undefined && (
-                                    <Box sx={{mr: 1, display: 'flex', alignItems: 'center'}}>
-                                        {item.icon}
-                                    </Box>
-                                )}
-                                {item.label}
-                            </MenuItem>
-                        </Box>
-                    </Tooltip>
+                        sx={{
+                            whiteSpace: 'normal',
+                            maxWidth: 'min(26rem, calc(100vw - 32px))',
+                            '&.Mui-disabled': {opacity: 1, color: 'text.secondary'},
+                        }}
+                        disabled={(item.problems?.length ?? 0) > 0}
+                        onClick={() => {
+                            void props.onSelectItem(item.id)
+                            handleMenuClose()
+                        }}
+                        value={item.id}>
+                        {item.icon !== undefined && (
+                            <Box sx={{mr: 1, display: 'flex', alignItems: 'center'}}>
+                                {item.icon}
+                            </Box>
+                        )}
+                        <ListItemText
+                            primary={item.label}
+                            secondary={item.problems?.join(' ') || undefined}
+                        />
+                    </MenuItem>
                 ))}
             </Menu>
         </>

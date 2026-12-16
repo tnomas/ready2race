@@ -49,7 +49,11 @@ const CompetitionTimingConfig = () => {
                 <TimingCheck key={competitionId} eventId={eventId} />
                 <TimingProfileTree eventId={eventId} competitionId={competitionId} />
                 {/* Womit gestoppt wird, steht oben; hier steht, WO auf der Strecke gestoppt wird. */}
-                <CompetitionTimingStations eventId={eventId} competitionId={competitionId} />
+                <CompetitionTimingStations
+                    key={competitionId}
+                    eventId={eventId}
+                    competitionId={competitionId}
+                />
             </Stack>
         </Box>
     )

@@ -1,5 +1,10 @@
 import {describe, expect, it} from 'vitest'
-import {existingShift, shiftWindow, minimumForShift} from './shiftDialogLogic.ts'
+import {
+    resourcesFromShifts,
+    existingShift,
+    shiftWindow,
+    minimumForShift,
+} from './shiftDialogLogic.ts'
 
 describe('existingShift', () => {
     it('eine Vorbelegung ohne Kennung ist eine neue Schicht, kein Bearbeiten', () => {
@@ -32,4 +37,13 @@ it('verwendet die Mindestbesetzung der gewählten Arbeitsart für neue Schichten
         ),
     ).toBe(5)
     expect(minimumForShift([], 'b')).toBe(0)
+})
+
+it('zeigt ohne Katalogzugriff jeden verwendeten Arbeitstyp genau einmal, auch bei gleichem Namen', () => {
+    const shift = {workType: 'a', workTypeName: 'Start', minUser: 2}
+    expect(resourcesFromShifts([shift, shift, {...shift, workType: 'b'}]).map(r => r.id)).toEqual([
+        'a',
+        'b',
+    ])
+    expect(resourcesFromShifts([])).toEqual([])
 })

@@ -1538,7 +1538,7 @@
             "missingDistance": "Für mindestens einen angehakten Posten fehlt der Meter.",
             "overDistance": "Mindestens ein Posten steht weiter als die Gesamtdistanz des Wettkampfs ({{distance}} m).",
             "duplicateDistance": "Zwei Posten stehen beim selben Meter.",
-            "orphaned": "Eine Zuordnung bei {{distance}} m zeigt auf einen Posten, den es nicht mehr gibt oder der inzwischen ein Anzeige-Posten ist. Sie wird beim Speichern nicht mehr mitgeschrieben."
+            "orphaned": "Der Posten bei {{distance}} m fehlt oder dient nur noch als Anzeige. Entferne die Zuordnung vor dem Speichern oder lade die Seite neu."
           },
           "nothingEntered": "Nichts eingetragen: Haken Sie die Posten an, die auf dieser Strecke stehen, und tragen Sie ihre Meter ein.",
           "cleared": "Alle Posten von dieser Strecke entfernt"
@@ -3741,8 +3741,9 @@
         "NO_ASSIGNED_PAYEE_INFORMATION": "Bitte fügen Sie einen Zahlungsempfänger hinzu.",
         "NO_ASSIGNED_CONTACT_INFORMATION": "Bitte fügen Sie Kontaktinformationen (Absender) hinzu.",
         "INVOICES_ALREADY_PRODUCED": "Das Erstellen der Rechnungen wurde bereits begonnen.",
-        "EVENT_REGISTRATION_ONGOING": "Der Meldezeitraum für diese Veranstaltung ist noch im Gange.",
-        "NO_LATE_REGISTRATIONS": "Es sind keine Nachmeldungen vorhanden."
+        "EVENT_REGISTRATION_ONGOING": "Rechnungen können erst nach Meldeschluss erstellt werden.",
+        "NO_LATE_REGISTRATIONS": "Es sind keine Nachmeldungen vorhanden.",
+        "MISSING_DEADLINE": "Lege zuerst in den Veranstaltungseinstellungen den zugehörigen Meldeschluss fest."
       }
     },
     "bank": {
@@ -6545,6 +6546,10 @@
     "planError": "Die Rundenplanung konnte nicht geladen werden. Deine gespeicherten Läufe bleiben erhalten.",
     "providers": "Die Plattformverwaltung legt Anbieter an. Anschließend kann die Veranstaltungsleitung sie einladen.",
     "zoomIn": "Zeitachse vergrößern",
-    "zoomOut": "Zeitachse verkleinern"
+    "zoomOut": "Zeitachse verkleinern",
+    "stationError": "Die Zeitnahmeposten oder ihre Zuordnung konnten nicht geladen werden. Lade beide Listen neu, bevor du Änderungen vornimmst.",
+    "registrationError": "Die Vereinsmeldung konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+    "pastStart": "Geplante Startzeit überschritten ({{time}})",
+    "noShifts": "Für diese Veranstaltung sind noch keine Schichten geplant."
   }
 }

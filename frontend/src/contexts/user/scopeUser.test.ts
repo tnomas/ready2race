@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import type {GrantDto} from '@api/types.gen.ts'
-import {scopeUserAtEvent, scopeUserOutside} from './scopeUser.ts'
+import {canRegisterClub, scopeUserAtEvent, scopeUserOutside} from './scopeUser.ts'
 import type {AuthenticatedUser} from './UserContext.ts'
 
 /** Gegenstück zur Auflösung ohne Objekt (`RequestContextResolver`, ADR-0123/0127). */
@@ -84,4 +84,25 @@ describe('In einer Veranstaltung (scopeUserAtEvent)', () => {
         const scoped = scopeUserAtEvent(helper, 'ev-b', {id: 'ev-b', organizerId: 'org-b'})
         expect(scoped.checkPrivilege(updateEvent)).toBe(true)
     })
+})
+
+it('Vereinsmeldung erfordert Verein und Erstellrecht in der Veranstaltung', () => {
+    const member = {
+        ...user([grant({action: 'CREATE', resource: 'REGISTRATION', scope: 'OWN', eventId: 'a'})]),
+        clubId: 'club',
+    }
+    expect(canRegisterClub(scopeUserAtEvent(member, 'a'))).toBe(true)
+    expect(canRegisterClub(scopeUserAtEvent(member, 'b'))).toBe(false)
+    expect(canRegisterClub(scopeUserAtEvent({...member, clubId: undefined}, 'a'))).toBe(false)
+    expect(
+        canRegisterClub(
+            scopeUserAtEvent(
+                {
+                    ...member,
+                    grants: [grant({action: 'READ', resource: 'REGISTRATION', scope: 'OWN'})],
+                },
+                'a',
+            ),
+        ),
+    ).toBe(false)
 })

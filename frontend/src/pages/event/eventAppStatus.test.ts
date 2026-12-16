@@ -5,6 +5,7 @@ describe('Zustand Regattabüro', () => {
     test('zählt aufgerufene Läufe ohne Ergebnis und findet den nächsten geplanten Start', () => {
         expect(
             raceOfficeStatus([
+                {activatedAt: null, startTime: 'ungültig', hasPlacesSet: false},
                 {
                     activatedAt: '2026-08-14T10:00:00',
                     startTime: '2026-08-14T10:10:00',

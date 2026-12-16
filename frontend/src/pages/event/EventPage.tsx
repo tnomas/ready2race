@@ -1,3 +1,4 @@
+import {canRegisterClub} from '@contexts/user/scopeUser.ts'
 import {lazy, ReactNode, Suspense, useEffect, useMemo, useState} from 'react'
 import {Box, Button, Stack, Tab, Tabs} from '@mui/material'
 import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
@@ -239,8 +240,7 @@ const EventAreaPage = ({
                 ) : undefined
             case 'registrations':
                 return place?.app.id === 'club' &&
-                    user.loggedIn &&
-                    user.clubId &&
+                    canRegisterClub(user) &&
                     hasOwnRegistration !== null &&
                     registrationOpen ? (
                     <RegisterButton eventId={eventId} edit={hasOwnRegistration} />

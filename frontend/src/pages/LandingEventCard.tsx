@@ -1,3 +1,5 @@
+import {useUser} from '@contexts/user/UserContext.ts'
+import {scopeUserAtEvent, canRegisterClub} from '@contexts/user/scopeUser.ts'
 import {Box, Card, CardContent, Chip, Stack, Typography} from '@mui/material'
 import {EmojiEventsOutlined, EventAvailable, Flag, HowToReg, LocationOn} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
@@ -24,6 +26,9 @@ const LandingEventCard = ({event, live = false}: Props) => {
     const dateRange = formatEventDateRange({from: event.eventFrom, to: event.eventTo}, date =>
         format(date, t('format.date')),
     )
+    const user = useUser()
+    const showRegistration =
+        !user.loggedIn || canRegisterClub(scopeUserAtEvent(user, event.id, event))
     const registrationState = getRegistrationState(event)
     const {registrationPeriod, lateRegistrationPeriod} = getRegistrationPeriods(event, t)
     const registrationOpen = registrationState !== 'CLOSED'
@@ -127,7 +132,7 @@ const LandingEventCard = ({event, live = false}: Props) => {
                         startIcon={<EmojiEventsOutlined />}>
                         {t('landing.actions.results')}
                     </ButtonLink>
-                    {registrationOpen && (
+                    {showRegistration && registrationOpen && (
                         <ButtonLink
                             to={'/event/$eventId/register'}
                             params={{eventId: event.id}}

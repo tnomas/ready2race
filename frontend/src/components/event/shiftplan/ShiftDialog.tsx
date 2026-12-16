@@ -7,37 +7,27 @@ import {Stack} from '@mui/material'
 import FormInputDateTime from '@components/form/input/FormInputDateTime.tsx'
 import {nowAsFormValue} from '@components/form/input/dateTimeValue.ts'
 import {AutocompleteUser} from '@components/user/AutocompleteUser.tsx'
-import {addWorkShift, getWorkTypes, updateWorkShift} from '@api/sdk.gen.ts'
+import {addWorkShift, updateWorkShift} from '@api/sdk.gen.ts'
 import {eventIndexRoute} from '@routes'
 import {WorkShiftUpsertDto, WorkShiftWithAssignedUsersDto} from '@api/types.gen.ts'
 import FormInputNumber from '@components/form/input/FormInputNumber.tsx'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
-import {useFeedback, useFetch} from '@utils/hooks.ts'
 import FormInputAutocomplete from '@components/form/input/FormInputAutocomplete.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {updateTaskGlobal} from '@authorization/privileges.ts'
-import {OrganizerCatalogNotice} from '@components/ui'
-import {catalogQuery} from '@utils/catalogQuery.ts'
-import {existingShift} from './shiftDialogLogic.ts'
 
-const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>) => {
+import {existingShift, ShiftResource} from './shiftDialogLogic.ts'
+
+const ShiftDialog = ({
+    workTypes,
+    ...props
+}: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto> & {workTypes: ShiftResource[]}) => {
     const {t} = useTranslation()
-    const feedback = useFeedback()
+
     const {eventId} = eventIndexRoute.useParams()
     const user = useUser()
 
     const userCanEdit = useMemo(() => user.checkPrivilege(updateTaskGlobal), [user])
-
-    const {data: workTypes} = useFetch(
-        signal => getWorkTypes({signal, query: catalogQuery(eventId)}),
-        {
-            onResponse: ({error}) => {
-                if (error) {
-                    feedback.error(t('common.load.error.single', {entity: t('work.type.types')}))
-                }
-            },
-        },
-    )
 
     const addAction = (formData: WorkShiftUpsertDto) =>
         addWorkShift({
@@ -78,20 +68,17 @@ const ShiftDialog = (props: BaseEntityDialogProps<WorkShiftWithAssignedUsersDto>
             entity={existingShift(props.entity)}
             formContext={formContext}
             onOpen={onOpen}
-            showSaveAndNew={true}
+            showSaveAndNew={userCanEdit}
             disableSave={!userCanEdit}
             addAction={addAction}
             editAction={editAction}>
             <Stack spacing={4}>
-                {workTypes?.data.length === 0 && (
-                    <OrganizerCatalogNotice catalog={'workType'} empty />
-                )}
                 <FormInputAutocomplete
                     label={t('work.type.type')}
                     required
                     matchId
                     name={'workType'}
-                    options={workTypes?.data || []}
+                    options={workTypes}
                     autocompleteProps={{
                         getOptionLabel: wt => wt.name,
                         disabled: !userCanEdit,

@@ -14,12 +14,12 @@ import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useTranslation} from 'react-i18next'
 import {eventRegisterRoute} from '@routes'
 import {Result} from '@components/Result.tsx'
-import {ButtonLink, PageHeader} from '@components/ui'
+import {ButtonLink, PageHeader, ErrorState, LoadingState} from '@components/ui'
 import {buildEventTrail} from '@utils/navigation/breadcrumbs.ts'
 import {useEventAreaCrumb} from '../event/useEventPlace.ts'
 import EventRegistrationForm from '../../components/eventRegistration/EventRegistrationForm.tsx'
 import EventRegistrationProvider from '@contexts/eventRegistration/EventRegistrationProvider.tsx'
-import {useBlocker, useNavigate} from '@tanstack/react-router'
+import {useBlocker} from '@tanstack/react-router'
 import {Alert, Box, Button, Stack} from '@mui/material'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {MaterialErrorKey, materialErrorKey} from '@components/material/materialErrors.ts'
@@ -119,7 +119,7 @@ const EventRegistrationCreatePage = () => {
     const {t} = useTranslation()
     const formatMoney = useFormatMoney()
     const areaCrumb = useEventAreaCrumb()
-    const navigate = useNavigate()
+
     // const user = useUser() // TODO use later for explicit clubId
     const feedback = useFeedback()
     const [registrationWasSuccessful, setRegistrationWasSuccessful] = useState<boolean>(false)
@@ -132,18 +132,17 @@ const EventRegistrationCreatePage = () => {
     const confirmation = useConfirmation()
     const {eventId} = eventRegisterRoute.useParams()
 
-    const {data, reload} = useFetch(
-        signal => getEventRegistrationTemplate({signal, path: {eventId: eventId}}),
-        {
-            onResponse: ({error}) => {
-                if (error) {
-                    feedback.error(t('common.load.error.single', {entity: t('event.event')}))
-                    void navigate({to: '/dashboard'})
-                }
-            },
-            deps: [eventId],
-        },
-    )
+    const [templateOffline, setTemplateOffline] = useState(false)
+    const {
+        data,
+        reload,
+        error: templateError,
+        pending: templatePending,
+    } = useFetch(signal => getEventRegistrationTemplate({signal, path: {eventId}}), {
+        onPanic: () => setTemplateOffline(true),
+        onResponse: () => setTemplateOffline(false),
+        deps: [eventId],
+    })
 
     const onSubmit = async () => {
         // Sperre gegen Doppelklick, bevor der nächste Render den Knopf deaktiviert.
@@ -317,8 +316,10 @@ const EventRegistrationCreatePage = () => {
         enableBeforeUnload: () => blockLeaving,
     })
 
+    const {reset} = formContext
     useEffect(() => {
         if (data) {
+            const registrationInfo = data.info
             const formData: EventRegistrationFormData = {
                 participants: data.upsertableRegistration.participants.map(p => ({
                     ...p,
@@ -392,10 +393,13 @@ const EventRegistrationCreatePage = () => {
                 ),
                 message: data.upsertableRegistration.message,
             }
-            formContext.reset(formData)
+            reset(formData)
         }
-    }, [data])
+    }, [data, reset])
 
+    if (templatePending) return <LoadingState />
+    if (templateOffline || templateError || !data)
+        return <ErrorState onRetry={reload} message={t('appReview.registrationError')} />
     return (
         <EventRegistrationProvider info={registrationInfo}>
             {/* Ein Wurzelelement: das Layout verteilt seine Kinder sonst über die volle Höhe. */}
