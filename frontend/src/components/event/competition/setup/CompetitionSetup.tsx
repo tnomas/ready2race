@@ -1,3 +1,4 @@
+import {ProgressionPreview} from './ProgressionPreview'
 import {Box, Button, Stack, Typography} from '@mui/material'
 import {useFieldArray, UseFormReturn} from 'react-hook-form-mui'
 import CompetitionSetupRound from '@components/event/competition/setup/CompetitionSetupRound.tsx'
@@ -44,6 +45,13 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
         name: 'rounds',
     })
 
+    const goToRound = (index: number) => {
+        const id = roundFields[index]?.id
+        if (!id) return
+        const section = document.getElementById(id)
+        section?.focus({preventScroll: true})
+        section?.scrollIntoView({block: 'start'})
+    }
     const formWatch = formContext.watch('rounds')
 
     // Rounds that have already been created during execution are locked. They always form the leading block,
@@ -190,11 +198,7 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
                             return (
                                 <Button
                                     key={id}
-                                    onClick={() => {
-                                        const section = document.getElementById(id)
-                                        section?.focus({preventScroll: true})
-                                        section?.scrollIntoView({block: 'start'})
-                                    }}
+                                    onClick={() => goToRound(index)}
                                     sx={{
                                         textAlign: 'left',
                                         justifyContent: 'start',
@@ -231,6 +235,7 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
                         })}
                     </Box>
                 )}
+                {formWatch?.length > 1 && <ProgressionPreview rounds={formWatch} go={goToRound} />}
                 <Box sx={{display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1}}>
                     {!hasLockedRounds && !!formWatch?.length && (
                         <Button

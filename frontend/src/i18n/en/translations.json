@@ -6608,5 +6608,17 @@
     "discard": "Only the displayed times for this event will be permanently deleted. Count: {{total}}.",
     "scheduleAsOf": "Schedule as of {{date}}",
     "lastKnown": "Connection lost. The check shows the last schedule loaded."
+  },
+  "progression": {
+    "title": "Who advances to which race?",
+    "transition": "Compare rounds",
+    "group": "Group standings determine advancement. Check scoring in the relevant round.",
+    "issues": "Check the indicated seeds. Duplicate or unreachable assignments: {{total}}.",
+    "origin": "{{place}} place in {{heat}}",
+    "seed": "Seed #{{seed}}",
+    "missing": "No matching finish position",
+    "pending": "Assignment pending",
+    "remaining": "Starting places without a destination in the next round: {{total}}.",
+    "open": "Go to {{round}}"
   }
 }

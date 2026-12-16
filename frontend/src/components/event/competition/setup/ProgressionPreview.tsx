@@ -1,0 +1,173 @@
+import {useState} from 'react'
+import {Alert, Box, Button, MenuItem, Stack, TextField, Typography} from '@mui/material'
+import {ArrowForward, ExpandMore} from '@mui/icons-material'
+import {useTranslation} from 'react-i18next'
+import {formatPlaceOrdinal} from '@utils/placeOrdinal'
+import type {FormSetupMatch, FormSetupRound} from './common'
+import {progression} from './progression'
+
+export function ProgressionPreview({
+    rounds,
+    go,
+}: {
+    rounds: FormSetupRound[]
+    go: (index: number) => void
+}) {
+    const {t, i18n} = useTranslation()
+    const {t: plan} = useTranslation(undefined, {keyPrefix: 'event.competition.setup.plan'})
+    const [expanded, setExpanded] = useState(false)
+    const [selected, select] = useState(0)
+    if (rounds.length < 2) return null
+    const index = Math.min(selected, rounds.length - 2)
+    const from = rounds[index],
+        to = rounds[index + 1]
+    const roundLabel = (i: number) => rounds[i].name?.trim() || plan('roundNumber', {number: i + 1})
+    const heatLabel = (match: FormSetupMatch) =>
+        match.name?.trim() || plan('heatNumber', {number: match.executionOrder})
+    const position = (n: number) =>
+        i18n.language.startsWith('en') ? formatPlaceOrdinal(n) : n + '.'
+    const view =
+        expanded && !from.isGroupRound && !to.isGroupRound
+            ? progression(from.matches, to.matches)
+            : null
+    return (
+        <Box sx={{border: 1, borderColor: 'divider', borderRadius: 2, overflow: 'hidden'}}>
+            <Button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}
+                fullWidth
+                sx={{justifyContent: 'space-between', py: 1.5, px: 2}}
+                endIcon={<ExpandMore sx={{transform: expanded ? 'rotate(180deg)' : 'none'}} />}>
+                {t('progression.title')}
+            </Button>
+            {expanded && (
+                <Stack spacing={1.5} sx={{p: 2, pt: 1}}>
+                    <TextField
+                        select
+                        size="small"
+                        fullWidth
+                        label={t('progression.transition')}
+                        value={index}
+                        onChange={e => select(Number(e.target.value))}>
+                        {rounds.slice(1).map((_, i) => (
+                            <MenuItem key={i} value={i} sx={{whiteSpace: 'normal'}}>
+                                {i + 1}. {roundLabel(i)} → {roundLabel(i + 1)}
+                            </MenuItem>
+                        ))}
+                    </TextField>
+                    {!view ? (
+                        <Alert severity="info">{t('progression.group')}</Alert>
+                    ) : !from.matches.length || !to.matches.length ? (
+                        <Typography>{plan('noMatches')}</Typography>
+                    ) : (
+                        <>
+                            <Typography variant="body2" color="text.secondary">
+                                {view.open ? plan('unlimited') : plan('seedHint')}
+                            </Typography>
+                            {view.issues > 0 && (
+                                <Alert severity="warning">
+                                    {t('progression.issues', {total: view.issues})}
+                                </Alert>
+                            )}
+                            <Box
+                                sx={{
+                                    display: 'grid',
+                                    gap: 2,
+                                    gridTemplateColumns:
+                                        'repeat(auto-fit,minmax(min(100%, 340px),1fr))',
+                                    alignItems: 'start',
+                                }}>
+                                {view.paths.map((paths, i) => (
+                                    <Box
+                                        key={i}
+                                        sx={{
+                                            minWidth: 0,
+                                            overflowWrap: 'anywhere',
+                                            borderLeft: 3,
+                                            borderColor: 'primary.main',
+                                            pl: 1.5,
+                                        }}>
+                                        <Typography fontWeight={700}>
+                                            {heatLabel(to.matches[i])}
+                                        </Typography>
+                                        {!paths.length && (
+                                            <Typography variant="body2">
+                                                {t('progression.pending')}
+                                            </Typography>
+                                        )}
+                                        {paths.map(({origin, seed, missing, duplicate}, j) => (
+                                            <Box
+                                                key={j}
+                                                sx={{
+                                                    display: 'grid',
+                                                    gridTemplateColumns:
+                                                        'minmax(0,1fr) 22px minmax(0,0.64fr)',
+                                                    gap: 1,
+                                                    alignItems: 'center',
+                                                    borderBottom: 1,
+                                                    borderColor: 'divider',
+                                                    py: 1,
+                                                    typography: 'body2',
+                                                }}>
+                                                <Box>
+                                                    {origin
+                                                        ? t('progression.origin', {
+                                                              place: position(origin.place),
+                                                              heat: heatLabel(
+                                                                  from.matches[origin.heat],
+                                                              ),
+                                                          })
+                                                        : missing
+                                                          ? t('progression.missing')
+                                                          : t('progression.pending')}
+                                                </Box>
+                                                <ArrowForward
+                                                    fontSize="small"
+                                                    color="action"
+                                                    aria-hidden
+                                                />
+                                                <Box
+                                                    sx={{
+                                                        fontWeight: 600,
+                                                        fontVariantNumeric: 'tabular-nums',
+                                                    }}>
+                                                    {t('progression.seed', {seed})}
+                                                    {duplicate && (
+                                                        <Typography
+                                                            variant="caption"
+                                                            component="div"
+                                                            color="error">
+                                                            {plan('duplicate')}
+                                                        </Typography>
+                                                    )}
+                                                </Box>
+                                            </Box>
+                                        ))}
+                                    </Box>
+                                ))}
+                            </Box>
+                            {view.remaining !== undefined && !view.issues && (
+                                <Typography variant="body2" color="text.secondary">
+                                    {t('progression.remaining', {total: view.remaining})}
+                                </Typography>
+                            )}
+                        </>
+                    )}
+                    <Stack direction="row" flexWrap="wrap" useFlexGap gap={1}>
+                        {[index, index + 1].map(i => (
+                            <Button
+                                variant="outlined"
+                                key={i}
+                                type="button"
+                                sx={{overflowWrap: 'anywhere'}}
+                                onClick={() => go(i)}>
+                                {t('progression.open', {round: roundLabel(i)})}
+                            </Button>
+                        ))}
+                    </Stack>
+                </Stack>
+            )}
+        </Box>
+    )
+}

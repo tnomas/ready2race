@@ -6608,5 +6608,17 @@
     "discard": "Nur die angezeigten Zeiten dieser Veranstaltung werden unwiderruflich gelöscht. Anzahl: {{total}}.",
     "scheduleAsOf": "Zeitplan vom {{date}}",
     "lastKnown": "Verbindung unterbrochen. Der Check zeigt den zuletzt geladenen Zeitplan."
+  },
+  "progression": {
+    "title": "Wer kommt in welchen Lauf?",
+    "transition": "Runden vergleichen",
+    "group": "Bei Gruppen entscheidet die Gruppenwertung. Prüfe die Wertung direkt in der jeweiligen Runde.",
+    "issues": "Prüfe die markierten Setzplätze. Doppelte oder unerreichbare Zuordnungen: {{total}}.",
+    "origin": "{{place}} Platz in {{heat}}",
+    "seed": "Setzplatz #{{seed}}",
+    "missing": "Kein passender Zieleinlauf",
+    "pending": "Zuordnung offen",
+    "remaining": "Startplätze ohne Zuordnung zur nächsten Runde: {{total}}.",
+    "open": "Zu {{round}}"
   }
 }

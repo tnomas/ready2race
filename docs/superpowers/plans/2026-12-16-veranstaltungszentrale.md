@@ -44,3 +44,7 @@ Der Laufdialog lädt die Zeitplanbindung bei jedem Öffnen und zeigt bei Ladefeh
 ## Fünfter Abschnitt
 
 Der Laufdialog zeigte nach einem im Browser unterbrochenen Zeitplanabruf den Neuversuch und danach die geänderte Zeit 11:22 aus dem simulierten Zeitplan. Startseite und Veranstaltungscheck nutzen gemeinsam den Änderungskanal mit gestrecktem Polling und Nachladen bei Netzrückkehr. Während eines laufenden Abrufs werden Änderungen einmal nachgeholt. Im Browser blieb die Probe beim Netzabbruch im begonnenen Schritt, der Check kennzeichnete den letzten Stand und sprang nach Rückkehr auf sechs abgeschlossene Läufe. Der Schichtplan wird alle zwei Minuten geprüft. 2910 Tests in 244 Dateien, Build und ESLint bestanden. Kein Test mit zwei physischen Geräten.
+
+## Sechster Abschnitt
+
+„Wer kommt in welchen Lauf?“ verbindet den Zieleinlauf mit den Setzplätzen der Folgerunde. Das nutzt dieselbe Setzliste wie die Laufkarten, berücksichtigt manuelle Zuordnungen und zeigt doppelte oder unerreichbare Plätze. Bei offener Teamzahl bleibt die Aussage vorläufig. Gruppenrunden haben noch keine grafische Zuordnung. In der lokalen ADH-Demo bei 375 Pixeln und am Desktop geprüft, inklusive Fokussprung zum Finale. 2914 Tests in 245 Dateien, Build und ESLint bestanden. Keine Änderung der Wettkampfregeln.

@@ -6608,5 +6608,17 @@
     "discard": "Kun de viste tider for dette arrangement slettes permanent. Antal: {{total}}.",
     "scheduleAsOf": "Tidsplan fra {{date}}",
     "lastKnown": "Forbindelsen er afbrudt. Kontrollen viser den senest indlæste tidsplan."
+  },
+  "progression": {
+    "title": "Hvem går videre til hvilket løb?",
+    "transition": "Sammenlign runder",
+    "group": "Gruppestillingen afgør, hvem der går videre. Kontrollér pointene i den relevante runde.",
+    "issues": "Kontrollér de markerede seedninger. Dobbelte eller uopnåelige tildelinger: {{total}}.",
+    "origin": "{{place}} plads i {{heat}}",
+    "seed": "Seedning #{{seed}}",
+    "missing": "Ingen tilsvarende placering",
+    "pending": "Afventer tildeling",
+    "remaining": "Startpladser uden tildeling i næste runde: {{total}}.",
+    "open": "Gå til {{round}}"
   }
 }
