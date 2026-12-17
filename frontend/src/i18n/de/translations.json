@@ -6615,7 +6615,11 @@
     "slotOverlap": "Das erste Zeitfenster läuft noch bis {{time}} Uhr.",
     "noDuration": "Läufe ohne Dauer ({{total}}) · Überschneidungen sind nur teilweise prüfbar.",
     "outsideSlot": "Startnummer {{number}} startet außerhalb des Zeitfensters",
-    "offsetHint": "Start nach {{minutes}} Min. {{seconds}} Sek. bei {{duration}} Min. eingeplanter Dauer. Prüfe Dauer und Startabstand."
+    "offsetHint": "Start nach {{minutes}} Min. {{seconds}} Sek. bei {{duration}} Min. eingeplanter Dauer. Prüfe Dauer und Startabstand.",
+    "programTitle": "Läufe und Programmpunkte überschneiden sich · Ist das beabsichtigt?",
+    "programComparison": "Überschneidungen vorher {{before}}, nachher {{after}}. Davon neu {{added}}.",
+    "newOverlap": "Neu durch die Verschiebung",
+    "programClear": "Die Verschiebung löst die Überschneidungen mit Programmpunkten auf."
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",

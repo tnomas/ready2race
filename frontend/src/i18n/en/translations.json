@@ -6615,7 +6615,11 @@
     "slotOverlap": "The first slot runs until {{time}}.",
     "noDuration": "Heats without a duration ({{total}}) · Overlaps can only be checked in part.",
     "outsideSlot": "Start number {{number}} starts outside the time slot",
-    "offsetHint": "Start after {{minutes}} min {{seconds}} sec in a {{duration}} min slot. Check the duration and start interval."
+    "offsetHint": "Start after {{minutes}} min {{seconds}} sec in a {{duration}} min slot. Check the duration and start interval.",
+    "programTitle": "Heats and programme items overlap. Is this intentional?",
+    "programComparison": "Overlaps before {{before}}, after {{after}}. New overlaps {{added}}.",
+    "newOverlap": "New after rescheduling",
+    "programClear": "Rescheduling clears the overlaps with programme items."
   },
   "progression": {
     "title": "Who advances to which race?",

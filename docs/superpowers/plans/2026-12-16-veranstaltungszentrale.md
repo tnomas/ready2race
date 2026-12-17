@@ -68,3 +68,7 @@ Die Startabstandsprüfung berücksichtigt Einzelstartversatz wie die Startliste 
 ## Elfter Abschnitt
 
 Fehlende Dauer erscheint als aufklappbare Liste, Einzelstarts ab dem Ende des eigenen Zeitfensters als Hinweis mit Startnummer, Versatz und Dauer. Auch Boote ohne bekannte Besetzung werden dabei berücksichtigt. Die Browserprobe des Startchecks mit synthetischen Daten bei 375 und 1366 Pixeln zeigte 45 Sekunden Abstand, Überlappung, Start genau am Zeitfensterende und die Liste ohne Dauer. Keine echte API oder schreibende Aktion. 2928 Tests in 248 Dateien, Build und ESLint bestanden.
+
+## Zwölfter Abschnitt
+
+Veranstaltungscheck und Startprüfung zeigen Überschneidungen offener Läufe mit freien Programmpunkten wie Pausen und Siegerehrungen. Die Vorschau unterscheidet bestehende, neue und vollständig aufgelöste Überschneidungen. Einträge ohne Dauer belegen nur den Startzeitpunkt. Die Prüfung bleibt ein Hinweis, da parallele Programmpunkte beabsichtigt sein können. 2932 Tests in 249 Dateien, Build und ESLint bestanden. Synthetische Browserprobe mit zwei neu entstandenen Überschneidungen auf 375 und 1366 Pixeln. Noch offen sind verbindliche Sperrzeiten, echte Geräteproben und der Vergleich alternativer Pläne.

@@ -1,3 +1,5 @@
+import {ProgramReview} from './ProgramReview'
+import {programWindows} from './programWindows'
 import {Fragment, type ReactNode} from 'react'
 import {RunLink} from './RunLink'
 import {useTranslation} from 'react-i18next'
@@ -114,6 +116,7 @@ export function PlanReview({
                 })}
             </Typography>
             <CheckPanel items={items} />
+            <ProgramReview report={programWindows(schedule)} eventId={eventId} />
         </Stack>
     )
 }

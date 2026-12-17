@@ -1,0 +1,90 @@
+import {Box, Typography} from '@mui/material'
+import {useTranslation} from 'react-i18next'
+import {format, isSameDay} from 'date-fns'
+import {CheckPanel} from '@components/ui'
+import {RunLink} from './RunLink'
+import {runLabel} from './operations'
+import type {programWindows} from './programWindows'
+
+type Review = ReturnType<typeof programWindows>
+export function ProgramReview({
+    report,
+    eventId,
+    preview = false,
+    close,
+}: {
+    report: Review
+    eventId?: string
+    preview?: boolean
+    close?: () => void
+}) {
+    const {t} = useTranslation()
+    if (!report.current.length && !report.previous) return null
+    const entry = ({slot, start, end}: Review['current'][number]['run']) => (
+        <Box>
+            <RunLink eventId={eventId} target={'slot:' + slot.id} close={close}>
+                {format(start, t('format.date') + ' ' + t('format.timeWithSeconds'))}
+                {end > start
+                    ? ' – ' +
+                      format(
+                          end,
+                          (isSameDay(start, end) ? '' : t('format.date') + ' ') +
+                              t('format.timeWithSeconds'),
+                      )
+                    : ''}{' '}
+                · {runLabel(slot)}
+            </RunLink>
+        </Box>
+    )
+    const line = ({run, program, isNew}: Review['current'][number]) => (
+        <Box key={run.slot.id + ':' + program.slot.id} sx={{mt: 1}}>
+            {isNew && (
+                <Typography variant="body2" color="text.primary" fontWeight={600}>
+                    {t('operations.newOverlap')}
+                </Typography>
+            )}
+            {entry(run)}
+            {entry(program)}
+        </Box>
+    )
+    const [first, ...rest] = [...report.current].sort((a, b) => Number(b.isNew) - Number(a.isNew))
+    return (
+        <CheckPanel
+            items={[
+                {
+                    id: 'program',
+                    severity: report.added ? 'warning' : 'info',
+                    title: first ? t('operations.programTitle') : t('operations.programClear'),
+                    detail: (
+                        <>
+                            {preview && (
+                                <Typography variant="body2">
+                                    {t('operations.programComparison', {
+                                        before: report.previous,
+                                        after: report.current.length,
+                                        added: report.added,
+                                    })}
+                                </Typography>
+                            )}
+                            {first && line(first)}
+                            {rest.length > 0 && (
+                                <Box
+                                    component="details"
+                                    sx={{
+                                        '& summary': {
+                                            cursor: 'pointer',
+                                            color: 'text.primary',
+                                            mt: 1,
+                                        },
+                                    }}>
+                                    <summary>{t('operations.more', {count: rest.length})}</summary>
+                                    {rest.map(line)}
+                                </Box>
+                            )}
+                        </>
+                    ),
+                },
+            ]}
+        />
+    )
+}

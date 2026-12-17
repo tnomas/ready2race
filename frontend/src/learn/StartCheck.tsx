@@ -1,3 +1,5 @@
+import {ProgramReview} from './ProgramReview'
+import {programWindows} from './programWindows'
 import {RunLink} from './RunLink'
 import {useEffect, useState} from 'react'
 import {
@@ -81,12 +83,12 @@ async function load(eventId: string, signal: AbortSignal, rows?: ShiftTimes) {
         }
     }
     await Promise.all([worker(), worker()])
-    return startsForCheck(schedule, matches)
+    return {...startsForCheck(schedule, matches), program: programWindows(schedule, rows)}
 }
 function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; close: () => void}) {
     const {t} = useTranslation()
     const [version, retry] = useState(0)
-    const [data, setData] = useState<ReturnType<typeof startsForCheck> | null>(null)
+    const [data, setData] = useState<Awaited<ReturnType<typeof load>> | null>(null)
     const [failed, setFailed] = useState(false)
     const [stale, setStale] = useState(false)
     const [minutes, setMinutes] = useState('15')
@@ -129,7 +131,8 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
         data.unavailable > 0 ||
         data.incomplete > 0 ||
         data.missingDuration.length > 0 ||
-        data.outside.length > 0
+        data.outside.length > 0 ||
+        data.program.current.length > 0
     return (
         <Stack spacing={2} sx={{pt: 1}}>
             <Typography variant="body2">{t('operations.checkHint')}</Typography>
@@ -142,6 +145,12 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
                     })}
                 </Alert>
             )}
+            <ProgramReview
+                report={data.program}
+                preview={!!rows}
+                eventId={rows ? undefined : eventId}
+                close={close}
+            />
             <TextField
                 label={t('operations.minimum')}
                 type="number"

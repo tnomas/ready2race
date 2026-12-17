@@ -6615,7 +6615,11 @@
     "slotOverlap": "Det første tidsrum slutter kl. {{time}}.",
     "noDuration": "Løb uden varighed ({{total}}) · Overlap kan kun kontrolleres delvist.",
     "outsideSlot": "Startnummer {{number}} starter uden for tidsrummet",
-    "offsetHint": "Start efter {{minutes}} min. {{seconds}} sek. i et tidsrum på {{duration}} min. Kontrollér varighed og startinterval."
+    "offsetHint": "Start efter {{minutes}} min. {{seconds}} sek. i et tidsrum på {{duration}} min. Kontrollér varighed og startinterval.",
+    "programTitle": "Løb og programpunkter overlapper. Er det meningen?",
+    "programComparison": "Overlap før {{before}}, efter {{after}}. Nye overlap {{added}}.",
+    "newOverlap": "Nyt efter flytning",
+    "programClear": "Flytningen fjerner overlap med programpunkter."
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",
