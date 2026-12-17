@@ -493,6 +493,7 @@ const EntityTableInternal = <
     const [paginationModel, setPaginationModel] = useState<GridPaginationModel>(initialPagination)
     const [sortModel, setSortModel] = useState<GridSortModel>(initialSort)
 
+    const searchField = useRef<HTMLInputElement>(null)
     const [searchInput, setSearchInput] = useState<string>('')
     const debouncedSearchInput = useDebounce(searchInput, 350)
 
@@ -594,6 +595,7 @@ const EntityTableInternal = <
                         size={'small'}
                         variant={'outlined'}
                         placeholder={t('common.search')}
+                        inputRef={searchField}
                         value={searchInput}
                         onChange={e => {
                             setSearchInput(e.target.value)
@@ -619,7 +621,10 @@ const EntityTableInternal = <
                                             size={'small'}
                                             edge={'end'}
                                             aria-label={t('entity.search.clear')}
-                                            onClick={() => setSearchInput('')}
+                                            onClick={() => {
+                                                setSearchInput('')
+                                                searchField.current?.focus()
+                                            }}
                                             sx={{cursor: 'pointer'}}>
                                             <Clear fontSize={'small'} />
                                         </IconButton>
@@ -631,7 +636,16 @@ const EntityTableInternal = <
                 ) : (
                     <Box />
                 )}
-                <Stack direction={'row'} flexWrap={'wrap'} gap={1}>
+                <Stack
+                    direction={'row'}
+                    flexWrap={'wrap'}
+                    gap={1}
+                    sx={{
+                        minWidth: 0,
+                        maxWidth: '100%',
+                        width: {xs: '100%', sm: 'auto'},
+                        '& > .MuiButton-root': {minHeight: 44, overflowWrap: 'anywhere'},
+                    }}>
                     {customTableActions}
                     {canCreate && (
                         <Button

@@ -1,15 +1,11 @@
-import * as React from 'react'
-import {ReactNode} from 'react'
+import {type ReactNode, useId, useState} from 'react'
+import {useTranslation} from 'react-i18next'
 import Button from '@mui/material/Button'
 import ButtonGroup from '@mui/material/ButtonGroup'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
-import ClickAwayListener from '@mui/material/ClickAwayListener'
-import Grow from '@mui/material/Grow'
-import Paper from '@mui/material/Paper'
-import Popper from '@mui/material/Popper'
+import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import MenuList from '@mui/material/MenuList'
-import {Typography} from '@mui/material'
+import ListItemIcon from '@mui/material/ListItemIcon'
 
 export type SplitButtonOption = {
     icon?: ReactNode
@@ -17,77 +13,67 @@ export type SplitButtonOption = {
     onClick: () => void
 }
 
-const SplitButton = (props: {main: SplitButtonOption; options: SplitButtonOption[]}) => {
-    const [open, setOpen] = React.useState(false)
-    const anchorRef = React.useRef<HTMLDivElement>(null)
-
-    const handleMenuItemClick = () => {
-        setOpen(false)
-    }
-
-    const handleToggle = () => {
-        setOpen(prevOpen => !prevOpen)
-    }
-
-    const handleClose = (event: Event) => {
-        if (anchorRef.current && anchorRef.current.contains(event.target as HTMLElement)) {
-            return
-        }
-
-        setOpen(false)
-    }
-
+const SplitButton = ({main, options}: {main: SplitButtonOption; options: SplitButtonOption[]}) => {
+    const {t} = useTranslation()
+    const id = useId()
+    const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
+    const close = () => setAnchor(null)
     return (
-        <React.Fragment>
-            <ButtonGroup variant="outlined" ref={anchorRef}>
-                <Button startIcon={props.main.icon} onClick={props.main.onClick}>
-                    {props.main.label}
-                </Button>
+        <>
+            <ButtonGroup variant="outlined" sx={{maxWidth: '100%', minWidth: 0}}>
                 <Button
-                    size="small"
-                    aria-controls={open ? 'split-button-menu' : undefined}
-                    aria-expanded={open ? 'true' : undefined}
-                    aria-haspopup="menu"
-                    onClick={handleToggle}>
-                    <ArrowDropDownIcon />
+                    type="button"
+                    startIcon={main.icon}
+                    onClick={main.onClick}
+                    sx={{overflowWrap: 'anywhere', minHeight: 44}}>
+                    {main.label}
                 </Button>
-            </ButtonGroup>
-            <Popper
-                sx={{zIndex: 1}}
-                open={open}
-                anchorEl={anchorRef.current}
-                role={undefined}
-                transition
-                placement="bottom-end"
-                disablePortal>
-                {({TransitionProps}) => (
-                    <Grow
-                        {...TransitionProps}
-                        style={{
-                            transformOrigin: 'center top',
-                        }}>
-                        <Paper>
-                            <ClickAwayListener onClickAway={handleClose}>
-                                <MenuList id="split-button-menu" autoFocusItem>
-                                    {props.options.map((option, index) => (
-                                        <MenuItem
-                                            key={`option-${index}`}
-                                            onClick={() => {
-                                                handleMenuItemClick()
-                                                option.onClick()
-                                            }}>
-                                            <Typography variant={'subtitle2'} color={'primary'}>
-                                                {option.label}
-                                            </Typography>
-                                        </MenuItem>
-                                    ))}
-                                </MenuList>
-                            </ClickAwayListener>
-                        </Paper>
-                    </Grow>
+                {options.length > 0 && (
+                    <Button
+                        type="button"
+                        id={id}
+                        aria-label={t('common.moreFor', {action: main.label})}
+                        aria-controls={anchor ? id + '-menu' : undefined}
+                        aria-expanded={!!anchor}
+                        aria-haspopup="menu"
+                        sx={{minWidth: 44, flexShrink: 0}}
+                        onKeyDown={event => {
+                            if (event.key === 'ArrowDown') {
+                                event.preventDefault()
+                                setAnchor(event.currentTarget)
+                            }
+                        }}
+                        onClick={event => setAnchor(event.currentTarget)}>
+                        <ArrowDropDownIcon />
+                    </Button>
                 )}
-            </Popper>
-        </React.Fragment>
+            </ButtonGroup>
+            <Menu
+                anchorEl={anchor}
+                open={!!anchor}
+                onClose={close}
+                anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
+                transformOrigin={{vertical: 'top', horizontal: 'right'}}
+                MenuListProps={{id: id + '-menu', 'aria-labelledby': id}}>
+                {options.map(option => (
+                    <MenuItem
+                        key={option.label}
+                        sx={{
+                            minHeight: 44,
+                            whiteSpace: 'normal',
+                            overflowWrap: 'anywhere',
+                            maxWidth: 'min(26rem, calc(100vw - 32px))',
+                        }}
+                        onClick={() => {
+                            close()
+                            option.onClick()
+                        }}>
+                        {option.icon && <ListItemIcon>{option.icon}</ListItemIcon>}
+                        {option.label}
+                    </MenuItem>
+                ))}
+            </Menu>
+        </>
     )
 }
 export default SplitButton

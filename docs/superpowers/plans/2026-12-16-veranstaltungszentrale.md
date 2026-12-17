@@ -154,3 +154,9 @@ Priorität 2. Büroprüfung und Progressionsvorschau haben ein gemeinsames Bedie
 2974 Frontendtests in 255 Dateien, Build und ESLint der geänderten Dateien erfolgreich. Projektweiter Lint ohne Fehler mit 73 Warnungen. API-Generierung reproduzierbar. 20 gezielte Backendtests für Export, Geltung, Datenbank, Rechte und Routentrennung bestanden. Kein vollständiger Backendtestlauf. Browserprobe mit Testantworten auf 375 und 1366 Pixeln, Enter und Leertaste, sieben Nachweisen bei drei Personen sowie getrennter Meldestellen- und Kassenrolle. Keine Abnahme mit realen Konten oder Screenreadern.
 
 Nächster Schritt unter Priorität 2 ist die einheitliche mobile und tastaturfreundliche Bedienung von Tabellen und wichtigen Aktionen im Regattabüro. Danach gemäß bestätigter Reihenfolge Priorität 7, persönliche Arbeitsplätze. Die übrigen Themen bleiben offen.
+
+## Vierundzwanzigster Abschnitt
+
+Priorität 2. Die Aktionsmenüs bei Teilnehmenden und Urkunden haben eindeutige Kennungen, einen zur Hauptaktion passenden zugänglichen Namen und Platz für längere Texte. Das gemeinsame Menü übernimmt die Tastatursteuerung. Die Werkzeugleiste der Tabellen nutzt auf schmalen Geräten die volle Breite. Nach dem Leeren über das Kreuz erhält das Suchfeld wieder den Fokus.
+
+2974 Frontendtests in 255 Dateien, Build und ESLint der geänderten Dateien erfolgreich. Bei 320, 375 und 1366 Pixeln zwei simulierte Menüs mit langen deutschen Beschriftungen geprüft. Die Pfeiltaste öffnete das Menü, Escape stellte den Fokus wieder her und Enter löste die gewählte Aktion genau einmal aus. Kein horizontaler Überlauf. Keine Migration. Offen sind die Prüfung der Tabellensuche im vollständigen Arbeitsablauf, weitere mobile Ansichten und echte Screenreader. Danach Priorität 7, persönliche Arbeitsplätze mit rollenabhängigen Aufgaben.

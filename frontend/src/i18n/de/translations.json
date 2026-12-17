@@ -153,7 +153,8 @@
     },
     "add": "Hinzufügen",
     "submit": "Absenden",
-    "for": "für"
+    "for": "für",
+    "moreFor": "Weitere Aktionen für „{{action}}“"
   },
   "ui": {
     "retry": "Erneut versuchen",
