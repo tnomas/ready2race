@@ -126,6 +126,11 @@ export const i18nReady: Promise<unknown> = i18next
     .use(initReactI18next)
     .init({
         lng: embeddedLanguage,
+        // i18next bevorzugt exakte Treffer. Ohne Normalisierung gewinnt das nachrangige
+        // html lang="en" gegen den höher priorisierten Browserwert de-DE oder da-DK.
+        detection: {
+            convertDetectedLanguage: (code: string) => code.split(/[-_]/, 1)[0].toLowerCase(),
+        },
         resources,
         partialBundledLanguages: true,
         // Ohne ausdrückliche Liste fragte i18next beim Backend den Standard-Namensraum
@@ -154,3 +159,15 @@ export const i18nReady: Promise<unknown> = i18next
             useSuspense: false,
         },
     })
+
+if (typeof document !== 'undefined') {
+    const applyLanguage = (code: string) => {
+        const root = document.getElementById('ready2race-root')
+        if (!root) return
+        root.lang = code
+        if (root.parentElement === document.body && !root.dataset.lng)
+            document.documentElement.lang = code
+    }
+    i18next.on('languageChanged', applyLanguage)
+    void i18nReady.then(() => applyLanguage(i18next.language))
+}
