@@ -12,7 +12,7 @@ import {useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {getWorkShifts, getCompetitions, getEventSchedule, getEventTimingConfig} from '@api/sdk.gen'
 import type {EventDto} from '@api/types.gen'
-import {useFetch} from '@utils/hooks'
+import {useGuideSource} from './useGuideSource'
 import {ButtonLink} from '@components/ui'
 import {useUser} from '@contexts/user/UserContext'
 import {
@@ -85,34 +85,23 @@ function Preparation({event, days, timing, version, connected}: GuideProps & {ti
     const execution = user.checkPrivilege(updateExecutionGlobal)
     const loadPlan = !hidden && (planning || execution)
     const loadShifts = useAppActive('helpers') && loadPlan && user.checkPrivilege(readUserGlobal)
-    const [asOf, setAsOf] = useState(0)
-    const [shiftOffline, setShiftOffline] = useState(false)
-    const [offline, setOffline] = useState(false)
-    const shifts = useFetch(signal => getWorkShifts({signal, path: {eventId: id}}), {
-        onPanic: () => setShiftOffline(true),
-        onResponse: () => setShiftOffline(false),
-        preCondition: () => loadShifts,
-        deps: [loadShifts, id],
-        autoReloadInterval: 120000,
-    })
-    const system = useFetch(signal => getEventTimingConfig({signal, path: {eventId: id}}), {
-        preCondition: () => timing && !hidden,
-        deps: [timing, hidden, id],
-    })
-    const list = useFetch(
-        signal => getCompetitions({signal, path: {eventId: id}, query: {limit: 1}}),
-        {preCondition: () => loadPlan, deps: [loadPlan, id]},
+    const shifts = useGuideSource(id, loadShifts, signal =>
+        getWorkShifts({signal, path: {eventId: id}}),
     )
-    const schedule = useFetch(signal => getEventSchedule({signal, path: {eventId: id}}), {
-        onPanic: () => setOffline(true),
-        onResponse: ({data}) => {
-            setOffline(false)
-            if (data) setAsOf(Date.now())
-        },
-        preCondition: () => loadPlan,
-        deps: [loadPlan, id, connected],
-        autoReloadInterval: stretchedPollMs(30000, connected),
-    })
+    const system = useGuideSource(id, timing && !hidden, signal =>
+        getEventTimingConfig({signal, path: {eventId: id}}),
+    )
+    const list = useGuideSource(id, loadPlan, signal =>
+        getCompetitions({signal, path: {eventId: id}, query: {limit: 1}}),
+    )
+    const schedule = useGuideSource(
+        id,
+        loadPlan,
+        signal => getEventSchedule({signal, path: {eventId: id}}),
+        stretchedPollMs(30000, connected),
+        !execution,
+    )
+    const asOf = schedule.asOf ?? 0
     useRefreshAfterChange(version, loadPlan, schedule.pending, schedule.reload)
     const dayLink = useSettingsLink(id, {list: 'days'})
     const registration = useSettingsLink(id, {section: 'registrations'})
@@ -206,12 +195,27 @@ function Preparation({event, days, timing, version, connected}: GuideProps & {ti
                     {t('hide')}
                 </Button>
             </Stack>
-            {(loadPlan && (list.error || schedule.error || (offline && !schedule.data))) ||
-            (timing && system.error) ? (
+            {[
+                {source: list, name: label('operations.sourceRaces')},
+                {source: system, name: label('operations.sourceTiming')},
+            ].map(({source, name}) =>
+                source.stale && source.asOf !== undefined ? (
+                    <Alert
+                        key={name}
+                        severity="warning"
+                        action={<Button onClick={source.reload}>{t('retry')}</Button>}>
+                        {label('operations.sourceStale', {
+                            name,
+                            date: format(source.asOf, label('format.datetime')),
+                        })}
+                    </Alert>
+                ) : null,
+            )}
+            {(loadPlan && (list.error || schedule.error)) || (timing && system.error) ? (
                 <Alert severity="warning" action={<Button onClick={refresh}>{t('retry')}</Button>}>
                     {t('unknown')}
                 </Alert>
-            ) : (loadPlan && (!status || list.pending)) || (timing && system.pending) ? (
+            ) : (loadPlan && !status) || (timing && !system.data) ? (
                 <LinearProgress aria-label={t('title')} />
             ) : (
                 <>
@@ -243,7 +247,7 @@ function Preparation({event, days, timing, version, connected}: GuideProps & {ti
                                                 {label('operations.refresh')}
                                             </Button>
                                         </Stack>
-                                        {offline && (
+                                        {schedule.stale && (
                                             <Alert severity="warning">
                                                 {label('operations.lastKnown')}
                                             </Alert>
@@ -253,12 +257,12 @@ function Preparation({event, days, timing, version, connected}: GuideProps & {ti
                                             schedule={schedule.data}
                                             days={days}
                                             shifts={
-                                                loadShifts && !shiftOffline
+                                                loadShifts && !shifts.stale
                                                     ? shifts.data?.data
                                                     : undefined
                                             }
                                         />
-                                        {loadShifts && (shiftOffline || shifts.error) && (
+                                        {loadShifts && (shifts.stale || shifts.error) && (
                                             <Alert
                                                 severity="warning"
                                                 action={

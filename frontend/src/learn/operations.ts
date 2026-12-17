@@ -20,6 +20,13 @@ export const activeRuns = (schedule: EventScheduleDto) =>
         .filter(s => (s.state === 'WAITING' || s.state === 'LINKED') && (!s.bye || s.bye.mustRace))
         .sort((a, b) => a.startTime.localeCompare(b.startTime))
 
+/** Beendete Läufe und Freilose ohne Fahrt brauchen keine weitere Startzeit. */
+export function openUnplanned(schedule: EventScheduleDto) {
+    return schedule.unplannedSetupMatches.filter(
+        m => !m.matchFinishedAt && (!m.bye || m.bye.mustRace),
+    )
+}
+
 /** Gleichzeitig geplante Starts können gewollt sein. Sie sind ein Prüfhinweis, keine Sperre. */
 export function inspectPlan(schedule: EventScheduleDto, days: readonly string[]) {
     const runs = activeRuns(schedule)
@@ -42,9 +49,7 @@ export function inspectPlan(schedule: EventScheduleDto, days: readonly string[])
         groups.set(time, group)
     }
     const parallel = [...groups.values()].filter(g => g.length > 1)
-    const missing = schedule.unplannedSetupMatches.filter(
-        m => !m.matchFinishedAt && (!m.bye || m.bye.mustRace),
-    )
+    const missing = openUnplanned(schedule)
     return {
         runs,
         parallel,
@@ -113,9 +118,7 @@ export function emergencySheet(
                 .join('   ')
             return s.state === 'FREE' || s.matchFinishedAt ? [title] : [title, '    ' + notes]
         })
-    const pending = schedule.unplannedSetupMatches.filter(
-        m => !m.matchFinishedAt && (!m.bye || m.bye.mustRace),
-    )
+    const pending = openUnplanned(schedule)
     const unplanned = pending.map(m =>
         line([m.competitionName, m.roundName, m.matchName].filter(Boolean).join(' · ')),
     )

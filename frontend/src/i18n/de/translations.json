@@ -6620,7 +6620,10 @@
     "programComparison": "Überschneidungen vorher {{before}}, nachher {{after}}. Davon neu {{added}}.",
     "newOverlap": "Neu durch die Verschiebung",
     "programClear": "Die Verschiebung löst die Überschneidungen mit Programmpunkten auf.",
-    "notes": "Aufruf __________   Ist-Start __________   Ziel __________   Notiz ____________________"
+    "notes": "Aufruf __________   Ist-Start __________   Ziel __________   Notiz ____________________",
+    "sourceRaces": "Wettkämpfe",
+    "sourceTiming": "Zeitnahme",
+    "sourceStale": "{{name}} · Aktualisierung fehlgeschlagen. Letzter Stand vom {{date}}."
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",

@@ -6620,7 +6620,10 @@
     "programComparison": "Overlaps before {{before}}, after {{after}}. New overlaps {{added}}.",
     "newOverlap": "New after rescheduling",
     "programClear": "Rescheduling clears the overlaps with programme items.",
-    "notes": "Call __________   Actual start __________   Finish __________   Notes ____________________"
+    "notes": "Call __________   Actual start __________   Finish __________   Notes ____________________",
+    "sourceRaces": "Competitions",
+    "sourceTiming": "Timing",
+    "sourceStale": "{{name}} · Update failed. Last confirmed on {{date}}."
   },
   "progression": {
     "title": "Who advances to which race?",

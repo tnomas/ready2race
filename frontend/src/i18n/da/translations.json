@@ -6620,7 +6620,10 @@
     "programComparison": "Overlap før {{before}}, efter {{after}}. Nye overlap {{added}}.",
     "newOverlap": "Nyt efter flytning",
     "programClear": "Flytningen fjerner overlap med programpunkter.",
-    "notes": "Opkald __________   Faktisk start __________   Mål __________   Noter ____________________"
+    "notes": "Opkald __________   Faktisk start __________   Mål __________   Noter ____________________",
+    "sourceRaces": "Konkurrencer",
+    "sourceTiming": "Tidtagning",
+    "sourceStale": "{{name}} · Opdatering mislykkedes. Senest bekræftet {{date}}."
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",
