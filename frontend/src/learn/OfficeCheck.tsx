@@ -1,0 +1,269 @@
+import {useState, type ReactNode} from 'react'
+import {Box, Stack, Button, Typography, Alert, LinearProgress} from '@mui/material'
+import {ExpandMore} from '@mui/icons-material'
+import {useTranslation} from 'react-i18next'
+import {useUser} from '@contexts/user/UserContext'
+import {updateInvoiceGlobal, updateRegistrationGlobal} from '@authorization/privileges'
+import {
+    getEvent,
+    getRegistrationsWithoutTeamNumber,
+    getActiveParticipantRequirementsForEvent,
+    getAssignedBankAccount,
+    getAssignedContact,
+    getDocumentTemplateTypes,
+    getGapDocumentTemplateTypes,
+} from '@api/sdk.gen'
+import type {EventDto} from '@api/types.gen'
+import {TextLink} from '@components/ui'
+import {useSettingsLink} from '@components/event/settings/useSettingsLink'
+import {catalogQuery} from '@utils/catalogQuery'
+import {useGuideSource} from './useGuideSource'
+import {officeAccess, cashChecks} from './officeReview'
+
+type Access = ReturnType<typeof officeAccess>
+export function OfficeCheck({event, areas}: {event: EventDto; areas: string[]}) {
+    const user = useUser()
+    const {t} = useTranslation()
+    const [open, setOpen] = useState(false)
+    const access = officeAccess(areas, !!event.challengeEvent, user.checkPrivilege)
+    if (!access.cash && !access.entries && !access.results) return null
+    return (
+        <Box
+            component="section"
+            sx={{border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: 'background.paper'}}>
+            <Button
+                fullWidth
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+                sx={{justifyContent: 'space-between', py: 1.5, px: 2, textAlign: 'left'}}
+                endIcon={<ExpandMore sx={{transform: open ? 'rotate(180deg)' : 'none'}} />}>
+                {t('officeCheck.title')}
+            </Button>
+            {open && <OfficeDetails key={event.id} event={event} access={access} />}
+        </Box>
+    )
+}
+
+type Source = {error: boolean; stale: boolean; data: unknown; reload: () => void}
+function Row({
+    title,
+    sources,
+    children,
+    action,
+}: {
+    title: string
+    sources: Source[]
+    children: ReactNode
+    action: ReactNode
+}) {
+    const {t} = useTranslation()
+    const failed = sources.filter(s => s.error || s.stale)
+    return (
+        <Box
+            sx={{
+                minWidth: 0,
+                borderTop: 1,
+                borderColor: 'divider',
+                py: 1.5,
+                overflowWrap: 'anywhere',
+            }}>
+            <Typography variant="subtitle2" component="h3">
+                {title}
+            </Typography>
+            <Box sx={{typography: 'body2', color: 'text.secondary', my: 0.75}}>
+                {failed.length ? (
+                    <Alert
+                        severity="warning"
+                        action={
+                            <Button onClick={() => failed.forEach(s => s.reload())}>
+                                {t('learning.guide.retry')}
+                            </Button>
+                        }>
+                        {t('officeCheck.unknown')}
+                    </Alert>
+                ) : sources.some(s => s.data == null) ? (
+                    <LinearProgress aria-label={title} />
+                ) : (
+                    children
+                )}
+            </Box>
+            {action}
+        </Box>
+    )
+}
+
+function OfficeDetails({event, access}: {event: EventDto; access: Access}) {
+    const {t} = useTranslation()
+    const user = useUser()
+    const id = event.id
+    const path = {eventId: id}
+    const query = catalogQuery(id)
+    const latest = useGuideSource(id, access.entries || access.cash, signal =>
+        getEvent({path, signal}),
+    )
+    const numbers = useGuideSource(id, access.entries, signal =>
+        getRegistrationsWithoutTeamNumber({path, signal}),
+    )
+    const requirements = useGuideSource(id, access.entries, signal =>
+        getActiveParticipantRequirementsForEvent({path, signal, query: {limit: 1}}),
+    )
+    const bank = useGuideSource(id, access.cash, signal => getAssignedBankAccount({query, signal}))
+    const contact = useGuideSource(id, access.cash, signal => getAssignedContact({query, signal}))
+    const docs = useGuideSource(id, access.results || access.cash, signal =>
+        getDocumentTemplateTypes({query, signal}),
+    )
+    const awards = useGuideSource(id, access.results, signal =>
+        getGapDocumentTemplateTypes({query, signal}),
+    )
+    const cash = useSettingsLink(id, {section: 'cash'})
+    const results = useSettingsLink(id, {section: 'results'})
+    const rules = useSettingsLink(id, {list: 'requirements'})
+    const billing =
+        latest.data && bank.data && contact.data
+            ? cashChecks(latest.data, bank.data, contact.data)
+            : null
+    const templates = [
+        ...(docs.data ?? []).filter(d => (d.type === 'INVOICE' ? access.cash : access.results)),
+        ...(awards.data ?? []),
+    ]
+    const total = numbers.data?.length ?? 0
+    return (
+        <Box
+            sx={{
+                px: 2,
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 290px),1fr))',
+                columnGap: 3,
+            }}>
+            {access.entries && (
+                <>
+                    <Row
+                        title={t('officeCheck.entries')}
+                        sources={[numbers, latest]}
+                        action={
+                            <TextLink
+                                to="/event/$eventId"
+                                params={path}
+                                search={{tab: 'registrations'}}>
+                                {t('officeCheck.openEntries')}
+                            </TextLink>
+                        }>
+                        {total > 0 ? (
+                            <Alert
+                                severity={latest.data?.registrationsFinalized ? 'warning' : 'info'}>
+                                {t('officeCheck.missingNumbers', {
+                                    total,
+                                    races: new Set(numbers.data?.map(n => n.competitionId)).size,
+                                })}
+                            </Alert>
+                        ) : (
+                            t('officeCheck.noMissingNumbers')
+                        )}
+                        <Box sx={{mt: 0.5}}>
+                            {t(
+                                latest.data?.registrationsFinalized
+                                    ? 'officeCheck.fixed'
+                                    : 'officeCheck.notFixed',
+                            )}
+                        </Box>
+                    </Row>
+                    <Row
+                        title={t('officeCheck.requirements')}
+                        sources={[requirements]}
+                        action={
+                            <Stack alignItems="flex-start" gap={0.75}>
+                                <TextLink
+                                    to="/event/$eventId"
+                                    params={path}
+                                    search={{tab: 'participants'}}>
+                                    {t('officeCheck.openPeople')}
+                                </TextLink>
+                                {user.checkPrivilege(updateRegistrationGlobal) && (
+                                    <TextLink {...rules}>{t('officeCheck.editRules')}</TextLink>
+                                )}
+                            </Stack>
+                        }>
+                        {t('officeCheck.activeRules', {
+                            total: requirements.data?.pagination.total ?? 0,
+                        })}
+                        {user.checkPrivilege(updateRegistrationGlobal) &&
+                            !!requirements.data?.pagination.total && (
+                                <Box sx={{mt: 0.5}}>
+                                    {t('officeCheck.exportHint', {
+                                        action: t('event.participantRequirement.openExportAction'),
+                                    })}
+                                </Box>
+                            )}
+                    </Row>
+                </>
+            )}
+            {access.cash && (
+                <Row
+                    title={t('officeCheck.cash')}
+                    sources={[bank, contact, latest]}
+                    action={
+                        <Stack alignItems="flex-start" gap={0.75}>
+                            {user.checkPrivilege(updateInvoiceGlobal) && (
+                                <TextLink {...cash}>{t('officeCheck.editCash')}</TextLink>
+                            )}
+                            <TextLink to="/event/$eventId" params={path} search={{tab: 'invoices'}}>
+                                {t('officeCheck.openCash')}
+                            </TextLink>
+                        </Stack>
+                    }>
+                    {billing && (
+                        <>
+                            {billing.missing.length ? (
+                                <Alert severity="warning">
+                                    {billing.missing.map(issue => (
+                                        <div key={issue}>{t(`officeCheck.${issue}`)}</div>
+                                    ))}
+                                </Alert>
+                            ) : (
+                                t('officeCheck.payee')
+                            )}
+                            {billing.deadlines.map(d => (
+                                <Box key={d.type} sx={{mt: 0.5}}>
+                                    {t(
+                                        d.type === 'REGULAR'
+                                            ? 'officeCheck.regular'
+                                            : 'officeCheck.late',
+                                    )}{' '}
+                                    · {t(`officeCheck.${d.state}`)}
+                                </Box>
+                            ))}
+                        </>
+                    )}
+                </Row>
+            )}
+            {(access.cash || access.results) && (
+                <Row
+                    title={t('officeCheck.templates')}
+                    sources={access.results ? [docs, awards] : [docs]}
+                    action={
+                        <Stack alignItems="flex-start" gap={0.75}>
+                            {access.results && (
+                                <TextLink {...results}>{t('officeCheck.editResults')}</TextLink>
+                            )}
+                            {access.cash && user.checkPrivilege(updateInvoiceGlobal) && (
+                                <TextLink {...cash}>{t('officeCheck.editCash')}</TextLink>
+                            )}
+                        </Stack>
+                    }>
+                    {templates.length
+                        ? templates.map(d => (
+                              <Box key={d.type}>
+                                  {t(`settings.raceOffice.templates.kinds.${d.type}`)} ·{' '}
+                                  {t(
+                                      d.assignedTemplate?.value
+                                          ? 'settings.raceOffice.templates.custom'
+                                          : 'settings.raceOffice.templates.builtIn',
+                                  )}
+                              </Box>
+                          ))
+                        : t('officeCheck.unknown')}
+                </Row>
+            )}
+        </Box>
+    )
+}

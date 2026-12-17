@@ -1,3 +1,4 @@
+import {OfficeCheck} from '../../learn/OfficeCheck'
 import {useGuideSource} from '../../learn/useGuideSource'
 import {useRefreshAfterChange} from '@utils/eventChange/useRefreshAfterChange'
 import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket'
@@ -192,6 +193,11 @@ const EventStartPage = ({
             />
             <Stack spacing={3}>
                 {guide}
+                <OfficeCheck
+                    key={event.id}
+                    event={event}
+                    areas={apps.find(a => a.id === 'raceOffice')?.visibleAreas.map(a => a.id) ?? []}
+                />
                 {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
                 )}

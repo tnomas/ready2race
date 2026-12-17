@@ -4,25 +4,27 @@
 
 Neue Ausrichter sollen eine erste Veranstaltung selbstständig durchführen können. Erfahrene Teams behalten die schnelle Bedienung. Die folgenden Punkte konkretisieren den Auftrag vom 16.12.2026. Teilergebnisse sind ausdrücklich als solche markiert. Bestehende Funktionen zuerst prüfen und erweitern. Rechte im Veranstaltungskontext, tatsächliche Besetzung, bestehende Statuslogik und Übersetzungen in drei Sprachen erhalten.
 
-## Überblick nach Abschnitt 21
+## Aktuelle Reihenfolge vom 17.12.2026
 
-Die Abschnitte dokumentieren einzelne Arbeitsstände. Die folgenden elf Ziele sind größer als diese Einzeländerungen. Die Bestandsfunktionen stammen zum Teil aus der Zeit vor dem Auftrag. Die ursprüngliche Priorisierung folgt unterhalb der Tabelle.
+Die Zeilen sind nach Priorität sortiert. Die Nummern entsprechen den 13 Themen im Gespräch. „35“ und „68“ sind als getrennte Nummern 3, 5 und 6, 8 gelesen. Die frühere Aufteilung unterhalb der Tabelle bleibt als Historie erhalten. Bestandsfunktionen und Erweiterungen sind gemeinsam aufgeführt.
 
-| Ziel | Heute nutzbar | Wichtige offene Arbeit |
+| Thema | Heute nutzbar | Wichtige offene Arbeit |
 |---|---|---|
-| 1 Veranstaltungscheck | Phasen, Schichten, Laufstatus, Zeitnahmeposten, Freigabeprüfung und direkte Sprünge | Meldungen, Nachweise, Finanzen und Vorlagen ergänzen |
-| 2 Einheitliche Bedienung | Gemeinsame Hinweise, Hell/Dunkel/System in der Verwaltung, Assistent und Rundenvorschau | Gruppenzuordnung, Tastatur, Sonnenlicht und einheitliche Ansichten in allen Apps |
-| 3 Konfliktplanung | Personen, Einzelstarts, Ist-Starts, Pausen und Vergleich vor und nach Verschiebung | Stabile Bootserkennung, Abhängigkeiten, feste Sperrzeiten, Varianten und Optimierung |
+| 1 Veranstaltungscheck | Phasen, Schichten, Laufstatus, Zeitnahmeposten, Freigaben und Büroprüfung mit Meldungen, Bedingungen, Zahlungsdaten und Vorlagen | Offene Nachweise je Person zusammenfassen, weitere direkte Lösungswege |
+| 2 Einheitliche Bedienung | Gemeinsame Hinweise, Hell/Dunkel/System in der Verwaltung, Assistent und Rundenvorschau | Tastatur, Sonnenlicht und einheitliche Ansichten in allen Apps |
+| 7 Persönliche Arbeitsplätze | Rollenabhängige Apps und Arbeitsplätze | Persönliche Aufgabenliste über die Apps hinweg |
+| 10 Mein Wettkampftag | Mein Event mit Starts, Ergebnissen, Nachweisen und Material | Persönliche Hinweise und Urkunden im Tagesablauf |
+| 11 Publikum | Ergebnisse, Boards, Stream und Ticker für Grafiken | Öffentliche Favoriten, Live-Ticker, Medaillen, Lageplan und teilbare Ansichten |
 | 4 Generalprobe | Lokale Zeitplankopie mit Übungsuhr, Fehlstart, Funkloch und Abgleich | Getrennte Mehrpersonenprobe mit Geräten, Wertung und Folgerunden |
+| 3 Konfliktplanung | Personen, Einzelstarts, Ist-Starts, Pausen und Vergleich vor und nach Verschiebung | Stabile Bootserkennung, Abhängigkeiten, feste Sperrzeiten, Varianten und Optimierung |
 | 5 Ausfallsicherheit | Nachladen, letzter Stand, lokale Zeitmarken, Sicherung und Notfallplan | Gleichzeitige Änderungen serverseitig absichern, Wiederanlauf mit Geräten testen |
-| 6 Persönliche Arbeitsplätze | Rollenabhängige Apps und Arbeitsplätze | Persönliche Aufgabenliste über die Apps hinweg |
-| 7 Suche | Schnellsprung zu Bereichen, Einstellungen, Wettkämpfen und Veranstaltungen | Weitere berechtigte Treffer und Schnellaktionen |
-| 8 Mein Wettkampftag | Mein Event mit Starts, Ergebnissen, Nachweisen und Material | Persönliche Hinweise und Urkunden im Tagesablauf |
-| 9 Publikum | Ergebnisse, Boards, Stream und Ticker für Grafiken | Öffentliche Favoriten, Live-Ticker, Medaillen, Lageplan und teilbare Ansichten |
-| 10 Jahresübernahme | Wiederverwendbare Wettkampf- und Rundenvorlagen | Selektive Übernahme einer Veranstaltung ohne Personen und Ergebnisse |
-| 11 Hilfe | Leitfaden, kontextbezogene Hilfe und Übungsregatta | Konkrete Lösungswege bei weiteren Fehlermeldungen |
+| 6 Rundenplanung und Progression | Zuordnung von Platz zu Folgelauf mit manuellen Setzungen und Prüfhinweisen | Gruppenrunden grafisch verbinden |
+| 8 Suche | Schnellsprung zu Bereichen, Einstellungen, Wettkämpfen und Veranstaltungen | Weitere berechtigte Treffer |
+| 9 Schnellaktionen | Tastaturzugang zum Schnellsprung | Kontextbezogene Befehle und Aktionen |
+| 12 Jahresübernahme | Wiederverwendbare Wettkampf- und Rundenvorlagen | Selektive Übernahme einer Veranstaltung ohne Personen und Ergebnisse |
+| 13 Hilfe | Leitfaden, kontextbezogene Hilfe und Übungsregatta | Konkrete Lösungswege bei weiteren Fehlermeldungen |
 
-## Erste fünf Schwerpunkte
+## Ursprüngliche fünf Schwerpunkte
 
 1. **Cockpit und Prüfungen, begonnen.** Der Veranstaltungscheck kombiniert Vorbereitung, Renntag, ausstehende Abschlüsse und Nachbereitung. Er zeigt fehlende Zeiten, Starts außerhalb der Veranstaltungstage, parallele Starts, Klärungen, unterbesetzte und überlappende Schichten. Offen sind direkte Sprünge zum betroffenen Datensatz, einheitliche Aktualität aller Datenquellen, Meldungen, Nachweise, Finanzen, Zeitnahmeposten, Freigaben, Vorlagen und Lösungsangebote.
 2. **Designsystem, begonnen.** Gemeinsame Befundliste in der Oberfläche, responsiver Veranstaltungscheck. Weiter mit durchgängigen Seitenköpfen, Aktionen, Tabellen, Detailansichten, Hell/Dunkel/System, Sonnenlicht, Tastatur, Barrierefreiheit, geführtem und kompaktem Modus. Mobile und breite Ansicht in jeder App prüfen.
@@ -136,3 +138,9 @@ Der Veranstaltungscheck zeigt offene Läufe ab einer Minute Startabweichung mit 
 Der persönliche Startvergleich verwendet den erfassten Laufstart, sofern Zeitplan und Durchführung übereinstimmen. Der Einzelstartversatz bleibt ein Planwert. Der Vergleich hält erfasste Starts fest und zeigt neue und gelöste Paare sowie frühere Abstände an. Ein zwischenzeitlicher Start in einer geänderten Zeile oder widersprüchliche Stempel erfordern eine neue Vorschau. Der Notfallplan führt erfasste Starts und Abschlüsse neben der Planzeit.
 
 2969 Tests in 253 Dateien, Build und ESLint bestanden. Synthetische Browserprobe bei 375 und 1366 Pixeln mit 45 Sekunden Versatz und auf 10:12 Uhr vorgezogenem Folgestart zeigte 3 Minuten 15 Sekunden Abstand und den neu entstandenen Konflikt. Widersprüchliche Startstempel führten zum Hinweis auf eine veraltete Vorschau. Keine Migration und keine reale Zeitplanänderung. Die Prüfung bleibt eine Momentaufnahme. Offen sind die serverseitige Revisionsprüfung und reale Mehrgerätetests. Als Nächstes sollen die noch fehlenden konkreten Lösungswege für Konflikte, Rundenabhängigkeiten und die Gruppenzuordnung in der Progression bearbeitet werden.
+
+## Zweiundzwanzigster Abschnitt
+
+Priorität 1. „Regattabüro prüfen“ lädt nur nach dem Öffnen und je nach sichtbaren Bereichen und Rechten. Meldungsnummern und Meldeabschluss, aktive Nachweisregeln, Rechnungskontakt, Bankverbindung einschließlich Ausrichtervorgaben, Meldefristen und Vorlagen führen zu den jeweiligen Arbeitsflächen. Der Check zeigt weder Kontodaten noch Vereinsnamen an. Die Zahl der aktiven Bedingungen ist keine Anzahl offener Nachweise. Für die personenbezogene Liste verweist die Prüfung mit Bearbeitungsrecht auf den vorhandenen Export. Eine fehlende Antwort erhält einen eigenen Neuversuch.
+
+2973 Tests in 254 Dateien, Build und ESLint bestanden. Browserprobe mit simulierten Antworten bei 375 und 1366 Pixeln, einschließlich getrennter Lesezugriffe für Meldestelle und Kasse, geerbter Bankverbindung und Erholung nach HTTP 503. Keine Migration und keine geschäftlichen Aktionen. Kein Test mit echten Konten. Offen bleibt die datensparsame Aggregation offener Nachweise aus den serverseitigen Regeln. Danach gemäß aktueller Reihenfolge die gemeinsame Bedienung und persönliche Arbeitsplätze ausbauen.
