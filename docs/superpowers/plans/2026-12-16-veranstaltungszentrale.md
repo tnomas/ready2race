@@ -106,3 +106,9 @@ Die lokale Generalprobe übernimmt die Programmpunkte als feste Zeiten. Sie zeig
 Der Veranstaltungscheck vergleicht für beendete Läufe mit beiden Zeitstempeln den erfassten Start und den Abschluss mit den aktuell geplanten Programmpunkten. Er weist auf ungültige oder vertauschte Zeiten hin. Fehlende Stempel werden nicht durch Planzeiten ersetzt. Der Abschluss kann nach dem Zieleinlauf liegen. Die Verschiebevorschau bleibt auf offene Läufe beschränkt.
 
 2960 Tests in 253 Dateien, Build und ESLint bestanden. Im isolierten Browser bei 375 und 1366 Pixeln erschienen für den Testlauf 10:02:00 bis 10:06:01 und die Pause ab 10:05:00 ohne horizontalen Überlauf. Keine Migration. Kein Live-Test mit Zeitnahmegerät oder historischen Planversionen. Als Nächstes sollen die Planabweichungen vor Ort besser erkennbar werden, insbesondere bei bereits gestarteten Läufen. Die Mehrpersonenprobe und weitere Punkte des Gesamtplans bleiben offen.
+
+## Zwanzigster Abschnitt
+
+Der Veranstaltungscheck zeigt offene Läufe ab einer Minute Startabweichung mit Planzeit und Ist-Start, zuletzt gestartete zuerst. Die Rundung entspricht dem Zeitplan und den Boards. Für den Vergleich mit Pausen bleiben erfasste Starts auch in Verschiebevorschauen fest. Ein geschätztes Ende nutzt die geplante Dauer und ist als Schätzung gekennzeichnet. Ohne Dauer zählt nur der Startzeitpunkt. Ein ungültiger Ist-Start führt zu einem Prüfhinweis.
+
+2964 Tests in 253 Dateien, Build und ESLint bestanden. Im isolierten Browser bei 375 und 1366 Pixeln zeigte der Testlauf zwei Minuten Verspätung, das geschätzte Ende um 10:07 Uhr und die Pause ab 10:05 Uhr ohne horizontalen Überlauf. Keine Migration. Ungeprüft bleiben konkurrierende Geräte und der Ablauf bei realer Funkunterbrechung. Nächster Schritt ist der Abgleich der persönlichen Startabstände mit bereits erfassten Starts bei der Verschiebevorschau. Mehrpersonenprobe und weitere Themen des Gesamtplans bleiben offen.

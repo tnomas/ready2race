@@ -1,5 +1,5 @@
 import {ProgramReview} from './ProgramReview'
-import {programWindows, recordedProgramWindows} from './programWindows'
+import {programWindows, recordedProgramWindows, startedRuns} from './programWindows'
 import {Fragment, type ReactNode} from 'react'
 import {RunLink} from './RunLink'
 import {useTranslation} from 'react-i18next'
@@ -57,7 +57,30 @@ export function PlanReview({
             severity,
         })
     }
-    add('invalidInterval', t('operations.invalidInterval'), recorded.invalid.map(link))
+    const started = startedRuns(report.runs)
+    add(
+        'invalidInterval',
+        t('operations.invalidInterval'),
+        [...started.invalid, ...recorded.invalid].map(link),
+    )
+    const stamp = t('format.date') + ' ' + t('format.timeWithSeconds')
+    add(
+        'deviations',
+        t('operations.startDeviations'),
+        started.deviations.map(({slot, actual, planned, kind, minutes}) => (
+            <Box sx={{mt: 0.75, fontVariantNumeric: 'tabular-nums'}}>
+                <Typography variant="body2" color="text.primary" fontWeight={600}>
+                    {link(slot)} ·{' '}
+                    {t(kind === 'late' ? 'operations.startLate' : 'operations.startEarly', {
+                        minutes,
+                    })}
+                </Typography>
+                <Box>{t('operations.planStamp', {time: format(planned, stamp)})}</Box>
+                <Box>{t('operations.actualStamp', {time: format(actual, stamp)})}</Box>
+            </Box>
+        )),
+        'info',
+    )
     add('clarify', t('operations.clarify'), report.clarify.map(link), 'error')
     add('invalid', t('operations.invalid'), report.invalid.map(runLabel), 'error')
     add(

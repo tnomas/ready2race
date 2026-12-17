@@ -6639,7 +6639,14 @@
     "releaseEmpty": "Noch kein Lauf beendet.",
     "recordedProgram": "Beendete Läufe überschneiden sich mit dem geplanten Programm",
     "recordedHint": "Verglichen wird die Zeit vom erfassten Start bis zum Abschluss des Laufs mit dem aktuellen Zeitplan. Der Abschluss kann später als der letzte Zieleinlauf sein.",
-    "invalidInterval": "Zeitvergleich nicht möglich · Prüfe Start und Abschluss dieser Läufe"
+    "invalidInterval": "Zeitvergleich nicht möglich · Prüfe Start und Abschluss dieser Läufe",
+    "startDeviations": "Offene Läufe mit mindestens einer Minute Startabweichung",
+    "startLate": "{{minutes}} Min. später",
+    "startEarly": "{{minutes}} Min. früher",
+    "planStamp": "Geplant für {{time}}",
+    "actualStamp": "Gestartet um {{time}}",
+    "estimatedEnd": "Erfasster Start · Ende anhand der geplanten Dauer geschätzt",
+    "startOnly": "Nur der erfasste Start ist bekannt"
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",

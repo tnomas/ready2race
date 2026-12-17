@@ -1,3 +1,4 @@
+import {delayParts, startDelaySeconds} from '@utils/scheduleDelay'
 import type {EventScheduleDto, EventScheduleSlotDto} from '@api/types.gen'
 import {activeRuns} from './operations'
 import type {ShiftTimes} from './startConflicts'
@@ -15,7 +16,11 @@ function windows(slots: EventScheduleSlotDto[], rows: ShiftTimes) {
     const changed = new Map(rows.map(row => [row.slotId, Date.parse(row.newStartTime)]))
     return slots
         .flatMap(slot => {
-            const start = changed.get(slot.id) ?? Date.parse(slot.startTime)
+            // Ein Ist-Start bleibt auch beim Verschieben eines Programmpunkts fest.
+            const start =
+                slot.state !== 'FREE' && slot.matchStartedAt
+                    ? Date.parse(slot.matchStartedAt)
+                    : (changed.get(slot.id) ?? Date.parse(slot.startTime))
             const end = start + Math.max(0, slot.durationMinutes ?? 0) * 60000
             return Number.isFinite(start) ? [{slot, start, end}] : []
         })
@@ -81,4 +86,23 @@ export function recordedProgramWindows(schedule: EventScheduleDto) {
     runs.sort((a, b) => a.start - b.start)
     const current = overlaps(schedule, runs, []).map(pair => ({...pair, isNew: false}))
     return {recorded: true, current, invalid, previous: 0, added: 0}
+}
+
+/** Nur noch offene Läufe. Für den Rückblick gibt es den separaten Abschlussvergleich. */
+export function startedRuns(runs: readonly EventScheduleSlotDto[]) {
+    const deviations = []
+    const invalid: EventScheduleSlotDto[] = []
+    for (const slot of runs) {
+        if (!slot.matchStartedAt || slot.matchFinishedAt) continue
+        const actual = Date.parse(slot.matchStartedAt)
+        if (!Number.isFinite(actual)) {
+            invalid.push(slot)
+            continue
+        }
+        const planned = Date.parse(slot.startTime)
+        if (!Number.isFinite(planned)) continue
+        const {kind, minutes} = delayParts(startDelaySeconds(slot.startTime, slot.matchStartedAt))
+        if (kind !== 'onTime') deviations.push({slot, actual, planned, kind, minutes})
+    }
+    return {invalid, deviations: deviations.sort((a, b) => b.actual - a.actual)}
 }

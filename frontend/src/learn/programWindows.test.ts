@@ -1,6 +1,6 @@
 import {it, expect} from 'vitest'
 import type {EventScheduleDto, EventScheduleSlotDto as Slot} from '@api/types.gen'
-import {programWindows, recordedProgramWindows} from './programWindows'
+import {programWindows, recordedProgramWindows, startedRuns} from './programWindows'
 
 const at = (hhmm: string) => '2027-04-04T' + hhmm + ':00'
 const run = (id: string, time: string, durationMinutes?: number) =>
@@ -93,4 +93,40 @@ it('prüft Zeitfenster über Mitternacht bis auf die Sekunde', () => {
     const base = {...completed('A', '23:58', '23:59'), matchFinishedAt: '2027-04-05T00:00:01'}
     const item = {...program, startTime: '2027-04-05T00:00:00'}
     expect(recordedProgramWindows(plan(base, item)).current).toHaveLength(1)
+})
+
+it('sortiert offene Abweichungen nach Ist-Start und rundet wie die Anzeigetafel', () => {
+    const result = startedRuns([
+        {...run('early', '12:00'), matchStartedAt: at('11:59')},
+        {...run('late', '11:50'), matchStartedAt: '2027-04-04T12:00:30'},
+        {...run('ok', '12:00'), matchStartedAt: '2027-04-04T12:00:59'},
+        completed('done', '12:00', '12:01'),
+        run('waiting', '12:00'),
+    ])
+    expect(result.deviations.map(d => [d.slot.id, d.kind, d.minutes])).toEqual([
+        ['late', 'late', 11],
+        ['early', 'early', 1],
+    ])
+})
+it('vergleicht den erfassten Start mit einer verschobenen Pause und lässt den Start fest', () => {
+    const slot = {...run('A', '11:40', 10), matchStartedAt: at('11:56')}
+    const schedule = plan(slot)
+    const result = programWindows(schedule)
+    expect(result.current[0].run.start).toBe(Date.parse(at('11:56')))
+    expect(result.current[0].run.end).toBe(Date.parse(at('12:06')))
+    const preview = programWindows(schedule, [
+        {slotId: 'pause', oldStartTime: at('12:00'), newStartTime: at('12:06')},
+    ])
+    expect(preview.previous).toBe(1)
+    expect(preview.current).toHaveLength(0)
+    expect(programWindows(plan({...slot, durationMinutes: null})).current).toHaveLength(0)
+})
+it('verwendet beim ungültigen Ist-Start keine fiktive Planzeit', () => {
+    const slot = {...run('A', '12:10', 10), matchStartedAt: '?'}
+    expect(startedRuns([slot]).invalid).toEqual([slot])
+    expect(programWindows(plan(slot)).current).toHaveLength(0)
+})
+it('berücksichtigt den Datumswechsel beim Frühstart', () => {
+    const slot = {...run('A', '00:01'), matchStartedAt: '2027-04-03T23:59:00'}
+    expect(startedRuns([slot]).deviations[0]).toMatchObject({kind: 'early', minutes: 2})
 })

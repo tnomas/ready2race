@@ -43,6 +43,11 @@ export function ProgramReview({
                     {t('operations.newOverlap')}
                 </Typography>
             )}
+            {!report.recorded && run.slot.matchStartedAt && (
+                <Typography variant="body2" fontWeight={600}>
+                    {t(run.end > run.start ? 'operations.estimatedEnd' : 'operations.startOnly')}
+                </Typography>
+            )}
             {entry(run)}
             {entry(program)}
         </Box>

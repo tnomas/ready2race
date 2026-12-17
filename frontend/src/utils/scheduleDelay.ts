@@ -54,5 +54,8 @@ export const latestStartDelaySeconds = (
         }
     }
     if (latest == null || latest.startTime == null) return null
-    return (new Date(latest.startedAt).getTime() - new Date(latest.startTime).getTime()) / 1000
+    return startDelaySeconds(latest.startTime, latest.startedAt)
 }
+
+export const startDelaySeconds = (planned: string, started: string) =>
+    (Date.parse(started) - Date.parse(planned)) / 1000

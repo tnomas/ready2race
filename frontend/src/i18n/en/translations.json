@@ -6639,7 +6639,14 @@
     "releaseEmpty": "No races have finished yet.",
     "recordedProgram": "Completed heats overlap with scheduled programme items",
     "recordedHint": "The interval from recorded start to race closure is compared with the current schedule. The race may have been closed after the last finish.",
-    "invalidInterval": "Cannot compare times · Check the start and closure of these heats"
+    "invalidInterval": "Cannot compare times · Check the start and closure of these heats",
+    "startDeviations": "Open heats starting at least a minute early or late",
+    "startLate": "{{minutes}} min late",
+    "startEarly": "{{minutes}} min early",
+    "planStamp": "Planned for {{time}}",
+    "actualStamp": "Started at {{time}}",
+    "estimatedEnd": "Recorded start · End estimated from planned duration",
+    "startOnly": "Only the recorded start is known"
   },
   "progression": {
     "title": "Who advances to which race?",
