@@ -6666,6 +6666,13 @@
     "restore": "Übungsverbindung wiederherstellen",
     "clock": "Übungsuhr · Min. und Sek.",
     "summary": "Abgeschlossene Übungsläufe · Laufzeit in Min. und Sek.",
-    "next": "Nächster offener Lauf · {{time}} · {{name}}"
+    "next": "Nächster offener Lauf · {{time}} · {{name}}",
+    "overlap": "Die Übungszeit überschneidet sich mit dem Programm",
+    "fixedProgram": "Vergleiche Start und Übungsuhr mit dem Programm. Pausen und andere Programmpunkte bleiben bei einer Verzögerung an ihrer ursprünglichen Zeit.",
+    "loseReply": "Netzrückkehr ohne Bestätigung simulieren",
+    "unconfirmed": "Bestätigung fehlt",
+    "verifyHint": "Das Übungsnetz ist wieder da. Die Antwort auf die Übertragung fehlt. Prüfe zuerst, ob die Zielzeit schon vorliegt, damit du sie nicht doppelt erfasst.",
+    "verify": "Empfang der Übungszeit prüfen",
+    "reconciled": "Zielzeit bereits vorhanden · einmal gewertet"
   }
 }

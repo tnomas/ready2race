@@ -6,7 +6,7 @@ type Window = {slot: EventScheduleSlotDto; start: number; end: number}
 type Pair = {run: Window; program: Window}
 
 // Eine fehlende Dauer beschreibt nur einen Zeitpunkt. Sie reserviert keinen ganzen Tag.
-function intersects(a: Window, b: Window) {
+export function intersects(a: Pick<Window, 'start' | 'end'>, b: Pick<Window, 'start' | 'end'>) {
     if (a.start === b.start) return true
     return a.start < b.start ? a.end > b.start : b.end > a.start
 }

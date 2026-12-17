@@ -6666,6 +6666,13 @@
     "restore": "Restore simulated connection",
     "clock": "Practice clock · min and sec",
     "summary": "Completed practice heats · Duration in min and sec",
-    "next": "Next open heat · {{time}} · {{name}}"
+    "next": "Next open heat · {{time}} · {{name}}",
+    "overlap": "Practice time overlaps with the programme",
+    "fixedProgram": "Compare the start and practice clock with the programme. Breaks and other programme items stay at their original times when races are delayed.",
+    "loseReply": "Simulate reconnection without confirmation",
+    "unconfirmed": "Confirmation missing",
+    "verifyHint": "The practice connection is back, but the reply is missing. Check whether the finish time was received before recording it again.",
+    "verify": "Check receipt of practice time",
+    "reconciled": "Finish time already received · counted once"
   }
 }

@@ -1,4 +1,4 @@
-import {begin, exercise, nextOpen} from './exercise'
+import {begin, exercise, nextOpen, practiceProgram, practiceOverlaps} from './exercise'
 import {useMemo, useReducer, useState} from 'react'
 import {
     Alert,
@@ -22,6 +22,7 @@ import {downloadBlob} from '@utils/download'
 import {emergencySheet, rehearsalPlan} from './operations'
 
 type Run = ReturnType<typeof rehearsalPlan>[number]
+type Snapshot = {runs: Run[]; program: ReturnType<typeof practiceProgram>}
 export function PlanTools({
     schedule,
     name,
@@ -32,7 +33,7 @@ export function PlanTools({
     asOf: number
 }) {
     const {t} = useTranslation()
-    const [copy, setCopy] = useState<Run[] | null>(null)
+    const [copy, setCopy] = useState<Snapshot | null>(null)
     const runs = useMemo(() => rehearsalPlan(schedule), [schedule])
     const save = () => {
         const text = emergencySheet(
@@ -57,7 +58,7 @@ export function PlanTools({
                 startIcon={<PlayCircleOutline />}
                 variant="outlined"
                 disabled={!runs.length}
-                onClick={() => setCopy(runs)}>
+                onClick={() => setCopy({runs, program: practiceProgram(schedule)})}>
                 {t('operations.try')}
             </Button>
             <Button
@@ -66,16 +67,18 @@ export function PlanTools({
                 onClick={save}>
                 {t('operations.sheet')}
             </Button>
-            {copy && <Exercise runs={copy} close={() => setCopy(null)} />}
+            {copy && <Exercise {...copy} close={() => setCopy(null)} />}
         </Stack>
     )
 }
 
-function Exercise({runs, close}: {runs: Run[]; close: () => void}) {
+function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
     const {t} = useTranslation()
     const [state, dispatch] = useReducer(exercise, runs, begin)
     const {index, offline} = state
     const current = state.runs[index]
+    const checking = current?.phase === 'unconfirmed'
+    const overlaps = current ? practiceOverlaps(current, program) : []
     const next = state.runs[nextOpen(state.runs, index)]
     const finished = state.runs.filter(r => r.phase === 'finished')
     const label = (run: typeof current) =>
@@ -108,7 +111,7 @@ function Exercise({runs, close}: {runs: Run[]; close: () => void}) {
                                 size="small"
                                 label={t('operations.run')}
                                 value={index}
-                                disabled={offline}
+                                disabled={offline || checking}
                                 onChange={e =>
                                     dispatch({type: 'select', index: Number(e.target.value)})
                                 }>
@@ -127,11 +130,13 @@ function Exercise({runs, close}: {runs: Run[]; close: () => void}) {
                                 sx={{borderLeft: 4, borderColor: 'primary.main', pl: 2}}
                                 aria-live="polite">
                                 <Typography variant="body2" color="text.secondary">
-                                    {current.phase === 'pending'
-                                        ? t('drill.pending')
-                                        : current.phase === 'finished'
-                                          ? t('drill.finished')
-                                          : t(`operations.${current.phase}`)}
+                                    {current.phase === 'unconfirmed'
+                                        ? t('drill.unconfirmed')
+                                        : current.phase === 'pending'
+                                          ? t('drill.pending')
+                                          : current.phase === 'finished'
+                                            ? t('drill.finished')
+                                            : t(`operations.${current.phase}`)}
                                 </Typography>
                                 <Typography variant="h3" sx={{fontVariantNumeric: 'tabular-nums'}}>
                                     {label(current)}
@@ -161,7 +166,9 @@ function Exercise({runs, close}: {runs: Run[]; close: () => void}) {
                                     ))}
                                 </TextField>
                             )}
-                            {(current.phase === 'running' || current.phase === 'pending') && (
+                            {(current.phase === 'running' ||
+                                current.phase === 'pending' ||
+                                checking) && (
                                 <Box
                                     sx={{
                                         border: 1,
@@ -210,6 +217,32 @@ function Exercise({runs, close}: {runs: Run[]; close: () => void}) {
                                         </Stack>
                                     )}
                                 </Box>
+                            )}
+                            {overlaps.length > 0 && (
+                                <Alert severity="warning" sx={{overflowWrap: 'anywhere'}}>
+                                    <Typography variant="subtitle2">
+                                        {t('drill.overlap')}
+                                    </Typography>
+                                    {overlaps.map(item => (
+                                        <Typography key={item.id} variant="body2">
+                                            {format(item.start, t('format.datetime'))} ·{' '}
+                                            {item.label}
+                                        </Typography>
+                                    ))}
+                                    <Typography variant="body2">
+                                        {t('drill.fixedProgram')}
+                                    </Typography>
+                                </Alert>
+                            )}
+                            {checking && (
+                                <>
+                                    <Alert severity="warning">{t('drill.verifyHint')}</Alert>
+                                    <Button
+                                        variant="contained"
+                                        onClick={() => dispatch({type: 'verify'})}>
+                                        {t('drill.verify')}
+                                    </Button>
+                                </>
                             )}
                             {offline && (
                                 <Alert severity="warning">
@@ -260,6 +293,13 @@ function Exercise({runs, close}: {runs: Run[]; close: () => void}) {
                                     {offline ? t('drill.restore') : t('drill.interrupt')}
                                 </Button>
                             )}
+                            {current.phase === 'pending' && (
+                                <Button
+                                    variant="outlined"
+                                    onClick={() => dispatch({type: 'loseReply'})}>
+                                    {t('drill.loseReply')}
+                                </Button>
+                            )}
                             {next && (
                                 <Typography variant="body2">
                                     {t('drill.next', {time: label(next), name: next.label})}
@@ -281,6 +321,13 @@ function Exercise({runs, close}: {runs: Run[]; close: () => void}) {
                                     sx={{borderTop: 1, borderColor: 'divider', py: 1}}>
                                     <Typography variant="body2" sx={{overflowWrap: 'anywhere'}}>
                                         {label(r)} · {r.label}
+                                        {r.reconciled && (
+                                            <Box
+                                                component="span"
+                                                sx={{display: 'block', fontWeight: 600}}>
+                                                {t('drill.reconciled')}
+                                            </Box>
+                                        )}
                                         {r.restarts > 0
                                             ? ' · ' + t('drill.restarts', {total: r.restarts})
                                             : ''}

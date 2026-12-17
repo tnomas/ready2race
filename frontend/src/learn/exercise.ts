@@ -1,14 +1,33 @@
-import type {rehearsalPlan} from './operations'
+import type {EventScheduleDto} from '@api/types.gen'
+import {runLabel, type rehearsalPlan} from './operations'
+import {intersects} from './programWindows'
 
 type Run = ReturnType<typeof rehearsalPlan>[number]
-type Phase = 'waiting' | 'called' | 'running' | 'pending' | 'finished'
-type Attempt = Run & {phase: Phase; delay: number; elapsed: number; restarts: number}
+type Phase = 'waiting' | 'called' | 'running' | 'pending' | 'unconfirmed' | 'finished'
+type Attempt = Run & {
+    phase: Phase
+    delay: number
+    elapsed: number
+    restarts: number
+    reconciled: boolean
+}
 type Exercise = {runs: Attempt[]; index: number; offline: boolean}
 type Action =
     | {type: 'select'; index: number}
     | {type: 'delay'; minutes: number}
     | {type: 'tick'; seconds: 30 | 60 | 300}
-    | {type: 'call' | 'start' | 'finish' | 'falseStart' | 'withdraw' | 'network' | 'restart'}
+    | {
+          type:
+              | 'loseReply'
+              | 'verify'
+              | 'call'
+              | 'start'
+              | 'finish'
+              | 'falseStart'
+              | 'withdraw'
+              | 'network'
+              | 'restart'
+      }
 
 export function begin(runs: Run[]): Exercise {
     return {
@@ -20,6 +39,7 @@ export function begin(runs: Run[]): Exercise {
             delay: 0,
             elapsed: 0,
             restarts: 0,
+            reconciled: false,
         })),
         index: 0,
         offline: false,
@@ -37,10 +57,13 @@ export function exercise(state: Exercise, action: Action): Exercise {
     const current = runs[index]
     if (action.type === 'restart') return begin(runs)
     if (!current) return state
+    // Nach einer verlorenen Antwort ist der Zieleinlauf bereits erfasst.
+    // Bis zur Prüfung weder erneut buchen noch den Lauf wechseln.
+    if (current.phase === 'unconfirmed' && action.type !== 'verify') return state
     const update = (patch: Partial<Attempt>) =>
         runs.map((r, i) => (i === index ? {...r, ...patch} : r))
     const finish = () => {
-        const completed = update({phase: 'finished'})
+        const completed = update({phase: 'finished', reconciled: current.phase === 'unconfirmed'})
         return {runs: completed, index: nextOpen(completed, index), offline: false}
     }
     switch (action.type) {
@@ -91,10 +114,40 @@ export function exercise(state: Exercise, action: Action): Exercise {
             if (current.phase === 'running')
                 return offline ? {...state, runs: update({phase: 'pending'})} : finish()
             break
+        case 'loseReply':
+            if (current.phase === 'pending')
+                return {...state, offline: false, runs: update({phase: 'unconfirmed'})}
+            break
+        case 'verify':
+            if (current.phase === 'unconfirmed') return finish()
+            break
         case 'network':
             if (current.phase === 'pending') return finish()
             if (current.phase === 'running') return {...state, offline: !offline}
             break
     }
     return state
+}
+
+/** In der Übung bleiben Programmpunkte an ihrer ursprünglichen Zeit. */
+export function practiceProgram(schedule: EventScheduleDto) {
+    return schedule.slots.flatMap(slot => {
+        if (slot.state !== 'FREE') return []
+        const start = Date.parse(slot.startTime)
+        if (!Number.isFinite(start)) return []
+        return [
+            {
+                id: slot.id,
+                label: runLabel(slot),
+                start,
+                end: start + Math.max(0, slot.durationMinutes ?? 0) * 60000,
+            },
+        ]
+    })
+}
+
+export function practiceOverlaps(run: Attempt, program: ReturnType<typeof practiceProgram>) {
+    const start = Date.parse(run.time) + run.delay * 60000
+    const end = start + run.elapsed * 1000
+    return program.filter(item => intersects({start, end}, item)).sort((a, b) => a.start - b.start)
 }

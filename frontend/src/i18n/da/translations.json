@@ -6666,6 +6666,13 @@
     "restore": "Genopret simuleret forbindelse",
     "clock": "Øvelsesur · min. og sek.",
     "summary": "Afsluttede øvelsesløb · Varighed i min. og sek.",
-    "next": "Næste åbne løb · {{time}} · {{name}}"
+    "next": "Næste åbne løb · {{time}} · {{name}}",
+    "overlap": "Øvelsen overlapper med programmet",
+    "fixedProgram": "Sammenlign start og øvelsesur med programmet. Pauser og andre programpunkter beholder deres oprindelige tid ved forsinkelser.",
+    "loseReply": "Simulér genoprettet forbindelse uden bekræftelse",
+    "unconfirmed": "Bekræftelse mangler",
+    "verifyHint": "Øvelsesforbindelsen er tilbage, men svaret mangler. Tjek, om måltiden er modtaget, før du registrerer den igen.",
+    "verify": "Tjek modtagelse af øvelsestiden",
+    "reconciled": "Måltid allerede modtaget · talt én gang"
   }
 }

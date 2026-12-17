@@ -1,5 +1,6 @@
+import type {EventScheduleDto} from '@api/types.gen'
 import {it, expect} from 'vitest'
-import {begin, exercise} from './exercise'
+import {begin, exercise, practiceProgram, practiceOverlaps} from './exercise'
 
 const runs = ['2027-04-04T10:00', '2027-04-04T10:05', '2027-04-05T10:00'].map((time, i) => ({
     time,
@@ -46,4 +47,47 @@ it('verwirft nach Fehlstart die Übungszeit und erlaubt die Rücknahme des Aufru
     expect(retry.runs[0]).toMatchObject({phase: 'called', elapsed: 0, restarts: 1})
     expect(exercise(retry, {type: 'withdraw'}).runs[0].phase).toBe('waiting')
     expect(exercise(retry, {type: 'finish'})).toBe(retry)
+})
+
+it('prüft eine verlorene Antwort ohne zweiten Zieleinlauf oder Laufwechsel', () => {
+    const offline = exercise(start(), {type: 'network'})
+    const timed = exercise(offline, {type: 'tick', seconds: 60})
+    const pending = exercise(timed, {type: 'finish'})
+    const unknown = exercise(pending, {type: 'loseReply'})
+    expect(unknown.offline).toBe(false)
+    expect(unknown.runs[0].phase).toBe('unconfirmed')
+    expect(exercise(unknown, {type: 'select', index: 1})).toBe(unknown)
+    for (const type of ['finish', 'network', 'loseReply', 'falseStart'] as const)
+        expect(exercise(unknown, {type})).toBe(unknown)
+    const done = exercise(unknown, {type: 'verify'})
+    expect(done.runs[0]).toMatchObject({phase: 'finished', elapsed: 60, reconciled: true})
+    expect(done.index).toBe(1)
+    expect(exercise(done, {type: 'verify'})).toBe(done)
+    expect(exercise(unknown, {type: 'restart'})).toEqual(begin(runs))
+})
+it('vergleicht die Übungsuhr mit der festen Pause und erlaubt direkte Anschlüsse', () => {
+    const slot = {
+        id: 'break',
+        state: 'FREE',
+        name: 'Pause',
+        startTime: runs[1].time,
+        durationMinutes: 5,
+    }
+    const data = {
+        slots: [slot, {...slot, state: 'LINKED'}, {...slot, startTime: '?'}],
+    } as EventScheduleDto
+    const program = practiceProgram(data)
+    expect(program).toHaveLength(1)
+    slot.startTime = runs[2].time
+    const adjacent = exercise(start(), {type: 'tick', seconds: 300})
+    expect(practiceOverlaps(adjacent.runs[0], program)).toEqual([])
+    const late = exercise(adjacent, {type: 'tick', seconds: 30})
+    expect(practiceOverlaps(late.runs[0], program)).toEqual(program)
+    expect(practiceOverlaps(exercise(late, {type: 'falseStart'}).runs[0], program)).toEqual([])
+    expect(
+        practiceOverlaps(exercise(begin(runs), {type: 'delay', minutes: 5}).runs[0], program),
+    ).toEqual(program)
+    expect(
+        practiceOverlaps(exercise(begin(runs), {type: 'delay', minutes: 10}).runs[0], program),
+    ).toEqual([])
 })
