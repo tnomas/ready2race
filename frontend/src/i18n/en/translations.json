@@ -4196,7 +4196,7 @@
         "queuedMarks_other": "{{count}} times not yet submitted",
         "deadMarks_one": "{{count}} time could not be submitted at all",
         "deadMarks_other": "{{count}} times could not be submitted at all",
-        "bufferFailed": "Time could not be buffered – it will be lost on reload"
+        "bufferFailed": "Times are only available in this window. Back them up before closing."
       },
       "deadDialog": {
         "open": "Show",
@@ -6623,7 +6623,9 @@
     "notes": "Call __________   Actual start __________   Finish __________   Notes ____________________",
     "sourceRaces": "Competitions",
     "sourceTiming": "Timing",
-    "sourceStale": "{{name}} · Update failed. Last confirmed on {{date}}."
+    "sourceStale": "{{name}} · Update failed. Last confirmed on {{date}}.",
+    "rescue": "Show unsaved times ({{total}})",
+    "retryBuffer": "Retry saving on this device"
   },
   "progression": {
     "title": "Who advances to which race?",

@@ -1,6 +1,12 @@
 import {useCallback} from 'react'
 import {assignTimeMark, createTimeMark} from '@api/sdk.gen.ts'
-import {ApiError, AssignTimeMarkRequest, CaptureToneDto, TimeMarkDto, TimingStationDto} from '@api/types.gen.ts'
+import {
+    ApiError,
+    AssignTimeMarkRequest,
+    CaptureToneDto,
+    TimeMarkDto,
+    TimingStationDto,
+} from '@api/types.gen.ts'
 import {RequestResult} from '@hey-api/client-fetch'
 import {boatCaptureTone} from '@utils/timing/boatPitch.ts'
 import {playCaptureFeedback} from '@utils/timing/feedback.ts'
@@ -69,17 +75,8 @@ export type UseCaptureFlowOptions = {
     applyLocalMark: (mark: TimeMarkDto) => void
     markSaved: (id: string) => void
     markFailed: (id: string) => void
-    /**
-     * Called exactly once per capture, right after the write-ahead enqueue attempt, with the mark's id
-     * and whether it actually made it into the durable queue. `false` means this capture exists only
-     * in memory and will be lost on reload — the board surfaces that as its own banner, because it is
-     * a materially worse situation than "queued, not yet submitted".
-     *
-     * The id is part of the signature because the banner is per-mark, not a global flag: the board
-     * tracks *which* captures are unbuffered and clears each one when that same id is later reported
-     * to `markSaved`. A bare boolean cannot express either half of that.
-     */
-    onBuffered: (id: string, buffered: boolean) => void
+    /** Erst nach einem gescheiterten POST für die erneute Pufferung freigeben. */
+    onBufferFailure: (item: PendingTimeMark, retryable: boolean) => void
     /**
      * Called whenever the capture flow changed the queue's contents, so the board page can refresh
      * its queue-status banner immediately instead of waiting for the next periodic drain/count check.
@@ -102,7 +99,7 @@ export type UseCaptureFlowOptions = {
  * in memory.
  *
  * If the enqueue itself fails there is no durable record to fall back on, so the mark is flagged
- * `failed` and the board is told via `onBuffered(false)`; the POST is still attempted, because an
+ * `failed` and the board is told via `onBufferFailure`; the POST is still attempted, because an
  * unbuffered capture that reaches the server is strictly better than one that does neither.
  *
  * This is also the path an unauthorized capture takes: nothing here special-cases the session, so
@@ -128,7 +125,7 @@ export function useCaptureFlow({
     applyLocalMark,
     markSaved,
     markFailed,
-    onBuffered,
+    onBufferFailure,
     onQueueChanged,
     onAssignFailed,
 }: UseCaptureFlowOptions): CaptureFn {
@@ -188,7 +185,7 @@ export function useCaptureFlow({
                     )
                     markFailed(id)
                 }
-                onBuffered(id, buffered)
+                if (!buffered) onBufferFailure(item, false)
                 onQueueChanged()
 
                 // Step 2: POST. Attempted even when step 1 failed.
@@ -201,11 +198,13 @@ export function useCaptureFlow({
                         // Left in the queue on purpose — the banner picks it up and the next drain
                         // retries (or dead-letters) it based on the response status it sees then. The
                         // queued item still carries the team, so that drain assigns it too.
+                        if (!buffered) onBufferFailure(item, true)
                         markFailed(id)
                         return
                     }
                     markSaved(id)
                 } catch {
+                    if (!buffered) onBufferFailure(item, true)
                     markFailed(id)
                     return
                 }
@@ -243,7 +242,7 @@ export function useCaptureFlow({
             applyLocalMark,
             markSaved,
             markFailed,
-            onBuffered,
+            onBufferFailure,
             onQueueChanged,
             onAssignFailed,
         ],

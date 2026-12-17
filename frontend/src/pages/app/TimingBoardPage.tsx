@@ -1,3 +1,4 @@
+import {useCaptureRescue} from '@components/timing/useCaptureRescue'
 import {downloadBlob} from '@utils/download'
 import {
     Alert,
@@ -351,28 +352,8 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
     // from the queue on success) but must not touch this board's mark list.
     const [queueCount, setQueueCount] = useState(0)
     const [deadCount, setDeadCount] = useState(0)
-    /**
-     * Ids of captures that never reached the durable queue — they exist only in this tab's memory and
-     * are lost on reload.
-     *
-     * A *set*, not a boolean: the condition belongs to individual marks, and a single flag gets both
-     * ends of its lifetime wrong. It was raised by one capture and then cleared by the *next* capture's
-     * successful enqueue (which says nothing about the earlier, still-unbuffered mark), while the one
-     * event that genuinely resolves it — the affected mark's own POST coming back ok — never cleared it
-     * at all. So the banner lied in both directions. With a set, an id goes in when its enqueue fails
-     * and comes out only when that same id reaches `handleMarkSaved`; the banner is simply "set
-     * non-empty".
-     */
-    const [unbufferedMarks, setUnbufferedMarks] = useState<Set<string>>(new Set())
-    useEffect(() => {
-        if (!unbufferedMarks.size) return
-        const warn = (e: BeforeUnloadEvent) => {
-            e.preventDefault()
-            e.returnValue = true
-        }
-        window.addEventListener('beforeunload', warn)
-        return () => window.removeEventListener('beforeunload', warn)
-    }, [unbufferedMarks.size])
+    const rescue = useCaptureRescue(eventId, stationId)
+    const {confirmed, remember} = rescue
     const queueCountRef = useRef(0)
     /**
      * True while we don't know the real queue size — before the first successful count, or after one
@@ -407,14 +388,9 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
     const handleMarkSaved = useCallback(
         (id: string) => {
             markSaved(id)
-            setUnbufferedMarks(prev => {
-                if (!prev.has(id)) return prev
-                const next = new Set(prev)
-                next.delete(id)
-                return next
-            })
+            confirmed(id)
         },
-        [markSaved],
+        [markSaved, confirmed],
     )
 
     const postQueuedItem = useCallback(
@@ -634,11 +610,6 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
         return () => clearInterval(interval)
     }, [refetch])
 
-    const onBuffered = useCallback((id: string, buffered: boolean) => {
-        if (buffered) return
-        setUnbufferedMarks(prev => (prev.has(id) ? prev : new Set(prev).add(id)))
-    }, [])
-
     /**
      * A combined capture+assign whose mark went through but whose assignment did not. The time is
      * safe; only the team is missing, so roll the optimistic assignment back (otherwise the board — and
@@ -709,7 +680,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
         applyLocalMark,
         markSaved: handleMarkSaved,
         markFailed,
-        onBuffered,
+        onBufferFailure: remember,
         onQueueChanged: refreshCounts,
         onAssignFailed: handleAssignFailed,
     })
@@ -1184,9 +1155,58 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                     {t('timing.board.banner.deadMarks', {count: deadCount})}
                 </Alert>
             )}
-            {unbufferedMarks.size > 0 && (
+            {rescue.items.length > 0 && (
                 <Alert severity="error" sx={{flexShrink: 0}}>
                     {t('timing.board.banner.bufferFailed')}
+                    <Box
+                        component="details"
+                        sx={{'& summary': {cursor: 'pointer', fontWeight: 600}}}>
+                        <summary>{t('operations.rescue', {total: rescue.items.length})}</summary>
+                        <Box
+                            sx={{
+                                maxHeight: 100,
+                                overflow: 'auto',
+                                fontVariantNumeric: 'tabular-nums',
+                            }}>
+                            {rescue.items.map(item => (
+                                <div key={item.id}>
+                                    {new Date(item.timestampMillis).toLocaleDateString()}{' '}
+                                    {formatTimeOfDay(item.timestampMillis)}
+                                </div>
+                            ))}
+                        </Box>
+                        <Button
+                            color="inherit"
+                            onClick={() =>
+                                downloadBlob(
+                                    new Blob([JSON.stringify(rescue.items, null, 2)], {
+                                        type: 'application/json',
+                                    }),
+                                    'Ready2Race-' +
+                                        eventId +
+                                        '-' +
+                                        stationId +
+                                        '-' +
+                                        Date.now() +
+                                        '.json',
+                                )
+                            }>
+                            {t('operations.backupMarks')}
+                        </Button>
+                        <Button
+                            color="inherit"
+                            disabled={!rescue.canRetry || rescue.busy}
+                            onClick={async () => {
+                                const result = await rescue.retry()
+                                if (result?.saved) {
+                                    refreshCounts()
+                                    runDrain()
+                                }
+                                if (result?.failed) feedback.error(t('operations.storageError'))
+                            }}>
+                            {t('operations.retryBuffer')}
+                        </Button>
+                    </Box>
                 </Alert>
             )}
 

@@ -4196,7 +4196,7 @@
         "queuedMarks_other": "{{count}} tider endnu ikke overført",
         "deadMarks_one": "{{count}} tid kunne endeligt ikke overføres",
         "deadMarks_other": "{{count}} tider kunne endeligt ikke overføres",
-        "bufferFailed": "Tiden kunne ikke bufres – den mistes ved genindlæsning"
+        "bufferFailed": "Tiderne er kun tilgængelige i dette vindue. Gem dem, før du lukker."
       },
       "deadDialog": {
         "open": "Vis",
@@ -6623,7 +6623,9 @@
     "notes": "Opkald __________   Faktisk start __________   Mål __________   Noter ____________________",
     "sourceRaces": "Konkurrencer",
     "sourceTiming": "Tidtagning",
-    "sourceStale": "{{name}} · Opdatering mislykkedes. Senest bekræftet {{date}}."
+    "sourceStale": "{{name}} · Opdatering mislykkedes. Senest bekræftet {{date}}.",
+    "rescue": "Vis tider, der ikke er gemt ({{total}})",
+    "retryBuffer": "Prøv at gemme på enheden igen"
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",

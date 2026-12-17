@@ -4196,7 +4196,7 @@
         "queuedMarks_other": "{{count}} Zeiten noch nicht übertragen",
         "deadMarks_one": "{{count}} Zeit konnte endgültig nicht übertragen werden",
         "deadMarks_other": "{{count}} Zeiten konnten endgültig nicht übertragen werden",
-        "bufferFailed": "Zeit konnte nicht gepuffert werden – bei einem Neuladen geht sie verloren"
+        "bufferFailed": "Zeiten sind nur in diesem Fenster verfügbar. Vor dem Schließen sichern."
       },
       "deadDialog": {
         "open": "Anzeigen",
@@ -6623,7 +6623,9 @@
     "notes": "Aufruf __________   Ist-Start __________   Ziel __________   Notiz ____________________",
     "sourceRaces": "Wettkämpfe",
     "sourceTiming": "Zeitnahme",
-    "sourceStale": "{{name}} · Aktualisierung fehlgeschlagen. Letzter Stand vom {{date}}."
+    "sourceStale": "{{name}} · Aktualisierung fehlgeschlagen. Letzter Stand vom {{date}}.",
+    "rescue": "Ungesicherte Zeiten anzeigen ({{total}})",
+    "retryBuffer": "Erneut auf dem Gerät speichern"
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",
