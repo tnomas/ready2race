@@ -6636,7 +6636,10 @@
     "releaseSnapshot": "Stand {{date}} · Beendete Läufe im Zeitplan und ohne Startzeit – {{total}}",
     "releaseAction": "Offene Freigaben – {{total}}. Öffne den Wettkampf und prüfe das Ergebnis im Menü des jeweiligen Laufs.",
     "releaseClear": "Alle geprüften Ergebnisse sind freigegeben.",
-    "releaseEmpty": "Noch kein Lauf beendet."
+    "releaseEmpty": "Noch kein Lauf beendet.",
+    "recordedProgram": "Beendete Läufe überschneiden sich mit dem geplanten Programm",
+    "recordedHint": "Verglichen wird die Zeit vom erfassten Start bis zum Abschluss des Laufs mit dem aktuellen Zeitplan. Der Abschluss kann später als der letzte Zieleinlauf sein.",
+    "invalidInterval": "Zeitvergleich nicht möglich · Prüfe Start und Abschluss dieser Läufe"
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",

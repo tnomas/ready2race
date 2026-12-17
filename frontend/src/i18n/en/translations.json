@@ -6636,7 +6636,10 @@
     "releaseSnapshot": "As of {{date}} · Finished races with or without a scheduled start – {{total}}",
     "releaseAction": "Pending releases – {{total}}. Open the competition and review the result in the race menu.",
     "releaseClear": "All checked results have been released.",
-    "releaseEmpty": "No races have finished yet."
+    "releaseEmpty": "No races have finished yet.",
+    "recordedProgram": "Completed heats overlap with scheduled programme items",
+    "recordedHint": "The interval from recorded start to race closure is compared with the current schedule. The race may have been closed after the last finish.",
+    "invalidInterval": "Cannot compare times · Check the start and closure of these heats"
   },
   "progression": {
     "title": "Who advances to which race?",

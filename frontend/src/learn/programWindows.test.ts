@@ -1,6 +1,6 @@
 import {it, expect} from 'vitest'
 import type {EventScheduleDto, EventScheduleSlotDto as Slot} from '@api/types.gen'
-import {programWindows} from './programWindows'
+import {programWindows, recordedProgramWindows} from './programWindows'
 
 const at = (hhmm: string) => '2027-04-04T' + hhmm + ':00'
 const run = (id: string, time: string, durationMinutes?: number) =>
@@ -54,4 +54,43 @@ it('berücksichtigt einen Programmpunkt ohne Dauer und eine Pause über Mitterna
         {...run('B', '00:01'), startTime: '2027-04-05T00:01:00'},
     )
     expect(programWindows(data).current.map(p => p.program.slot.id)).toEqual(['award', 'night'])
+})
+
+const completed = (id: string, start: string, end: string) => ({
+    ...run(id, '11:00', 5),
+    matchStartedAt: at(start),
+    matchFinishedAt: at(end),
+})
+it('trennt die tatsächliche Durchführung von der Planprüfung und erlaubt direkte Anschlüsse', () => {
+    const schedule = plan(
+        completed('A', '11:50', '12:00'),
+        completed('B', '11:59', '12:01'),
+        completed('C', '12:30', '12:35'),
+        completed('D', '12:15', '12:20'),
+    )
+    expect(programWindows(schedule).current).toEqual([])
+    const result = recordedProgramWindows(schedule)
+    expect(result.current.map(pair => pair.run.slot.id)).toEqual(['B', 'D'])
+    expect(result.current[0].run.start).toBe(Date.parse(at('11:59')))
+    expect(result.current[0].run.end).toBe(Date.parse(at('12:01')))
+})
+it('erfindet keine Ist-Zeit bei fehlenden Stempeln, Freilosen und abgesagten Läufen', () => {
+    const base = completed('A', '11:50', '12:10')
+    const result = recordedProgramWindows(
+        plan(
+            {...base, matchFinishedAt: null},
+            {...base, matchStartedAt: null},
+            {...base, state: 'SKIPPED'},
+            {...base, bye: {mustRace: false} as Slot['bye']},
+            completed('B', '12:15', '12:01'),
+            {...base, id: 'C', matchFinishedAt: '?'},
+        ),
+    )
+    expect(result.current).toEqual([])
+    expect(result.invalid.map(s => s.id)).toEqual(['B', 'C'])
+})
+it('prüft Zeitfenster über Mitternacht bis auf die Sekunde', () => {
+    const base = {...completed('A', '23:58', '23:59'), matchFinishedAt: '2027-04-05T00:00:01'}
+    const item = {...program, startTime: '2027-04-05T00:00:00'}
+    expect(recordedProgramWindows(plan(base, item)).current).toHaveLength(1)
 })

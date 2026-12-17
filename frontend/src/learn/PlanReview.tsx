@@ -1,5 +1,5 @@
 import {ProgramReview} from './ProgramReview'
-import {programWindows} from './programWindows'
+import {programWindows, recordedProgramWindows} from './programWindows'
 import {Fragment, type ReactNode} from 'react'
 import {RunLink} from './RunLink'
 import {useTranslation} from 'react-i18next'
@@ -23,6 +23,7 @@ export function PlanReview({
     const {t} = useTranslation()
     const report = inspectPlan(schedule, days)
     const items: CheckItem[] = []
+    const recorded = recordedProgramWindows(schedule)
     const link = (s: EventScheduleDto['slots'][number]) => (
         <RunLink eventId={eventId} target={'slot:' + s.id}>
             {runLabel(s)}
@@ -56,6 +57,7 @@ export function PlanReview({
             severity,
         })
     }
+    add('invalidInterval', t('operations.invalidInterval'), recorded.invalid.map(link))
     add('clarify', t('operations.clarify'), report.clarify.map(link), 'error')
     add('invalid', t('operations.invalid'), report.invalid.map(runLabel), 'error')
     add(
@@ -117,6 +119,7 @@ export function PlanReview({
             </Typography>
             <CheckPanel items={items} />
             <ProgramReview report={programWindows(schedule)} eventId={eventId} />
+            <ProgramReview report={recorded} eventId={eventId} />
         </Stack>
     )
 }

@@ -6636,7 +6636,10 @@
     "releaseSnapshot": "Status {{date}} · Afsluttede løb med eller uden planlagt start – {{total}}",
     "releaseAction": "Afventer frigivelse – {{total}}. Åbn konkurrencen, og gennemgå resultatet i menuen for det enkelte løb.",
     "releaseClear": "Alle kontrollerede resultater er frigivet.",
-    "releaseEmpty": "Ingen løb er afsluttet endnu."
+    "releaseEmpty": "Ingen løb er afsluttet endnu.",
+    "recordedProgram": "Afsluttede løb overlapper med planlagte programpunkter",
+    "recordedHint": "Tiden fra registreret start til afslutning af løbet sammenlignes med den aktuelle tidsplan. Løbet kan være afsluttet efter sidste målgang.",
+    "invalidInterval": "Tiderne kan ikke sammenlignes · Tjek start og afslutning for disse løb"
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",

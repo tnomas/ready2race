@@ -52,11 +52,20 @@ export function ProgramReview({
         <CheckPanel
             items={[
                 {
-                    id: 'program',
+                    id: report.recorded ? 'recordedProgram' : 'program',
                     severity: report.added ? 'warning' : 'info',
-                    title: first ? t('operations.programTitle') : t('operations.programClear'),
+                    title: report.recorded
+                        ? t('operations.recordedProgram')
+                        : first
+                          ? t('operations.programTitle')
+                          : t('operations.programClear'),
                     detail: (
                         <>
+                            {report.recorded && (
+                                <Typography variant="body2">
+                                    {t('operations.recordedHint')}
+                                </Typography>
+                            )}
                             {preview && (
                                 <Typography variant="body2">
                                     {t('operations.programComparison', {
