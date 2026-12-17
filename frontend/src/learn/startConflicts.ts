@@ -25,10 +25,22 @@ export function startsForCheck(
     matches: ReadonlyMap<string, CompetitionMatchDto>,
 ) {
     const starts: Start[] = []
+    const missingDuration: {id: string; label: string}[] = []
+    const outside: {
+        id: string
+        label: string
+        startNumber: number
+        offsetMs: number
+        duration: number
+    }[] = []
     let unavailable = 0,
         checked = 0,
         incomplete = 0
     for (const slot of activeRuns(schedule)) {
+        const label = runLabel(slot)
+        const duration =
+            slot.durationMinutes && slot.durationMinutes > 0 ? slot.durationMinutes : undefined
+        if (duration === undefined) missingDuration.push({id: slot.id, label})
         const match = slot.matchId ? matches.get(slot.matchId) : undefined
         const time = Date.parse(slot.startTime)
         if (
@@ -49,6 +61,17 @@ export function startsForCheck(
             .sort((a, b) => a.startNumber - b.startNumber)
         const initial = starts.length
         teams.forEach((team, index) => {
+            const offsetMs = index * (match.startTimeOffset ?? 0) * 1000
+            // Auch ein Boot ohne bekannte Personen braucht Platz im Zeitfenster.
+            if (duration !== undefined && offsetMs >= duration * 60000) {
+                outside.push({
+                    id: slot.id,
+                    label,
+                    startNumber: team.startNumber,
+                    offsetMs,
+                    duration,
+                })
+            }
             const people = team.namedParticipants.flatMap(group =>
                 group.participants.map(p => ({
                     id: p.participantId,
@@ -56,17 +79,13 @@ export function startsForCheck(
                 })),
             )
             if (!people.length) return
-            const offsetMs = index * (match.startTimeOffset ?? 0) * 1000
             starts.push({
                 id: slot.id,
                 registrationId: team.registrationId,
-                label: runLabel(slot),
+                label,
                 time: time + offsetMs,
                 offsetMs,
-                end:
-                    slot.durationMinutes && slot.durationMinutes > 0
-                        ? time + slot.durationMinutes * 60000
-                        : undefined,
+                end: duration !== undefined ? time + duration * 60000 : undefined,
                 people: [...new Map(people.map(p => [p.id, p])).values()],
             })
         })
@@ -76,7 +95,7 @@ export function startsForCheck(
             if (starts.length - initial < teams.length) incomplete++
         }
     }
-    return {starts, unavailable, checked, incomplete}
+    return {starts, unavailable, checked, incomplete, missingDuration, outside}
 }
 
 /** Alle Paare im Zeitfenster, auch bei drei Starts in kurzem Abstand. Der Grenzwert selbst ist zulässig. */

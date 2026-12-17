@@ -6612,7 +6612,10 @@
     "runGone": "Løbet findes ikke længere i den aktuelle tidsplan. Tjek den nye tidsplan.",
     "exactGap": "{{minutes}} min. {{seconds}} sek. mellem starter",
     "partialTeams": "Der mangler besætninger i {{total}} løb. Kun kendte deltagere er kontrolleret.",
-    "slotOverlap": "Det første tidsrum slutter kl. {{time}}."
+    "slotOverlap": "Det første tidsrum slutter kl. {{time}}.",
+    "noDuration": "Løb uden varighed ({{total}}) · Overlap kan kun kontrolleres delvist.",
+    "outsideSlot": "Startnummer {{number}} starter uden for tidsrummet",
+    "offsetHint": "Start efter {{minutes}} min. {{seconds}} sek. i et tidsrum på {{duration}} min. Kontrollér varighed og startinterval."
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",

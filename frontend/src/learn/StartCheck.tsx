@@ -120,6 +120,16 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
     const valid = /^\d+$/.test(minutes) && Number(minutes) <= 1440
     const report = valid ? compareShift(data.starts, rows ?? [], Number(minutes)) : null
     const conflicts = report?.current ?? []
+    const link = (run: {id: string; label: string}) => (
+        <RunLink close={close} eventId={rows ? undefined : eventId} target={'slot:' + run.id}>
+            {run.label}
+        </RunLink>
+    )
+    const limited =
+        data.unavailable > 0 ||
+        data.incomplete > 0 ||
+        data.missingDuration.length > 0 ||
+        data.outside.length > 0
     return (
         <Stack spacing={2} sx={{pt: 1}}>
             <Typography variant="body2">{t('operations.checkHint')}</Typography>
@@ -149,15 +159,40 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
                     {t('operations.partialTeams', {total: data.incomplete})}
                 </Alert>
             )}
+            {data.missingDuration.length > 0 && (
+                <Alert severity="info">
+                    <details>
+                        <summary style={{cursor: 'pointer'}}>
+                            {t('operations.noDuration', {total: data.missingDuration.length})}
+                        </summary>
+                        <ul>
+                            {data.missingDuration.map(run => (
+                                <li key={run.id}>{link(run)}</li>
+                            ))}
+                        </ul>
+                    </details>
+                </Alert>
+            )}
+            <CheckPanel
+                items={data.outside.map((run, i) => ({
+                    id: run.id + '-' + i,
+                    severity: 'warning',
+                    title: t('operations.outsideSlot', {number: run.startNumber}),
+                    detail: (
+                        <>
+                            {link(run)}
+                            <br />
+                            {t('operations.offsetHint', {
+                                minutes: Math.floor(run.offsetMs / 60000),
+                                seconds: (run.offsetMs / 1000) % 60,
+                                duration: run.duration,
+                            })}
+                        </>
+                    ),
+                }))}
+            />
             {valid && data.starts.length > 0 && (
-                <Alert
-                    severity={
-                        conflicts.length
-                            ? 'warning'
-                            : data.unavailable || data.incomplete
-                              ? 'info'
-                              : 'success'
-                    }>
+                <Alert severity={conflicts.length ? 'warning' : limited ? 'info' : 'success'}>
                     {t('operations.found', {total: conflicts.length})}
                 </Alert>
             )}

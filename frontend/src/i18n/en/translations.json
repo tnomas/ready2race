@@ -6612,7 +6612,10 @@
     "runGone": "This heat is no longer in the current schedule. Check the latest plan.",
     "exactGap": "Gap of {{minutes}} min {{seconds}} sec",
     "partialTeams": "Some lineups are missing in {{total}} heats. Only known participants were checked.",
-    "slotOverlap": "The first slot runs until {{time}}."
+    "slotOverlap": "The first slot runs until {{time}}.",
+    "noDuration": "Heats without a duration ({{total}}) · Overlaps can only be checked in part.",
+    "outsideSlot": "Start number {{number}} starts outside the time slot",
+    "offsetHint": "Start after {{minutes}} min {{seconds}} sec in a {{duration}} min slot. Check the duration and start interval."
   },
   "progression": {
     "title": "Who advances to which race?",

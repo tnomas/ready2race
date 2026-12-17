@@ -6612,7 +6612,10 @@
     "runGone": "Dieser Lauf ist im aktuellen Zeitplan nicht mehr zu finden. Prüfe den neuen Stand.",
     "exactGap": "{{minutes}} Min. {{seconds}} Sek. Abstand",
     "partialTeams": "In {{total}} Läufen fehlen einzelne Besetzungen. Nur bekannte Personen wurden geprüft.",
-    "slotOverlap": "Das erste Zeitfenster läuft noch bis {{time}} Uhr."
+    "slotOverlap": "Das erste Zeitfenster läuft noch bis {{time}} Uhr.",
+    "noDuration": "Läufe ohne Dauer ({{total}}) · Überschneidungen sind nur teilweise prüfbar.",
+    "outsideSlot": "Startnummer {{number}} startet außerhalb des Zeitfensters",
+    "offsetHint": "Start nach {{minutes}} Min. {{seconds}} Sek. bei {{duration}} Min. eingeplanter Dauer. Prüfe Dauer und Startabstand."
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",

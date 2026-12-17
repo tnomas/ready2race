@@ -105,3 +105,42 @@ it('findet verschachtelte Zeitfenster und erlaubt nahtlosen Wechsel', () => {
     )
     expect(conflicts.map(c => c.after.id)).toEqual(['b', 'c'])
 })
+
+it('erkennt Starts ab dem Ende des Zeitfensters auch ohne bekannte Besetzung', () => {
+    const startTime = '2027-01-02T10:00:00'
+    const schedule = {
+        slots: [{id: 'slot', matchId: 'm', state: 'LINKED', startTime, durationMinutes: 1}],
+    } as EventScheduleDto
+    const match = {
+        startTime,
+        startTimeOffset: 30,
+        teams: [2, 4, 8, 9, 10].map(startNumber => ({
+            startNumber,
+            deregistered: startNumber === 4,
+            namedParticipants: [],
+        })),
+    } as unknown as CompetitionMatchDto
+    const {outside, unavailable, missingDuration} = startsForCheck(
+        schedule,
+        new Map([['m', match]]),
+    )
+    expect(outside.map(r => [r.startNumber, r.offsetMs])).toEqual([
+        [9, 60000],
+        [10, 90000],
+    ])
+    expect(unavailable).toBe(1)
+    expect(missingDuration).toEqual([])
+})
+it('kennzeichnet unbekannte Dauer auch bei noch nicht angelegten Läufen', () => {
+    const schedule = {
+        slots: [null, 0, 10].map((durationMinutes, i) => ({
+            id: String(i),
+            durationMinutes,
+            state: 'WAITING',
+            startTime: '2027-01-01T10:00:00',
+        })),
+    } as EventScheduleDto
+    const result = startsForCheck(schedule, new Map())
+    expect(result.missingDuration.map(r => r.id)).toEqual(['0', '1'])
+    expect(result.outside).toEqual([])
+})

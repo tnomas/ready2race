@@ -64,3 +64,7 @@ Der Veranstaltungscheck verlinkt bei Renntag-Recht Klärungen, parallele Starts,
 ## Zehnter Abschnitt
 
 Die Startabstandsprüfung berücksichtigt Einzelstartversatz wie die Startliste nach Startnummer und ohne abgemeldete Boote. Zeitfenster werden ab Laufbeginn gerechnet, auch beim Verschieben. Ein Start vor Ende eines anderen geplanten Zeitfensters derselben Person ist ein Prüfhinweis. Die Anzeige nennt Sekunden und unvollständige Besetzungen. 2926 Frontendtests in 248 Dateien, Build und ESLint der geänderten Dateien bestanden. Nach dem Neustart waren die lokalen Dienste auf 5123 und 8080 nicht erreichbar. Die neue Anzeige noch im Browser prüfen. Als Nächstes Fälle mit fehlender Dauer und Start außerhalb des eigenen Zeitfensters gesondert darstellen. MaterialForTeamDto enthält keine stabile Stückkennung, deshalb keine Zuordnung über Nummer oder Beschriftung.
+
+## Elfter Abschnitt
+
+Fehlende Dauer erscheint als aufklappbare Liste, Einzelstarts ab dem Ende des eigenen Zeitfensters als Hinweis mit Startnummer, Versatz und Dauer. Auch Boote ohne bekannte Besetzung werden dabei berücksichtigt. Die Browserprobe des Startchecks mit synthetischen Daten bei 375 und 1366 Pixeln zeigte 45 Sekunden Abstand, Überlappung, Start genau am Zeitfensterende und die Liste ohne Dauer. Keine echte API oder schreibende Aktion. 2928 Tests in 248 Dateien, Build und ESLint bestanden.
