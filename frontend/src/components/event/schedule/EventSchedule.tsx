@@ -829,7 +829,12 @@ const EventSchedule = ({event}: Props) => {
                                                                             competitionId:
                                                                                 slot.competitionId!,
                                                                         }}
-                                                                        search={{tab: 'execution'}}
+                                                                        search={{
+                                                                            tab: 'execution',
+                                                                            match:
+                                                                                slot.matchId ??
+                                                                                undefined,
+                                                                        }}
                                                                         // Auf Wunsch je Gerät in
                                                                         // einem neuen Fenster (siehe
                                                                         // Einstellungs-Popover).

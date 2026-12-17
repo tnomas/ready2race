@@ -1,3 +1,4 @@
+import {useGuideSource} from '../../learn/useGuideSource'
 import {useRefreshAfterChange} from '@utils/eventChange/useRefreshAfterChange'
 import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket'
 import {stretchedPollMs} from '@utils/eventChange/eventChangePush'
@@ -119,6 +120,11 @@ const EventStartPage = ({
     useRefreshAfterChange(version, showRaceStatus, matchesPending, retryMatches)
     const matches = showRaceStatus && !offline ? loadedMatches : null
 
+    const stations = useGuideSource(
+        event.id,
+        apps.some(app => app.id === 'timing'),
+        signal => getTimingStations({signal, path: {eventId: event.id}}),
+    )
     const guide = daysError ? (
         <ErrorState
             dense
@@ -128,7 +134,13 @@ const EventStartPage = ({
     ) : daysPending ? (
         <LoadingState />
     ) : (
-        <EventGuide event={event} days={eventDays} version={version} connected={connected} />
+        <EventGuide
+            stations={stations}
+            event={event}
+            days={eventDays}
+            version={version}
+            connected={connected}
+        />
     )
     const range = eventDateRange(eventDays)
     const formatDay = (date: string) => format(parseISO(date), t('format.date'))
@@ -212,6 +224,11 @@ const EventStartPage = ({
                                 app={app}
                                 event={event}
                                 hasOwnRegistration={hasOwnRegistration}
+                                stationCount={
+                                    stations.error || stations.stale
+                                        ? undefined
+                                        : stations.data?.length
+                                }
                                 matches={matches ?? undefined}
                             />
                         ))}
@@ -266,7 +283,9 @@ const AppRow = ({
     event,
     hasOwnRegistration,
     matches,
+    stationCount,
 }: {
+    stationCount?: number
     app: VisibleEventApp
     event: EventDto
     hasOwnRegistration: boolean | null
@@ -332,6 +351,7 @@ const AppRow = ({
                             app={app}
                             event={event}
                             hasOwnRegistration={hasOwnRegistration}
+                            stationCount={stationCount}
                             matches={matches ?? undefined}
                         />
                     </Typography>
@@ -374,7 +394,9 @@ const AppStatus = ({
     event,
     hasOwnRegistration,
     matches,
+    stationCount,
 }: {
+    stationCount?: number
     app: VisibleEventApp
     event: EventDto
     hasOwnRegistration: boolean | null
@@ -391,13 +413,13 @@ const AppStatus = ({
                 t(app.descriptionKey)
             )
         case 'timing':
-            return (
-                <CountStatus kind={'timing'} eventId={event.id} fallback={t(app.descriptionKey)} />
-            )
+            return stationCount === undefined
+                ? t(app.descriptionKey)
+                : stationCount
+                  ? t('apps.status.timing.stations', {count: stationCount})
+                  : t('apps.status.timing.none')
         case 'boards':
-            return (
-                <CountStatus kind={'boards'} eventId={event.id} fallback={t(app.descriptionKey)} />
-            )
+            return <BoardStatus eventId={event.id} fallback={t(app.descriptionKey)} />
         case 'livestream':
             return <LivestreamStatus eventId={event.id} fallback={t(app.descriptionKey)} />
         case 'material':
@@ -453,29 +475,10 @@ const RaceOfficeStatus = ({
     return parts.join(' · ')
 }
 
-const CountStatus = ({
-    kind,
-    eventId,
-    fallback,
-}: {
-    kind: 'timing' | 'boards'
-    eventId: string
-    fallback: string
-}) => {
+const BoardStatus = ({eventId, fallback}: {eventId: string; fallback: string}) => {
     const {t} = useTranslation()
-    const {data} = useFetch<unknown[], unknown>(
-        signal =>
-            kind === 'timing'
-                ? getTimingStations({signal, path: {eventId}})
-                : getBoards({signal, path: {eventId}}),
-        {deps: [eventId, kind]},
-    )
+    const {data} = useFetch(signal => getBoards({signal, path: {eventId}}), {deps: [eventId]})
     if (!data) return fallback
-    if (kind === 'timing') {
-        return data.length > 0
-            ? t('apps.status.timing.stations', {count: data.length})
-            : t('apps.status.timing.none')
-    }
     return data.length > 0
         ? t('apps.status.boards.count', {count: data.length})
         : t('apps.status.boards.none')

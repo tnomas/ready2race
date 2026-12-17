@@ -104,7 +104,7 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
                 <TextLink
                     to={'/event/$eventId/competition/$competitionId'}
                     params={{eventId, competitionId: m.competitionId}}
-                    search={{tab: 'execution'}}>
+                    search={{tab: 'execution', match: m.matchId ?? undefined}}>
                     {t('event.raceDay.band.toExecution')}
                 </TextLink>
             )}

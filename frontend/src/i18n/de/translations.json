@@ -6625,7 +6625,18 @@
     "sourceTiming": "Zeitnahme",
     "sourceStale": "{{name}} · Aktualisierung fehlgeschlagen. Letzter Stand vom {{date}}.",
     "rescue": "Ungesicherte Zeiten anzeigen ({{total}})",
-    "retryBuffer": "Erneut auf dem Gerät speichern"
+    "retryBuffer": "Erneut auf dem Gerät speichern",
+    "courseUnknown": "Die Zeitnahmeposten konnten nicht geprüft werden.",
+    "courseBoth": "Start- und Zielposten fehlen. Prüfe, welche Posten du für die interne Zeitnahme brauchst.",
+    "courseStart": "Es gibt keinen Startposten. Prüfe, wie du den Start erfassen möchtest.",
+    "courseFinish": "Es gibt keinen Zielposten. Prüfe, wie du die Zielzeiten erfassen möchtest.",
+    "courseSetup": "Strecke einrichten",
+    "checkReleases": "Ergebnisfreigaben prüfen",
+    "releaseUnknown": "Die Prüfung ist unvollständig. Möglicherweise hat sich ein Lauf geändert.",
+    "releaseSnapshot": "Stand {{date}} · Beendete Läufe im Zeitplan und ohne Startzeit – {{total}}",
+    "releaseAction": "Offene Freigaben – {{total}}. Öffne den Wettkampf und prüfe das Ergebnis im Menü des jeweiligen Laufs.",
+    "releaseClear": "Alle geprüften Ergebnisse sind freigegeben.",
+    "releaseEmpty": "Noch kein Lauf beendet."
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",

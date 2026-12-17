@@ -6625,7 +6625,18 @@
     "sourceTiming": "Tidtagning",
     "sourceStale": "{{name}} · Opdatering mislykkedes. Senest bekræftet {{date}}.",
     "rescue": "Vis tider, der ikke er gemt ({{total}})",
-    "retryBuffer": "Prøv at gemme på enheden igen"
+    "retryBuffer": "Prøv at gemme på enheden igen",
+    "courseUnknown": "Kunne ikke kontrollere tidtagningsposterne.",
+    "courseBoth": "Der mangler start- og målposter. Tjek, hvilke poster du skal bruge til intern tidtagning.",
+    "courseStart": "Der er ingen startpost. Tjek, hvordan du vil registrere starten.",
+    "courseFinish": "Der er ingen målpost. Tjek, hvordan du vil registrere måltiderne.",
+    "courseSetup": "Indstil bane",
+    "checkReleases": "Tjek frigivelse af resultater",
+    "releaseUnknown": "Kontrollen er ufuldstændig. Et løb kan være ændret.",
+    "releaseSnapshot": "Status {{date}} · Afsluttede løb med eller uden planlagt start – {{total}}",
+    "releaseAction": "Afventer frigivelse – {{total}}. Åbn konkurrencen, og gennemgå resultatet i menuen for det enkelte løb.",
+    "releaseClear": "Alle kontrollerede resultater er frigivet.",
+    "releaseEmpty": "Ingen løb er afsluttet endnu."
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",

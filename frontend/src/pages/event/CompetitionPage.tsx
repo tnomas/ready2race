@@ -72,7 +72,7 @@ const CompetitionContent = () => {
 
     const {eventId} = eventRoute.useParams()
     const {competitionId} = competitionRoute.useParams()
-    const {tab} = competitionIndexRoute.useSearch()
+    const {tab, match} = competitionIndexRoute.useSearch()
 
     const {
         data: eventData,
@@ -249,6 +249,7 @@ const CompetitionContent = () => {
             case 'execution':
                 return (
                     <CompetitionExecution
+                        focusMatchId={match}
                         autoRefresh={{
                             enabled: eventData.executionAutoRefresh,
                             seconds: eventData.executionAutoRefreshSeconds,

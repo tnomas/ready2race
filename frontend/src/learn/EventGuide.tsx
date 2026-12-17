@@ -1,3 +1,5 @@
+import {ReleaseCheck} from './ReleaseCheck'
+import {courseHint} from './eventChecks'
 import {useRefreshAfterChange} from '@utils/eventChange/useRefreshAfterChange'
 import {stretchedPollMs} from '@utils/eventChange/eventChangePush'
 import {StartCheck} from './StartCheck'
@@ -11,7 +13,7 @@ import {Box, Button, LinearProgress, Stack, Typography, Alert} from '@mui/materi
 import {useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {getWorkShifts, getCompetitions, getEventSchedule, getEventTimingConfig} from '@api/sdk.gen'
-import type {EventDto} from '@api/types.gen'
+import type {TimingStationDto, EventDto} from '@api/types.gen'
 import {useGuideSource} from './useGuideSource'
 import {ButtonLink} from '@components/ui'
 import {useUser} from '@contexts/user/UserContext'
@@ -32,8 +34,14 @@ import {useLocation} from '@tanstack/react-router'
 import type {CrumbLink} from '@utils/navigation/breadcrumbs'
 import {planStatus} from './guide'
 
-type GuideProps = {event: EventDto; days: string[]; version: number; connected: boolean}
-export function EventGuide({event, days, version, connected}: GuideProps) {
+type GuideProps = {
+    stations: ReturnType<typeof useGuideSource<TimingStationDto[], unknown>>
+    event: EventDto
+    days: string[]
+    version: number
+    connected: boolean
+}
+export function EventGuide({stations, event, days, version, connected}: GuideProps) {
     const user = useUser()
     const timing = useAppActive('timing') && user.checkPrivilege(updateTimingGlobal)
     if (
@@ -50,6 +58,7 @@ export function EventGuide({event, days, version, connected}: GuideProps) {
         return null
     return (
         <Preparation
+            stations={stations}
             version={version}
             connected={connected}
             timing={timing}
@@ -60,7 +69,14 @@ export function EventGuide({event, days, version, connected}: GuideProps) {
     )
 }
 
-function Preparation({event, days, timing, version, connected}: GuideProps & {timing: boolean}) {
+function Preparation({
+    stations,
+    event,
+    days,
+    timing,
+    version,
+    connected,
+}: GuideProps & {timing: boolean}) {
     const {t} = useTranslation(undefined, {keyPrefix: 'learning.guide'})
     const user = useUser()
     const {t: label} = useTranslation()
@@ -153,7 +169,10 @@ function Preparation({event, days, timing, version, connected}: GuideProps & {ti
             search: {setup: 'basics'},
             ...workplaceLinkProps(id, 'leitstand'),
         })
+    const internal = timing && system.data?.timingSystem === 'INTERN'
+    const hint = internal && stations.data && !stations.stale ? courseHint(stations.data) : null
     const refresh = () => {
+        if (internal) stations.reload()
         if (loadPlan) {
             list.reload()
             schedule.reload()
@@ -280,6 +299,11 @@ function Preparation({event, days, timing, version, connected}: GuideProps & {ti
                                                 </ButtonLink>
                                             )}
                                             {execution && <StartCheck eventId={id} />}
+                                            {execution &&
+                                                event.resultsRequireRelease &&
+                                                user.checkPrivilege(updateResultGlobal) && (
+                                                    <ReleaseCheck eventId={id} />
+                                                )}
                                             {loadShifts && (
                                                 <ButtonLink
                                                     to="/event/$eventId"
@@ -334,6 +358,29 @@ function Preparation({event, days, timing, version, connected}: GuideProps & {ti
                                 <ButtonLink {...next.link} variant="contained" sx={{my: 1.5}}>
                                     {next.name}
                                 </ButtonLink>
+                            )}
+                            {internal && (stations.error || stations.stale) && (
+                                <Alert
+                                    severity="warning"
+                                    action={
+                                        <Button onClick={stations.reload}>{t('retry')}</Button>
+                                    }>
+                                    {label('operations.courseUnknown')}
+                                </Alert>
+                            )}
+                            {hint && (
+                                <Alert severity="info" sx={{my: 1}}>
+                                    {label(`operations.${hint}`)}
+                                    <Box>
+                                        <ButtonLink
+                                            to="/event/$eventId/timing/leitstand"
+                                            params={{eventId: id}}
+                                            search={{setup: 'course'}}
+                                            {...workplaceLinkProps(id, 'leitstand')}>
+                                            {label('operations.courseSetup')}
+                                        </ButtonLink>
+                                    </Box>
+                                </Alert>
                             )}
                             <Box
                                 component="details"

@@ -134,10 +134,7 @@ type Props = CompetitionScopeProps & {
      */
     autoRefresh: AutoRefreshConfig
     /**
-     * Lauf, zu dessen Karte die Seite nach dem Laden springen soll — gesetzt nur im
-     * eingebetteten Einsatz (Veranstaltungs-Modus des Zeitplan-Tabs), wenn dort eine Zeile mit
-     * materialisiertem Lauf angeklickt wurde. Auf der Wettkampf-Seite bleibt das Prop leer und
-     * alles beim Alten.
+     * Zielkarte aus dem Zeitplan, dem Renntag oder der Prüfung offener Freigaben.
      */
     focusMatchId?: string | null
     /**
@@ -347,6 +344,9 @@ const CompetitionExecution = ({
             }
             focusScrolledRef.current = focusMatchId
             const container = scrollContainerOf(el)
+            const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? 'instant'
+                : 'smooth'
             if (container) {
                 const elementTop =
                     el.getBoundingClientRect().top -
@@ -359,10 +359,10 @@ const CompetitionExecution = ({
                         container.clientHeight,
                         container.scrollHeight,
                     ),
-                    behavior: 'smooth',
+                    behavior,
                 })
             } else {
-                el.scrollIntoView({behavior: 'smooth', block: 'center'})
+                el.scrollIntoView({behavior, block: 'center'})
             }
             setHighlightedMatchId(focusMatchId)
             if (focusHighlightTimeoutRef.current != null) {

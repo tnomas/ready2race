@@ -50,7 +50,7 @@ export const COMPETITION_TAB_LABEL_KEYS = {
 export const isCompetitionTab = (value: unknown): value is CompetitionTab =>
     typeof value === 'string' && (COMPETITION_PAGE_TABS as readonly string[]).includes(value)
 
-export type CompetitionSearch = {tab?: CompetitionTab}
+export type CompetitionSearch = {tab?: CompetitionTab; match?: string}
 
 /**
  * Für `competitionIndexRoute.validateSearch`: unbekannte Reiter fallen weg. Ob die Person den
@@ -59,6 +59,10 @@ export type CompetitionSearch = {tab?: CompetitionTab}
  */
 export const validateCompetitionSearch = (search: Record<string, unknown>): CompetitionSearch => ({
     tab: isCompetitionTab(search.tab) ? search.tab : undefined,
+    match:
+        search.tab === 'execution' && typeof search.match === 'string' && search.match.trim()
+            ? search.match
+            : undefined,
 })
 
 export type CompetitionTabViewer = {

@@ -16,8 +16,8 @@ import {
 } from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {format} from 'date-fns'
-import type {CompetitionMatchDto} from '@api/types.gen'
-import {getCompetitionExecutionProgress, getEventSchedule} from '@api/sdk.gen'
+import {executionMatches} from './executionCheck'
+import {getEventSchedule} from '@api/sdk.gen'
 import {CheckPanel, ErrorState} from '@components/ui'
 import {activeRuns} from './operations'
 import {startsForCheck, compareShift, type ShiftTimes} from './startConflicts'
@@ -61,28 +61,10 @@ async function load(eventId: string, signal: AbortSignal, rows?: ShiftTimes) {
     const times = new Map(schedule.slots.map(s => [s.id, Date.parse(s.startTime)]))
     if (rows?.some(r => times.get(r.slotId) !== Date.parse(r.oldStartTime)))
         throw new Error('preview-stale')
-    const ids = [
-        ...new Set(
-            activeRuns(schedule).flatMap(s =>
-                s.matchId && s.competitionId ? [s.competitionId] : [],
-            ),
-        ),
-    ]
-    const matches = new Map<string, CompetitionMatchDto>()
-    const worker = async () => {
-        while (!signal.aborted) {
-            const competitionId = ids.pop()
-            if (!competitionId) return
-            const {data} = await getCompetitionExecutionProgress({
-                path: {eventId, competitionId},
-                signal,
-            })
-            if (!data) throw Error()
-            for (const round of data.rounds)
-                for (const match of round.matches) matches.set(match.id, match)
-        }
-    }
-    await Promise.all([worker(), worker()])
+    const ids = activeRuns(schedule).flatMap(s =>
+        s.matchId && s.competitionId ? [s.competitionId] : [],
+    )
+    const matches = await executionMatches(eventId, ids, signal)
     return {...startsForCheck(schedule, matches), program: programWindows(schedule, rows)}
 }
 function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; close: () => void}) {

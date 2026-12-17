@@ -166,6 +166,12 @@ describe('resolveCompetitionTab', () => {
 })
 
 describe('validateCompetitionSearch', () => {
+    test('übernimmt die Laufkennung nur für die Durchführung', () => {
+        expect(validateCompetitionSearch({tab: 'execution', match: 'a'}).match).toBe('a')
+        for (const match of [null, 42, '  ', ['a']])
+            expect(validateCompetitionSearch({tab: 'execution', match}).match).toBeUndefined()
+        expect(validateCompetitionSearch({tab: 'setup', match: 'a'}).match).toBeUndefined()
+    })
     test('nimmt bekannte Reiter, verwirft alles andere', () => {
         for (const tab of COMPETITION_PAGE_TABS) {
             expect(validateCompetitionSearch({tab})).toEqual({tab})

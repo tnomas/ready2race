@@ -6625,7 +6625,18 @@
     "sourceTiming": "Timing",
     "sourceStale": "{{name}} · Update failed. Last confirmed on {{date}}.",
     "rescue": "Show unsaved times ({{total}})",
-    "retryBuffer": "Retry saving on this device"
+    "retryBuffer": "Retry saving on this device",
+    "courseUnknown": "Could not check the timing stations.",
+    "courseBoth": "No start or finish stations yet. Check which stations your internal timing needs.",
+    "courseStart": "No start station yet. Check how you want to record the start.",
+    "courseFinish": "No finish station yet. Check how you want to record finish times.",
+    "courseSetup": "Set up course",
+    "checkReleases": "Check result releases",
+    "releaseUnknown": "The check is incomplete. A race may have changed.",
+    "releaseSnapshot": "As of {{date}} · Finished races with or without a scheduled start – {{total}}",
+    "releaseAction": "Pending releases – {{total}}. Open the competition and review the result in the race menu.",
+    "releaseClear": "All checked results have been released.",
+    "releaseEmpty": "No races have finished yet."
   },
   "progression": {
     "title": "Who advances to which race?",

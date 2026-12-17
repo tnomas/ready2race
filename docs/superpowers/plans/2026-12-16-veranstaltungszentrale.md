@@ -88,3 +88,9 @@ Wenn lokale Warteschlange und Übertragung ausfallen, hält der Zeitnahmeposten 
 ## Sechzehnter Abschnitt
 
 Der öffentliche Anmeldungstest zeigte bei de-DE ohne gespeicherte Wahl eine englische Oberfläche. Die Erkennung normalisiert regionale Sprachcodes vor dem Abgleich und setzt die Sprachangabe für Screenreader. Eine gespeicherte Sprachwahl bleibt erhalten. In der lokalen Browserprobe mit anonymer Testantwort waren Verwaltung und Helfer-App auf Deutsch sowie die Verwaltung mit da-DK auf Dänisch. 2950 Tests in 252 Dateien, Build und ESLint bestanden. Keine Migration. Noch nicht geprüft sind reale Screenreader und der Wechsel einer bereits installierten PWA mit altem Cache. Nächster geplanter Schritt ist der rollenabhängige Check offener Ergebnisfreigaben und der Zeitnahmeposten mit konkreten Lösungswegen.
+
+## Siebzehnter Abschnitt
+
+Der Veranstaltungscheck weist bei interner Zeitnahme auf fehlende Start- und Zielposten hin und führt zur Strecke. Die App-Kachel nutzt dieselbe Datenquelle. Das ist keine Aussage über verbundene Geräte. Wer Renntag und Ergebnisse bearbeiten darf, kann bei Freigabepflicht die beendeten Läufe mit und ohne Startzeit prüfen. Der Dialog prüft auf Anforderung, meldet unvollständige Antworten und ändert keine Freigaben. Zeitplan, Renntag und Freigabeprüfung übergeben die Laufkennung an die bestehende Hervorhebung in der Durchführung.
+
+2955 Tests in 253 Dateien, Build und ESLint bestanden. Im isolierten Browser bei 375 und 1366 Pixeln wechselte die Prüfung mit synthetischen Antworten von 503 über offene Freigabe zur bestätigten Freigabe. Die Zieladresse enthielt die richtige Laufkennung. Kein Test des Scrollens am echten Wettkampf oder mit mehreren Geräten. Keine Migration. Offen bleiben unter anderem Geräteverbindung, Druckunterlagen und die Mehrpersonenprobe. Als Nächstes sollen die noch offenen Konflikte der Zeitplanung und die Übung für Ausfälle vertieft werden.
