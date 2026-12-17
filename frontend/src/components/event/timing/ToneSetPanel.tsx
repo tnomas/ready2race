@@ -138,9 +138,6 @@ const ToneSetPanel = ({eventId, onChanged}: ToneSetPanelProps) => {
 
     return (
         <Box>
-            <Typography variant={'subtitle2'} gutterBottom>
-                <Trans i18nKey={'event.timing.toneSets.title'} />
-            </Typography>
             <Typography variant={'body2'} color={'text.secondary'}>
                 <Trans i18nKey={'event.timing.toneSets.hint'} />
             </Typography>

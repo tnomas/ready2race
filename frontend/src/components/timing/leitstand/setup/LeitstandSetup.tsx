@@ -12,20 +12,28 @@ type Props = {
     part: LeitstandSetupPart
     stations: TimingStationDto[]
     refetchStations: () => void
-    /** Der Stand der Posten konnte nicht geladen werden. */
     stationsUnavailable: boolean
 }
 
-/**
- * Der Leitstand im Zustand „Einrichten" (ADR-0118). Der Hintergrund trägt ein feines Raster — wie
- * ein Bauplan —, damit man nie verwechselt, ob man gerade einrichtet oder Zeiten führt.
- */
 const LeitstandSetup = ({eventId, part, stations, refetchStations, stationsUnavailable}: Props) => {
     // Was Abläufe oder Grundlagen ändern, bestimmt die Auswahl im Profilbaum.
     const [profilesKey, setProfilesKey] = useState(0)
     const bump = () => setProfilesKey(Date.now())
     return (
-        <Box sx={{maxWidth: 1280, mx: 'auto'}}>
+        <Box
+            sx={{
+                maxWidth: 1280,
+                mx: 'auto',
+                ...(part === 'basics' || part === 'profiles'
+                    ? {
+                          bgcolor: 'background.paper',
+                          border: 1,
+                          borderColor: 'divider',
+                          borderRadius: 2,
+                          p: {xs: 1.5, sm: 3},
+                      }
+                    : {}),
+            }}>
             {part === 'course' && (
                 <CourseSetup
                     eventId={eventId}

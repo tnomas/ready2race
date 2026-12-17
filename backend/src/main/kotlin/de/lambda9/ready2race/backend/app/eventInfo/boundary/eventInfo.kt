@@ -46,6 +46,10 @@ private fun ApplicationCall.mayIncludeClarification(eventId: UUID): App<Nothing,
         }
     }
 
+/** Die Vorschau gilt nur mit Anzeigenrecht in genau dieser Veranstaltung. */
+private fun ApplicationCall.speakerPreview(): App<Nothing, Boolean> =
+    authenticate(Privilege.ReadBoardGlobal).map { true }.recoverDefault { false }
+
 /** READ RESULT GLOBAL im Kontext der Anfrage – sonst (auch unangemeldet) false. */
 private fun ApplicationCall.mayReadUnreleasedResults(): App<Nothing, Boolean> =
     authenticate(Privilege.ReadResultGlobal).map { true }.recoverDefault { false }
@@ -62,7 +66,8 @@ fun Route.eventInfo() {
                     val eventId = !pathParam("eventId", uuid)
                     val limit = !queryParam("limit", { publicListLimit(it) })
 
-                    EventInfoService.getUpcomingCompetitionMatches(eventId, limit)
+                    val preview = !optionalQueryParam("speakerPreview", boolean) ?: false
+                    EventInfoService.getUpcomingCompetitionMatches(eventId, limit, speakerPreview = preview && !speakerPreview())
                 }
             }
 
@@ -80,7 +85,8 @@ fun Route.eventInfo() {
                     val requested = !optionalQueryParam("includeUnreleased", boolean) ?: false
                     val includeUnreleased = requested && !mayReadUnreleasedResults()
 
-                    EventInfoService.getLatestMatchResults(eventId, limit, competitionId, matchId, includeUnreleased)
+                    val preview = !optionalQueryParam("speakerPreview", boolean) ?: false
+                    EventInfoService.getLatestMatchResults(eventId, limit, competitionId, matchId, includeUnreleased, speakerPreview = preview && !speakerPreview())
                 }
             }
 
@@ -98,7 +104,8 @@ fun Route.eventInfo() {
                     val requested = !optionalQueryParam("includeClarification", boolean) ?: false
                     val includeClarification = requested && !mayIncludeClarification(eventId)
 
-                    EventInfoService.getRunningMatches(eventId, limit, includeClarification)
+                    val preview = !optionalQueryParam("speakerPreview", boolean) ?: false
+                    EventInfoService.getRunningMatches(eventId, limit, includeClarification, speakerPreview = preview && !speakerPreview())
                 }
             }
 

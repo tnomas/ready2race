@@ -192,12 +192,16 @@ const EventStartPage = ({
                 actions={actions}
             />
             <Stack spacing={3}>
-                {guide}
-                <OfficeCheck
-                    key={event.id}
-                    event={event}
-                    areas={apps.find(a => a.id === 'raceOffice')?.visibleAreas.map(a => a.id) ?? []}
-                />
+                <Stack spacing={1} sx={{'&:empty': {display: 'none'}}}>
+                    {guide}
+                    <OfficeCheck
+                        key={event.id}
+                        event={event}
+                        areas={
+                            apps.find(a => a.id === 'raceOffice')?.visibleAreas.map(a => a.id) ?? []
+                        }
+                    />
+                </Stack>
                 {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
                 )}

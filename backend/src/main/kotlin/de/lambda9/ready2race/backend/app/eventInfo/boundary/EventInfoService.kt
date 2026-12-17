@@ -95,8 +95,9 @@ object EventInfoService {
         // freigegebene Ergebnisse (ADR-0122). Ohne: beendete, nicht freigegebene Läufe kommen als
         // „Ergebnis folgt“ ohne Plätze und Zeiten.
         includeUnreleased: Boolean = false,
+        speakerPreview: Boolean = false,
     ): App<EventInfoProblem, ApiResponse.ListDto<LatestMatchResultInfo>> = KIO.comprehension {
-        !requirePublished(eventId)
+        if (!speakerPreview) !requirePublished(eventId)
         getLatestMatchResults(
             eventId, limit, competitionId, !clubShortNames(), matchId,
             release = if (includeUnreleased) ResultReleaseView.ALL else ResultReleaseView.WITH_PENDING,
@@ -166,8 +167,9 @@ object EventInfoService {
     fun getUpcomingCompetitionMatches(
         eventId: UUID,
         limit: Int = 10,
+        speakerPreview: Boolean = false,
     ): App<EventInfoProblem, ApiResponse.ListDto<UpcomingCompetitionMatchInfo>> = KIO.comprehension {
-        !requirePublished(eventId)
+        if (!speakerPreview) !requirePublished(eventId)
         getUpcomingCompetitionMatches(eventId, limit, !clubShortNames())
     }
 
@@ -373,8 +375,9 @@ object EventInfoService {
         eventId: UUID,
         limit: Int = 10,
         includeClarification: Boolean = false,
+        speakerPreview: Boolean = false,
     ): App<EventInfoProblem, ApiResponse.ListDto<RunningMatchInfo>> = KIO.comprehension {
-        !requirePublished(eventId)
+        if (!speakerPreview) !requirePublished(eventId)
         getRunningMatches(eventId, limit, !clubShortNames(), includeClarification)
     }
 

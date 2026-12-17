@@ -81,7 +81,13 @@ const normalize = (s: string) =>
 export function matches(articles: Article[], query: string) {
     const words = normalize(query.trim()).split(/\s+/)
     return articles
-        .filter(a => words.every(w => normalize(a.title + ' ' + a.body).includes(w)))
+        .filter(a =>
+            words.every(w =>
+                normalize(
+                    a.title + ' ' + a.body + (a.topic === 'timing' ? ' RaceClocker' : ''),
+                ).includes(w),
+            ),
+        )
         .sort(
             (a, b) =>
                 Number(normalize(b.title).includes(words[0])) -

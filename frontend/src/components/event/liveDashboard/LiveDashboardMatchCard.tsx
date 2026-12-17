@@ -440,6 +440,7 @@ const LiveDashboardMatchCard = ({
                     </Typography>
                 )}
                 {(() => {
+                    if (!raceClockerAutoPull) return null
                     const pollStatus = raceClockerPollStatus(match)
                     if (pollStatus.kind === 'none' || pollStatus.kind === 'ok') return null
 

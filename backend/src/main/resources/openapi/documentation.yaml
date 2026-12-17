@@ -9402,9 +9402,12 @@ paths:
     get:
       operationId: getUpcomingMatches
       description: >-
-        Public, no login. Only published events are known here - an unpublished event answers
-        404 like a non-existent one.
+        Public, no login. Unpublished events return 404 except for speaker preview with READ BOARD GLOBAL in this event.
       parameters:
+        - name: speakerPreview
+          in: query
+          schema:
+            type: boolean
         - name: limit
           in: query
           required: true
@@ -9412,7 +9415,7 @@ paths:
             type: integer
             default: 10
             minimum: 1
-            maximum: 100
+            maximum: 500
       responses:
         200:
           description: Upcoming competition matches retrieved successfully
@@ -9452,9 +9455,12 @@ paths:
     get:
       operationId: getLatestMatchResults
       description: >-
-        Public, no login. Only published events are known here - an unpublished event answers
-        404 like a non-existent one.
+        Public, no login. Unpublished events return 404 except for speaker preview with READ BOARD GLOBAL in this event.
       parameters:
+        - name: speakerPreview
+          in: query
+          schema:
+            type: boolean
         - name: limit
           in: query
           required: true
@@ -9462,7 +9468,7 @@ paths:
             type: integer
             default: 10
             minimum: 1
-            maximum: 100
+            maximum: 500
       responses:
         200:
           description: Latest match results retrieved successfully
@@ -9483,9 +9489,12 @@ paths:
     get:
       operationId: getRunningMatches
       description: >-
-        Public, no login. Only published events are known here - an unpublished event answers
-        404 like a non-existent one.
+        Public, no login. Unpublished events return 404 except for speaker preview with READ BOARD GLOBAL in this event.
       parameters:
+        - name: speakerPreview
+          in: query
+          schema:
+            type: boolean
         - name: limit
           in: query
           required: true
@@ -9493,7 +9502,7 @@ paths:
             type: integer
             default: 10
             minimum: 1
-            maximum: 100
+            maximum: 500
         - name: includeClarification
           in: query
           required: false

@@ -1,4 +1,6 @@
-import {Stack} from '@mui/material'
+import {DisclosurePanel} from '@components/ui'
+import {useState} from 'react'
+import {Stack, Box} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {EventDto, ParticipantForEventDto, ParticipantTrackingDto} from '@api/types.gen.ts'
 import {readRegistrationGlobal} from '@authorization/privileges.ts'
@@ -14,6 +16,7 @@ type Props = {
 /** Bereich „Teilnehmende": Teilnehmer-Tabelle und (mit globalem Melde-Leserecht) Check-in-Protokoll. */
 const ParticipantsTab = ({event}: Props) => {
     const {t} = useTranslation()
+    const [open, setOpen] = useState(false)
     const user = useUser()
 
     const participantForEventProps = useEntityAdministration<ParticipantForEventDto>(
@@ -33,10 +36,14 @@ const ParticipantsTab = ({event}: Props) => {
                 title={t('event.participants')}
             />
             {user.checkPrivilege(readRegistrationGlobal) && (
-                <ParticipantTrackingLogTable
-                    {...participantTrackingProps.table}
+                <DisclosurePanel
                     title={t('club.participant.tracking.log')}
-                />
+                    open={open}
+                    onChange={setOpen}>
+                    <Box sx={{px: 2, pb: 2}}>
+                        <ParticipantTrackingLogTable {...participantTrackingProps.table} />
+                    </Box>
+                </DisclosurePanel>
             )}
         </Stack>
     )

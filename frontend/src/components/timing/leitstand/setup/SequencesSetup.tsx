@@ -1,3 +1,4 @@
+import {DisclosurePanel} from '@components/ui'
 import {Fragment, useState} from 'react'
 import {Box, Button, ButtonBase, IconButton, Paper, Stack, Tooltip, Typography} from '@mui/material'
 import Add from '@mui/icons-material/Add'
@@ -23,12 +24,13 @@ type Props = {
 /**
  * Abläufe (ADR-0118): jeder Zeitnahmetyp als Band Countdown → Start → Zwischenzeit → Ziel, der
  * Fehlstart als Abzweig. An jeder Stelle klingt, was dort wirklich klingt (▶). Die Ton-Sätze, aus
- * denen die Typen wählen, stehen daneben; bearbeitet werden Typ und Satz in ihren Dialogen.
+ * denen die Typen wählen, stehen über der Liste; bearbeitet werden Typ und Satz in ihren Dialogen.
  */
 const SequencesSetup = ({eventId, onChanged}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const {confirmAction} = useConfirmation()
+    const [sounds, setSounds] = useState(false)
     const [reloaded, setReloaded] = useState(0)
     const reload = () => {
         setReloaded(Date.now())
@@ -68,11 +70,19 @@ const SequencesSetup = ({eventId, onChanged}: Props) => {
             sx={{
                 display: 'grid',
                 gap: 2,
-                gridTemplateColumns: {xs: '1fr', lg: 'minmax(0, 2fr) minmax(300px, 1fr)'},
+                gridTemplateColumns: 'minmax(0,1fr)',
                 alignItems: 'start',
             }}>
+            <DisclosurePanel
+                title={t('event.timing.toneSets.title')}
+                open={sounds}
+                onChange={setSounds}>
+                <Box sx={{px: 2, pb: 2}}>
+                    <ToneSetPanel eventId={eventId} onChanged={reload} />
+                </Box>
+            </DisclosurePanel>
             <Stack spacing={2}>
-                <Stack direction={'row'} alignItems={'center'} spacing={1}>
+                <Stack direction={'row'} alignItems={'center'} flexWrap="wrap" gap={1}>
                     <Typography variant={'body2'} color={'text.secondary'} sx={{flex: 1}}>
                         {t('timing.setup.flows.hint')}
                     </Typography>
@@ -98,9 +108,6 @@ const SequencesSetup = ({eventId, onChanged}: Props) => {
                     />
                 ))}
             </Stack>
-            <Paper variant={'outlined'} sx={{p: 2}}>
-                <ToneSetPanel eventId={eventId} onChanged={() => setReloaded(Date.now())} />
-            </Paper>
 
             <TimingModeDialog
                 open={dialog.open}

@@ -4,7 +4,6 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    Divider,
     FormControlLabel,
     MenuItem,
     Stack,
@@ -209,125 +208,133 @@ const TimingModeDialog = ({open, onClose, eventId, entity, reloadData}: TimingMo
     }
 
     return (
-        <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+        <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
             <DialogTitle>
                 {t(entity === undefined ? 'event.timing.modes.add' : 'event.timing.modes.edit')}
             </DialogTitle>
-            <DialogContent>
-                <Stack spacing={3} sx={{mt: 1}}>
-                    <TextField
-                        label={t('event.timing.modes.name')}
-                        value={name}
-                        autoFocus
-                        required
-                        error={invalidField === 'name'}
-                        helperText={
-                            invalidField === 'name' ? t('common.form.required') : undefined
-                        }
-                        onChange={event => setName(event.target.value)}
-                    />
-                    {/* Startart: Der Erklärtext trägt die Unterscheidung, die sonst regelmäßig
+            <DialogContent dividers sx={{bgcolor: 'action.hover'}}>
+                <Stack spacing={2} sx={{'& .MuiInputBase-root': {bgcolor: 'background.paper'}}}>
+                    <Stack spacing={2} sx={{p: 2, bgcolor: 'background.paper', borderRadius: 2}}>
+                        <TextField
+                            label={t('event.timing.modes.name')}
+                            value={name}
+                            autoFocus
+                            required
+                            error={invalidField === 'name'}
+                            helperText={
+                                invalidField === 'name' ? t('common.form.required') : undefined
+                            }
+                            onChange={event => setName(event.target.value)}
+                        />
+                        {/* Startart: Der Erklärtext trägt die Unterscheidung, die sonst regelmäßig
                         falsch geraten wird — insbesondere, dass es keinen eigenen Massenstart
                         gibt, sondern nur die Welle, in der alle Boote stehen. */}
-                    <Stack spacing={1}>
-                        <Typography variant="body2" color="text.secondary">
-                            {t('event.timing.modes.startGrouping.label')}
-                        </Typography>
-                        <ToggleButtonGroup
-                            value={startGrouping}
-                            exclusive
-                            fullWidth
-                            onChange={(_, value: TimingStartGrouping | null) => {
-                                if (value !== null) setStartGrouping(value)
-                            }}>
-                            <ToggleButton value="EINZEL" className="cursor-pointer">
-                                {t('event.timing.modes.startGrouping.EINZEL')}
-                            </ToggleButton>
-                            <ToggleButton value="WELLE" className="cursor-pointer">
-                                {t('event.timing.modes.startGrouping.WELLE')}
-                            </ToggleButton>
-                        </ToggleButtonGroup>
-                        <Typography variant="body2" color="text.secondary">
-                            {t('event.timing.modes.startGrouping.help')}
-                        </Typography>
-                    </Stack>
-                    {/* Startsequenz: Nicht jeder Lauf wird von der App gestartet. Aus heißt, dass
+                        <Stack spacing={1}>
+                            <Typography variant="body2" color="text.secondary">
+                                {t('event.timing.modes.startGrouping.label')}
+                            </Typography>
+                            <ToggleButtonGroup
+                                size="small"
+                                color="primary"
+                                sx={{'& button': {textTransform: 'none'}}}
+                                value={startGrouping}
+                                exclusive
+                                fullWidth
+                                onChange={(_, value: TimingStartGrouping | null) => {
+                                    if (value !== null) setStartGrouping(value)
+                                }}>
+                                <ToggleButton value="EINZEL" className="cursor-pointer">
+                                    {t('event.timing.modes.startGrouping.EINZEL')}
+                                </ToggleButton>
+                                <ToggleButton value="WELLE" className="cursor-pointer">
+                                    {t('event.timing.modes.startGrouping.WELLE')}
+                                </ToggleButton>
+                            </ToggleButtonGroup>
+                            <Typography variant="body2" color="text.secondary">
+                                {t('event.timing.modes.startGrouping.help')}
+                            </Typography>
+                        </Stack>
+                        {/* Startsequenz: Nicht jeder Lauf wird von der App gestartet. Aus heißt, dass
                         das Start-Board für diesen Typ gar kein Countdown-Fenster anbietet — der
                         Schalter steht deshalb VOR den beiden Feldern, die er sperrt. */}
-                    <Stack spacing={0.5}>
-                        <FormControlLabel
-                            control={
-                                <Switch
-                                    checked={startSequenceEnabled}
-                                    className="cursor-pointer"
-                                    onChange={(_, checked) => setStartSequenceEnabled(checked)}
-                                />
-                            }
-                            label={t('event.timing.modes.startSequenceEnabled')}
-                        />
-                        <Typography variant="body2" color="text.secondary">
-                            {t('event.timing.modes.startSequenceEnabledHelp')}
-                        </Typography>
-                    </Stack>
-                    {/* Intervall und Vorlauf beschreiben die Startsequenz — startet die App den
+                        <Stack spacing={0.5}>
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        checked={startSequenceEnabled}
+                                        className="cursor-pointer"
+                                        onChange={(_, checked) => setStartSequenceEnabled(checked)}
+                                    />
+                                }
+                                label={t('event.timing.modes.startSequenceEnabled')}
+                            />
+                            <Typography variant="body2" color="text.secondary">
+                                {t('event.timing.modes.startSequenceEnabledHelp')}
+                            </Typography>
+                        </Stack>
+                        {/* Intervall und Vorlauf beschreiben die Startsequenz — startet die App den
                         Lauf nicht, wirken sie nirgends. Gesperrt statt versteckt: Die Werte
                         bleiben lesbar und kommen beim Wiedereinschalten zurück, und die Zeile in
                         der Typen-Liste lässt sie aus demselben Grund weg. */}
-                    <TextField
-                        type="number"
-                        label={t('event.timing.modes.intervalSeconds')}
-                        value={intervalInput}
-                        disabled={!startSequenceEnabled}
-                        error={invalidField === 'interval'}
-                        helperText={
-                            invalidField === 'interval'
-                                ? t('event.timing.modes.invalidInterval')
-                                : t('event.timing.modes.intervalHelp')
-                        }
-                        slotProps={{htmlInput: {min: 1}}}
-                        onChange={event => setIntervalInput(event.target.value)}
-                    />
-                    <TextField
-                        type="number"
-                        label={t('event.timing.modes.leadInSeconds')}
-                        value={leadInInput}
-                        disabled={!startSequenceEnabled}
-                        error={invalidField === 'leadIn'}
-                        helperText={
-                            invalidField === 'leadIn'
-                                ? t('event.timing.modes.invalidLeadIn')
-                                : t('event.timing.modes.leadInHelp')
-                        }
-                        slotProps={{htmlInput: {min: 0}}}
-                        onChange={event => setLeadInInput(event.target.value)}
-                    />
-                    {/* Fehlstart-Rückruf: der Schalter entscheidet, ob das Erfassungsboard des
+                        <Stack
+                            direction={{xs: 'column', sm: 'row'}}
+                            gap={2}
+                            sx={{'& > *': {flex: 1}}}>
+                            <TextField
+                                type="number"
+                                label={t('event.timing.modes.intervalSeconds')}
+                                value={intervalInput}
+                                disabled={!startSequenceEnabled}
+                                error={invalidField === 'interval'}
+                                helperText={
+                                    invalidField === 'interval'
+                                        ? t('event.timing.modes.invalidInterval')
+                                        : t('event.timing.modes.intervalHelp')
+                                }
+                                slotProps={{htmlInput: {min: 1}}}
+                                onChange={event => setIntervalInput(event.target.value)}
+                            />
+                            <TextField
+                                type="number"
+                                label={t('event.timing.modes.leadInSeconds')}
+                                value={leadInInput}
+                                disabled={!startSequenceEnabled}
+                                error={invalidField === 'leadIn'}
+                                helperText={
+                                    invalidField === 'leadIn'
+                                        ? t('event.timing.modes.invalidLeadIn')
+                                        : t('event.timing.modes.leadInHelp')
+                                }
+                                slotProps={{htmlInput: {min: 0}}}
+                                onChange={event => setLeadInInput(event.target.value)}
+                            />
+                        </Stack>
+                        {/* Fehlstart-Rückruf: der Schalter entscheidet, ob das Erfassungsboard des
                         START-Postens den Fehlstart überhaupt anbietet — und der Server lehnt ihn
                         ohne ihn auch ab. Was ein Fehlstart für die WERTUNG bedeutet, steht
                         woanders: im Regelwerk, und von Hand am Lauf. Genau das sagt der
                         Erklärtext, weil der Schalter sonst für eine Wertungsregel gehalten wird. */}
-                    <Stack spacing={0.5}>
-                        <FormControlLabel
-                            control={
-                                <Switch
-                                    checked={falseStartEnabled}
-                                    className="cursor-pointer"
-                                    onChange={(_, checked) => setFalseStartEnabled(checked)}
-                                />
-                            }
-                            label={t('event.timing.modes.falseStartEnabled')}
-                        />
-                        <Typography variant="body2" color="text.secondary">
-                            {t('event.timing.modes.falseStartEnabledHelp')}
-                        </Typography>
-                    </Stack>
+                        <Stack spacing={0.5}>
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        checked={falseStartEnabled}
+                                        className="cursor-pointer"
+                                        onChange={(_, checked) => setFalseStartEnabled(checked)}
+                                    />
+                                }
+                                label={t('event.timing.modes.falseStartEnabled')}
+                            />
+                            <Typography variant="body2" color="text.secondary">
+                                {t('event.timing.modes.falseStartEnabledHelp')}
+                            </Typography>
+                        </Stack>
 
-                    <Divider />
-
-                    {/* Ton-Satz: die Wahl, nicht die Töne. Gepflegt werden die Sätze weiter oben
+                        {/* Ton-Satz: die Wahl, nicht die Töne. Gepflegt werden die Sätze weiter oben
                         auf derselben Seite; „erbt" ist die Vorgabe und nennt den Satz, der dann
                         gilt — eine Vererbung, die ihr Ziel verschweigt, ist keine Hilfe. */}
-                    <Stack spacing={0.5}>
+                    </Stack>
+                    <Stack spacing={0.5} sx={{p: 2, bgcolor: 'background.paper', borderRadius: 2}}>
                         <TextField
                             select
                             label={t('event.timing.modes.toneSet')}
@@ -366,8 +373,8 @@ const TimingModeDialog = ({open, onClose, eventId, entity, reloadData}: TimingMo
                         trifft das Boot mit der niedrigsten Startnummer. Die Boots-Knöpfe am Board
                         tragen genau diese Zeichen als Hinweis — deshalb muss hier stehen, was
                         dort wirkt. */}
-                    <Stack spacing={1}>
-                        <Typography variant="body2" color="text.secondary">
+                    <Stack spacing={2} sx={{p: 2, bgcolor: 'background.paper', borderRadius: 2}}>
+                        <Typography variant="subtitle2">
                             {t('event.timing.modes.boatKeys.title')}
                         </Typography>
                         <Stack direction={{xs: 'column', sm: 'row'}} spacing={2}>

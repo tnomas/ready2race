@@ -191,9 +191,11 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
             <Typography variant={'subtitle2'} gutterBottom>
                 <Trans i18nKey={'event.timing.profiles.title'} />
             </Typography>
-            <Typography variant={'body2'} color={'text.secondary'}>
-                <Trans i18nKey={'event.timing.profiles.hint'} />
-            </Typography>
+            {!competitionId && (
+                <Typography variant={'body2'} color={'text.secondary'}>
+                    <Trans i18nKey={'event.timing.profiles.hint'} />
+                </Typography>
+            )}
         </Box>
     )
 
@@ -217,7 +219,13 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
             <Stack spacing={2}>
                 {heading}
                 <Alert variant={'outlined'} severity={'info'}>
-                    <Trans i18nKey={'event.timing.profiles.noOptions'} />
+                    <Trans
+                        i18nKey={
+                            tree.kind === 'RACE'
+                                ? 'event.timing.profiles.noRaces'
+                                : 'event.timing.profiles.noOptions'
+                        }
+                    />
                 </Alert>
             </Stack>
         )

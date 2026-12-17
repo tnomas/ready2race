@@ -271,7 +271,7 @@ const CompetitionContent = () => {
                 competitionId={competitionId}
                 activeTab={activeTab}
                 listVersion={dataVersion}
-                header={navigation => (
+                header={
                     <PageHeader
                         title={competitionLabelName(properties.identifier, properties.name)}
                         subtitle={subtitleParts.length > 0 ? subtitleParts.join(' · ') : undefined}
@@ -286,27 +286,20 @@ const CompetitionContent = () => {
                         }
                         breadcrumbs={breadcrumbs}
                         actions={
-                            navigation || mayEdit ? (
-                                <>
-                                    {navigation}
-                                    {mayEdit && (
-                                        <Button
-                                            variant={'outlined'}
-                                            startIcon={<EditOutlined />}
-                                            sx={{cursor: 'pointer'}}
-                                            onClick={() =>
-                                                competitionAdministration.table.openDialog(
-                                                    competitionData,
-                                                )
-                                            }>
-                                            {t('common.edit')}
-                                        </Button>
-                                    )}
-                                </>
+                            mayEdit ? (
+                                <Button
+                                    variant={'outlined'}
+                                    startIcon={<EditOutlined />}
+                                    sx={{cursor: 'pointer'}}
+                                    onClick={() =>
+                                        competitionAdministration.table.openDialog(competitionData)
+                                    }>
+                                    {t('common.edit')}
+                                </Button>
                             ) : undefined
                         }
                     />
-                )}>
+                }>
                 {visible.length > 1 && (
                     <TabSelectionContainer activeTab={activeTab} setActiveTab={switchTab}>
                         {visible.map(value => (

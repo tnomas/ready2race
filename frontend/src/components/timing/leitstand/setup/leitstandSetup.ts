@@ -1,9 +1,5 @@
-/**
- * Die Teile des Einrichtens im Leitstand (ADR-0118), in der Reihenfolge, in der man eine
- * Zeitnahme aufbaut: wo gestoppt wird (Strecke), wie ein Start klingt und abläuft (Abläufe), womit
- * jeder Wettkampf gestoppt wird (Profile), was für alles gilt (Grundlagen).
- */
-export const LEITSTAND_SETUP_PARTS = ['course', 'flows', 'profiles', 'basics'] as const
+/** Erst das System festlegen, dann die Strecke, Abläufe und ihre Zuordnung. */
+export const LEITSTAND_SETUP_PARTS = ['basics', 'course', 'flows', 'profiles'] as const
 export type LeitstandSetupPart = (typeof LEITSTAND_SETUP_PARTS)[number]
 
 /** `?setup=` lesen; Unbekanntes heißt „nicht einrichten". */

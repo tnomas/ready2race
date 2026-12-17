@@ -28,6 +28,32 @@ import kotlin.test.assertEquals
  */
 class BoardDeviceTokenAuthTest {
 
+    @Test
+    fun speakerPreviewRequiresBoardAccessAndAnExplicitRequest() = testApplicationComprehension {
+        val (eventId, userId) = !createTestEventWithAdmin()
+        val boardId = (!BoardService.createBoard(eventId, boardRequest("Anzeige"))).dto.id
+        val link = (!TimingDeviceTokenService.shareLinkForBoard(eventId, boardId, userId)).dto
+        val login = client.post("/api/login") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"email":"admin","password":"admin"}""")
+        }
+        val session = requireNotNull(login.headers["X-Api-Session"])
+        for (feed in listOf("upcoming-matches", "running-matches", "latest-match-results")) {
+            val path = "/api/event/$eventId/info/$feed?limit=500"
+            val preview = "$path&speakerPreview=true"
+            assertEquals(HttpStatusCode.NotFound, client.get(preview).status)
+            assertEquals(HttpStatusCode.NotFound, client.get(preview) {
+                header(TIMING_DEVICE_TOKEN_HEADER, link.token)
+            }.status)
+            assertEquals(HttpStatusCode.NotFound, client.get(path) {
+                header("X-Api-Session", session)
+            }.status)
+            assertEquals(HttpStatusCode.OK, client.get(preview) {
+                header("X-Api-Session", session)
+            }.status)
+        }
+    }
+
     private fun boardRequest(name: String) = BoardRequest(
         name = name,
         config = BoardConfig(

@@ -210,7 +210,12 @@ const SpeakerBoard = ({
         error: upcomingError,
         reload: reloadUpcoming,
     } = useFetch(
-        signal => getUpcomingMatches({signal, path: {eventId}, query: {limit: FETCH_LIMIT}}),
+        signal =>
+            getUpcomingMatches({
+                signal,
+                path: {eventId},
+                query: {speakerPreview: true, limit: FETCH_LIMIT},
+            }),
         {deps: [eventId, reloadInterval], autoReloadInterval: reloadInterval},
     )
 
@@ -225,7 +230,7 @@ const SpeakerBoard = ({
             getRunningMatches({
                 signal,
                 path: {eventId},
-                query: {limit: FETCH_LIMIT, includeClarification: true},
+                query: {speakerPreview: true, limit: FETCH_LIMIT, includeClarification: true},
             }),
         {deps: [eventId, reloadInterval], autoReloadInterval: reloadInterval},
     )
@@ -241,7 +246,7 @@ const SpeakerBoard = ({
             getLatestMatchResults({
                 signal,
                 path: {eventId},
-                query: {limit: FETCH_LIMIT, includeUnreleased: true},
+                query: {speakerPreview: true, limit: FETCH_LIMIT, includeUnreleased: true},
             }),
         {deps: [eventId, reloadInterval], autoReloadInterval: reloadInterval},
     )

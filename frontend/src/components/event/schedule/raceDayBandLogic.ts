@@ -283,7 +283,7 @@ export const bandMatchLabel = (m: BandMatch): string =>
         [m.competitionIdentifier, m.competitionShortName].filter(Boolean).join(' ') ||
             m.competitionName,
         m.roundName,
-        m.matchName,
+        m.matchName === m.roundName ? null : m.matchName,
     ]
         .filter(Boolean)
         .join(' · ')

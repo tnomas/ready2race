@@ -9,7 +9,7 @@ import {useTranslation} from 'react-i18next'
 import {format} from 'date-fns'
 import {getEventMatches} from '@api/sdk.gen.ts'
 import {ChainProgressionMode, EventScheduleDto} from '@api/types.gen.ts'
-import {readLiveDashboardGlobal, updateExecutionGlobal} from '@authorization/privileges.ts'
+import {updateExecutionGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {TextLink} from '@components/ui'
@@ -64,7 +64,6 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
     const user = useUser()
     const canCall = user.checkPrivilege(updateExecutionGlobal)
     const raceDaySettings = useSettingsLink(eventId, {section: 'raceDay'})
-    const canDashboard = user.checkPrivilege(readLiveDashboardGlobal)
     const [unplannedOpen, setUnplannedOpen] = useState(false)
 
     const needsMatches = canCall && !challengeEvent && schedule.unplannedSetupMatches.length > 0
@@ -95,11 +94,6 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
             direction={'row'}
             spacing={1.5}
             sx={{flexShrink: 0, typography: 'body2', '& a': {fontSize: 'inherit'}}}>
-            {canDashboard && (
-                <TextLink to={'/event/$eventId/liveDashboard'} params={{eventId}}>
-                    {t('event.raceDay.band.toDashboard')}
-                </TextLink>
-            )}
             {canCall && m.competitionId && (
                 <TextLink
                     to={'/event/$eventId/competition/$competitionId'}
@@ -147,8 +141,10 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
                 {bandMatchLabel(m)}
             </Typography>
             <StatusChip chip={matchStatusChip(m.status, m.startTime, now)} />
-            {links(m)}
-            {opts.call && callButton(m)}
+            <Stack direction="row" alignItems="center" gap={1.5} flexWrap="wrap">
+                {links(m)}
+                {opts.call && callButton(m)}
+            </Stack>
         </Box>
     )
 

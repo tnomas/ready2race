@@ -1,7 +1,7 @@
 import FinalizeRegistrations from '@components/event/competition/excecution/FinalizeRegistrations.tsx'
 import EventRegistrationTable from '@components/eventRegistration/EventRegistrationTable.tsx'
 import RegistrationMailDialog from '@components/eventRegistration/RegistrationMailDialog.tsx'
-import {Box, Button, Stack} from '@mui/material'
+import {Button, Stack} from '@mui/material'
 import {Email} from '@mui/icons-material'
 import {useState} from 'react'
 import {useEntityAdministration} from '@utils/hooks.ts'
@@ -39,7 +39,7 @@ const EventRegistrations = (props: Props) => {
     )
 
     return (
-        <Stack spacing={4}>
+        <Stack spacing={2}>
             {canReadFinalization && !props.eventDto.challengeEvent && (
                 <FinalizeRegistrations
                     registrationsFinalized={props.registrationsFinalized}
@@ -48,14 +48,17 @@ const EventRegistrations = (props: Props) => {
                     onFinalized={props.reloadEvent}
                 />
             )}
-            {canMail && (
-                <Box>
-                    <Button startIcon={<Email />} onClick={() => setMailDialogOpen(true)}>
-                        {t('event.registration.mail.open')}
-                    </Button>
-                </Box>
-            )}
             <EventRegistrationTable
+                customTableActions={
+                    canMail && (
+                        <Button
+                            variant="outlined"
+                            startIcon={<Email />}
+                            onClick={() => setMailDialogOpen(true)}>
+                            {t('event.registration.mail.open')}
+                        </Button>
+                    )
+                }
                 {...eventRegistrationProps.table}
                 title={t('event.registration.registrations')}
                 eventId={eventId}

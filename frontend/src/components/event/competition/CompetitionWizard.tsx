@@ -289,6 +289,11 @@ export default function CompetitionWizard({eventId, templates, closeDialog, relo
                             </Typography>
                         </Box>
                         {error && <Alert severity="error">{error}</Alert>}
+                        {step === 'basics' && (
+                            <Typography variant="body2">
+                                {w(templates.length ? 'reuseHint' : 'newHint')}
+                            </Typography>
+                        )}
                         {step === 'basics' && templates.length > 0 && (
                             <Box>
                                 <SelectionMenu

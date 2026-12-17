@@ -218,7 +218,7 @@
       "tableHint": {
         "1": "Kan tilføjes til systemgenererede dokumenter for at tilpasse visningen.",
         "2": "I de ",
-        "3": "globale indstillinger",
+        "3": "arrangørens standarder",
         "4": " kan tildelingerne foretages."
       },
       "template": "Dokumentskabelon",
@@ -242,7 +242,7 @@
         "bottom": "Bundmargin"
       },
       "assignments": {
-        "global": "Globalt tildelte skabeloner",
+        "global": "Arrangørens dokumentskabeloner",
         "event": "Skabeloner tildelt til arrangement"
       },
       "preview": {
@@ -257,7 +257,7 @@
     "document": {
       "template": {
         "assignments": {
-          "global": "Globalt tildelte diplomskabeloner",
+          "global": "Arrangørens diplomskabeloner",
           "error": {
             "typeMismatch": "This template does not match the certificate type and could not be assigned."
           }
@@ -662,7 +662,7 @@
       "id": "Deltager-ID",
       "cateringNotAllowed": "Denne person er ikke berettiget",
       "tracking": {
-        "log": "Statuslog for deltagere",
+        "log": "Historik for ind- og udtjekning",
         "entry": "Logindgang",
         "status": "Status",
         "filter": {
@@ -811,7 +811,7 @@
         "tabs": {
           "general": "Generelt",
           "registrations": "Tilmeldinger",
-          "teams": "Hold",
+          "teams": "Besætning og dokumentation",
           "setup": "Rundeplanlægning",
           "timing": "Tidtagning",
           "execution": "Afvikling",
@@ -1005,7 +1005,7 @@
           "required": "Gennemfør løb med kun ét hold",
           "lockedInfo": "Runden er allerede oprettet til afvikling. Du kan kun ændre senere runder, der endnu ikke er oprettet.",
           "isQualification": "Brug som kvalifikationsrunde",
-          "isQualificationHint": "Kvalifikationen ligger før knockout-runderne. RaceClocker søger først efter kvalifikationsresultater i tidskørslen og ellers i løbene.",
+          "isQualificationHint": "Kvalifikationen ligger før knockout-runderne.",
           "finals": {
             "long": {
               "final": {
@@ -1191,7 +1191,9 @@
           "partial": "Konkurrencen er oprettet, men rundeplanen kunne ikke gemmes. Prøv igen, eller tilføj den senere.",
           "retry": "Gem runder igen",
           "identifier": "Løbsnummer (kode)",
-          "addRole": "Tilføj en rolle"
+          "addRole": "Tilføj en rolle",
+          "reuseHint": "Brug en arrangørskabelon og tjek besætning, gebyrer og runder. Skabelonen ændres ikke.",
+          "newHint": "Der er ingen skabelon fra arrangøren. Oplysningerne gælder denne konkurrence."
         }
       },
       "execution": {
@@ -1262,7 +1264,7 @@
           "confirmation": {
             "title": "Nulstil løb?",
             "warning": "Advarsel: Dette løb nulstilles til ”aldrig kørt”. Slettes: den faktiske start, alle mål- og mellemtider, alle placeringer, diskvalifikationer og tidsstraffe for dette løb. Ved ekstern tidtagning eller manuel indtastning kan de ikke gendannes; ved intern tidtagning se nedenfor.",
-            "keeps": "Bevares: opstilling, baner og bådenes id'er — RaceClocker-tilknytningen forbliver gyldig, og løbet kan køres igen med det samme.",
+            "keeps": "Opstillinger, startnumre og båd-id’er bevares.",
             "marks": "Intern tidtagning: De tidsmarkeringer, der er registreret ved posterne, bevares og forbliver knyttet til dette løb; mellemtider beregnes igen ud fra dem. Skal løbet startes igen ved posterne, vælg „Fortryd start og start igen“ i løbets menu dér – det kasserer hele forsøget inklusive markeringerne.",
             "autoPull": "Den automatiske RaceClocker-hentning sættes på pause for dette løb — ellers ville næste hentning straks genindlæse de slettede resultater. Efter oprydning i RaceClocker genoptages bevidst via ”Genoptag automatisk hentning”.",
             "question": "Vil du virkelig nulstille løbet?"
@@ -1518,11 +1520,10 @@
         }
       },
       "timing": {
-        "tabTitle": "Tidtagning",
+        "tabTitle": "Ændringer for denne konkurrence",
         "inheritedHint": {
-          "1": "Tidtagningssystem og filformater gælder for hele stævnet og vedligeholdes ",
-          "2": "i kontrolpulten under Opsæt › Grundlag",
-          "3": ". Her tildeles kun, hvad denne konkurrence tages tid med."
+          "1": "System og formater gælder hele arrangementet. ",
+          "2": "Åbn grundindstillinger"
         },
         "incomplete": {
           "title": "Denne tidtagning er endnu ikke klar til brug",
@@ -1531,7 +1532,7 @@
         },
         "stations": {
           "title": "Poster på ruten",
-          "hint": "Hvilke tidtagningsposter denne konkurrence passerer, og ved hvilken meter. Start- og målposter må gerne føres med — starten ved 0, målet ved den samlede distance — så hele distancen er beskrevet. En mellemtid opstår dog kun ved poster af typen „Mellemtid“: ved målet måles den officielle tid, så der hverken står en mellemtid eller et tempo for den sidste strækning. Mellemtiderne ordnes efter meteren, ikke efter posternes rækkefølge på kontrolpulten. Posterne selv oprettes på kontrolpulten under Opsæt › Bane.",
+          "hint": "Vælg poster og afstand fra start. Kun mellemtidsposter giver mellemtider.",
           "distance": "Meter",
           "noStations": "Der er endnu ingen registrerende tidtagningsposter for dette arrangement. Visningsposter tilbydes ikke - de registrerer ingen tider.",
           "saved": "Poster på ruten gemt",
@@ -1964,8 +1965,8 @@
         "invalid": "Kontrollér de markerede toner: tidspunkt 0–60000 ms efter udløsning, tonehøjde 100–4000 Hz, varighed 20–10000 ms, efterklang 0–5000 ms, mindst én og højst 30 toner."
       },
       "toneSets": {
-        "title": "Tonesæt",
-        "hint": "Navngivne lydskabeloner for stævnet — for eksempel \"Højt til vandet\" og \"Stille til hallen\". Ét sæt bærer alle fire toner; en tidtagningstype vælger et sæt eller arver standardsættet. Vil du ændre tonerne for alle typer, ændrer du derfor ét sæt i stedet for hver enkelt type.",
+        "title": "Administrer fælles lydsæt",
+        "hint": "Et lydsæt styrer start, mellemtid, tyvstart og mål for alle forløb, der bruger det.",
         "none": "Endnu ingen tonesæt oprettet. Uden sæt afspiller alle poster de indbyggede toner — én tone for alle både.",
         "add": "Opret tonesæt",
         "edit": "Rediger tonesæt",
@@ -2009,10 +2010,10 @@
           "label": "Starttype",
           "EINZEL": "Enkeltstart",
           "WELLE": "Bølge",
-          "help": "Enkeltstart sender hver båd afsted for sig — en enkeltstart mod uret, hvor hver båd får sit eget starttidspunkt. Bølgestart sender flere både afsted sammen; alle både i en bølge deler ét starttidspunkt. Der findes ingen selvstændig massestart: den er en bølge, hvor alle løbets både står."
+          "help": "Enkeltstart giver hver båd sin egen tid. En bølge starter samlet. Massestart er én bølge med alle både."
         },
         "intervalSeconds": "Startinterval (sekunder)",
-        "intervalHelp": "Lad feltet stå tomt, hvis hver start udløses manuelt. Med en værdi følger starterne automatisk med dette interval (enkeltstart mod uret).",
+        "intervalHelp": "Lad stå tomt for manuelle starter.",
         "invalidInterval": "Intervallet skal være et helt tal på mindst 1 sekund — eller stå tomt for manuel start.",
         "leadInSeconds": "Nedtælling før start (sekunder)",
         "leadInHelp": "Nedtælling før den (første) start.",
@@ -2036,19 +2037,19 @@
           "invalid": "Kontrollér de markerede toner: tidspunkt 0–600 sekunder før start, tonehøjde 100–4000 Hz, varighed 20–10000 ms, efterklang 0–5000 ms, højst 30 toner."
         },
         "falseStartEnabled": "Tillad tilbagekaldelse ved tyvstart",
-        "falseStartEnabledHelp": "Kontakten afgør kun, om der overhovedet vises en tyvstart-knap på startposten. Til: Posten kan kalde løb af denne type tilbage — startsekvensen afbrydes, forsøget trækkes tilbage, og atletdisplayene blinker rødt. Fra: Knappen mangler, for eksempel ved enkeltstart mod uret, hvor ingen kalder feltet tilbage. Bedømmelsen af en tyvstart berøres ikke af den: Om den udløser straftid eller diskvalifikation følger af reglementet og indtastes manuelt på løbet. Denne kontakt griber ikke ind i bedømmelsen.",
+        "falseStartEnabledHelp": "Starteren kan afbryde og kalde tilbage. Registrer straf separat.",
         "startSequenceEnabled": "Startsekvens via appen",
-        "startSequenceEnabledHelp": "Til: Start-boardet danner en startsekvens med nedtælling og toner for løb af denne type. Fra: Ikke alle løb startes af appen — sendes et løb manuelt afsted fra broen, findes der intet nedtællingsvindue, og et board, der alligevel tilbyder et, inviterer til det forkerte greb. Startinterval og nedtælling før start virker så ikke.",
+        "startSequenceEnabledHelp": "Appen styrer nedtælling og startlyde. Slå fra ved manuel start.",
         "toneSet": "Tonesæt",
         "toneSetInherit": "Arver ({{name}})",
         "toneSetInheritNone": "Arver stævnets standardsæt",
         "toneSetLoading": "Indlæses …",
-        "toneSetHelp": "Hvilke fire toner løb af denne type laver: startsekvens, mellemtone, tyvstart-sekvens og måltone. Uden et eget valg gælder arrangementets standardsæt — en ændring i sættet når så alle typer, der arver det. Selve sættene står ved siden af forløbene.",
+        "toneSetHelp": "Arrangementets lydsæt bruges som standard.",
         "boatKeys": {
           "title": "Tastebelægning på målposten",
           "primary": "Første række",
           "secondary": "Anden række (valgfri)",
-          "help": "Tasterne, som målposten rammer bådene med — i positionsrækkefølge: det første tegn hører til båden med det laveste startnummer. To rækker, fordi man griber det, der er tættest på tastaturet; den anden må gerne stå tom. Store og små bogstaver er den samme tast, hver tast hører til præcis én båd, og mellemrumstasten holdes fri — den er den store registreringsknap. Højst seks tegn pr. række.",
+          "help": "Efter stigende startnummer. Højst seks tegn pr. række uden mellemrum eller gentagne taster.",
           "invalid": "Kontrollér venligst: Første række må ikke være tom, højst seks tegn pr. række, ingen mellemrum, og ingen tast to gange — heller ikke mellem de to rækker (store og små bogstaver tæller som samme tast)."
         }
       },
@@ -2088,18 +2089,18 @@
       },
       "profiles": {
         "title": "Tidtagningsprofiler",
-        "hint": "En tidtagningsprofil er det, der tages tid med: løbet ved RaceClocker, tidtagningstypen ved intern tidtagning. Den arves nedad fra stævnet — konkurrence, runde og heat kan afvige, og det mest specifikke niveau, der er sat, gælder. Hver ændring gemmes med det samme. Ombygges selve konkurrenceforløbet, mister dets heats deres egne profiler — en runde, der genskabes under afviklingen, beholder dem.",
+        "hint": "Arrangementet angiver standarden. Konkurrence, runde og løb kan ændre den. Ændringer gælder straks.",
         "matchLevelExportHint": "Sameksporten af startlister grupperer pr. konkurrence. Et heat med sit eget løb optræder der under konkurrencens løb — dets startliste skal eksporteres for sig.",
-        "noSystem": "Der findes ingen profiler for dette tidtagningssystem. Tidtagningssystemet vælges under fanen „Grundlag“: „RaceClocker“ eller „Intern tidtagning“.",
-        "noOptions": "Der er endnu ikke oprettet en profil. Tidtagningstyper oprettes på kontrolpulten under Opsæt › Forløb, RaceClocker-løb under Opsæt › Grundlag.",
+        "noSystem": "Ingen profiler til dette system. Tjek systemet i grundindstillingerne.",
+        "noOptions": "Opret en tidtagningstype under Forløb.",
         "selectFor": "Profil for {{name}}",
         "noCompetitions": "Dette stævne har endnu ingen konkurrencer.",
         "event": "Hele stævnet",
         "unset": "ikke angivet",
         "inherit": "Arver ({{profile}})",
         "inheritsNothing": "Arver (intet angivet)",
-        "fromEvent": "Arvet fra stævnet: {{profile}}.",
-        "fromEventLink": "Rediger stævnets tidtagning",
+        "fromEvent": "Arrangementets standard · {{profile}}",
+        "fromEventLink": "Rediger standard",
         "toggle": "Fold ud eller sammen",
         "saved": "Tidtagningsprofil gemt",
         "deviations_one": "{{count}} egen profil nedenunder",
@@ -2108,7 +2109,8 @@
         "resetCompetition": "Sæt denne konkurrences runder og heats til at arve",
         "resetConfirmEvent": "Alle tildelinger for hele arrangementet fjernes. Derefter arver hver konkurrence, runde og heat igen ovenfra. Fortsæt?",
         "resetConfirmCompetition": "Alle tildelinger for runderne og heats i {{identifier}} {{name}} fjernes. Derefter arver de igen fra konkurrencen. Fortsæt?",
-        "reset": "Tildelinger fjernet"
+        "reset": "Tildelinger fjernet",
+        "noRaces": "Tilføj et RaceClocker-løb i grundindstillingerne."
       },
       "manualCapture": {
         "label": "Vis den manuelle registreringsknap på start-boardet",
@@ -3569,15 +3571,15 @@
       "competitionTemplates": "Konkurrenceskabeloner",
       "competitionElements": "Konkurrenceelementer",
       "eventElements": "Dokumenter og krav",
-      "globalSettings": "Standarder for alle arrangementer",
+      "globalSettings": "Arrangørens standarder",
       "description": {
-        "competitionTemplates": "Skabeloner for konkurrencer og rundestrukturer, som kan genbruges i alle arrangementer.",
-        "competitionElements": "Byggesten til konkurrencer: kategorier, rangeringskategorier, deltagertyper og gebyrer.",
+        "competitionTemplates": "Genbrug arrangørens konkurrence- og rundeskabeloner. Tjek årets oplysninger efter valg af skabelon.",
+        "competitionElements": "Kategorier, placeringer, roller og gebyrer er fælles for arrangørens arrangementer. Vælg dem pr. konkurrence.",
         "listsTiming": "Formater til eksport af startlister og import af resultater samt referencer for tempoangivelser.",
-        "eventElements": "Dokumenttyper, dokument- og diplomskabeloner samt deltagerkrav.",
-        "globalSettings": "Standardværdier, som alle arrangementer bruger.",
+        "eventElements": "Arrangøren vedligeholder dokumenttyper, skabeloner og krav. Vælg dokumentation pr. arrangement eller konkurrence.",
+        "globalSettings": "Dokumenter og diplomer gælder alle arrangørens arrangementer. Kontakt og konto kan ændres pr. arrangement.",
         "exportData": "Eksportér og importér data via WebDAV.",
-        "finance": "Bankforbindelser og kontakter, som denne arrangørs fakturaer og arrangementer angiver."
+        "finance": "Kontakter og konti tilhører arrangøren. Vælg andre under arrangementets økonomi."
       },
       "finance": "Økonomi & kontakter"
     },
@@ -3699,7 +3701,7 @@
     "tableHint": {
       "1": "Bruges som afsender til fakturering.",
       "2": "I de ",
-      "3": "globale indstillinger",
+      "3": "arrangørens standarder",
       "4": " kan tildelingerne foretages."
     }
   },
@@ -3760,10 +3762,11 @@
       "tableHint": {
         "1": "Bruges som modtagerkonto ved fakturering.",
         "2": "I de ",
-        "3": "globale indstillinger",
+        "3": "arrangørens standarder",
         "4": " kan tildelingerne foretages."
       }
-    }
+    },
+    "noneForEntry": "Der er endnu ingen fakturaer for denne tilmelding."
   },
   "captcha": {
     "instruction": {
@@ -4254,7 +4257,7 @@
       }
     },
     "leitstand": {
-      "title": "Kontrolpult",
+      "title": "Tidtagning",
       "entryHint": "Alle poster",
       "tab": {
         "times": "Tider",
@@ -4523,7 +4526,7 @@
         "unavailable": "Posterne kunne ikke indlæses; kontrolpulten prøver fortsat. Opsætningen er mulig, så snart de er der."
       },
       "flows": {
-        "hint": "Hver tidtagningstype som forløb. Tryk på et trin for at høre, hvad der lyder der.",
+        "hint": "Vælg et trin for at høre lyden.",
         "step": {
           "countdown": "Nedtælling",
           "start": "Start",
@@ -5572,13 +5575,13 @@
       }
     },
     "areas": {
-      "planning": "Planlægning",
+      "planning": "Konkurrencer",
       "registrations": "Tilmeldinger",
       "raceDay": "Løbsdag",
       "results": "Resultater",
       "cash": "Kasse",
       "dashboard": "Dashboard",
-      "leitstand": "Kontrolpult",
+      "leitstand": "Tidtagning",
       "stations": "Poster",
       "boards": "Boards",
       "speakerBoard": "Speaker-board",
@@ -5997,7 +6000,11 @@
       "hint": "Tilmeldingsperiode, offentliggørelse og alt andet opsættes bagefter.",
       "distance": "Distance (m)",
       "apps": "Apps for dette arrangement",
-      "appsHint": "Regattakontoret er altid med. Vælg, hvad arrangementet ellers har brug for; det kan til enhver tid ændres under „Indstillinger › Apps“."
+      "appsHint": "Regattakontoret er altid med. Vælg, hvad arrangementet ellers har brug for; det kan til enhver tid ændres under „Indstillinger › Apps“.",
+      "initial": "Første arrangement",
+      "annual": "Ny udgave",
+      "initialHint": "Angiv kontakt, bank og skabeloner hos arrangøren én gang. Vælg apps til dette arrangement her.",
+      "annualHint": "Arrangørens standarder gælder fortsat. Tjek datoer, frister og gebyrer. Skift bank og kontakt under Økonomi. Sidste års data kopieres ikke."
     },
     "nav": {
       "groups": {
@@ -6380,7 +6387,7 @@
   },
   "workplace": {
     "names": {
-      "leitstand": "Kontrolpult",
+      "leitstand": "Tidtagning",
       "stations": "Poster",
       "director": "Regi",
       "speaker": "Speaker"
@@ -6461,8 +6468,8 @@
       "body": "Tjek afsluttede tilmeldinger og planen. Opret runden under afvikling og tjek startlisten.\nKald heatet frem når posterne er klar. Tidtagningen registrerer starten separat.\nTjek tider og rækkefølge i mål. Afklar åbne spørgsmål før næste runde."
     },
     "timing": {
-      "title": "Tidtagning og RaceClocker",
-      "body": "Vælg egen tidtagning eller en tjeneste som RaceClocker. Tjek konkurrencens tidtagningsprofil.\nTjek bane, start og mål i kontrolcentret ved egen tidtagning. Bed begge poster bekræfte heatet.\nVed RaceClocker skal du sammenligne tilknytning og startnumre før synkronisering. Øv tidsberegning først."
+      "title": "Indstil tidtagning",
+      "body": "Vælg systemet i grundindstillingerne og tjek hver konkurrences profil.\nKontroller bane og poster ved intern tidtagning.\nVed ekstern tidtagning tjekkes tilknytning og startnumre før synkronisering."
     },
     "results": {
       "title": "Frigiv resultater og diplomer",
@@ -6655,7 +6662,8 @@
     "changedStarts": "Tidsplan og afvikling stemmer ikke overens for disse løb. Åbn kontrollen igen.",
     "estimatedOverlap": "Det første tidsrum forventes at slutte kl. {{time}}.",
     "priorGap": "Tidligere {{gap}}",
-    "resolvedPairs": "Konflikter løst ved flytning ({{total}})"
+    "resolvedPairs": "Konflikter løst ved flytning ({{total}})",
+    "probeInfo": "Hvad betyder det at øve tidsplanen?"
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",

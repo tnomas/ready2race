@@ -3,7 +3,12 @@ import {matchResultOptions} from './matchResultOptions.ts'
 
 describe('matchResultOptions', () => {
     it('zeigt bei RaceClocker alle Wege — der xlsx-Upload bleibt der Notausgang', () => {
-        expect(matchResultOptions('RACECLOCKER')).toEqual(['form', 'XLS', 'RACECLOCKER', 'RACECLOCKER_FILE'])
+        expect(matchResultOptions('RACECLOCKER')).toEqual([
+            'form',
+            'XLS',
+            'RACECLOCKER',
+            'RACECLOCKER_FILE',
+        ])
     })
 
     it('verbirgt bei Webscorer das Abholen aus RaceClocker', () => {
@@ -16,8 +21,7 @@ describe('matchResultOptions', () => {
         expect(matchResultOptions('INTERN')).toEqual(['form', 'XLS'])
     })
 
-    it('lässt ohne gesetztes System alles stehen wie bisher', () => {
-        // Bestehende Wettkämpfe haben kein System; ihnen darf nichts wegfallen.
-        expect(matchResultOptions('NONE')).toEqual(['form', 'XLS', 'RACECLOCKER', 'RACECLOCKER_FILE'])
+    it('zeigt ohne System keine RaceClocker-Aktionen', () => {
+        expect(matchResultOptions('NONE')).toEqual(['form', 'XLS'])
     })
 })

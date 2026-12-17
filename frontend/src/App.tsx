@@ -75,7 +75,7 @@ const App = () => {
                         </IconButton>
                     )}>
                     <ConfirmationProvider>
-                        <RouterProvider router={router} context={user}></RouterProvider>
+                        <RouterProvider router={router} context={{sessionUser: user}} />
                     </ConfirmationProvider>
                 </SnackbarProvider>
             </ThemeProvider>

@@ -4,7 +4,11 @@ import EntityDialog from '@components/EntityDialog.tsx'
 import {Alert, Box, Stack, Typography} from '@mui/material'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import {CheckboxButtonGroup, useForm} from 'react-hook-form-mui'
-import {useCallback} from 'react'
+import {useUser} from '@contexts/user/UserContext'
+import {readTemplateGlobal} from '@authorization/privileges'
+import {TextLink} from '@components/ui'
+import {ToggleButtonGroup, ToggleButton} from '@mui/material'
+import {useCallback, useState} from 'react'
 import {EventDto} from '@api/types.gen.ts'
 import {createEventRequest, EventCreateForm} from './eventCreateRequest.ts'
 import {addEvent} from '@api/sdk.gen.ts'
@@ -34,6 +38,8 @@ const addAction = (formData: EventCreateForm) => addEvent({body: createEventRequ
  */
 const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
     const {t} = useTranslation()
+    const [annual, setAnnual] = useState(false)
+    const canSeeTemplates = useUser().checkPrivilege(readTemplateGlobal)
     const formContext = useForm<EventCreateForm>()
     const navigate = useNavigate()
 
@@ -48,6 +54,7 @@ const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
     }
 
     const onOpen = useCallback(() => {
+        setAnnual(false)
         formContext.reset(defaultValues)
     }, [formContext])
 
@@ -66,6 +73,36 @@ const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
             onOpen={onOpen}
             addAction={addAndOpen}>
             <Stack spacing={4}>
+                <Stack spacing={1}>
+                    <ToggleButtonGroup
+                        size="small"
+                        fullWidth
+                        exclusive
+                        color="primary"
+                        value={annual ? 'annual' : 'initial'}
+                        onChange={(_, value) => {
+                            if (value) setAnnual(value === 'annual')
+                        }}>
+                        <ToggleButton value="initial">{t('settings.create.initial')}</ToggleButton>
+                        <ToggleButton value="annual">{t('settings.create.annual')}</ToggleButton>
+                    </ToggleButtonGroup>
+                    <Typography variant="body2" color="text.secondary">
+                        {t(annual ? 'settings.create.annualHint' : 'settings.create.initialHint')}{' '}
+                        {canSeeTemplates && (
+                            <TextLink
+                                to="/organizer/templates"
+                                search={{tab: annual ? 'competition-templates' : 'defaults'}}
+                                target="_blank"
+                                rel="noopener noreferrer">
+                                {t(
+                                    annual
+                                        ? 'configuration.tabs.competitionTemplates'
+                                        : 'configuration.tabs.globalSettings',
+                                )}
+                            </TextLink>
+                        )}
+                    </Typography>
+                </Stack>
                 <FormInputText name={'name'} label={t('event.name')} required />
                 <FormInputText name={'description'} label={t('event.description')} />
                 <FormInputText name={'location'} label={t('event.location')} />

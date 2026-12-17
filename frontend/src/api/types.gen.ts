@@ -11165,6 +11165,7 @@ export type GetUpcomingMatchesData = {
     }
     query: {
         limit: number
+        speakerPreview?: boolean
     }
 }
 
@@ -11187,6 +11188,7 @@ export type GetLatestMatchResultsData = {
          * Restricts the response to the field of one single match (used by My Event) - the visibility rule stays the same, an unreleased match answers with an empty list
          */
         matchId?: string
+        speakerPreview?: boolean
     }
 }
 
@@ -11204,6 +11206,7 @@ export type GetRunningMatchesData = {
          */
         includeClarification?: boolean
         limit: number
+        speakerPreview?: boolean
     }
 }
 

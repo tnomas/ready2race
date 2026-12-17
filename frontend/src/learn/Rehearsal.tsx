@@ -9,12 +9,13 @@ import {
     DialogContent,
     DialogTitle,
     LinearProgress,
+    IconButton,
     MenuItem,
     Stack,
     TextField,
     Typography,
 } from '@mui/material'
-import {PlayCircleOutline, FileDownloadOutlined} from '@mui/icons-material'
+import {InfoOutlined, PlayCircleOutline, FileDownloadOutlined} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {format, addMinutes, parseISO} from 'date-fns'
 import type {EventScheduleDto} from '@api/types.gen'
@@ -33,6 +34,7 @@ export function PlanTools({
     asOf: number
 }) {
     const {t} = useTranslation()
+    const [info, setInfo] = useState(false)
     const [copy, setCopy] = useState<Snapshot | null>(null)
     const runs = useMemo(() => rehearsalPlan(schedule), [schedule])
     const save = () => {
@@ -54,19 +56,36 @@ export function PlanTools({
     }
     return (
         <Stack direction="row" flexWrap="wrap" useFlexGap gap={1}>
-            <Button
-                startIcon={<PlayCircleOutline />}
-                variant="outlined"
-                disabled={!runs.length}
-                onClick={() => setCopy({runs, program: practiceProgram(schedule)})}>
-                {t('operations.try')}
-            </Button>
+            <Stack direction="row" alignItems="center">
+                <Button
+                    startIcon={<PlayCircleOutline />}
+                    variant="outlined"
+                    disabled={!runs.length}
+                    onClick={() => setCopy({runs, program: practiceProgram(schedule)})}>
+                    {t('operations.try')}
+                </Button>
+                <IconButton
+                    aria-label={t('operations.probeInfo')}
+                    aria-expanded={info}
+                    size="small"
+                    onClick={() => setInfo(!info)}>
+                    <InfoOutlined fontSize="small" />
+                </IconButton>
+            </Stack>
             <Button
                 startIcon={<FileDownloadOutlined />}
                 disabled={!schedule.slots.length}
                 onClick={save}>
                 {t('operations.sheet')}
             </Button>
+            {info && (
+                <Typography
+                    sx={{flexBasis: '100%', maxWidth: '65ch'}}
+                    variant="body2"
+                    color="text.secondary">
+                    {t('operations.isolated')}
+                </Typography>
+            )}
             {copy && <Exercise {...copy} close={() => setCopy(null)} />}
         </Stack>
     )
