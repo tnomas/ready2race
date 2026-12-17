@@ -116,7 +116,26 @@ export function emergencySheet(
                 .filter(Boolean)
                 .map(line)
                 .join('   ')
-            return s.state === 'FREE' || s.matchFinishedAt ? [title] : [title, '    ' + notes]
+            if (s.state === 'FREE') return [title]
+            const lines = [title]
+            if (s.matchStartedAt)
+                lines.push(
+                    '    ' +
+                        line(
+                            t('operations.actualStamp', {time: s.matchStartedAt.replace('T', ' ')}),
+                        ),
+                )
+            if (s.matchFinishedAt)
+                lines.push(
+                    '    ' +
+                        line(
+                            t('operations.closedStamp', {
+                                time: s.matchFinishedAt.replace('T', ' '),
+                            }),
+                        ),
+                )
+            else lines.push('    ' + notes)
+            return lines
         })
     const pending = openUnplanned(schedule)
     const unplanned = pending.map(m =>

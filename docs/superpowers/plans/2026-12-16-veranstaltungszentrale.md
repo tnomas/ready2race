@@ -4,6 +4,24 @@
 
 Neue Ausrichter sollen eine erste Veranstaltung selbstständig durchführen können. Erfahrene Teams behalten die schnelle Bedienung. Die folgenden Punkte konkretisieren den Auftrag vom 16.12.2026. Teilergebnisse sind ausdrücklich als solche markiert. Bestehende Funktionen zuerst prüfen und erweitern. Rechte im Veranstaltungskontext, tatsächliche Besetzung, bestehende Statuslogik und Übersetzungen in drei Sprachen erhalten.
 
+## Überblick nach Abschnitt 21
+
+Die Abschnitte dokumentieren einzelne Arbeitsstände. Die folgenden elf Ziele sind größer als diese Einzeländerungen. Die Bestandsfunktionen stammen zum Teil aus der Zeit vor dem Auftrag. Die ursprüngliche Priorisierung folgt unterhalb der Tabelle.
+
+| Ziel | Heute nutzbar | Wichtige offene Arbeit |
+|---|---|---|
+| 1 Veranstaltungscheck | Phasen, Schichten, Laufstatus, Zeitnahmeposten, Freigabeprüfung und direkte Sprünge | Meldungen, Nachweise, Finanzen und Vorlagen ergänzen |
+| 2 Einheitliche Bedienung | Gemeinsame Hinweise, Hell/Dunkel/System in der Verwaltung, Assistent und Rundenvorschau | Gruppenzuordnung, Tastatur, Sonnenlicht und einheitliche Ansichten in allen Apps |
+| 3 Konfliktplanung | Personen, Einzelstarts, Ist-Starts, Pausen und Vergleich vor und nach Verschiebung | Stabile Bootserkennung, Abhängigkeiten, feste Sperrzeiten, Varianten und Optimierung |
+| 4 Generalprobe | Lokale Zeitplankopie mit Übungsuhr, Fehlstart, Funkloch und Abgleich | Getrennte Mehrpersonenprobe mit Geräten, Wertung und Folgerunden |
+| 5 Ausfallsicherheit | Nachladen, letzter Stand, lokale Zeitmarken, Sicherung und Notfallplan | Gleichzeitige Änderungen serverseitig absichern, Wiederanlauf mit Geräten testen |
+| 6 Persönliche Arbeitsplätze | Rollenabhängige Apps und Arbeitsplätze | Persönliche Aufgabenliste über die Apps hinweg |
+| 7 Suche | Schnellsprung zu Bereichen, Einstellungen, Wettkämpfen und Veranstaltungen | Weitere berechtigte Treffer und Schnellaktionen |
+| 8 Mein Wettkampftag | Mein Event mit Starts, Ergebnissen, Nachweisen und Material | Persönliche Hinweise und Urkunden im Tagesablauf |
+| 9 Publikum | Ergebnisse, Boards, Stream und Ticker für Grafiken | Öffentliche Favoriten, Live-Ticker, Medaillen, Lageplan und teilbare Ansichten |
+| 10 Jahresübernahme | Wiederverwendbare Wettkampf- und Rundenvorlagen | Selektive Übernahme einer Veranstaltung ohne Personen und Ergebnisse |
+| 11 Hilfe | Leitfaden, kontextbezogene Hilfe und Übungsregatta | Konkrete Lösungswege bei weiteren Fehlermeldungen |
+
 ## Erste fünf Schwerpunkte
 
 1. **Cockpit und Prüfungen, begonnen.** Der Veranstaltungscheck kombiniert Vorbereitung, Renntag, ausstehende Abschlüsse und Nachbereitung. Er zeigt fehlende Zeiten, Starts außerhalb der Veranstaltungstage, parallele Starts, Klärungen, unterbesetzte und überlappende Schichten. Offen sind direkte Sprünge zum betroffenen Datensatz, einheitliche Aktualität aller Datenquellen, Meldungen, Nachweise, Finanzen, Zeitnahmeposten, Freigaben, Vorlagen und Lösungsangebote.
@@ -112,3 +130,9 @@ Der Veranstaltungscheck vergleicht für beendete Läufe mit beiden Zeitstempeln 
 Der Veranstaltungscheck zeigt offene Läufe ab einer Minute Startabweichung mit Planzeit und Ist-Start, zuletzt gestartete zuerst. Die Rundung entspricht dem Zeitplan und den Boards. Für den Vergleich mit Pausen bleiben erfasste Starts auch in Verschiebevorschauen fest. Ein geschätztes Ende nutzt die geplante Dauer und ist als Schätzung gekennzeichnet. Ohne Dauer zählt nur der Startzeitpunkt. Ein ungültiger Ist-Start führt zu einem Prüfhinweis.
 
 2964 Tests in 253 Dateien, Build und ESLint bestanden. Im isolierten Browser bei 375 und 1366 Pixeln zeigte der Testlauf zwei Minuten Verspätung, das geschätzte Ende um 10:07 Uhr und die Pause ab 10:05 Uhr ohne horizontalen Überlauf. Keine Migration. Ungeprüft bleiben konkurrierende Geräte und der Ablauf bei realer Funkunterbrechung. Nächster Schritt ist der Abgleich der persönlichen Startabstände mit bereits erfassten Starts bei der Verschiebevorschau. Mehrpersonenprobe und weitere Themen des Gesamtplans bleiben offen.
+
+## Einundzwanzigster Abschnitt
+
+Der persönliche Startvergleich verwendet den erfassten Laufstart, sofern Zeitplan und Durchführung übereinstimmen. Der Einzelstartversatz bleibt ein Planwert. Der Vergleich hält erfasste Starts fest und zeigt neue und gelöste Paare sowie frühere Abstände an. Ein zwischenzeitlicher Start in einer geänderten Zeile oder widersprüchliche Stempel erfordern eine neue Vorschau. Der Notfallplan führt erfasste Starts und Abschlüsse neben der Planzeit.
+
+2969 Tests in 253 Dateien, Build und ESLint bestanden. Synthetische Browserprobe bei 375 und 1366 Pixeln mit 45 Sekunden Versatz und auf 10:12 Uhr vorgezogenem Folgestart zeigte 3 Minuten 15 Sekunden Abstand und den neu entstandenen Konflikt. Widersprüchliche Startstempel führten zum Hinweis auf eine veraltete Vorschau. Keine Migration und keine reale Zeitplanänderung. Die Prüfung bleibt eine Momentaufnahme. Offen sind die serverseitige Revisionsprüfung und reale Mehrgerätetests. Als Nächstes sollen die noch fehlenden konkreten Lösungswege für Konflikte, Rundenabhängigkeiten und die Gruppenzuordnung in der Progression bearbeitet werden.

@@ -4,6 +4,7 @@ import {RunLink} from './RunLink'
 import {useEffect, useState} from 'react'
 import {
     Alert,
+    Box,
     Button,
     Dialog,
     DialogContent,
@@ -20,7 +21,7 @@ import {executionMatches} from './executionCheck'
 import {getEventSchedule} from '@api/sdk.gen'
 import {CheckPanel, ErrorState} from '@components/ui'
 import {activeRuns} from './operations'
-import {startsForCheck, compareShift, type ShiftTimes} from './startConflicts'
+import {startsForCheck, previewMatches, compareShift, type ShiftTimes} from './startConflicts'
 
 /** Erst auf Anforderung laden. Höchstens zwei Wettkämpfe gleichzeitig, keine dauerhafte Ablage von Personendaten. */
 export function StartCheck({eventId, rows}: {eventId: string; rows?: ShiftTimes}) {
@@ -58,14 +59,14 @@ export function StartCheck({eventId, rows}: {eventId: string; rows?: ShiftTimes}
 async function load(eventId: string, signal: AbortSignal, rows?: ShiftTimes) {
     const {data: schedule} = await getEventSchedule({path: {eventId}, signal})
     if (!schedule) throw Error()
-    const times = new Map(schedule.slots.map(s => [s.id, Date.parse(s.startTime)]))
-    if (rows?.some(r => times.get(r.slotId) !== Date.parse(r.oldStartTime)))
-        throw new Error('preview-stale')
+    if (rows && !previewMatches(schedule, rows)) throw new Error('preview-stale')
     const ids = activeRuns(schedule).flatMap(s =>
         s.matchId && s.competitionId ? [s.competitionId] : [],
     )
     const matches = await executionMatches(eventId, ids, signal)
-    return {...startsForCheck(schedule, matches), program: programWindows(schedule, rows)}
+    const checked = startsForCheck(schedule, matches)
+    if (rows && checked.changed.length) throw new Error('preview-stale')
+    return {...checked, program: programWindows(schedule, rows)}
 }
 function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; close: () => void}) {
     const {t} = useTranslation()
@@ -109,6 +110,26 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
             {run.label}
         </RunLink>
     )
+    const stamp = t('format.date') + ' ' + t('format.timeWithSeconds')
+    const entry = (run: (typeof data.starts)[number]) => (
+        <Box sx={{mt: 0.5}}>
+            <Typography variant="caption" component="div">
+                {t(
+                    !run.recorded
+                        ? 'operations.plannedStart'
+                        : run.offsetMs
+                          ? 'operations.offsetStart'
+                          : 'operations.recordedStart',
+                )}
+            </Typography>
+            {link({...run, label: format(run.time, stamp) + ' · ' + run.label})}
+        </Box>
+    )
+    const gapText = (gap: number) =>
+        t('operations.exactGap', {
+            minutes: Math.floor(gap),
+            seconds: Math.floor(Math.round(gap * 60000) / 1000) % 60,
+        })
     const limited =
         data.unavailable > 0 ||
         data.incomplete > 0 ||
@@ -125,6 +146,28 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
                         after: conflicts.length,
                         added: report.added,
                     })}
+                </Alert>
+            )}
+            {rows && report && report.resolved.length > 0 && (
+                <details>
+                    <summary style={{cursor: 'pointer'}}>
+                        {t('operations.resolvedPairs', {total: report.resolved.length})}
+                    </summary>
+                    {report.resolved.map(({person, before, after}, i) => (
+                        <Typography key={i} variant="body2" sx={{mt: 1, overflowWrap: 'anywhere'}}>
+                            {person.name} · {before.label} / {after.label}
+                        </Typography>
+                    ))}
+                </details>
+            )}
+            {data.changed.length > 0 && (
+                <Alert severity="warning">
+                    {t('operations.changedStarts')}
+                    <ul>
+                        {data.changed.map(run => (
+                            <li key={run.id}>{link(run)}</li>
+                        ))}
+                    </ul>
                 </Alert>
             )}
             <ProgramReview
@@ -188,49 +231,41 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
                 </Alert>
             )}
             <CheckPanel
-                items={conflicts.map(({person, before, after, gap, overlaps}, i) => ({
-                    id: String(i),
-                    title:
-                        person.name +
-                        ' · ' +
-                        t('operations.exactGap', {
-                            minutes: Math.floor(gap),
-                            seconds: Math.floor((after.time - before.time) / 1000) % 60,
-                        }),
-                    severity: overlaps || gap === 0 ? 'error' : 'warning',
-                    detail: (
-                        <>
-                            {overlaps && before.end !== undefined && (
-                                <Typography variant="body2" fontWeight={600}>
-                                    {t('operations.slotOverlap', {
-                                        time: format(before.end, t('format.timeWithSeconds')),
-                                    })}
-                                </Typography>
-                            )}
-                            <RunLink
-                                close={close}
-                                eventId={rows ? undefined : eventId}
-                                target={'slot:' + before.id}>
-                                {format(
-                                    before.time,
-                                    t('format.date') + ' ' + t('format.timeWithSeconds'),
-                                )}{' '}
-                                · {before.label}
-                            </RunLink>
-                            <br />
-                            <RunLink
-                                close={close}
-                                eventId={rows ? undefined : eventId}
-                                target={'slot:' + after.id}>
-                                {format(
-                                    after.time,
-                                    t('format.date') + ' ' + t('format.timeWithSeconds'),
-                                )}{' '}
-                                · {after.label}
-                            </RunLink>
-                        </>
-                    ),
-                }))}
+                items={conflicts.map(
+                    ({person, before, after, gap, overlaps, isNew, previousGap}, i) => ({
+                        id: String(i),
+                        title: person.name + ' · ' + gapText(gap),
+                        severity: overlaps || gap === 0 ? 'error' : 'warning',
+                        detail: (
+                            <>
+                                {rows && isNew && (
+                                    <Typography variant="body2" fontWeight={600}>
+                                        {t('operations.newOverlap')}
+                                    </Typography>
+                                )}
+                                {rows && previousGap !== undefined && previousGap !== gap && (
+                                    <Typography variant="body2">
+                                        {t('operations.priorGap', {gap: gapText(previousGap)})}
+                                    </Typography>
+                                )}
+                                {overlaps && before.end !== undefined && (
+                                    <Typography variant="body2" fontWeight={600}>
+                                        {t(
+                                            before.recorded
+                                                ? 'operations.estimatedOverlap'
+                                                : 'operations.slotOverlap',
+                                            {
+                                                time: format(before.end, stamp),
+                                            },
+                                        )}
+                                    </Typography>
+                                )}
+                                {entry(before)}
+                                {entry(after)}
+                            </>
+                        ),
+                    }),
+                )}
             />
         </Stack>
     )

@@ -6590,7 +6590,7 @@
     "results": "Review results",
     "preparation": "View preparation",
     "checkStarts": "Check start intervals",
-    "checkHint": "Checks each person’s starts including staggered starts. Also flags a start before the previous scheduled slot ends. 15 minutes is an example. Actual race times and potential qualifications are unknown.",
+    "checkHint": "The check uses the recorded heat start when available and the scheduled start otherwise. Individual starts use the planned offset. Gaps are measured from start to start. 15 minutes is an example. Possible qualifications are excluded.",
     "minimum": "Minimum interval in minutes",
     "limit": "Enter whole minutes from 0 to 1440.",
     "coverage": "Races checked with a lineup and start time: {{total}}. Unable to check: {{unknown}}.",
@@ -6646,7 +6646,15 @@
     "planStamp": "Planned for {{time}}",
     "actualStamp": "Started at {{time}}",
     "estimatedEnd": "Recorded start · End estimated from planned duration",
-    "startOnly": "Only the recorded start is known"
+    "startOnly": "Only the recorded start is known",
+    "closedStamp": "Heat closed at {{time}}",
+    "plannedStart": "Planned start",
+    "recordedStart": "Recorded heat start",
+    "offsetStart": "Recorded heat start plus planned offset",
+    "changedStarts": "The schedule and execution data disagree for these heats. Reopen the check.",
+    "estimatedOverlap": "The first slot is estimated to end at {{time}}.",
+    "priorGap": "Previously {{gap}}",
+    "resolvedPairs": "Conflicts resolved by rescheduling ({{total}})"
   },
   "progression": {
     "title": "Who advances to which race?",

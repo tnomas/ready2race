@@ -119,3 +119,20 @@ it('druckt den Abrufstand mit Zeitfenster und nur für offene Läufe Schreibfeld
     expect(sheet.split('Notiz')).toHaveLength(2)
     expect(sheet).toContain('Rennen · Finale · A B')
 })
+it('sichert Ist-Start und Laufabschluss getrennt von der Planzeit im Notfallplan', () => {
+    const data = plan(
+        slot('A', {matchStartedAt: '2027-04-04T10:02:00', matchFinishedAt: '2027-04-04T10:10:00'}),
+    )
+    const sheet = emergencySheet(
+        data,
+        'Titel',
+        'Info',
+        'Stand',
+        new Date(time),
+        (key, params) => key + ' ' + (params?.time ?? ''),
+        'Notiz',
+    )
+    expect(sheet).toContain('operations.actualStamp 2027-04-04 10:02:00')
+    expect(sheet).toContain('operations.closedStamp 2027-04-04 10:10:00')
+    expect(sheet).not.toContain('Notiz')
+})

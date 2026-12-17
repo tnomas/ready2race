@@ -6590,7 +6590,7 @@
     "results": "Kontrollér resultater",
     "preparation": "Vis forberedelse",
     "checkStarts": "Kontrollér startintervaller",
-    "checkHint": "Kontrollerer hver persons starter, også forskudte starter. Viser også starter før det forrige tidsrum slutter. 15 minutter er et eksempel. Faktiske løbstider og mulige kvalifikationer er ukendte.",
+    "checkHint": "Kontrollen bruger den registrerede start eller den planlagte tid, hvis starten mangler. Individuelle starter beregnes med det planlagte interval. Afstanden måles fra start til start. 15 minutter er et eksempel. Mulig kvalifikation medregnes ikke.",
     "minimum": "Mindste interval i minutter",
     "limit": "Angiv hele minutter fra 0 til 1440.",
     "coverage": "Kontrollerede løb med deltagere og starttid: {{total}}. Kunne ikke kontrolleres: {{unknown}}.",
@@ -6646,7 +6646,15 @@
     "planStamp": "Planlagt til {{time}}",
     "actualStamp": "Startet kl. {{time}}",
     "estimatedEnd": "Registreret start · Sluttid anslået ud fra planlagt varighed",
-    "startOnly": "Kun den registrerede start er kendt"
+    "startOnly": "Kun den registrerede start er kendt",
+    "closedStamp": "Løb afsluttet kl. {{time}}",
+    "plannedStart": "Planlagt start",
+    "recordedStart": "Registreret løbsstart",
+    "offsetStart": "Registreret løbsstart plus planlagt interval",
+    "changedStarts": "Tidsplan og afvikling stemmer ikke overens for disse løb. Åbn kontrollen igen.",
+    "estimatedOverlap": "Det første tidsrum forventes at slutte kl. {{time}}.",
+    "priorGap": "Tidligere {{gap}}",
+    "resolvedPairs": "Konflikter løst ved flytning ({{total}})"
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",

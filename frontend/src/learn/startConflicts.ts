@@ -7,6 +7,7 @@ export type Start = {
     label: string
     time: number
     people: Entry[]
+    recorded?: boolean
     offsetMs?: number
     end?: number
     registrationId?: string
@@ -19,12 +20,17 @@ export type StartConflict = {
     overlaps: boolean
 }
 
+function sameStamp(a?: string | null, b?: string | null) {
+    return a == null || b == null ? a == null && b == null : Date.parse(a) === Date.parse(b)
+}
+
 /** Tatsächliche Besetzung aus der Durchführung. Namen dienen ausschließlich der Anzeige. */
 export function startsForCheck(
     schedule: EventScheduleDto,
     matches: ReadonlyMap<string, CompetitionMatchDto>,
 ) {
     const starts: Start[] = []
+    const changed: {id: string; label: string}[] = []
     const missingDuration: {id: string; label: string}[] = []
     const outside: {
         id: string
@@ -42,14 +48,22 @@ export function startsForCheck(
             slot.durationMinutes && slot.durationMinutes > 0 ? slot.durationMinutes : undefined
         if (duration === undefined) missingDuration.push({id: slot.id, label})
         const match = slot.matchId ? matches.get(slot.matchId) : undefined
-        const time = Date.parse(slot.startTime)
+        const planned = Date.parse(slot.startTime)
+        const recorded = slot.matchStartedAt != null
+        const time = Date.parse(slot.matchStartedAt ?? slot.startTime)
         if (
-            !match ||
-            !Number.isFinite(time) ||
-            match.skipped ||
-            !match.startTime ||
-            Date.parse(match.startTime) !== time
+            match &&
+            (!sameStamp(slot.matchStartedAt, match.startedAt) ||
+                !sameStamp(slot.matchFinishedAt, match.finishedAt) ||
+                match.skipped ||
+                !match.startTime ||
+                Date.parse(match.startTime) !== planned)
         ) {
+            changed.push({id: slot.id, label})
+            unavailable++
+            continue
+        }
+        if (!match || !Number.isFinite(time)) {
             unavailable++
             continue
         }
@@ -82,6 +96,7 @@ export function startsForCheck(
             starts.push({
                 id: slot.id,
                 registrationId: team.registrationId,
+                recorded,
                 label,
                 time: time + offsetMs,
                 offsetMs,
@@ -95,7 +110,7 @@ export function startsForCheck(
             if (starts.length - initial < teams.length) incomplete++
         }
     }
-    return {starts, unavailable, checked, incomplete, missingDuration, outside}
+    return {starts, changed, unavailable, checked, incomplete, missingDuration, outside}
 }
 
 /** Alle Paare im Zeitfenster, auch bei drei Starts in kurzem Abstand. Der Grenzwert selbst ist zulässig. */
@@ -120,12 +135,33 @@ export function startConflicts(starts: readonly Start[], minutes: number) {
 }
 
 export type ShiftTimes = readonly {slotId: string; oldStartTime: string; newStartTime: string}[]
+/** Auch ein zwischenzeitlicher Start bei unveränderter Planzeit macht eine Verschiebung ungültig. */
+export function previewMatches(schedule: EventScheduleDto, rows: ShiftTimes) {
+    const slots = new Map(schedule.slots.map(slot => [slot.id, slot]))
+    return rows.every(row => {
+        const slot = slots.get(row.slotId)
+        const oldTime = Date.parse(row.oldStartTime)
+        const newTime = Date.parse(row.newStartTime)
+        if (!slot || Date.parse(slot.startTime) !== oldTime || !Number.isFinite(newTime))
+            return false
+        return (
+            oldTime === newTime ||
+            !(
+                slot.matchStartedAt ||
+                slot.matchFinishedAt ||
+                slot.state === 'SKIPPED' ||
+                slot.state === 'OBSOLETE'
+            )
+        )
+    })
+}
+
 /** Geänderte Starts mit den unveränderten Läufen vergleichen, auch über Tagesgrenzen. */
 export function compareShift(starts: readonly Start[], rows: ShiftTimes, minutes: number) {
     const times = new Map(rows.map(row => [row.slotId, Date.parse(row.newStartTime)]))
     const projected = starts.map(s => {
         const planned = times.get(s.id)
-        if (planned === undefined) return s
+        if (s.recorded || planned === undefined) return s
         const time = planned + (s.offsetMs ?? 0)
         return {...s, time, end: s.end === undefined ? undefined : s.end + (time - s.time)}
     })
@@ -134,11 +170,21 @@ export function compareShift(starts: readonly Start[], rows: ShiftTimes, minutes
             c.person.id,
             ...[c.before, c.after].map(s => [s.id, s.registrationId]).sort(),
         ])
-    const previous = new Set(startConflicts(starts, minutes).map(key))
+    const previous = new Map(startConflicts(starts, minutes).map(c => [key(c), c]))
+    const remaining = new Set<string>()
     const current = startConflicts(projected, minutes)
+        .map(c => {
+            const id = key(c)
+            remaining.add(id)
+            const prior = previous.get(id)
+            return {...c, isNew: !prior, previousGap: prior?.gap}
+        })
+        .sort((a, b) => Number(b.isNew) - Number(a.isNew))
+    const resolved = [...previous].filter(([id]) => !remaining.has(id)).map(([, c]) => c)
     return {
         current,
-        added: current.filter(c => !previous.has(key(c))).length,
+        added: current.filter(c => c.isNew).length,
+        resolved,
         previous: previous.size,
     }
 }

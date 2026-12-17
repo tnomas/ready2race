@@ -6590,7 +6590,7 @@
     "results": "Ergebnisse prüfen",
     "preparation": "Vorbereitung ansehen",
     "checkStarts": "Startabstände prüfen",
-    "checkHint": "Die Prüfung vergleicht die Starts jeder Person einschließlich Einzelstartversatz. Sie warnt auch bei einem Start vor Ende des vorherigen Zeitfensters. 15 Minuten sind ein Beispiel. Tatsächliche Laufzeiten und mögliche Qualifikationen bleiben offen.",
+    "checkHint": "Die Prüfung verwendet den erfassten Laufstart, sonst die Planzeit. Einzelstarts werden mit dem vorgesehenen Versatz berechnet. Der Abstand gilt von Start zu Start. 15 Minuten sind ein Beispiel. Mögliche Qualifikationen bleiben offen.",
     "minimum": "Mindestabstand in Minuten",
     "limit": "Ganze Minuten von 0 bis 1440 angeben.",
     "coverage": "Geprüfte Läufe mit Besetzung und Startzeit: {{total}}. Nicht prüfbar: {{unknown}}.",
@@ -6646,7 +6646,15 @@
     "planStamp": "Geplant für {{time}}",
     "actualStamp": "Gestartet um {{time}}",
     "estimatedEnd": "Erfasster Start · Ende anhand der geplanten Dauer geschätzt",
-    "startOnly": "Nur der erfasste Start ist bekannt"
+    "startOnly": "Nur der erfasste Start ist bekannt",
+    "closedStamp": "Lauf abgeschlossen um {{time}}",
+    "plannedStart": "Geplanter Start",
+    "recordedStart": "Erfasster Laufstart",
+    "offsetStart": "Erfasster Laufstart plus geplanter Versatz",
+    "changedStarts": "Zeitplan und Durchführung stimmen für diese Läufe nicht überein. Öffne die Prüfung erneut.",
+    "estimatedOverlap": "Geschätztes Ende des ersten Zeitfensters um {{time}}.",
+    "priorGap": "Vorher {{gap}}",
+    "resolvedPairs": "Durch die Verschiebung gelöste Konflikte ({{total}})"
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",

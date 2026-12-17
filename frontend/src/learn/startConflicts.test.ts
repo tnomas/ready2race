@@ -1,6 +1,6 @@
 import {it, expect} from 'vitest'
 import type {CompetitionMatchDto, EventScheduleDto} from '@api/types.gen'
-import {compareShift, startsForCheck, startConflicts} from './startConflicts'
+import {previewMatches, compareShift, startsForCheck, startConflicts} from './startConflicts'
 const start = (id: string, min: number, person = 'a') => ({
     id,
     time: min * 60000,
@@ -143,4 +143,85 @@ it('kennzeichnet unbekannte Dauer auch bei noch nicht angelegten Läufen', () =>
     const result = startsForCheck(schedule, new Map())
     expect(result.missingDuration.map(r => r.id)).toEqual(['0', '1'])
     expect(result.outside).toEqual([])
+})
+
+const planned = '2027-01-02T10:00:00'
+const actual = '2027-01-02T10:08:00'
+const running = {
+    slots: [
+        {
+            id: 'slot',
+            matchId: 'm',
+            state: 'LINKED',
+            startTime: planned,
+            matchStartedAt: actual,
+            durationMinutes: 5,
+        },
+    ],
+} as EventScheduleDto
+const race = {
+    startTime: planned,
+    startedAt: actual + '.000',
+    startTimeOffset: 45,
+    teams: [
+        {startNumber: 1, namedParticipants: []},
+        {
+            startNumber: 8,
+            namedParticipants: [
+                {participants: [{participantId: 'a', firstName: 'A', lastName: 'B'}]},
+            ],
+        },
+    ],
+} as unknown as CompetitionMatchDto
+it('berechnet den Einzelstart und das geschätzte Ende ab Ist-Start und hält beides fest', () => {
+    const {starts} = startsForCheck(running, new Map([['m', race]]))
+    expect(starts[0]).toMatchObject({
+        recorded: true,
+        time: Date.parse(actual) + 45000,
+        end: Date.parse(actual) + 300000,
+    })
+    const entries = [...starts, {...start('b', 0), time: Date.parse(actual) + 20 * 60000}]
+    const report = compareShift(
+        entries,
+        [
+            {slotId: 'slot', oldStartTime: planned, newStartTime: '2027-01-02T11:00:00'},
+            {slotId: 'b', oldStartTime: '2027-01-02T10:28:00', newStartTime: '2027-01-02T10:12:00'},
+        ],
+        1,
+    )
+    expect(report.current[0]).toMatchObject({
+        isNew: true,
+        gap: 3.25,
+        overlaps: true,
+        before: {time: Date.parse(actual) + 45000},
+    })
+})
+it('verwirft widersprüchliche Zeitstempel ohne Rückfall auf Planzeiten', () => {
+    for (const patch of [{startedAt: undefined}, {startedAt: planned}, {finishedAt: actual}]) {
+        const result = startsForCheck(running, new Map([['m', {...race, ...patch}]]))
+        expect(result.starts).toHaveLength(0)
+        expect(result.changed.map(s => s.id)).toEqual(['slot'])
+    }
+})
+it('erkennt zwischenzeitliche Starts und toleriert unveränderte Vorschauzeilen', () => {
+    const row = {slotId: 'slot', oldStartTime: planned, newStartTime: actual}
+    expect(previewMatches(running, [row])).toBe(false)
+    expect(previewMatches(running, [{...row, newStartTime: planned}])).toBe(true)
+    expect(previewMatches(running, [{...row, slotId: 'missing'}])).toBe(false)
+    expect(previewMatches(running, [{...row, newStartTime: '?'}])).toBe(false)
+})
+it('trennt neue und gelöste Paare und zeigt den bisherigen Abstand trotz Reihenfolgewechsel', () => {
+    const result = compareShift(
+        [start('a', 0), start('b', 8), start('c', 15)],
+        [
+            {
+                slotId: 'b',
+                oldStartTime: new Date(480000).toISOString(),
+                newStartTime: new Date(-120000).toISOString(),
+            },
+        ],
+        10,
+    )
+    expect(result.current[0]).toMatchObject({isNew: false, gap: 2, previousGap: 8})
+    expect(result.resolved[0]).toMatchObject({before: {id: 'b'}, after: {id: 'c'}})
 })
