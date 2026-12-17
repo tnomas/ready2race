@@ -6555,7 +6555,7 @@
   "operations": {
     "try": "Rehearse schedule",
     "sheet": "Download backup schedule",
-    "paper": "Planned times excluding cancelled races. Changes after download are not included.",
+    "paper": "Contingency schedule excluding cancelled heats. All details reflect the time of retrieval. Note later changes by hand and reconcile them before entering them.",
     "asOf": "Data as of {{date}}",
     "isolated": "Practice with a copy of the schedule. Calls, starts and delays stay in this window. Closing it ends the exercise.",
     "run": "Choose race",
@@ -6619,7 +6619,8 @@
     "programTitle": "Heats and programme items overlap. Is this intentional?",
     "programComparison": "Overlaps before {{before}}, after {{after}}. New overlaps {{added}}.",
     "newOverlap": "New after rescheduling",
-    "programClear": "Rescheduling clears the overlaps with programme items."
+    "programClear": "Rescheduling clears the overlaps with programme items.",
+    "notes": "Call __________   Actual start __________   Finish __________   Notes ____________________"
   },
   "progression": {
     "title": "Who advances to which race?",

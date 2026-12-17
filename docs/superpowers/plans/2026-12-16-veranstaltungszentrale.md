@@ -72,3 +72,7 @@ Fehlende Dauer erscheint als aufklappbare Liste, Einzelstarts ab dem Ende des ei
 ## Zwölfter Abschnitt
 
 Veranstaltungscheck und Startprüfung zeigen Überschneidungen offener Läufe mit freien Programmpunkten wie Pausen und Siegerehrungen. Die Vorschau unterscheidet bestehende, neue und vollständig aufgelöste Überschneidungen. Einträge ohne Dauer belegen nur den Startzeitpunkt. Die Prüfung bleibt ein Hinweis, da parallele Programmpunkte beabsichtigt sein können. 2932 Tests in 249 Dateien, Build und ESLint bestanden. Synthetische Browserprobe mit zwei neu entstandenen Überschneidungen auf 375 und 1366 Pixeln. Noch offen sind verbindliche Sperrzeiten, echte Geräteproben und der Vergleich alternativer Pläne.
+
+## Dreizehnter Abschnitt
+
+Notfallplan und Oberfläche teilen dieselbe Statusanzeige. Die Textdatei enthält den Abrufstand mit Sekunden, Dauer, Laufstatus, Platz für handschriftliche Aufrufe, Ist-Starts und Ziele sowie offene Läufe ohne Zeitfenster. Im isolierten Browser bei 375 und 1366 Pixeln den tatsächlichen Download mit synthetischen Daten geprüft, einschließlich ausgelassener Absage und ungeplantem Finale. 2933 Tests in 249 Dateien, Build und ESLint bestanden. Keine Migration. Offen bleiben vollständige Notfallunterlagen einschließlich getrennt berechtigter Startlisten, ein echter Wiederanlauf und die Mehrpersonenprobe. Nächster Fokus auf Datenaktualität der weiteren Cockpitquellen und Erhalt der lokalen Übung bei HTTP-Fehlern im Veranstaltungscheck.

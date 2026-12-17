@@ -6555,7 +6555,7 @@
   "operations": {
     "try": "Afprøv tidsplan",
     "sheet": "Hent reservetidsplan",
-    "paper": "Planlagte tider uden aflyste løb. Ændringer efter download er ikke med.",
+    "paper": "Nødplan uden aflyste løb. Oplysningerne gælder på hentetidspunktet. Skriv senere ændringer ned og kontrollér dem før indtastning.",
     "asOf": "Data fra {{date}}",
     "isolated": "Øv med en kopi af tidsplanen. Kald, starter og forsinkelser bliver i dette vindue. Øvelsen slutter, når du lukker det.",
     "run": "Vælg løb",
@@ -6619,7 +6619,8 @@
     "programTitle": "Løb og programpunkter overlapper. Er det meningen?",
     "programComparison": "Overlap før {{before}}, efter {{after}}. Nye overlap {{added}}.",
     "newOverlap": "Nyt efter flytning",
-    "programClear": "Flytningen fjerner overlap med programpunkter."
+    "programClear": "Flytningen fjerner overlap med programpunkter.",
+    "notes": "Opkald __________   Faktisk start __________   Mål __________   Noter ____________________"
   },
   "progression": {
     "title": "Hvem går videre til hvilket løb?",

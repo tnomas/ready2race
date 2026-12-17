@@ -39,7 +39,12 @@ export function PlanTools({
             schedule,
             name,
             t('operations.paper'),
-            t('operations.asOf', {date: format(asOf, t('format.datetime'))}),
+            t('operations.asOf', {
+                date: format(asOf, t('format.date') + ' ' + t('format.timeWithSeconds')),
+            }),
+            new Date(asOf),
+            t,
+            t('operations.notes'),
         )
         downloadBlob(
             new Blob([text], {type: 'text/plain;charset=utf-8'}),

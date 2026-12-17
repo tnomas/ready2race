@@ -46,7 +46,15 @@ it('hält die Generalprobe vom Original getrennt und druckt keine abgesagten Lä
     const copy = rehearsalPlan(data)
     expect(copy).toHaveLength(1)
     copy[0].label = 'Test'
-    const sheet = emergencySheet(data, 'Regatta', 'Zeitplan', '10 Uhr')
+    const sheet = emergencySheet(
+        data,
+        'Regatta',
+        'Zeitplan',
+        '10 Uhr',
+        new Date(time),
+        key => key,
+        'Notiz',
+    )
     expect(sheet).toContain('   A')
     expect(sheet).toContain('Pause')
     expect(sheet).not.toContain('   B')
@@ -81,4 +89,33 @@ it('unterscheidet Vorbereitung, Renntag, ausstehende Abschlüsse und Nachbereitu
     expect(operatingPhase(plan(slot('1', {matchFinishedAt: time})), days, '2027-04-05')).toBe(
         'review',
     )
+})
+
+it('druckt den Abrufstand mit Zeitfenster und nur für offene Läufe Schreibfelder', () => {
+    const data = plan(
+        slot('Offen', {state: 'WAITING', matchId: null, durationMinutes: 5}),
+        slot('Beendet', {matchFinishedAt: time}),
+        slot('Pause', {state: 'FREE', matchId: null}),
+    )
+    data.unplannedSetupMatches = [
+        {
+            competitionName: 'Rennen',
+            roundName: 'Finale',
+            matchName: 'A\nB',
+        } as EventScheduleDto['unplannedSetupMatches'][number],
+    ]
+    const sheet = emergencySheet(
+        data,
+        'Titel',
+        'Info',
+        'Stand',
+        new Date(time),
+        (key, params) => key + (params?.minutes ?? ''),
+        'Notiz',
+    )
+    expect(sheet).toContain('event.schedule.durationValue5')
+    expect(sheet).toContain('event.schedule.state.WAITING')
+    expect(sheet).toContain('event.schedule.state.FREE')
+    expect(sheet.split('Notiz')).toHaveLength(2)
+    expect(sheet).toContain('Rennen · Finale · A B')
 })

@@ -6555,7 +6555,7 @@
   "operations": {
     "try": "Zeitplan proben",
     "sheet": "Notfallplan herunterladen",
-    "paper": "Geplante Zeiten ohne abgesagte Läufe. Änderungen nach dem Download sind nicht enthalten.",
+    "paper": "Notfallplan ohne abgesagte Läufe. Alle Angaben gelten zum Abrufzeitpunkt. Notiere spätere Änderungen von Hand und gleiche sie vor dem Nachtragen ab.",
     "asOf": "Datenstand vom {{date}}",
     "isolated": "Übung mit einer Kopie der Startzeiten. Aufrufe, Starts und Verzögerungen bleiben in diesem Fenster. Beim Schließen endet die Übung.",
     "run": "Lauf auswählen",
@@ -6619,7 +6619,8 @@
     "programTitle": "Läufe und Programmpunkte überschneiden sich · Ist das beabsichtigt?",
     "programComparison": "Überschneidungen vorher {{before}}, nachher {{after}}. Davon neu {{added}}.",
     "newOverlap": "Neu durch die Verschiebung",
-    "programClear": "Die Verschiebung löst die Überschneidungen mit Programmpunkten auf."
+    "programClear": "Die Verschiebung löst die Überschneidungen mit Programmpunkten auf.",
+    "notes": "Aufruf __________   Ist-Start __________   Ziel __________   Notiz ____________________"
   },
   "progression": {
     "title": "Wer kommt in welchen Lauf?",

@@ -1,3 +1,4 @@
+import {stateChipProps} from '@components/event/schedule/scheduleStatus'
 import type {
     EventScheduleDto,
     EventScheduleSlotDto as Slot,
@@ -93,13 +94,39 @@ export function emergencySheet(
     name: string,
     heading: string,
     stamp: string,
+    asOf: Date,
+    t: Parameters<typeof stateChipProps>[2],
+    notes: string,
 ) {
     const line = (text: string) => text.replace(/[\r\n\t]+/g, ' ')
     const rows = schedule.slots
         .filter(s => s.state !== 'OBSOLETE' && s.state !== 'SKIPPED' && (!s.bye || s.bye.mustRace))
         .sort((a, b) => a.startTime.localeCompare(b.startTime))
-        .map(s => [s.startTime.replace('T', ' '), line(runLabel(s))].join('   '))
-    return [line(name), heading, stamp, '', ...rows].join('\n')
+        .flatMap(s => {
+            const status = stateChipProps(s, asOf, t).label
+            const duration = s.durationMinutes
+                ? t('event.schedule.durationValue', {minutes: s.durationMinutes})
+                : ''
+            const title = [s.startTime.replace('T', ' '), runLabel(s), duration, status]
+                .filter(Boolean)
+                .map(line)
+                .join('   ')
+            return s.state === 'FREE' || s.matchFinishedAt ? [title] : [title, '    ' + notes]
+        })
+    const pending = schedule.unplannedSetupMatches.filter(
+        m => !m.matchFinishedAt && (!m.bye || m.bye.mustRace),
+    )
+    const unplanned = pending.map(m =>
+        line([m.competitionName, m.roundName, m.matchName].filter(Boolean).join(' · ')),
+    )
+    return [
+        line(name),
+        heading,
+        stamp,
+        '',
+        ...rows,
+        ...(pending.length ? ['', t('event.schedule.unplanned'), ...unplanned] : []),
+    ].join('\n')
 }
 
 export function operatingPhase(plan: EventScheduleDto, days: readonly string[], today: string) {
