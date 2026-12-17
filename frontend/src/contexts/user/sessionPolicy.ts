@@ -44,7 +44,7 @@ const stripBasepath = (pathname: string, basepath: string): string => {
 }
 
 /**
- * Anzeige-Routen: fest montierte Bildschirme, OBS-Quellen, Sprecherplatz und Zeitnahme-Geräte.
+ * Anzeige-Routen: fest montierte Bildschirme, OBS-Quellen und Zeitnahme-Geräte.
  * Dort steht niemand, der eine Panikseite wegklickt oder sich neu anmeldet; viele davon laufen
  * per Geräte-Token ohne jede Sitzung. Sie dürfen weder auf die Startseite springen noch auf der
  * Panikseite hängen bleiben.
@@ -56,9 +56,8 @@ export const isDisplayPath = (pathname: string, basepath: string = '/'): boolean
     const path = stripBasepath(pathname, basepath)
     return (
         /^\/board\//.test(path) ||
-        /^\/speaker(\/|$)/.test(path) ||
         /^\/event\/[^/]+\/stream\/[^/]+/.test(path) ||
-        /^\/event\/[^/]+\/timing\/[^/]+/.test(path)
+        /^\/event\/[^/]+\/timing\/(?!leitstand(?:\/|$)|stations(?:\/|$))[^/]+/.test(path)
     )
 }
 

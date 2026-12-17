@@ -41,16 +41,22 @@ class BoardDeviceTokenAuthTest {
         for (feed in listOf("upcoming-matches", "running-matches", "latest-match-results")) {
             val path = "/api/event/$eventId/info/$feed?limit=500"
             val preview = "$path&speakerPreview=true"
-            assertEquals(HttpStatusCode.NotFound, client.get(preview).status)
-            assertEquals(HttpStatusCode.NotFound, client.get(preview) {
+            assertEquals(HttpStatusCode.Unauthorized, client.get(preview).status)
+            assertEquals(HttpStatusCode.Unauthorized, client.get(preview) {
                 header(TIMING_DEVICE_TOKEN_HEADER, link.token)
             }.status)
             assertEquals(HttpStatusCode.NotFound, client.get(path) {
                 header("X-Api-Session", session)
             }.status)
-            assertEquals(HttpStatusCode.OK, client.get(preview) {
-                header("X-Api-Session", session)
-            }.status)
+            val response = client.get(preview) { header("X-Api-Session", session) }
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertEquals("private, no-store", response.headers["Cache-Control"])
+        }
+        !publishEvent(eventId)
+        for (feed in listOf("upcoming-matches", "running-matches", "latest-match-results")) {
+            val path = "/api/event/$eventId/info/$feed?limit=5"
+            assertEquals(HttpStatusCode.OK, client.get(path).status)
+            assertEquals(HttpStatusCode.Unauthorized, client.get("$path&speakerPreview=true").status)
         }
     }
 

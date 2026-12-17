@@ -18,6 +18,7 @@ import {Action, Privilege, Resource, Scope} from './api'
 import {
     readInvoiceGlobal,
     readAdministrationConfigGlobal,
+    readBoardGlobal,
     readEventGlobal,
     readMaterialGlobal,
     readMaterialOwn,
@@ -223,7 +224,7 @@ const checkAuthApp = (context: User) => {
     }
 }
 
-// Vollbild-Anzeigen ohne Bedienung (Boards, Stream-Bühne, Sprecher, Zeitnahme-Bildschirme):
+// Vollbild-Anzeigen ohne Bedienung (Boards, Stream-Bühne, Zeitnahme-Bildschirme):
 // `RoutePending` zeigt dort keinen Kreisel, Fehler laufen über `DisplayRouteError` bzw. auf der
 // Bühne über `SilentRouteError` - nie eine Fehlerbox im Bild, stattdessen ein stiller Neuversuch.
 const displayRoute = {
@@ -555,6 +556,7 @@ export const eventIndexRoute = createRoute({
     beforeLoad: ({context, params, location}) => {
         // Alte Bereiche „Übersicht" und „Betrieb": sauber auf die Startseite (ADR-0112).
         const rawTab = (location.search as Record<string, unknown>).tab
+        if (rawTab !== undefined) checkAuth(context, location)
         if (rawTab === 'general' || rawTab === 'betrieb') {
             throw redirect({
                 to: '/event/$eventId',
@@ -659,6 +661,8 @@ export const eventRegistrationRoute = createRoute({
 export const eventInfoRoute = createRoute({
     getParentRoute: () => eventRoute,
     path: 'info',
+    beforeLoad: ({context, location}) =>
+        checkAuthAny(context, location, [readBoardGlobal, readEventGlobal]),
     component: EventInfoPage,
 })
 
@@ -960,6 +964,7 @@ export const eventDayRoute = createRoute({
 export const eventDayIndexRoute = createRoute({
     getParentRoute: () => eventDayRoute,
     path: '/',
+    beforeLoad: ({context, location}) => checkAuth(context, location),
     component: EventDayPage,
 })
 
@@ -971,6 +976,7 @@ export const competitionRoute = createRoute({
 export const competitionIndexRoute = createRoute({
     getParentRoute: () => competitionRoute,
     path: '/',
+    beforeLoad: ({context, location}) => checkAuth(context, location),
     component: CompetitionPage,
     validateSearch: validateCompetitionSearch,
 })
@@ -1348,6 +1354,7 @@ export const resultsQRCodeRoute = createRoute({
 export const speakerRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: 'speaker',
+    beforeLoad: ({context, location}) => checkAuth(context, location, readBoardGlobal),
     component: () => <Outlet />,
 })
 
@@ -1360,7 +1367,8 @@ export const speakerIndexRoute = createRoute({
 export const speakerEventRoute = createRoute({
     getParentRoute: () => speakerRoute,
     path: 'event/$eventId',
-    ...displayRoute,
+    beforeLoad: ({context, location, params}) =>
+        checkAuth(scopeUserToEvent(context.sessionUser, params.eventId), location, readBoardGlobal),
     component: SpeakerBoardPage,
 })
 

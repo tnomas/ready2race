@@ -4,6 +4,9 @@ import Throbber from '@components/Throbber.tsx'
 import {speakerColors} from '@components/speaker/speakerData.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useTranslation} from 'react-i18next'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {scopeUserAtEvent} from '@contexts/user/scopeUser.ts'
+import {readBoardGlobal} from '@authorization/privileges.ts'
 import {ButtonLink} from '@components/ui'
 import {isAppIdActive} from '../event/eventApps.ts'
 
@@ -19,10 +22,11 @@ const SelectSpeakerEventPage = () => {
         },
         deps: [],
     })
-    // Nur Veranstaltungen, in denen die App Sprecher an ist (ADR-0125); die Rechte prüft die
-    // Sprecherseite selbst.
-    const events = (data?.data ?? []).filter(event =>
-        isAppIdActive('speaker', {activeApps: event.apps}),
+    const user = useUser()
+    const events = (data?.data ?? []).filter(
+        event =>
+            isAppIdActive('speaker', {activeApps: event.apps}) &&
+            scopeUserAtEvent(user, event.id, event).checkPrivilege(readBoardGlobal),
     )
 
     return (

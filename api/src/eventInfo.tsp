@@ -82,7 +82,7 @@ interface EventInfoRoutes {
   getUpcomingMatches(
     @path eventId: uuid,
     @query limit?: int32,
-    // Vorschau unveröffentlichter Veranstaltungen nur mit READ BOARD GLOBAL im Veranstaltungskontext.
+    // Sprechervorschau immer nur mit Sitzung und READ BOARD GLOBAL im Veranstaltungskontext.
     @query speakerPreview?: boolean,
   ): unknown[];
 
@@ -96,7 +96,7 @@ interface EventInfoRoutes {
   getRunningMatches(
     @path eventId: uuid,
     @query limit?: int32,
-    // Vorschau unveröffentlichter Veranstaltungen nur mit READ BOARD GLOBAL im Veranstaltungskontext.
+    // Sprechervorschau immer nur mit Sitzung und READ BOARD GLOBAL im Veranstaltungskontext.
     @query speakerPreview?: boolean,
     @query includeClarification?: boolean,
   ): unknown[];
@@ -107,7 +107,7 @@ interface EventInfoRoutes {
   getLatestMatchResults(
     @path eventId: uuid,
     @query limit?: int32,
-    // Vorschau unveröffentlichter Veranstaltungen nur mit READ BOARD GLOBAL im Veranstaltungskontext.
+    // Sprechervorschau immer nur mit Sitzung und READ BOARD GLOBAL im Veranstaltungskontext.
     @query speakerPreview?: boolean,
     @query competitionId?: uuid,
     @query matchId?: uuid,

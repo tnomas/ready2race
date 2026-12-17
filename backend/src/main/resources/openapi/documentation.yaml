@@ -9402,7 +9402,8 @@ paths:
     get:
       operationId: getUpcomingMatches
       description: >-
-        Public, no login. Unpublished events return 404 except for speaker preview with READ BOARD GLOBAL in this event.
+        Public for published events. speakerPreview=true always requires a session
+        with READ BOARD GLOBAL in this event, including for published events.
       parameters:
         - name: speakerPreview
           in: query
@@ -9425,6 +9426,10 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/UpcomingCompetitionMatchInfo'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
         500:
@@ -9455,7 +9460,8 @@ paths:
     get:
       operationId: getLatestMatchResults
       description: >-
-        Public, no login. Unpublished events return 404 except for speaker preview with READ BOARD GLOBAL in this event.
+        Public for published events. speakerPreview=true always requires a session
+        with READ BOARD GLOBAL in this event, including for published events.
       parameters:
         - name: speakerPreview
           in: query
@@ -9478,6 +9484,10 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LatestMatchResultInfo'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
         500:
@@ -9489,7 +9499,8 @@ paths:
     get:
       operationId: getRunningMatches
       description: >-
-        Public, no login. Unpublished events return 404 except for speaker preview with READ BOARD GLOBAL in this event.
+        Public for published events. speakerPreview=true always requires a session
+        with READ BOARD GLOBAL in this event, including for published events.
       parameters:
         - name: speakerPreview
           in: query
@@ -9525,6 +9536,10 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/RunningMatchInfo'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
         500:

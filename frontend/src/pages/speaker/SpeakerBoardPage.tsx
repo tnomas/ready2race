@@ -39,7 +39,9 @@ import Throbber from '@components/Throbber.tsx'
 import {useFetch} from '@utils/hooks.ts'
 import {stretchedPollMs} from '@utils/eventChange/eventChangePush.ts'
 import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket.ts'
-import {useParams} from '@tanstack/react-router'
+import {readBoardGlobal} from '@authorization/privileges.ts'
+import {ErrorState} from '@components/ui'
+import {Navigate, useParams} from '@tanstack/react-router'
 import WorkplaceBar from '@components/workplace/WorkplaceBar.tsx'
 import {useWorkplaceClose} from '@components/workplace/useWorkplaceClose.ts'
 import NoticeJumpLink from '@components/eventNotice/NoticeJumpLink.tsx'
@@ -74,10 +76,11 @@ const SpeakerBoardPage = () => {
     const {eventId} = useParams({from: '/speaker/event/$eventId'})
     // Außerhalb des Rahmens: Rechte dieser Veranstaltung selbst verengen (ADR-0124).
     const unscoped = useUser()
-    const {data: eventData, error: eventError} = useFetch(
-        signal => getEvent({signal, path: {eventId}}),
-        {deps: [eventId]},
-    )
+    const {
+        data: eventData,
+        error: eventError,
+        reload,
+    } = useFetch(signal => getEvent({signal, path: {eventId}}), {deps: [eventId]})
     // Mit den aktivierten Apps der Veranstaltung (ADR-0125), wie `EventUserScope` im Rahmen.
     const activeApps = eventData?.apps
     const loadedId = eventData?.id
@@ -107,15 +110,11 @@ const SpeakerBoardPage = () => {
         [],
     )
 
-    // Erst mit der Veranstaltung steht fest, ob die Zeitnahme eingeschaltet ist; vorher würde der
-    // Zweig mit Zeitnahme montiert, ihre Abrufe laufen, und das Board würde danach neu aufgebaut.
-    // Scheitert der Abruf, gilt wie im Rahmen jede App als eingeschaltet.
-    if (!eventData && !eventError) {
-        return <Throbber />
-    }
-
-    // Tiefer Link, während die App Sprecher abgeschaltet ist (ADR-0125).
-    if (eventData && !isAppIdActive('speaker', user)) {
+    // Die Veranstaltungsantwort legt den Ausrichter fest. Erst danach interne Daten abrufen.
+    if (eventError) return <ErrorState onRetry={reload} />
+    if (eventData?.id !== eventId) return <Throbber />
+    if (!user.loggedIn || !user.checkPrivilege(readBoardGlobal)) return <Navigate to="/dashboard" />
+    if (!isAppIdActive('speaker', user)) {
         return <AppNotActivatedState eventId={eventId} app={inactiveSpeaker} />
     }
 
@@ -129,9 +128,9 @@ const SpeakerBoardPage = () => {
     // Spuren der Zeitnahme im Sprecher fragen das App-Verzeichnis (ADR-0125): Ist sie abgeschaltet,
     // laufen weder ihre Abrufe noch ihr Kanal, und das Zeitnahme-Feld fehlt.
     return isAppIdActive('timing', user) ? (
-        <SpeakerBoardWithTiming {...boardProps} />
+        <SpeakerBoardWithTiming key={eventId} {...boardProps} />
     ) : (
-        <SpeakerBoard {...boardProps} timing={null} />
+        <SpeakerBoard key={eventId} {...boardProps} timing={null} />
     )
 }
 
