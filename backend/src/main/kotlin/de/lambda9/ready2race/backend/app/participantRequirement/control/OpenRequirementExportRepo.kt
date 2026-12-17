@@ -12,6 +12,8 @@ import de.lambda9.ready2race.backend.database.generated.tables.references.NAMED_
 import de.lambda9.ready2race.backend.database.generated.tables.references.PARTICIPANT_REQUIREMENT
 import de.lambda9.tailwind.jooq.JIO
 import de.lambda9.tailwind.jooq.Jooq
+import de.lambda9.ready2race.backend.app.participantRequirement.boundary.OpenRequirementLogic.Registration
+import de.lambda9.ready2race.backend.database.generated.tables.references.PARTICIPANT_FOR_EVENT
 import java.util.UUID
 
 /**
@@ -44,6 +46,22 @@ object OpenRequirementExportRepo {
                     namedParticipantId = r[EVENT_HAS_PARTICIPANT_REQUIREMENT.NAMED_PARTICIPANT],
                 )
             }
+    }
+
+    /** Für das Cockpit keine Namen, Adressen oder QR-Codes aus der Sicht laden. */
+    fun getSummaryRows(eventId: UUID): JIO<List<Registration>> = Jooq.query {
+        with(PARTICIPANT_FOR_EVENT) {
+            select(ID, NAMED_PARTICIPANT_IDS, PARTICIPANT_REQUIREMENTS_CHECKED)
+                .from(PARTICIPANT_FOR_EVENT)
+                .where(EVENT_ID.eq(eventId))
+                .fetch { row ->
+                    Registration(
+                        person = row[ID]!!,
+                        roles = row[NAMED_PARTICIPANT_IDS]?.filterNotNull().orEmpty(),
+                        checked = row[PARTICIPANT_REQUIREMENTS_CHECKED]?.mapNotNull { it?.id }.orEmpty(),
+                    )
+                }
+        }
     }
 
     /** Rollennamen, um die UUIDs aus `named_participant_ids` beschriften zu können. */

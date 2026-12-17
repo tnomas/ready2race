@@ -6826,6 +6826,30 @@ paths:
         500:
           $ref: '#/components/responses/500'
 
+  /event/{eventId}/participantRequirement/open/summary:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    get:
+      operationId: getOpenRequirementSummary
+      description: Counts distinct active requirements, people and missing person-requirement pairs using the export rules. Requires READ EVENT GLOBAL.
+      responses:
+        200:
+          description: Event totals without personal data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenRequirementSummaryDto'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+
   /event/{eventId}/participantRequirement/open/export:
     parameters:
       - $ref: '#/components/parameters/eventId'
@@ -23605,6 +23629,19 @@ components:
         attributionUrl:
           type: string
 
+    OpenRequirementSummaryDto:
+      type: object
+      required: [active, people, outstanding]
+      properties:
+        active:
+          type: integer
+          minimum: 0
+        people:
+          type: integer
+          minimum: 0
+        outstanding:
+          type: integer
+          minimum: 0
     EventInvoicesInfoDto:
       type: object
       required:

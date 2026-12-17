@@ -3884,6 +3884,12 @@ export type OfficialTimeTeamResultDto = {
 
 export type OpenForRegistrationType = 'REGULAR' | 'LATE' | 'CLOSED'
 
+export type OpenRequirementSummaryDto = {
+    active: number
+    people: number
+    outstanding: number
+}
+
 export type Order = {
     field: string
     direction: 'ASC' | 'DESC'
@@ -9808,6 +9814,16 @@ export type GetActiveParticipantRequirementsForEventError =
     | BadRequestError
     | ApiError
     | UnprocessableEntityError
+
+export type GetOpenRequirementSummaryData = {
+    path: {
+        eventId: string
+    }
+}
+
+export type GetOpenRequirementSummaryResponse = OpenRequirementSummaryDto
+
+export type GetOpenRequirementSummaryError = BadRequestError | ApiError
 
 export type ExportOpenParticipantRequirementsData = {
     path: {

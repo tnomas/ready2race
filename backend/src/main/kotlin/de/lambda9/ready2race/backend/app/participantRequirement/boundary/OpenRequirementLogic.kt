@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.participantRequirement.boundary
 
+import de.lambda9.ready2race.backend.app.participantRequirement.entity.OpenRequirementSummaryDto
 import java.util.UUID
 
 /**
@@ -20,6 +21,22 @@ object OpenRequirementLogic {
         val name: String,
         val namedParticipantId: UUID?,
     )
+
+    data class Registration(val person: UUID, val roles: List<UUID>, val checked: List<UUID>)
+
+    /** Auch bei Meldungen für mehrere Vereine zählt ein offener Nachweis je Person nur einmal. */
+    fun summary(scopes: List<RequirementScope>, registrations: List<Registration>): OpenRequirementSummaryDto {
+        val missing = mutableMapOf<UUID, MutableSet<UUID>>()
+        for (row in registrations) {
+            val open = openFor(scopes, row.roles, row.checked)
+            if (open.isNotEmpty()) open.mapTo(missing.getOrPut(row.person) { mutableSetOf() }) { it.id }
+        }
+        return OpenRequirementSummaryDto(
+            active = scopes.distinctBy { it.id }.size,
+            people = missing.size,
+            outstanding = missing.values.sumOf { it.size },
+        )
+    }
 
     /**
      * Die Bedingungen, die [registeredRoles] noch offen hat - in der Reihenfolge, in der

@@ -746,6 +746,9 @@ import type {
     GetActiveParticipantRequirementsForEventData,
     GetActiveParticipantRequirementsForEventError,
     GetActiveParticipantRequirementsForEventResponse,
+    GetOpenRequirementSummaryData,
+    GetOpenRequirementSummaryError,
+    GetOpenRequirementSummaryResponse,
     ExportOpenParticipantRequirementsData,
     ExportOpenParticipantRequirementsError,
     ExportOpenParticipantRequirementsResponse,
@@ -4936,6 +4939,22 @@ export const getActiveParticipantRequirementsForEvent = <ThrowOnError extends bo
     >({
         ...options,
         url: '/event/{eventId}/participantRequirement/active',
+    })
+}
+
+/**
+ * Counts distinct active requirements, people and missing person-requirement pairs using the export rules. Requires READ EVENT GLOBAL.
+ */
+export const getOpenRequirementSummary = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetOpenRequirementSummaryData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetOpenRequirementSummaryResponse,
+        GetOpenRequirementSummaryError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/participantRequirement/open/summary',
     })
 }
 

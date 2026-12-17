@@ -462,6 +462,13 @@ object ParticipantRequirementService {
             KIO.ok(ApiResponse.Dto(ParticipantScanScopeDto(todayEventDayId = today, competitions = competitions)))
         }
 
+    fun openSummary(eventId: UUID): App<Nothing, ApiResponse.Dto<OpenRequirementSummaryDto>> =
+        KIO.comprehension {
+            val scopes = !OpenRequirementExportRepo.getActiveRequirementScopes(eventId).orDie()
+            val rows = if (scopes.isEmpty()) emptyList() else !OpenRequirementExportRepo.getSummaryRows(eventId).orDie()
+            KIO.ok(ApiResponse.Dto(OpenRequirementLogic.summary(scopes, rows)))
+        }
+
     /**
      * Die Gemeldeten, denen noch Bedingungen fehlen, als xlsx - Grundlage dafür, die betroffenen
      * Vereine anzuschreiben.

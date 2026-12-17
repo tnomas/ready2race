@@ -1,20 +1,19 @@
 import {useState, type ReactNode} from 'react'
 import {Box, Stack, Button, Typography, Alert, LinearProgress} from '@mui/material'
-import {ExpandMore} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext'
 import {updateInvoiceGlobal, updateRegistrationGlobal} from '@authorization/privileges'
 import {
     getEvent,
     getRegistrationsWithoutTeamNumber,
-    getActiveParticipantRequirementsForEvent,
+    getOpenRequirementSummary,
     getAssignedBankAccount,
     getAssignedContact,
     getDocumentTemplateTypes,
     getGapDocumentTemplateTypes,
 } from '@api/sdk.gen'
 import type {EventDto} from '@api/types.gen'
-import {TextLink} from '@components/ui'
+import {TextLink, DisclosurePanel} from '@components/ui'
 import {useSettingsLink} from '@components/event/settings/useSettingsLink'
 import {catalogQuery} from '@utils/catalogQuery'
 import {useGuideSource} from './useGuideSource'
@@ -28,19 +27,9 @@ export function OfficeCheck({event, areas}: {event: EventDto; areas: string[]}) 
     const access = officeAccess(areas, !!event.challengeEvent, user.checkPrivilege)
     if (!access.cash && !access.entries && !access.results) return null
     return (
-        <Box
-            component="section"
-            sx={{border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: 'background.paper'}}>
-            <Button
-                fullWidth
-                aria-expanded={open}
-                onClick={() => setOpen(!open)}
-                sx={{justifyContent: 'space-between', py: 1.5, px: 2, textAlign: 'left'}}
-                endIcon={<ExpandMore sx={{transform: open ? 'rotate(180deg)' : 'none'}} />}>
-                {t('officeCheck.title')}
-            </Button>
-            {open && <OfficeDetails key={event.id} event={event} access={access} />}
-        </Box>
+        <DisclosurePanel title={t('officeCheck.title')} open={open} onChange={setOpen}>
+            <OfficeDetails key={event.id} event={event} access={access} />
+        </DisclosurePanel>
     )
 }
 
@@ -105,7 +94,7 @@ function OfficeDetails({event, access}: {event: EventDto; access: Access}) {
         getRegistrationsWithoutTeamNumber({path, signal}),
     )
     const requirements = useGuideSource(id, access.entries, signal =>
-        getActiveParticipantRequirementsForEvent({path, signal, query: {limit: 1}}),
+        getOpenRequirementSummary({path, signal}),
     )
     const bank = useGuideSource(id, access.cash, signal => getAssignedBankAccount({query, signal}))
     const contact = useGuideSource(id, access.cash, signal => getAssignedContact({query, signal}))
@@ -183,11 +172,24 @@ function OfficeDetails({event, access}: {event: EventDto; access: Access}) {
                                 )}
                             </Stack>
                         }>
+                        {requirements.data && requirements.data.active > 0 && (
+                            <Alert
+                                role="status"
+                                severity={requirements.data.outstanding ? 'warning' : 'success'}
+                                sx={{mb: 1}}>
+                                {requirements.data.outstanding
+                                    ? t('officeCheck.outstanding', {
+                                          people: requirements.data.people,
+                                          total: requirements.data.outstanding,
+                                      })
+                                    : t('officeCheck.fulfilled')}
+                            </Alert>
+                        )}
                         {t('officeCheck.activeRules', {
-                            total: requirements.data?.pagination.total ?? 0,
+                            total: requirements.data?.active ?? 0,
                         })}
                         {user.checkPrivilege(updateRegistrationGlobal) &&
-                            !!requirements.data?.pagination.total && (
+                            !!requirements.data?.outstanding && (
                                 <Box sx={{mt: 0.5}}>
                                     {t('officeCheck.exportHint', {
                                         action: t('event.participantRequirement.openExportAction'),

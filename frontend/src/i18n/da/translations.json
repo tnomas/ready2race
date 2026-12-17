@@ -6720,6 +6720,8 @@
     "ongoing": "Fristen er ikke udløbet",
     "closed": "Fristen er udløbet",
     "templates": "Dokumentskabeloner",
-    "editResults": "Tjek resultatskabeloner"
+    "editResults": "Tjek resultatskabeloner",
+    "outstanding": "Manglende dokumentation · {{total}}. Berørte personer · {{people}}.",
+    "fulfilled": "Ingen udestående krav for tilmeldte deltagere."
   }
 }

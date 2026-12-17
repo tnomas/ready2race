@@ -144,6 +144,7 @@ object RouteRights {
         Entry("GET /event/{eventId}/participant/{qrCode}/teams", listOf(UpdateAppCompetitionCheckGlobal), listOf(UpdateAppCompetitionCheckGlobal)),
         Entry("GET /event/{eventId}/participantRequirement", listOf(ReadEventGlobal, UpdateAppEventRequirementGlobal), listOf(ReadEventGlobal, UpdateAppEventRequirementGlobal)),
         Entry("GET /event/{eventId}/participantRequirement/log", listOf(ReadEventGlobal, UpdateAppEventRequirementGlobal), listOf(ReadEventGlobal, UpdateAppEventRequirementGlobal)),
+        Entry("GET /event/{eventId}/participantRequirement/open/summary", listOf(ReadEventGlobal), listOf(ReadEventGlobal)),
         Entry("GET /event/{eventId}/participantRequirement/open/export", listOf(ReadEventGlobal), listOf(ReadEventGlobal)),
         Entry("GET /event/{eventId}/participantRequirement/participant/{participantId}", listOf(ReadEventGlobal, UpdateAppEventRequirementGlobal), listOf(ReadEventGlobal, UpdateAppEventRequirementGlobal)),
         Entry("GET /event/{eventId}/participantRequirement/participant/{participantId}/scanScope", listOf(ReadEventGlobal, UpdateAppEventRequirementGlobal), listOf(ReadEventGlobal, UpdateAppEventRequirementGlobal)),

@@ -1,6 +1,7 @@
+import {DisclosurePanel} from '@components/ui'
 import {useState} from 'react'
 import {Alert, Box, Button, MenuItem, Stack, TextField, Typography} from '@mui/material'
-import {ArrowForward, ExpandMore} from '@mui/icons-material'
+import {ArrowForward} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {formatPlaceOrdinal} from '@utils/placeOrdinal'
 import type {FormSetupMatch, FormSetupRound} from './common'
@@ -31,16 +32,7 @@ export function ProgressionPreview({
             ? progression(from.matches, to.matches)
             : null
     return (
-        <Box sx={{border: 1, borderColor: 'divider', borderRadius: 2, overflow: 'hidden'}}>
-            <Button
-                type="button"
-                aria-expanded={expanded}
-                onClick={() => setExpanded(!expanded)}
-                fullWidth
-                sx={{justifyContent: 'space-between', py: 1.5, px: 2}}
-                endIcon={<ExpandMore sx={{transform: expanded ? 'rotate(180deg)' : 'none'}} />}>
-                {t('progression.title')}
-            </Button>
+        <DisclosurePanel title={t('progression.title')} open={expanded} onChange={setExpanded}>
             {expanded && (
                 <Stack spacing={1.5} sx={{p: 2, pt: 1}}>
                     <TextField
@@ -168,6 +160,6 @@ export function ProgressionPreview({
                     </Stack>
                 </Stack>
             )}
-        </Box>
+        </DisclosurePanel>
     )
 }

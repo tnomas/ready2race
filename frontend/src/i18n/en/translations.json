@@ -6720,6 +6720,8 @@
     "ongoing": "Deadline not yet reached",
     "closed": "Deadline passed",
     "templates": "Document templates",
-    "editResults": "Review result templates"
+    "editResults": "Review result templates",
+    "outstanding": "Outstanding requirements · {{total}}. People affected · {{people}}.",
+    "fulfilled": "No outstanding requirements for registered participants."
   }
 }

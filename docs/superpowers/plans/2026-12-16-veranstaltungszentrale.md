@@ -6,11 +6,11 @@ Neue Ausrichter sollen eine erste Veranstaltung selbstständig durchführen kön
 
 ## Aktuelle Reihenfolge vom 17.12.2026
 
-Die Zeilen sind nach Priorität sortiert. Die Nummern entsprechen den 13 Themen im Gespräch. „35“ und „68“ sind als getrennte Nummern 3, 5 und 6, 8 gelesen. Die frühere Aufteilung unterhalb der Tabelle bleibt als Historie erhalten. Bestandsfunktionen und Erweiterungen sind gemeinsam aufgeführt.
+Die Zeilen sind nach Priorität sortiert. Die Nummern entsprechen den 13 Themen im Gespräch. Die Reihenfolge wurde ausdrücklich bestätigt. Die frühere Aufteilung unterhalb der Tabelle bleibt als Historie erhalten. Bestandsfunktionen und Erweiterungen sind gemeinsam aufgeführt.
 
 | Thema | Heute nutzbar | Wichtige offene Arbeit |
 |---|---|---|
-| 1 Veranstaltungscheck | Phasen, Schichten, Laufstatus, Zeitnahmeposten, Freigaben und Büroprüfung mit Meldungen, Bedingungen, Zahlungsdaten und Vorlagen | Offene Nachweise je Person zusammenfassen, weitere direkte Lösungswege |
+| 1 Veranstaltungscheck | Phasen, Schichten, Laufstatus, Zeitnahmeposten, Freigaben und Büroprüfung mit Meldungen, offenen Nachweisen, Zahlungsdaten und Vorlagen | Weitere direkte Lösungswege und Abnahme mit echten Rollen |
 | 2 Einheitliche Bedienung | Gemeinsame Hinweise, Hell/Dunkel/System in der Verwaltung, Assistent und Rundenvorschau | Tastatur, Sonnenlicht und einheitliche Ansichten in allen Apps |
 | 7 Persönliche Arbeitsplätze | Rollenabhängige Apps und Arbeitsplätze | Persönliche Aufgabenliste über die Apps hinweg |
 | 10 Mein Wettkampftag | Mein Event mit Starts, Ergebnissen, Nachweisen und Material | Persönliche Hinweise und Urkunden im Tagesablauf |
@@ -144,3 +144,13 @@ Der persönliche Startvergleich verwendet den erfassten Laufstart, sofern Zeitpl
 Priorität 1. „Regattabüro prüfen“ lädt nur nach dem Öffnen und je nach sichtbaren Bereichen und Rechten. Meldungsnummern und Meldeabschluss, aktive Nachweisregeln, Rechnungskontakt, Bankverbindung einschließlich Ausrichtervorgaben, Meldefristen und Vorlagen führen zu den jeweiligen Arbeitsflächen. Der Check zeigt weder Kontodaten noch Vereinsnamen an. Die Zahl der aktiven Bedingungen ist keine Anzahl offener Nachweise. Für die personenbezogene Liste verweist die Prüfung mit Bearbeitungsrecht auf den vorhandenen Export. Eine fehlende Antwort erhält einen eigenen Neuversuch.
 
 2973 Tests in 254 Dateien, Build und ESLint bestanden. Browserprobe mit simulierten Antworten bei 375 und 1366 Pixeln, einschließlich getrennter Lesezugriffe für Meldestelle und Kasse, geerbter Bankverbindung und Erholung nach HTTP 503. Keine Migration und keine geschäftlichen Aktionen. Kein Test mit echten Konten. Offen bleibt die datensparsame Aggregation offener Nachweise aus den serverseitigen Regeln. Danach gemäß aktueller Reihenfolge die gemeinsame Bedienung und persönliche Arbeitsplätze ausbauen.
+
+## Dreiundzwanzigster Abschnitt
+
+Priorität 1. Das Regattabüro zählt aktive Bedingungen, Personen mit offenen Nachweisen und offene Kombinationen aus Person und Bedingung. Die neue Leseabfrage nutzt die Rollenprüfung des Exports und liefert nur drei Zahlen. Auch bei mehreren Vereinen zählt dieselbe Person einmal. Die Namen bleiben im gesonderten Export. Keine Migration.
+
+Priorität 2. Büroprüfung und Progressionsvorschau haben ein gemeinsames Bedienfeld mit sichtbarem Tastaturfokus, zugeordnetem Inhalt und mindestens 48 Pixeln Höhe. Beim Schließen endet der Abruf. Die bestehende Auswahl des Rundenwechsels bleibt erhalten.
+
+2974 Frontendtests in 255 Dateien, Build und ESLint der geänderten Dateien erfolgreich. Projektweiter Lint ohne Fehler mit 73 Warnungen. API-Generierung reproduzierbar. 20 gezielte Backendtests für Export, Geltung, Datenbank, Rechte und Routentrennung bestanden. Kein vollständiger Backendtestlauf. Browserprobe mit Testantworten auf 375 und 1366 Pixeln, Enter und Leertaste, sieben Nachweisen bei drei Personen sowie getrennter Meldestellen- und Kassenrolle. Keine Abnahme mit realen Konten oder Screenreadern.
+
+Nächster Schritt unter Priorität 2 ist die einheitliche mobile und tastaturfreundliche Bedienung von Tabellen und wichtigen Aktionen im Regattabüro. Danach gemäß bestätigter Reihenfolge Priorität 7, persönliche Arbeitsplätze. Die übrigen Themen bleiben offen.

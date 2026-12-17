@@ -17,6 +17,23 @@ class OpenRequirementLogicTest {
     private val aktivenpass = RequirementScope(aktivenpassId, "Aktivenpass", namedParticipantId = null)
     private val waageFuerSteuerleute = RequirementScope(waageId, "Waage 55 kg", namedParticipantId = steuerleute)
 
+    @Test
+    fun zaehltPersonenUndOffeneBedingungenGetrennt() {
+        val person = UUID.randomUUID()
+        val scopes = listOf(aktivenpass, waageFuerSteuerleute, waageFuerSteuerleute)
+        val rows = listOf(
+            OpenRequirementLogic.Registration(person, listOf(seniorIn), emptyList()),
+            OpenRequirementLogic.Registration(person, listOf(steuerleute), emptyList()),
+            OpenRequirementLogic.Registration(UUID.randomUUID(), listOf(seniorIn), listOf(aktivenpassId)),
+        )
+        val result = OpenRequirementLogic.summary(scopes, rows)
+        assertEquals(2, result.active)
+        assertEquals(1, result.people)
+        assertEquals(2, result.outstanding)
+        assertEquals(0, OpenRequirementLogic.summary(emptyList(), rows).people)
+        assertEquals(0, OpenRequirementLogic.summary(scopes, emptyList()).outstanding)
+    }
+
     private fun open(
         requirements: List<RequirementScope> = listOf(aktivenpass, waageFuerSteuerleute),
         roles: List<UUID> = listOf(seniorIn),

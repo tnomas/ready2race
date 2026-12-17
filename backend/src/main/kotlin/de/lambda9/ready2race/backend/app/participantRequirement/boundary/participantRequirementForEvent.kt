@@ -99,6 +99,16 @@ fun Route.participantRequirementForEvent() {
             }
         }
 
+        route("/open/summary") {
+            get {
+                call.respondComprehension {
+                    !authenticate(Privilege.ReadEventGlobal)
+                    val eventId = !pathParam("eventId", uuid)
+                    ParticipantRequirementService.openSummary(eventId)
+                }
+            }
+        }
+
         route("/open/export") {
             get {
                 call.respondComprehension {

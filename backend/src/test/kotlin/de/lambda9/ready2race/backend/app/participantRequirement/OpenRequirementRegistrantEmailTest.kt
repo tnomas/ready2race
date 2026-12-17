@@ -129,6 +129,11 @@ class OpenRequirementRegistrantEmailTest {
             )
         )
 
+        val summary = !ParticipantRequirementService.openSummary(seeded.eventId)
+        assertEquals(1, summary.dto.active)
+        assertEquals(8, summary.dto.people)
+        assertEquals(8, summary.dto.outstanding)
+
         val file = !ParticipantRequirementService.exportOpenRequirements(seeded.eventId, null)
         val cells = registrantCellsByLastname(file.bytes)
 

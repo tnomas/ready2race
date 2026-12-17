@@ -33,3 +33,4 @@ export {
 } from './settingFocus.ts'
 
 export {CheckPanel, type CheckItem} from './CheckPanel'
+export {DisclosurePanel} from './DisclosurePanel'

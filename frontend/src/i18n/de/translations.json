@@ -6720,6 +6720,8 @@
     "ongoing": "Meldefrist läuft noch",
     "closed": "Meldefrist abgelaufen",
     "templates": "Dokumentvorlagen",
-    "editResults": "Ergebnisvorlagen prüfen"
+    "editResults": "Ergebnisvorlagen prüfen",
+    "outstanding": "Offene Nachweise · {{total}}. Betroffene Personen · {{people}}.",
+    "fulfilled": "Für die gemeldeten Personen sind keine Nachweise offen."
   }
 }
