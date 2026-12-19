@@ -1,15 +1,18 @@
-import {Alert, Button, Divider, Stack, Typography} from '@mui/material'
+import {Alert, Button, Stack} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {useMemo, useState} from 'react'
 import {useNavigate} from '@tanstack/react-router'
 import LogoutIcon from '@mui/icons-material/Logout'
+import EventIcon from '@mui/icons-material/Event'
 import {EventDto} from '@api/types.gen.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
-import AppHeader from '@components/qrApp/AppHeader.tsx'
+import AppPageHeader from '@components/qrApp/AppPageHeader.tsx'
 import AppColumn from '@components/qrApp/AppColumn.tsx'
+import AppEntryCard from '@components/qrApp/AppEntryCard.tsx'
+import AppSectionHeading from '@components/qrApp/AppSectionHeading.tsx'
 import {parseEventDay, splitEventsByOperation} from '@components/qrApp/eventOperations.ts'
-import Throbber from '@components/Throbber.tsx'
+import {LoadingState} from '@components/ui'
 
 /**
  * Die Wahl der Veranstaltung.
@@ -18,7 +21,8 @@ import Throbber from '@components/Throbber.tsx'
  * Knöpfe, nur mit dem Namen. Prompt wurde bei der Bandvergabe die Regatta von 2025 erwischt, und
  * weil die Wahl danach im Gedächtnis der App sitzt, galt sie für jede weitere Zuordnung mit.
  * Deshalb steht oben nur noch, was gerade im Betrieb ist; alles Übrige liegt hinter einem zweiten
- * Griff.
+ * Griff. Jede Veranstaltung ist eine Auswahl-Zeile (`AppEntryCard`); was im Betrieb ist, trägt den
+ * kräftigen Rahmen.
  */
 const EventChoicePage = () => {
     const {t} = useTranslation()
@@ -48,24 +52,20 @@ const EventChoicePage = () => {
         return to && to.getTime() !== from.getTime() ? `${short(from)} – ${full(to)}` : full(from)
     }
 
-    const eventButton = (event: EventDto, highlighted: boolean) => (
-        <Button
+    const eventRow = (event: EventDto, highlighted: boolean) => (
+        <AppEntryCard
             key={event.id}
+            icon={<EventIcon />}
+            title={event.name}
+            // Das Datum ist der einzige Unterschied zwischen "Coastal-Regatta 2025" und
+            // "Coastal-Regatta 2026" — es gehört an jede Zeile, nicht nur in die volle Liste.
+            description={dateRange(event)}
+            highlighted={highlighted}
             onClick={() => {
                 setEventId(event.id)
                 void navigate({to: '/app', replace: true})
             }}
-            fullWidth
-            variant={highlighted ? 'contained' : 'outlined'}
-            color="primary"
-            sx={{flexDirection: 'column', alignItems: 'stretch', py: 1.25, textTransform: 'none'}}>
-            <Typography sx={{fontWeight: 700}}>{event.name}</Typography>
-            {/* Das Datum ist der einzige Unterschied zwischen "Coastal-Regatta 2025" und
-                "Coastal-Regatta 2026" — es gehört an jeden Knopf, nicht nur in die volle Liste. */}
-            <Typography variant="body2" sx={{opacity: 0.85}}>
-                {dateRange(event)}
-            </Typography>
-        </Button>
+        />
     )
 
     // Läuft nichts, ist die volle Liste der einzige Weg — dann aber als bewusster Griff mit
@@ -74,23 +74,21 @@ const EventChoicePage = () => {
 
     return (
         <AppColumn>
-            <AppHeader
+            <AppPageHeader
                 title={t('app.event.title')}
                 onBack={eventId ? () => void navigate({to: '/app'}) : undefined}
             />
-            <Stack spacing={2} sx={{width: 1}}>
+            <Stack spacing={3} sx={{width: 1}}>
                 {/* Nur die Liste wartet, nicht die ganze Seite: Scheitert der Abruf, bleibt
                     `events` für immer leer — und ohne Kopfzeile und Abmelden-Knopf käme man aus
                     der installierten App (keine Browser-Leiste) nur noch durch Beenden heraus. */}
-                {!events && <Throbber />}
+                {!events && <LoadingState variant="section" />}
 
                 {events && operating.length > 0 && (
-                    <>
-                        <Typography variant="overline" color="text.secondary">
-                            {t('qrEvents.operating')}
-                        </Typography>
-                        {operating.map(event => eventButton(event, true))}
-                    </>
+                    <Stack spacing={1}>
+                        <AppSectionHeading>{t('qrEvents.operating')}</AppSectionHeading>
+                        {operating.map(event => eventRow(event, true))}
+                    </Stack>
                 )}
 
                 {events && operating.length === 0 && (
@@ -108,13 +106,10 @@ const EventChoicePage = () => {
                 )}
 
                 {events && showList && others.length > 0 && (
-                    <>
-                        <Divider />
-                        <Typography variant="overline" color="text.secondary">
-                            {t('qrEvents.all')}
-                        </Typography>
-                        {others.map(event => eventButton(event, false))}
-                    </>
+                    <Stack spacing={1}>
+                        <AppSectionHeading>{t('qrEvents.all')}</AppSectionHeading>
+                        {others.map(event => eventRow(event, false))}
+                    </Stack>
                 )}
 
                 {/* Der Abmelden-Knopf bleibt hier: Ohne Veranstaltung sind die Einstellungen
@@ -123,8 +118,7 @@ const EventChoicePage = () => {
                     onClick={() => 'logout' in user && user.logout(true)}
                     variant="outlined"
                     startIcon={<LogoutIcon />}
-                    fullWidth
-                    sx={{mt: 4}}>
+                    fullWidth>
                     {t('user.settings.logout')}
                 </Button>
             </Stack>

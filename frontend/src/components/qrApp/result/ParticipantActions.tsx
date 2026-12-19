@@ -47,7 +47,7 @@ export const ParticipantActions = ({
     if (mode === 'APP_CATERER') {
         return (
             <Stack spacing={2} sx={{width: 1}}>
-                <Alert severity="error" icon={<Cancel />} sx={{p: 2}}>
+                <Alert severity="error" icon={<Cancel />}>
                     {t('club.participant.cateringNotAllowed')}
                 </Alert>
                 {canRemove && (

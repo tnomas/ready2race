@@ -1,24 +1,17 @@
 import {useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {FormContainer, useForm} from 'react-hook-form-mui'
-import {
-    Alert,
-    Box,
-    Stack,
-    Typography,
-    Button,
-    TextField,
-    Paper,
-    useMediaQuery,
-    useTheme,
-} from '@mui/material'
+import {Alert, Box, Button, Paper, Stack, TextField, Typography} from '@mui/material'
 import InstallMobileIcon from '@mui/icons-material/InstallMobile'
 import {userLogin} from '@api/sdk.gen.ts'
 import {LoginRequest} from '@api/types.gen.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {useFeedback} from "@utils/hooks.ts";
+import {useThemeConfig} from '@contexts/theme/ThemeContext.ts'
+import {useFeedback} from '@utils/hooks.ts'
 import {useInstallHint} from '@pwa/useInstallHint.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
+import AppPageHeader from '@components/qrApp/AppPageHeader.tsx'
+import Config from '../../Config.ts'
 
 const AppLoginPage = () => {
     const user = useUser()
@@ -26,7 +19,7 @@ const AppLoginPage = () => {
     const {t} = useTranslation()
     const [submitting, setSubmitting] = useState(false)
     const formContext = useForm<LoginRequest>()
-    const feedback = useFeedback();
+    const feedback = useFeedback()
 
     const handleSubmit = async (formData: LoginRequest) => {
         const captured: {response?: Response} = {}
@@ -52,69 +45,55 @@ const AppLoginPage = () => {
         }
     }
 
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const installHint = useInstallHint()
+    // Das Logo des Ausrichters, sonst das der Anwendung – wie im Kopf der Verwaltung.
+    const {logoUrl} = useThemeConfig()
+    const logo = logoUrl ?? Config.r2rLogoUrl
 
     return (
-        <Box
+        <Stack
+            spacing={3}
             sx={{
-                display: 'flex',
-                flexDirection: 'column',
+                flex: 1,
                 justifyContent: 'center',
                 alignItems: 'center',
-                minHeight: '80vh',
-                width: '100%',
-                px: 4
-            }}
-        >
-            <Paper
-                elevation={isMobile ? 0 : 3}
-                sx={{
-                    p: { xs: 3, sm: 4 },
-                    width: '100%',
-                    maxWidth: { xs: '100%', sm: 400 },
-                    borderRadius: { xs: 0, sm: 2 }
-                }}
-            >
-                <Typography
-                    variant={isMobile ? "h4" : "h3"}
-                    textAlign="center"
-                    gutterBottom
-                    sx={{ mb: 3 }}
-                >
-                    {t('user.login.login')}
-                </Typography>
+                width: 1,
+                maxWidth: 400,
+                mx: 'auto',
+                py: 3,
+            }}>
+            {logo && (
+                <Box
+                    component="img"
+                    src={logo}
+                    alt=""
+                    sx={{height: 48, width: 'auto', maxWidth: '70%', objectFit: 'contain'}}
+                />
+            )}
+            <Paper variant="outlined" sx={{p: {xs: 2, sm: 3}, width: 1}}>
+                <AppPageHeader title={t('user.login.login')} />
                 <FormContainer formContext={formContext} onSuccess={handleSubmit}>
-                    <Stack spacing={3}>
+                    <Stack spacing={2}>
                         <TextField
                             label={t('user.email.email')}
                             type="email"
                             required
                             fullWidth
-                            size={isMobile ? "medium" : "medium"}
-                            {...formContext.register('email', { required: true })}
+                            {...formContext.register('email', {required: true})}
                         />
                         <TextField
                             label={t('user.password.password')}
                             type="password"
                             required
                             fullWidth
-                            size={isMobile ? "medium" : "medium"}
-                            {...formContext.register('password', { required: true })}
+                            {...formContext.register('password', {required: true})}
                         />
                         <Button
                             type="submit"
                             variant="contained"
-                            color="primary"
                             fullWidth
                             size="large"
-                            disabled={submitting}
-                            sx={{
-                                mt: 2,
-                                py: { xs: 1.5, sm: 1 }
-                            }}
-                        >
+                            disabled={submitting}>
                             {t('user.login.submit')}
                         </Button>
                     </Stack>
@@ -127,17 +106,14 @@ const AppLoginPage = () => {
                     severity="info"
                     icon={<InstallMobileIcon fontSize="small" />}
                     onClose={installHint.dismiss}
-                    sx={{
-                        mt: 2,
-                        width: '100%',
-                        maxWidth: {xs: '100%', sm: 400},
-                        alignItems: 'center',
-                    }}
-                >
+                    sx={{width: 1, alignItems: 'center'}}>
                     {installHint.showInstallButton ? (
                         <Stack spacing={1} alignItems="flex-start">
                             <Typography variant="body2">{t('app.install.message')}</Typography>
-                            <Button size="small" variant="outlined" onClick={installHint.promptInstall}>
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                onClick={installHint.promptInstall}>
                                 {t('app.install.button')}
                             </Button>
                         </Stack>
@@ -146,8 +122,8 @@ const AppLoginPage = () => {
                     )}
                 </Alert>
             )}
-        </Box>
+        </Stack>
     )
 }
 
-export default AppLoginPage 
+export default AppLoginPage

@@ -1,6 +1,10 @@
-import {Button, Stack, Typography} from '@mui/material'
+import {Button, Paper, Stack, Typography} from '@mui/material'
+import BlockIcon from '@mui/icons-material/Block'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
+import AppColumn from '@components/qrApp/AppColumn.tsx'
+import AppPageHeader from '@components/qrApp/AppPageHeader.tsx'
+import {statusTextColor} from '../../theme/themeColors.ts'
 
 /**
  * Wer keine einzige Welt betreten darf, landet hier. Der Knopf meldet ab statt zurückzuführen:
@@ -11,15 +15,25 @@ const ForbiddenPage = () => {
     const user = useUser()
 
     return (
-        <Stack spacing={2} alignItems="center" justifyContent="center" p={4}>
-            <Typography variant="h2" color="error" textAlign="center">
-                {t('app.forbidden.title')}
-            </Typography>
-            <Typography textAlign="center">{t('app.forbidden.message')}</Typography>
-            <Button variant="contained" onClick={() => 'logout' in user && user.logout(true)}>
+        <AppColumn>
+            <AppPageHeader title={t('app.forbidden.title')} />
+            <Paper variant="outlined" sx={{p: 2}}>
+                <Stack direction="row" spacing={2} alignItems="center">
+                    <BlockIcon
+                        aria-hidden
+                        sx={{fontSize: 32, color: theme => statusTextColor(theme, 'error')}}
+                    />
+                    <Typography>{t('app.forbidden.message')}</Typography>
+                </Stack>
+            </Paper>
+            <Button
+                variant="contained"
+                size="large"
+                fullWidth
+                onClick={() => 'logout' in user && user.logout(true)}>
                 {t('user.settings.logout')}
             </Button>
-        </Stack>
+        </AppColumn>
     )
 }
 

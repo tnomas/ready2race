@@ -1,7 +1,7 @@
 import {useEffect} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
-import AppHeader from '@components/qrApp/AppHeader.tsx'
+import AppPageHeader from '@components/qrApp/AppPageHeader.tsx'
 import AppColumn from '@components/qrApp/AppColumn.tsx'
 import TimingStationList from '@components/qrApp/TimingStationList.tsx'
 import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
@@ -28,7 +28,7 @@ const TimingStationSelectPage = () => {
 
     return (
         <AppColumn>
-            <AppHeader
+            <AppPageHeader
                 title={t('timing.selectStation')}
                 subtitle={event?.name}
                 onBack={worlds.length > 1 ? () => void navigate({to: '/app/start'}) : undefined}

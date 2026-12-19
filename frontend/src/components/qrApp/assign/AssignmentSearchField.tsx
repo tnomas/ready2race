@@ -24,6 +24,7 @@ const AssignmentSearchField = (props: Props) => {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             slotProps={{
+                htmlInput: {'aria-label': t('common.search')},
                 input: {
                     startAdornment: (
                         <InputAdornment position="start">
@@ -32,7 +33,6 @@ const AssignmentSearchField = (props: Props) => {
                     ),
                 },
             }}
-            sx={{mb: 1}}
         />
     )
 }

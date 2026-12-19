@@ -4,7 +4,8 @@ import EventAvailableIcon from '@mui/icons-material/EventAvailable'
 import {useNavigate} from '@tanstack/react-router'
 import {useTranslation} from 'react-i18next'
 import {formatISO} from 'date-fns'
-import AppHeader from '@components/qrApp/AppHeader.tsx'
+import AppPageHeader from '@components/qrApp/AppPageHeader.tsx'
+import AppSectionHeading from '@components/qrApp/AppSectionHeading.tsx'
 import AppColumn from '@components/qrApp/AppColumn.tsx'
 import {EmptyState, ErrorState, LoadingState} from '@components/ui'
 import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
@@ -58,12 +59,6 @@ const MyAssignmentsPage = () => {
     const groups = useMemo(() => groupShifts(shifts.data?.data ?? [], now), [shifts.data, now])
     const openTasks = useMemo(() => sortOpenTasks(tasks.data?.data ?? []), [tasks.data])
 
-    const heading = (title: string) => (
-        <Typography variant="overline" color="text.secondary">
-            {title}
-        </Typography>
-    )
-
     const eventLabel = (eventId: string, eventName: string) =>
         eventId === event?.id ? null : (
             <Typography variant="body2" color="text.secondary">
@@ -76,8 +71,7 @@ const MyAssignmentsPage = () => {
             key={shift.id}
             variant="outlined"
             sx={{
-                borderWidth: phase === 'now' ? 2 : 1,
-                borderColor: phase === 'now' ? 'primary.main' : 'divider',
+                ...(phase === 'now' ? {borderWidth: 2, borderColor: 'primary.main'} : {}),
                 opacity: phase === 'past' ? 0.7 : 1,
             }}>
             <CardContent>
@@ -86,12 +80,19 @@ const MyAssignmentsPage = () => {
                     spacing={1}
                     alignItems="baseline"
                     justifyContent="space-between">
-                    <Typography sx={{fontWeight: 700}}>{shift.title}</Typography>
+                    <Typography variant="h6" component="h3" sx={{overflowWrap: 'anywhere'}}>
+                        {shift.title}
+                    </Typography>
                     {phase === 'now' && (
-                        <Chip size="small" color="primary" label={t('app.assignments.now')} />
+                        <Chip
+                            size="small"
+                            color="primary"
+                            label={t('app.assignments.now')}
+                            sx={{flexShrink: 0}}
+                        />
                     )}
                 </Stack>
-                <Typography>
+                <Typography sx={{fontVariantNumeric: 'tabular-nums'}}>
                     {day(shift.timeFrom)} · {time(shift.timeFrom)}–{time(shift.timeTo)}
                 </Typography>
                 {shift.workTypeName && (
@@ -113,11 +114,13 @@ const MyAssignmentsPage = () => {
                     spacing={1}
                     alignItems="baseline"
                     justifyContent="space-between">
-                    <Typography sx={{fontWeight: 700}}>{task.name}</Typography>
-                    <Chip size="small" label={t(`task.${task.state}`)} />
+                    <Typography variant="h6" component="h3" sx={{overflowWrap: 'anywhere'}}>
+                        {task.name}
+                    </Typography>
+                    <Chip size="small" label={t(`task.${task.state}`)} sx={{flexShrink: 0}} />
                 </Stack>
                 {task.dueDate && (
-                    <Typography>
+                    <Typography sx={{fontVariantNumeric: 'tabular-nums'}}>
                         {t('app.assignments.due', {
                             when: `${day(task.dueDate)} ${time(task.dueDate)}`,
                         })}
@@ -136,7 +139,7 @@ const MyAssignmentsPage = () => {
 
     return (
         <AppColumn>
-            <AppHeader
+            <AppPageHeader
                 title={t('app.assignments.title')}
                 subtitle={event?.name}
                 onBack={() => void navigate({to: '/app'})}
@@ -161,25 +164,25 @@ const MyAssignmentsPage = () => {
                 <>
                     {groups.now.length > 0 && (
                         <Stack spacing={1}>
-                            {heading(t('app.assignments.now'))}
+                            <AppSectionHeading>{t('app.assignments.now')}</AppSectionHeading>
                             {groups.now.map(s => shiftCard(s, 'now'))}
                         </Stack>
                     )}
                     {groups.next.length > 0 && (
                         <Stack spacing={1}>
-                            {heading(t('app.assignments.next'))}
+                            <AppSectionHeading>{t('app.assignments.next')}</AppSectionHeading>
                             {groups.next.map(s => shiftCard(s, 'next'))}
                         </Stack>
                     )}
                     {openTasks.length > 0 && (
                         <Stack spacing={1}>
-                            {heading(t('app.assignments.tasks'))}
+                            <AppSectionHeading>{t('app.assignments.tasks')}</AppSectionHeading>
                             {openTasks.map(taskCard)}
                         </Stack>
                     )}
                     {groups.past.length > 0 && (
                         <Stack spacing={1}>
-                            {heading(t('app.assignments.past'))}
+                            <AppSectionHeading>{t('app.assignments.past')}</AppSectionHeading>
                             {groups.past.map(s => shiftCard(s, 'past'))}
                         </Stack>
                     )}

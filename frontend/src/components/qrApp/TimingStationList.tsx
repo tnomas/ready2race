@@ -1,5 +1,5 @@
 import {useMemo} from 'react'
-import {Stack, Typography} from '@mui/material'
+import {Stack} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
@@ -15,9 +15,9 @@ import {useFetch} from '@utils/hooks.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
 import {updateAppCompetitionCheckGlobal, updateTimingGlobal} from '@authorization/privileges.ts'
-import {EmptyState, ErrorState} from '@components/ui'
-import Throbber from '@components/Throbber.tsx'
+import {EmptyState, ErrorState, LoadingState} from '@components/ui'
 import AppEntryCard from './AppEntryCard.tsx'
+import AppSectionHeading from './AppSectionHeading.tsx'
 import {readLastStation, splitStationEntries, writeLastStation} from './timingStationEntries.ts'
 
 const TYPE_ICONS: Record<TimingStationType, typeof TimerIcon> = {
@@ -26,13 +26,6 @@ const TYPE_ICONS: Record<TimingStationType, typeof TimerIcon> = {
     FINISH: SportsScoreIcon,
     ANZEIGE: TvIcon,
 }
-
-/** Überschrift einer Gruppe in der Postenliste. */
-export const AppListHeading = ({children}: {children: string}) => (
-    <Typography variant="overline" color="text.secondary" component="h2" sx={{lineHeight: 2}}>
-        {children}
-    </Typography>
-)
 
 type Props = {
     /** Überschrift über den Erfassungsposten; ohne sie stehen die Posten direkt da. */
@@ -92,25 +85,27 @@ const TimingStationList = ({heading}: Props) => {
     const showOther = displays.length > 0 || mayLeitstand || mayReferee
 
     return (
-        <Stack spacing={1.5} sx={{width: 1}}>
-            {heading && <AppListHeading>{heading}</AppListHeading>}
-            {!loaded && pending && <Throbber />}
-            {!loaded && !pending && error && (
-                <ErrorState message={t('app.stations.loadError')} onRetry={reload} dense />
-            )}
-            {loaded && capture.length === 0 && displays.length === 0 && (
-                <EmptyState
-                    icon={<PlaceIcon />}
-                    title={t('app.stations.empty')}
-                    description={t('app.stations.emptyHint')}
-                    dense
-                />
-            )}
-            {capture.map(stationCard)}
+        <Stack spacing={3} sx={{width: 1}}>
+            <Stack spacing={1}>
+                {heading && <AppSectionHeading>{heading}</AppSectionHeading>}
+                {!loaded && pending && <LoadingState variant="section" />}
+                {!loaded && !pending && error && (
+                    <ErrorState message={t('app.stations.loadError')} onRetry={reload} dense />
+                )}
+                {loaded && capture.length === 0 && displays.length === 0 && (
+                    <EmptyState
+                        icon={<PlaceIcon />}
+                        title={t('app.stations.empty')}
+                        description={t('app.stations.emptyHint')}
+                        dense
+                    />
+                )}
+                {capture.map(stationCard)}
+            </Stack>
 
             {showOther && (
-                <>
-                    <AppListHeading>{t('timing.sections.other')}</AppListHeading>
+                <Stack spacing={1}>
+                    <AppSectionHeading>{t('timing.sections.other')}</AppSectionHeading>
                     {displays.map(stationCard)}
                     {/* Der Leitstand ist kein Posten: Er ist der Schreibtisch über allen und
                         schreibt in die Ergebnisse der Veranstaltung — daher das strengere Recht als
@@ -137,7 +132,7 @@ const TimingStationList = ({heading}: Props) => {
                             }}
                         />
                     )}
-                </>
+                </Stack>
             )}
         </Stack>
     )

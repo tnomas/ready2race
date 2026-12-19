@@ -1,9 +1,10 @@
-import {Stack, Typography, Card, CardContent, Box, Chip, Alert, Divider} from '@mui/material'
+import {Alert, Box, Card, CardContent, Chip, Divider, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {checkInOutParticipant, getTeamsByParticipantQrCode} from '@api/sdk.gen.ts'
 import {useState} from 'react'
-import Throbber from '@components/Throbber.tsx'
+import {LoadingState} from '@components/ui'
+import AppSectionHeading from './AppSectionHeading.tsx'
 import LoadingButton from '@components/form/LoadingButton.tsx'
 import {participantTrackingErrorKey} from '@components/event/liveDashboard/liveDashboardError.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
@@ -93,16 +94,18 @@ export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props
     return (
         <Stack spacing={2} sx={{width: 1, flex: 1}}>
             {teamsPending ? (
-                <Throbber />
+                <LoadingState variant="section" />
             ) : !teamsData || selectedParticipant === undefined ? (
                 <Alert severity="error">{t('club.participant.tracking.participantNotFound')}</Alert>
             ) : teamsData.length === 0 ? (
                 <Alert severity="info">{t('club.participant.tracking.noTeamsFound')}</Alert>
             ) : (
                 <Stack spacing={2} sx={{justifyContent: 'space-between', flex: 1}}>
-                    <Box>
-                        <Typography variant="h6">{t('club.participant.tracking.teams')}</Typography>
-                        <Stack spacing={2}>
+                    <Stack spacing={1}>
+                        <AppSectionHeading>
+                            {t('club.participant.tracking.teams')}
+                        </AppSectionHeading>
+                        <Stack spacing={1}>
                             {teamsData
                                 .sort((a, b) =>
                                     a.competitionIdentifier > b.competitionIdentifier ? 1 : -1,
@@ -114,8 +117,11 @@ export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props
                                                 direction="row"
                                                 justifyContent="space-between"
                                                 alignItems="center">
-                                                <Box>
-                                                    <Typography variant="h6" gutterBottom>
+                                                <Stack spacing={0.5} sx={{minWidth: 0}}>
+                                                    <Typography
+                                                        variant="h6"
+                                                        component="h3"
+                                                        sx={{overflowWrap: 'anywhere'}}>
                                                         {team.competitionIdentifier} |{' '}
                                                         {team.competitionName}
                                                     </Typography>
@@ -125,17 +131,20 @@ export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props
                                                             label={t(
                                                                 'club.participant.tracking.noCheckInOutNeeded',
                                                             )}
+                                                            sx={{alignSelf: 'flex-start'}}
                                                         />
                                                     )}
-                                                    <Typography>
+                                                    <Typography
+                                                        variant="body2"
+                                                        color="text.secondary">
                                                         {team.clubName +
                                                             (team.teamName
                                                                 ? ' ' + team.teamName
                                                                 : '')}
                                                     </Typography>
-                                                </Box>
+                                                </Stack>
                                             </Stack>
-                                            <Divider sx={{my: 1}} />
+                                            <Divider sx={{my: 1.5}} />
                                             <Stack spacing={1}>
                                                 {team.participants.map(participant => (
                                                     <Stack
@@ -145,14 +154,28 @@ export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props
                                                         }
                                                         direction={'row'}
                                                         spacing={2}
-                                                        sx={{justifyContent: 'space-between'}}>
-                                                        <Typography sx={{flex: 2}}>
+                                                        sx={{
+                                                            justifyContent: 'space-between',
+                                                            alignItems: 'center',
+                                                        }}>
+                                                        <Typography
+                                                            sx={{
+                                                                flex: 1,
+                                                                minWidth: 0,
+                                                                overflowWrap: 'anywhere',
+                                                                // Die gescannte Person hebt sich in ihrem Boot ab.
+                                                                fontWeight:
+                                                                    participant.participantId ===
+                                                                    participantId
+                                                                        ? 600
+                                                                        : 400,
+                                                            }}>
                                                             {participant.firstName}{' '}
                                                             {participant.lastName}
                                                         </Typography>
                                                         {participant.currentStatus && (
                                                             <Chip
-                                                                sx={{flex: 1}}
+                                                                sx={{flexShrink: 0}}
                                                                 label={
                                                                     participant.currentStatus ===
                                                                     'ENTRY'
@@ -179,7 +202,8 @@ export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props
                                     </Card>
                                 ))}
                         </Stack>
-                    </Box>
+                    </Stack>
+                    {/* Klebt am unteren Rand über der Arbeitsfläche – deshalb deren Farbe. */}
                     <Box
                         sx={{
                             position: 'sticky',
@@ -189,8 +213,8 @@ export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props
                             justifyContent: 'center',
                             pt: 1,
                             pb: 'calc(8px + env(safe-area-inset-bottom))',
-                        }}
-                        bgcolor={'background.default'}>
+                            bgcolor: 'canvas',
+                        }}>
                         {anyTeamRequiresCheckInOut ? (
                             <LoadingButton
                                 pending={submitting || teamsPending}

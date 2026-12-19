@@ -3,8 +3,8 @@ import {useNavigate} from '@tanstack/react-router'
 import {useTranslation} from 'react-i18next'
 import {checkQrCode} from '@api/sdk.gen.ts'
 import {useFetch} from '@utils/hooks.ts'
-import Throbber from '@components/Throbber.tsx'
-import AppHeader from '@components/qrApp/AppHeader.tsx'
+import {LoadingState} from '@components/ui'
+import AppPageHeader from '@components/qrApp/AppPageHeader.tsx'
 import AppColumn from '@components/qrApp/AppColumn.tsx'
 import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
 import {bandTypeOf, decideScan, StaffQrCodeResponse} from '@components/qrApp/scanDecision.ts'
@@ -48,8 +48,8 @@ const ScanResultPage = () => {
     if (pending || (data === null && error === null)) {
         return (
             <AppColumn>
-                <AppHeader title={t('app.scan.title')} onBack={backToScanner} />
-                <Throbber />
+                <AppPageHeader title={t('app.scan.title')} onBack={backToScanner} />
+                <LoadingState variant="section" />
             </AppColumn>
         )
     }
@@ -64,7 +64,7 @@ const ScanResultPage = () => {
     if (error || (known && !('id' in body))) {
         return (
             <AppColumn>
-                <AppHeader title={t('app.scan.title')} onBack={backToScanner} />
+                <AppPageHeader title={t('app.scan.title')} onBack={backToScanner} />
                 <ScanErrorCard
                     title={t('app.result.loadErrorTitle')}
                     message={t('app.result.loadError')}
@@ -81,7 +81,7 @@ const ScanResultPage = () => {
         const other = events?.find(e => e.id === response.eventId)
         return (
             <AppColumn>
-                <AppHeader title={t(`app.result.band.${band}`)} onBack={backToScanner} />
+                <AppPageHeader title={t(`app.result.band.${band}`)} onBack={backToScanner} />
                 <ScanErrorCard
                     title={t('app.result.otherEvent.title')}
                     message={t('app.result.otherEvent.message', {
@@ -97,7 +97,7 @@ const ScanResultPage = () => {
 
     return (
         <AppColumn>
-            <AppHeader title={t(`app.result.band.${band}`)} onBack={backToScanner} />
+            <AppPageHeader title={t(`app.result.band.${band}`)} onBack={backToScanner} />
             {decision.kind === 'UNKNOWN_NOT_ALLOWED' && (
                 <ScanErrorCard
                     title={t('app.result.unknown.title')}

@@ -4,7 +4,7 @@ import {useNavigate} from '@tanstack/react-router'
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner'
 import SportsIcon from '@mui/icons-material/Sports'
 import EventNoteIcon from '@mui/icons-material/EventNote'
-import AppHeader from '@components/qrApp/AppHeader.tsx'
+import AppPageHeader from '@components/qrApp/AppPageHeader.tsx'
 import AppColumn from '@components/qrApp/AppColumn.tsx'
 import AppEntryCard from '@components/qrApp/AppEntryCard.tsx'
 import TimingStationList from '@components/qrApp/TimingStationList.tsx'
@@ -12,7 +12,7 @@ import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
 
 /**
  * Die Startseite für alle, die mehr als eine Welt betreten dürfen. Scannen zuerst: der Scanner
- * ist die große Fläche oben. Darunter das Dashboard und – statt einer weiteren Kachel „Zeitnahme"
+ * ist die große Fläche oben und die eine gefüllte Hauptaktion der Seite. Darunter das Dashboard und – statt einer weiteren Kachel „Zeitnahme"
  * – gleich die Posten selbst, damit der eigene Posten mit einem Tipp erreichbar ist.
  */
 const WorldsPage = () => {
@@ -22,7 +22,7 @@ const WorldsPage = () => {
 
     return (
         <AppColumn>
-            <AppHeader title={t('app.start.title')} subtitle={event?.name} settings />
+            <AppPageHeader title={t('app.start.title')} subtitle={event?.name} settings />
             {worlds.includes('SCAN') && (
                 <ButtonBase
                     onClick={() => void navigate({to: '/app/scan'})}
@@ -31,18 +31,20 @@ const WorldsPage = () => {
                     sx={{
                         width: 1,
                         minHeight: 128,
-                        borderRadius: 2,
+                        flexShrink: 0,
+                        // Behälter-Radius der Designsprache (12 px), wie die Karten darunter.
+                        borderRadius: 1.5,
                         bgcolor: 'primary.main',
                         color: 'primary.contrastText',
-                        '&:active': {bgcolor: 'primary.dark'},
+                        '&:hover, &:active': {bgcolor: 'primary.dark'},
                     }}>
                     <Stack alignItems="center" spacing={0.5} sx={{py: 2, px: 2}}>
                         <QrCodeScannerIcon sx={{fontSize: 56}} />
-                        <Typography variant="h5" component="span" sx={{fontWeight: 700}}>
+                        <Typography variant="h3" component="span">
                             {t('app.world.SCAN')}
                         </Typography>
                         {scanMode && (
-                            <Typography variant="body2" component="span" sx={{opacity: 0.9}}>
+                            <Typography variant="body2" component="span">
                                 {t('app.scan.modeChip', {mode: t(`app.mode.${scanMode}`)})}
                             </Typography>
                         )}

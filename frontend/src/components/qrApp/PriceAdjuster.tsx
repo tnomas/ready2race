@@ -1,4 +1,19 @@
 import {Box, Button} from '@mui/material'
+import {TOUCH_TARGET} from '../../theme/adminTheme.ts'
+
+const STEPS = [0.1, 0.2, 0.5, 1]
+
+// `&&&` hebt die Regel über die Handy-Vergrößerung des Mandanten-Themes
+// (`.mobile-optimized-layout`, 1.2 rem und breiter Innenabstand): Fünf Knöpfe müssen in eine Zeile.
+const stepButtonSx = {
+    '&&&': {
+        minWidth: 0,
+        minHeight: TOUCH_TARGET,
+        px: 0.5,
+        fontSize: '1rem',
+        fontVariantNumeric: 'tabular-nums',
+    },
+}
 
 export const PriceAdjuster = ({
     price,
@@ -18,72 +33,25 @@ export const PriceAdjuster = ({
             sx={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-                gap: 0.5,
-                width: '100%',
-                maxWidth: 300,
-                margin: '0 auto',
+                gap: 1,
+                width: 1,
             }}>
             <Button
                 variant="outlined"
                 onClick={() => onPriceChange('0')}
-                sx={{
-                    fontSize: '0.875rem',
-                    py: 0.5,
-                    px: 1,
-                    minWidth: 0,
-                }}
-                color="secondary"
-                size="small">
+                sx={stepButtonSx}
+                color="secondary">
                 C
             </Button>
-            <Button
-                variant="outlined"
-                onClick={() => adjustPrice(0.1)}
-                sx={{
-                    fontSize: '0.875rem',
-                    py: 0.5,
-                    px: 1,
-                    minWidth: 0,
-                }}
-                size="small">
-                +0.1
-            </Button>
-            <Button
-                variant="outlined"
-                onClick={() => adjustPrice(0.2)}
-                sx={{
-                    fontSize: '0.875rem',
-                    py: 0.5,
-                    px: 1,
-                    minWidth: 0,
-                }}
-                size="small">
-                +0.2
-            </Button>
-            <Button
-                variant="outlined"
-                onClick={() => adjustPrice(0.5)}
-                sx={{
-                    fontSize: '0.875rem',
-                    py: 0.5,
-                    px: 1,
-                    minWidth: 0,
-                }}
-                size="small">
-                +0.5
-            </Button>
-            <Button
-                variant="outlined"
-                onClick={() => adjustPrice(1)}
-                sx={{
-                    fontSize: '0.875rem',
-                    py: 0.5,
-                    px: 1,
-                    minWidth: 0,
-                }}
-                size="small">
-                +1
-            </Button>
+            {STEPS.map(step => (
+                <Button
+                    key={step}
+                    variant="outlined"
+                    onClick={() => adjustPrice(step)}
+                    sx={stepButtonSx}>
+                    +{step}
+                </Button>
+            ))}
         </Box>
     )
 }

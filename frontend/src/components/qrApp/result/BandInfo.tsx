@@ -15,9 +15,9 @@ export const BandInfo = ({response, showCompetitions}: Props) => {
         response.type !== 'User' && 'competitions' in response ? (response.competitions ?? []) : []
 
     return (
-        <Paper sx={{p: 2, width: '100%'}}>
+        <Paper variant="outlined" sx={{p: 2, width: 1}}>
             <Stack spacing={1.5}>
-                <Typography variant="h6" color="primary">
+                <Typography variant="h3" component="h2">
                     {response.type === 'User'
                         ? t('qrAppuser.assignmentInfo')
                         : t('qrParticipant.assignmentInfo')}

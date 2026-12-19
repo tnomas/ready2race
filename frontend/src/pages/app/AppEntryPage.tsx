@@ -1,6 +1,7 @@
 import {useEffect, useMemo} from 'react'
 import {useNavigate} from '@tanstack/react-router'
 import {Box, Button} from '@mui/material'
+import AppColumn from '@components/qrApp/AppColumn.tsx'
 import {useTranslation} from 'react-i18next'
 import Throbber from '@components/Throbber.tsx'
 import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
@@ -42,16 +43,19 @@ const AppEntryPage = () => {
     }, [decision, navigate, setEventId])
 
     return (
-        <Box sx={{flex: 1, width: 1, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+        <AppColumn>
             <Box sx={{flex: 1, width: 1}}>
                 <Throbber />
             </Box>
             {/* Ohne Bestand hängt WAIT für immer hier - schlägt getEvents in der installierten App
                 fehl, bliebe sonst kein Weg zurück außer dem Beenden der App. */}
-            <Button variant="outlined" onClick={() => 'logout' in user && user.logout(true)}>
+            <Button
+                variant="outlined"
+                fullWidth
+                onClick={() => 'logout' in user && user.logout(true)}>
                 {t('user.settings.logout')}
             </Button>
-        </Box>
+        </AppColumn>
     )
 }
 

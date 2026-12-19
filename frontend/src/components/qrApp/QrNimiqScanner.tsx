@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {Button, Stack, Typography} from '@mui/material'
+import {Alert, AlertTitle, Box, Button, Stack} from '@mui/material'
 import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
 import Select from '@mui/material/Select'
@@ -138,18 +138,31 @@ const QrNimiqScanner = (props: {callback: (qrCodeContent: string) => void}) => {
     }, [cameraId, storedChecked, restartCount])
 
     return (
-        <Stack spacing={2} direction="column" alignItems="center" justifyContent="center" p={2}>
-            <div style={{width: '100%', maxWidth: 'min(100%, 70vh)'}}>
-                <video ref={videoRef} style={{width: '100%'}} muted playsInline />
-            </div>
+        <Stack spacing={2} direction="column" alignItems="center" justifyContent="center">
+            {/* Das Kamerabild liegt wie jeder Inhalt in einem Behälter mit Rahmen und Radius. Der
+                Behälter bleibt auch ohne Bild stehen: das Videoelement trägt den Scanner. */}
+            <Box
+                sx={{
+                    width: 1,
+                    maxWidth: 'min(100%, 70vh)',
+                    display: 'flex',
+                    overflow: 'hidden',
+                    borderRadius: 1.5,
+                    border: 1,
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                }}>
+                <video ref={videoRef} style={{width: '100%', display: 'block'}} muted playsInline />
+            </Box>
             {cameraFailed && (
-                <Stack spacing={1} alignItems="center" sx={{width: '100%'}}>
-                    <Typography textAlign="center">{t('qrScanner.cameraError')}</Typography>
-                    <Typography variant="body2" color="text.secondary" textAlign="center">
+                <Stack spacing={2} sx={{width: 1}}>
+                    <Alert severity="error">
+                        <AlertTitle>{t('qrScanner.cameraError')}</AlertTitle>
                         {t('qrScanner.cameraErrorHint')}
-                    </Typography>
+                    </Alert>
                     <Button
                         variant="contained"
+                        size="large"
                         fullWidth
                         onClick={() => {
                             setCameraFailed(false)
@@ -160,33 +173,16 @@ const QrNimiqScanner = (props: {callback: (qrCodeContent: string) => void}) => {
                 </Stack>
             )}
             {devices.length > 1 && (
-                <FormControl fullWidth sx={{mt: 2}}>
-                    <InputLabel id="camera-select-label" sx={{fontSize: '1.2rem'}}>
-                        {t('qrScanner.camera')}
-                    </InputLabel>
+                <FormControl fullWidth>
+                    <InputLabel id="camera-select-label">{t('qrScanner.camera')}</InputLabel>
                     <Select
                         labelId="camera-select-label"
                         value={cameraId ?? activeCameraId ?? ''}
                         label={t('qrScanner.camera')}
                         onChange={e => setCameraId(e.target.value)}
-                        fullWidth
-                        sx={{
-                            fontSize: '1.2rem',
-                            minHeight: 60,
-                        }}
-                        MenuProps={{
-                            PaperProps: {
-                                sx: {
-                                    fontSize: '1.2rem',
-                                    minWidth: 200,
-                                },
-                            },
-                        }}>
+                        fullWidth>
                         {devices.map((device, index) => (
-                            <MenuItem
-                                key={device.id}
-                                value={device.id}
-                                sx={{fontSize: '1.2rem', minHeight: 48}}>
+                            <MenuItem key={device.id} value={device.id} sx={{minHeight: 48}}>
                                 {device.label || `${t('qrScanner.camera')} ${index + 1}`}
                             </MenuItem>
                         ))}

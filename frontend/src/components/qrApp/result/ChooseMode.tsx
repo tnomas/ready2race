@@ -1,4 +1,5 @@
-import {Button, Stack, Typography} from '@mui/material'
+import {Stack, Typography} from '@mui/material'
+import AppEntryCard from '@components/qrApp/AppEntryCard.tsx'
 import {useTranslation} from 'react-i18next'
 import {ScanMode} from '@components/qrApp/appAccess.ts'
 
@@ -11,22 +12,18 @@ type Props = {
 export const ChooseMode = ({options, onChoose}: Props) => {
     const {t} = useTranslation()
     return (
-        <Stack spacing={2} sx={{width: 1}}>
-            <Typography variant="h6" textAlign="center">
+        <Stack spacing={1} sx={{width: 1}}>
+            <Typography variant="h3" component="h2">
                 {t('app.result.choose.title')}
             </Typography>
             {options.map(mode => (
-                <Button
+                <AppEntryCard
                     key={mode}
-                    variant="contained"
-                    size="large"
-                    fullWidth
-                    sx={{py: 2}}
-                    onClick={() => onChoose(mode)}>
-                    {t(`app.mode.${mode}`)}
-                </Button>
+                    title={t(`app.mode.${mode}`)}
+                    onClick={() => onChoose(mode)}
+                />
             ))}
-            <Typography variant="body2" color="text.secondary" textAlign="center">
+            <Typography variant="body2" color="text.secondary">
                 {t('app.result.choose.hint')}
             </Typography>
         </Stack>

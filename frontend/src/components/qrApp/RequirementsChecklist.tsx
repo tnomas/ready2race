@@ -3,7 +3,9 @@ import {
     Button,
     DialogActions,
     DialogContent,
+    Divider,
     MenuItem,
+    Paper,
     Stack,
     TextField,
     Typography,
@@ -22,6 +24,12 @@ import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import {FormContainer, useForm} from 'react-hook-form-mui'
 import {SubmitButton} from '@components/form/SubmitButton.tsx'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
+import {EmptyState, LoadingState} from '@components/ui'
+import {statusTextColor} from '../../theme/themeColors.ts'
+
+// Symbolknöpfe der Zeile: quadratisch und so groß wie das kleinste Klickziel der Dichte `touch`.
+// `&&&` hebt die Regel über die Handy-Vergrößerung des Mandanten-Themes.
+const rowButtonSx = {'&&&': {minWidth: 48, minHeight: 48, p: 0}}
 
 interface RequirementsChecklistProps {
     requirements: ParticipantRequirementForEventDto[]
@@ -87,193 +95,221 @@ export const RequirementsChecklist = ({
     }, [reqForNoteDialog])
 
     return (
-        <Stack spacing={1} width={'100%'}>
-            <Typography variant="h6">
-                {t('participantRequirement.participantRequirements')}
-            </Typography>
+        <Paper variant="outlined" sx={{p: 2, width: 1}}>
+            <Stack spacing={2} divider={<Divider flexItem />}>
+                <Stack spacing={2}>
+                    <Typography variant="h3" component="h2">
+                        {t('participantRequirement.participantRequirements')}
+                    </Typography>
 
-            {pending && <Typography>{t('qrParticipant.loading') as string}</Typography>}
+                    {pending && requirements.length === 0 && <LoadingState variant="section" />}
 
-            {requirements.length === 0 && !pending && (
-                <Typography>{t('qrParticipant.noRequirements') as string}</Typography>
-            )}
+                    {requirements.length === 0 && !pending && (
+                        <EmptyState title={t('qrParticipant.noRequirements')} dense />
+                    )}
 
-            {needsCompetition && competitions.length > 0 && (
-                <TextField
-                    select
-                    fullWidth
-                    size="medium"
-                    label={t('qrParticipant.competitionLabel')}
-                    helperText={t('qrParticipant.competitionHelp')}
-                    value={competitionId ?? ''}
-                    onChange={e => onCompetitionChange(e.target.value || null)}>
-                    {competitions.map(competition => (
-                        <MenuItem key={competition.id} value={competition.id}>
-                            {competitionLabel(competition)}
-                        </MenuItem>
-                    ))}
-                </TextField>
-            )}
+                    {needsCompetition && competitions.length > 0 && (
+                        <TextField
+                            select
+                            fullWidth
+                            size="medium"
+                            label={t('qrParticipant.competitionLabel')}
+                            helperText={t('qrParticipant.competitionHelp')}
+                            value={competitionId ?? ''}
+                            onChange={e => onCompetitionChange(e.target.value || null)}>
+                            {competitions.map(competition => (
+                                <MenuItem key={competition.id} value={competition.id}>
+                                    {competitionLabel(competition)}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                    )}
 
-            {needsCompetition && competitions.length === 0 && !pending && (
-                <Alert severity="warning">{t('qrParticipant.noCompetitions')}</Alert>
-            )}
+                    {needsCompetition && competitions.length === 0 && !pending && (
+                        <Alert severity="warning">{t('qrParticipant.noCompetitions')}</Alert>
+                    )}
 
-            {requirements.some(req => req.perEventDay) && todayEventDayId === null && !pending && (
-                <Alert severity="warning">{t('qrParticipant.noEventDayToday')}</Alert>
-            )}
+                    {requirements.some(req => req.perEventDay) &&
+                        todayEventDayId === null &&
+                        !pending && (
+                            <Alert severity="warning">{t('qrParticipant.noEventDayToday')}</Alert>
+                        )}
+                </Stack>
 
-            {requirements.map(req => {
-                const fulfillment = coveringFulfillment(
-                    req.id,
-                    {perEventDay: req.perEventDay, perCompetition: req.perCompetition},
-                    checkedRequirements,
-                    scanContext,
-                )
-                const checked = fulfillment !== undefined
-                // Ohne gewählten Wettkampf landete die Bestätigung ohne Bezug und deckte damit
-                // keinen Lauf ab - das sieht an der Waage aus wie erledigt und ist es nicht.
-                const blocked = req.perCompetition && competitionId === null
-                return (
-                    <Stack key={req.id} direction={'row'} alignItems={'center'} spacing={3}>
-                        <Stack direction={'row'} spacing={2}>
-                            {checked ? (
-                                <>
-                                    <Button variant={'outlined'} sx={{visibility: 'hidden'}}>
-                                        <EditNote />
-                                    </Button>
-                                    <Button
-                                        variant={'outlined'}
-                                        disabled={pending}
-                                        onClick={() =>
-                                            confirmAction(
-                                                () =>
-                                                    onRequirementChange(
-                                                        req.id,
-                                                        false,
-                                                        req.requirements?.find(npReq =>
-                                                            namedParticipantIds.some(
-                                                                np => np === npReq.id,
-                                                            ),
-                                                        )?.id,
-                                                    ),
-                                                {
-                                                    content: t(
-                                                        'event.participantRequirement.confirmDelete.content',
-                                                    ),
-                                                    okText: t(
-                                                        'event.participantRequirement.confirmDelete.ok',
-                                                    ),
-                                                    cancelText: t(
-                                                        'event.participantRequirement.confirmDelete.cancel',
-                                                    ),
-                                                    buttonsSX: {minWidth: 80},
-                                                },
-                                            )
-                                        }>
-                                        <Block color={'error'} />
-                                    </Button>
-                                </>
-                            ) : (
-                                <>
-                                    <Button
-                                        variant={'outlined'}
-                                        disabled={blocked}
-                                        onClick={() => openNoteDialog(req)}>
-                                        <EditNote />
-                                    </Button>
-                                    <Button
-                                        variant={'outlined'}
-                                        sx={{color: 'green'}}
-                                        disabled={pending || blocked}
-                                        onClick={() =>
-                                            onRequirementChange(
-                                                req.id,
-                                                true,
-                                                req.requirements?.find(npReq =>
-                                                    namedParticipantIds.some(np => np === npReq.id),
-                                                )?.id,
-                                            )
-                                        }>
-                                        <Check />
-                                    </Button>
-                                </>
-                            )}
-                        </Stack>
-                        <Stack sx={{minWidth: 0}}>
-                            <Typography>{req.name}</Typography>
-                            {/* Der Stand je Wettkampf (und Tag) direkt an der Bedingung: Wer in
+                {requirements.map(req => {
+                    const fulfillment = coveringFulfillment(
+                        req.id,
+                        {perEventDay: req.perEventDay, perCompetition: req.perCompetition},
+                        checkedRequirements,
+                        scanContext,
+                    )
+                    const checked = fulfillment !== undefined
+                    // Ohne gewählten Wettkampf landete die Bestätigung ohne Bezug und deckte damit
+                    // keinen Lauf ab - das sieht an der Waage aus wie erledigt und ist es nicht.
+                    const blocked = req.perCompetition && competitionId === null
+                    return (
+                        <Stack key={req.id} direction={'row'} alignItems={'center'} spacing={2}>
+                            <Stack direction={'row'} spacing={1} sx={{flexShrink: 0}}>
+                                {checked ? (
+                                    <>
+                                        <Button
+                                            variant={'outlined'}
+                                            aria-hidden
+                                            tabIndex={-1}
+                                            sx={{...rowButtonSx, visibility: 'hidden'}}>
+                                            <EditNote />
+                                        </Button>
+                                        <Button
+                                            variant={'outlined'}
+                                            color={'error'}
+                                            aria-label={t('qrParticipant.revoke')}
+                                            sx={rowButtonSx}
+                                            disabled={pending}
+                                            onClick={() =>
+                                                confirmAction(
+                                                    () =>
+                                                        onRequirementChange(
+                                                            req.id,
+                                                            false,
+                                                            req.requirements?.find(npReq =>
+                                                                namedParticipantIds.some(
+                                                                    np => np === npReq.id,
+                                                                ),
+                                                            )?.id,
+                                                        ),
+                                                    {
+                                                        content: t(
+                                                            'event.participantRequirement.confirmDelete.content',
+                                                        ),
+                                                        okText: t(
+                                                            'event.participantRequirement.confirmDelete.ok',
+                                                        ),
+                                                        cancelText: t(
+                                                            'event.participantRequirement.confirmDelete.cancel',
+                                                        ),
+                                                        buttonsSX: {minWidth: 80},
+                                                    },
+                                                )
+                                            }>
+                                            <Block />
+                                        </Button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Button
+                                            variant={'outlined'}
+                                            aria-label={t(
+                                                'event.participantRequirement.checkedNote',
+                                            )}
+                                            sx={rowButtonSx}
+                                            disabled={blocked}
+                                            onClick={() => openNoteDialog(req)}>
+                                            <EditNote />
+                                        </Button>
+                                        <Button
+                                            variant={'outlined'}
+                                            color={'success'}
+                                            aria-label={t('event.participantRequirement.approve')}
+                                            sx={rowButtonSx}
+                                            disabled={pending || blocked}
+                                            onClick={() =>
+                                                onRequirementChange(
+                                                    req.id,
+                                                    true,
+                                                    req.requirements?.find(npReq =>
+                                                        namedParticipantIds.some(
+                                                            np => np === npReq.id,
+                                                        ),
+                                                    )?.id,
+                                                )
+                                            }>
+                                            <Check />
+                                        </Button>
+                                    </>
+                                )}
+                            </Stack>
+                            <Stack sx={{minWidth: 0}}>
+                                <Typography sx={{fontWeight: 600, overflowWrap: 'anywhere'}}>
+                                    {req.name}
+                                </Typography>
+                                {/* Der Stand je Wettkampf (und Tag) direkt an der Bedingung: Wer in
                                 zwei Wettkämpfen startet, muss zweimal auf die Waage, und die
                                 Station soll das sehen, ohne die Auswahl durchzuklicken. Bei einer
                                 Bedingung ohne Wettkampfbezug bleibt es bei der einen Zeile - dort
                                 sagt schon das Häkchen alles, deshalb entfällt sie. */}
-                            {req.perCompetition &&
-                                requirementStatus(
-                                    req.id,
-                                    {
-                                        perEventDay: req.perEventDay,
-                                        perCompetition: req.perCompetition,
-                                    },
-                                    checkedRequirements,
-                                    competitions,
-                                    todayEventDayId,
-                                ).map(entry => (
-                                    <Stack
-                                        key={entry.competitionId}
-                                        direction={'row'}
-                                        spacing={0.5}
-                                        alignItems={'center'}>
-                                        {entry.fulfilled ? (
-                                            <Check color={'success'} sx={{fontSize: 16}} />
-                                        ) : (
-                                            <Block color={'disabled'} sx={{fontSize: 16}} />
-                                        )}
-                                        <Typography
-                                            variant={'caption'}
-                                            color={
-                                                entry.fulfilled ? 'success.main' : 'text.secondary'
-                                            }
-                                            sx={{
-                                                fontWeight:
-                                                    entry.competitionId === competitionId
-                                                        ? 700
-                                                        : 400,
-                                            }}>
-                                            {entry.competitionLabel}
-                                            {' — '}
-                                            {entry.fulfilled
-                                                ? t('qrParticipant.status.done')
-                                                : t('qrParticipant.status.open')}
-                                            {entry.note ? ` (${entry.note})` : ''}
-                                        </Typography>
-                                    </Stack>
-                                ))}
-                            {/* Wofür das Häkchen gilt, steht an der Zeile selbst: an der Waage
+                                {req.perCompetition &&
+                                    requirementStatus(
+                                        req.id,
+                                        {
+                                            perEventDay: req.perEventDay,
+                                            perCompetition: req.perCompetition,
+                                        },
+                                        checkedRequirements,
+                                        competitions,
+                                        todayEventDayId,
+                                    ).map(entry => (
+                                        <Stack
+                                            key={entry.competitionId}
+                                            direction={'row'}
+                                            spacing={0.5}
+                                            alignItems={'center'}>
+                                            {entry.fulfilled ? (
+                                                <Check color={'success'} sx={{fontSize: 16}} />
+                                            ) : (
+                                                <Block color={'disabled'} sx={{fontSize: 16}} />
+                                            )}
+                                            <Typography
+                                                variant={'caption'}
+                                                sx={{
+                                                    color: theme =>
+                                                        entry.fulfilled
+                                                            ? statusTextColor(theme, 'success')
+                                                            : theme.palette.text.secondary,
+                                                    fontWeight:
+                                                        entry.competitionId === competitionId
+                                                            ? 600
+                                                            : 400,
+                                                }}>
+                                                {entry.competitionLabel}
+                                                {' — '}
+                                                {entry.fulfilled
+                                                    ? t('qrParticipant.status.done')
+                                                    : t('qrParticipant.status.open')}
+                                                {entry.note ? ` (${entry.note})` : ''}
+                                            </Typography>
+                                        </Stack>
+                                    ))}
+                                {/* Wofür das Häkchen gilt, steht an der Zeile selbst: an der Waage
                                 wird eine Person nacheinander für mehrere Wettkämpfe gewogen,
                                 und "abgehakt" allein sagt dann zu wenig. */}
-                            {(req.perCompetition || req.perEventDay) && (
-                                <Typography variant={'caption'} color={'text.secondary'}>
-                                    {req.perCompetition && req.perEventDay
-                                        ? t('qrParticipant.scope.perCompetitionAndDay')
-                                        : req.perCompetition
-                                          ? t('qrParticipant.scope.perCompetition')
-                                          : t('qrParticipant.scope.perEventDay')}
-                                </Typography>
-                            )}
-                            {blocked && (
-                                <Typography variant={'caption'} color={'warning.main'}>
-                                    {t('qrParticipant.chooseCompetitionFirst')}
-                                </Typography>
-                            )}
-                            {checked && fulfillment?.note != null && fulfillment.note !== '' && (
-                                <Typography variant={'caption'} color={'text.secondary'}>
-                                    {fulfillment.note}
-                                </Typography>
-                            )}
+                                {(req.perCompetition || req.perEventDay) && (
+                                    <Typography variant={'caption'} color={'text.secondary'}>
+                                        {req.perCompetition && req.perEventDay
+                                            ? t('qrParticipant.scope.perCompetitionAndDay')
+                                            : req.perCompetition
+                                              ? t('qrParticipant.scope.perCompetition')
+                                              : t('qrParticipant.scope.perEventDay')}
+                                    </Typography>
+                                )}
+                                {blocked && (
+                                    <Typography
+                                        variant={'caption'}
+                                        sx={{color: theme => statusTextColor(theme, 'warning')}}>
+                                        {t('qrParticipant.chooseCompetitionFirst')}
+                                    </Typography>
+                                )}
+                                {checked &&
+                                    fulfillment?.note != null &&
+                                    fulfillment.note !== '' && (
+                                        <Typography variant={'caption'} color={'text.secondary'}>
+                                            {fulfillment.note}
+                                        </Typography>
+                                    )}
+                            </Stack>
                         </Stack>
-                    </Stack>
-                )
-            })}
+                    )
+                })}
+            </Stack>
 
             <BaseDialog open={showNoteDialog} onClose={closeNoteDialog}>
                 <FormContainer
@@ -304,6 +340,6 @@ export const RequirementsChecklist = ({
                     </DialogActions>
                 </FormContainer>
             </BaseDialog>
-        </Stack>
+        </Paper>
     )
 }

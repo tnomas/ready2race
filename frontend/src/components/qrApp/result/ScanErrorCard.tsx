@@ -11,7 +11,7 @@ export const ScanErrorCard = ({title, message, onRescan}: Props) => {
     const {t} = useTranslation()
     return (
         <Stack spacing={2} sx={{width: 1}}>
-            <Alert severity="error" sx={{p: 2}}>
+            <Alert severity="error">
                 <AlertTitle>{title}</AlertTitle>
                 {message}
             </Alert>

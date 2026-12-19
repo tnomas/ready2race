@@ -1,10 +1,13 @@
-import {Box, Card, CardActionArea, CardContent, Stack, Typography} from '@mui/material'
+import {Stack} from '@mui/material'
 import React, {useMemo} from 'react'
 import {useFetch} from '@utils/hooks.ts'
 import {getUsersForEvent} from '@api/sdk.gen.ts'
 import {useTranslation} from 'react-i18next'
 import PersonIcon from '@mui/icons-material/Person'
 import AssignmentSearchField from '@components/qrApp/assign/AssignmentSearchField.tsx'
+import AppEntryCard from '@components/qrApp/AppEntryCard.tsx'
+import AppSectionHeading from '@components/qrApp/AppSectionHeading.tsx'
+import {EmptyState} from '@components/ui'
 
 interface UserAssignmentProps {
     eventId: string
@@ -34,40 +37,25 @@ const UserAssignment: React.FC<UserAssignmentProps> = ({eventId, onSelectUser}) 
     }, [searchQuery, users])
 
     return (
-        <Stack sx={{width: '100%'}} spacing={2}>
-            <Typography variant="subtitle1" fontWeight="medium">
-                {t('qrAssign.users')}
-            </Typography>
+        <Stack sx={{width: 1}} spacing={1}>
+            <AppSectionHeading>{t('qrAssign.users')}</AppSectionHeading>
 
             <AssignmentSearchField setSearchQuery={setSearchQuery} />
 
             <Stack spacing={1}>
                 {filteredUsers && filteredUsers.length > 0 ? (
                     filteredUsers.map(user => (
-                        <Card
+                        // Wer schon ein Band trägt, bleibt sichtbar, ist aber nicht wählbar.
+                        <AppEntryCard
                             key={user.id}
-                            sx={{
-                                opacity: user.qrCodeId ? 0.6 : 1,
-                                cursor: user.qrCodeId ? 'not-allowed' : 'pointer',
-                            }}>
-                            <CardActionArea
-                                onClick={() => !user.qrCodeId && onSelectUser(user)}
-                                disabled={user.qrCodeId !== undefined}>
-                                <CardContent sx={{py: 2}}>
-                                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-                                        <PersonIcon sx={{color: 'text.secondary'}} />
-                                        <Typography variant="body1" fontWeight="medium">
-                                            {user.firstname} {user.lastname}
-                                        </Typography>
-                                    </Box>
-                                </CardContent>
-                            </CardActionArea>
-                        </Card>
+                            icon={<PersonIcon />}
+                            title={`${user.firstname} ${user.lastname}`}
+                            disabled={user.qrCodeId !== undefined}
+                            onClick={() => !user.qrCodeId && onSelectUser(user)}
+                        />
                     ))
                 ) : (
-                    <Typography align="center" color="text.secondary">
-                        {t('qrAssign.noData')}
-                    </Typography>
+                    <EmptyState icon={<PersonIcon />} title={t('qrAssign.noData')} dense />
                 )}
             </Stack>
         </Stack>

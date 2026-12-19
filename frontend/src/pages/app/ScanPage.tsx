@@ -4,7 +4,7 @@ import EventNoteIcon from '@mui/icons-material/EventNote'
 import {useNavigate} from '@tanstack/react-router'
 import {useTranslation} from 'react-i18next'
 import QrNimiqScanner from '@components/qrApp/QrNimiqScanner.tsx'
-import AppHeader from '@components/qrApp/AppHeader.tsx'
+import AppPageHeader from '@components/qrApp/AppPageHeader.tsx'
 import AppColumn from '@components/qrApp/AppColumn.tsx'
 import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
 import {useFeedback} from '@utils/hooks.ts'
@@ -32,7 +32,7 @@ const ScanPage = () => {
 
     return (
         <AppColumn>
-            <AppHeader
+            <AppPageHeader
                 title={t('app.scan.title')}
                 subtitle={event?.name}
                 onBack={worlds.length > 1 ? () => void navigate({to: '/app/start'}) : undefined}
@@ -40,7 +40,9 @@ const ScanPage = () => {
                 {scanRights.length > 1 && (
                     <Chip
                         clickable
+                        className="cursor-pointer"
                         onClick={() => void navigate({to: '/app/einstellungen'})}
+                        sx={{alignSelf: 'flex-start'}}
                         color={scanMode ? 'primary' : 'warning'}
                         label={
                             scanMode
@@ -49,12 +51,12 @@ const ScanPage = () => {
                         }
                     />
                 )}
-            </AppHeader>
+            </AppPageHeader>
             <QrNimiqScanner callback={handleScan} />
             {manualOpen ? (
                 <Stack
                     component="form"
-                    spacing={1}
+                    spacing={2}
                     onSubmit={e => {
                         e.preventDefault()
                         handleScan(manualCode)
@@ -75,7 +77,7 @@ const ScanPage = () => {
                         }}
                     />
                     <Stack direction="row" spacing={1}>
-                        <Button onClick={() => setManualOpen(false)} fullWidth>
+                        <Button onClick={() => setManualOpen(false)} variant="outlined" fullWidth>
                             {t('common.cancel')}
                         </Button>
                         <Button
@@ -107,7 +109,7 @@ const ScanPage = () => {
                     onClick={() => handleScan('b294a2e0-039d-4ede-bd84-c61a47dd9c04')}
                     fullWidth
                     size="large"
-                    variant="contained">
+                    variant="outlined">
                     Skip ({Config.mode}-mode)
                 </Button>
             )}

@@ -208,26 +208,23 @@ export const AssignBand = ({eventId, qrCodeId, onDone}: Props) => {
 
     return (
         <Stack spacing={2} sx={{width: 1}}>
-            <Stack spacing={2} sx={{width: '100%'}}>
+            <Stack spacing={2} sx={{width: 1}}>
                 <ToggleButtonGroup
                     value={scanningSystemUser ? null : userTyp}
                     exclusive
+                    color="primary"
                     onChange={handleUserTypChange}
                     aria-label="user type selection"
-                    sx={{width: '100%'}}>
-                    <ToggleButton value="Participant" sx={{flex: 1, py: 1.5}}>
+                    sx={{width: 1, bgcolor: 'background.paper'}}>
+                    <ToggleButton value="Participant" className="cursor-pointer" sx={{flex: 1}}>
                         {t('qrAssign.participant')}
                     </ToggleButton>
-                    <ToggleButton value="User" sx={{flex: 1, py: 1.5}}>
+                    <ToggleButton value="User" className="cursor-pointer" sx={{flex: 1}}>
                         {t('qrAssign.user')}
                     </ToggleButton>
                 </ToggleButtonGroup>
 
-                <Button
-                    variant={'outlined'}
-                    fullWidth
-                    onClick={handleScanSystemUser}
-                    sx={{py: 1.5}}>
+                <Button variant={'outlined'} fullWidth onClick={handleScanSystemUser}>
                     {t('qrAssign.scanSystemUser')}
                 </Button>
             </Stack>
@@ -257,11 +254,16 @@ export const AssignBand = ({eventId, qrCodeId, onDone}: Props) => {
                 fullWidth>
                 <DialogTitle>{t('common.confirmation.title')}</DialogTitle>
                 <DialogContent>
-                    <Stack spacing={2} sx={{pt: 2}}>
-                        <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-                            <PersonIcon sx={{fontSize: 48, color: 'text.secondary'}} />
-                            <Box>
-                                <Typography variant="h6">{selectedPerson?.name}</Typography>
+                    <Stack spacing={2}>
+                        <Box sx={{display: 'flex', alignItems: 'center', gap: 2}}>
+                            <PersonIcon aria-hidden sx={{fontSize: 40, color: 'text.secondary'}} />
+                            <Box sx={{minWidth: 0}}>
+                                <Typography
+                                    variant="h6"
+                                    component="p"
+                                    sx={{overflowWrap: 'anywhere'}}>
+                                    {selectedPerson?.name}
+                                </Typography>
                                 {selectedPerson?.additionalInfo &&
                                     selectedPerson.additionalInfo.map((info, index) => (
                                         <Typography
