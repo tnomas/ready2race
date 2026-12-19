@@ -59,6 +59,7 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 - [ADR-0105](0105-frontend-anfragen-netzfehler-runrequest-download-sitzung-lazy.md) Frontend-Anfragen: Netzfehler als eigener Fall, `runRequest`, ein Download-Helfer, Sitzungsrichtlinie, alle Seiten lazy
 
 - [ADR-0133](0133-einstieg-und-uebungsregatta.md) Einstieg, lokale Übungsregatta und Farbauswahl in der Verwaltung (ergänzt ADR-0104)
+- [ADR-0134](0134-eine-designsprache-in-zwei-dichten.md) Eine Designsprache in zwei Dichten (Schreibtisch, Touch); Regie und Sprecher bleiben zugeschnitten (ergänzt ADR-0104)
 
 ### Domäne: Veranstaltung, Meldung, Wettkampf
 
@@ -310,3 +311,4 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 | [0131](0131-einstellungen-der-veranstaltung-auf-einer-seite.md) | 2026-11-28 | Die Einstellungen einer Veranstaltung liegen auf einer Seite (`/event/$eventId/settings/$section`) mit Navigation, kompakten Zeilen, Listen als Unterseiten, Katalog und Suche; alles speichert sofort, Felder beim Verlassen (ersetzt in ADR-0116 Seitenfläche und „Übernehmen“) | angenommen |
 | [0132](0132-arbeitsplaetze-im-eigenen-fenster.md) | 2026-11-28 | Leitstand, Regie, Sprecher und Posten-Seite öffnen im eigenen, benannten Fenster und tragen einen gemeinsamen Kopf mit dem Zahnrad; Schließen statt Rückpfeil; Zeitnahme ohne Zwischenseite (ersetzt Punkte von ADR-0112 und ADR-0118) | angenommen |
 | [0133](0133-einstieg-und-uebungsregatta.md) | 2026-12-16 | Kontextbezogene Hilfe, lokale Übungsregatta und Farbauswahl der Verwaltung | angenommen |
+| [0134](0134-eine-designsprache-in-zwei-dichten.md) | 2026-12-19 | Eine Designsprache in zwei Dichten: Verwaltung und öffentliche Seiten am Schreibtisch, Steg, Posten und Helfer-App für Touch; Regie und Sprecher bleiben zugeschnitten | angenommen |
