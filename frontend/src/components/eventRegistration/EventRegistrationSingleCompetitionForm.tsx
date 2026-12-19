@@ -8,19 +8,11 @@ import {
     FormControlLabel,
     Paper,
     Stack,
-    ToggleButton,
-    ToggleButtonGroup,
     Typography,
 } from '@mui/material'
 import * as React from 'react'
 import {Fragment, ReactNode, useCallback, useEffect, useMemo, useState} from 'react'
-import {
-    CheckBox,
-    CheckBoxOutlineBlank,
-    FilterAlt,
-    IndeterminateCheckBox,
-    Person,
-} from '@mui/icons-material'
+import {CheckBox, CheckBoxOutlineBlank, IndeterminateCheckBox, Person} from '@mui/icons-material'
 import {EventRegistrationCompetitionDto, RatingCategoryToEventDto} from '../../api'
 import {Trans, useTranslation} from 'react-i18next'
 import {v4 as uuid} from 'uuid'
@@ -33,6 +25,8 @@ import {FormInputSelect} from '@components/form/input/FormInputSelect.tsx'
 import {EventRegistrationMaterialSection} from '@components/eventRegistration/EventRegistrationMaterialSection.tsx'
 import {RegistrationParticipantSearch} from '@components/eventRegistration/RegistrationParticipantSearch.tsx'
 import {participantMatchesQuery} from './eventRegistrationLogic.ts'
+import {RegistrationCategoryFilter} from './RegistrationCategoryFilter.tsx'
+import {ALL_CATEGORIES, sortCompetitions} from './competitionListLogic.ts'
 import {useFormatMoney} from '@utils/money.ts'
 
 /**
@@ -179,7 +173,11 @@ const EventSingleCompetitionField = (props: {
                 sx={{cursor: 'pointer'}}
                 label={
                     <Stack direction={'row'} alignItems={'center'} spacing={1} flexWrap={'wrap'}>
-                        <Typography>{props.option.name}</Typography>
+                        <Typography>
+                            {[props.option.identifier.trim(), props.option.name]
+                                .filter(Boolean)
+                                .join(' · ')}
+                        </Typography>
                         {props.option.competitionCategory && (
                             <Chip
                                 variant={'outlined'}
@@ -290,8 +288,6 @@ const EventSingleCompetitionField = (props: {
 }
 
 export const EventRegistrationSingleCompetitionForm = () => {
-    const ALL_CATEGORIES = 'show_all_categories'
-
     const {t} = useTranslation()
     const [category, setCategory] = React.useState<string>(ALL_CATEGORIES)
     const [query, setQuery] = React.useState('')
@@ -300,26 +296,29 @@ export const EventRegistrationSingleCompetitionForm = () => {
     const {info, ratingCategories} = useEventRegistration()
 
     const competitionsSingle: Map<string, Array<EventRegistrationCompetitionDto>> = useMemo(() => {
+        // Nach Kennung sortiert wie die Teamwettkämpfe; die Meldung hängt an der Kennung des
+        // Wettkampfs, nicht an seinem Platz in der Liste.
+        const sorted = sortCompetitions(info?.competitionsSingle ?? []).map(e => e.competition)
         return new Map([
             [
                 'M',
-                info?.competitionsSingle?.filter(
+                sorted.filter(
                     c =>
                         c.namedParticipant?.[0].countMales === 1 ||
                         c.namedParticipant?.[0].countMixed === 1 ||
                         c.namedParticipant?.[0].countNonBinary === 1,
-                ) ?? [],
+                ),
             ],
             [
                 'F',
-                info?.competitionsSingle?.filter(
+                sorted.filter(
                     c =>
                         c.namedParticipant?.[0].countFemales === 1 ||
                         c.namedParticipant?.[0].countMixed === 1 ||
                         c.namedParticipant?.[0].countNonBinary === 1,
-                ) ?? [],
+                ),
             ],
-            ['D', info?.competitionsSingle ?? []],
+            ['D', sorted],
         ])
     }, [info?.competitionsSingle])
 
@@ -328,49 +327,13 @@ export const EventRegistrationSingleCompetitionForm = () => {
         name: `participants`,
     })
 
-    const handleChange = (_: unknown, newCategory: string | null) => {
-        if (newCategory !== null) {
-            setCategory(newCategory)
-        }
-    }
-
-    const getToggleButtons = useCallback(() => {
-        const allCategories = new Set(
+    const categories = useMemo(
+        () =>
             Array.from(competitionsSingle.values()).flatMap(competitions =>
                 competitions.map(c => c.competitionCategory),
             ),
-        )
-        if (allCategories.size > 1) {
-            return (
-                <Alert icon={<FilterAlt />} color={'info'} sx={{mb: 2}}>
-                    <Stack direction={{xs: 'column', sm: 'row'}} spacing={1} alignItems={'center'}>
-                        <Typography>{t('event.competition.category.category')}</Typography>
-                        <ToggleButtonGroup
-                            size={'small'}
-                            value={category}
-                            exclusive
-                            onChange={handleChange}
-                            sx={{
-                                flexWrap: 'wrap',
-                                gap: 0.5,
-                                '& .MuiToggleButton-root': {
-                                    minWidth: {xs: '70px', sm: 'auto'},
-                                },
-                            }}>
-                            <ToggleButton value={ALL_CATEGORIES}>{t('common.all')}</ToggleButton>
-                            {Array.from(allCategories)
-                                .filter(cat => cat !== undefined)
-                                .map(cat => (
-                                    <ToggleButton key={cat} value={cat}>
-                                        {cat}
-                                    </ToggleButton>
-                                ))}
-                        </ToggleButtonGroup>
-                    </Stack>
-                </Alert>
-            )
-        }
-    }, [competitionsSingle, category])
+        [competitionsSingle],
+    )
 
     // Calculate selection state for "Select All" button
     const selectionState = useMemo(() => {
@@ -528,7 +491,11 @@ export const EventRegistrationSingleCompetitionForm = () => {
 
     return (
         <Stack spacing={2}>
-            {getToggleButtons()}
+            <RegistrationCategoryFilter
+                categories={categories}
+                value={category}
+                onChange={setCategory}
+            />
             {participantList.length > 0 && (
                 <Stack
                     direction={{xs: 'column', md: 'row'}}

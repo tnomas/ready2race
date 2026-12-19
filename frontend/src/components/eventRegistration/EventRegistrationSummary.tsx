@@ -160,7 +160,10 @@ export const EventRegistrationSummary = ({
                                                     <Typography
                                                         variant={'body2'}
                                                         color={'text.secondary'}
-                                                        sx={{ml: 'auto !important'}}>
+                                                        sx={{
+                                                            ml: 'auto !important',
+                                                            fontVariantNumeric: 'tabular-nums',
+                                                        }}>
                                                         {formatMoney(entry.amount)}
                                                     </Typography>
                                                 )}
@@ -177,7 +180,10 @@ export const EventRegistrationSummary = ({
                     {showFees && (
                         <>
                             <Divider sx={{my: 1.5}} />
-                            <Stack spacing={0.5} alignItems={'flex-end'}>
+                            <Stack
+                                spacing={0.5}
+                                alignItems={'flex-end'}
+                                sx={{fontVariantNumeric: 'tabular-nums'}}>
                                 <Typography variant={'body1'} fontWeight={600}>
                                     {t('event.registration.totalFees')}:{' '}
                                     {formatMoney(summary.fees.regular)}

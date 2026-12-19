@@ -1,0 +1,105 @@
+import {differenceInCalendarDays} from 'date-fns'
+import type {OpenForRegistrationType} from '@api/types.gen.ts'
+
+/**
+ * Wo ein Verein mit seiner Meldung steht (Reiter „Meine Meldung“): Phase des Meldezeitraums,
+ * Resttage bis zur nächsten Frist und die eine Handlung, die jetzt möglich ist. Die Karte
+ * `ClubRegistrationStatus` rechnet nichts davon selbst.
+ */
+
+export type RegistrationPeriod = {
+    registrationAvailableFrom?: string
+    registrationAvailableTo?: string
+    lateRegistrationAvailableTo?: string
+}
+
+export type ClubRegistrationPhase =
+    /** Kein Beginn hinterlegt: der Meldezeitraum steht noch nicht fest. */
+    | {kind: 'unscheduled'}
+    /** Der Meldezeitraum beginnt erst. */
+    | {kind: 'upcoming'; opensAt: string}
+    /** Reguläre Meldung; `lateUntil` nennt das Ende einer anschließenden Nachmeldung. */
+    | {kind: 'open'; deadline: string | null; daysLeft: number | null; lateUntil: string | null}
+    /** Regulärer Meldeschluss vorbei, Nachmeldung läuft. */
+    | {kind: 'late'; deadline: string; daysLeft: number}
+    /** Nichts mehr möglich; `closedAt` ist die letzte abgelaufene Frist. */
+    | {kind: 'closed'; closedAt: string}
+
+/** Volle Kalendertage bis zur Frist: 0 = heute, 1 = morgen; nie negativ. */
+export const daysUntil = (deadline: string, now: Date): number =>
+    Math.max(0, differenceInCalendarDays(new Date(deadline), now))
+
+/**
+ * Phase des Meldezeitraums. Die Grenzen sind dieselben wie in `getRegistrationState`
+ * (`utils/helpers.ts`), nur feiner unterschieden, wo dort alles „CLOSED“ heißt.
+ */
+export const clubRegistrationPhase = (
+    period: RegistrationPeriod,
+    now: Date,
+): ClubRegistrationPhase => {
+    const from = period.registrationAvailableFrom
+    const to = period.registrationAvailableTo
+    const lateTo = period.lateRegistrationAvailableTo
+    const past = (value: string) => new Date(value) < now
+    const future = (value: string) => new Date(value) > now
+
+    if (from !== undefined && past(from) && (to === undefined || future(to))) {
+        return {
+            kind: 'open',
+            deadline: to ?? null,
+            daysLeft: to !== undefined ? daysUntil(to, now) : null,
+            lateUntil:
+                to !== undefined && lateTo && new Date(lateTo) > new Date(to) ? lateTo : null,
+        }
+    }
+    if (lateTo && to !== undefined && past(to) && future(lateTo)) {
+        return {kind: 'late', deadline: lateTo, daysLeft: daysUntil(lateTo, now)}
+    }
+    // Ab hier ist nichts offen: vor dem Beginn, ohne Beginn oder nach der letzten Frist.
+    if (to !== undefined && !future(to)) {
+        return {
+            kind: 'closed',
+            closedAt: lateTo && new Date(lateTo) > new Date(to) ? lateTo : to,
+        }
+    }
+    if (from === undefined) return {kind: 'unscheduled'}
+    return {kind: 'upcoming', opensAt: from}
+}
+
+/** Die grobe Phase, wie sie der Rest der Anwendung kennt. */
+export const phaseState = (phase: ClubRegistrationPhase): OpenForRegistrationType =>
+    phase.kind === 'open' ? 'REGULAR' : phase.kind === 'late' ? 'LATE' : 'CLOSED'
+
+export type ClubRegistrationAction = 'start' | 'edit' | null
+
+export type ClubRegistrationStatus = {
+    phase: ClubRegistrationPhase
+    registered: boolean
+    /** Die eine Hauptaktion: nur im offenen Zeitraum und nur mit dem Recht zu melden. */
+    action: ClubRegistrationAction
+}
+
+export const clubRegistrationStatus = (opts: {
+    period: RegistrationPeriod
+    registered: boolean
+    canRegister: boolean
+    now: Date
+}): ClubRegistrationStatus => {
+    const phase = clubRegistrationPhase(opts.period, opts.now)
+    const open = phase.kind === 'open' || phase.kind === 'late'
+    return {
+        phase,
+        registered: opts.registered,
+        action: opts.canRegister && open ? (opts.registered ? 'edit' : 'start') : null,
+    }
+}
+
+export type RemainingKind = 'today' | 'tomorrow' | 'days'
+
+/** Wie die Resttage zu lesen sind: „endet heute“, „endet morgen“, sonst „noch n Tage“. */
+export const remainingKind = (daysLeft: number): RemainingKind =>
+    daysLeft <= 0 ? 'today' : daysLeft === 1 ? 'tomorrow' : 'days'
+
+/** Summe aus regulärem und Nachmeldegeld; die API liefert beide als Text. */
+export const totalFees = (registration: {regularFees: string; lateFees: string}): number =>
+    Number(registration.regularFees) + Number(registration.lateFees)

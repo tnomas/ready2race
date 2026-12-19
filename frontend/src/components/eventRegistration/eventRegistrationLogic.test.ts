@@ -222,6 +222,36 @@ describe('buildRegistrationSummary', () => {
         expect(summary.fees).toEqual({regular: 35, late: 0})
     })
 
+    it('ordnet die Wettkämpfe nach Kennung wie die Schritte des Formulars', () => {
+        const team = (id: string) => ({
+            id,
+            optionalFees: [],
+            locked: false,
+            isLate: false,
+            materialOfferIds: [],
+            namedParticipants: [],
+        })
+        const summary = buildRegistrationSummary(
+            {
+                participants: [],
+                competitionRegistrations: [
+                    {competitionId: 'm2', teams: [team('t2')]},
+                    {competitionId: 'm10', teams: [team('t10')]},
+                    {competitionId: 'm1', teams: [team('t1')]},
+                ],
+            },
+            {
+                competitionsSingle: [],
+                competitionsTeam: [
+                    competition('m2', 'Zweier'),
+                    competition('m10', 'Achter'),
+                    competition('m1', 'Einer'),
+                ],
+            },
+        )
+        expect(summary.competitions.map(c => c.competition.identifier)).toEqual(['M1', 'M2', 'M10'])
+    })
+
     it('ist leer, solange niemand gemeldet ist', () => {
         const summary = buildRegistrationSummary(
             {participants: [person('p1', 'A', 'B')], competitionRegistrations: []},

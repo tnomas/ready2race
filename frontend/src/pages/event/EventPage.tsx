@@ -1,4 +1,3 @@
-import {canRegisterClub} from '@contexts/user/scopeUser.ts'
 import {lazy, ReactNode, Suspense, useEffect, useMemo, useState} from 'react'
 import {Box, Button, Stack, Tab, Tabs} from '@mui/material'
 import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
@@ -6,11 +5,10 @@ import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {eventIndexRoute, eventRoute} from '@routes'
 import {getEvent, getEventDays, getRegistrationsForEvent} from '@api/sdk.gen.ts'
-import {EventDto} from '@api/types.gen.ts'
+import {EventDto, EventRegistrationViewDto} from '@api/types.gen.ts'
 import {updateBoardGlobal, updateExecutionGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useFetch} from '@utils/hooks.ts'
-import {getRegistrationState} from '@utils/helpers.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {loadChunk} from '@utils/chunkReload.ts'
 import {
@@ -23,6 +21,7 @@ import {ErrorState, LoadingState, PageHeader} from '@components/ui'
 import CompetitionsAndEventDays from '@components/event/CompetitionsAndEventDays.tsx'
 import EventNoticeDialog from '@components/eventNotice/EventNoticeDialog.tsx'
 import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
+import ClubRegistrationStatus from '@components/eventRegistration/ClubRegistrationStatus.tsx'
 import {
     areaLink,
     areaViews,
@@ -34,7 +33,7 @@ import {
     visibleEventApps,
 } from './eventApps.ts'
 import {PersonalChecklist} from './PersonalChecklist'
-import EventStartPage, {EventDetails, RegisterButton} from './EventStartPage.tsx'
+import EventStartPage, {EventDetails} from './EventStartPage.tsx'
 
 // Bereiche mit schweren Abhängigkeiten (Zeitplan mit Drag-and-drop, Schichtplan-Kalender,
 // PDF-Dialoge, Rechnungen) laden erst, wenn sie gezeigt werden. `loadChunk` lädt nach einem
@@ -108,6 +107,8 @@ const EventPage = () => {
         ownRegistrationScope && !ownRegistrations
             ? null
             : (ownRegistrations?.pagination.total ?? 0) > 0
+    // Die Meldung selbst für den Reiter „Meine Meldung“; `undefined`, solange sie lädt.
+    const ownRegistration = ownRegistrations ? (ownRegistrations.data[0] ?? null) : undefined
 
     useDocumentTitle(data?.name)
 
@@ -177,7 +178,9 @@ const EventPage = () => {
                 event={data}
                 reloadEvent={reload}
                 tab={activeTab}
-                hasOwnRegistration={hasOwnRegistration}
+                ownRegistration={ownRegistration}
+                ownRegistrationFailed={!!ownError}
+                reloadOwnRegistration={retryOwn}
             />
             {user.loggedIn && directEntry && (
                 <Box sx={{mt: 2}}>
@@ -198,12 +201,17 @@ const EventAreaPage = ({
     event,
     reloadEvent,
     tab,
-    hasOwnRegistration,
+    ownRegistration,
+    ownRegistrationFailed,
+    reloadOwnRegistration,
 }: {
     event: EventDto
     reloadEvent: () => void
     tab: EventTabKey
-    hasOwnRegistration: boolean | null
+    /** Meldung des eigenen Vereins: `null` = keine, `undefined` = lädt (nur Vereinskonten). */
+    ownRegistration: EventRegistrationViewDto | null | undefined
+    ownRegistrationFailed: boolean
+    reloadOwnRegistration: () => void
 }) => {
     const {t} = useTranslation()
     const user = useUser()
@@ -234,7 +242,6 @@ const EventAreaPage = ({
     // Den Hinweis für alle schaltet der Renntag oder wer die Anzeigen bedient (wie der Server).
     const canSetNotice =
         user.checkPrivilege(updateExecutionGlobal) || user.checkPrivilege(updateBoardGlobal)
-    const registrationOpen = getRegistrationState(event) !== 'CLOSED'
 
     const actions: ReactNode = (() => {
         switch (tab) {
@@ -250,13 +257,6 @@ const EventAreaPage = ({
                         {t('event.notice.action')}
                     </Button>
                 ) : undefined
-            case 'registrations':
-                return place?.app.id === 'club' &&
-                    canRegisterClub(user) &&
-                    hasOwnRegistration !== null &&
-                    registrationOpen ? (
-                    <RegisterButton eventId={eventId} edit={hasOwnRegistration} />
-                ) : undefined
             default:
                 return undefined
         }
@@ -267,9 +267,21 @@ const EventAreaPage = ({
             case 'competitions':
                 return <CompetitionsAndEventDays isChallengeEvent={event.challengeEvent} />
             case 'registrations':
-                return (
+                // Der Verein sieht seinen Stand mit dem nächsten Schritt (die Hauptaktion steht
+                // in der Karte, nicht im Kopf), das Regattabüro die Tabelle aller Meldungen.
+                return place?.app.id === 'club' ? (
                     <Stack spacing={{xs: 2, sm: 3}}>
-                        {place?.app.id === 'club' && <EventDetails event={event} />}
+                        {!ownRegistrationFailed && (
+                            <ClubRegistrationStatus
+                                event={event}
+                                registration={ownRegistration}
+                                onChanged={reloadOwnRegistration}
+                            />
+                        )}
+                        <EventDetails event={event} />
+                    </Stack>
+                ) : (
+                    <Stack spacing={{xs: 2, sm: 3}}>
                         <EventRegistrations
                             registrationsFinalized={event.registrationsFinalized}
                             eventDto={event}

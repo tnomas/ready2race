@@ -24,7 +24,7 @@ import {ArrowBack, ArrowForward, PersonAdd, Send} from '@mui/icons-material'
 import {EventRegistrationParticipantForm} from './EventRegistrationParticipantForm.tsx'
 import {useTranslation} from 'react-i18next'
 import {v4 as uuid} from 'uuid'
-import {formatISO} from 'date-fns'
+import {format, parseISO} from 'date-fns'
 import {FormInputText} from '../form/input/FormInputText.tsx'
 import {EventRegistrationSingleCompetitionForm} from './EventRegistrationSingleCompetitionForm.tsx'
 import EventRegistrationTeamCompetitionForm from './EventRegistrationTeamCompetitionForm.tsx'
@@ -71,10 +71,11 @@ function RegistrationEventDayInfo(props: {
     date: string
     description: string | undefined | null
 }) {
+    const {t} = useTranslation()
     return (
         <Stack direction={'row'} spacing={1}>
-            <Typography variant="body2">
-                {formatISO(props.date, {representation: 'date'})} {props.name}
+            <Typography variant="body2" sx={{fontVariantNumeric: 'tabular-nums'}}>
+                {format(parseISO(props.date), t('format.date'))} {props.name}
             </Typography>
             <Typography variant="body2">{props.description}</Typography>
         </Stack>

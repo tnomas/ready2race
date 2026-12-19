@@ -1,5 +1,5 @@
 import {CheckboxButtonGroup, useFieldArray, useFormContext, useWatch} from 'react-hook-form-mui'
-import {Box, Button, Chip, Divider, IconButton, Paper, Stack, Typography} from '@mui/material'
+import {Box, Button, Chip, IconButton, Paper, Stack, Tooltip, Typography} from '@mui/material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import {GroupAdd, Lock} from '@mui/icons-material'
 import {v4 as uuid} from 'uuid'
@@ -8,7 +8,7 @@ import {
     EventRegistrationNamedParticipantDto,
     RatingCategoryToEventDto,
 } from '../../api'
-import {EventRegistrationCompetitionFeeCard} from './EventRegistrationCompetitionFeeCard.tsx'
+import {EventRegistrationCompetitionHeader} from './EventRegistrationCompetitionHeader.tsx'
 import {EventRegistrationMaterialSection} from './EventRegistrationMaterialSection.tsx'
 import {useTranslation} from 'react-i18next'
 import {useCallback, useMemo} from 'react'
@@ -117,6 +117,18 @@ const TeamInput = (props: {
                             label={t('event.registration.review.locked')}
                         />
                     )}
+                    <Tooltip title={props.locked ? '' : t('common.remove')}>
+                        {/* Der Rahmen hält den Tooltip auch am gesperrten Knopf am Leben. */}
+                        <Box component={'span'} sx={{ml: 'auto'}}>
+                            <IconButton
+                                sx={{cursor: 'pointer', minWidth: '44px', minHeight: '44px'}}
+                                disabled={props.locked}
+                                aria-label={t('common.remove')}
+                                onClick={() => props.onRemove(props.teamIndex)}>
+                                <DeleteIcon />
+                            </IconButton>
+                        </Box>
+                    </Tooltip>
                 </Stack>
                 <Stack spacing={2}>
                     {props.competition.namedParticipant?.map(
@@ -195,14 +207,6 @@ const TeamInput = (props: {
                         />
                     </Box>
                 )}
-
-                <IconButton
-                    sx={{alignSelf: 'end', cursor: 'pointer', minWidth: '44px', minHeight: '44px'}}
-                    disabled={props.locked}
-                    aria-label={t('common.remove')}
-                    onClick={() => props.onRemove(props.teamIndex)}>
-                    <DeleteIcon />
-                </IconButton>
             </Stack>
         </Paper>
     )
@@ -245,54 +249,94 @@ const EventRegistrationTeamsForm = (props: {
         participants,
     )
 
+    const lateBlocked = props.isLate && !props.competition.lateRegistrationAllowed
+    const addTeamButton = (
+        <Button
+            variant={'outlined'}
+            startIcon={<GroupAdd />}
+            disabled={lateBlocked}
+            sx={{
+                cursor: 'pointer',
+                flexShrink: 0,
+                width: {xs: '100%', sm: 'auto'},
+                alignSelf: 'flex-start',
+            }}
+            onClick={() => {
+                append({
+                    id: uuid(),
+                    namedParticipants: [],
+                    optionalFees: [],
+                    locked: false,
+                    isLate: props.isLate,
+                    materialOfferIds: [],
+                    ratingCategory: props.competition.ratingCategoryRequired ? '' : 'none',
+                })
+            }}>
+            {t('event.registration.addTeam')}
+        </Button>
+    )
+
     return (
-        <Stack padding={{xs: 0.5, sm: 1}}>
-            <EventRegistrationCompetitionFeeCard competition={props.competition} />
-            <Stack spacing={1} padding={{xs: 0.5, sm: 1}}>
-                {teams.map((team, teamIndex) => (
-                    <TeamInput
-                        key={team.fieldId}
+        <Paper
+            variant={'outlined'}
+            component={'section'}
+            sx={{px: {xs: 1.5, sm: 2}, py: {xs: 1.5, sm: 1.25}}}>
+            {/* Ohne Team ist der Wettkampf eine Zeile: Name links, Hinweis und Knopf rechts. */}
+            <Stack
+                direction={{xs: 'column', sm: 'row'}}
+                alignItems={{xs: 'stretch', sm: 'center'}}
+                flexWrap={{sm: 'wrap'}}
+                useFlexGap
+                sx={{columnGap: 2, rowGap: 1}}>
+                <Box sx={{minWidth: 0, flex: {sm: '1 1 18rem'}}}>
+                    <EventRegistrationCompetitionHeader
                         competition={props.competition}
-                        competitionIndex={props.index}
-                        teamIndex={teamIndex}
-                        participants={participantOptions}
-                        onRemove={remove}
-                        locked={team.locked}
+                        badge={
+                            teams.length > 0 && (
+                                <Chip
+                                    size={'small'}
+                                    color={'primary'}
+                                    variant={'outlined'}
+                                    label={t('event.registration.review.entriesTeam', {
+                                        count: teams.length,
+                                    })}
+                                />
+                            )
+                        }
                     />
-                ))}
+                </Box>
                 {teams.length === 0 && (
-                    <Typography variant={'body2'} color={'text.secondary'}>
-                        {props.isLate && !props.competition.lateRegistrationAllowed
-                            ? t('event.registration.noLateRegistration')
-                            : t('event.registration.noTeamYet')}
-                    </Typography>
+                    <Stack
+                        direction={{xs: 'column', sm: 'row'}}
+                        alignItems={{xs: 'stretch', sm: 'center'}}
+                        useFlexGap
+                        sx={{columnGap: 1.5, rowGap: 1, ml: {sm: 'auto'}}}>
+                        <Typography variant={'body2'} color={'text.secondary'}>
+                            {lateBlocked
+                                ? t('event.registration.noLateRegistration')
+                                : t('event.registration.noTeamYet')}
+                        </Typography>
+                        {addTeamButton}
+                    </Stack>
                 )}
-                <Button
-                    variant={'outlined'}
-                    startIcon={<GroupAdd />}
-                    disabled={props.isLate && !props.competition.lateRegistrationAllowed}
-                    sx={{
-                        minHeight: '44px',
-                        cursor: 'pointer',
-                        width: {xs: '100%', sm: 'auto'},
-                        alignSelf: 'flex-start',
-                    }}
-                    onClick={() => {
-                        append({
-                            id: uuid(),
-                            namedParticipants: [],
-                            optionalFees: [],
-                            locked: false,
-                            isLate: props.isLate,
-                            materialOfferIds: [],
-                            ratingCategory: props.competition.ratingCategoryRequired ? '' : 'none',
-                        })
-                    }}>
-                    {t('event.registration.addTeam')}
-                </Button>
             </Stack>
-            <Divider />
-        </Stack>
+            {teams.length > 0 && (
+                <Stack spacing={1} sx={{mt: 1.5}}>
+                    {teams.map((team, teamIndex) => (
+                        <TeamInput
+                            key={team.fieldId}
+                            competition={props.competition}
+                            competitionIndex={props.index}
+                            teamIndex={teamIndex}
+                            participants={participantOptions}
+                            onRemove={remove}
+                            locked={team.locked}
+                        />
+                    ))}
+                    {addTeamButton}
+                </Stack>
+            )}
+        </Paper>
     )
 }
 

@@ -9,6 +9,7 @@ import type {
     EventRegistrationParticipantFormData,
 } from '../../pages/eventRegistration/EventRegistrationCreatePage.tsx'
 import {materialSummaryLines, MaterialSummaryLine} from './materialChoice.ts'
+import {sortCompetitions} from './competitionListLogic.ts'
 
 /**
  * Reine Regeln des Meldeformulars (Verein meldet Teilnehmende zu Wettkämpfen): Schrittfolge,
@@ -170,8 +171,8 @@ const optionalFeeLabels = (
         .map(f => f.label) ?? []
 
 /**
- * Wer ist wo gemeldet, in der Reihenfolge der Ausschreibung (erst Einzel-, dann Teamwettkämpfe).
- * Wettkämpfe ohne Eintrag fehlen.
+ * Wer ist wo gemeldet: erst Einzel-, dann Teamwettkämpfe, je nach Kennung sortiert wie in den
+ * Schritten des Formulars. Wettkämpfe ohne Eintrag fehlen.
  */
 /** Das Formular kennt „keine“ (`'none'`) und „noch nicht gewählt“ (`''`) als Sonderwerte. */
 const chosenRatingCategory = (value: string | undefined): string | null =>
@@ -192,7 +193,7 @@ export const buildRegistrationSummary = (
         else openEntries++
     }
 
-    for (const competition of info?.competitionsSingle ?? []) {
+    for (const {competition} of sortCompetitions(info?.competitionsSingle ?? [])) {
         const entries: RegistrationSummaryEntry[] = []
         for (const p of participants) {
             const single = p.competitionsSingle?.find(s => s.competitionId === competition.id)
@@ -219,7 +220,7 @@ export const buildRegistrationSummary = (
         if (entries.length > 0) competitions.push({competition, kind: 'single', entries})
     }
 
-    for (const competition of info?.competitionsTeam ?? []) {
+    for (const {competition} of sortCompetitions(info?.competitionsTeam ?? [])) {
         const registration = data.competitionRegistrations?.find(
             r => r.competitionId === competition.id,
         )
