@@ -391,7 +391,7 @@ const ImportDialog = memo(
                                                                     label={
                                                                         webDavExportTypeNames.get(
                                                                             resource.type,
-                                                                        ) ?? '-'
+                                                                        ) ?? '–'
                                                                     }
                                                                     horizontal
                                                                     reverse

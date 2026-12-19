@@ -90,7 +90,7 @@ const AppUserWithQrCodeTable = (props: BaseEntityTableProps<AppUserWithQrCodeDto
                             <QrCodeIcon />
                         </HtmlTooltip>
                     ) : (
-                        <>-</>
+                        <>–</>
                     ),
             },
             {

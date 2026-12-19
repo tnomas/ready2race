@@ -21,6 +21,7 @@ import TaskDialog from '@components/event/task/TaskDialog.tsx'
 import {Edit, TaskAlt} from '@mui/icons-material'
 import {TaskDto} from '@api/types.gen.ts'
 import {ButtonLink} from '@components/ui'
+import {format} from 'date-fns'
 
 export function TasksWidget({userId}: {userId: string}) {
     const feedback = useFeedback()
@@ -150,9 +151,10 @@ export function TasksWidget({userId}: {userId: string}) {
                                                             <Typography
                                                                 fontSize={'small'}
                                                                 color={'text.secondary'}>
-                                                                {new Date(
-                                                                    task.createdAt,
-                                                                ).toLocaleString()}
+                                                                {format(
+                                                                    new Date(task.createdAt),
+                                                                    t('format.datetime'),
+                                                                )}
                                                             </Typography>
                                                         </Stack>
                                                     </Box>

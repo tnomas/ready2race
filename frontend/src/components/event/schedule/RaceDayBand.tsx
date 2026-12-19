@@ -165,7 +165,7 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
                     : {}),
             }}>
             <Typography
-                variant={'overline'}
+                variant={'subtitle2'}
                 component={'h3'}
                 color={'text.secondary'}
                 sx={{display: 'flex', alignItems: 'center', gap: 0.75, lineHeight: 2}}>

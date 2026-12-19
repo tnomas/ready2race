@@ -56,7 +56,7 @@ const InvoiceTable = (props: Props) => {
                 const name = row.billedToName !== organization ? row.billedToName : undefined
                 return (
                     <Stack sx={{py: 0.5}}>
-                        <Typography>{organization ?? '-'}</Typography>
+                        <Typography>{organization ?? '–'}</Typography>
                         {row.billedToContacts.length > 0 ? (
                             // Die Empfaenger sind der aktuelle Stand des Vereins, nicht der zur
                             // Rechnungserstellung - hierhin geht die Rechnung heute raus.

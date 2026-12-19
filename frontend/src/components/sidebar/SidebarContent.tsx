@@ -259,13 +259,12 @@ const AreaHeading = ({expanded, label}: {expanded: boolean; label: string}) =>
         <ListSubheader
             disableSticky
             sx={{
+                // Zwischenzeile in Satzschreibung (Designsprache: keine Versalien).
+                typography: 'subtitle2',
                 lineHeight: '32px',
                 mt: 1,
                 bgcolor: 'transparent',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
+                color: 'text.secondary',
             }}>
             {label}
         </ListSubheader>

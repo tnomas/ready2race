@@ -198,7 +198,7 @@ const CompetitionRegistrationTeamTable = ({eventData, competitionData, ...props}
             {
                 field: 'name',
                 headerName: t('entity.name'),
-                valueGetter: value => value ?? '-',
+                valueGetter: value => value ?? '–',
             },
             {
                 field: 'namedParticipants',

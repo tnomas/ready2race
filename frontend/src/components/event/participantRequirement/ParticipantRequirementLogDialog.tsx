@@ -180,7 +180,7 @@ const ParticipantRequirementLogDialog = ({open, onClose, eventId, requirements}:
                                                 `event.participantRequirement.log.sources.${entry.source}`,
                                             )}
                                         </TableCell>
-                                        <TableCell>{entry.createdBy ?? '-'}</TableCell>
+                                        <TableCell>{entry.createdBy ?? '–'}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

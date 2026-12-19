@@ -145,7 +145,7 @@ const ParticipantTrackingLogTable = (props: BaseEntityTableProps<ParticipantTrac
                 flex: 1,
                 sortable: false,
                 renderCell: ({row}) =>
-                    row.lastScanBy ? row.lastScanBy.firstname + ' ' + row.lastScanBy.lastname : '-',
+                    row.lastScanBy ? row.lastScanBy.firstname + ' ' + row.lastScanBy.lastname : '–',
             },
         ],
         [t],

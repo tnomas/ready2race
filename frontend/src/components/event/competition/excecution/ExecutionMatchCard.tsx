@@ -149,7 +149,7 @@ const ExecutionMatchCard = ({
                         <Box component={'span'} sx={{color: 'text.primary', fontWeight: 500}}>
                             {match.startTime
                                 ? format(new Date(match.startTime), t('format.datetime'))
-                                : '-'}
+                                : '–'}
                         </Box>
                         {match.startTimeOffset ? (
                             <>

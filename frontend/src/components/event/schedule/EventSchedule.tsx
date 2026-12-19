@@ -4,7 +4,7 @@ import {useEventRefresh} from '@utils/eventChange/useEventRefresh'
 import {isRequestNetworkError, runRequest} from '@utils/request'
 import type {NetworkError} from '@utils/hooks'
 import {StartCheck} from '../../../learn/StartCheck'
-import {ErrorState} from '@components/ui'
+import {EmptyState, ErrorState} from '@components/ui'
 import {PlanTools} from '../../../learn/Rehearsal'
 import {useId, useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
@@ -35,6 +35,7 @@ import {
     DirectionsRun,
     Edit,
     EventBusy,
+    EventNoteOutlined,
     EventRepeat,
     ExpandMore,
     OpenInNew,
@@ -45,6 +46,7 @@ import {
     ViewSidebarOutlined,
 } from '@mui/icons-material'
 import {format} from 'date-fns'
+import {formatHumanDuration} from '@utils/humanDuration.ts'
 import {Link} from '@tanstack/react-router'
 import {eventIndexRoute, eventRoute} from '@routes'
 import {resolveScheduleDay, ScheduleDay} from '@utils/navigation/scheduleDay.ts'
@@ -566,7 +568,7 @@ const EventSchedule = ({event}: Props) => {
                             label={
                                 delay.kind === 'onTime'
                                     ? t('event.boards.delay.onTime')
-                                    : `${delay.kind === 'late' ? '+' : '−'}${delay.minutes} min`
+                                    : `${delay.kind === 'late' ? '+' : '−'}${formatHumanDuration(t, delay.minutes)}`
                             }
                             title={t('event.boards.delay.subtitle')}
                         />
@@ -660,7 +662,31 @@ const EventSchedule = ({event}: Props) => {
             )}
             {!data && pending && <Throbber />}
             {data && daySections.length === 0 && (
-                <Typography color={'text.secondary'}>{t('event.schedule.noSlots')}</Typography>
+                <EmptyState
+                    icon={<EventNoteOutlined />}
+                    title={t('event.schedule.noSlots')}
+                    description={canEdit ? t('event.schedule.noSlotsHint') : undefined}
+                    action={
+                        canEdit ? (
+                            <Stack
+                                direction={'row'}
+                                gap={1}
+                                flexWrap={'wrap'}
+                                justifyContent={'center'}>
+                                <Button
+                                    variant={'outlined'}
+                                    startIcon={<Add />}
+                                    onClick={openAddDialog}
+                                    sx={{cursor: 'pointer'}}>
+                                    {t('event.schedule.addSlot')}
+                                </Button>
+                                <Button onClick={openImportDialog} sx={{cursor: 'pointer'}}>
+                                    {t('event.schedule.import')}
+                                </Button>
+                            </Stack>
+                        ) : undefined
+                    }
+                />
             )}
             {/* Ein Tab je Eventtag plus "Alle Eventtage" - erspart das Scrollen durch fremde Tage. */}
             {daySections.length > 1 && (
@@ -957,7 +983,7 @@ const EventSchedule = ({event}: Props) => {
                                                     ? t('event.schedule.durationValue', {
                                                           minutes: slot.durationMinutes,
                                                       })
-                                                    : '-'}
+                                                    : '–'}
                                             </TableCell>
                                             {canEdit && (
                                                 <TableCell>
@@ -1241,7 +1267,7 @@ const EventSchedule = ({event}: Props) => {
                                                     match.competitionName}
                                             </TableCell>
                                             <TableCell>{match.roundName}</TableCell>
-                                            <TableCell>{match.matchName ?? '-'}</TableCell>
+                                            <TableCell>{match.matchName ?? '–'}</TableCell>
                                             <TableCell>
                                                 {chip && (
                                                     <Chip

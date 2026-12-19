@@ -189,7 +189,10 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                     reloadInvoicingInfo()
                     reloadData()
                 }}
-                title={t('invoice.invoices')}
+                // Überschrift nur, wo darunter ein zweiter Abschnitt folgt (Kasse im Regattabüro).
+                // In der Vereinssicht heißt die Seite schon „Rechnungen“.
+                title={user.checkPrivilege(readInvoiceGlobal) ? t('invoice.invoices') : undefined}
+                listName={t('invoice.invoices')}
                 hints={
                     checkPrivilege(createInvoiceGlobal)
                         ? [

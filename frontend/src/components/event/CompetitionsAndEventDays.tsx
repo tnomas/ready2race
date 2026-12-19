@@ -70,9 +70,10 @@ const CompetitionsAndEventDays = (props: Props) => {
                     </ButtonLink>
                 </Paper>
             )}
+            {/* Ohne Überschrift: Die Seite heißt schon „Wettkämpfe“. */}
             <CompetitionTable
                 {...competitionAdministrationProps.table}
-                title={t('event.competition.competitions')}
+                listName={t('event.competition.competitions')}
                 hints={[
                     ...(user.checkPrivilege(updateTemplateGlobal)
                         ? [

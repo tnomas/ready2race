@@ -9,6 +9,8 @@ import {EventDto} from '@api/types.gen.ts'
 import {TextLink} from '@components/ui'
 import {Check, ContentCopy} from '@mui/icons-material'
 import {readEventGlobal, createEventGlobal} from '@authorization/privileges.ts'
+import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
+import {Box} from '@mui/material'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
@@ -29,7 +31,7 @@ const deleteRequest = (dto: EventDto) => {
 }
 
 const EventTable = (props: BaseEntityTableProps<EventDto>) => {
-    const {t} = useTranslation()
+    const {t, i18n} = useTranslation()
 
     const user = useUser()
     const columns: ExtendedGridColDef<EventDto>[] = [
@@ -47,11 +49,55 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
             ),
             flex: 1,
         },
+        // Datum und Ort kommen mit der Liste (erster und letzter Veranstaltungstag). Der Server
+        // sortiert nur nach Name, deshalb sind beide Spalten nicht sortierbar.
+        {
+            field: 'firstEventDay',
+            headerName: t('event.eventDay.date'),
+            minWidth: 170,
+            sortable: false,
+            valueGetter: (_, row) =>
+                formatEventDateRange(row.firstEventDay, row.lastEventDay, i18n.language) ??
+                t('dashboard.currentEvents.status.undated'),
+            renderCell: ({row, value}) => (
+                <Box
+                    component={'span'}
+                    sx={{
+                        fontVariantNumeric: 'tabular-nums',
+                        color: row.firstEventDay || row.lastEventDay ? undefined : 'text.secondary',
+                    }}>
+                    {value}
+                </Box>
+            ),
+        },
+        {
+            field: 'location',
+            headerName: t('event.location'),
+            minWidth: 130,
+            sortable: false,
+            valueGetter: (value?: string) => value ?? '–',
+        },
         {
             field: 'description',
             headerName: t('event.description'),
             flex: 2,
+            minWidth: 240,
             sortable: false,
+            // Höchstens zwei Zeilen: Eine lange Beschreibung macht sonst jede Zeile der Liste hoch.
+            renderCell: ({value}) => (
+                <Box
+                    component={'span'}
+                    title={value}
+                    sx={{
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                        color: 'text.secondary',
+                    }}>
+                    {value}
+                </Box>
+            ),
         },
         {
             field: 'published',

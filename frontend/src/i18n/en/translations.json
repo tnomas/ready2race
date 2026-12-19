@@ -204,7 +204,13 @@
     "add": "Add",
     "submit": "Submit",
     "for": "for",
-    "moreFor": "More actions for “{{action}}”"
+    "moreFor": "More actions for “{{action}}”",
+    "duration": {
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    }
   },
   "ui": {
     "retry": "Try again",
@@ -1793,9 +1799,50 @@
       "lateTotalFees": "Late entry fees",
       "acceptDocuments": "I accept the following:",
       "infoDocuments": "Additional info",
+      "club": {
+        "title": {
+          "notRegistered": "Your club has not registered yet",
+          "registered": "Your club is registered",
+          "missed": "Your club is not registered"
+        },
+        "phase": {
+          "unscheduled": "The registration period has not been set yet.",
+          "upcoming": "Registration opens on {{date}}.",
+          "open": "Registration closes on {{date}} ({{remaining}}).",
+          "openRegistered": "You can change your registration until {{date}} ({{remaining}}).",
+          "openNoDeadline": "Registration is open.",
+          "openNoDeadlineRegistered": "You can still change your registration.",
+          "lateFollows": "After that, late registration is possible until {{date}}.",
+          "late": "The deadline has passed and late registration applies: you can still register until {{date}} ({{remaining}}). Not every competition accepts late registrations.",
+          "lateRegistered": "The deadline has passed and late registration applies: you can still register until {{date}} ({{remaining}}). What is already registered remains binding.",
+          "closed": "Registration closed on {{date}}.",
+          "closedRegistered": "Registration closed on {{date}}. Your registration can no longer be changed."
+        },
+        "remaining": {
+          "today": "ends today",
+          "tomorrow": "ends tomorrow",
+          "days_one": "{{count}} day left",
+          "days_other": "{{count}} days left"
+        },
+        "action": {
+          "start": "Start registration",
+          "edit": "Edit registration"
+        },
+        "details": "View details",
+        "delete": "Delete registration",
+        "yourMessage": "Your message to the organiser"
+      },
+      "competitionList": {
+        "count_one": "{{registered}} of {{count}} competition registered",
+        "count_other": "{{registered}} of {{count}} competitions registered",
+        "search": "Search competition (number, name)",
+        "onlyRegistered": "Registered only",
+        "noMatch": "No competition matches the search and filter.",
+        "reset": "Reset filters"
+      },
       "finish": "Submit registration",
       "success": {
-        "title": "Registration saved",
+        "title": "Registration submitted",
         "subtitle": "You will receive a confirmation by e-mail.",
         "toEvent": "Back to the event",
         "editRegistration": "View and edit registration",
@@ -2232,9 +2279,9 @@
     "match": {
       "status": {
         "upcoming": "Upcoming",
-        "overdue": "Overdue · {{minutes}} min",
+        "overdue": "Overdue · {{minutes, humanDuration}}",
         "preparing": "Preparing",
-        "running": "Running · {{minutes}} min",
+        "running": "Running · {{minutes, humanDuration}}",
         "runningPlain": "Running",
         "partiallyScored": "Partially scored {{scored}}/{{total}}",
         "awaitingFinish": "Waiting to be finished",
@@ -2578,6 +2625,7 @@
       "unplanned": "Unplanned races",
       "noUnplanned": "All races are scheduled.",
       "noSlots": "No schedule has been created for this event yet.",
+      "noSlotsHint": "Add slots one by one or take the schedule from an Excel file.",
       "plan": "Schedule",
       "adjust": "Adjust schedule",
       "import": "Excel import",
@@ -2760,6 +2808,7 @@
       },
       "title": "Boards",
       "none": "No boards created yet",
+      "description": "A board is a screen page made of tiles. Each board has its own address that a screen at the venue loads.",
       "create": "Create board",
       "edit": "Edit board",
       "saved": "Board saved",
@@ -3375,6 +3424,7 @@
       "asParticipant": "As Participant",
       "asClubRepresentative": "As Challenge Manager",
       "participateSelf": "I want to participate myself as well",
+      "haveAccount": "Already have an account?",
       "step": {
         "emailToSubmitResults": "To submit a result yourself, an email address is required. Otherwise, a club representative will need to enter the result on your behalf."
       },
@@ -3892,6 +3942,7 @@
     "noCompetitions": "This person is not registered for any competition - competition-based requirements cannot be approved.",
     "noEventDayToday": "Today cannot be matched to an event day - day-based requirements do not apply.",
     "chooseCompetitionFirst": "Choose a competition first",
+    "revoke": "Revoke confirmation",
     "scope": {
       "perCompetition": "per competition",
       "perEventDay": "per event day",
@@ -4649,19 +4700,18 @@
   },
   "landing": {
     "hero": {
-      "overline": "Welcome",
       "title": "Events, results and live status",
       "subtitle": "Follow races as they happen, find your results or enter your club for upcoming events."
     },
     "sections": {
       "running": "Happening now",
-      "upcoming": "Coming up"
+      "upcoming": "Upcoming events",
+      "recent": "Recently"
     },
     "actions": {
       "results": "Results & live",
       "details": "Details",
-      "register": "Enter",
-      "login": "Log in"
+      "register": "Enter"
     },
     "status": {
       "live": "Live",
@@ -4681,7 +4731,10 @@
       }
     },
     "liveEventsLink": "Results & Live",
-    "organizerPage": "Organizer page"
+    "organizerPage": "Organizer page",
+    "allResults": "All results",
+    "noUpcoming": "No events are announced at the moment.",
+    "toManagement": "To management"
   },
   "panic": {
     "retry": "Try again",
@@ -4924,7 +4977,6 @@
       }
     },
     "theme": {
-      "title": "Theme Customization",
       "info": "Customize the application's appearance. Changes will take effect immediately after saving.",
       "colors": {
         "primaryColors": "Primary Colors",

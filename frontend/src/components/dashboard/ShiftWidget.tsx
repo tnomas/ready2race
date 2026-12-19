@@ -15,9 +15,8 @@ import {EmptyState} from '@components/ui'
 import {DashboardWidget} from '@components/dashboard/DashboardWidget.tsx'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {getWorkShiftsForUser} from '@api/sdk.gen.ts'
-import {formatISO} from 'date-fns'
+import {format, formatISO, parseISO} from 'date-fns'
 import {WorkShiftWithAssignedUsersDto} from '@api/types.gen.ts'
-import {blue} from '@mui/material/colors'
 import {InfoOutlined, WorkOutline} from '@mui/icons-material'
 import {ButtonLink} from '@components/ui'
 
@@ -27,9 +26,12 @@ type GroupedShiftWithFormatedTime = WorkShiftWithAssignedUsersDto & {
 }
 
 type DateGroup = {
+    /** Tagesschlüssel `yyyy-MM-dd`; angezeigt wird er im Datumsformat der Sprache. */
     date: string
     items: GroupedShiftWithFormatedTime[]
 }
+
+const DAY_KEY = 'yyyy-MM-dd'
 
 export function ShiftWidget({userId}: {userId: string}) {
     const feedback = useFeedback()
@@ -63,7 +65,7 @@ export function ShiftWidget({userId}: {userId: string}) {
         const current = new Date(from)
 
         while (current <= to) {
-            dates.push(current.toLocaleDateString())
+            dates.push(format(current, DAY_KEY))
             current.setUTCDate(current.getUTCDate() + 1)
         }
 
@@ -87,8 +89,8 @@ export function ShiftWidget({userId}: {userId: string}) {
             const dateRange = getDateRange(fromDate, toDate)
 
             for (const date of dateRange) {
-                const isFirstDay = date === fromDate.toLocaleDateString()
-                const isLastDay = date === toDate.toLocaleDateString()
+                const isFirstDay = date === format(fromDate, DAY_KEY)
+                const isLastDay = date === format(toDate, DAY_KEY)
 
                 const timeFromFormated = isFirstDay ? formatTime(fromDate) : '00:00'
                 const timeToFormated = isLastDay ? formatTime(toDate) : '23:59'
@@ -140,19 +142,20 @@ export function ShiftWidget({userId}: {userId: string}) {
                                     <>
                                         <ListSubheader
                                             key={group.date}
-                                            style={{
-                                                backgroundColor: blue['50'],
+                                            sx={{
+                                                // Deckend, weil die Zeile beim Scrollen haftet.
+                                                bgcolor: 'background.paper',
+                                                color: 'text.secondary',
+                                                borderBottom: 1,
+                                                borderColor: 'divider',
                                             }}>
                                             <Stack
                                                 direction="row"
                                                 spacing={2}
                                                 alignItems={'center'}>
                                                 <CalendarIcon />
-                                                <Typography
-                                                    variant={'overline'}
-                                                    fontSize={'small'}
-                                                    fontWeight={'bold'}>
-                                                    {group.date}
+                                                <Typography variant={'subtitle2'}>
+                                                    {format(parseISO(group.date), t('format.date'))}
                                                 </Typography>
                                             </Stack>
                                         </ListSubheader>
@@ -175,10 +178,12 @@ export function ShiftWidget({userId}: {userId: string}) {
                                                                     alignItems: 'center',
                                                                 }}>
                                                                 <Typography
-                                                                    variant={'overline'}
-                                                                    fontSize={'small'}
-                                                                    fontWeight={'bold'}>
-                                                                    {shift.timeFromFormated} -{' '}
+                                                                    variant={'subtitle2'}
+                                                                    sx={{
+                                                                        fontVariantNumeric:
+                                                                            'tabular-nums',
+                                                                    }}>
+                                                                    {shift.timeFromFormated} –{' '}
                                                                     {shift.timeToFormated}
                                                                 </Typography>
                                                                 <Typography
@@ -227,9 +232,12 @@ export function ShiftWidget({userId}: {userId: string}) {
                                                                     <Typography
                                                                         fontSize={'small'}
                                                                         color={'textSecondary'}>
-                                                                        {new Date(
-                                                                            shift.createdAt,
-                                                                        ).toLocaleString()}
+                                                                        {format(
+                                                                            new Date(
+                                                                                shift.createdAt,
+                                                                            ),
+                                                                            t('format.datetime'),
+                                                                        )}
                                                                     </Typography>
                                                                 </Stack>
                                                             </Box>

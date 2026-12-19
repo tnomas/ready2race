@@ -67,3 +67,27 @@ describe('i18n-Interpolation', () => {
         expect(result).not.toContain('&lt;')
     })
 })
+
+// Das Format `humanDuration` macht aus rohen Minuten eine lesbare Dauer – einmal angemeldet, wirkt
+// es an jeder Stelle, die den Text übersetzt (Zeitplan, Band „Jetzt“, Durchführung, Ergebnisse).
+describe('i18n-Format humanDuration', () => {
+    it('zeigt kurze Dauern in Minuten, lange in Stunden und Tagen', () => {
+        const t = i18next.getFixedT('de')
+        expect(t('event.match.status.running', {minutes: 35})).toBe('Läuft · 35 min')
+        expect(t('event.match.status.running', {minutes: 300})).toBe('Läuft · 5 Std.')
+        expect(t('event.match.status.running', {minutes: 50439})).toBe('Läuft · 35 Tage')
+        expect(t('event.match.status.overdue', {minutes: 50417})).toBe('Überfällig · 35 Tage')
+    })
+
+    it('beugt den Tag in jeder Sprache', () => {
+        expect(i18next.getFixedT('de')('event.match.status.overdue', {minutes: 1500})).toBe(
+            'Überfällig · 25 Std.',
+        )
+        expect(i18next.getFixedT('en')('event.match.status.running', {minutes: 2880})).toBe(
+            'Running · 2 days',
+        )
+        expect(i18next.getFixedT('da')('event.match.status.running', {minutes: 2880})).toBe(
+            'I gang · 2 dage',
+        )
+    })
+})

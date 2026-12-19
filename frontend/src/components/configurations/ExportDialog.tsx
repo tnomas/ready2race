@@ -352,7 +352,7 @@ const ExportDialog = ({
                                                                         label={
                                                                             webDavExportTypeNames.get(
                                                                                 docExport.type,
-                                                                            ) ?? '-'
+                                                                            ) ?? '–'
                                                                         }
                                                                         horizontal
                                                                         reverse
@@ -408,7 +408,7 @@ const ExportDialog = ({
                                 return (
                                     <Grid2 key={exportType} size={{xs: 12, sm: 6}}>
                                         <FormInputLabel
-                                            label={webDavExportTypeNames.get(exportType) ?? '-'}
+                                            label={webDavExportTypeNames.get(exportType) ?? '–'}
                                             horizontal
                                             reverse
                                             required>

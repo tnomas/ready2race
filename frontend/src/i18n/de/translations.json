@@ -204,7 +204,13 @@
     "add": "Hinzufügen",
     "submit": "Absenden",
     "for": "für",
-    "moreFor": "Weitere Aktionen für „{{action}}“"
+    "moreFor": "Weitere Aktionen für „{{action}}“",
+    "duration": {
+      "minutes": "{{count}} min",
+      "hours": "{{count}} Std.",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage"
+    }
   },
   "ui": {
     "retry": "Erneut versuchen",
@@ -1793,9 +1799,50 @@
       "lateTotalFees": "Nachmeldegeld",
       "acceptDocuments": "Ich akzeptiere Folgendes:",
       "infoDocuments": "Weitere Informationen",
-      "finish": "Meldung abschicken",
+      "club": {
+        "title": {
+          "notRegistered": "Ihr Verein ist noch nicht gemeldet",
+          "registered": "Ihr Verein ist gemeldet",
+          "missed": "Ihr Verein ist nicht gemeldet"
+        },
+        "phase": {
+          "unscheduled": "Der Meldezeitraum steht noch nicht fest.",
+          "upcoming": "Der Meldezeitraum beginnt am {{date}}.",
+          "open": "Meldeschluss ist am {{date}} ({{remaining}}).",
+          "openRegistered": "Sie können Ihre Meldung bis zum {{date}} ändern ({{remaining}}).",
+          "openNoDeadline": "Die Meldung ist offen.",
+          "openNoDeadlineRegistered": "Sie können Ihre Meldung weiter ändern.",
+          "lateFollows": "Danach sind Nachmeldungen bis zum {{date}} möglich.",
+          "late": "Der Meldeschluss ist vorbei, es gilt die Nachmeldung: Sie können noch bis zum {{date}} nachmelden ({{remaining}}). Nicht jeder Wettkampf nimmt Nachmeldungen an.",
+          "lateRegistered": "Der Meldeschluss ist vorbei, es gilt die Nachmeldung: Sie können noch bis zum {{date}} nachmelden ({{remaining}}). Was schon gemeldet ist, bleibt verbindlich.",
+          "closed": "Der Meldezeitraum ist seit dem {{date}} geschlossen.",
+          "closedRegistered": "Der Meldezeitraum ist seit dem {{date}} geschlossen. Ihre Meldung lässt sich nicht mehr ändern."
+        },
+        "remaining": {
+          "today": "endet heute",
+          "tomorrow": "endet morgen",
+          "days_one": "noch {{count}} Tag",
+          "days_other": "noch {{count}} Tage"
+        },
+        "action": {
+          "start": "Meldung starten",
+          "edit": "Meldung bearbeiten"
+        },
+        "details": "Details ansehen",
+        "delete": "Meldung löschen",
+        "yourMessage": "Ihre Nachricht an die Veranstaltung"
+      },
+      "competitionList": {
+        "count_one": "{{registered}} von {{count}} Wettkampf gemeldet",
+        "count_other": "{{registered}} von {{count}} Wettkämpfen gemeldet",
+        "search": "Wettkampf suchen (Kennung, Name)",
+        "onlyRegistered": "Nur gemeldete",
+        "noMatch": "Kein Wettkampf passt zu Suche und Filter.",
+        "reset": "Filter zurücksetzen"
+      },
+      "finish": "Meldung absenden",
       "success": {
-        "title": "Meldung gespeichert",
+        "title": "Meldung abgesendet",
         "subtitle": "Sie bekommen eine Bestätigung per Mail.",
         "toEvent": "Zur Veranstaltung",
         "editRegistration": "Meldung ansehen und bearbeiten",
@@ -1873,7 +1920,7 @@
         },
         "summary": {
           "label": "Prüfen & absenden",
-          "hint": "Prüfen Sie, wer wo gemeldet ist und was es kostet. Erst mit „Meldung abschicken“ wird gespeichert."
+          "hint": "Prüfen Sie, wer wo gemeldet ist und was es kostet. Erst mit „Meldung absenden“ wird gespeichert."
         },
         "progress": "Schritt {{current}} von {{total}}: {{label}}",
         "next": "Weiter: {{step}}"
@@ -1914,7 +1961,7 @@
         "changedParticipants_other": "{{count}} Personen werden geändert"
       },
       "leave": {
-        "content": "Ihre Meldung ist noch nicht abgeschickt. Wenn Sie die Seite jetzt verlassen, gehen die Eingaben verloren.",
+        "content": "Ihre Meldung ist noch nicht abgesendet. Wenn Sie die Seite jetzt verlassen, gehen die Eingaben verloren.",
         "ok": "Verlassen"
       },
       "foreignParticipantHint": "Person eines anderen Vereins – ihre Stammdaten pflegt ihr Verein."
@@ -2232,9 +2279,9 @@
     "match": {
       "status": {
         "upcoming": "Anstehend",
-        "overdue": "Überfällig · {{minutes}} min",
+        "overdue": "Überfällig · {{minutes, humanDuration}}",
         "preparing": "In Vorbereitung",
-        "running": "Läuft · {{minutes}} min",
+        "running": "Läuft · {{minutes, humanDuration}}",
         "runningPlain": "Läuft",
         "partiallyScored": "Teilweise gewertet {{scored}}/{{total}}",
         "awaitingFinish": "Wartet auf Beenden",
@@ -2578,6 +2625,7 @@
       "unplanned": "Nicht verplante Läufe",
       "noUnplanned": "Alle Läufe sind eingeplant.",
       "noSlots": "Für diese Veranstaltung ist noch kein Zeitplan angelegt.",
+      "noSlotsHint": "Fügen Sie Programmpunkte einzeln hinzu oder übernehmen Sie den Zeitplan aus einer Excel-Datei.",
       "plan": "Einplanen",
       "adjust": "Zeitplan anpassen",
       "import": "Excel-Import",
@@ -2760,6 +2808,7 @@
       },
       "title": "Boards",
       "none": "Noch keine Boards angelegt",
+      "description": "Ein Board ist eine Bildschirmseite aus Kacheln. Jedes Board hat eine eigene Adresse, die ein Bildschirm am Gelände lädt.",
       "create": "Board anlegen",
       "edit": "Board bearbeiten",
       "saved": "Board gespeichert",
@@ -3375,6 +3424,7 @@
       "asParticipant": "Als Teilnehmer:in",
       "asClubRepresentative": "Als Vereinsverwaltung",
       "participateSelf": "Ich möchte selbst auch teilnehmen",
+      "haveAccount": "Sie haben schon ein Konto?",
       "step": {
         "emailToSubmitResults": "Um ein Ergebnis selbst hochzuladen, ist eine E-Mail-Adresse erforderlich. Andernfalls muss die Vereinsverwaltung das Ergebnis für Sie eingeben."
       },
@@ -3892,6 +3942,7 @@
     "noCompetitions": "Diese Person ist in keinem Wettkampf gemeldet - wettkampfbezogene Bedingungen lassen sich nicht bestätigen.",
     "noEventDayToday": "Heute lässt sich keinem Wettkampftag zuordnen - tagesbezogene Bedingungen greifen nicht.",
     "chooseCompetitionFirst": "Zuerst Wettkampf wählen",
+    "revoke": "Bestätigung zurücknehmen",
     "scope": {
       "perCompetition": "je Wettkampf",
       "perEventDay": "je Wettkampftag",
@@ -4649,19 +4700,18 @@
   },
   "landing": {
     "hero": {
-      "overline": "Willkommen",
       "title": "Veranstaltungen, Ergebnisse und Live-Stand",
       "subtitle": "Verfolgen Sie laufende Rennen, finden Sie Ihre Ergebnisse oder melden Sie Ihren Verein zu kommenden Veranstaltungen."
     },
     "sections": {
       "running": "Läuft gerade",
-      "upcoming": "Demnächst"
+      "upcoming": "Kommende Veranstaltungen",
+      "recent": "Zuletzt"
     },
     "actions": {
       "results": "Ergebnisse & Live",
       "details": "Details",
-      "register": "Melden",
-      "login": "Anmelden"
+      "register": "Melden"
     },
     "status": {
       "live": "Live",
@@ -4681,7 +4731,10 @@
       }
     },
     "liveEventsLink": "Ergebnisse & Live",
-    "organizerPage": "Zur Seite des Ausrichters"
+    "organizerPage": "Zur Seite des Ausrichters",
+    "allResults": "Alle Ergebnisse",
+    "noUpcoming": "Zurzeit ist keine Veranstaltung angekündigt.",
+    "toManagement": "Zur Verwaltung"
   },
   "panic": {
     "retry": "Erneut versuchen",
@@ -4924,7 +4977,6 @@
       }
     },
     "theme": {
-      "title": "Theme-Anpassung",
       "info": "Passen Sie das Erscheinungsbild der Anwendung an. Änderungen werden nach dem Speichern sofort übernommen.",
       "colors": {
         "primaryColors": "Akzentfarben",

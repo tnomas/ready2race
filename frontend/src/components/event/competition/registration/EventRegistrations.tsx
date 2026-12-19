@@ -60,7 +60,10 @@ const EventRegistrations = (props: Props) => {
                     )
                 }
                 {...eventRegistrationProps.table}
-                title={t('event.registration.registrations')}
+                // Im Regattabüro heißt die Seite schon „Meldungen“; dort keine zweite Überschrift.
+                // Die Vereinssicht („Meine Meldung“) behält ihre vorerst.
+                title={canReadFinalization ? undefined : t('event.registration.registrations')}
+                listName={t('event.registration.registrations')}
                 eventId={eventId}
             />
             {canMail && (

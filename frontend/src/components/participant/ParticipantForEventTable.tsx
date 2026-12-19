@@ -145,7 +145,7 @@ const ParticipantForEventTable = ({eventData, ...props}: Props) => {
                 minWidth: 150,
                 flex: 1,
                 renderCell: ({row}: {row: ParticipantForEventDto}) => (
-                    <Typography>{row.externalClubName ?? '-'}</Typography>
+                    <Typography>{row.externalClubName ?? '–'}</Typography>
                 ),
             },
             ...(canReadRegistration
@@ -379,7 +379,7 @@ const ParticipantForEventTable = ({eventData, ...props}: Props) => {
                           sortable: false,
                           renderCell: ({row}) => {
                               if (!row.qrCodeId) {
-                                  return <>-</>
+                                  return <>–</>
                               }
 
                               if (isMobile) {

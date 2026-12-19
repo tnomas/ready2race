@@ -20,9 +20,10 @@ const OrganizerHelperTemplatesPage = () => {
             <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 3}}>
                 {t('organizer.area.templatesHelpersEffect')}
             </Typography>
+            {/* Ohne Überschrift: einziger Inhalt der Seite, der Satz darüber nennt ihn schon. */}
             <WorkTypeTable
                 {...workTypeAdministrationProps.table}
-                title={t('work.type.types')}
+                listName={t('work.type.types')}
                 hints={[t('work.type.tableHint')]}
             />
             <WorkTypeDialog {...workTypeAdministrationProps.dialog} />

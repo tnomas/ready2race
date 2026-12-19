@@ -18,6 +18,7 @@ export type ThemeEditorProps = {
     reset: () => Promise<{data?: unknown; error?: unknown}>
     /** Nach erfolgreichem Speichern oder Zurücksetzen (Theme neu laden). */
     onChanged: () => Promise<void>
+    /** Abschnittsüberschrift; weglassen, wenn Seite oder Reiter den Inhalt schon benennen. */
     title?: string
     info?: string
     resetLabel?: string
@@ -201,9 +202,12 @@ export function ThemeEditor({
 
     return (
         <Paper sx={{p: 3}}>
-            <Typography variant="h2" gutterBottom>
-                {title ?? t('administration.theme.title')}
-            </Typography>
+            {/* Ohne `title` keine Überschrift: Unter „System“ nennt der Reiter den Inhalt schon. */}
+            {title && (
+                <Typography variant="h2" gutterBottom>
+                    {title}
+                </Typography>
+            )}
             <Alert severity="info" sx={{mb: 3}}>
                 {info ?? t('administration.theme.info')}
             </Alert>

@@ -7,6 +7,7 @@ import {getRegistrationPeriods, getRegistrationState} from '@utils/helpers.ts'
 import {useTranslation} from 'react-i18next'
 import {EventPublicDto} from '@api/types.gen.ts'
 import {ButtonLink} from '@components/ui'
+import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
 
 type Props = {
     event: EventPublicDto
@@ -15,7 +16,7 @@ type Props = {
 
 const UpcomingEventEntry = ({event, hideRegistration}: Props) => {
     const theme = useTheme()
-    const {t} = useTranslation()
+    const {t, i18n} = useTranslation()
 
     const {registrationPeriod, lateRegistrationPeriod} = getRegistrationPeriods(event, t)
 
@@ -64,11 +65,11 @@ const UpcomingEventEntry = ({event, hideRegistration}: Props) => {
                                             }}
                                         />
                                         <Typography color={'text.secondary'}>
-                                            {new Date(event.eventFrom).toLocaleDateString()}
-                                            {event.eventTo !== event.eventFrom &&
-                                                ` - ${new Date(
-                                                    event.eventTo!,
-                                                ).toLocaleDateString()}`}
+                                            {formatEventDateRange(
+                                                event.eventFrom,
+                                                event.eventTo,
+                                                i18n.language,
+                                            )}
                                         </Typography>
                                     </Stack>
                                 )}

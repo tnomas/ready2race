@@ -251,6 +251,7 @@ const EntityTableInternal = <
 >({
     entityName,
     title,
+    listName,
     id,
     hints,
     lastRequested,
@@ -561,15 +562,28 @@ const EntityTableInternal = <
             dense
             {...emptyState}
             title={emptyState?.title ?? t('entity.empty.title')}
-            // Der „… anlegen"-Knopf steht schon im Tabellenkopf und bleibt dort, wenn die erste
-            // Zeile entsteht; im Leerzustand ihn zu wiederholen zeigte zwei gleiche Knöpfe.
-            action={emptyState?.action}
+            // Ein Leerzustand bietet den nächsten Schritt an, wenn die Person ihn gehen darf:
+            // derselbe Handgriff wie der „… anlegen"-Knopf im Tabellenkopf, hier umrandet und
+            // klein, damit die gefüllte Hauptaktion der Ansicht die im Kopf bleibt.
+            action={
+                emptyState?.action ??
+                (canCreate ? (
+                    <Button
+                        variant={'outlined'}
+                        size={'small'}
+                        startIcon={<Add />}
+                        onClick={() => openDialog()}
+                        sx={{cursor: 'pointer'}}>
+                        {t('entity.add.action', {entity: entityName})}
+                    </Button>
+                ) : undefined)
+            }
         />
     )
 
     const errorMessage = isNetworkError(error)
         ? t('common.error.network')
-        : t('common.load.error.multiple.detailed', {entity: title ?? entityName})
+        : t('common.load.error.multiple.detailed', {entity: title ?? listName ?? entityName})
 
     const hintsContent =
         hints && hints.length > 0
@@ -735,6 +749,20 @@ const EntityTableInternal = <
                                 '& .MuiDataGrid-row': {
                                     cursor: linkColumn ? 'pointer' : 'default',
                                 },
+                                // Text und Symbole einer Zeile stehen auf einer Höhe: Mehrzeilige
+                                // Zellen machen die Zeile hoch, einzeilige stünden sonst oben,
+                                // die Aktionen aber mittig.
+                                '& .MuiDataGrid-cell:not(.MuiDataGrid-cell--flex):not(.MuiDataGrid-cellCheckbox)':
+                                    {
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        justifyContent: 'center',
+                                        alignItems: 'flex-start',
+                                    },
+                                '& .MuiDataGrid-cell--textRight:not(.MuiDataGrid-cell--flex):not(.MuiDataGrid-cellCheckbox)':
+                                    {alignItems: 'flex-end'},
+                                '& .MuiDataGrid-cell--textCenter:not(.MuiDataGrid-cell--flex):not(.MuiDataGrid-cellCheckbox)':
+                                    {alignItems: 'center'},
                             }}
                             {...gridProps}
                         />

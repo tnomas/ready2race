@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import {
     Add as AddIcon,
+    ConnectedTvOutlined,
     ContentCopy as ContentCopyIcon,
     Delete as DeleteIcon,
     Edit as EditIcon,
@@ -24,6 +25,7 @@ import {useConfirmation} from '@contexts/confirmation/ConfirmationContext'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {updateBoardGlobal} from '@authorization/privileges.ts'
 import BaseDialog from '@components/BaseDialog'
+import {EmptyState} from '@components/ui'
 import {createBoard, deleteBoard, getBoards, updateBoard} from '@api/sdk.gen'
 import {BoardDto, BoardRequest} from '@api/types.gen'
 import BoardEditor from './BoardEditor'
@@ -142,27 +144,51 @@ const BoardsPanel = ({eventId}: BoardsPanelProps) => {
         )
     }
 
+    const isEmpty = boards != null && boards.length === 0
+
+    const createButton = canEdit ? (
+        <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => {
+                setEditingBoard(null)
+                setEditorOpen(true)
+            }}
+            sx={{cursor: 'pointer'}}>
+            {t('event.boards.create')}
+        </Button>
+    ) : undefined
+
     return (
         <Box>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{mb: 2}}>
-                <Typography variant="h5">{t('event.boards.title')}</Typography>
-                {canEdit && (
-                    <Button
-                        variant="contained"
-                        startIcon={<AddIcon />}
-                        onClick={() => {
-                            setEditingBoard(null)
-                            setEditorOpen(true)
-                        }}>
-                        {t('event.boards.create')}
-                    </Button>
-                )}
-            </Stack>
+            {/* Keine eigene Überschrift: Die Seite heißt schon „Boards“ (ein h1 je Seite, ein
+                Abschnitt wiederholt den Seitentitel nicht). Solange es kein Board gibt, steht der
+                Anlegen-Knopf im Leerzustand statt hier – nie zweimal derselbe Knopf. */}
+            {!isEmpty && (
+                <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="flex-start"
+                    flexWrap="wrap"
+                    gap={1}
+                    sx={{mb: 2}}>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{flex: '1 1 16rem', maxWidth: '76ch'}}>
+                        {t('event.boards.description')}
+                    </Typography>
+                    {createButton}
+                </Stack>
+            )}
 
-            {boards && boards.length === 0 && (
-                <Typography color="text.secondary" sx={{py: 4, textAlign: 'center'}}>
-                    {t('event.boards.none')}
-                </Typography>
+            {isEmpty && (
+                <EmptyState
+                    icon={<ConnectedTvOutlined />}
+                    title={t('event.boards.none')}
+                    description={t('event.boards.description')}
+                    action={createButton}
+                />
             )}
 
             <Box

@@ -30,7 +30,7 @@ import {
 } from '@api/sdk.gen'
 import {RatingCategoryToEventDto} from '@api/types.gen'
 import Throbber from '@components/Throbber'
-import {OrganizerCatalogNotice} from '@components/ui'
+import {EmptyState, OrganizerCatalogNotice} from '@components/ui'
 import {eventRoute} from '@routes'
 import BaseDialog from '@components/BaseDialog'
 import {FormContainer, useForm} from 'react-hook-form-mui'
@@ -177,27 +177,35 @@ const RatingCategoriesForEvent = ({embedded = false}: {embedded?: boolean}) => {
         return <Throbber />
     }
 
+    const isEmpty = !assignedCategories || assignedCategories.length === 0
+
+    const assignButton = (
+        <Button
+            variant={'outlined'}
+            startIcon={<AddIcon />}
+            onClick={() => setDialogOpen(true)}
+            disabled={availableCategories.length === 0}
+            sx={{cursor: 'pointer'}}>
+            {/* „zuweisen", nicht „anlegen": die Kategorien selbst entstehen in der
+                Konfiguration, hier wird eine bestehende an die Veranstaltung gehängt. */}
+            {t('event.ratingCategory.add.title')}
+        </Button>
+    )
+
     return (
         <>
             <Box>
                 {!embedded && (
                     <Typography variant={'h2'}>{t('event.ratingCategory.title')}</Typography>
                 )}
-                {canEdit && (
+                {/* Solange nichts zugewiesen ist, steht der Knopf im Leerzustand darunter. */}
+                {canEdit && !isEmpty && (
                     <Box
                         display={'flex'}
                         justifyContent={embedded ? 'flex-start' : 'flex-end'}
                         mb={1}
                         pt={embedded ? 0 : 1}>
-                        <Button
-                            variant={'outlined'}
-                            startIcon={<AddIcon />}
-                            onClick={() => setDialogOpen(true)}
-                            disabled={availableCategories.length === 0}>
-                            {/* „zuweisen", nicht „anlegen": die Kategorien selbst entstehen in der
-                            Konfiguration, hier wird eine bestehende an die Veranstaltung gehängt. */}
-                            {t('event.ratingCategory.add.title')}
-                        </Button>
+                        {assignButton}
                     </Box>
                 )}
                 {canEdit && allCategories?.data.length === 0 && (
@@ -208,58 +216,65 @@ const RatingCategoriesForEvent = ({embedded = false}: {embedded?: boolean}) => {
                         {t('event.ratingCategory.order.hint')}
                     </Typography>
                 )}
-                <List sx={{maxWidth: 500}}>
-                    {assignedCategories?.map((category, index) => (
-                        <ListItem
-                            key={category.ratingCategory.id}
-                            secondaryAction={
-                                canEdit && (
-                                    <Stack direction={'row'}>
-                                        <IconButton
-                                            edge="end"
-                                            title={t('event.ratingCategory.order.moveUp')}
-                                            aria-label={t('event.ratingCategory.order.moveUp')}
-                                            disabled={submitting || index === 0}
-                                            onClick={() => handleMove(index, -1)}>
-                                            <ArrowUpwardIcon />
-                                        </IconButton>
-                                        <IconButton
-                                            edge="end"
-                                            title={t('event.ratingCategory.order.moveDown')}
-                                            aria-label={t('event.ratingCategory.order.moveDown')}
-                                            disabled={
-                                                submitting ||
-                                                index === assignedCategories.length - 1
-                                            }
-                                            onClick={() => handleMove(index, 1)}>
-                                            <ArrowDownwardIcon />
-                                        </IconButton>
-                                        <IconButton
-                                            edge="end"
-                                            onClick={() => handleRemove(category)}
-                                            aria-label={t('common.remove')}
-                                            className="cursor-pointer">
-                                            <DeleteIcon />
-                                        </IconButton>
-                                    </Stack>
-                                )
-                            }>
-                            <ListItemText
-                                primary={category.ratingCategory.name}
-                                secondary={
-                                    category.yearFrom || category.yearTo
-                                        ? `${t('event.ratingCategory.yearFrom')}: ${category.yearFrom ?? '-'} | ${t('event.ratingCategory.yearTo')}: ${category.yearTo ?? '-'}`
-                                        : undefined
-                                }
-                            />
-                        </ListItem>
-                    ))}
-                    {(!assignedCategories || assignedCategories.length === 0) && (
-                        <ListItem>
-                            <ListItemText primary={t('event.ratingCategory.noEntries')} />
-                        </ListItem>
-                    )}
-                </List>
+                {isEmpty ? (
+                    <EmptyState
+                        dense
+                        title={t('event.ratingCategory.noEntries')}
+                        action={
+                            canEdit && availableCategories.length > 0 ? assignButton : undefined
+                        }
+                    />
+                ) : (
+                    <List sx={{maxWidth: 500}}>
+                        {assignedCategories?.map((category, index) => (
+                            <ListItem
+                                key={category.ratingCategory.id}
+                                secondaryAction={
+                                    canEdit && (
+                                        <Stack direction={'row'}>
+                                            <IconButton
+                                                edge="end"
+                                                title={t('event.ratingCategory.order.moveUp')}
+                                                aria-label={t('event.ratingCategory.order.moveUp')}
+                                                disabled={submitting || index === 0}
+                                                onClick={() => handleMove(index, -1)}>
+                                                <ArrowUpwardIcon />
+                                            </IconButton>
+                                            <IconButton
+                                                edge="end"
+                                                title={t('event.ratingCategory.order.moveDown')}
+                                                aria-label={t(
+                                                    'event.ratingCategory.order.moveDown',
+                                                )}
+                                                disabled={
+                                                    submitting ||
+                                                    index === assignedCategories.length - 1
+                                                }
+                                                onClick={() => handleMove(index, 1)}>
+                                                <ArrowDownwardIcon />
+                                            </IconButton>
+                                            <IconButton
+                                                edge="end"
+                                                onClick={() => handleRemove(category)}
+                                                aria-label={t('common.remove')}
+                                                className="cursor-pointer">
+                                                <DeleteIcon />
+                                            </IconButton>
+                                        </Stack>
+                                    )
+                                }>
+                                <ListItemText
+                                    primary={category.ratingCategory.name}
+                                    secondary={
+                                        category.yearFrom || category.yearTo
+                                            ? `${t('event.ratingCategory.yearFrom')}: ${category.yearFrom ?? '–'} | ${t('event.ratingCategory.yearTo')}: ${category.yearTo ?? '–'}`
+                                            : undefined
+                                    }
+                                />
+                            </ListItem>
+                        ))}
+                    </List>
+                )}
             </Box>
 
             <BaseDialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm">

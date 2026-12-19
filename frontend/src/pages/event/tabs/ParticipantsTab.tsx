@@ -33,7 +33,8 @@ const ParticipantsTab = ({event}: Props) => {
             <ParticipantForEventTable
                 eventData={event}
                 {...participantForEventProps.table}
-                title={t('event.participants')}
+                // Ohne Überschrift: Seitentitel bzw. Reiter heißen schon „Teilnehmende“.
+                listName={t('event.participants')}
             />
             {user.checkPrivilege(readRegistrationGlobal) && (
                 <DisclosurePanel

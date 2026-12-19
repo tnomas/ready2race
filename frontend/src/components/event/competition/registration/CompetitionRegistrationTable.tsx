@@ -112,7 +112,7 @@ const CompetitionRegistrationTable = ({
             {
                 field: 'name',
                 headerName: t('entity.name'),
-                valueGetter: value => value ?? '-',
+                valueGetter: value => value ?? '–',
                 renderCell: ({row}) => {
                     return (
                         <Stack
@@ -156,7 +156,7 @@ const CompetitionRegistrationTable = ({
                 minWidth: 150,
                 renderCell: ({row}) => (
                     <Tooltip title={row.ratingCategory?.description}>
-                        <Typography>{row.ratingCategory?.name ?? '-'}</Typography>
+                        <Typography>{row.ratingCategory?.name ?? '–'}</Typography>
                     </Tooltip>
                 ),
             },
@@ -222,7 +222,7 @@ const CompetitionRegistrationTable = ({
                     <Stack>
                         {row.optionalFees.length >= 1
                             ? row.optionalFees.map(f => f.feeName).join(', ')
-                            : '-'}
+                            : '–'}
                     </Stack>
                 ),
             },

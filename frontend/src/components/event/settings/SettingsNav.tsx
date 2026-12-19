@@ -38,12 +38,11 @@ const SettingsNav = ({eventId, groups, current, search, asPage = false}: Props) 
                         <ListSubheader
                             disableSticky
                             sx={{
+                                typography: 'subtitle2',
                                 bgcolor: 'transparent',
+                                color: 'text.secondary',
                                 lineHeight: 2.2,
                                 px: 1.5,
-                                fontSize: '0.75rem',
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.04em',
                             }}>
                             {t(group.labelKey as 'settings.nav.groups.event')}
                         </ListSubheader>

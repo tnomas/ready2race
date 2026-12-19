@@ -16,7 +16,13 @@ export type BaseEntityTableProps<E> = {
     reloadData: () => void
     openDialog: (entity?: E) => void
     options: UseEntityAdministrationOptions
+    /**
+     * Abschnittsüberschrift über der Tabelle. Weglassen, wenn die Tabelle der einzige Inhalt der
+     * Seite ist oder die Überschrift den Seitentitel wiederholte (dann `listName` setzen).
+     */
     title?: string
+    /** Name der Liste in der Mehrzahl für Fehlertexte, wenn die Tabelle keine Überschrift trägt. */
+    listName?: string
     id?: string
     hints?: ReactNode[]
 }

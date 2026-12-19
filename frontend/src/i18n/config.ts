@@ -17,6 +17,7 @@ import {daDK as daDatePicker} from '@mui/x-date-pickers/locales/daDK'
 import {PickersLocaleText} from '@mui/x-date-pickers'
 import {isFromUnion} from '@utils/helpers.ts'
 import {loadChunk} from '@utils/chunkReload.ts'
+import {DURATION_KEYS, humanDuration} from '@utils/humanDuration.ts'
 
 export const LANGUAGES = ['de', 'en', 'da'] as const
 export type Language = (typeof LANGUAGES)[number]
@@ -159,6 +160,14 @@ export const i18nReady: Promise<unknown> = i18next
             useSuspense: false,
         },
     })
+
+// Format `{{minutes, humanDuration}}`: Dauern in Übersetzungstexten lesbar („35 min“, „5 Std.“,
+// „35 Tage“) statt roher Minuten. Die Regel steht in `utils/humanDuration.ts`, die Einheiten in
+// `common.duration.*`. i18next führt Formatnamen in Kleinbuchstaben.
+i18next.services.formatter?.add('humanduration', (value: unknown, lng: string | undefined) => {
+    const {unit, count} = humanDuration(Number(value))
+    return i18next.t(DURATION_KEYS[unit], {count, lng})
+})
 
 if (typeof document !== 'undefined') {
     const applyLanguage = (code: string) => {

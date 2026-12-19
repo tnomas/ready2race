@@ -204,7 +204,13 @@
     "add": "Tilføj",
     "submit": "Indsend",
     "for": "for",
-    "moreFor": "Flere handlinger for “{{action}}”"
+    "moreFor": "Flere handlinger for “{{action}}”",
+    "duration": {
+      "minutes": "{{count}} min",
+      "hours": "{{count}} t",
+      "days_one": "{{count}} dag",
+      "days_other": "{{count}} dage"
+    }
   },
   "ui": {
     "retry": "Prøv igen",
@@ -1793,9 +1799,50 @@
       "lateTotalFees": "Gebyr for eftertilmelding",
       "acceptDocuments": "Jeg accepterer følgende:",
       "infoDocuments": "Yderligere information",
+      "club": {
+        "title": {
+          "notRegistered": "Din klub er endnu ikke tilmeldt",
+          "registered": "Din klub er tilmeldt",
+          "missed": "Din klub er ikke tilmeldt"
+        },
+        "phase": {
+          "unscheduled": "Tilmeldingsperioden er endnu ikke fastlagt.",
+          "upcoming": "Tilmeldingen åbner den {{date}}.",
+          "open": "Tilmeldingsfristen er den {{date}} ({{remaining}}).",
+          "openRegistered": "Du kan ændre din tilmelding indtil den {{date}} ({{remaining}}).",
+          "openNoDeadline": "Tilmeldingen er åben.",
+          "openNoDeadlineRegistered": "Du kan fortsat ændre din tilmelding.",
+          "lateFollows": "Derefter er eftertilmelding mulig indtil den {{date}}.",
+          "late": "Tilmeldingsfristen er udløbet, og eftertilmelding gælder: Du kan stadig tilmelde indtil den {{date}} ({{remaining}}). Ikke alle konkurrencer tager imod eftertilmeldinger.",
+          "lateRegistered": "Tilmeldingsfristen er udløbet, og eftertilmelding gælder: Du kan stadig tilmelde indtil den {{date}} ({{remaining}}). Det, der allerede er tilmeldt, er bindende.",
+          "closed": "Tilmeldingen lukkede den {{date}}.",
+          "closedRegistered": "Tilmeldingen lukkede den {{date}}. Din tilmelding kan ikke længere ændres."
+        },
+        "remaining": {
+          "today": "slutter i dag",
+          "tomorrow": "slutter i morgen",
+          "days_one": "{{count}} dag tilbage",
+          "days_other": "{{count}} dage tilbage"
+        },
+        "action": {
+          "start": "Start tilmelding",
+          "edit": "Redigér tilmelding"
+        },
+        "details": "Se detaljer",
+        "delete": "Slet tilmelding",
+        "yourMessage": "Din besked til arrangøren"
+      },
+      "competitionList": {
+        "count_one": "{{registered}} af {{count}} konkurrence tilmeldt",
+        "count_other": "{{registered}} af {{count}} konkurrencer tilmeldt",
+        "search": "Søg konkurrence (nummer, navn)",
+        "onlyRegistered": "Kun tilmeldte",
+        "noMatch": "Ingen konkurrence passer til søgning og filter.",
+        "reset": "Nulstil filter"
+      },
       "finish": "Send tilmelding",
       "success": {
-        "title": "Tilmelding gemt",
+        "title": "Tilmelding sendt",
         "subtitle": "Du modtager en bekræftelse via e-mail.",
         "toEvent": "Til arrangementet",
         "editRegistration": "Se og redigér tilmelding",
@@ -2232,9 +2279,9 @@
     "match": {
       "status": {
         "upcoming": "Kommende",
-        "overdue": "Forsinket · {{minutes}} min",
+        "overdue": "Forsinket · {{minutes, humanDuration}}",
         "preparing": "Forbereder",
-        "running": "I gang · {{minutes}} min",
+        "running": "I gang · {{minutes, humanDuration}}",
         "runningPlain": "I gang",
         "partiallyScored": "Delvist bedømt {{scored}}/{{total}}",
         "awaitingFinish": "Afventer afslutning",
@@ -2578,6 +2625,7 @@
       "unplanned": "Ikke planlagte løb",
       "noUnplanned": "Alle løb er planlagt.",
       "noSlots": "Der er endnu ikke oprettet en tidsplan for denne begivenhed.",
+      "noSlotsHint": "Tilføj slots enkeltvis, eller overtag tidsplanen fra en Excel-fil.",
       "plan": "Planlæg",
       "adjust": "Juster tidsplan",
       "import": "Excel-import",
@@ -2760,6 +2808,7 @@
       },
       "title": "Boards",
       "none": "Ingen boards oprettet endnu",
+      "description": "Et board er en skærmside af felter. Hvert board har sin egen adresse, som en skærm på stævnepladsen indlæser.",
       "create": "Opret board",
       "edit": "Rediger board",
       "saved": "Board gemt",
@@ -3375,6 +3424,7 @@
       "asParticipant": "Som deltager",
       "asClubRepresentative": "Som klubadministration",
       "participateSelf": "Jeg vil også selv deltage",
+      "haveAccount": "Har du allerede en konto?",
       "step": {
         "emailToSubmitResults": "For selv at uploade et resultat kræves en e-mailadresse. Ellers skal klubadministrationen indtaste resultatet for dig."
       },
@@ -3892,6 +3942,7 @@
     "noCompetitions": "Denne person er ikke tilmeldt nogen konkurrence - konkurrencebaserede krav kan ikke bekræftes.",
     "noEventDayToday": "I dag kan ikke knyttes til en stævnedag - dagsbaserede krav gælder ikke.",
     "chooseCompetitionFirst": "Vælg først konkurrence",
+    "revoke": "Tilbagekald bekræftelsen",
     "scope": {
       "perCompetition": "pr. konkurrence",
       "perEventDay": "pr. stævnedag",
@@ -4649,19 +4700,18 @@
   },
   "landing": {
     "hero": {
-      "overline": "Velkommen",
       "title": "Arrangementer, resultater og live-status",
       "subtitle": "Følg igangværende løb, find dine resultater eller tilmeld din klub til kommende arrangementer."
     },
     "sections": {
       "running": "I gang nu",
-      "upcoming": "Kommende"
+      "upcoming": "Kommende arrangementer",
+      "recent": "Senest"
     },
     "actions": {
       "results": "Resultater og live",
       "details": "Detaljer",
-      "register": "Tilmeld",
-      "login": "Log ind"
+      "register": "Tilmeld"
     },
     "status": {
       "live": "Live",
@@ -4681,7 +4731,10 @@
       }
     },
     "liveEventsLink": "Resultater og live",
-    "organizerPage": "Til arrangørens side"
+    "organizerPage": "Til arrangørens side",
+    "allResults": "Alle resultater",
+    "noUpcoming": "Der er ingen annoncerede arrangementer lige nu.",
+    "toManagement": "Til administrationen"
   },
   "panic": {
     "retry": "Prøv igen",
@@ -4924,7 +4977,6 @@
       }
     },
     "theme": {
-      "title": "Tema-tilpasning",
       "info": "Tilpas applikationens udseende. Ændringer træder i kraft straks efter gem.",
       "colors": {
         "primaryColors": "Akcentfarver",

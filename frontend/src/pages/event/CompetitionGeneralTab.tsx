@@ -203,7 +203,7 @@ const CompetitionGeneralTab = ({
                 {event.challengeEvent && (
                     <Card sx={{p: 2, flex: 1}}>
                         {properties.challengeConfig?.resultConfirmationImageRequired && (
-                            <Typography variant={'overline'} gutterBottom>
+                            <Typography variant={'subtitle2'} color={'text.secondary'} gutterBottom>
                                 {t('event.competition.challenge.resultConfirmationImageRequired')}
                             </Typography>
                         )}
