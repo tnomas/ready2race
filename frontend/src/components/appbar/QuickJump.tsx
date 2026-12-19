@@ -160,6 +160,7 @@ const QuickJump = () => {
                 : visibleEventApps(user).flatMap(app =>
                       app.visibleAreas.map(area => ({
                           key: area.id,
+                          task: t(`personalChecks.${area.id}`),
                           label: `${t(app.nameKey)} › ${t(areaNameKey(area))}`,
                           target: area.target,
                       })),

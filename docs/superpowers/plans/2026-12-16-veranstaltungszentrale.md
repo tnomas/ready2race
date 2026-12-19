@@ -18,10 +18,10 @@ Die Zeilen sind nach Priorität sortiert. Die Nummern entsprechen den 13 Themen 
 | 4 Generalprobe | Lokale Zeitplankopie mit Übungsuhr, Fehlstart, Funkloch, Abgleich und Rollenübergabe an einem Gerät | Getrennte Mehrpersonenprobe mit Geräten, Wertung und Folgerunden |
 | 3 Konfliktplanung | Personen, Einzelstarts, Ist-Starts, Pausen und Vergleich vor und nach Verschiebung | Stabile Bootserkennung, Abhängigkeiten, feste Sperrzeiten, Varianten und Optimierung |
 | 5 Ausfallsicherheit | Nachladen, letzter Stand, lokale Zeitmarken, Sicherung und Notfallplan | Gleichzeitige Änderungen serverseitig absichern, Wiederanlauf mit Geräten testen |
-| 6 Rundenplanung und Progression | Zuordnung von Platz zu Folgelauf mit manuellen Setzungen und Prüfhinweisen | Gruppenrunden grafisch verbinden |
-| 8 Suche | Schnellsprung zu Bereichen, Einstellungen, Wettkämpfen und Veranstaltungen | Weitere berechtigte Treffer |
-| 9 Schnellaktionen | Tastaturzugang zum Schnellsprung | Kontextbezogene Befehle und Aktionen |
-| 12 Jahresübernahme | Wiederverwendbare Wettkampf- und Rundenvorlagen | Selektive Übernahme einer Veranstaltung ohne Personen und Ergebnisse |
+| 6 Rundenplanung und Progression | Zuordnung von Platz zu Folgelauf mit manuellen Setzungen, Ausgangslauf- und Fehlerfilter | Gruppenrunden grafisch verbinden |
+| 8 Suche | Schnellsprung mit Schreibvarianten zu Aufgaben, Bereichen, Einstellungen, Wettkämpfen und Veranstaltungen | Weitere berechtigte Treffer |
+| 9 Schnellaktionen | Tastaturzugang und direkte Navigation über Aufgabenbegriffe | Kontextbezogene Befehle und Aktionen |
+| 12 Jahresübernahme | Wiederverwendbare Wettkampf- und Rundenvorlagen sowie Entwurf aus Ort und Apps | Selektive Übernahme einer Veranstaltung ohne Personen und Ergebnisse |
 | 13 Hilfe | Leitfaden, kontextbezogene Hilfe und Übungsregatta | Konkrete Lösungswege bei weiteren Fehlermeldungen |
 
 ## Ursprüngliche fünf Schwerpunkte
@@ -180,3 +180,15 @@ Priorität 4. In „Zeitplan proben“ lässt sich die Übergabe zwischen Rennle
 ## Siebenundzwanzigster Abschnitt
 
 Prioritäten 3 und 5. Die Verschiebungsvorschau kennzeichnet engere Abstände und neu überlappende Zeitfenster auch bei bereits bekannten Paaren. Treffen beide Merkmale zu, zählt das Paar einmal. Für die öffentliche Live-Liste und den Zeitplan gilt bei hängenden Leseversuchen eine Frist von 30 Sekunden. Der letzte gute Stand bleibt sichtbar, verspätete Antworten werden verworfen. 2989 Frontendtests, Build und ESLint der geänderten Dateien erfolgreich. Keine Migration. Stabile Bootskennungen, konkurrierende Schreibvorgänge und Tests mit echten Zeitnahmegeräten bleiben offen.
+
+## Achtundzwanzigster Abschnitt
+
+Priorität 6. Die Vorschau lässt sich auf einen Ausgangslauf oder auf doppelte und unerreichbare Setzplätze beschränken. Die Zuordnung zu den Zielläufen bleibt erhalten. Bei einem Wechsel des Rundenpaars wird der Filter zurückgesetzt.
+
+Prioritäten 8 und 9. Der Schnellsprung erkennt bei lokalen Treffern ausgeschriebene Umlaute und dänische Schreibvarianten. Aufgaben wie „Rechnungen prüfen“ führen direkt in den jeweils sichtbaren Bereich. Keine zusätzlichen Rechte oder automatischen Schreibvorgänge.
+
+Prioritäten 12 und 13. Mit Lese- und Anlegerecht beim selben Ausrichter öffnet „Ort und Apps als Vorlage verwenden“ einen neuen Entwurf. Die Auswahl ist vor dem Anlegen änderbar. Name und Beschreibung bleiben frei. Keine Übernahme von Personen, Terminen, Wettkämpfen, Ergebnissen oder Rechnungen. Der Leitfaden erklärt den Entwurf, die Rundenfilter und die Fehlersuche im Live-Tab in Deutsch, Englisch und Dänisch.
+
+2994 Tests in 259 Dateien, Produktionsbuild und ESLint der geänderten Dateien erfolgreich. Chrome mit simulierten Daten bei 320, 375 und 1366 Pixeln für Vorlauf-Filter und Formularvorbelegung. Keine Speicherung eines echten Entwurfs. Keine Migration und keine Backendänderung.
+
+Die erste Runde der priorisierten Erweiterungen ist durchlaufen. Weiter mit den offenen Punkten in Tabellenreihenfolge. Für das Cockpit fehlen unter anderem reale Rollenprüfungen und weitere direkte Lösungswege. Die Jahresübernahme ist auf Ort und Apps beschränkt, der Teammodus auf ein Gerät und die Favoriten auf den Live-Ausschnitt.

@@ -1,4 +1,8 @@
 {
+  "reuseEvent": {
+    "action": "Reuse location and apps",
+    "hint": "Only the location and apps from “{{name}}” are prefilled. Enter a new name and review your selection. Dates, competitions, entries, results and invoices stay with the original event."
+  },
   "handover": {
     "mode": "Practise handovers on one device",
     "control": "Race control",
@@ -6482,7 +6486,7 @@
     },
     "event": {
       "title": "Prepare an event",
-      "body": "Check the venue and days in basic settings. Enable the apps you need.\nSet the opening and closing dates for entries. Check the competitions and eligibility rules.\nReview what clubs should see before publishing. Publication and the entry window are separate settings."
+      "body": "Check the venue and days in basic settings. Enable the apps you need.\nSet the opening and closing dates for entries. Check the competitions and eligibility rules.\nReview what clubs should see before publishing. Publication and the entry window are separate settings.\nFor next year, choose “Reuse location and apps” in the event list. Enter a new name, check the apps and then set new event days and registration deadlines."
     },
     "races": {
       "title": "Create a race",
@@ -6490,7 +6494,7 @@
     },
     "rounds": {
       "title": "Rounds and qualification",
-      "body": "A round groups heats at the same stage. For eight teams with four places per heat, plan two heats and a final.\nTake first and second from each heat into the final. This fills four places. Check the source of each place before saving.\nIn knockout playoffs the winner advances. A bye advances a team without an opponent. Check the lineup again if teams drop out."
+      "body": "A round groups heats at the same stage. For eight teams with four places per heat, plan two heats and a final.\nTake first and second from each heat into the final. This fills four places. Check the source of each place before saving.\nIn knockout playoffs the winner advances. A bye advances a team without an opponent. Check the lineup again if teams drop out.\nOpen the progression preview and select the round transition. Filter by source heat or by duplicate and unreachable seeds. For duplicates, check both target heats."
     },
     "entries": {
       "title": "Review and finalise entries",
@@ -6522,7 +6526,7 @@
     },
     "trouble": {
       "title": "Troubleshooting",
-      "body": "Why can’t a club enter? Check publication, the entry window and club approval.\nWhy can’t I create the next round? Read the message in execution. Compare team count with starting places and check for missing placings.\nWhy are results missing? Check whether the heat has finished and release is pending. Recheck release after corrections."
+      "body": "Why can’t a club enter? Check publication, the entry window and club approval.\nWhy can’t I create the next round? Read the message in execution. Compare team count with starting places and check for missing placings.\nWhy are results missing? Check whether the heat has finished and release is pending. Recheck release after corrections.\nLive data out of date? Check the connection and the last update time. The page refreshes after reconnection. If a heat is missing, turn off “Favourites only”."
     },
     "helpers": {
       "title": "Plan volunteers and shifts",
@@ -6705,6 +6709,10 @@
     "resolvedPairs": "Conflicts resolved by rescheduling ({{total}})"
   },
   "progression": {
+    "filter": "Show paths",
+    "all": "All source heats",
+    "issuesOnly": "Only duplicate or unreachable seeds",
+    "noPath": "No path to the next round has been assigned to this heat yet.",
     "title": "Who advances to which race?",
     "transition": "Compare rounds",
     "group": "Group standings determine advancement. Check scoring in the relevant round.",

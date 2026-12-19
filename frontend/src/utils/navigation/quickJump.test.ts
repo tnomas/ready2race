@@ -46,6 +46,16 @@ describe('normalizeQuickJumpText', () => {
 })
 
 describe('quickJumpMatchRank', () => {
+    it('findet ausgeschriebene Umlaute in beiden Richtungen und bevorzugt den Originaltreffer', () => {
+        expect(quickJumpMatchRank('Ueber', ['Über'])).toBe(0.5)
+        expect(quickJumpMatchRank('Über', ['Ueber'])).toBe(0.5)
+        expect(quickJumpMatchRank('Ueber', ['Ueber'])).toBe(0)
+        expect(quickJumpMatchRank('strasse', ['Straße'])).toBe(0.5)
+        expect(quickJumpMatchRank('aeroe', ['Ærø'])).toBe(0.5)
+        expect(quickJumpMatchRank('12 muenchen', ['12', 'München'])).toBe(4.5)
+        expect(quickJumpMatchRank('blau', ['Blaue Boote'])).toBe(1)
+    })
+
     it('reiht genau vor Anfang vor Wortanfang vor enthalten', () => {
         expect(quickJumpMatchRank('jm4x', ['JM4x'])).toBe(0)
         expect(quickJumpMatchRank('jm', ['JM4x'])).toBe(1)
@@ -81,6 +91,15 @@ describe('rankQuickJumpSections', () => {
             'raceDay',
             'cash',
         ])
+    })
+
+    it('führt bei einer Aufgabe direkt in den sichtbaren Bereich und behält eindeutige Treffer', () => {
+        const cash = {...sections[2], task: 'Offene Rechnungen prüfen'}
+        const [result] = rankQuickJumpSections('Rechnungen', 'e1', [cash])
+        expect(result.target).toEqual(tab('invoices'))
+        expect(result.label).toContain('Offene Rechnungen')
+        expect(rankQuickJumpSections('Kasse', 'e1', [cash])[0].label).toBe(cash.label)
+        expect(rankQuickJumpSections('Rechnungen', 'e1', sections.slice(0, 2))).toEqual([])
     })
 
     it('filtert und reiht nach Treffergüte', () => {

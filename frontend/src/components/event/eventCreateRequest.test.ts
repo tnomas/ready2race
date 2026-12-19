@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {createEventRequest} from './eventCreateRequest.ts'
+import {createEventRequest, eventDraft} from './eventCreateRequest.ts'
 
 const form = {
     name: 'Förde-Sprint',
@@ -45,4 +45,20 @@ describe('createEventRequest', () => {
         expect(createEventRequest(form).apps).toEqual(['raceOffice', 'timing', 'material'])
         expect(createEventRequest({...form, apps: []}).apps).toEqual(['raceOffice'])
     })
+})
+
+it('übernimmt nur Ort und Apps in einen neuen, frei bearbeitbaren Entwurf', () => {
+    const source = {
+        ...form,
+        challengeEvent: true,
+        description: 'Vorjahr',
+        published: true,
+        invoicePrefix: 'A',
+        registrationCount: 20,
+    }
+    const draft = eventDraft(source)
+    expect(draft).toEqual({...form, name: ''})
+    draft.apps.pop()
+    expect(source.apps).toHaveLength(2)
+    expect(createEventRequest(draft).apps).toContain('raceOffice')
 })

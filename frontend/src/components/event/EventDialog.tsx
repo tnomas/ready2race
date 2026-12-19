@@ -6,7 +6,7 @@ import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import {CheckboxButtonGroup, useForm} from 'react-hook-form-mui'
 import {useCallback} from 'react'
 import {EventDto} from '@api/types.gen.ts'
-import {createEventRequest, EventCreateForm} from './eventCreateRequest.ts'
+import {eventDraft, createEventRequest, EventCreateForm} from './eventCreateRequest.ts'
 import {addEvent} from '@api/sdk.gen.ts'
 import {FormInputCheckbox} from '@components/form/input/FormInputCheckbox.tsx'
 import {FormInputSelect} from '@components/form/input/FormInputSelect.tsx'
@@ -48,8 +48,8 @@ const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
     }
 
     const onOpen = useCallback(() => {
-        formContext.reset(defaultValues)
-    }, [formContext])
+        formContext.reset(props.entity ? eventDraft(props.entity) : defaultValues)
+    }, [formContext, props.entity])
 
     const challengeEventWatch = formContext.watch('challengeEvent')
     const challengeResultTypes = [{id: 'DISTANCE', label: t('settings.create.distance')}]
@@ -66,6 +66,9 @@ const EventDialog = (props: BaseEntityDialogProps<EventDto>) => {
             onOpen={onOpen}
             addAction={addAndOpen}>
             <Stack spacing={4}>
+                {props.entity && (
+                    <Alert severity="info">{t('reuseEvent.hint', {name: props.entity.name})}</Alert>
+                )}
                 <FormInputText name={'name'} label={t('event.name')} required />
                 <FormInputText name={'description'} label={t('event.description')} />
                 <FormInputText name={'location'} label={t('event.location')} />

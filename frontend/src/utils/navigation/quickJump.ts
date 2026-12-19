@@ -124,6 +124,30 @@ export function quickJumpMatchRank(
     query: string,
     fields: readonly (string | undefined | null)[],
 ): number | null {
+    const direct = rankFields(query, fields)
+    if (direct === 0) return direct
+    // Alternative Schreibweise nur als zweite Chance. „ue“ bleibt im Original erhalten.
+    if (![query, ...fields].some(text => text && /[äöüßæøåẞ]/iu.test(text.normalize('NFC'))))
+        return direct
+    const alternative = rankFields(
+        spellOut(query),
+        fields.map(f => f && spellOut(f)),
+    )
+    if (alternative === null) return direct
+    return Math.min(direct ?? Infinity, alternative + 0.5)
+}
+
+const spellOut = (value: string) =>
+    value
+        .normalize('NFC')
+        .toLowerCase()
+        .replace(/[äæ]/g, 'ae')
+        .replace(/[öø]/g, 'oe')
+        .replace(/ü/g, 'ue')
+        .replace(/ß/g, 'ss')
+        .replace(/å/g, 'aa')
+
+function rankFields(query: string, fields: readonly (string | undefined | null)[]): number | null {
     const q = normalizeQuickJumpText(query)
     if (q === '') return 0
     const values = fields
@@ -159,7 +183,7 @@ const byRank = <T>(ranked: {item: T; rank: number}[]): T[] =>
         .sort((a, b) => a.rank - b.rank || a.index - b.index)
         .map(entry => entry.item)
 
-export type QuickJumpSectionInput = {key: string; label: string; target: AreaTarget}
+export type QuickJumpSectionInput = {task?: string; key: string; label: string; target: AreaTarget}
 
 /** Bereiche, die zum Suchbegriff passen; ohne Suchbegriff alle (in Seitenleisten-Reihenfolge). */
 export function rankQuickJumpSections(
@@ -169,7 +193,8 @@ export function rankQuickJumpSections(
 ): QuickJumpSectionOption[] {
     const ranked: {item: QuickJumpSectionOption; rank: number}[] = []
     for (const s of sections) {
-        const rank = quickJumpMatchRank(query, [s.label])
+        const direct = quickJumpMatchRank(query, [s.label])
+        const rank = direct ?? quickJumpMatchRank(query, [s.label, s.task])
         if (rank === null) continue
         ranked.push({
             rank,
@@ -178,7 +203,7 @@ export function rankQuickJumpSections(
                 id: `section:${s.key}`,
                 eventId,
                 section: s.key,
-                label: s.label,
+                label: direct === null && s.task ? s.task + ' · ' + s.label : s.label,
                 target: s.target,
             },
         })

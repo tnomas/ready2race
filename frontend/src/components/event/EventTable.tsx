@@ -1,12 +1,13 @@
-import {GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
+import {useUser} from '@contexts/user/UserContext'
+import {GridActionsCellItem, GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
 import {BaseEntityTableProps} from '@utils/types.ts'
 import {useTranslation} from 'react-i18next'
 import EntityTable, {ExtendedGridColDef} from '@components/EntityTable.tsx'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {deleteEvent, getEvents} from '@api/sdk.gen.ts'
 import {EventDto} from '@api/types.gen.ts'
-import {Check} from '@mui/icons-material'
-import {readEventGlobal} from '@authorization/privileges.ts'
+import {Check, ContentCopy} from '@mui/icons-material'
+import {readEventGlobal, createEventGlobal} from '@authorization/privileges.ts'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
@@ -29,6 +30,7 @@ const deleteRequest = (dto: EventDto) => {
 const EventTable = (props: BaseEntityTableProps<EventDto>) => {
     const {t} = useTranslation()
 
+    const user = useUser()
     const columns: ExtendedGridColDef<EventDto>[] = [
         {
             field: 'name',
@@ -66,6 +68,20 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
                 to: '/event/$eventId',
                 params: {eventId: entity.id},
             })}
+            customEntityActions={(event, can) => [
+                user.loggedIn &&
+                    !!user.organizerId &&
+                    event.organizerId === user.organizerId &&
+                    can(createEventGlobal) &&
+                    can(readEventGlobal) && (
+                        <GridActionsCellItem
+                            key="reuse"
+                            icon={<ContentCopy />}
+                            label={t('reuseEvent.action')}
+                            onClick={() => props.openDialog(event)}
+                        />
+                    ),
+            ]}
             deleteRequest={deleteRequest}
         />
     )

@@ -1,4 +1,8 @@
 {
+  "reuseEvent": {
+    "action": "Ort und Apps als Vorlage verwenden",
+    "hint": "Aus „{{name}}“ sind nur Ort und Apps vorbelegt. Vergib einen neuen Namen und prüfe die Auswahl. Termine, Wettkämpfe, Meldungen, Ergebnisse und Rechnungen bleiben bei der bisherigen Veranstaltung."
+  },
   "handover": {
     "mode": "Übergaben an einem Gerät üben",
     "control": "Rennleitung",
@@ -6482,7 +6486,7 @@
     },
     "event": {
       "title": "Veranstaltung vorbereiten",
-      "body": "Prüfe in den Stammdaten Ort und Veranstaltungstage. Aktiviere unter Apps die benötigten Bereiche.\nLege in den Einstellungen für Meldungen Beginn und Ende fest. Prüfe die Wettkämpfe und ihre Teilnahmebedingungen.\nPrüfe vor der Veröffentlichung, was Vereine sehen sollen. Die Veröffentlichung und der Meldezeitraum sind getrennte Einstellungen."
+      "body": "Prüfe in den Stammdaten Ort und Veranstaltungstage. Aktiviere unter Apps die benötigten Bereiche.\nLege in den Einstellungen für Meldungen Beginn und Ende fest. Prüfe die Wettkämpfe und ihre Teilnahmebedingungen.\nPrüfe vor der Veröffentlichung, was Vereine sehen sollen. Die Veröffentlichung und der Meldezeitraum sind getrennte Einstellungen.\nFür das nächste Jahr kannst du in der Veranstaltungsliste „Ort und Apps als Vorlage verwenden“ wählen. Gib einen neuen Namen ein, prüfe die Apps und lege danach die Veranstaltungstage und Meldefristen neu fest."
     },
     "races": {
       "title": "Ein Rennen anlegen",
@@ -6490,7 +6494,7 @@
     },
     "rounds": {
       "title": "Runden und Weiterkommen",
-      "body": "Eine Runde bündelt Läufe derselben Stufe. Beispiel mit acht Teams und vier Startplätzen je Lauf – lege zwei Vorläufe und ein Finale an.\nÜbernimm Platz 1 und 2 aus jedem Vorlauf ins Finale. So ergeben sich vier Finalplätze. Kontrolliere die Herkunft jedes Platzes vor dem Speichern.\nIm K.-o.-System (Playoffs) kommt bei einem Duell der Sieger weiter. Ein Freilos bedeutet Weiterkommen ohne Gegner. Prüfe bei fehlenden Teams die Besetzung erneut."
+      "body": "Eine Runde bündelt Läufe derselben Stufe. Beispiel mit acht Teams und vier Startplätzen je Lauf – lege zwei Vorläufe und ein Finale an.\nÜbernimm Platz 1 und 2 aus jedem Vorlauf ins Finale. So ergeben sich vier Finalplätze. Kontrolliere die Herkunft jedes Platzes vor dem Speichern.\nIm K.-o.-System (Playoffs) kommt bei einem Duell der Sieger weiter. Ein Freilos bedeutet Weiterkommen ohne Gegner. Prüfe bei fehlenden Teams die Besetzung erneut.\nÖffne „Wer kommt in welchen Lauf?“ und wähle den Rundenwechsel. Filtere nach dem Ausgangslauf oder nach doppelten und unerreichbaren Setzplätzen. Prüfe bei doppelten Nummern beide Zielläufe."
     },
     "entries": {
       "title": "Meldungen prüfen und fixieren",
@@ -6522,7 +6526,7 @@
     },
     "trouble": {
       "title": "Was tun, wenn etwas fehlt?",
-      "body": "Warum kann ein Verein nicht melden? Prüfe die Veröffentlichung, die Meldefrist und die Freigabe des Vereins.\nWarum lässt sich die nächste Runde nicht anlegen? Lies den Hinweis in der Durchführung. Vergleiche die Zahl der Teams mit den Startplätzen und prüfe fehlende Platzierungen.\nWarum fehlen Ergebnisse? Kontrolliere, ob der Lauf beendet ist und eine Freigabe aussteht. Prüfe nach Korrekturen die Freigabe erneut."
+      "body": "Warum kann ein Verein nicht melden? Prüfe die Veröffentlichung, die Meldefrist und die Freigabe des Vereins.\nWarum lässt sich die nächste Runde nicht anlegen? Lies den Hinweis in der Durchführung. Vergleiche die Zahl der Teams mit den Startplätzen und prüfe fehlende Platzierungen.\nWarum fehlen Ergebnisse? Kontrolliere, ob der Lauf beendet ist und eine Freigabe aussteht. Prüfe nach Korrekturen die Freigabe erneut.\nDer Live-Stand ist veraltet? Prüfe die Verbindung und die angezeigte Uhrzeit des letzten Abrufs. Nach dem Wiederverbinden lädt die Seite erneut. Wenn ein Lauf fehlt, schalte „Nur Favoriten“ aus."
     },
     "helpers": {
       "title": "Helfer und Schichten planen",
@@ -6705,6 +6709,10 @@
     "resolvedPairs": "Durch die Verschiebung gelöste Konflikte ({{total}})"
   },
   "progression": {
+    "filter": "Zuordnungen anzeigen",
+    "all": "Alle Ausgangsläufe",
+    "issuesOnly": "Nur doppelte oder unerreichbare Setzplätze",
+    "noPath": "Für diesen Lauf ist noch kein Weg in die nächste Runde zugeordnet.",
     "title": "Wer kommt in welchen Lauf?",
     "transition": "Runden vergleichen",
     "group": "Bei Gruppen entscheidet die Gruppenwertung. Prüfe die Wertung direkt in der jeweiligen Runde.",

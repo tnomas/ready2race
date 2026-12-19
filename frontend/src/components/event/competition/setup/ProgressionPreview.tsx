@@ -5,7 +5,7 @@ import {ArrowForward} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {formatPlaceOrdinal} from '@utils/placeOrdinal'
 import type {FormSetupMatch, FormSetupRound} from './common'
-import {progression} from './progression'
+import {progression, filterProgression} from './progression'
 
 export function ProgressionPreview({
     rounds,
@@ -17,6 +17,7 @@ export function ProgressionPreview({
     const {t, i18n} = useTranslation()
     const {t: plan} = useTranslation(undefined, {keyPrefix: 'event.competition.setup.plan'})
     const [expanded, setExpanded] = useState(false)
+    const [filter, setFilter] = useState(-1)
     const [selected, select] = useState(0)
     if (rounds.length < 2) return null
     const index = Math.min(selected, rounds.length - 2)
@@ -31,6 +32,7 @@ export function ProgressionPreview({
         expanded && !from.isGroupRound && !to.isGroupRound
             ? progression(from.matches, to.matches)
             : null
+    const filtered = view ? filterProgression(view, filter, from.matches.length) : null
     return (
         <DisclosurePanel title={t('progression.title')} open={expanded} onChange={setExpanded}>
             {expanded && (
@@ -41,14 +43,17 @@ export function ProgressionPreview({
                         fullWidth
                         label={t('progression.transition')}
                         value={index}
-                        onChange={e => select(Number(e.target.value))}>
+                        onChange={e => {
+                            select(Number(e.target.value))
+                            setFilter(-1)
+                        }}>
                         {rounds.slice(1).map((_, i) => (
                             <MenuItem key={i} value={i} sx={{whiteSpace: 'normal'}}>
                                 {i + 1}. {roundLabel(i)} → {roundLabel(i + 1)}
                             </MenuItem>
                         ))}
                     </TextField>
-                    {!view ? (
+                    {!view || !filtered ? (
                         <Alert severity="info">{t('progression.group')}</Alert>
                     ) : !from.matches.length || !to.matches.length ? (
                         <Typography>{plan('noMatches')}</Typography>
@@ -57,6 +62,30 @@ export function ProgressionPreview({
                             <Typography variant="body2" color="text.secondary">
                                 {view.open ? plan('unlimited') : plan('seedHint')}
                             </Typography>
+                            {(from.matches.length > 1 || view.issues > 0) && (
+                                <TextField
+                                    select
+                                    size="small"
+                                    fullWidth
+                                    label={t('progression.filter')}
+                                    value={filtered.filter}
+                                    onChange={e => setFilter(Number(e.target.value))}>
+                                    <MenuItem value={-1}>{t('progression.all')}</MenuItem>
+                                    {view.issues > 0 && (
+                                        <MenuItem value={-2} sx={{whiteSpace: 'normal'}}>
+                                            {t('progression.issuesOnly')}
+                                        </MenuItem>
+                                    )}
+                                    {from.matches.map((m, i) => (
+                                        <MenuItem key={i} value={i} sx={{whiteSpace: 'normal'}}>
+                                            {i + 1}. {heatLabel(m)}
+                                        </MenuItem>
+                                    ))}
+                                </TextField>
+                            )}
+                            {!filtered.groups.length && (
+                                <Alert severity="info">{t('progression.noPath')}</Alert>
+                            )}
                             {view.issues > 0 && (
                                 <Alert severity="warning">
                                     {t('progression.issues', {total: view.issues})}
@@ -70,7 +99,7 @@ export function ProgressionPreview({
                                         'repeat(auto-fit,minmax(min(100%, 340px),1fr))',
                                     alignItems: 'start',
                                 }}>
-                                {view.paths.map((paths, i) => (
+                                {filtered.groups.map(({paths, index: i}) => (
                                     <Box
                                         key={i}
                                         sx={{
@@ -139,11 +168,13 @@ export function ProgressionPreview({
                                     </Box>
                                 ))}
                             </Box>
-                            {view.remaining !== undefined && !view.issues && (
-                                <Typography variant="body2" color="text.secondary">
-                                    {t('progression.remaining', {total: view.remaining})}
-                                </Typography>
-                            )}
+                            {filtered.filter === -1 &&
+                                view.remaining !== undefined &&
+                                !view.issues && (
+                                    <Typography variant="body2" color="text.secondary">
+                                        {t('progression.remaining', {total: view.remaining})}
+                                    </Typography>
+                                )}
                         </>
                     )}
                     <Stack direction="row" flexWrap="wrap" useFlexGap gap={1}>

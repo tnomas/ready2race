@@ -37,3 +37,26 @@ export function progression(from: Heat[], to: Heat[]) {
         issues: paths.flat().filter(p => p.duplicate || p.missing).length,
     }
 }
+
+// Negative Werte stehen für alle Zuordnungen (-1) oder die Prüfhinweise (-2).
+// Die ursprüngliche Zielposition muss auch bei ausgeblendeten Läufen erhalten bleiben.
+export function filterProgression(
+    view: ReturnType<typeof progression>,
+    selected: number,
+    count: number,
+) {
+    const filter =
+        selected === -2 && view.issues > 0
+            ? -2
+            : selected >= 0 && selected < count && count > 1
+              ? selected
+              : -1
+    const groups = view.paths.flatMap((paths, index) => {
+        if (filter === -1) return [{index, paths}]
+        const visible = paths.filter(path =>
+            filter === -2 ? path.missing || path.duplicate : path.origin?.heat === filter,
+        )
+        return visible.length ? [{index, paths: visible}] : []
+    })
+    return {filter, groups}
+}

@@ -1,4 +1,8 @@
 {
+  "reuseEvent": {
+    "action": "Genbrug sted og apps",
+    "hint": "Kun sted og apps fra “{{name}}” er udfyldt. Angiv et nyt navn og kontrollér valget. Datoer, konkurrencer, tilmeldinger, resultater og fakturaer forbliver i det oprindelige arrangement."
+  },
   "handover": {
     "mode": "Øv overdragelser på én enhed",
     "control": "Løbsledelse",
@@ -6482,7 +6486,7 @@
     },
     "event": {
       "title": "Forbered stævnet",
-      "body": "Tjek sted og dage under grundoplysninger. Aktivér de nødvendige apps.\nAngiv start og slut for tilmelding. Tjek konkurrencer og krav til deltagelse.\nGennemgå hvad klubber må se før offentliggørelse. Offentliggørelse og tilmeldingsperiode er separate indstillinger."
+      "body": "Tjek sted og dage under grundoplysninger. Aktivér de nødvendige apps.\nAngiv start og slut for tilmelding. Tjek konkurrencer og krav til deltagelse.\nGennemgå hvad klubber må se før offentliggørelse. Offentliggørelse og tilmeldingsperiode er separate indstillinger.\nVælg “Genbrug sted og apps” i arrangementslisten til næste år. Indtast et nyt navn, tjek apps og angiv nye datoer og tilmeldingsfrister."
     },
     "races": {
       "title": "Opret et løb",
@@ -6490,7 +6494,7 @@
     },
     "rounds": {
       "title": "Runder og avancement",
-      "body": "En runde samler heat på samme trin. Med otte hold og fire pladser pr. heat skal du planlægge to indledende heat og en finale.\nLad nr. 1 og 2 fra hvert heat gå videre. Det giver fire finalepladser. Tjek hvor hver plads kommer fra før du gemmer.\nI knockout går vinderen videre. En oversidder går videre uden modstander. Tjek opstillingen igen ved afbud."
+      "body": "En runde samler heat på samme trin. Med otte hold og fire pladser pr. heat skal du planlægge to indledende heat og en finale.\nLad nr. 1 og 2 fra hvert heat gå videre. Det giver fire finalepladser. Tjek hvor hver plads kommer fra før du gemmer.\nI knockout går vinderen videre. En oversidder går videre uden modstander. Tjek opstillingen igen ved afbud.\nÅbn forhåndsvisningen og vælg rundeskiftet. Filtrér efter indledende løb eller dobbelte og uopnåelige seedninger. Tjek begge målløb ved dubletter."
     },
     "entries": {
       "title": "Tjek og afslut tilmeldinger",
@@ -6522,7 +6526,7 @@
     },
     "trouble": {
       "title": "Fejlfinding",
-      "body": "Hvorfor kan klubben ikke tilmelde sig? Tjek offentliggørelse, tilmeldingsfrist og godkendelse af klubben.\nHvorfor kan jeg ikke oprette næste runde? Læs beskeden under afvikling. Sammenlign hold og startpladser og tjek manglende placeringer.\nHvorfor mangler resultaterne? Tjek om heatet er afsluttet og resultatet afventer frigivelse. Tjek igen efter rettelser."
+      "body": "Hvorfor kan klubben ikke tilmelde sig? Tjek offentliggørelse, tilmeldingsfrist og godkendelse af klubben.\nHvorfor kan jeg ikke oprette næste runde? Læs beskeden under afvikling. Sammenlign hold og startpladser og tjek manglende placeringer.\nHvorfor mangler resultaterne? Tjek om heatet er afsluttet og resultatet afventer frigivelse. Tjek igen efter rettelser.\nEr livedata forældede? Tjek forbindelsen og tidspunktet for sidste opdatering. Siden opdateres, når forbindelsen er tilbage. Slå “Kun favoritter” fra, hvis et løb mangler."
     },
     "helpers": {
       "title": "Planlæg frivillige og vagter",
@@ -6705,6 +6709,10 @@
     "resolvedPairs": "Konflikter løst ved flytning ({{total}})"
   },
   "progression": {
+    "filter": "Vis veje",
+    "all": "Alle indledende løb",
+    "issuesOnly": "Kun dobbelte eller uopnåelige seedninger",
+    "noPath": "Der er endnu ikke tildelt en vej til næste runde for dette løb.",
     "title": "Hvem går videre til hvilket løb?",
     "transition": "Sammenlign runder",
     "group": "Gruppestillingen afgør, hvem der går videre. Kontrollér pointene i den relevante runde.",
