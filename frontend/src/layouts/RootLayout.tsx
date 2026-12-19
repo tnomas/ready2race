@@ -24,7 +24,11 @@ import SidebarContent from '@components/sidebar/SidebarContent.tsx'
 import {useThemeConfig} from '@contexts/theme/ThemeContext.ts'
 import Config from '../Config.ts'
 import {FullWidthLayoutContext} from './fullWidthLayout.ts'
-import {AdminThemeScope, LegacyThemeScope} from '../theme/AdminThemeScope.tsx'
+import {
+    AdminThemeScope,
+    LegacyThemeScope,
+    WorkplaceThemeScope,
+} from '../theme/AdminThemeScope.tsx'
 import {ButtonLink, TextLink} from '@components/ui/links.tsx'
 import QuickJump from '@components/appbar/QuickJump.tsx'
 import EventSwitcher from '@components/appbar/EventSwitcher.tsx'
@@ -40,21 +44,22 @@ import {workplaceCoversFrame} from './frameLogic.ts'
 const CONTENT_MAX_WIDTH = 1600
 
 /**
- * Vollbild-Arbeitsplätze unter diesem Layout, die ihr eigenes, fertig gestaltetes Erscheinungsbild
- * haben und deshalb das unveränderte Mandanten-Theme behalten (LegacyThemeScope): Regie,
- * Leitstand, Zeitnahme-Posten und Startanzeige liegen als `position: fixed` über dem Rahmen.
- * Das Schiedsrichter-Dashboard steht im Rahmen, ist aber eine Renntags-Arbeitsfläche am Steg
- * (Tablet): unter dem Verwaltungs-Theme schrumpften alle Überschriften (Laufname, „geplant
- * 18:06", Platzziffern) von 20,8 auf 16 px – deshalb behält auch sein Inhalt das
- * Mandanten-Theme; nur der Rahmen (Kopfleiste, Seitenleiste, Arbeitsfläche) ist neu.
+ * Welches Theme der Inhalt unter diesem Layout trägt. Die Regie ist auf ihre Nutzer zugeschnitten
+ * und behält das unveränderte Mandanten-Theme (`legacy`). Leitstand, Zeitnahme-Posten und
+ * Startanzeige (als `position: fixed` über dem Rahmen) und das Schiedsrichter-Dashboard (im
+ * Rahmen, Tablet am Steg) sprechen die Designsprache in der Dichte `touch` (`workplace`): gleiche
+ * Flächen, Radien und Bausteine wie die Verwaltung, aber größere Schrift und Klickziele –
+ * Laufname und „geplant 18:06" bleiben bei 20 px (ADR-0134). Alles andere ist Verwaltung (`desk`).
  */
-const useIsLegacyThemeRoute = (): boolean => {
+const useContentTheme = (): 'legacy' | 'workplace' | 'desk' => {
     const matchRoute = useMatchRoute()
-    return Boolean(
-        matchRoute({to: '/event/$eventId/streamPanel'}) ||
-            matchRoute({to: '/event/$eventId/timing', fuzzy: true}) ||
-            matchRoute({to: '/event/$eventId/liveDashboard'}),
+    if (matchRoute({to: '/event/$eventId/streamPanel'})) return 'legacy'
+    if (
+        matchRoute({to: '/event/$eventId/timing', fuzzy: true}) ||
+        matchRoute({to: '/event/$eventId/liveDashboard'})
     )
+        return 'workplace'
+    return 'desk'
 }
 
 /**
@@ -107,7 +112,8 @@ const RootLayoutFrame = () => {
     // Einzelne Ansichten (Veranstaltungs-Modus im Zeitplan-Tab) heben die Beschränkung der
     // Inhaltsbreite vorübergehend auf — siehe fullWidthLayout.ts.
     const [fullWidth, setFullWidth] = useState(false)
-    const legacyTheme = useIsLegacyThemeRoute()
+    const contentTheme = useContentTheme()
+    const legacyTheme = contentTheme === 'legacy'
     const original = useContext(OuterThemeContext)
     const legacySurface =
         legacyTheme && !inactiveApp && original
@@ -398,6 +404,10 @@ const RootLayoutFrame = () => {
                                 <LegacyThemeScope>
                                     <Outlet />
                                 </LegacyThemeScope>
+                            ) : contentTheme === 'workplace' ? (
+                                <WorkplaceThemeScope>
+                                    <Outlet />
+                                </WorkplaceThemeScope>
                             ) : (
                                 // Außerhalb einer Veranstaltung trägt der Inhalt den gewählten Ausrichter
                                 // als Schlüssel: Nach einem Wechsel lädt jede Seite neu, keine Daten des
