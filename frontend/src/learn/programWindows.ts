@@ -58,11 +58,13 @@ export function programWindows(schedule: EventScheduleDto, rows?: ShiftTimes) {
     const original = pairs(schedule, [])
     const projected = rows ? pairs(schedule, rows) : original
     const key = ({run, program}: Pair) => run.slot.id + ':' + program.slot.id
+    const remaining = new Set(projected.map(key))
     const known = new Set(original.map(key))
     const current = projected.map(pair => ({...pair, isNew: !known.has(key(pair))}))
     return {
         recorded: false,
         previous: original.length,
+        resolved: original.filter(pair => !remaining.has(key(pair))),
         current,
         added: current.filter(p => p.isNew).length,
     }
@@ -85,7 +87,7 @@ export function recordedProgramWindows(schedule: EventScheduleDto) {
     }
     runs.sort((a, b) => a.start - b.start)
     const current = overlaps(schedule, runs, []).map(pair => ({...pair, isNew: false}))
-    return {recorded: true, current, invalid, previous: 0, added: 0}
+    return {recorded: true, resolved: [], current, invalid, previous: 0, added: 0}
 }
 
 /** Nur noch offene Läufe. Für den Rückblick gibt es den separaten Abschlussvergleich. */

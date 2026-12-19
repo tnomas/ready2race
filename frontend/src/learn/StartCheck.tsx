@@ -21,7 +21,13 @@ import {executionMatches} from './executionCheck'
 import {getEventSchedule} from '@api/sdk.gen'
 import {CheckPanel, ErrorState} from '@components/ui'
 import {activeRuns} from './operations'
-import {startsForCheck, previewMatches, compareShift, type ShiftTimes} from './startConflicts'
+import {
+    sameCheckSchedule,
+    startsForCheck,
+    previewMatches,
+    compareShift,
+    type ShiftTimes,
+} from './startConflicts'
 
 /** Erst auf Anforderung laden. Höchstens zwei Wettkämpfe gleichzeitig, keine dauerhafte Ablage von Personendaten. */
 export function StartCheck({eventId, rows}: {eventId: string; rows?: ShiftTimes}) {
@@ -43,7 +49,7 @@ export function StartCheck({eventId, rows}: {eventId: string; rows?: ShiftTimes}
                     <DialogContent>
                         <Check
                             close={() => setOpen(false)}
-                            key={eventId}
+                            key={JSON.stringify([eventId, rows])}
                             eventId={eventId}
                             rows={rows}
                         />
@@ -64,6 +70,12 @@ async function load(eventId: string, signal: AbortSignal, rows?: ShiftTimes) {
         s.matchId && s.competitionId ? [s.competitionId] : [],
     )
     const matches = await executionMatches(eventId, ids, signal)
+    if (rows && ids.length) {
+        if (signal.aborted) throw Error()
+        const {data: latest} = await getEventSchedule({path: {eventId}, signal})
+        if (!latest) throw Error()
+        if (!sameCheckSchedule(schedule, latest)) throw new Error('preview-stale')
+    }
     const checked = startsForCheck(schedule, matches)
     if (rows && checked.changed.length) throw new Error('preview-stale')
     return {...checked, program: programWindows(schedule, rows)}
@@ -139,6 +151,14 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
     return (
         <Stack spacing={2} sx={{pt: 1}}>
             <Typography variant="body2">{t('operations.checkHint')}</Typography>
+            <Button
+                sx={{alignSelf: 'flex-start'}}
+                onClick={() => {
+                    setData(null)
+                    retry(v => v + 1)
+                }}>
+                {t('operations.refreshStarts')}
+            </Button>
             {rows && report && (
                 <Alert severity={report.added || report.changedRisk ? 'warning' : 'info'}>
                     {t('operations.difference', {

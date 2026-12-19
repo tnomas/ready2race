@@ -137,6 +137,7 @@ export function startConflicts(starts: readonly Start[], minutes: number) {
 export type ShiftTimes = readonly {slotId: string; oldStartTime: string; newStartTime: string}[]
 /** Auch ein zwischenzeitlicher Start bei unveränderter Planzeit macht eine Verschiebung ungültig. */
 export function previewMatches(schedule: EventScheduleDto, rows: ShiftTimes) {
+    if (new Set(rows.map(r => r.slotId)).size !== rows.length) return false
     const slots = new Map(schedule.slots.map(slot => [slot.id, slot]))
     return rows.every(row => {
         const slot = slots.get(row.slotId)
@@ -200,4 +201,22 @@ export function compareShift(starts: readonly Start[], rows: ShiftTimes, minutes
         resolved,
         previous: previous.size,
     }
+}
+
+/** Während des Abrufs der Aufstellungen kann sich auch ein unverschobener Lauf ändern. */
+export function sameCheckSchedule(before: EventScheduleDto, after: EventScheduleDto) {
+    const stamp = (s: EventScheduleDto['slots'][number]) =>
+        JSON.stringify([
+            s.state,
+            s.startTime,
+            s.durationMinutes,
+            s.matchId,
+            s.competitionId,
+            s.matchStartedAt,
+            s.matchFinishedAt,
+            s.bye?.mustRace,
+        ])
+    const slots = new Map(before.slots.map(slot => [slot.id, stamp(slot)]))
+    if (slots.size !== before.slots.length || slots.size !== after.slots.length) return false
+    return after.slots.every(slot => slots.get(slot.id) === stamp(slot) && slots.delete(slot.id))
 }

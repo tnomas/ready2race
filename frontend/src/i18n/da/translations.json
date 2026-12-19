@@ -6779,6 +6779,8 @@
     "changedRisk": "{{total}} tidligere markerede par har nu kortere startafstand eller nye overlap mellem tidsrum.",
     "newCollision": "Tidsrummene overlapper nu.",
     "shorter": "Afstanden mellem starterne bliver kortere.",
+    "refreshStarts": "Kontrollér startintervaller igen",
+    "resolvedProgram": "Løste overlap · tidligere tider ({{total}})",
     "newOverlap": "Nyt efter flytning",
     "programClear": "Flytningen fjerner overlap med programpunkter.",
     "notes": "Opkald __________   Faktisk start __________   Mål __________   Noter ____________________",
@@ -6835,6 +6837,7 @@
     "open": "Gå til {{round}}"
   },
   "drill": {
+    "forecast": "Mulige overlap med programmet · {{total}}",
     "count": "{{done}} af {{total}} løb gennemført",
     "restarts": "Tyvstarter {{total}}",
     "finished": "Afsluttet",

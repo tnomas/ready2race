@@ -1,6 +1,12 @@
 import {it, expect} from 'vitest'
 import type {CompetitionMatchDto, EventScheduleDto} from '@api/types.gen'
-import {previewMatches, compareShift, startsForCheck, startConflicts} from './startConflicts'
+import {
+    sameCheckSchedule,
+    previewMatches,
+    compareShift,
+    startsForCheck,
+    startConflicts,
+} from './startConflicts'
 const start = (id: string, min: number, person = 'a') => ({
     id,
     time: min * 60000,
@@ -268,4 +274,18 @@ it('erkennt beim Reihenfolgewechsel eine neue Überschneidung trotz größeren A
         shorter: false,
         changedRisk: true,
     })
+})
+
+it('erkennt geänderte Zeitfenster und ignoriert reine Sortierung beim Nachladen', () => {
+    const first = running.slots[0],
+        second = {...first, id: 'pause', state: 'FREE' as const, durationMinutes: 5}
+    const data = {...running, slots: [first, second]}
+    expect(sameCheckSchedule(data, {...data, slots: [second, first]})).toBe(true)
+    expect(
+        sameCheckSchedule(data, {...data, slots: [first, {...second, durationMinutes: 10}]}),
+    ).toBe(false)
+    expect(sameCheckSchedule(data, {...data, slots: [first, first]})).toBe(false)
+    expect(sameCheckSchedule(data, running)).toBe(false)
+    const row = {slotId: first.id, oldStartTime: planned, newStartTime: planned}
+    expect(previewMatches(running, [row, row])).toBe(false)
 })

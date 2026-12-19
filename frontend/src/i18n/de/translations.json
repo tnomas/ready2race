@@ -6778,6 +6778,8 @@
     "changedRisk": "Bei {{total}} bereits auffälligen Paaren verkürzt sich der Startabstand oder die Laufzeiten überschneiden sich erstmals.",
     "newCollision": "Die Zeitfenster überschneiden sich jetzt.",
     "shorter": "Der Startabstand wird kürzer.",
+    "refreshStarts": "Startabstände neu prüfen",
+    "resolvedProgram": "Entfallene Überschneidungen · bisherige Zeiten ({{total}})",
     "newOverlap": "Neu durch die Verschiebung",
     "programClear": "Die Verschiebung löst die Überschneidungen mit Programmpunkten auf.",
     "notes": "Aufruf __________   Ist-Start __________   Ziel __________   Notiz ____________________",
@@ -6834,6 +6836,7 @@
     "open": "Zu {{round}}"
   },
   "drill": {
+    "forecast": "Mögliche Überschneidungen mit dem Programm · {{total}}",
     "count": "{{done}} von {{total}} Läufen geübt",
     "restarts": "Fehlstarts {{total}}",
     "finished": "Beendet",

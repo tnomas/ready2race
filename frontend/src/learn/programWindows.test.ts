@@ -29,6 +29,10 @@ it('vergleicht verschobene Programmpunkte mit unveränderten Läufen und umgekeh
     const result = programWindows(data, rows)
     expect(result.previous).toBe(1)
     expect(result.added).toBe(2)
+    expect(
+        result.resolved.map(pair => [pair.run.slot.id, pair.program.slot.id, pair.program.start]),
+    ).toEqual([['A', 'pause', Date.parse(at('12:00'))]])
+    expect(programWindows(data).resolved).toEqual([])
     expect(result.current.map(x => x.run.slot.id)).toEqual(['B', 'C'])
     expect(programWindows(data).current[0].run.slot.id).toBe('A')
 })

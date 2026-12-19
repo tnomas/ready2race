@@ -208,3 +208,11 @@ Wer direkt in einen Veranstaltungsreiter gelangt, findet die persönliche Checkl
 Der öffentliche Zeitplan und die Live-Liste verwenden dieselben lokal gespeicherten Wettkampffavoriten. Auch bereits beendete Läufe lassen sich filtern. Die optionale Wettkampfkennung kommt aus der bestehenden Zeitplanabfrage. Pausen haben keine Kennung. Offene Publikumsthemen sind unter anderem Ticker, Medaillen, Lageplan und teilbare Ansichten.
 
 3002 Frontendtests in 260 Dateien, Produktionsbuild, ESLint der bearbeiteten Dateien und wiederholte Client-Generierung erfolgreich. 25 Backendtests für Zeitplan, Boardlogik und Routentrennung bestanden nach Neukompilierung ohne inkrementellen Cache. Keine Migration. Keine vollständige Backendsuite und keine Abnahme mit echten Personen. Weiter mit Generalprobe (4), Konfliktplanung (3) und Ausfallsicherheit (5).
+
+## 19.12.2026 – Zweite Runde, Prioritäten 4, 3 und 5
+
+Die lokale Generalprobe zeigt vor dem Aufruf auch Konflikte der wartenden Folgeläufe desselben Tages mit festen Programmpunkten. Die Vorschau berücksichtigt die geplante Laufdauer. Während der Fahrt zählt weiter die Übungsuhr. Die Verschiebevorschau listet entfallene Überschneidungen mit den bisherigen Zeiten auf.
+
+Beim Vergleich persönlicher Startabstände prüft die Vorschau nach dem Laden der Aufstellungen erneut den Zeitplan. Bei zwischenzeitlichen Änderungen an Laufzuordnung, Zeitfenstern oder Laufzuständen wird der Vergleich verworfen. Die Prüfung lässt sich manuell wiederholen. Keine serverseitige Schreibsperre. Mehrgeräteprobe, feste Sperrzeiten, Bootserkennung und Wiederanlauf mit Geräten bleiben offen.
+
+Stand 9c0ce7f54 vollständig übernommen. 3066 Frontendtests in 264 Dateien, ESLint der geänderten TypeScript-Dateien und Produktionsbuild erfolgreich. Keine Backendänderung oder Migration. Keine Geräte- oder Browserabnahme. Als Nächstes folgen Gruppenrunden in der Progression (6), Suche (8) und Schnellaktionen (9).

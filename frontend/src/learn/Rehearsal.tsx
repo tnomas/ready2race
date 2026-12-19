@@ -5,6 +5,7 @@ import {
     nextOpen,
     practiceProgram,
     practiceOverlaps,
+    practiceForecast,
 } from './exercise'
 import {useMemo, useReducer, useState} from 'react'
 import {
@@ -107,7 +108,9 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
     const {index, offline} = state
     const current = state.runs[index]
     const checking = current?.phase === 'unconfirmed'
-    const overlaps = current ? practiceOverlaps(current, program) : []
+    const forecast = practiceForecast(state, program)
+    const overlaps =
+        current && current.phase !== 'waiting' ? practiceOverlaps(current, program) : []
     const next = state.runs[nextOpen(state.runs, index)]
     const finished = state.runs.filter(r => r.phase === 'finished')
     const label = (run: typeof current) =>
@@ -272,6 +275,32 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                                         </Stack>
                                     )}
                                 </Box>
+                            )}
+                            {forecast.length > 0 && (
+                                <Alert severity="warning" sx={{overflowWrap: 'anywhere'}}>
+                                    <Box
+                                        component="details"
+                                        sx={{'& summary': {cursor: 'pointer', fontWeight: 600}}}>
+                                        <summary>
+                                            {t('drill.forecast', {total: forecast.length})}
+                                        </summary>
+                                        <Typography variant="body2">
+                                            {t('drill.fixedProgram')}
+                                        </Typography>
+                                        {forecast.map(({run, item, start}) => (
+                                            <Box key={run.id + ':' + item.id} sx={{mt: 1}}>
+                                                <Typography variant="body2" fontWeight={600}>
+                                                    {format(start, t('format.datetime'))} ·{' '}
+                                                    {run.label}
+                                                </Typography>
+                                                <Typography variant="body2">
+                                                    {format(item.start, t('format.datetime'))} ·{' '}
+                                                    {item.label}
+                                                </Typography>
+                                            </Box>
+                                        ))}
+                                    </Box>
+                                </Alert>
                             )}
                             {overlaps.length > 0 && (
                                 <Alert severity="warning" sx={{overflowWrap: 'anywhere'}}>

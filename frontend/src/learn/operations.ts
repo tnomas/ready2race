@@ -91,7 +91,12 @@ export function inspectShifts(
 export function rehearsalPlan(schedule: EventScheduleDto) {
     return activeRuns(schedule)
         .filter(timed)
-        .map(s => ({id: s.id, label: runLabel(s), time: s.startTime}))
+        .map(s => ({
+            id: s.id,
+            label: runLabel(s),
+            time: s.startTime,
+            durationMinutes: s.durationMinutes,
+        }))
 }
 
 export function emergencySheet(

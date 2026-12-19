@@ -8,6 +8,7 @@ import {
     exercise,
     practiceProgram,
     practiceOverlaps,
+    practiceForecast,
 } from './exercise'
 
 const runs = ['2027-04-04T10:00', '2027-04-04T10:05', '2027-04-05T10:00'].map((time, i) => ({
@@ -137,4 +138,20 @@ it('behält beim Wechsel zur Einzelübung den Stand und beginnt beim Neustart mi
     expect(teamExercise(team, {type: 'restart'})).toEqual(
         teamExercise(beginTeam(runs), {type: 'team'}),
     )
+})
+
+it('prüft vor dem Aufruf auch spätere Läufe desselben Tages samt geplanter Dauer', () => {
+    const state = begin(runs.map(r => ({...r, durationMinutes: 5})))
+    const start = Date.parse(runs[0].time) + 17 * 60000
+    const program = [{id: 'p', label: 'Pause', start, end: start + 60000}]
+    expect(practiceForecast(state, program)).toEqual([])
+    const shifted = exercise(state, {type: 'delay', minutes: 10})
+    expect(practiceForecast(shifted, program).map(hit => hit.run.id)).toEqual(['1'])
+    expect(practiceForecast(exercise(shifted, {type: 'call'}), program)).toEqual([])
+    expect(practiceForecast(exercise(shifted, {type: 'restart'}), program)).toEqual([])
+    expect(
+        practiceForecast(state, [
+            {...program[0], start: Date.parse(runs[2].time), end: Date.parse(runs[2].time)},
+        ]),
+    ).toEqual([])
 })

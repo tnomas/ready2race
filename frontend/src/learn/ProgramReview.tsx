@@ -80,6 +80,18 @@ export function ProgramReview({
                                     })}
                                 </Typography>
                             )}
+                            {preview && report.resolved.length > 0 && (
+                                <Box
+                                    component="details"
+                                    sx={{mt: 1, '& summary': {cursor: 'pointer'}}}>
+                                    <summary>
+                                        {t('operations.resolvedProgram', {
+                                            total: report.resolved.length,
+                                        })}
+                                    </summary>
+                                    {report.resolved.map(pair => line({...pair, isNew: false}))}
+                                </Box>
+                            )}
                             {first && line(first)}
                             {rest.length > 0 && (
                                 <Box

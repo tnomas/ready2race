@@ -2,7 +2,9 @@ import type {EventScheduleDto} from '@api/types.gen'
 import {runLabel, type rehearsalPlan} from './operations'
 import {intersects} from './programWindows'
 
-type Run = ReturnType<typeof rehearsalPlan>[number]
+type Run = Omit<ReturnType<typeof rehearsalPlan>[number], 'durationMinutes'> & {
+    durationMinutes?: number | null
+}
 type Phase = 'waiting' | 'called' | 'running' | 'pending' | 'unconfirmed' | 'finished'
 type Attempt = Run & {
     phase: Phase
@@ -31,7 +33,8 @@ type Action =
 
 export function begin(runs: Run[]): Exercise {
     return {
-        runs: runs.map(({id, time, label}) => ({
+        runs: runs.map(({id, time, label, durationMinutes}) => ({
+            durationMinutes,
             id,
             time,
             label,
@@ -44,6 +47,10 @@ export function begin(runs: Run[]): Exercise {
         index: 0,
         offline: false,
     }
+}
+
+function affectedByDelay(run: Attempt, current: Attempt) {
+    return run.phase === 'waiting' && run.time.slice(0, 10) === current.time.slice(0, 10)
 }
 
 export function nextOpen(runs: Attempt[], index: number) {
@@ -81,9 +88,7 @@ export function exercise(state: Exercise, action: Action): Exercise {
                 return {
                     ...state,
                     runs: runs.map((r, i) =>
-                        i >= index &&
-                        r.phase === 'waiting' &&
-                        r.time.slice(0, 10) === current.time.slice(0, 10)
+                        i >= index && affectedByDelay(r, current)
                             ? {...r, delay: action.minutes}
                             : r,
                     ),
@@ -150,6 +155,20 @@ export function practiceOverlaps(run: Attempt, program: ReturnType<typeof practi
     const start = Date.parse(run.time) + run.delay * 60000
     const end = start + run.elapsed * 1000
     return program.filter(item => intersects({start, end}, item)).sort((a, b) => a.start - b.start)
+}
+
+/** Nur die noch wartenden Läufe ab der Auswahl, für die die Verzögerung gilt. */
+export function practiceForecast(state: Exercise, program: ReturnType<typeof practiceProgram>) {
+    const current = state.runs[state.index]
+    if (current?.phase !== 'waiting' || !program.length) return []
+    return state.runs.slice(state.index).flatMap(run => {
+        if (!affectedByDelay(run, current)) return []
+        const start = Date.parse(run.time) + run.delay * 60000
+        const end = start + Math.max(0, run.durationMinutes ?? 0) * 60000
+        return program
+            .filter(item => intersects({start, end}, item))
+            .map(item => ({run, item, start}))
+    })
 }
 
 /** Eine Übung auf einem Gerät. Eine Übergabe verändert niemals den Lauf selbst. */
