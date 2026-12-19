@@ -78,7 +78,7 @@ const EventRegistrationTable = ({
                 return (
                     <Stack sx={{py: 0.5}} alignItems={'end'}>
                         {/* Ohne hinterlegte Gebuehren bleibt die Spalte leer statt "0,00 €" zu wiederholen. */}
-                        <Typography>{value > 0 ? formatMoney(value) : '-'}</Typography>
+                        <Typography>{value > 0 ? formatMoney(value) : '–'}</Typography>
                         {late > 0 && (
                             <Typography variant={'caption'} color={'text.secondary'}>
                                 {t('event.registration.fees.split', {

@@ -758,6 +758,9 @@ const EntityTableInternal = <
                                         flexDirection: 'column',
                                         justifyContent: 'center',
                                         alignItems: 'flex-start',
+                                        // Der Inhalt bleibt in der Spalte, sonst verlieren
+                                        // `noWrap`-Texte ihre Auslassungspunkte.
+                                        '& > *': {maxWidth: '100%'},
                                     },
                                 '& .MuiDataGrid-cell--textRight:not(.MuiDataGrid-cell--flex):not(.MuiDataGrid-cellCheckbox)':
                                     {alignItems: 'flex-end'},

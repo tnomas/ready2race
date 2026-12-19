@@ -61,7 +61,7 @@ const EventRegistrations = (props: Props) => {
                 }
                 {...eventRegistrationProps.table}
                 // Im Regattabüro heißt die Seite schon „Meldungen“; dort keine zweite Überschrift.
-                // Die Vereinssicht („Meine Meldung“) behält ihre vorerst.
+                // Wer die Fixierung nicht lesen darf, sieht die Tabelle weiter mit Überschrift.
                 title={canReadFinalization ? undefined : t('event.registration.registrations')}
                 listName={t('event.registration.registrations')}
                 eventId={eventId}

@@ -11,7 +11,6 @@ import {
     Domain,
     Event,
     Groups,
-    Home,
     People,
     PhoneAndroid,
     Receipt,
@@ -125,9 +124,6 @@ const SidebarContent = ({...props}: Props) => {
             )}
             {/* Verwaltung außerhalb einer Veranstaltung: oben die Arbeitslisten, darunter die Bereiche
                 „Ausrichter“ und „Plattform“ (Design 7.3, ADR-0127, Logik in managementNavLogic). */}
-            {!props.inEvent && !user.loggedIn && (
-                <SidebarItem text={t('navigation.titles.landing')} icon={<Home />} to={'/'} exact />
-            )}
             {!props.inEvent && (
                 <>
                     <SidebarItem

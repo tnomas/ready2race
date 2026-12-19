@@ -253,6 +253,14 @@ const LandingPage = () => {
                 )}
                 {/* Der Weg zum Konto für Vereine steht am Inhalt, nicht am Fensterrand; „Anmelden"
                     selbst ist im Kopf. */}
+                {/* Die Liste aller Veranstaltungen (mit Suche, auch vergangene samt Ausschreibung
+                    und Dokumenten) hatte ihren Eintrag in der Seitenleiste; ohne sie führt dieser
+                    Verweis dorthin. */}
+                <Box sx={{textAlign: {xs: 'center', sm: 'left'}}}>
+                    <ButtonLink to={'/event'} endIcon={<ArrowForward />}>
+                        {t('landing.allEvents')}
+                    </ButtonLink>
+                </Box>
                 <Box sx={{textAlign: {xs: 'center', sm: 'left'}}}>
                     <AccountHint message={t('user.login.signUp.message')}>
                         <TextLink to={'/registration'} variant={'body2'}>
