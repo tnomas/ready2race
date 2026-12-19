@@ -1,4 +1,4 @@
-import {Box, Card, Grid2, Skeleton, Stack} from '@mui/material'
+import {Box, Card, Grid2, Stack} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {useMemo} from 'react'
 import {ArrowForward, EventAvailable} from '@mui/icons-material'
@@ -9,15 +9,15 @@ import {
     EmptyState,
     ErrorState,
     LoadingState,
-    PageHeader,
     SectionHeader,
     TextLink,
 } from '@components/ui'
 import EventChoiceCard from '@components/results/EventChoiceCard.tsx'
 import AccountHint from '@components/user/AccountHint.tsx'
 import LandingEventCard from './LandingEventCard.tsx'
+import {LandingAudiences, LandingHero} from './LandingHero.tsx'
 import {groupEventsByPhase, todayIso} from './results/publicEventsLogic.ts'
-import {landingTitle, landingView, primaryEventId, recentPastEvents} from './landingLogic.ts'
+import {landingView, primaryEventId, recentPastEvents} from './landingLogic.ts'
 import {groupByOrganizer} from '@utils/organizerGrouping.ts'
 import {getRegistrationState} from '@utils/helpers.ts'
 
@@ -79,9 +79,7 @@ const LandingPage = () => {
 
     // Mehrere Ausrichter mit Veröffentlichungen: dieselbe Seite, nach Ausrichter gruppiert, je Gruppe der Weg
     // zu seiner Einstiegsseite (Design 6.6, ADR-0127). Mit einem bleibt sie, wie sie war.
-    const {data: organizers, pending: organizersPending} = useFetch(signal =>
-        getPublicOrganizers({signal}),
-    )
+    const {data: organizers} = useFetch(signal => getPublicOrganizers({signal}))
     const byOrganizer = useMemo(
         () =>
             groupByOrganizer(
@@ -121,23 +119,11 @@ const LandingPage = () => {
         e => running.has(e.id),
         e => getRegistrationState(e) !== 'CLOSED',
     )
-    const organizerName = landingTitle(organizers)
 
     return (
         <Box sx={{pb: 2}}>
-            <PageHeader
-                title={
-                    // Solange offen ist, ob die Seite den Namen des Ausrichters trägt, steht kein
-                    // Titel da, der gleich darauf wechselte.
-                    organizersPending && !organizers ? (
-                        <Skeleton variant={'text'} sx={{width: '14ch', maxWidth: '60vw'}} />
-                    ) : (
-                        (organizerName ?? t('landing.hero.title'))
-                    )
-                }
-                subtitle={t('landing.hero.subtitle')}
-            />
             <Stack spacing={{xs: 3, md: 4}}>
+                <LandingHero />
                 {view === 'loading' ? (
                     <LoadingState variant={'section'} />
                 ) : view === 'error' ? (
@@ -251,8 +237,6 @@ const LandingPage = () => {
                         )}
                     </>
                 )}
-                {/* Der Weg zum Konto für Vereine steht am Inhalt, nicht am Fensterrand; „Anmelden"
-                    selbst ist im Kopf. */}
                 {/* Die Liste aller Veranstaltungen (mit Suche, auch vergangene samt Ausschreibung
                     und Dokumenten) hatte ihren Eintrag in der Seitenleiste; ohne sie führt dieser
                     Verweis dorthin. */}
@@ -261,6 +245,8 @@ const LandingPage = () => {
                         {t('landing.allEvents')}
                     </ButtonLink>
                 </Box>
+                <LandingAudiences />
+                {/* Der Weg zum Konto für Vereine steht am Inhalt, nicht am Fensterrand. */}
                 <Box sx={{textAlign: {xs: 'center', sm: 'left'}}}>
                     <AccountHint message={t('user.login.signUp.message')}>
                         <TextLink to={'/registration'} variant={'body2'}>

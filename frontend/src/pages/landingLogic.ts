@@ -55,10 +55,3 @@ export const primaryEventId = <T extends {id: string}>(
     isLive: (event: T) => boolean,
     registrationOpen: (event: T) => boolean,
 ): string | null => (ordered.find(isLive) ?? ordered.find(registrationOpen))?.id ?? null
-
-/**
- * Überschrift der Startseite: der Name des Ausrichters, wenn die Installation genau einen mit
- * Veröffentlichungen hat – sonst `null`, und die Seite trägt ihren allgemeinen Titel.
- */
-export const landingTitle = (organizers: readonly {name: string}[] | null | undefined) =>
-    organizers?.length === 1 && organizers[0].name.trim() !== '' ? organizers[0].name : null

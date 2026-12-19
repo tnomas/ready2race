@@ -4701,8 +4701,8 @@
   },
   "landing": {
     "hero": {
-      "title": "Events, results and live status",
-      "subtitle": "Follow races as they happen, find your results or enter your club for upcoming events."
+      "title": "From entry to finish line",
+      "subtitle": "Organise regattas, enter teams and follow races live. Everyone shares the same schedule."
     },
     "sections": {
       "running": "Happening now",
@@ -4710,6 +4710,7 @@
       "recent": "Recently"
     },
     "actions": {
+      "login": "Log in",
       "results": "Results & live",
       "details": "Details",
       "register": "Enter"
@@ -4733,6 +4734,18 @@
     },
     "liveEventsLink": "Results & Live",
     "organizerPage": "Organizer page",
+    "clubs": {
+      "title": "For clubs",
+      "body": "Enter teams, check the line-up and keep track of deadlines and fees."
+    },
+    "timing": {
+      "title": "For race organisers",
+      "body": "Schedule races, call teams and use recorded times directly in the rankings."
+    },
+    "audience": {
+      "title": "For spectators",
+      "body": "Follow the next start on your phone and see results as soon as they are released."
+    },
     "allResults": "All results",
     "allEvents": "All events",
     "noUpcoming": "No events are announced at the moment.",

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {landingTitle, landingView, primaryEventId, recentPastEvents} from './landingLogic.ts'
+import {landingView, primaryEventId, recentPastEvents} from './landingLogic.ts'
 
 type E = {id: string; name: string; from?: string; to?: string}
 
@@ -123,19 +123,5 @@ describe('primaryEventId', () => {
                 () => true,
             ),
         ).toBeNull()
-    })
-})
-
-describe('landingTitle', () => {
-    it('nennt den einen Ausrichter', () => {
-        expect(landingTitle([{name: 'Flensburger Ruderverein'}])).toBe('Flensburger Ruderverein')
-    })
-
-    it('bleibt bei mehreren, keinem oder unbekannten Ausrichtern allgemein', () => {
-        expect(landingTitle([{name: 'A'}, {name: 'B'}])).toBeNull()
-        expect(landingTitle([])).toBeNull()
-        expect(landingTitle(null)).toBeNull()
-        expect(landingTitle(undefined)).toBeNull()
-        expect(landingTitle([{name: '  '}])).toBeNull()
     })
 })

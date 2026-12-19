@@ -4701,8 +4701,8 @@
   },
   "landing": {
     "hero": {
-      "title": "Veranstaltungen, Ergebnisse und Live-Stand",
-      "subtitle": "Verfolgen Sie laufende Rennen, finden Sie Ihre Ergebnisse oder melden Sie Ihren Verein zu kommenden Veranstaltungen."
+      "title": "Von der Meldung bis ins Ziel",
+      "subtitle": "Regatten organisieren, Teams melden und Rennen live verfolgen. Alle arbeiten mit demselben Zeitplan."
     },
     "sections": {
       "running": "Läuft gerade",
@@ -4710,6 +4710,7 @@
       "recent": "Zuletzt"
     },
     "actions": {
+      "login": "Anmelden",
       "results": "Ergebnisse & Live",
       "details": "Details",
       "register": "Melden"
@@ -4733,6 +4734,18 @@
     },
     "liveEventsLink": "Ergebnisse & Live",
     "organizerPage": "Zur Seite des Ausrichters",
+    "clubs": {
+      "title": "Für Vereine",
+      "body": "Teams melden, Besetzung prüfen und Fristen und Meldegelder im Blick behalten."
+    },
+    "timing": {
+      "title": "Für das Regattabüro",
+      "body": "Läufe planen, Teams aufrufen und die Zeiten direkt in die Wertung übernehmen."
+    },
+    "audience": {
+      "title": "Für Fans an der Strecke",
+      "body": "Den nächsten Start auf dem Handy verfolgen und die Ergebnisse sehen, sobald sie freigegeben sind."
+    },
     "allResults": "Alle Ergebnisse",
     "allEvents": "Alle Veranstaltungen",
     "noUpcoming": "Zurzeit ist keine Veranstaltung angekündigt.",

@@ -4701,8 +4701,8 @@
   },
   "landing": {
     "hero": {
-      "title": "Arrangementer, resultater og live-status",
-      "subtitle": "Følg igangværende løb, find dine resultater eller tilmeld din klub til kommende arrangementer."
+      "title": "Fra tilmelding til mål",
+      "subtitle": "Arrangér regattaer, tilmeld hold og følg løbene live. Alle bruger samme tidsplan."
     },
     "sections": {
       "running": "I gang nu",
@@ -4710,6 +4710,7 @@
       "recent": "Senest"
     },
     "actions": {
+      "login": "Log ind",
       "results": "Resultater og live",
       "details": "Detaljer",
       "register": "Tilmeld"
@@ -4733,6 +4734,18 @@
     },
     "liveEventsLink": "Resultater og live",
     "organizerPage": "Til arrangørens side",
+    "clubs": {
+      "title": "For klubber",
+      "body": "Tilmeld hold, tjek besætningen og hold styr på frister og gebyrer."
+    },
+    "timing": {
+      "title": "For arrangører",
+      "body": "Planlæg løb, indkald hold og brug tiderne direkte i resultatlisten."
+    },
+    "audience": {
+      "title": "For tilskuere",
+      "body": "Følg næste start på mobilen og se resultaterne, så snart de bliver frigivet."
+    },
     "allResults": "Alle resultater",
     "allEvents": "Alle arrangementer",
     "noUpcoming": "Der er ingen annoncerede arrangementer lige nu.",
