@@ -1,3 +1,7 @@
+import {Box, Button, IconButton} from '@mui/material'
+import {Star, StarBorder} from '@mui/icons-material'
+import {browserStore} from '@utils/navigation/lastEvent'
+import {liveFavourites, favouriteMatches} from './liveFavourites'
 import {useTranslation} from 'react-i18next'
 import {Alert, Card, Stack, Typography} from '@mui/material'
 import {CellTowerOutlined} from '@mui/icons-material'
@@ -35,7 +39,7 @@ const REFRESH_MS = 15_000
  * `matchStatusChip` in einen Chip übersetzt — dieselbe Entscheidung, dieselben Wörter und dieselben
  * Farben wie auf der Durchführungsseite, im Zeitplan und im Schiedsrichter-Dashboard.
  */
-const ResultsLiveMatches = ({eventId}: Props) => {
+const LiveList = ({eventId}: Props) => {
     const {t} = useTranslation()
     // Eigene Uhr für die verstrichenen Minuten auf dem Chip: so zählt „Läuft · 4 min" zwischen
     // zwei Abrufen weiter, statt eine Viertelminute lang stillzustehen.
@@ -60,6 +64,20 @@ const ResultsLiveMatches = ({eventId}: Props) => {
         eventId,
     )
 
+    const store = liveFavourites(eventId, browserStore())
+    const [ids, setIds] = useState(store.read)
+    const [only, setOnly] = useState(false)
+    const [storageFailed, setStorageFailed] = useState(false)
+    const toggle = (id: string) => {
+        const next = new Set(ids)
+        if (next.has(id)) next.delete(id)
+        else next.add(id)
+        setIds(next)
+        if (!next.size) setOnly(false)
+        setStorageFailed(!store.write(next))
+    }
+    const matches = data?.matches ?? []
+    const selected = favouriteMatches(matches, ids)
     const [dialogOpen, setDialogOpen] = useState(false)
     const [matchSelected, setMatchSelected] = useState<LiveMatchInfo | null>(null)
     const onClickMatch = (match: LiveMatchInfo) => {
@@ -97,7 +115,30 @@ const ResultsLiveMatches = ({eventId}: Props) => {
                                 })}
                             </Typography>
                         )}
-                        {data.matches.length === 0 ? (
+                        {storageFailed && (
+                            <Alert severity="warning">{t('liveFavourites.storage')}</Alert>
+                        )}
+                        {ids.size > 0 && (
+                            <Button
+                                sx={{alignSelf: 'flex-start', minHeight: 44}}
+                                variant={only ? 'contained' : 'outlined'}
+                                aria-pressed={only}
+                                onClick={() => setOnly(!only)}
+                                startIcon={<Star />}>
+                                {t('liveFavourites.title')} ({selected.length})
+                            </Button>
+                        )}
+                        {only && !selected.length ? (
+                            <Alert
+                                severity="info"
+                                action={
+                                    <Button onClick={() => setOnly(false)}>
+                                        {t('liveFavourites.reset')}
+                                    </Button>
+                                }>
+                                {t('liveFavourites.empty')}
+                            </Alert>
+                        ) : data.matches.length === 0 ? (
                             <Card>
                                 <EmptyState
                                     icon={<CellTowerOutlined />}
@@ -105,52 +146,82 @@ const ResultsLiveMatches = ({eventId}: Props) => {
                                 />
                             </Card>
                         ) : (
-                            data.matches.map(match => (
-                                <ResultsMatchCard
-                                    match={match}
-                                    selectMatch={onClickMatch}
+                            (only ? selected : matches).map(match => (
+                                <Box
                                     key={match.matchId}
-                                    // Ein Programmpunkt (FREE-Platzhalter, z.B. "Mittagspause") ist
-                                    // kein Lauf und hat keinen Laufzustand - er bekommt deshalb
-                                    // keinen Chip. Sonst zeigt matchStatusChip nach Ablauf seiner
-                                    // Slot-Zeit fälschlich "Überfällig", obwohl eine Pause nie
-                                    // überfällig sein kann.
-                                    statusChip={
-                                        match.name != null
-                                            ? undefined
-                                            : matchStatusChip(match.status, match.startTime, now)
-                                    }
-                                    // Auch die öffentliche Liste weist Abmeldungen aus - und zwar
-                                    // als eigenen, leisen Chip, damit sie nicht wie eine Wertung
-                                    // aussieht.
-                                    secondaryChip={
-                                        match.name != null
-                                            ? undefined
-                                            : deregisteredChip(match.status)
-                                    }
-                                    // Abgesagt, wartende Runde oder Programmpunkt: hinter der
-                                    // Karte steht keine Aufstellung, die ein Dialog zeigen könnte.
-                                    disabled={
-                                        match.cancelled === true ||
-                                        match.pendingRound === true ||
-                                        match.name != null
-                                    }
-                                    // Nur ein abgesagter Lauf wird durchgestrichen - eine wartende
-                                    // Runde oder ein Programmpunkt sind zwar auch `disabled`, aber
-                                    // nicht abgesagt.
-                                    cancelled={match.cancelled === true}
-                                    // Wartende Runde: statt einer (nicht vorhandenen)
-                                    // Mannschaftsliste steht hier der Hinweis darauf.
-                                    note={
-                                        match.pendingRound === true
-                                            ? t('results.liveMatches.pendingRound')
-                                            : undefined
-                                    }
-                                    competition={{
-                                        competitionName: match.name ?? match.competitionName,
-                                        competitionCategory: match.categoryName ?? undefined,
-                                    }}
-                                />
+                                    sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 0.5,
+                                        '& > .MuiCard-root': {minWidth: 0},
+                                    }}>
+                                    <ResultsMatchCard
+                                        match={match}
+                                        selectMatch={onClickMatch}
+                                        // Ein Programmpunkt (FREE-Platzhalter, z.B. "Mittagspause") ist
+                                        // kein Lauf und hat keinen Laufzustand - er bekommt deshalb
+                                        // keinen Chip. Sonst zeigt matchStatusChip nach Ablauf seiner
+                                        // Slot-Zeit fälschlich "Überfällig", obwohl eine Pause nie
+                                        // überfällig sein kann.
+                                        statusChip={
+                                            match.name != null
+                                                ? undefined
+                                                : matchStatusChip(
+                                                      match.status,
+                                                      match.startTime,
+                                                      now,
+                                                  )
+                                        }
+                                        // Auch die öffentliche Liste weist Abmeldungen aus - und zwar
+                                        // als eigenen, leisen Chip, damit sie nicht wie eine Wertung
+                                        // aussieht.
+                                        secondaryChip={
+                                            match.name != null
+                                                ? undefined
+                                                : deregisteredChip(match.status)
+                                        }
+                                        // Abgesagt, wartende Runde oder Programmpunkt: hinter der
+                                        // Karte steht keine Aufstellung, die ein Dialog zeigen könnte.
+                                        disabled={
+                                            match.cancelled === true ||
+                                            match.pendingRound === true ||
+                                            match.name != null
+                                        }
+                                        // Nur ein abgesagter Lauf wird durchgestrichen - eine wartende
+                                        // Runde oder ein Programmpunkt sind zwar auch `disabled`, aber
+                                        // nicht abgesagt.
+                                        cancelled={match.cancelled === true}
+                                        // Wartende Runde: statt einer (nicht vorhandenen)
+                                        // Mannschaftsliste steht hier der Hinweis darauf.
+                                        note={
+                                            match.pendingRound === true
+                                                ? t('results.liveMatches.pendingRound')
+                                                : undefined
+                                        }
+                                        competition={{
+                                            competitionName: match.name ?? match.competitionName,
+                                            competitionCategory: match.categoryName ?? undefined,
+                                        }}
+                                    />
+                                    {match.competitionId && match.name == null && (
+                                        <IconButton
+                                            sx={{width: 44, height: 44}}
+                                            color={
+                                                ids.has(match.competitionId) ? 'primary' : 'default'
+                                            }
+                                            aria-pressed={ids.has(match.competitionId)}
+                                            aria-label={t('liveFavourites.star', {
+                                                name: match.competitionName,
+                                            })}
+                                            onClick={() => toggle(match.competitionId!)}>
+                                            {ids.has(match.competitionId) ? (
+                                                <Star />
+                                            ) : (
+                                                <StarBorder />
+                                            )}
+                                        </IconButton>
+                                    )}
+                                </Box>
                             ))
                         )}
                     </>
@@ -164,4 +235,6 @@ const ResultsLiveMatches = ({eventId}: Props) => {
         </>
     )
 }
-export default ResultsLiveMatches
+export default function ResultsLiveMatches({eventId}: Props) {
+    return <LiveList key={eventId} eventId={eventId} />
+}

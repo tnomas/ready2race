@@ -1,4 +1,38 @@
 {
+  "liveFavourites": {
+    "title": "Nur Favoriten",
+    "star": "{{name}} als Favorit auf diesem Gerät",
+    "empty": "Deine Favoriten sind gerade nicht in der Live-Liste.",
+    "storage": "Favoriten bleiben nur bis zum Verlassen dieser Ansicht gespeichert.",
+    "reset": "Alle Läufe anzeigen"
+  },
+  "personalChecks": {
+    "title": "Meine Checkliste · {{done}} von {{total}} erledigt",
+    "hint": "Vorschläge für deine Rolle. Die Häkchen gelten nur für dein Konto in diesem Browser und ändern nichts an der Veranstaltung.",
+    "failed": "Speichern im Browser nicht möglich. Die letzte Änderung geht beim Verlassen der Seite verloren.",
+    "planning": "Runden und Laufbesetzung prüfen",
+    "registrations": "Meldungen auf Vollständigkeit prüfen",
+    "raceDay": "Startzeiten und Pausen abgleichen",
+    "results": "Ergebnisse und Freigaben prüfen",
+    "cash": "Offene Rechnungen prüfen",
+    "dashboard": "Laufstatus mit der Rennleitung abgleichen",
+    "leitstand": "Zeitnahmesystem und Strecke prüfen",
+    "stations": "Verbindung der Zeitnahmeposten prüfen",
+    "boards": "Anzeigen vor Ort kontrollieren",
+    "speakerBoard": "Nächste Ansage vorbereiten",
+    "director": "Bild und Einblendungen prüfen",
+    "team": "Besetzung der Schichten prüfen",
+    "helperApp": "Zugang zur Helfer-App prüfen",
+    "requests": "Materialanfragen sichten",
+    "assignment": "Zuteilung des Materials abgleichen",
+    "damages": "Schadensmeldungen sichten",
+    "fleet": "Verfügbare Boote prüfen",
+    "clubRegistration": "Eigene Meldungen prüfen",
+    "clubParticipants": "Teilnehmerdaten abgleichen",
+    "clubCompetitions": "Wettkämpfe des Vereins durchgehen",
+    "clubInvoices": "Vereinsrechnungen prüfen",
+    "clubResults": "Vereinsergebnisse durchgehen"
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "description": "Diese Adresse gibt es nicht (mehr). Vielleicht ist der Link veraltet oder enthält einen Tippfehler.",
@@ -5018,6 +5052,8 @@
     }
   },
   "myEvent": {
+    "follow": "Danach um {{time}} Uhr · {{name}} · {{gap}} Startabstand",
+    "simultaneous": "Gleiche Startzeit wie {{name}}. Bitte prüfe deinen Zeitplan.",
     "tab": "Mein Event",
     "emptyTitle": "Dein persönlicher Zeitplan",
     "emptyHint": "Scanne den QR-Code auf deinem Teilnehmerband mit der Handykamera. Deine Läufe, Startzeiten und Ergebnisse erscheinen dann automatisch hier.",

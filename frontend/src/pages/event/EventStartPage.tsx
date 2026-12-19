@@ -1,3 +1,4 @@
+import {PersonalChecklist} from './PersonalChecklist'
 import {OfficeCheck} from '../../learn/OfficeCheck'
 import {useGuideSource} from '../../learn/useGuideSource'
 import {useRefreshAfterChange} from '@utils/eventChange/useRefreshAfterChange'
@@ -192,6 +193,14 @@ const EventStartPage = ({
                 actions={actions}
             />
             <Stack spacing={3}>
+                {user.loggedIn && (
+                    <PersonalChecklist
+                        key={JSON.stringify([user.id, event.id])}
+                        userId={user.id}
+                        apps={apps}
+                        eventId={event.id}
+                    />
+                )}
                 {guide}
                 <OfficeCheck
                     key={event.id}

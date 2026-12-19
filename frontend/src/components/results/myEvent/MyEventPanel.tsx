@@ -1,3 +1,5 @@
+import {personalStarts} from './personalStarts'
+import {formatClockTimeWithSeconds} from '@components/event/info/athleteBoard/common'
 import {Fragment, useCallback, useEffect, useState} from 'react'
 import {Alert, Box, Button, Stack, Typography} from '@mui/material'
 import QrCode2Icon from '@mui/icons-material/QrCode2'
@@ -111,8 +113,12 @@ const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventConte
 
     const scheduled = [...data.running, ...data.upcoming]
     // Läuft der eigene Lauf bereits, ist er das, was oben stehen muss — sonst der nächste.
-    const highlighted = data.running.length > 0 ? data.running : data.upcoming
-    const highlightTitle = data.running.length > 0 ? t('myEvent.running') : t('myEvent.next')
+    const {highlight, live, follow} = personalStarts(data.running, data.upcoming, stale)
+    const highlightTitle = highlight?.deregistered
+        ? t('myEvent.deregistered')
+        : live
+          ? t('myEvent.running')
+          : t('myEvent.next')
     // Einmal für die ganze Seite entschieden: Berühren die eigenen Einträge mehrere Tage,
     // bekommen Läufe wie Ergebnisse Datums-Zwischenüberschriften; an einer eintägigen
     // Veranstaltung bleibt alles unverändert schlank.
@@ -123,14 +129,43 @@ const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventConte
             case 'requirementBanner':
                 return <MyEventRequirements requirements={data.requirements} variant="banner" />
             case 'next':
-                return highlighted.length > 0 ? (
+                return highlight ? (
                     <Box>
                         <BlockHeading title={highlightTitle} />
                         <MyEventMatchList
-                            matches={highlighted}
+                            matches={[highlight]}
                             serverTime={data.serverTime}
                             variant="next"
                         />
+                        {follow && (
+                            <Alert
+                                sx={{mt: 1}}
+                                role="note"
+                                severity={follow.gapSeconds === 0 ? 'warning' : 'info'}>
+                                {follow.gapSeconds === 0
+                                    ? t('myEvent.simultaneous', {name: follow.name})
+                                    : t('myEvent.follow', {
+                                          name: follow.name,
+                                          time: formatClockTimeWithSeconds(follow.time),
+                                          gap: [
+                                              Math.floor(follow.gapSeconds / 3600) &&
+                                                  Math.floor(follow.gapSeconds / 3600) +
+                                                      ' ' +
+                                                      t('event.info.athleteBoard.hoursUnit'),
+                                              Math.floor(follow.gapSeconds / 60) % 60 &&
+                                                  (Math.floor(follow.gapSeconds / 60) % 60) +
+                                                      ' ' +
+                                                      t('event.info.athleteBoard.minutesUnit'),
+                                              follow.gapSeconds % 60 &&
+                                                  (follow.gapSeconds % 60) +
+                                                      ' ' +
+                                                      t('event.info.athleteBoard.secondsUnit'),
+                                          ]
+                                              .filter(Boolean)
+                                              .join(' '),
+                                      })}
+                            </Alert>
+                        )}
                     </Box>
                 ) : null
             case 'matches':
@@ -143,7 +178,7 @@ const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventConte
                             matches={scheduled}
                             serverTime={data.serverTime}
                             variant="list"
-                            highlightedMatchId={highlighted[0]?.matchId}
+                            highlightedMatchId={highlight?.matchId}
                             showDays={showDays}
                         />
                     </Box>

@@ -1,4 +1,38 @@
 {
+  "liveFavourites": {
+    "title": "Favourites only",
+    "star": "{{name}} as a favourite on this device",
+    "empty": "None of your favourites are in the live list right now.",
+    "storage": "Favourites will be lost when you leave this view.",
+    "reset": "Show all heats"
+  },
+  "personalChecks": {
+    "title": "My checklist · {{done}} of {{total}} done",
+    "hint": "Suggestions for your role. Check marks only apply to your account in this browser and do not affect the event.",
+    "failed": "Browser storage unavailable. Your latest change will be lost when you leave this page.",
+    "planning": "Check rounds and heat assignments",
+    "registrations": "Check entries for completeness",
+    "raceDay": "Check start times and breaks",
+    "results": "Check results and publication status",
+    "cash": "Review outstanding invoices",
+    "dashboard": "Confirm heat status with race control",
+    "leitstand": "Check timing system and course",
+    "stations": "Check timing station connections",
+    "boards": "Check on-site displays",
+    "speakerBoard": "Prepare the next announcement",
+    "director": "Check video and overlays",
+    "team": "Check shift coverage",
+    "helperApp": "Check helper app access",
+    "requests": "Review equipment requests",
+    "assignment": "Check equipment allocations",
+    "damages": "Review damage reports",
+    "fleet": "Check available boats",
+    "clubRegistration": "Check your club’s entries",
+    "clubParticipants": "Check participant details",
+    "clubCompetitions": "Review your club’s competitions",
+    "clubInvoices": "Check club invoices",
+    "clubResults": "Review club results"
+  },
   "notFound": {
     "title": "Page not found",
     "description": "This address does not exist (anymore). The link may be outdated or contain a typo.",
@@ -5018,6 +5052,8 @@
     }
   },
   "myEvent": {
+    "follow": "Then at {{time}} · {{name}} · {{gap}} between starts",
+    "simultaneous": "Same start time as {{name}}. Please check your schedule.",
     "tab": "My Event",
     "emptyTitle": "Your personal schedule",
     "emptyHint": "Scan the QR code on your wristband with your phone camera. Your races, start times and results will then appear here automatically.",

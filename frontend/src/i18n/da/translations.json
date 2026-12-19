@@ -1,4 +1,38 @@
 {
+  "liveFavourites": {
+    "title": "Kun favoritter",
+    "star": "{{name}} som favorit på denne enhed",
+    "empty": "Ingen af dine favoritter er på livelisten lige nu.",
+    "storage": "Favoritter går tabt, når du forlader denne visning.",
+    "reset": "Vis alle løb"
+  },
+  "personalChecks": {
+    "title": "Min tjekliste · {{done}} af {{total}} udført",
+    "hint": "Forslag til din rolle. Markeringerne gælder kun for din konto i denne browser og ændrer ikke arrangementet.",
+    "failed": "Browseren kan ikke gemme ændringen. Den går tabt, når du forlader siden.",
+    "planning": "Tjek runder og heatinddeling",
+    "registrations": "Tjek om tilmeldingerne er komplette",
+    "raceDay": "Tjek starttider og pauser",
+    "results": "Tjek resultater og offentliggørelse",
+    "cash": "Gennemgå ubetalte fakturaer",
+    "dashboard": "Afstem heatstatus med løbsledelsen",
+    "leitstand": "Tjek tidtagning og bane",
+    "stations": "Tjek forbindelsen til tidtagningsposterne",
+    "boards": "Kontrollér skærmene på stedet",
+    "speakerBoard": "Forbered næste meddelelse",
+    "director": "Tjek billede og grafik",
+    "team": "Tjek vagtplanens bemanding",
+    "helperApp": "Tjek adgang til hjælperappen",
+    "requests": "Gennemgå udstyrsanmodninger",
+    "assignment": "Tjek fordelingen af udstyr",
+    "damages": "Gennemgå skadesrapporter",
+    "fleet": "Tjek ledige både",
+    "clubRegistration": "Tjek klubbens tilmeldinger",
+    "clubParticipants": "Tjek deltageroplysninger",
+    "clubCompetitions": "Gennemgå klubbens konkurrencer",
+    "clubInvoices": "Tjek klubbens fakturaer",
+    "clubResults": "Gennemgå klubbens resultater"
+  },
   "notFound": {
     "title": "Siden blev ikke fundet",
     "description": "Denne adresse findes ikke (længere). Linket er måske forældet eller indeholder en tastefejl.",
@@ -5018,6 +5052,8 @@
     }
   },
   "myEvent": {
+    "follow": "Derefter kl. {{time}} · {{name}} · {{gap}} mellem starter",
+    "simultaneous": "Samme starttid som {{name}}. Tjek din tidsplan.",
     "tab": "Min begivenhed",
     "emptyTitle": "Din personlige tidsplan",
     "emptyHint": "Scan QR-koden på dit deltagerarmbånd med mobilkameraet. Dine løb, starttider og resultater vises derefter automatisk her.",

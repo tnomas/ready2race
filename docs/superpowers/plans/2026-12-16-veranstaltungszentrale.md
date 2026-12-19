@@ -12,9 +12,9 @@ Die Zeilen sind nach Priorität sortiert. Die Nummern entsprechen den 13 Themen 
 |---|---|---|
 | 1 Veranstaltungscheck | Phasen, Schichten, Laufstatus, Zeitnahmeposten, Freigaben und Büroprüfung mit Meldungen, offenen Nachweisen, Zahlungsdaten und Vorlagen | Weitere direkte Lösungswege und Abnahme mit echten Rollen |
 | 2 Einheitliche Bedienung | Gemeinsame Hinweise, Hell/Dunkel/System in der Verwaltung, Assistent und Rundenvorschau | Tastatur, Sonnenlicht und einheitliche Ansichten in allen Apps |
-| 7 Persönliche Arbeitsplätze | Rollenabhängige Apps und Arbeitsplätze | Persönliche Aufgabenliste über die Apps hinweg |
-| 10 Mein Wettkampftag | Mein Event mit Starts, Ergebnissen, Nachweisen und Material | Persönliche Hinweise und Urkunden im Tagesablauf |
-| 11 Publikum | Ergebnisse, Boards, Stream und Ticker für Grafiken | Öffentliche Favoriten, Live-Ticker, Medaillen, Lageplan und teilbare Ansichten |
+| 7 Persönliche Arbeitsplätze | Rollenabhängige Apps und persönliche Checkliste mit Direktlinks auf der Veranstaltungsstartseite | Geräteübergreifende Aufgaben und Einbindung bei direktem Einstieg |
+| 10 Mein Wettkampftag | Mein Event mit Startabständen, Ergebnissen, Nachweisen und Material | Persönliche Hinweise und Urkunden im Tagesablauf |
+| 11 Publikum | Ergebnisse, Boards, Stream, Live-Favoriten und Ticker für Grafiken | Favoriten im gesamten Zeitplan, Live-Ticker, Medaillen, Lageplan und teilbare Ansichten |
 | 4 Generalprobe | Lokale Zeitplankopie mit Übungsuhr, Fehlstart, Funkloch und Abgleich | Getrennte Mehrpersonenprobe mit Geräten, Wertung und Folgerunden |
 | 3 Konfliktplanung | Personen, Einzelstarts, Ist-Starts, Pausen und Vergleich vor und nach Verschiebung | Stabile Bootserkennung, Abhängigkeiten, feste Sperrzeiten, Varianten und Optimierung |
 | 5 Ausfallsicherheit | Nachladen, letzter Stand, lokale Zeitmarken, Sicherung und Notfallplan | Gleichzeitige Änderungen serverseitig absichern, Wiederanlauf mit Geräten testen |
@@ -160,3 +160,13 @@ Nächster Schritt unter Priorität 2 ist die einheitliche mobile und tastaturfre
 Priorität 2. Die Aktionsmenüs bei Teilnehmenden und Urkunden haben eindeutige Kennungen, einen zur Hauptaktion passenden zugänglichen Namen und Platz für längere Texte. Das gemeinsame Menü übernimmt die Tastatursteuerung. Die Werkzeugleiste der Tabellen nutzt auf schmalen Geräten die volle Breite. Nach dem Leeren über das Kreuz erhält das Suchfeld wieder den Fokus.
 
 2974 Frontendtests in 255 Dateien, Build und ESLint der geänderten Dateien erfolgreich. Bei 320, 375 und 1366 Pixeln zwei simulierte Menüs mit langen deutschen Beschriftungen geprüft. Die Pfeiltaste öffnete das Menü, Escape stellte den Fokus wieder her und Enter löste die gewählte Aktion genau einmal aus. Kein horizontaler Überlauf. Keine Migration. Offen sind die Prüfung der Tabellensuche im vollständigen Arbeitsablauf, weitere mobile Ansichten und echte Screenreader. Danach Priorität 7, persönliche Arbeitsplätze mit rollenabhängigen Aufgaben.
+
+## Fünfundzwanzigster Abschnitt
+
+Priorität 7. „Meine Checkliste“ bietet eine Prüfung je sichtbarem Bereich und führt direkt dorthin. Die Häkchen liegen pro Konto, Veranstaltung und Bereich im Browser. Sie haben keine Wirkung auf Meldungen, Wertung oder den offiziellen Ablauf. Die bestehende Weiterleitung bei nur einem Arbeitsplatz bleibt erhalten.
+
+Priorität 10. „Mein Event“ hebt einen aktiven Lauf vor einer Abmeldung hervor. Der zweite geplante Start am selben Tag erscheint mit Abstand zum ersten. Das ist keine Erholungsdauer. Bei identischen Zeiten steht ein Hinweis, bei veralteten Daten, laufenden Rennen und überfälligen Starts entfällt die Prognose.
+
+Priorität 11. Im öffentlichen Live-Tab merkt sich ein Stern den Wettkampf für dieses Gerät und diese Veranstaltung. Der Filter zeigt alle zugehörigen Läufe im aktuellen Live-Ausschnitt. Der öffentliche Gesamtzeitplan enthält noch keine stabilen Wettkampfkennungen.
+
+2983 Tests in 259 Dateien, Build und ESLint der geänderten Dateien erfolgreich. Chrome mit Testdaten für 22 Aufgaben, Favoriten und Filter bei 320, 375 und 1366 Pixeln ohne horizontalen Überlauf. Keine Migration. Offen bleiben echte Rollen, Geräte und Screenreader sowie die weiteren Arbeiten in der Tabelle. Als Nächstes folgt die Generalprobe.

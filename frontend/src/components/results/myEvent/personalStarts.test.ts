@@ -1,0 +1,38 @@
+import {expect, test} from 'vitest'
+import type {MyEventMatchDto} from '@api/types.gen'
+import {personalStarts} from './personalStarts'
+const race = (id: string, startTime: string): MyEventMatchDto => ({
+    matchId: id,
+    competitionName: id,
+    startTime,
+    startState: 'SCHEDULED',
+    teamMembers: [],
+    deregistered: false,
+})
+const a = race('A', '2026-12-19T10:00:00')
+const b = race('B', '2026-12-19T10:12:30')
+const out = {...a, deregistered: true}
+test('überspringt abgemeldete Boote und behält sie als letzten Hinweis', () => {
+    expect(personalStarts([], [out, b], false).highlight).toBe(b)
+    expect(personalStarts([], [out], false).highlight).toBe(out)
+    expect(personalStarts([a], [b], false)).toMatchObject({highlight: a, live: true, follow: null})
+})
+test('berechnet Startabstände nach Verschiebungen und erkennt gleiche Zeiten', () => {
+    expect(personalStarts([], [a, b], false).follow?.gapSeconds).toBe(750)
+    expect(personalStarts([], [a, {...b, startTime: a.startTime}], false).follow?.gapSeconds).toBe(
+        0,
+    )
+})
+test('keine Abstände über Nacht, mit alten Daten oder unklaren Zeiten', () => {
+    expect(personalStarts([], [a, b], true).follow).toBeNull()
+    for (const other of [
+        a,
+        out,
+        {...b, startTime: null},
+        {...b, startTime: '?'},
+        race('C', '2026-12-20T08:00:00'),
+        {...b, actualStartTime: b.startTime},
+    ]) {
+        expect(personalStarts([], [a, other], false).follow).toBeNull()
+    }
+})
