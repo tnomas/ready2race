@@ -15,7 +15,7 @@ const OrganizerTimingTemplatesPage = () => {
             <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 3}}>
                 {t('configuration.tabs.description.listsTiming')}
             </Typography>
-            <Stack spacing={4}>
+            <Stack spacing={{xs: 2, sm: 3}}>
                 <StartListConfigPanel />
                 <MatchResultImportConfigPanel />
                 <PaceReferencePanel />

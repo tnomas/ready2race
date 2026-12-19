@@ -84,7 +84,7 @@ const QuickJump = () => {
     const {t, i18n} = useTranslation()
     const theme = useTheme()
     // Unter md als Lupe: Die Kopfleiste braucht den Platz für Veranstaltung und App (ADR-0112).
-    const compact = useMediaQuery(theme.breakpoints.down('md'))
+    const compact = useMediaQuery(theme.breakpoints.down('lg'))
     const user = useUser()
     const navigate = useNavigate()
     const router = useRouter()

@@ -157,7 +157,7 @@ const ClubPage = () => {
                 }
             />
             {clubData ? (
-                <Stack spacing={4}>
+                <Stack spacing={{xs: 2, sm: 3}}>
                     {pendingApprovalsData && pendingApprovalsData.length > 0 && (
                         <Box>
                             <SectionHeader title={t('club.representative.pendingApprovals')} />

@@ -1,3 +1,4 @@
+import {headerActions} from './headerActions'
 import {ReactNode} from 'react'
 import {Box, Stack, Typography} from '@mui/material'
 
@@ -46,13 +47,13 @@ export const SectionHeader = ({title, description, actions, level = 2}: SectionH
                     variant={'body2'}
                     color={'text.secondary'}
                     component={'div'}
-                    sx={{mt: 0.5}}>
+                    sx={{mt: 0.5, overflowWrap: 'anywhere', maxWidth: '76ch'}}>
                     {description}
                 </Typography>
             )}
         </Box>
         {actions && (
-            <Stack direction={'row'} gap={1} flexWrap={'wrap'} flexShrink={0}>
+            <Stack direction={'row'} gap={1} flexWrap={'wrap'} sx={headerActions}>
                 {actions}
             </Stack>
         )}

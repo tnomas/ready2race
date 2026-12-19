@@ -1,3 +1,4 @@
+import {headerActions} from './ui/headerActions'
 import {
     DataGrid,
     DataGridProps,
@@ -587,9 +588,7 @@ const EntityTableInternal = <
                 justifyContent={'space-between'}
                 alignItems={'center'}
                 flexWrap={'wrap'}
-                sx={{gap: 2}}
-                mb={1}
-                pt={title ? 0 : 1}>
+                sx={{gap: 1, mb: 1.5, '&:has(> :only-child:empty)': {display: 'none'}}}>
                 {withSearch ? (
                     <TextField
                         size={'small'}
@@ -606,7 +605,12 @@ const EntityTableInternal = <
                                 setSearchInput('')
                             }
                         }}
-                        sx={{width: {xs: '100%', sm: 320}}}
+                        sx={{
+                            width: {xs: '100%', sm: 320},
+                            maxWidth: '100%',
+                            minWidth: 0,
+                            '& .MuiInputBase-root': {minHeight: 44},
+                        }}
                         slotProps={{
                             htmlInput: {'aria-label': t('common.search')},
                             input: {
@@ -633,19 +637,12 @@ const EntityTableInternal = <
                             },
                         }}
                     />
-                ) : (
-                    <Box />
-                )}
+                ) : null}
                 <Stack
                     direction={'row'}
                     flexWrap={'wrap'}
                     gap={1}
-                    sx={{
-                        minWidth: 0,
-                        maxWidth: '100%',
-                        width: {xs: '100%', sm: 'auto'},
-                        '& > .MuiButton-root': {minHeight: 44, overflowWrap: 'anywhere'},
-                    }}>
+                    sx={{...headerActions, ml: 'auto'}}>
                     {customTableActions}
                     {canCreate && (
                         <Button

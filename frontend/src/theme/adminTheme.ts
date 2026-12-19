@@ -122,7 +122,12 @@ export const adminTheme = (outer: Theme, dark = false): Theme => {
                 MuiButton: {
                     defaultProps: {size: 'medium', disableElevation: true},
                     styleOverrides: {
-                        root: {borderRadius: CONTROL_RADIUS, minHeight: 36},
+                        root: {
+                            borderRadius: CONTROL_RADIUS,
+                            minHeight: 36,
+                            overflowWrap: 'anywhere',
+                            lineHeight: 1.4,
+                        },
                         sizeSmall: {minHeight: 30},
                         // Touch: Klickziel nie unter 44 px
                         sizeMedium: {[xs]: {minHeight: 44}},
@@ -209,15 +214,49 @@ export const adminTheme = (outer: Theme, dark = false): Theme => {
                 },
                 MuiDialog: {
                     defaultProps: {maxWidth: 'sm', fullWidth: true},
-                    styleOverrides: {paper: {borderRadius: CONTAINER_RADIUS}},
+                    styleOverrides: {
+                        paper: {borderRadius: CONTAINER_RADIUS},
+                        paperFullWidth: {
+                            [xs]: {
+                                margin: 12,
+                                width: 'calc(100% - 24px)',
+                                maxHeight: 'calc(100dvh - 24px)',
+                            },
+                        },
+                        paperFullScreen: {
+                            [xs]: {margin: 0, width: '100%', maxHeight: '100%', borderRadius: 0},
+                        },
+                    },
                 },
                 MuiDialogTitle: {
                     styleOverrides: {
-                        root: {fontSize: '1.125rem', fontWeight: 600, paddingRight: 56},
+                        root: {
+                            fontSize: '1.125rem',
+                            fontWeight: 600,
+                            paddingRight: 56,
+                            overflowWrap: 'anywhere',
+                            [xs]: {paddingLeft: 16, paddingBlock: 12},
+                        },
                     },
                 },
-                MuiDialogContent: {styleOverrides: {dividers: {borderColor: border}}},
-                MuiDialogActions: {styleOverrides: {root: {padding: '12px 24px', gap: 8}}},
+
+                MuiDialogContent: {
+                    styleOverrides: {
+                        dividers: {borderColor: border},
+                        root: {[xs]: {paddingInline: 16}},
+                    },
+                },
+                MuiDialogActions: {
+                    styleOverrides: {
+                        root: {
+                            padding: '12px 24px',
+                            gap: 8,
+                            flexWrap: 'wrap',
+                            '& > :not(style) ~ :not(style)': {marginLeft: 0},
+                            [xs]: {padding: '12px 16px', '& > .MuiButton-root': {minHeight: 44}},
+                        },
+                    },
+                },
                 MuiTooltip: {
                     defaultProps: {arrow: true, enterDelay: 400},
                     styleOverrides: {tooltip: {fontSize: '0.8125rem'}},

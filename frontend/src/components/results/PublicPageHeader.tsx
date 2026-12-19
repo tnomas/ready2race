@@ -21,7 +21,7 @@ type Props = {
  * fehlte er ganz.
  */
 const PublicPageHeader = ({back, overline, title, meta}: Props) => (
-    <Box component={'header'} sx={{mb: {xs: 2, sm: 3}}}>
+    <Box component={'header'} sx={{mb: {xs: 2, sm: 2.5}}}>
         <Box
             sx={{
                 display: 'flex',
@@ -31,21 +31,27 @@ const PublicPageHeader = ({back, overline, title, meta}: Props) => (
                 mx: -1,
             }}>
             <Box>{back}</Box>
-            <LanguageWidget />
-        </Box>
-        <Stack spacing={0.5} sx={{mt: {xs: 0.5, sm: 1}}}>
             {overline && (
                 <Typography
-                    variant={'overline'}
-                    component={'p'}
-                    sx={{color: theme => primaryTextColor(theme), lineHeight: 1.6}}>
+                    variant="body2"
+                    sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        fontWeight: 600,
+                        overflowWrap: 'anywhere',
+                        color: theme => primaryTextColor(theme),
+                        px: 1,
+                    }}>
                     {overline}
                 </Typography>
             )}
+            <LanguageWidget />
+        </Box>
+        <Stack spacing={0.5} sx={{mt: 0.5}}>
             <Typography
                 variant={'h1'}
                 sx={{
-                    fontSize: {xs: '1.625rem', sm: '2.125rem'},
+                    fontSize: {xs: '1.375rem', sm: '1.75rem'},
                     fontWeight: 700,
                     letterSpacing: '-0.01em',
                     overflowWrap: 'anywhere',

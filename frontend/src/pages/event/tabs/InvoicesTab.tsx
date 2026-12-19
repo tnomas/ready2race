@@ -156,7 +156,7 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
         return () => clearTimeout(timer)
     }, [data?.producing, totalsPending, reloadInvoicingInfo])
     return (
-        <Stack spacing={4}>
+        <Stack spacing={{xs: 2, sm: 3}}>
             {totalsError && totalsError.status !== 404 && (
                 <ErrorState dense onRetry={reloadInvoicingInfo} />
             )}

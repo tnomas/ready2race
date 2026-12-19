@@ -23,7 +23,7 @@ const OrganizerMembersPage = () => {
     const roleAdministrationProps = useEntityAdministration<RoleDto>(t('role.role'))
 
     return (
-        <Stack spacing={4}>
+        <Stack spacing={{xs: 2, sm: 3}}>
             <PageHeader title={t('organizer.area.members')} subtitle={organizerName} />
             {organizerId !== undefined && user.checkPrivilege(readStaffGlobal) && (
                 <section>

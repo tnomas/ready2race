@@ -1,3 +1,4 @@
+import {DisclosureGroup} from '@components/ui/DisclosureGroup'
 import {PersonalChecklist} from './PersonalChecklist'
 import {OfficeCheck} from '../../learn/OfficeCheck'
 import {useGuideSource} from '../../learn/useGuideSource'
@@ -192,8 +193,8 @@ const EventStartPage = ({
                 meta={meta}
                 actions={actions}
             />
-            <Stack spacing={3}>
-                <Stack spacing={1} sx={{'&:empty': {display: 'none'}}}>
+            <Stack useFlexGap gap={{xs: 2, sm: 2.5}}>
+                <DisclosureGroup key={event.id}>
                     {user.loggedIn && (
                         <PersonalChecklist
                             key={JSON.stringify([user.id, event.id])}
@@ -210,7 +211,7 @@ const EventStartPage = ({
                             apps.find(a => a.id === 'raceOffice')?.visibleAreas.map(a => a.id) ?? []
                         }
                     />
-                </Stack>
+                </DisclosureGroup>
                 {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
                 )}
@@ -235,7 +236,7 @@ const EventStartPage = ({
                         sx={{
                             display: 'grid',
                             gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 340px),1fr))',
-                            gap: 2,
+                            gap: {xs: 1.5, sm: 2},
                         }}>
                         {apps.map(app => (
                             <AppRow
@@ -326,8 +327,8 @@ const AppRow = ({
             sx={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 2,
-                p: 2.5,
+                gap: {xs: 1.5, sm: 2},
+                p: {xs: 1.5, sm: 2},
                 minWidth: 0,
                 gridColumn: office ? '1 / -1' : undefined,
                 borderColor: office ? 'primary.main' : 'divider',
@@ -335,7 +336,8 @@ const AppRow = ({
             }}>
             <Stack
                 direction={'row'}
-                spacing={2}
+                useFlexGap
+                gap={{xs: 1.5, sm: 2}}
                 alignItems="flex-start"
                 sx={{flex: 1, minWidth: 0}}>
                 <Box
@@ -353,7 +355,12 @@ const AppRow = ({
                     <Icon />
                 </Box>
                 <Box sx={{minWidth: 0}}>
-                    <Stack direction={'row'} spacing={1} alignItems={'center'}>
+                    <Stack
+                        direction="row"
+                        flexWrap="wrap"
+                        gap={0.75}
+                        alignItems="center"
+                        sx={{overflowWrap: 'anywhere'}}>
                         <Typography variant={'subtitle1'} component={'h2'} sx={{fontWeight: 600}}>
                             {t(app.nameKey)}
                         </Typography>
@@ -397,7 +404,10 @@ const AppRow = ({
                                 sx={{
                                     minHeight: 44,
                                     justifyContent: {xs: 'flex-start', sm: 'center'},
-                                    flex: {xs: '1 1 43%', sm: '0 1 auto'},
+                                    flex: {xs: '1 1 42%', sm: '0 1 auto'},
+                                    minWidth: 0,
+                                    px: 1,
+                                    overflowWrap: 'anywhere',
                                 }}>
                                 {t(areaNameKey(a))}
                             </AreaButton>

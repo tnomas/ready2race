@@ -1,3 +1,4 @@
+import {useDisclosureState} from '@components/ui/useDisclosureState'
 import {ReleaseCheck} from './ReleaseCheck'
 import {courseHint} from './eventChecks'
 import {useRefreshAfterChange} from '@utils/eventChange/useRefreshAfterChange'
@@ -10,7 +11,6 @@ import {format} from 'date-fns'
 import {workplaceLinkProps} from '@components/workplace/workplaceWindow'
 import {useAppActive} from '../pages/event/useAppActive'
 import {Box, Button, LinearProgress, Stack, Typography, Alert} from '@mui/material'
-import {useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {getWorkShifts, getCompetitions, getEventSchedule, getEventTimingConfig} from '@api/sdk.gen'
 import type {TimingStationDto, EventDto} from '@api/types.gen'
@@ -81,7 +81,7 @@ function Preparation({
     const user = useUser()
     const {t: label} = useTranslation()
     const id = event.id
-    const [open, setOpen] = useState(false)
+    const [open, setOpen] = useDisclosureState()
     const planning = user.checkPrivilege(updateCompetitionGlobal)
     const execution = user.checkPrivilege(updateExecutionGlobal)
     const loadPlan = open && (planning || execution)

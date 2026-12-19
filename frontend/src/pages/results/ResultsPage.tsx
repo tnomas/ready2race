@@ -296,18 +296,20 @@ const ResultsTabBar = <T extends string>({
             <Tabs
                 value={active}
                 onChange={(_, value: T) => onChange(value)}
-                variant={'fullWidth'}
+                variant={small ? 'scrollable' : 'fullWidth'}
+                scrollButtons="auto"
+                allowScrollButtonsMobile
                 aria-label={label}>
                 {tabs.map(tab => (
                     <Tab
                         key={tab.value}
                         label={tab.label}
-                        icon={tab.icon}
-                        iconPosition={small ? 'top' : 'start'}
+                        icon={small ? undefined : tab.icon}
+                        iconPosition="start"
                         sx={{
                             minWidth: 0,
-                            minHeight: small ? 60 : 52,
-                            px: {xs: 0.5, sm: 2},
+                            minHeight: small ? 44 : 48,
+                            px: {xs: 1.25, sm: 2},
                             fontSize: {xs: '0.8125rem', sm: '0.9375rem'},
                             lineHeight: 1.2,
                             cursor: 'pointer',

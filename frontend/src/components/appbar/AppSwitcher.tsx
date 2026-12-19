@@ -66,17 +66,24 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
                 endIcon={<ArrowDropDown />}
                 sx={{
                     cursor: 'pointer',
-                    minWidth: 0,
+                    minWidth: 44,
+                    minHeight: 44,
                     flexShrink: 0,
-                    maxWidth: compact ? '40vw' : 'none',
+                    maxWidth: compact ? 48 : '22vw',
                     textTransform: 'none',
                     fontWeight: 600,
                     px: 1,
-                    '& .MuiButton-startIcon': compact ? {mr: 0.75} : undefined,
+                    '& .MuiButton-startIcon': compact ? {m: 0} : undefined,
+                    '& .MuiButton-endIcon': compact ? {m: 0} : undefined,
                 }}>
                 <Box
                     component={'span'}
-                    sx={{whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden'}}>
+                    sx={{
+                        display: compact ? 'none' : 'block',
+                        whiteSpace: 'nowrap',
+                        textOverflow: 'ellipsis',
+                        overflow: 'hidden',
+                    }}>
                     {label}
                 </Box>
             </Button>

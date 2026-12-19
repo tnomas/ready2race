@@ -93,7 +93,12 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
         <Stack
             direction={'row'}
             spacing={1.5}
-            sx={{flexShrink: 0, typography: 'body2', '& a': {fontSize: 'inherit'}}}>
+            sx={{
+                minWidth: 0,
+                overflowWrap: 'anywhere',
+                typography: 'body2',
+                '& a': {fontSize: 'inherit'},
+            }}>
             {canCall && m.competitionId && (
                 <TextLink
                     to={'/event/$eventId/competition/$competitionId'}
@@ -194,7 +199,14 @@ const RaceDayBand = ({eventId, challengeEvent, schedule, version, matchCall, now
                 <Typography
                     variant={'body2'}
                     color={'text.secondary'}
-                    sx={{display: 'flex', alignItems: 'center', gap: 0.75, flex: '1 1 16rem'}}>
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.75,
+                        flex: '1 1 16rem',
+                        minWidth: 0,
+                        overflowWrap: 'anywhere',
+                    }}>
                     <AutoModeOutlined
                         fontSize={'small'}
                         color={model.automatic === 'off' ? 'disabled' : 'success'}

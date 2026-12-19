@@ -553,7 +553,7 @@ const RegistrationPage = () => {
                     </Stepper>
 
                     <FormContainer formContext={formContext} onSuccess={handleSubmit}>
-                        <Stack spacing={4}>
+                        <Stack spacing={{xs: 2, sm: 3}}>
                             {getStepContent(currentStep)}
 
                             {currentStep !== RegistrationStep.REGISTRATION_TYPE && (

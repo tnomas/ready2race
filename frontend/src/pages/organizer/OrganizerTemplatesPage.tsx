@@ -261,7 +261,7 @@ const OrganizerTemplatesPage = () => {
                     {t(OFFICE_TAB_TEXT_KEYS[activeTab].description)}
                 </Typography>
                 <Suspense fallback={<LoadingState />}>
-                    <Stack spacing={4}>{panel}</Stack>
+                    <Stack spacing={{xs: 2, sm: 3}}>{panel}</Stack>
                 </Suspense>
             </Box>
         </Box>

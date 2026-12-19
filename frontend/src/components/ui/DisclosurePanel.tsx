@@ -19,6 +19,7 @@ export function DisclosurePanel({
     return (
         <Box
             component="section"
+            data-disclosure=""
             aria-labelledby={heading}
             sx={{
                 border: 1,
@@ -47,7 +48,7 @@ export function DisclosurePanel({
                 endIcon={<ExpandMore sx={{transform: open ? 'rotate(180deg)' : 'none'}} />}>
                 {title}
             </Button>
-            <Box id={id} hidden={!open}>
+            <Box id={id} role="region" aria-labelledby={heading} hidden={!open}>
                 {open && children}
             </Box>
         </Box>

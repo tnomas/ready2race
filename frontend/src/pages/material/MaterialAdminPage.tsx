@@ -24,7 +24,7 @@ const MaterialAdminPage = () => {
     return (
         <Box>
             <PageHeader title={t('material.admin.title')} subtitle={t('material.admin.subtitle')} />
-            <Stack spacing={4}>
+            <Stack spacing={{xs: 2, sm: 3}}>
                 <MaterialProviderTable
                     {...providerAdministrationProps.table}
                     title={t('material.provider.providers')}

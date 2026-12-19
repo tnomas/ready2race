@@ -71,7 +71,7 @@ const SelectResultsEventPage = () => {
                     <EmptyState icon={<EventAvailable />} title={t('results.noEvents')} />
                 </Card>
             ) : (
-                <Stack spacing={4}>
+                <Stack spacing={{xs: 2, sm: 3}}>
                     {PHASES.filter(phase => groups[phase.key].length > 0).map(phase => (
                         <Box component={'section'} key={phase.key}>
                             <SectionHeader title={t(phase.labelKey)} />

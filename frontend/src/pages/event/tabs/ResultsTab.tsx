@@ -104,8 +104,13 @@ const ResultsTab = ({event}: Props) => {
     const showParticipation =
         can('sendParticipationCertificates') || can('downloadParticipationCertificates')
 
-    const cardSx = {p: 2} as const
-    const buttonRowSx = {display: 'flex', flexWrap: 'wrap', gap: 1} as const
+    const cardSx = {p: {xs: 1.5, sm: 2}} as const
+    const buttonRowSx = {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 1,
+        '& > .MuiButton-root': {flex: {xs: '1 1 auto', sm: '0 1 auto'}, minHeight: 44},
+    } as const
 
     return (
         <Stack spacing={2}>

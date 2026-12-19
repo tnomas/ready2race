@@ -1,3 +1,4 @@
+import {headerActions} from './headerActions'
 import {ReactNode} from 'react'
 import {Box, Breadcrumbs, Stack, Typography, useMediaQuery, useTheme} from '@mui/material'
 import {ArrowBack} from '@mui/icons-material'
@@ -58,7 +59,9 @@ export const PageHeader = ({
     const crumbs = breadcrumbs ? finalizeTrail(breadcrumbs) : []
 
     return (
-        <Box component={'header'} sx={{mb: 3}}>
+        <Box
+            component={'header'}
+            sx={{mb: {xs: 2, sm: 2.5}, minWidth: 0, '&:has(+ .MuiTabs-root)': {mb: 1}}}>
             {crumbs.length > 1 && (
                 <Breadcrumbs
                     aria-label={t('pageHeader.breadcrumbs')}
@@ -66,8 +69,13 @@ export const PageHeader = ({
                     maxItems={narrow ? 2 : 8}
                     itemsBeforeCollapse={1}
                     itemsAfterCollapse={1}
-                    sx={{mb: 1, color: 'text.secondary'}}>
-                    {crumbs.map((crumb, index) =>
+                    sx={{
+                        mb: 1,
+                        color: 'text.secondary',
+                        '& .MuiBreadcrumbs-li': {minWidth: 0, maxWidth: '100%'},
+                        '& .MuiBreadcrumbs-separator': {mx: 0.75},
+                    }}>
+                    {(narrow ? crumbs.slice(0, -1) : crumbs).map((crumb, index) =>
                         crumb.current || !crumb.link ? (
                             <Typography
                                 key={index}
@@ -91,11 +99,16 @@ export const PageHeader = ({
                 </Breadcrumbs>
             )}
             <Stack
-                direction={{xs: 'column', sm: 'row'}}
-                alignItems={{xs: 'stretch', sm: 'flex-start'}}
+                direction="row"
+                flexWrap="wrap"
+                alignItems="center"
                 justifyContent={'space-between'}
-                gap={2}>
-                <Stack direction={'row'} alignItems={'flex-start'} gap={1} sx={{minWidth: 0}}>
+                gap={1.5}>
+                <Stack
+                    direction={'row'}
+                    alignItems={'flex-start'}
+                    gap={1}
+                    sx={{flex: '1 1 auto', minWidth: {xs: '6rem', sm: '14rem'}}}>
                     {back && (
                         <IconButtonLink
                             to={back.to}
@@ -109,11 +122,26 @@ export const PageHeader = ({
                     )}
                     <Box sx={{minWidth: 0}}>
                         <Stack direction={'row'} alignItems={'center'} flexWrap={'wrap'} gap={1}>
-                            <Typography variant={'h1'} sx={{overflowWrap: 'anywhere'}}>
+                            <Typography
+                                variant={'h1'}
+                                sx={{overflowWrap: 'anywhere', letterSpacing: '-0.018em'}}>
                                 {title}
                             </Typography>
                             {meta && (
-                                <Stack direction={'row'} gap={1} flexWrap={'wrap'}>
+                                <Stack
+                                    direction="row"
+                                    gap={0.75}
+                                    flexWrap="wrap"
+                                    sx={{
+                                        minWidth: 0,
+                                        maxWidth: '100%',
+                                        '&:empty': {display: 'none'},
+                                        '& .MuiChip-root': {height: 'auto', minHeight: 24},
+                                        '& .MuiChip-label': {
+                                            whiteSpace: 'normal',
+                                            overflowWrap: 'anywhere',
+                                        },
+                                    }}>
                                     {meta}
                                 </Stack>
                             )}
@@ -123,7 +151,7 @@ export const PageHeader = ({
                                 variant={'body2'}
                                 color={'text.secondary'}
                                 component={'div'}
-                                sx={{mt: 0.5}}>
+                                sx={{mt: 0.5, overflowWrap: 'anywhere'}}>
                                 {subtitle}
                             </Typography>
                         )}
@@ -131,10 +159,14 @@ export const PageHeader = ({
                 </Stack>
                 {actions && (
                     <Stack
-                        direction={{xs: 'column', sm: 'row'}}
+                        direction="row"
+                        flexWrap="wrap"
                         gap={1}
-                        flexShrink={0}
-                        sx={{'& > .MuiButton-root': {width: {xs: '100%', sm: 'auto'}}}}>
+                        sx={{
+                            ...headerActions,
+                            width: 'auto',
+                            flex: {xs: '1 1 auto', sm: '0 1 auto'},
+                        }}>
                         {actions}
                     </Stack>
                 )}

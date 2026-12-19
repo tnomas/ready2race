@@ -1,4 +1,8 @@
 {
+  "layoutTools": {
+    "tools": "Weitere Werkzeuge",
+    "schedule": "Zeitplanwerkzeuge"
+  },
   "reuseEvent": {
     "action": "Ort und Apps als Vorlage verwenden",
     "hint": "Aus „{{name}}“ sind nur Ort und Apps vorbelegt. Vergib einen neuen Namen und prüfe die Auswahl. Termine, Wettkämpfe, Meldungen, Ergebnisse und Rechnungen bleiben bei der bisherigen Veranstaltung."

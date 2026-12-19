@@ -14,8 +14,8 @@ import {
     useMediaQuery,
     useTheme,
 } from '@mui/material'
-import {useContext, useEffect, useState} from 'react'
-import {Login, Menu, MenuOpen} from '@mui/icons-material'
+import {useContext, useEffect, useState, useId, useRef} from 'react'
+import {Login, Menu, MenuOpen, MoreHoriz, Close} from '@mui/icons-material'
 import UserWidget from '@components/appbar/UserWidget.tsx'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
@@ -79,6 +79,9 @@ const RootLayoutFrame = () => {
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.down('md'))
     const isPhone = useMediaQuery(theme.breakpoints.down('sm'))
+    const [toolsOpen, setToolsOpen] = useState(false)
+    const toolsId = useId()
+    const toolsButton = useRef<HTMLButtonElement>(null)
     const [drawerExpanded, setDrawerExpanded] = useState(!isMobile)
     const user = useUser()
     const {location: eventLoc, place} = useEventPlace()
@@ -126,8 +129,19 @@ const RootLayoutFrame = () => {
         if (isMobile) {
             setDrawerExpanded(false)
         }
-    }, [location.pathname, isMobile])
+    }, [location.href, isMobile])
 
+    useEffect(() => setToolsOpen(false), [location.href, isPhone])
+    const compactTools = isPhone && user.loggedIn && !isFullscreenWorkplace
+    const tools = (
+        <>
+            {eventLoc && user.loggedIn && (
+                <AppSettingsButton eventId={eventLoc.eventId} location={eventLoc} place={place} />
+            )}
+            {user.loggedIn && !isFullscreenWorkplace && <HelpButton />}
+            {!languageSet && <LanguageWidget />}
+        </>
+    )
     const showModeChip = Config.mode === 'development' || Config.mode === 'test'
 
     return (
@@ -142,32 +156,44 @@ const RootLayoutFrame = () => {
                     colorScheme: theme => (frameCovered ? 'light' : theme.palette.mode),
                 }}>
                 {!frameCovered && (
-                    <AppBar position={'static'}>
+                    <AppBar
+                        position="static"
+                        sx={{
+                            pt: 'env(safe-area-inset-top)',
+                            pl: 'env(safe-area-inset-left)',
+                            pr: 'env(safe-area-inset-right)',
+                        }}
+                        onKeyDown={e => {
+                            if (
+                                e.key === 'Escape' &&
+                                toolsOpen &&
+                                !e.defaultPrevented &&
+                                e.currentTarget.contains(e.target as Node)
+                            ) {
+                                setToolsOpen(false)
+                                toolsButton.current?.focus()
+                            }
+                        }}>
                         <Toolbar
                             sx={{
                                 justifyContent: 'space-between',
-                                gap: 1,
-                                ...(eventLoc && user.loggedIn
-                                    ? {
-                                          flexWrap: {xs: 'wrap', sm: 'nowrap'},
-                                          py: {xs: 0.5, sm: 0},
-                                          rowGap: 0,
-                                      }
-                                    : {}),
+                                gap: {xs: 0, sm: 1},
+                                px: {xs: 1, sm: 2, md: 3},
+                                minHeight: {xs: 52, sm: 60},
+                                '& .MuiIconButton-root': {minWidth: 44, minHeight: 44},
                             }}>
                             <Stack
                                 direction={'row'}
-                                spacing={{xs: 1, sm: 2}}
+                                useFlexGap
+                                gap={{xs: 0, sm: 1, lg: 2}}
                                 alignItems={'center'}
                                 sx={{
                                     minWidth: 0,
-                                    ...(eventLoc && user.loggedIn
-                                        ? {width: {xs: '100%', sm: 'auto'}}
-                                        : {}),
+                                    flex: 1,
                                 }}>
                                 {isMobile && showSidebar && (
                                     <IconButton
-                                        edge={'start'}
+                                        sx={{flexShrink: 0}}
                                         aria-label={
                                             drawerExpanded
                                                 ? t('navigation.sidebar.collapse')
@@ -187,12 +213,15 @@ const RootLayoutFrame = () => {
                                             theme.palette.mode === 'dark'
                                                 ? 'brightness(0) invert(1)'
                                                 : undefined,
-                                        height: {xs: 24, sm: 32, md: 40},
+                                        height: {xs: 24, sm: 32},
+                                        maxWidth: {xs: '35vw', md: 150},
+                                        objectFit: 'contain',
                                         width: 'auto',
                                         // Unter md braucht die Veranstaltung den Platz.
                                         display: {
                                             xs: user.loggedIn ? 'none' : 'block',
-                                            md: 'block',
+                                            md: customLogo && user.loggedIn ? 'none' : 'block',
+                                            lg: 'block',
                                         },
                                     }}
                                 />
@@ -201,14 +230,19 @@ const RootLayoutFrame = () => {
                                         <Typography
                                             variant={'subtitle2'}
                                             color={'text.secondary'}
-                                            sx={{display: {xs: 'none', sm: 'block'}}}>
+                                            sx={{display: {xs: 'none', lg: 'block'}}}>
                                             {t('common.for')}
                                         </Typography>
                                         <Box
                                             component={'img'}
                                             src={customLogo}
                                             alt={'Custom Logo'}
-                                            sx={{height: {xs: 24, sm: 32, md: 40}, width: 'auto'}}
+                                            sx={{
+                                                height: {xs: 24, sm: 32},
+                                                width: 'auto',
+                                                maxWidth: {xs: '24vw', md: 112},
+                                                objectFit: 'contain',
+                                            }}
                                         />
                                     </>
                                 )}
@@ -217,7 +251,7 @@ const RootLayoutFrame = () => {
                                         direction={'row'}
                                         alignItems={'center'}
                                         spacing={0.5}
-                                        sx={{minWidth: 0, pl: {xs: 0, sm: 1}}}>
+                                        sx={{minWidth: 0, flex: 1}}>
                                         <Divider
                                             orientation={'vertical'}
                                             flexItem
@@ -237,7 +271,7 @@ const RootLayoutFrame = () => {
                                         )}
                                     </Stack>
                                 )}
-                                {showModeChip && !isMobile && (
+                                {showModeChip && !isMobile && !eventLoc && (
                                     <Chip
                                         size={'small'}
                                         label={
@@ -252,26 +286,44 @@ const RootLayoutFrame = () => {
                             </Stack>
                             <Stack
                                 direction={'row'}
-                                spacing={{xs: 0, md: 1}}
+                                useFlexGap
+                                gap={{xs: 0, lg: 0.5}}
                                 alignItems={'center'}
                                 sx={{flexShrink: 0, ml: 'auto'}}>
-                                {eventLoc !== null && user.loggedIn && (
-                                    <AppSettingsButton
-                                        eventId={eventLoc.eventId}
-                                        location={eventLoc}
-                                        place={place}
-                                    />
+                                {user.loggedIn && !isFullscreenWorkplace && <QuickJump />}
+                                {compactTools ? (
+                                    <IconButton
+                                        ref={toolsButton}
+                                        aria-label={t('layoutTools.tools')}
+                                        aria-expanded={toolsOpen}
+                                        aria-controls={toolsId}
+                                        onClick={() => setToolsOpen(v => !v)}>
+                                        {toolsOpen ? <Close /> : <MoreHoriz />}
+                                    </IconButton>
+                                ) : (
+                                    tools
                                 )}
-                                {user.loggedIn && !isFullscreenWorkplace && (
-                                    <>
-                                        <QuickJump />
-                                        <HelpButton />
-                                    </>
-                                )}
-                                {!languageSet && <LanguageWidget />}
                                 <UserWidget />
                             </Stack>
                         </Toolbar>
+                        {compactTools && (
+                            <Stack
+                                id={toolsId}
+                                direction="row"
+                                alignItems="center"
+                                sx={{
+                                    display: toolsOpen ? 'flex' : 'none',
+                                    borderTop: 1,
+                                    borderColor: 'divider',
+                                    px: 1,
+                                    '& .MuiIconButton-root': {minWidth: 44, minHeight: 44},
+                                }}>
+                                <Typography variant="body2" sx={{flex: 1, pl: 1}}>
+                                    {t('layoutTools.tools')}
+                                </Typography>
+                                {tools}
+                            </Stack>
+                        )}
                     </AppBar>
                 )}
                 <Box sx={{display: 'flex', position: 'relative', flex: 1}}>
@@ -320,7 +372,14 @@ const RootLayoutFrame = () => {
                         key={eventId ?? 'management'}
                         sx={{
                             ...legacySurface,
-                            padding: {xs: 2, sm: 3, md: 4},
+                            px: {xs: 2, sm: 3, lg: 4},
+                            py: {xs: 2, sm: 2.5, lg: 3},
+                            '@supports (padding: max(0px))': {
+                                pl: 'max(var(--page-edge), env(safe-area-inset-left))',
+                                pr: 'max(var(--page-edge), env(safe-area-inset-right))',
+                                pb: 'max(24px, env(safe-area-inset-bottom))',
+                            },
+                            '--page-edge': {xs: '16px', sm: '24px', lg: '32px'},
                             boxSizing: 'border-box',
                             flex: 1,
                             minWidth: 0,

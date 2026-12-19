@@ -256,7 +256,7 @@ const EventAreaPage = ({
                 return <CompetitionsAndEventDays isChallengeEvent={event.challengeEvent} />
             case 'registrations':
                 return (
-                    <Stack spacing={3}>
+                    <Stack spacing={{xs: 2, sm: 3}}>
                         {place?.app.id === 'club' && <EventDetails event={event} />}
                         <EventRegistrations
                             registrationsFinalized={event.registrationsFinalized}
@@ -271,7 +271,7 @@ const EventAreaPage = ({
                 return <InvoicesTab event={event} reloadEvent={reloadEvent} />
             case 'schedule':
                 return (
-                    <Stack spacing={3}>
+                    <Stack spacing={{xs: 2, sm: 3}}>
                         {/* Der geschaltete Hinweis für alle steht über dem Band, wie auf den
                             Anzeigen; geschaltet wird er über „Hinweis schalten" im Kopf. */}
                         {event.notice && <EventNoticeBanner notice={event.notice} />}
@@ -300,7 +300,7 @@ const EventAreaPage = ({
                     }
                     variant={'scrollable'}
                     allowScrollButtonsMobile
-                    sx={{mb: 3, borderBottom: 1, borderColor: 'divider'}}>
+                    sx={{mb: 2, borderBottom: 1, borderColor: 'divider'}}>
                     {views.map(view => (
                         <Tab
                             key={view}

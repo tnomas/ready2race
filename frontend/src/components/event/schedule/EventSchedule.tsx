@@ -6,7 +6,7 @@ import type {NetworkError} from '@utils/hooks'
 import {StartCheck} from '../../../learn/StartCheck'
 import {ErrorState} from '@components/ui'
 import {PlanTools} from '../../../learn/Rehearsal'
-import {useEffect, useMemo, useRef, useState} from 'react'
+import {useId, useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {
     Alert,
@@ -36,6 +36,7 @@ import {
     Edit,
     EventBusy,
     EventRepeat,
+    ExpandMore,
     OpenInNew,
     PlayArrow,
     Replay,
@@ -147,6 +148,8 @@ const EventSchedule = ({event}: Props) => {
     const canEdit = user.checkPrivilege(updateExecutionGlobal)
 
     // Eingaben vor automatischem Austausch der zugrunde liegenden Listen schützen.
+    const toolsId = useId()
+    const [toolsOpen, setToolsOpen] = useState(false)
     const [dialogOpen, setDialogOpen] = useState(false)
     const [shiftDialogOpen, setShiftDialogOpen] = useState(false)
     // Der eben entfallene Slot, solange das Vorziehen angeboten wird - undefined heißt "kein
@@ -530,7 +533,7 @@ const EventSchedule = ({event}: Props) => {
     // Der eigentliche Zeitplan — im Normalfall die ganze Tab-Fläche, im Veranstaltungs-Modus die
     // linke Spalte des Splits.
     const editor = offline ? null : (
-        <Stack spacing={4}>
+        <Stack spacing={{xs: 1.5, sm: 2}} sx={{minWidth: 0}}>
             {/* Band „Jetzt" (Design 5.5): was gerade ist, was die Automatik tut, wo ein Handgriff
                 nötig ist. Ersetzt seit dem 14.11.2026 den Dialog „Laufende Läufe verwalten". */}
             {data && (
@@ -551,8 +554,8 @@ const EventSchedule = ({event}: Props) => {
                 justifyContent={'space-between'}
                 alignItems={'center'}
                 flexWrap={'wrap'}
-                rowGap={1}>
-                <Stack direction={'row'} spacing={2} alignItems={'center'}>
+                gap={1}>
+                <Stack direction="row" useFlexGap gap={1} flexWrap="wrap" alignItems="center">
                     <Typography variant={'h2'}>{t('event.schedule.tab')}</Typography>
                     {delay && (
                         <Chip
@@ -570,53 +573,91 @@ const EventSchedule = ({event}: Props) => {
                     )}
                 </Stack>
                 <Stack
-                    direction={'row'}
-                    spacing={2}
-                    alignItems={'center'}
-                    flexWrap={'wrap'}
-                    rowGap={1}
-                    justifyContent={'flex-end'}>
+                    direction="row"
+                    useFlexGap
+                    gap={1}
+                    flexWrap="wrap"
+                    alignItems="center"
+                    sx={{display: 'contents'}}>
                     {canEdit && (
                         <>
-                            <StartCheck eventId={eventId} />
-                            <ScheduleStartlistExportButton eventId={eventId} />
-                            <Button variant={'outlined'} onClick={openImportDialog}>
-                                {t('event.schedule.import')}
+                            <Button
+                                sx={{ml: 'auto', minHeight: 44}}
+                                aria-expanded={toolsOpen}
+                                aria-controls={toolsId}
+                                onClick={() => setToolsOpen(v => !v)}
+                                endIcon={
+                                    <ExpandMore
+                                        sx={{transform: toolsOpen ? 'rotate(180deg)' : 'none'}}
+                                    />
+                                }>
+                                {t('layoutTools.schedule')}
                             </Button>
                             <Button
-                                variant={'outlined'}
+                                sx={{width: {xs: '100%', sm: 'auto'}, minHeight: 44}}
+                                variant="outlined"
                                 startIcon={<Add />}
                                 onClick={openAddDialog}>
                                 {t('event.schedule.addSlot')}
                             </Button>
                         </>
                     )}
-                    <Tooltip
-                        title={
-                            !wideEnoughForEventMode
-                                ? t('event.schedule.eventMode.tooSmall')
-                                : eventModeStored
-                                  ? t('event.schedule.eventMode.disable')
-                                  : t('event.schedule.eventMode.enable')
-                        }>
-                        {/* Das span trägt den Tooltip auch am disabled-Button — der erklärt
-                            gerade dann, warum sich der Modus hier nicht einschalten lässt. */}
-                        <Box component={'span'}>
+                    {wideEnoughForEventMode && (
+                        <Tooltip
+                            title={
+                                eventMode
+                                    ? t('event.schedule.eventMode.disable')
+                                    : t('event.schedule.eventMode.enable')
+                            }>
                             <IconButton
                                 aria-label={
                                     eventMode
                                         ? t('event.schedule.eventMode.disable')
                                         : t('event.schedule.eventMode.enable')
                                 }
-                                disabled={!wideEnoughForEventMode}
                                 color={eventMode ? 'primary' : 'default'}
                                 onClick={() => setEventModeStored(!eventModeStored)}>
                                 <ViewSidebarOutlined />
                             </IconButton>
-                        </Box>
-                    </Tooltip>
+                        </Tooltip>
+                    )}
                 </Stack>
             </Stack>
+            {canEdit && (
+                <Box
+                    id={toolsId}
+                    hidden={!toolsOpen}
+                    sx={{
+                        '&[hidden]': {display: 'none'},
+                        p: 1.5,
+                        bgcolor: 'background.paper',
+                        border: 1,
+                        borderColor: 'divider',
+                        borderRadius: 1.5,
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: 1,
+                        '& > .MuiButton-root': {flex: {xs: '1 1 100%', sm: '0 1 auto'}},
+                        '& > .MuiStack-root': {
+                            maxWidth: '100%',
+                            '& > .MuiButton-root': {flexGrow: {xs: 1, sm: 0}},
+                        },
+                    }}>
+                    <StartCheck eventId={eventId} />
+                    <ScheduleStartlistExportButton eventId={eventId} />
+                    <Button variant="outlined" onClick={openImportDialog}>
+                        {t('event.schedule.import')}
+                    </Button>
+                    {snapshot && snapshot.schedule.slots.length > 0 && (
+                        <PlanTools
+                            name={event.name}
+                            schedule={snapshot.schedule}
+                            asOf={snapshot.asOf}
+                        />
+                    )}
+                </Box>
+            )}
             {!data && pending && <Throbber />}
             {data && daySections.length === 0 && (
                 <Typography color={'text.secondary'}>{t('event.schedule.noSlots')}</Typography>
@@ -644,6 +685,8 @@ const EventSchedule = ({event}: Props) => {
                         direction={'row'}
                         justifyContent={'space-between'}
                         alignItems={'center'}
+                        flexWrap="wrap"
+                        gap={1}
                         sx={{mb: 1}}>
                         <Typography variant={'h3'}>
                             {format(new Date(section.date), t('format.date'))}
@@ -1286,7 +1329,7 @@ const EventSchedule = ({event}: Props) => {
     const scheduleContent = (
         <Stack spacing={2}>
             {offline && <ErrorState onRetry={reload} message={t('operations.scheduleOffline')} />}
-            {canEdit && snapshot && snapshot.schedule.slots.length > 0 && (
+            {offline && canEdit && snapshot && snapshot.schedule.slots.length > 0 && (
                 <PlanTools name={event.name} schedule={snapshot.schedule} asOf={snapshot.asOf} />
             )}
             {run && data && !offline && !target && (

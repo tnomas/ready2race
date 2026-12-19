@@ -34,8 +34,10 @@ const ResultsLayout = () => {
                         minHeight: '100vh',
                         display: 'flex',
                         flexDirection: 'column',
-                        py: {xs: 1, sm: 3},
-                        px: {xs: 2, sm: 3},
+                        pt: 'max(8px, env(safe-area-inset-top))',
+                        pb: 'max(24px, env(safe-area-inset-bottom))',
+                        pl: 'max(16px, env(safe-area-inset-left))',
+                        pr: 'max(16px, env(safe-area-inset-right))',
                     }}>
                     <Box
                         component="main"

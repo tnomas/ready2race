@@ -61,7 +61,7 @@ const WorkplaceBar = ({
             alignItems={'center'}
             flexWrap={'wrap'}
             useFlexGap
-            columnGap={1.5}
+            columnGap={{xs: 0.75, sm: 1.5}}
             rowGap={0.5}
             data-workplace-bar
             sx={[
@@ -78,7 +78,7 @@ const WorkplaceBar = ({
             <Box
                 sx={{
                     minWidth: 0,
-                    flex: children ? {xs: '1 1 0', md: '0 1 auto'} : '1 1 0',
+                    flex: {xs: '1 1 8rem', md: children ? '0 1 auto' : '1 1 0'},
                 }}>
                 <Typography
                     component={'h1'}
@@ -112,7 +112,18 @@ const WorkplaceBar = ({
                 direction={'row'}
                 alignItems={'center'}
                 spacing={0.5}
-                sx={{flexShrink: 0, ml: 'auto', minWidth: 0}}>
+                sx={{
+                    flexShrink: 0,
+                    ml: 'auto',
+                    minWidth: 0,
+                    maxWidth: '100%',
+                    flexWrap: 'wrap',
+                    justifyContent: 'flex-end',
+                    '& .MuiIconButton-root': {
+                        minWidth: {xs: 44, sm: 40},
+                        minHeight: {xs: 44, sm: 40},
+                    },
+                }}>
                 {status && (
                     <Stack direction={'row'} alignItems={'center'} spacing={0.5} sx={{minWidth: 0}}>
                         {status}

@@ -1,4 +1,8 @@
 {
+  "layoutTools": {
+    "tools": "More tools",
+    "schedule": "Schedule tools"
+  },
   "reuseEvent": {
     "action": "Reuse location and apps",
     "hint": "Only the location and apps from “{{name}}” are prefilled. Enter a new name and review your selection. Dates, competitions, entries, results and invoices stay with the original event."

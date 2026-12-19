@@ -1,3 +1,4 @@
+import {useDisclosureState} from '@components/ui/useDisclosureState'
 import {useState} from 'react'
 import {Alert, Box, Checkbox, FormControlLabel, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
@@ -17,7 +18,7 @@ export function PersonalChecklist({
     eventId: string
 }) {
     const {t} = useTranslation()
-    const [open, setOpen] = useState(false)
+    const [open, setOpen] = useDisclosureState()
     const areas = apps.flatMap(app => app.visibleAreas)
     const checks = personalChecks(browserStore(), userId, eventId)
     const [changes, setChanges] = useState<Partial<Record<EventAreaId, boolean>>>({})

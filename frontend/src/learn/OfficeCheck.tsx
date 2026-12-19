@@ -1,4 +1,5 @@
-import {useState, type ReactNode} from 'react'
+import {useDisclosureState} from '@components/ui/useDisclosureState'
+import {type ReactNode} from 'react'
 import {Box, Stack, Button, Typography, Alert, LinearProgress} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext'
@@ -23,7 +24,7 @@ type Access = ReturnType<typeof officeAccess>
 export function OfficeCheck({event, areas}: {event: EventDto; areas: string[]}) {
     const user = useUser()
     const {t} = useTranslation()
-    const [open, setOpen] = useState(false)
+    const [open, setOpen] = useDisclosureState()
     const access = officeAccess(areas, !!event.challengeEvent, user.checkPrivilege)
     if (!access.cash && !access.entries && !access.results) return null
     return (

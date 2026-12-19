@@ -141,12 +141,14 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                 sx={{
                     cursor: 'pointer',
                     minWidth: 0,
-                    maxWidth: compact ? '46vw' : 360,
+                    maxWidth: 360,
+                    minHeight: 44,
+                    flex: compact ? 1 : undefined,
                     justifyContent: 'flex-start',
                     textTransform: 'none',
                     fontWeight: 700,
                     fontSize: compact ? '0.875rem' : '1rem',
-                    px: 1,
+                    px: compact ? 0.5 : 1,
                     '& .MuiButton-startIcon': {display: compact ? 'none' : 'inherit'},
                 }}>
                 <Box

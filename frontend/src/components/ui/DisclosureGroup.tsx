@@ -1,0 +1,51 @@
+import {useState, type ReactNode} from 'react'
+import {Box} from '@mui/material'
+import {Group} from './useDisclosureState'
+export function DisclosureGroup({children}: {children: ReactNode}) {
+    const [active, select] = useState<string | null>(null)
+    return (
+        <Group.Provider value={{active, select}}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'stretch',
+                    minWidth: 0,
+                    bgcolor: 'background.paper',
+                    border: 1,
+                    borderColor: 'divider',
+                    borderRadius: 1.5,
+                    '&:empty': {display: 'none'},
+                    '& > [data-disclosure]': {display: 'contents'},
+                    '& > :not([data-disclosure])': {width: '100%'},
+                    '& > [data-disclosure] > button': {
+                        flex: {xs: '1 1 100%', md: '1 1 0'},
+                        minWidth: 0,
+                        minHeight: 48,
+                        py: 1,
+                        px: {xs: 1.5, md: 2},
+                        color: 'text.primary',
+                        borderRadius: 1.25,
+                        '&[aria-expanded=true]': {bgcolor: 'action.selected', color: 'primaryText'},
+                    },
+                    '& > [data-disclosure] + [data-disclosure] > button': {
+                        borderTop: {xs: 1, md: 0},
+                        borderLeft: {xs: 0, md: 1},
+                        borderColor: {xs: 'divider', md: 'divider'},
+                        borderRadius: 0,
+                    },
+                    '& > [data-disclosure] > [role=region]': {
+                        order: {xs: 0, md: 1},
+                        width: '100%',
+                        minWidth: 0,
+                        pt: 1.5,
+                        borderTop: 1,
+                        borderColor: 'divider',
+                        overflowWrap: 'anywhere',
+                    },
+                }}>
+                {children}
+            </Box>
+        </Group.Provider>
+    )
+}

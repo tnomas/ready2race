@@ -1,11 +1,13 @@
+import {DisclosureGroup} from './DisclosureGroup'
+import {useDisclosureState} from './useDisclosureState'
 // @vitest-environment jsdom
-import {createElement, useState} from 'react'
+import {createElement} from 'react'
 import {fireEvent, render} from '@testing-library/react'
 import {expect, it} from 'vitest'
 import {DisclosurePanel} from './DisclosurePanel'
 
 function Panel({title}: {title: string}) {
-    const [open, setOpen] = useState(false)
+    const [open, setOpen] = useDisclosureState()
     return createElement(DisclosurePanel, {
         title,
         open,
@@ -37,6 +39,31 @@ it('verknüpft mehrere Schalter eindeutig und entfernt geschlossene Inhalte', ()
         fireEvent.click(office)
         expect(target?.hidden).toBe(true)
         expect(target?.childElementCount).toBe(0)
+    } finally {
+        view.unmount()
+    }
+})
+
+it('hält nur einen Prüfbereich offen und entfernt dessen Inhalte beim Wechsel', () => {
+    const view = render(
+        createElement(DisclosureGroup, {
+            children: [
+                createElement(Panel, {key: 'a', title: 'Büro'}),
+                createElement(Panel, {key: 'b', title: 'Runden'}),
+            ],
+        }),
+    )
+    try {
+        const office = view.getByRole('button', {name: 'Büro'})
+        const rounds = view.getByRole('button', {name: 'Runden'})
+        fireEvent.click(office)
+        expect(view.getByText('Inhalt Büro')).toBeTruthy()
+        fireEvent.click(rounds)
+        expect(view.queryByText('Inhalt Büro')).toBeNull()
+        expect(office.getAttribute('aria-expanded')).toBe('false')
+        expect(view.getByText('Inhalt Runden')).toBeTruthy()
+        fireEvent.click(rounds)
+        expect(view.queryByText('Inhalt Runden')).toBeNull()
     } finally {
         view.unmount()
     }

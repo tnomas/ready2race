@@ -1,4 +1,8 @@
 {
+  "layoutTools": {
+    "tools": "Flere værktøjer",
+    "schedule": "Tidsplanværktøjer"
+  },
   "reuseEvent": {
     "action": "Genbrug sted og apps",
     "hint": "Kun sted og apps fra “{{name}}” er udfyldt. Angiv et nyt navn og kontrollér valget. Datoer, konkurrencer, tilmeldinger, resultater og fakturaer forbliver i det oprindelige arrangement."
