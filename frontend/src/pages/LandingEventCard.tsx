@@ -14,13 +14,18 @@ type Props = {
     event: EventPublicDto
     /** Die Veranstaltung läuft heute: Rahmen in Primärfarbe, „Live"-Marke, Ergebnisse als Hauptaktion. */
     live?: boolean
+    /**
+     * Diese Karte trägt die eine gefüllte Hauptaktion der Ansicht (`primaryEventId`): „Ergebnisse &
+     * Live", wenn die Veranstaltung läuft, sonst „Melden". Alle anderen Karten bleiben umrandet.
+     */
+    primary?: boolean
 }
 
 /**
  * Karte einer öffentlichen Veranstaltung auf der Startseite. Führt direkt zu den drei Dingen,
  * die Besucher wollen: Ergebnisse & Live, Meldung (solange offen) und die Detailseite.
  */
-const LandingEventCard = ({event, live = false}: Props) => {
+const LandingEventCard = ({event, live = false, primary = false}: Props) => {
     const {t} = useTranslation()
 
     const dateRange = formatEventDateRange({from: event.eventFrom, to: event.eventTo}, date =>
@@ -128,7 +133,7 @@ const LandingEventCard = ({event, live = false}: Props) => {
                     <ButtonLink
                         to={'/results/event/$eventId'}
                         params={{eventId: event.id}}
-                        variant={live ? 'contained' : 'outlined'}
+                        variant={primary && live ? 'contained' : 'outlined'}
                         startIcon={<EmojiEventsOutlined />}>
                         {t('landing.actions.results')}
                     </ButtonLink>
@@ -137,7 +142,7 @@ const LandingEventCard = ({event, live = false}: Props) => {
                             to={'/event/$eventId/register'}
                             params={{eventId: event.id}}
                             search={event.challengeEvent ? {tab: 'competitions'} : undefined}
-                            variant={live ? 'outlined' : 'contained'}>
+                            variant={primary && !live ? 'contained' : 'outlined'}>
                             {t('landing.actions.register')}
                         </ButtonLink>
                     )}

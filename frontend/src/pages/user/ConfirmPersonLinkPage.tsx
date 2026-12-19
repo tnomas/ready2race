@@ -46,7 +46,7 @@ const ConfirmPersonLinkPage = () => {
     const name = data ? `${data.firstname} ${data.lastname}` : ''
 
     return (
-        <SimpleFormLayout maxWidth={500}>
+        <SimpleFormLayout maxWidth={480}>
             <Stack spacing={3} alignItems={'center'} textAlign={'center'}>
                 <Typography variant="h1">{t('personLink.confirm.title')}</Typography>
                 {!user.loggedIn ? (

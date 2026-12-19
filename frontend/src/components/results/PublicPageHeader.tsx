@@ -1,6 +1,5 @@
 import {ReactNode} from 'react'
 import {Box, Stack, Typography} from '@mui/material'
-import LanguageWidget from '@components/appbar/LanguageWidget.tsx'
 import {primaryTextColor} from '../../theme/themeColors.ts'
 
 type Props = {
@@ -15,10 +14,11 @@ type Props = {
 }
 
 /**
- * Kopf der öffentlichen Seiten (Auswahl und Ergebnisseite): Zurück und Sprache in einer Leiste,
- * darunter ein großer, immer sichtbarer Titel. Früher stand der Veranstaltungsname nur ab `sm`
- * mittig in der Leiste – auf dem Telefon, mit dem die meisten Zuschauer per QR-Code kommen,
- * fehlte er ganz.
+ * Seitenkopf der Ergebnisseiten (Auswahl und Ergebnisseite) unter dem gemeinsamen Kopf der
+ * öffentlichen Seiten (`PublicAppBar`, dort stehen Logo, Sprache und Anmelden): Zurück und die
+ * kleine Zeile in einer Leiste, darunter ein großer, immer sichtbarer Titel. Früher stand der
+ * Veranstaltungsname nur ab `sm` mittig in der Leiste – auf dem Telefon, mit dem die meisten
+ * Zuschauer per QR-Code kommen, fehlte er ganz.
  */
 const PublicPageHeader = ({back, overline, title, meta}: Props) => (
     <Box component={'header'} sx={{mb: {xs: 2, sm: 2.5}}}>
@@ -26,7 +26,6 @@ const PublicPageHeader = ({back, overline, title, meta}: Props) => (
             sx={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
                 minHeight: 48,
                 mx: -1,
             }}>
@@ -45,7 +44,6 @@ const PublicPageHeader = ({back, overline, title, meta}: Props) => (
                     {overline}
                 </Typography>
             )}
-            <LanguageWidget />
         </Box>
         <Stack spacing={0.5} sx={{mt: 0.5}}>
             <Typography

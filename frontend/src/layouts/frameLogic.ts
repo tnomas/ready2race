@@ -13,3 +13,16 @@ export const workplaceCoversFrame = (
     appInactive: boolean,
 ): boolean =>
     !appInactive && (location?.segment === 'streamPanel' || location?.segment === 'timing')
+
+/** Lesespalte der öffentlichen Seiten im Rahmen (Startseite, Einstiegsseite eines Ausrichters). */
+export const PUBLIC_CONTENT_MAX_WIDTH = 1080
+
+/**
+ * Trägt der Rahmen den öffentlichen Kopf statt Kopf- und Seitenleiste der Verwaltung? Für jeden
+ * Besuch ohne Anmeldung: Startseite, Anmeldung, Registrierung und die Konto-Seiten haben nur die
+ * zwei Wege „Veranstaltungen“ und „Ergebnisse & Live“, die im Kopf stehen – keine Seitenleiste,
+ * keine Schublade. Unter einem Vollbild-Arbeitsplatz (geteilter Posten per Geräte-Link, ohne
+ * Konto) gibt es weiter gar keinen Rahmen.
+ */
+export const showsPublicFrame = (loggedIn: boolean, frameCovered: boolean): boolean =>
+    !loggedIn && !frameCovered

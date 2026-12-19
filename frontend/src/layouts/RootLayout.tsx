@@ -15,8 +15,9 @@ import {
     useTheme,
 } from '@mui/material'
 import {useContext, useEffect, useState, useId, useRef} from 'react'
-import {Login, Menu, MenuOpen, MoreHoriz, Close} from '@mui/icons-material'
+import {Menu, MenuOpen, MoreHoriz, Close} from '@mui/icons-material'
 import UserWidget from '@components/appbar/UserWidget.tsx'
+import PublicAppBar from '@components/appbar/PublicAppBar.tsx'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
 import LanguageWidget from '@components/appbar/LanguageWidget.tsx'
@@ -24,13 +25,9 @@ import SidebarContent from '@components/sidebar/SidebarContent.tsx'
 import {useThemeConfig} from '@contexts/theme/ThemeContext.ts'
 import Config from '../Config.ts'
 import {FullWidthLayoutContext} from './fullWidthLayout.ts'
-import {
-    AdminThemeScope,
-    LegacyThemeScope,
-    WorkplaceThemeScope,
-} from '../theme/AdminThemeScope.tsx'
+import {AdminThemeScope, LegacyThemeScope, WorkplaceThemeScope} from '../theme/AdminThemeScope.tsx'
 import {lightCanvas} from '../theme/adminTheme.ts'
-import {ButtonLink, TextLink} from '@components/ui/links.tsx'
+import {TextLink} from '@components/ui/links.tsx'
 import QuickJump from '@components/appbar/QuickJump.tsx'
 import EventSwitcher from '@components/appbar/EventSwitcher.tsx'
 import AppSwitcher from '@components/appbar/AppSwitcher.tsx'
@@ -39,7 +36,7 @@ import {useEventPlace} from '../pages/event/useEventPlace.ts'
 import {inactiveAppAt} from '../pages/event/eventApps.ts'
 import AppNotActivatedState from '@components/event/AppNotActivatedState.tsx'
 import EventUserScope from '@contexts/user/EventUserScope.tsx'
-import {workplaceCoversFrame} from './frameLogic.ts'
+import {PUBLIC_CONTENT_MAX_WIDTH, showsPublicFrame, workplaceCoversFrame} from './frameLogic.ts'
 
 /** Innere Inhaltsbreite des Verwaltungsrahmens (der Rahmen selbst ist vollflächig). */
 const CONTENT_MAX_WIDTH = 1600
@@ -71,6 +68,10 @@ const useContentTheme = (): 'legacy' | 'workplace' | 'desk' => {
  * „App ▾", rechts das Zahnrad der Einstellungsseite (Spec 4.1); die Seitenleiste zeigt nur die Bereiche der
  * App, auf der Startseite gar keine. Außerhalb ist die Leiste die Verwaltung mit den globalen
  * Einträgen. Die zuletzt geöffnete Veranstaltung merkt sich das Gerät (`EventSwitcher`).
+ *
+ * Ohne Anmeldung trägt der Rahmen den öffentlichen Kopf (`PublicAppBar`, derselbe wie unter
+ * `/results`) und keine Seitenleiste: Startseite, Anmeldung, Registrierung und Konto-Seiten stehen
+ * in einer zentrierten Lesespalte (`showsPublicFrame`).
  */
 const RootLayout = () => (
     <AdminThemeScope adjustable>
@@ -99,6 +100,8 @@ const RootLayoutFrame = () => {
     // Unter einem Vollbild-Arbeitsplatz gibt es keinen Rahmen: unsichtbar, aber sonst im
     // Zugänglichkeitsbaum und in der Tab-Reihenfolge (`workplaceCoversFrame`).
     const frameCovered = workplaceCoversFrame(eventLoc, inactiveApp !== null)
+    // Ohne Anmeldung: öffentlicher Kopf statt Kopf- und Seitenleiste der Verwaltung.
+    const publicFrame = showsPublicFrame(user.loggedIn, frameCovered)
 
     const location = useLocation()
     const matchRoute = useMatchRoute()
@@ -106,9 +109,6 @@ const RootLayoutFrame = () => {
     const logo = Config.r2rLogoUrl
 
     const languageSet = Boolean(document.getElementById('ready2race-root')!.dataset.lng)
-
-    const isOnLoginRoute = matchRoute({to: '/login'})
-    const isOnRegistrationRoute = matchRoute({to: '/registration'})
 
     // Einzelne Ansichten (Veranstaltungs-Modus im Zeitplan-Tab) heben die Beschränkung der
     // Inhaltsbreite vorübergehend auf — siehe fullWidthLayout.ts.
@@ -122,7 +122,9 @@ const RootLayoutFrame = () => {
         contentTheme !== 'desk' && !inactiveApp && original
             ? {
                   colorScheme: original.palette.mode,
-                  bgcolor: legacyTheme ? original.palette.background.default : lightCanvas(original),
+                  bgcolor: legacyTheme
+                      ? original.palette.background.default
+                      : lightCanvas(original),
                   color: original.palette.text.primary,
               }
             : {}
@@ -164,7 +166,8 @@ const RootLayoutFrame = () => {
                     color: frameCovered ? undefined : 'text.primary',
                     colorScheme: theme => (frameCovered ? 'light' : theme.palette.mode),
                 }}>
-                {!frameCovered && (
+                {publicFrame && <PublicAppBar maxWidth={PUBLIC_CONTENT_MAX_WIDTH} />}
+                {!frameCovered && !publicFrame && (
                     <AppBar
                         position="static"
                         sx={{
@@ -336,7 +339,7 @@ const RootLayoutFrame = () => {
                     </AppBar>
                 )}
                 <Box sx={{display: 'flex', position: 'relative', flex: 1}}>
-                    {!showSidebar || frameCovered ? null : isMobile ? (
+                    {!showSidebar || frameCovered || publicFrame ? null : isMobile ? (
                         <Drawer
                             variant="temporary"
                             open={drawerExpanded}
@@ -396,7 +399,11 @@ const RootLayoutFrame = () => {
                         <Stack
                             sx={{
                                 width: '100%',
-                                maxWidth: fullWidth ? 'none' : CONTENT_MAX_WIDTH,
+                                maxWidth: fullWidth
+                                    ? 'none'
+                                    : publicFrame
+                                      ? PUBLIC_CONTENT_MAX_WIDTH
+                                      : CONTENT_MAX_WIDTH,
                                 mx: 'auto',
                                 flex: 1,
                                 justifyContent: 'space-between',
@@ -423,41 +430,18 @@ const RootLayoutFrame = () => {
                                     }
                                 />
                             )}
-                            {/* Kein „Anmelden / registrieren“ unter einem Arbeitsplatz im Vollbild: der
-                                    geteilte Posten läuft per Geräte-Link ohne Konto (Befund R-27). */}
-                            {!user.loggedIn && !isFullscreenWorkplace && (
-                                <Stack
-                                    mt={3}
-                                    spacing={{xs: 1, sm: 2}}
-                                    direction={{xs: 'column', sm: 'row'}}
-                                    alignItems={'center'}
-                                    divider={
-                                        !isMobile && <Divider orientation={'vertical'} flexItem />
-                                    }
-                                    justifyContent={'center'}>
-                                    {!isOnLoginRoute && (
-                                        <ButtonLink
-                                            to={'/login'}
-                                            endIcon={<Login />}
-                                            fullWidth={isMobile}>
-                                            {t('user.login.login')}
-                                        </ButtonLink>
-                                    )}
-                                    {!isOnRegistrationRoute && (
-                                        <Stack
-                                            direction={isMobile ? 'column' : 'row'}
-                                            spacing={0.5}
-                                            justifyContent="center"
-                                            sx={{textAlign: 'center'}}>
-                                            <Typography variant={'body2'} color={'text.secondary'}>
-                                                {t('user.login.signUp.message')}
-                                            </Typography>
-                                            <TextLink to="/registration" variant={'body2'}>
-                                                {t('user.login.signUp.link')}
-                                            </TextLink>
-                                        </Stack>
-                                    )}
-                                </Stack>
+                            {/* Die Helfer-App stand für Besucher auf dem Handy in der Schublade; ohne
+                                Seitenleiste bleibt der Weg als ruhiger Verweis am Fuß der Seite.
+                                „Anmelden“ steht im Kopf, „registrieren“ an den Karten selbst. */}
+                            {publicFrame && isMobile && (
+                                <Box component={'footer'} sx={{mt: 4, textAlign: 'center'}}>
+                                    <TextLink
+                                        to={'/app'}
+                                        variant={'body2'}
+                                        color={'text.secondary'}>
+                                        {t('landing.smallScreen.to.app')}
+                                    </TextLink>
+                                </Box>
                             )}
                         </Stack>
                     </Stack>

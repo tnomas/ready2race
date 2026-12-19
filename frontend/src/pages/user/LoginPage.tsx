@@ -5,6 +5,7 @@ import {useFeedback} from '@utils/hooks.ts'
 import {FormContainer, useForm} from 'react-hook-form-mui'
 import {Box, Stack, Typography} from '@mui/material'
 import SimpleFormLayout from '@components/SimpleFormLayout.tsx'
+import AccountHint from '@components/user/AccountHint.tsx'
 import {SubmitButton} from '@components/form/SubmitButton.tsx'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import FormInputPassword from '@components/form/input/FormInputPassword.tsx'
@@ -49,7 +50,15 @@ const LoginPage = () => {
     }
 
     return (
-        <SimpleFormLayout maxWidth={400}>
+        <SimpleFormLayout
+            maxWidth={440}
+            below={
+                <AccountHint message={t('user.login.signUp.message')}>
+                    <TextLink to="/registration" variant={'body2'}>
+                        {t('user.login.signUp.link')}
+                    </TextLink>
+                </AccountHint>
+            }>
             <Box sx={{mb: 3}}>
                 <Typography variant="h1" textAlign="center">
                     {t('user.login.login')}

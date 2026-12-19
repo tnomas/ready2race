@@ -40,7 +40,7 @@ const VerifyRegistrationPage = () => {
     }, [])
 
     return (
-        <SimpleFormLayout maxWidth={400}>
+        <SimpleFormLayout maxWidth={440}>
             {requestResult === null ? (
                 <Throbber />
             ) : (

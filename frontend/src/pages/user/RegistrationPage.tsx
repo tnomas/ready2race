@@ -16,6 +16,8 @@ import {useEffect, useState} from 'react'
 import {type NetworkError, useCaptcha, useFeedback, useFetch} from '@utils/hooks.ts'
 import {SubmitButton} from '@components/form/SubmitButton.tsx'
 import SimpleFormLayout from '@components/SimpleFormLayout.tsx'
+import AccountHint from '@components/user/AccountHint.tsx'
+import {TextLink} from '@components/ui'
 import ConfirmationMailSent from '@components/user/ConfirmationMailSent.tsx'
 import {
     CaptchaDto,
@@ -529,7 +531,17 @@ const RegistrationPage = () => {
     }
 
     return (
-        <SimpleFormLayout maxWidth={600}>
+        <SimpleFormLayout
+            maxWidth={600}
+            below={
+                !requested && (
+                    <AccountHint message={t('user.registration.haveAccount')}>
+                        <TextLink to="/login" variant={'body2'}>
+                            {t('user.login.login')}
+                        </TextLink>
+                    </AccountHint>
+                )
+            }>
             {!requested ? (
                 <>
                     <Box sx={{mb: 3}}>

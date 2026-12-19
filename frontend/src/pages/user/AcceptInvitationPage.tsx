@@ -76,7 +76,7 @@ const AcceptInvitationPage = () => {
     )
 
     return (
-        <SimpleFormLayout maxWidth={500}>
+        <SimpleFormLayout maxWidth={480}>
             {requestResult === null && user.loggedIn ? (
                 <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3}}>
                     <Typography variant="h1" textAlign="center">

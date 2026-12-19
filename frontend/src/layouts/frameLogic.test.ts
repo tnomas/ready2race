@@ -1,5 +1,5 @@
 import {describe, expect, test} from 'vitest'
-import {workplaceCoversFrame} from './frameLogic.ts'
+import {showsPublicFrame, workplaceCoversFrame} from './frameLogic.ts'
 
 describe('workplaceCoversFrame', () => {
     test('Regie, Leitstand, Posten-Seite und Erfassung liegen über dem Rahmen', () => {
@@ -16,5 +16,20 @@ describe('workplaceCoversFrame', () => {
 
     test('abgeschaltete App: der Rahmen zeigt den Zustand und bleibt bedienbar', () => {
         expect(workplaceCoversFrame({segment: 'timing'}, true)).toBe(false)
+    })
+})
+
+describe('showsPublicFrame', () => {
+    test('ohne Anmeldung trägt der Rahmen den öffentlichen Kopf, ohne Seitenleiste', () => {
+        expect(showsPublicFrame(false, false)).toBe(true)
+    })
+
+    test('angemeldet bleibt der Rahmen der Verwaltung', () => {
+        expect(showsPublicFrame(true, false)).toBe(false)
+    })
+
+    test('unter einem Vollbild-Arbeitsplatz gibt es keinen Rahmen, auch nicht den öffentlichen', () => {
+        expect(showsPublicFrame(false, true)).toBe(false)
+        expect(showsPublicFrame(true, true)).toBe(false)
     })
 })
