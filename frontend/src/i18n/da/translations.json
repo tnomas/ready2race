@@ -16,6 +16,7 @@
     "accept": "Overtag opgaven"
   },
   "liveFavourites": {
+    "emptyProgram": "Ingen løb for dine favoritter i tidsplanen.",
     "title": "Kun favoritter",
     "star": "{{name}} som favorit på denne enhed",
     "empty": "Ingen af dine favoritter er på livelisten lige nu.",
@@ -5125,6 +5126,8 @@
   },
   "myEvent": {
     "follow": "Derefter kl. {{time}} · {{name}} · {{gap}} mellem starter",
+    "changedStart": "{{name}} starter nu kl. {{after}} i stedet for kl. {{before}}.",
+    "dismissChanges": "Skjul ændringer",
     "simultaneous": "Samme starttid som {{name}}. Tjek din tidsplan.",
     "tab": "Min begivenhed",
     "emptyTitle": "Din personlige tidsplan",

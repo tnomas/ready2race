@@ -40,3 +40,33 @@ export function personalStarts(
         },
     }
 }
+
+// Vergleich nur während der geöffneten persönlichen Ansicht. Ein Lauf, der die Liste
+// verlässt, erhält bei seiner Rückkehr einen neuen Ausgangswert.
+export function compareStarts(previous: Map<string, string>, upcoming: MyEventMatchDto[]) {
+    const baseline = new Map<string, string>()
+    const changes: {id: string; name: string; before: string; after: string}[] = []
+    for (const match of upcoming) {
+        const {matchId: id, startTime: after} = match
+        if (
+            match.deregistered ||
+            match.actualStartTime ||
+            !after ||
+            !Number.isFinite(Date.parse(after)) ||
+            baseline.has(id)
+        )
+            continue
+        const before = previous.get(id) ?? after
+        baseline.set(id, before)
+        if (Date.parse(before) !== Date.parse(after))
+            changes.push({
+                id,
+                name: [match.competitionName, match.roundName, match.matchName]
+                    .filter(Boolean)
+                    .join(' · '),
+                before,
+                after,
+            })
+    }
+    return {baseline, changes}
+}

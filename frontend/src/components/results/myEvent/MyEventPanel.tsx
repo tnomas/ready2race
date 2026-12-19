@@ -1,4 +1,4 @@
-import {personalStarts} from './personalStarts'
+import {personalStarts, compareStarts} from './personalStarts'
 import {formatClockTimeWithSeconds} from '@components/event/info/athleteBoard/common'
 import {Fragment, useCallback, useEffect, useState} from 'react'
 import {Alert, Box, Button, Stack, Typography} from '@mui/material'
@@ -24,6 +24,43 @@ import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useLocation} from '@tanstack/react-router'
 import {ButtonLink} from '@components/ui'
+
+function StartChanges({upcoming, stale}: {upcoming: MyEventDto['upcoming']; stale: boolean}) {
+    const {t, i18n} = useTranslation()
+    const [baseline, setBaseline] = useState(() => new Map<string, string>())
+    useEffect(() => {
+        if (!stale) setBaseline(previous => compareStarts(previous, upcoming).baseline)
+    }, [upcoming, stale])
+    if (stale) return null
+    const {changes} = compareStarts(baseline, upcoming)
+    if (!changes.length) return null
+    const format = new Intl.DateTimeFormat(i18n.language, {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+    })
+    return (
+        <Alert severity="warning" role="status" sx={{overflowWrap: 'anywhere'}}>
+            {changes.map(c => (
+                <div key={c.id}>
+                    {t('myEvent.changedStart', {
+                        name: c.name,
+                        before: format.format(new Date(c.before)),
+                        after: format.format(new Date(c.after)),
+                    })}
+                </div>
+            ))}
+            <Button
+                color="inherit"
+                sx={{minHeight: 44}}
+                onClick={() => setBaseline(compareStarts(new Map(), upcoming).baseline)}>
+                {t('myEvent.dismissChanges')}
+            </Button>
+        </Alert>
+    )
+}
 
 const FALLBACK_INTERVAL_SECONDS = 15
 
@@ -250,6 +287,7 @@ const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventConte
                 )}
             </Stack>
 
+            <StartChanges upcoming={data.upcoming} stale={stale} />
             {/* Steht überhaupt nichts an und ist auch nichts gelaufen, trägt eine ruhige
                 Leermeldung die ganze Ansicht — der Satz gehört nicht unter eine Überschrift,
                 die das Gegenteil behauptet. Etwaige Bedingungen stehen darunter weiter. */}
@@ -323,7 +361,7 @@ export const MyEventPanel = ({eventId, personId}: {eventId: string; personId?: s
             <Box sx={{p: 1}}>
                 {user.loggedIn ? (
                     <MyEventContent
-                        key={personId}
+                        key={JSON.stringify([eventId, 'person', personId])}
                         eventId={eventId}
                         source={{kind: 'person', participantId: personId}}
                     />
@@ -374,7 +412,7 @@ export const MyEventPanel = ({eventId, personId}: {eventId: string; personId?: s
                 onRemove={handleRemove}
             />
             <MyEventContent
-                key={activeQrCode}
+                key={JSON.stringify([eventId, 'code', activeQrCode])}
                 eventId={eventId}
                 source={{kind: 'code', qrCode: activeQrCode}}
                 onDisplayName={handleDisplayName}

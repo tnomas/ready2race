@@ -16,6 +16,7 @@
     "accept": "Take over"
   },
   "liveFavourites": {
+    "emptyProgram": "No races for your favourites are on the schedule.",
     "title": "Favourites only",
     "star": "{{name}} as a favourite on this device",
     "empty": "None of your favourites are in the live list right now.",
@@ -5125,6 +5126,8 @@
   },
   "myEvent": {
     "follow": "Then at {{time}} · {{name}} · {{gap}} between starts",
+    "changedStart": "{{name}} now starts at {{after}} instead of {{before}}.",
+    "dismissChanges": "Dismiss changes",
     "simultaneous": "Same start time as {{name}}. Please check your schedule.",
     "tab": "My Event",
     "emptyTitle": "Your personal schedule",

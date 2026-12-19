@@ -129,7 +129,7 @@ interface EventInfoRoutes {
   ): unknown;
 
   // The whole day program from the timeline, each slot with its derived state. Carries no
-  // lineups and no results.
+  // lineups and no results. Each race includes competitionId (UUID) for favourites. Breaks have no competitionId.
   @get
   @route("/program")
   @operationId("getPublicProgram")

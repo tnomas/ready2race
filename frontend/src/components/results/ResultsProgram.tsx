@@ -1,6 +1,7 @@
+import {useFavourites} from './useFavourites'
 import {useTranslation} from 'react-i18next'
 import {Alert, Box, Card, Chip, Divider, Stack, Typography} from '@mui/material'
-import {CalendarMonthOutlined} from '@mui/icons-material'
+import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined'
 import {EmptyState, LoadingState} from '@components/ui'
 import {BoardProgramEntry} from '@api/types.gen.ts'
 import {getPublicProgram} from '@api/sdk.gen.ts'
@@ -25,7 +26,7 @@ const REFRESH_MS = 30_000
  * (`buildProgram`) und tragen bewusst weder Aufstellungen noch Ergebnisse.
  *
  * Gestaltet als kompakte Liste statt Karten: Besucher überfliegen das Programm wie einen
- * Aushang — Uhrzeit, Name, Zustand, eine Zeile pro Eintrag, gruppiert nach Tag.
+ * Aushang — Uhrzeit, Name, Zustand, auf schmalen Geräten mit Status unter dem Namen, gruppiert nach Tag.
  */
 const ResultsProgram = ({eventId}: Props) => {
     const {t} = useTranslation()
@@ -41,6 +42,7 @@ const ResultsProgram = ({eventId}: Props) => {
         eventId,
     )
 
+    const {controls, star, only, selected} = useFavourites(eventId, data ?? [])
     if (initialLoad) {
         return <LoadingState variant={'section'} />
     }
@@ -59,19 +61,18 @@ const ResultsProgram = ({eventId}: Props) => {
 
     // Gruppierung nach Kalendertag: bei einer Regatta über mehrere Tage trennt eine
     // Tagesüberschrift die Blöcke. Einträge ohne Zeit sammeln sich hinten.
-    const days = data.reduce<{day: string | null; entries: BoardProgramEntry[]}[]>(
-        (groups, entry) => {
-            const day = entry.startTime ? format(new Date(entry.startTime), 'yyyy-MM-dd') : null
-            const last = groups[groups.length - 1]
-            if (last && last.day === day) {
-                last.entries.push(entry)
-            } else {
-                groups.push({day, entries: [entry]})
-            }
-            return groups
-        },
-        [],
-    )
+    const days = (only ? selected : data).reduce<
+        {day: string | null; entries: BoardProgramEntry[]}[]
+    >((groups, entry) => {
+        const day = entry.startTime ? format(new Date(entry.startTime), 'yyyy-MM-dd') : null
+        const last = groups[groups.length - 1]
+        if (last && last.day === day) {
+            last.entries.push(entry)
+        } else {
+            groups.push({day, entries: [entry]})
+        }
+        return groups
+    }, [])
 
     const stateChip = (entry: BoardProgramEntry) => {
         const chip = programStateChip(entry.state, entry.name != null)
@@ -95,6 +96,10 @@ const ResultsProgram = ({eventId}: Props) => {
                     })}
                 </Typography>
             )}
+            {controls}
+            {only && !selected.length && (
+                <Alert severity="info">{t('liveFavourites.emptyProgram')}</Alert>
+            )}
             {days.map((group, groupIndex) => (
                 <Box component={'section'} key={group.day ?? `ohne-tag-${groupIndex}`}>
                     {group.day && (
@@ -108,9 +113,13 @@ const ResultsProgram = ({eventId}: Props) => {
                                 {index > 0 && <Divider />}
                                 <Box
                                     sx={{
-                                        display: 'flex',
-                                        alignItems: 'baseline',
-                                        columnGap: 2,
+                                        display: 'grid',
+                                        gridTemplateColumns: {
+                                            xs: '3rem minmax(0,1fr) auto',
+                                            sm: '3rem minmax(0,1fr) auto auto',
+                                        },
+                                        alignItems: 'center',
+                                        columnGap: {xs: 1, sm: 2},
                                         py: 1.25,
                                         px: {xs: 2, sm: 2.5},
                                     }}>
@@ -125,7 +134,7 @@ const ResultsProgram = ({eventId}: Props) => {
                                             ? format(new Date(entry.startTime), t('format.time'))
                                             : '–'}
                                     </Typography>
-                                    <Box sx={{minWidth: 0, flex: 1}}>
+                                    <Box sx={{minWidth: 0, overflowWrap: 'anywhere'}}>
                                         {entry.name != null ? (
                                             // Programmpunkt (Pause o.ä.): nur der Name, kursiv.
                                             <Typography fontStyle={'italic'}>
@@ -149,9 +158,19 @@ const ResultsProgram = ({eventId}: Props) => {
                                             </>
                                         )}
                                     </Box>
-                                    <Box sx={{flexShrink: 0, alignSelf: 'center'}}>
+                                    <Box
+                                        sx={{
+                                            gridColumn: {xs: '2 / -1', sm: '3'},
+                                            gridRow: {xs: 2, sm: 1},
+                                            '&:empty': {display: 'none'},
+                                        }}>
                                         {stateChip(entry)}
                                     </Box>
+                                    {entry.competitionId && entry.name == null && (
+                                        <Box sx={{gridRow: 1, gridColumn: {xs: 3, sm: 4}}}>
+                                            {star(entry)}
+                                        </Box>
+                                    )}
                                 </Box>
                             </Box>
                         ))}

@@ -1,7 +1,5 @@
-import {Box, Button, IconButton} from '@mui/material'
-import {Star, StarBorder} from '@mui/icons-material'
-import {browserStore} from '@utils/navigation/lastEvent'
-import {liveFavourites, favouriteMatches} from './liveFavourites'
+import {Box, Button} from '@mui/material'
+import {useFavourites} from './useFavourites'
 import {useTranslation} from 'react-i18next'
 import {Alert, Card, Stack, Typography} from '@mui/material'
 import {CellTowerOutlined} from '@mui/icons-material'
@@ -64,20 +62,8 @@ const LiveList = ({eventId}: Props) => {
         eventId,
     )
 
-    const store = liveFavourites(eventId, browserStore())
-    const [ids, setIds] = useState(store.read)
-    const [only, setOnly] = useState(false)
-    const [storageFailed, setStorageFailed] = useState(false)
-    const toggle = (id: string) => {
-        const next = new Set(ids)
-        if (next.has(id)) next.delete(id)
-        else next.add(id)
-        setIds(next)
-        if (!next.size) setOnly(false)
-        setStorageFailed(!store.write(next))
-    }
     const matches = data?.matches ?? []
-    const selected = favouriteMatches(matches, ids)
+    const {controls, star, only, selected, reset} = useFavourites(eventId, matches)
     const [dialogOpen, setDialogOpen] = useState(false)
     const [matchSelected, setMatchSelected] = useState<LiveMatchInfo | null>(null)
     const onClickMatch = (match: LiveMatchInfo) => {
@@ -115,26 +101,12 @@ const LiveList = ({eventId}: Props) => {
                                 })}
                             </Typography>
                         )}
-                        {storageFailed && (
-                            <Alert severity="warning">{t('liveFavourites.storage')}</Alert>
-                        )}
-                        {ids.size > 0 && (
-                            <Button
-                                sx={{alignSelf: 'flex-start', minHeight: 44}}
-                                variant={only ? 'contained' : 'outlined'}
-                                aria-pressed={only}
-                                onClick={() => setOnly(!only)}
-                                startIcon={<Star />}>
-                                {t('liveFavourites.title')} ({selected.length})
-                            </Button>
-                        )}
+                        {controls}
                         {only && !selected.length ? (
                             <Alert
                                 severity="info"
                                 action={
-                                    <Button onClick={() => setOnly(false)}>
-                                        {t('liveFavourites.reset')}
-                                    </Button>
+                                    <Button onClick={reset}>{t('liveFavourites.reset')}</Button>
                                 }>
                                 {t('liveFavourites.empty')}
                             </Alert>
@@ -203,24 +175,7 @@ const LiveList = ({eventId}: Props) => {
                                             competitionCategory: match.categoryName ?? undefined,
                                         }}
                                     />
-                                    {match.competitionId && match.name == null && (
-                                        <IconButton
-                                            sx={{width: 44, height: 44}}
-                                            color={
-                                                ids.has(match.competitionId) ? 'primary' : 'default'
-                                            }
-                                            aria-pressed={ids.has(match.competitionId)}
-                                            aria-label={t('liveFavourites.star', {
-                                                name: match.competitionName,
-                                            })}
-                                            onClick={() => toggle(match.competitionId!)}>
-                                            {ids.has(match.competitionId) ? (
-                                                <Star />
-                                            ) : (
-                                                <StarBorder />
-                                            )}
-                                        </IconButton>
-                                    )}
+                                    {star(match)}
                                 </Box>
                             ))
                         )}

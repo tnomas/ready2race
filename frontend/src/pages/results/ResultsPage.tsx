@@ -223,11 +223,11 @@ const ResultsPage = () => {
                         />
                     </TabPanel>
                     <TabPanel index={'live'} activeTab={effectiveResultsTab}>
-                        <ResultsLiveMatches eventId={eventId} />
+                        <ResultsLiveMatches key={eventId} eventId={eventId} />
                     </TabPanel>
                     {hasProgram && (
                         <TabPanel index={'schedule'} activeTab={effectiveResultsTab}>
-                            <ResultsProgram eventId={eventId} />
+                            <ResultsProgram key={eventId} eventId={eventId} />
                         </TabPanel>
                     )}
                     <TabPanel index={'my-event'} activeTab={effectiveResultsTab}>

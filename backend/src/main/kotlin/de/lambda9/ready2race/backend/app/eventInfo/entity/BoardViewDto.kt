@@ -47,6 +47,7 @@ data class BoardProgramEntry(
     val roundName: String? = null,
     val matchName: String? = null,
     val state: BoardProgramState,
+    val competitionId: UUID? = null,
 )
 
 /**

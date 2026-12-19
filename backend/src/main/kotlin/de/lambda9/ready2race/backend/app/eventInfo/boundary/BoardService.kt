@@ -407,6 +407,7 @@ notice = notice,
                         isFree && !showBreaks -> null
                         else -> {
                             BoardProgramEntry(
+                                competitionId = if (isFree) null else r.get("competition_id", UUID::class.java),
                                 startTime = r[EVENT_SCHEDULE_SLOT.START_TIME],
                                 name = if (isFree) r[EVENT_SCHEDULE_SLOT.NAME] else null,
                                 competitionName = r.get("competition_name", String::class.java),

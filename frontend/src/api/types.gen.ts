@@ -638,6 +638,10 @@ export type BoardNameDto = {
 }
 
 export type BoardProgramEntry = {
+    /**
+     * Stable competition identifier for favourites. Absent for breaks.
+     */
+    competitionId?: string | null
     startTime?: string | null
     /**
      * schedule item (break) name; null for real matches
