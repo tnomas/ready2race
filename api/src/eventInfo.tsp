@@ -65,7 +65,8 @@ model BoardShareLinkDto {
 // Routes - public info views
 // ==========================================================================
 // upcoming-matches, running-matches, latest-match-results, live-matches, program: public, but
-//   only for a PUBLISHED event - an unpublished one answers 404.
+//   only for a PUBLISHED event - an unpublished one answers 404. The first three also
+//   support authenticated speaker preview with event-scoped READ BOARD GLOBAL.
 // boards, board/{boardId}: session with ReadBoardGlobal or ReadEventGlobal, OR a board device
 //   token of this event (boards) / of exactly this board (board/{boardId}) in the
 //   X-Timing-Device-Token header.
@@ -81,6 +82,8 @@ interface EventInfoRoutes {
   getUpcomingMatches(
     @path eventId: uuid,
     @query limit?: int32,
+    // Sprechervorschau immer nur mit Sitzung und READ BOARD GLOBAL im Veranstaltungskontext.
+    @query speakerPreview?: boolean,
   ): unknown[];
 
   // `includeClarification` adds the matches currently under clarification, marked as such. It is
@@ -93,6 +96,8 @@ interface EventInfoRoutes {
   getRunningMatches(
     @path eventId: uuid,
     @query limit?: int32,
+    // Sprechervorschau immer nur mit Sitzung und READ BOARD GLOBAL im Veranstaltungskontext.
+    @query speakerPreview?: boolean,
     @query includeClarification?: boolean,
   ): unknown[];
 
@@ -102,6 +107,8 @@ interface EventInfoRoutes {
   getLatestMatchResults(
     @path eventId: uuid,
     @query limit?: int32,
+    // Sprechervorschau immer nur mit Sitzung und READ BOARD GLOBAL im Veranstaltungskontext.
+    @query speakerPreview?: boolean,
     @query competitionId?: uuid,
     @query matchId?: uuid,
     // ADR-0122: only honoured with READ RESULT GLOBAL (speaker board) - unreleased results come

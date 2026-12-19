@@ -193,20 +193,24 @@ const EventStartPage = ({
                 actions={actions}
             />
             <Stack spacing={3}>
-                {user.loggedIn && (
-                    <PersonalChecklist
-                        key={JSON.stringify([user.id, event.id])}
-                        userId={user.id}
-                        apps={apps}
-                        eventId={event.id}
+                <Stack spacing={1} sx={{'&:empty': {display: 'none'}}}>
+                    {user.loggedIn && (
+                        <PersonalChecklist
+                            key={JSON.stringify([user.id, event.id])}
+                            userId={user.id}
+                            apps={apps}
+                            eventId={event.id}
+                        />
+                    )}
+                    {guide}
+                    <OfficeCheck
+                        key={event.id}
+                        event={event}
+                        areas={
+                            apps.find(a => a.id === 'raceOffice')?.visibleAreas.map(a => a.id) ?? []
+                        }
                     />
-                )}
-                {guide}
-                <OfficeCheck
-                    key={event.id}
-                    event={event}
-                    areas={apps.find(a => a.id === 'raceOffice')?.visibleAreas.map(a => a.id) ?? []}
-                />
+                </Stack>
                 {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
                 )}

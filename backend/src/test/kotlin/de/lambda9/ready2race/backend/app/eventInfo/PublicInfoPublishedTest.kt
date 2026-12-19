@@ -40,6 +40,11 @@ class PublicInfoPublishedTest {
         val board = (!BoardService.createBoard(eventId, boardRequest())).dto
         !BoardService.getBoardView(eventId, board.id)
 
+        assertEquals(0, (!EventInfoService.getUpcomingCompetitionMatches(eventId, speakerPreview = true)).data.size)
+        assertEquals(0, (!EventInfoService.getLatestMatchResults(eventId, competitionId = null, speakerPreview = true)).data.size)
+        assertEquals(0, (!EventInfoService.getRunningMatches(eventId, speakerPreview = true)).data.size)
+        assertKIOFails(notFound) { EventInfoService.getUpcomingCompetitionMatches(eventId) }
+
         !publishEvent(eventId)
 
         assertEquals(0, (!EventInfoService.getUpcomingCompetitionMatches(eventId, 10)).data.size)

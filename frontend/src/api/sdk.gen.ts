@@ -6125,7 +6125,7 @@ export const deletePaceReference = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Public, no login. Only published events are known here - an unpublished event answers 404 like a non-existent one.
+ * Public for published events. speakerPreview=true always requires a session with READ BOARD GLOBAL in this event, including for published events.
  */
 export const getUpcomingMatches = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<GetUpcomingMatchesData, ThrowOnError>,
@@ -6141,7 +6141,7 @@ export const getUpcomingMatches = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Public, no login. Only published events are known here - an unpublished event answers 404 like a non-existent one.
+ * Public for published events. speakerPreview=true always requires a session with READ BOARD GLOBAL in this event, including for published events.
  */
 export const getLatestMatchResults = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<GetLatestMatchResultsData, ThrowOnError>,
@@ -6157,7 +6157,7 @@ export const getLatestMatchResults = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Public, no login. Only published events are known here - an unpublished event answers 404 like a non-existent one.
+ * Public for published events. speakerPreview=true always requires a session with READ BOARD GLOBAL in this event, including for published events.
  */
 export const getRunningMatches = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<GetRunningMatchesData, ThrowOnError>,

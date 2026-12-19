@@ -264,7 +264,7 @@
       "tableHint": {
         "1": "Can be added to system-generated documents to customize the layout.",
         "2": "The assignments can be made in the ",
-        "3": "global settings",
+        "3": "organiser defaults",
         "4": "."
       },
       "template": "Document template",
@@ -288,7 +288,7 @@
         "bottom": "Page margin bottom"
       },
       "assignments": {
-        "global": "Globally assigned templates",
+        "global": "Organiser document templates",
         "event": "Event assigned templates"
       },
       "preview": {
@@ -303,7 +303,7 @@
     "document": {
       "template": {
         "assignments": {
-          "global": "Globally assigned certificate templates",
+          "global": "Organiser certificate templates",
           "error": {
             "typeMismatch": "This template does not match the certificate type and could not be assigned."
           }
@@ -708,7 +708,7 @@
       "id": "Participant ID",
       "cateringNotAllowed": "This person is not authorized",
       "tracking": {
-        "log": "Participant Status Log",
+        "log": "Check-in and check-out history",
         "entry": "Log entry",
         "status": "Status",
         "filter": {
@@ -857,7 +857,7 @@
         "tabs": {
           "general": "General",
           "registrations": "Registrations",
-          "teams": "Teams",
+          "teams": "Lineups & checks",
           "setup": "Round planning",
           "timing": "Timing",
           "execution": "Execution",
@@ -1051,7 +1051,7 @@
           "required": "Run heats even with only one team",
           "lockedInfo": "This round has already been created for racing. Only later rounds that have not yet been created can be edited.",
           "isQualification": "Treat as a qualifying round",
-          "isQualificationHint": "Qualifying precedes the knockout rounds. RaceClocker looks for qualifying results in the time trial first and other results in the heats first.",
+          "isQualificationHint": "Qualification precedes the knockout rounds.",
           "finals": {
             "long": {
               "final": {
@@ -1237,7 +1237,9 @@
           "partial": "The competition was created but the round plan could not be saved. Retry now or add it later.",
           "retry": "Retry saving rounds",
           "identifier": "Race number (identifier)",
-          "addRole": "Add another role"
+          "addRole": "Add another role",
+          "reuseHint": "Apply an organiser template and review crew, fees and rounds for this edition. The template stays unchanged.",
+          "newHint": "No organiser template is available. These details apply to this competition."
         }
       },
       "execution": {
@@ -1308,7 +1310,7 @@
           "confirmation": {
             "title": "Reset race?",
             "warning": "Warning: This race will be reset to “never raced”. Deleted: the actual start, all finish and split times, all places, disqualifications and time penalties of this race. With external timing or manual entry they cannot be restored; for internal timing see below.",
-            "keeps": "Kept: line-up, lanes and the boats' identifiers — the RaceClocker mapping stays valid and the race can be raced again right away.",
+            "keeps": "Lineups, start numbers and boat IDs are kept.",
             "marks": "Internal timing: the time marks captured at the stations are kept and stay assigned to this race; split times are recalculated from them. To restart the race at the stations, choose “Retract start and restart” in the race menu there – that discards the whole attempt including its marks.",
             "autoPull": "The automatic RaceClocker pull is paused for this race — otherwise the next pull would immediately re-import the deleted results. After cleaning up in RaceClocker, resume deliberately via “Resume automatic pull”.",
             "question": "Really reset this race?"
@@ -1564,11 +1566,10 @@
         }
       },
       "timing": {
-        "tabTitle": "Timing",
+        "tabTitle": "Competition overrides",
         "inheritedHint": {
-          "1": "The timing system and the file formats apply to the whole event and are maintained ",
-          "2": "at the control desk under Set up › Basics",
-          "3": ". Here you only assign what this competition is timed with."
+          "1": "System and formats apply to the entire event. ",
+          "2": "Open event settings"
         },
         "incomplete": {
           "title": "This timing setup is not ready for use yet",
@@ -1577,7 +1578,7 @@
         },
         "stations": {
           "title": "Stations on the course",
-          "hint": "Which timing stations this competition passes and at which metre. Start and finish stations may be listed as well — the start at 0, the finish at the total distance — so the course is described in full. A split time is only created at stations of type “Split”, though: at the finish the official time is measured, so there is no split time there and consequently no pace for the last section. Split times are ordered by the metre, not by the order of the stations at the control desk. The stations themselves are created at the control desk under Set up › Course.",
+          "hint": "Select stations and their distance from the start. Only split stations record splits.",
           "distance": "Metres",
           "noStations": "This event has no capturing timing stations yet. Display stations are not offered - they never capture a time.",
           "saved": "Stations on the course saved",
@@ -2010,8 +2011,8 @@
         "invalid": "Please check the highlighted tones: time 0–60000 ms after the trigger, pitch 100–4000 Hz, duration 20–10000 ms, release 0–5000 ms, at least one and at most 30 tones."
       },
       "toneSets": {
-        "title": "Tone sets",
-        "hint": "Named sound templates of the event — for example \"Loud for the water\" and \"Quiet for the hall\". One set carries all four tones; a timing mode picks a set or inherits the default set. Changing the tones of every mode therefore means changing one set instead of every single mode.",
+        "title": "Manage shared sound sets",
+        "hint": "A sound set controls start, split, false start and finish for every flow that uses it.",
         "none": "No tone sets created yet. Without a set every station plays the built-in tones — one tone for all boats.",
         "add": "Add tone set",
         "edit": "Edit tone set",
@@ -2055,10 +2056,10 @@
           "label": "Start type",
           "EINZEL": "Individual start",
           "WELLE": "Wave",
-          "help": "Individual start sends every boat on its own — a time trial in which each boat gets its own start time. Wave start sends several boats off together; all boats of a wave share one start time. There is no separate mass start: it is a wave holding all boats of the race."
+          "help": "Individual starts time each boat separately. A wave shares a start time. A mass start is one wave of all boats."
         },
         "intervalSeconds": "Start interval (seconds)",
-        "intervalHelp": "Leave empty if every start is triggered by hand. With a value, starts follow automatically at this interval (time trial).",
+        "intervalHelp": "Leave blank to trigger starts manually.",
         "invalidInterval": "The interval must be a whole number of at least 1 second — or stay empty for manual starts.",
         "leadInSeconds": "Countdown lead-in (seconds)",
         "leadInHelp": "Countdown before the (first) start.",
@@ -2082,19 +2083,19 @@
           "invalid": "Please check the highlighted tones: time 0–600 seconds before start, pitch 100–4000 Hz, duration 20–10000 ms, release 0–5000 ms, at most 30 tones."
         },
         "falseStartEnabled": "Allow false-start recall",
-        "falseStartEnabledHelp": "The switch only decides whether a false-start button appears at the start station at all. On: the station can recall matches of this mode — the start sequence is aborted, the attempt retracted, and the athlete displays flash red. Off: the button is missing, for example in a time trial where nobody calls the field back. How a false start is SCORED stays untouched by it: whether it means a time penalty or a disqualification follows from the rules and is entered by hand on the match. This switch does not reach into the scoring.",
+        "falseStartEnabledHelp": "The starter can cancel and recall the attempt. Record penalties separately.",
         "startSequenceEnabled": "Start sequence run by the app",
-        "startSequenceEnabledHelp": "On: the start board builds a start sequence with countdown and tones for matches of this mode. Off: not every race is started by the app — a race sent off by hand at the pontoon has no countdown window, and a board offering one anyway invites the wrong grab. Start interval and countdown lead-in then have no effect.",
+        "startSequenceEnabledHelp": "The app controls countdown and start sounds. Turn off for manual starts.",
         "toneSet": "Tone set",
         "toneSetInherit": "Inherits ({{name}})",
         "toneSetInheritNone": "Inherits the event's default set",
         "toneSetLoading": "Loading …",
-        "toneSetHelp": "Which four tones races of this mode make: start sequence, split tone, false-start sequence and finish tone. Without a choice of its own the event's default set applies — a change to that set then reaches every mode inheriting it. The sets themselves are next to the sequences.",
+        "toneSetHelp": "Uses the event sound set unless overridden.",
         "boatKeys": {
           "title": "Finish station key layout",
           "primary": "First row",
           "secondary": "Second row (optional)",
-          "help": "The keys the finish station uses to hit the boats — in position order: the first character belongs to the boat with the lowest start number. Two rows, because you grab whatever is closer on your keyboard; the second may stay empty. Upper and lower case are the same key, every key belongs to exactly one boat, and the space bar stays free — it is the big capture button. At most six characters per row.",
+          "help": "In start number order. Up to six characters per row. No spaces or duplicate keys.",
           "invalid": "Please check: the first row must not be empty, at most six characters per row, no spaces, and no key twice — not even across the two rows (upper and lower case count as the same key)."
         }
       },
@@ -2134,18 +2135,18 @@
       },
       "profiles": {
         "title": "Timing profiles",
-        "hint": "A timing profile is what a match is timed with: the race for RaceClocker, the timing mode for internal timing. It is inherited downwards from the event — competition, round and match may deviate, and the most specific level that is set applies. Every change is saved immediately. Rebuilding the competition setup itself makes its matches lose their own profiles — a round regenerated during execution keeps them.",
+        "hint": "The event sets the default. Override it per competition, round or race. Changes apply immediately.",
         "matchLevelExportHint": "The bulk start list export groups by competition. A match with a race of its own appears there under its competition's race — its start list has to be exported on its own.",
-        "noSystem": "There are no profiles for this timing system. Choose the timing system in the “Basics” tab: “RaceClocker” or “Internal timing”.",
-        "noOptions": "No profile has been created yet. Create timing modes at the control desk under Set up › Sequences, RaceClocker races under Set up › Basics.",
+        "noSystem": "No profiles for this system. Check the system in Basics.",
+        "noOptions": "Create a timing mode under Flows first.",
         "selectFor": "Profile for {{name}}",
         "noCompetitions": "This event has no competitions yet.",
         "event": "Whole event",
         "unset": "not set",
         "inherit": "Inherits ({{profile}})",
         "inheritsNothing": "Inherits (nothing set)",
-        "fromEvent": "Inherited from the event: {{profile}}.",
-        "fromEventLink": "Edit the event's timing setup",
+        "fromEvent": "Event default · {{profile}}",
+        "fromEventLink": "Edit default",
         "toggle": "Expand or collapse",
         "saved": "Timing profile saved",
         "deviations_one": "{{count}} own profile below",
@@ -2154,7 +2155,8 @@
         "resetCompetition": "Reset the rounds and matches of this competition to inherit",
         "resetConfirmEvent": "All assignments of the whole event will be removed. Afterwards every competition, round and match inherits from above again. Continue?",
         "resetConfirmCompetition": "All assignments of the rounds and matches of {{identifier}} {{name}} will be removed. Afterwards they inherit from the competition again. Continue?",
-        "reset": "Assignments removed"
+        "reset": "Assignments removed",
+        "noRaces": "Add a RaceClocker race in Basics first."
       },
       "manualCapture": {
         "label": "Show the manual capture button on the start board",
@@ -3615,15 +3617,15 @@
       "competitionTemplates": "Competition templates",
       "competitionElements": "Competition elements",
       "eventElements": "Documents & requirements",
-      "globalSettings": "Defaults for all events",
+      "globalSettings": "Organiser defaults",
       "description": {
-        "competitionTemplates": "Templates for competitions and round structures that can be reused in every event.",
-        "competitionElements": "Building blocks of competitions: categories, rating categories, participant types and fees.",
+        "competitionTemplates": "Reuse the organiser’s competition and round templates for each edition. Check this year’s details after applying a template.",
+        "competitionElements": "Categories, rankings, roles and fees are available across this organiser’s events. Select them per competition.",
         "listsTiming": "Formats for start list export and result import, and the references for pace figures.",
-        "eventElements": "Document types, document and certificate templates, and participant requirements.",
-        "globalSettings": "Defaults used by all events.",
+        "eventElements": "The organiser maintains document types, templates and requirements. Choose required evidence per event or competition.",
+        "globalSettings": "Documents and certificates apply to all events of this organiser. Contacts and accounts can be overridden per event.",
         "exportData": "Export and import data via WebDAV.",
-        "finance": "Bank accounts and contacts stated on invoices and events of this organizer."
+        "finance": "Contacts and accounts belong to the organiser. Override defaults in each event’s finance settings."
       },
       "finance": "Finance & contacts"
     },
@@ -3745,7 +3747,7 @@
     "tableHint": {
       "1": "Used as sender for invoicing.",
       "2": "The assignments can be made in the ",
-      "3": "global settings",
+      "3": "organiser defaults",
       "4": "."
     }
   },
@@ -3806,10 +3808,11 @@
       "tableHint": {
         "1": "Used as payee for invoicing.",
         "2": "The assignments can be made in the ",
-        "3": "global settings",
+        "3": "organiser defaults",
         "4": "."
       }
-    }
+    },
+    "noneForEntry": "No invoices for this entry yet."
   },
   "captcha": {
     "instruction": {
@@ -4300,7 +4303,7 @@
       }
     },
     "leitstand": {
-      "title": "Control desk",
+      "title": "Timing",
       "entryHint": "All stations",
       "tab": {
         "times": "Times",
@@ -4569,7 +4572,7 @@
         "unavailable": "The stations could not be loaded; the control desk keeps trying. Setting up is possible once they are there."
       },
       "flows": {
-        "hint": "Every timing mode as a sequence. Tap a step to hear what sounds there.",
+        "hint": "Select a step to preview its sound.",
         "step": {
           "countdown": "Countdown",
           "start": "Start",
@@ -5620,13 +5623,13 @@
       }
     },
     "areas": {
-      "planning": "Planning",
+      "planning": "Competitions",
       "registrations": "Registrations",
       "raceDay": "Race day",
       "results": "Results",
       "cash": "Finance",
       "dashboard": "Dashboard",
-      "leitstand": "Control desk",
+      "leitstand": "Timing",
       "stations": "Stations",
       "boards": "Boards",
       "speakerBoard": "Announcer board",
@@ -6045,7 +6048,11 @@
       "hint": "Registration period, publication and everything else are set up afterwards.",
       "distance": "Distance (m)",
       "apps": "Apps of this event",
-      "appsHint": "The race office is always included. Choose what else this event needs; you can change it at any time under “Settings › Apps”."
+      "appsHint": "The race office is always included. Choose what else this event needs; you can change it at any time under “Settings › Apps”.",
+      "initial": "First event",
+      "annual": "Next edition",
+      "initialHint": "Set up contact, bank details and templates once for the organiser. Choose apps for this event here.",
+      "annualHint": "Organiser defaults still apply. Review dates, deadlines and fees. Override bank and contact details in Finance. Last year’s data is not copied."
     },
     "nav": {
       "groups": {
@@ -6428,7 +6435,7 @@
   },
   "workplace": {
     "names": {
-      "leitstand": "Control desk",
+      "leitstand": "Timing",
       "stations": "Stations",
       "director": "Director",
       "speaker": "Announcer"
@@ -6509,8 +6516,8 @@
       "body": "Check finalised entries and the plan. Create the round in execution and check the start list.\nCall the heat once stations are ready. A call announces the heat. Timing records the start separately.\nCheck finish times and order. Resolve outstanding cases before assigning the next round."
     },
     "timing": {
-      "title": "Timing and RaceClocker",
-      "body": "Decide between local timing and a service such as RaceClocker. Check the competition timing profile.\nFor local timing check the course and start and finish stations in control. Ask both stations to confirm the heat.\nFor RaceClocker compare mappings and start numbers before syncing. Practise calculating times in the exercise first."
+      "title": "Set up timing",
+      "body": "Choose the event system in Basics, then check each competition profile.\nConfirm the course and stations for internal timing.\nFor external timing, verify assignments and start numbers before syncing."
     },
     "results": {
       "title": "Release results and certificates",
@@ -6706,7 +6713,8 @@
     "changedStarts": "The schedule and execution data disagree for these heats. Reopen the check.",
     "estimatedOverlap": "The first slot is estimated to end at {{time}}.",
     "priorGap": "Previously {{gap}}",
-    "resolvedPairs": "Conflicts resolved by rescheduling ({{total}})"
+    "resolvedPairs": "Conflicts resolved by rescheduling ({{total}})",
+    "probeInfo": "What does rehearsing the schedule mean?"
   },
   "progression": {
     "filter": "Show paths",

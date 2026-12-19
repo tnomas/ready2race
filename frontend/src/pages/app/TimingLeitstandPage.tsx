@@ -182,14 +182,14 @@ const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstan
                 pr: 'env(safe-area-inset-right)',
             }}>
             <WorkplaceBar
-                title={t('workplace.names.leitstand')}
+                title={t(setupPart ? 'timing.setup.title' : 'workplace.names.leitstand')}
                 eventName={event?.name}
                 status={<TimingStatusChips wsStatus={wsStatus} clockQuality={clock.quality} />}
                 settings={
                     setup
                         ? {
                               active: setupPart !== undefined,
-                              onToggle: () => setup.onChange(setupPart ? undefined : 'course'),
+                              onToggle: () => setup.onChange(setupPart ? undefined : 'basics'),
                               label: t('workplace.setup'),
                           }
                         : undefined
@@ -231,10 +231,25 @@ const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstan
                 sx={{
                     flexShrink: 0,
                     borderBottom: 1,
-                    borderColor: setupPart ? 'warning.main' : 'divider',
-                    px: 1,
-                    // Einrichten ist ein anderer Zustand desselben Bildschirms: die Leiste färbt sich.
-                    bgcolor: setupPart ? 'rgba(245, 179, 66, 0.12)' : undefined,
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                    px: {xs: 1, sm: 2},
+                    py: 0.75,
+                    '& .MuiTabs-root': {minHeight: 40},
+                    '& .MuiTab-root': {
+                        minHeight: 40,
+                        py: 1,
+                        px: 2,
+                        mr: 0.5,
+                        textTransform: 'none',
+                        borderRadius: 1.5,
+                        fontWeight: 600,
+                    },
+                    '& .MuiTab-root.Mui-selected': {
+                        bgcolor: 'action.selected',
+                        color: 'primary.main',
+                    },
+                    '& .MuiTabs-indicator': {display: 'none'},
                 }}>
                 {setupPart ? (
                     <Tabs
@@ -276,14 +291,7 @@ const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstan
                     minHeight: 0,
                     overflowY: 'auto',
                     p: 2,
-                    // Bauplan-Raster im Einrichten (ADR-0118).
-                    ...(setupPart
-                        ? {
-                              backgroundImage:
-                                  'radial-gradient(rgba(0,0,0,0.07) 1px, transparent 1px)',
-                              backgroundSize: '16px 16px',
-                          }
-                        : {}),
+                    bgcolor: setupPart ? 'action.hover' : 'background.default',
                 }}>
                 {setupPart && (
                     <LeitstandSetup

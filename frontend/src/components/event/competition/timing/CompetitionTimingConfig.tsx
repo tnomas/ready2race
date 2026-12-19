@@ -43,10 +43,8 @@ const CompetitionTimingConfig = () => {
                             <Trans i18nKey={'event.competition.timing.inheritedHint.2'} />{' '}
                             <WorkplaceWindowIcon />
                         </InlineLink>
-                        <Trans i18nKey={'event.competition.timing.inheritedHint.3'} />
                     </Typography>
                 </Box>
-                <TimingCheck key={competitionId} eventId={eventId} />
                 <TimingProfileTree eventId={eventId} competitionId={competitionId} />
                 {/* Womit gestoppt wird, steht oben; hier steht, WO auf der Strecke gestoppt wird. */}
                 <CompetitionTimingStations
@@ -54,6 +52,7 @@ const CompetitionTimingConfig = () => {
                     eventId={eventId}
                     competitionId={competitionId}
                 />
+                <TimingCheck key={competitionId} eventId={eventId} />
             </Stack>
         </Box>
     )

@@ -9402,9 +9402,13 @@ paths:
     get:
       operationId: getUpcomingMatches
       description: >-
-        Public, no login. Only published events are known here - an unpublished event answers
-        404 like a non-existent one.
+        Public for published events. speakerPreview=true always requires a session
+        with READ BOARD GLOBAL in this event, including for published events.
       parameters:
+        - name: speakerPreview
+          in: query
+          schema:
+            type: boolean
         - name: limit
           in: query
           required: true
@@ -9412,7 +9416,7 @@ paths:
             type: integer
             default: 10
             minimum: 1
-            maximum: 100
+            maximum: 500
       responses:
         200:
           description: Upcoming competition matches retrieved successfully
@@ -9422,6 +9426,10 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/UpcomingCompetitionMatchInfo'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
         500:
@@ -9452,9 +9460,13 @@ paths:
     get:
       operationId: getLatestMatchResults
       description: >-
-        Public, no login. Only published events are known here - an unpublished event answers
-        404 like a non-existent one.
+        Public for published events. speakerPreview=true always requires a session
+        with READ BOARD GLOBAL in this event, including for published events.
       parameters:
+        - name: speakerPreview
+          in: query
+          schema:
+            type: boolean
         - name: limit
           in: query
           required: true
@@ -9462,7 +9474,7 @@ paths:
             type: integer
             default: 10
             minimum: 1
-            maximum: 100
+            maximum: 500
       responses:
         200:
           description: Latest match results retrieved successfully
@@ -9472,6 +9484,10 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LatestMatchResultInfo'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
         500:
@@ -9483,9 +9499,13 @@ paths:
     get:
       operationId: getRunningMatches
       description: >-
-        Public, no login. Only published events are known here - an unpublished event answers
-        404 like a non-existent one.
+        Public for published events. speakerPreview=true always requires a session
+        with READ BOARD GLOBAL in this event, including for published events.
       parameters:
+        - name: speakerPreview
+          in: query
+          schema:
+            type: boolean
         - name: limit
           in: query
           required: true
@@ -9493,7 +9513,7 @@ paths:
             type: integer
             default: 10
             minimum: 1
-            maximum: 100
+            maximum: 500
         - name: includeClarification
           in: query
           required: false
@@ -9516,6 +9536,10 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/RunningMatchInfo'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
         500:

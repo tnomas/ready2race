@@ -51,7 +51,7 @@ private fun ApplicationCall.mayReadUnreleasedResults(): App<Nothing, Boolean> =
     authenticate(Privilege.ReadResultGlobal).map { true }.recoverDefault { false }
 
 fun Route.eventInfo() {
-    // Alle Endpoints in diesem Block sind öffentlich (kein authenticate). Das Rate-Limit
+    // Öffentliche Listen und die ausdrücklich angeforderte, geschützte Sprechervorschau. Das Rate-Limit
     // ist eine grob dimensionierte Notbremse gegen Hämmern, siehe Requests.kt.
     route("/event/{eventId}/info") {
         rateLimit(RateLimitName("publicInfo")) {
@@ -62,7 +62,12 @@ fun Route.eventInfo() {
                     val eventId = !pathParam("eventId", uuid)
                     val limit = !queryParam("limit", { publicListLimit(it) })
 
-                    EventInfoService.getUpcomingCompetitionMatches(eventId, limit)
+                    val preview = !optionalQueryParam("speakerPreview", boolean) ?: false
+                    if (preview) {
+                        call.response.headers.append("Cache-Control", "private, no-store")
+                        !authenticate(Privilege.ReadBoardGlobal)
+                    }
+                    EventInfoService.getUpcomingCompetitionMatches(eventId, limit, speakerPreview = preview)
                 }
             }
 
@@ -80,7 +85,12 @@ fun Route.eventInfo() {
                     val requested = !optionalQueryParam("includeUnreleased", boolean) ?: false
                     val includeUnreleased = requested && !mayReadUnreleasedResults()
 
-                    EventInfoService.getLatestMatchResults(eventId, limit, competitionId, matchId, includeUnreleased)
+                    val preview = !optionalQueryParam("speakerPreview", boolean) ?: false
+                    if (preview) {
+                        call.response.headers.append("Cache-Control", "private, no-store")
+                        !authenticate(Privilege.ReadBoardGlobal)
+                    }
+                    EventInfoService.getLatestMatchResults(eventId, limit, competitionId, matchId, includeUnreleased, speakerPreview = preview)
                 }
             }
 
@@ -98,7 +108,12 @@ fun Route.eventInfo() {
                     val requested = !optionalQueryParam("includeClarification", boolean) ?: false
                     val includeClarification = requested && !mayIncludeClarification(eventId)
 
-                    EventInfoService.getRunningMatches(eventId, limit, includeClarification)
+                    val preview = !optionalQueryParam("speakerPreview", boolean) ?: false
+                    if (preview) {
+                        call.response.headers.append("Cache-Control", "private, no-store")
+                        !authenticate(Privilege.ReadBoardGlobal)
+                    }
+                    EventInfoService.getRunningMatches(eventId, limit, includeClarification, speakerPreview = preview)
                 }
             }
 

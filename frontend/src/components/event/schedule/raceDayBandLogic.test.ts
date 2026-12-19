@@ -293,6 +293,13 @@ describe('Band „Jetzt": kein Band', () => {
         const m = band(
             raceDayBand(input({slots: [slot('2026-08-14T09:00:00', {matchName: 'Lauf 1'})]})),
         )
+        expect(
+            bandMatchLabel({
+                ...m.manual!.group.matches[0],
+                roundName: 'Finale',
+                matchName: 'Finale',
+            }),
+        ).toBe('17 CM 4x+ · Finale')
         expect(bandMatchLabel(m.manual!.group.matches[0])).toBe('17 CM 4x+ · Vorlauf · Lauf 1')
     })
 })

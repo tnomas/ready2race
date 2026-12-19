@@ -6,6 +6,7 @@ import EntityTable, {ExtendedGridColDef} from '@components/EntityTable.tsx'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {deleteEvent, getEvents} from '@api/sdk.gen.ts'
 import {EventDto} from '@api/types.gen.ts'
+import {TextLink} from '@components/ui'
 import {Check, ContentCopy} from '@mui/icons-material'
 import {readEventGlobal, createEventGlobal} from '@authorization/privileges.ts'
 
@@ -36,6 +37,14 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
             field: 'name',
             headerName: t('event.name'),
             minWidth: 150,
+            renderCell: ({row}) => (
+                <TextLink
+                    to="/event/$eventId"
+                    params={{eventId: row.id}}
+                    onClick={e => e.stopPropagation()}>
+                    {row.name}
+                </TextLink>
+            ),
             flex: 1,
         },
         {

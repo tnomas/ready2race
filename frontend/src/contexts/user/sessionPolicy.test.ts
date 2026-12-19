@@ -44,12 +44,9 @@ describe('isDisplayPath', () => {
     it.each([
         '/board/e1/b1',
         '/board/e1',
-        '/speaker',
-        '/speaker/event/e1',
         '/event/e1/stream/s1',
         '/event/e1/timing/st1',
         '/event/e1/timing/st1/anzeige',
-        '/event/e1/timing/leitstand',
     ])('%s ist eine Anzeige', path => {
         expect(isDisplayPath(path)).toBe(true)
     })
@@ -64,6 +61,10 @@ describe('isDisplayPath', () => {
         '/event/e1/timing',
         '/events',
         '/app/timing/st1',
+        '/speaker',
+        '/speaker/event/e1',
+        '/event/e1/timing/leitstand',
+        '/event/e1/timing/stations',
         '/speakers',
     ])('%s ist keine Anzeige', path => {
         expect(isDisplayPath(path)).toBe(false)

@@ -148,8 +148,6 @@ describe('matchCardActions', () => {
         expect(actions.buttons).toEqual(['editMatch'])
         expect(actions.more).toEqual([
             'resultsXls',
-            'resultsRaceClocker',
-            'resultsRaceClockerFile',
             'startListPdf',
             'startListCsv',
             'reopen',
@@ -189,7 +187,8 @@ describe('matchCardActions – Ergebnis-Freigabe (ADR-0122)', () => {
 
     it('bietet Freigeben bzw. Zurücknehmen nur mit Recht und Zustand an', () => {
         expect(
-            matchCardActions(finished, {...current, releaseState: 'PENDING', canRelease: true}).more,
+            matchCardActions(finished, {...current, releaseState: 'PENDING', canRelease: true})
+                .more,
         ).toContain('releaseResult')
         expect(
             matchCardActions(finished, {...current, releaseState: 'RELEASED', canRelease: true})

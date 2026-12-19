@@ -6,7 +6,7 @@ import {useTranslation} from 'react-i18next'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {deleteEventRegistration, getRegistrationsForEvent} from '@api/sdk.gen.ts'
 import {format} from 'date-fns'
-import {MouseEvent, useState} from 'react'
+import {MouseEvent, ReactNode, useState} from 'react'
 import {IconButton, Stack, Typography} from '@mui/material'
 import {Message} from '@mui/icons-material'
 import {HtmlTooltip} from '@components/HtmlTooltip.tsx'
@@ -26,7 +26,10 @@ const deleteRequest = (dto: EventRegistrationViewDto) =>
 const EventRegistrationTable = ({
     eventId,
     ...props
-}: BaseEntityTableProps<EventRegistrationViewDto> & {eventId: string}) => {
+}: BaseEntityTableProps<EventRegistrationViewDto> & {
+    eventId: string
+    customTableActions?: ReactNode
+}) => {
     const dataRequest = (signal: AbortSignal, paginationParameters: PaginationParameters) =>
         getRegistrationsForEvent({
             signal,
