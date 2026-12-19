@@ -6776,6 +6776,8 @@
     "activeRules": "Aktive deltagerkrav · {{total}}",
     "exportHint": "Brug “{{action}}” under deltagere for at se, hvem der stadig mangler dokumentation.",
     "cash": "Fakturaopsætning",
+    "setDeadline": "Angiv tilmeldingsfrist",
+    "askRegistration": "Bed tilmeldingsteamet om at angive den manglende frist.",
     "editCash": "Indstil fakturering",
     "openCash": "Åbn fakturaer",
     "noBank": "Bankoplysninger mangler.",

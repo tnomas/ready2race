@@ -33,6 +33,7 @@ import {
     startPageRedirect,
     visibleEventApps,
 } from './eventApps.ts'
+import {PersonalChecklist} from './PersonalChecklist'
 import EventStartPage, {EventDetails, RegisterButton} from './EventStartPage.tsx'
 
 // Bereiche mit schweren Abhängigkeiten (Zeitplan mit Drag-and-drop, Schichtplan-Kalender,
@@ -75,8 +76,9 @@ const EventPage = () => {
     // Veranstaltung (`activeApps`, ADR-0125): vorher gälten alle als aktiviert, und die Weiterleitung
     // führte in eine abgeschaltete App („nicht aktiviert“) statt auf die Startseite. Alte Adressen
     // der Einstellungen (`?settings=`) leitet schon die Route weiter.
-    const redirectArea =
-        activeTab === null && user.activeApps !== undefined ? startPageRedirect(user) : null
+    const directEntry = user.activeApps !== undefined ? startPageRedirect(user) : null
+
+    const redirectArea = activeTab === null ? directEntry : null
 
     // Zeitraum für den Kopf der Startseite aus den Tagen; ohne Tage bleibt er einfach weg.
     const {
@@ -177,6 +179,16 @@ const EventPage = () => {
                 tab={activeTab}
                 hasOwnRegistration={hasOwnRegistration}
             />
+            {user.loggedIn && directEntry && (
+                <Box sx={{mt: 2}}>
+                    <PersonalChecklist
+                        key={JSON.stringify([user.id, eventId])}
+                        userId={user.id}
+                        apps={apps}
+                        eventId={eventId}
+                    />
+                </Box>
+            )}
         </>
     )
 }

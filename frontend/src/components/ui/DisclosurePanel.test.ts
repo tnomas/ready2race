@@ -68,3 +68,31 @@ it('hält nur einen Prüfbereich offen und entfernt dessen Inhalte beim Wechsel'
         view.unmount()
     }
 })
+
+it('wechselt mit Pfeiltasten nur den Fokus und lässt den geöffneten Bereich stehen', () => {
+    const view = render(
+        createElement(DisclosureGroup, {
+            children: ['A', 'B', 'C'].map(title => createElement(Panel, {title, key: title})),
+        }),
+    )
+    try {
+        const [a, b, c] = view.getAllByRole('button')
+        fireEvent.click(a)
+        a.focus()
+        for (const [key, target] of [
+            ['ArrowLeft', c],
+            ['ArrowDown', a],
+            ['ArrowRight', b],
+            ['End', c],
+            ['Home', a],
+        ] as const) {
+            fireEvent.keyDown(document.activeElement!, {key})
+            expect(document.activeElement).toBe(target)
+        }
+        fireEvent.keyDown(a, {key: 'ArrowRight', altKey: true})
+        expect(document.activeElement).toBe(a)
+        expect(a.getAttribute('aria-expanded')).toBe('true')
+    } finally {
+        view.unmount()
+    }
+})

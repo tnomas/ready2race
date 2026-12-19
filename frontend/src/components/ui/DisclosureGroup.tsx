@@ -1,11 +1,35 @@
-import {useState, type ReactNode} from 'react'
+import {useState, type ReactNode, type KeyboardEvent} from 'react'
 import {Box} from '@mui/material'
 import {Group} from './useDisclosureState'
+function moveFocus(event: KeyboardEvent<HTMLElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented)
+        return
+    const keys = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'Home', 'End']
+    if (!keys.includes(event.key)) return
+    const buttons = Array.from(
+        event.currentTarget.querySelectorAll<HTMLButtonElement>(
+            ':scope > [data-disclosure] > button:enabled',
+        ),
+    )
+    const index = buttons.findIndex(button => button === event.target)
+    if (index < 0 || buttons.length < 2) return
+    event.preventDefault()
+    const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1
+    const next =
+        event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? buttons.length - 1
+              : (index + step + buttons.length) % buttons.length
+    buttons[next].focus()
+}
+
 export function DisclosureGroup({children}: {children: ReactNode}) {
     const [active, select] = useState<string | null>(null)
     return (
         <Group.Provider value={{active, select}}>
             <Box
+                onKeyDown={moveFocus}
                 sx={{
                     display: 'flex',
                     flexWrap: 'wrap',

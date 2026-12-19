@@ -5,6 +5,7 @@ export function personalChecks(store: WebStorageLike | null, userId: string, eve
     // Ein Schlüssel pro Aufgabe. Zwei Fenster können verschiedene Punkte unabhängig abhaken.
     const key = (area: EventAreaId) => JSON.stringify(['personalChecks', userId, eventId, area])
     return {
+        key,
         read(area: EventAreaId) {
             try {
                 return store?.getItem(key(area)) === '1'

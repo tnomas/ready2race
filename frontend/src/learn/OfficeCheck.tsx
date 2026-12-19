@@ -18,7 +18,7 @@ import {TextLink, DisclosurePanel} from '@components/ui'
 import {useSettingsLink} from '@components/event/settings/useSettingsLink'
 import {catalogQuery} from '@utils/catalogQuery'
 import {useGuideSource} from './useGuideSource'
-import {officeAccess, cashChecks} from './officeReview'
+import {officeAccess, cashChecks, deadlineAction} from './officeReview'
 
 type Access = ReturnType<typeof officeAccess>
 export function OfficeCheck({event, areas}: {event: EventDto; areas: string[]}) {
@@ -105,6 +105,7 @@ function OfficeDetails({event, access}: {event: EventDto; access: Access}) {
     const awards = useGuideSource(id, access.results, signal =>
         getGapDocumentTemplateTypes({query, signal}),
     )
+    const registration = useSettingsLink(id, {section: 'registrations'})
     const cash = useSettingsLink(id, {section: 'cash'})
     const results = useSettingsLink(id, {section: 'results'})
     const rules = useSettingsLink(id, {list: 'requirements'})
@@ -112,6 +113,7 @@ function OfficeDetails({event, access}: {event: EventDto; access: Access}) {
         latest.data && bank.data && contact.data
             ? cashChecks(latest.data, bank.data, contact.data)
             : null
+    const deadline = billing && deadlineAction(billing, access.entries, user.checkPrivilege)
     const templates = [
         ...(docs.data ?? []).filter(d => (d.type === 'INVOICE' ? access.cash : access.results)),
         ...(awards.data ?? []),
@@ -235,6 +237,17 @@ function OfficeDetails({event, access}: {event: EventDto; access: Access}) {
                                     · {t(`officeCheck.${d.state}`)}
                                 </Box>
                             ))}
+                            {deadline && (
+                                <Box sx={{mt: 1}}>
+                                    {deadline === 'setDeadline' ? (
+                                        <TextLink {...registration}>
+                                            {t('officeCheck.setDeadline')}
+                                        </TextLink>
+                                    ) : (
+                                        t('officeCheck.askRegistration')
+                                    )}
+                                </Box>
+                            )}
                         </>
                     )}
                 </Row>

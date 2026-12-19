@@ -1,5 +1,5 @@
 import {useDisclosureState} from '@components/ui/useDisclosureState'
-import {useState} from 'react'
+import {useEffect, useMemo, useState} from 'react'
 import {Alert, Box, Checkbox, FormControlLabel, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import AreaButton from '@components/event/apps/AreaButton'
@@ -19,10 +19,28 @@ export function PersonalChecklist({
 }) {
     const {t} = useTranslation()
     const [open, setOpen] = useDisclosureState()
-    const areas = apps.flatMap(app => app.visibleAreas)
-    const checks = personalChecks(browserStore(), userId, eventId)
+    const areas = useMemo(() => apps.flatMap(app => app.visibleAreas), [apps])
+    const checks = useMemo(() => personalChecks(browserStore(), userId, eventId), [userId, eventId])
     const [changes, setChanges] = useState<Partial<Record<EventAreaId, boolean>>>({})
     const [failed, setFailed] = useState(false)
+    useEffect(() => {
+        const refresh = (event: StorageEvent) => {
+            if (event.storageArea !== browserStore()) return
+            if (event.key === null) {
+                setChanges({})
+                return
+            }
+            const area = areas.find(a => checks.key(a.id) === event.key)
+            if (!area) return
+            setChanges(previous => {
+                const next = {...previous}
+                delete next[area.id]
+                return next
+            })
+        }
+        window.addEventListener('storage', refresh)
+        return () => window.removeEventListener('storage', refresh)
+    }, [areas, checks])
     const done = (id: EventAreaId) => changes[id] ?? checks.read(id)
     if (!areas.length) return null
     return (

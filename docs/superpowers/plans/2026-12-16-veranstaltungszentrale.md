@@ -192,3 +192,11 @@ Prioritäten 12 und 13. Mit Lese- und Anlegerecht beim selben Ausrichter öffnet
 2994 Tests in 259 Dateien, Produktionsbuild und ESLint der geänderten Dateien erfolgreich. Chrome mit simulierten Daten bei 320, 375 und 1366 Pixeln für Vorlauf-Filter und Formularvorbelegung. Keine Speicherung eines echten Entwurfs. Keine Migration und keine Backendänderung.
 
 Die erste Runde der priorisierten Erweiterungen ist durchlaufen. Weiter mit den offenen Punkten in Tabellenreihenfolge. Für das Cockpit fehlen unter anderem reale Rollenprüfungen und weitere direkte Lösungswege. Die Jahresübernahme ist auf Ort und Apps beschränkt, der Teammodus auf ein Gerät und die Favoriten auf den Live-Ausschnitt.
+
+## 19.12.2026 – Zweite Runde, Prioritäten 1, 2 und 7
+
+Bei fehlendem Melde- oder Nachmeldeschluss verlinkt das Regattabüro auf die Meldeeinstellungen. Ohne passenden Zugriff verweist es auf die Meldestelle. Der Rollentest verwendet die Berechtigungsprüfung mit Zuweisungen für zwei Veranstaltungen. Die Prüfbereiche lassen sich mit Pfeiltasten, Pos1 und Ende fokussieren, ohne Daten neu zu laden.
+
+Wer direkt in einen Veranstaltungsreiter gelangt, findet die persönliche Checkliste unter dessen Inhalt. Änderungen werden zwischen Fenstern desselben Browsers abgeglichen. Separate Arbeitsplätze, andere Geräte und die Abnahme mit echten Rollen bleiben offen. Die mobile Überarbeitung aus 8cfcb842d bleibt enthalten.
+
+2999 Tests in 259 Dateien, ESLint der geänderten TypeScript-Dateien und Produktionsbuild erfolgreich. Kein Backendwechsel und keine Migration. Als Nächstes folgen die persönlichen Hinweise im Wettkampftag (10) und die Favoriten im gesamten Zeitplan (11).

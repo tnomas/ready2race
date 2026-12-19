@@ -6776,6 +6776,8 @@
     "activeRules": "Active participant requirements · {{total}}",
     "exportHint": "Use “{{action}}” under participants to see who still needs to submit evidence.",
     "cash": "Invoice setup",
+    "setDeadline": "Set registration deadline",
+    "askRegistration": "Ask the registration team to set the missing deadline.",
     "editCash": "Configure billing",
     "openCash": "Open invoices",
     "noBank": "Bank details missing.",

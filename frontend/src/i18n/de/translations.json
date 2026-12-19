@@ -6776,6 +6776,8 @@
     "activeRules": "Aktive Bedingungen für Teilnehmende · {{total}}",
     "exportHint": "Wer noch Nachweise einreichen muss, siehst du bei den Teilnehmenden über „{{action}}“.",
     "cash": "Rechnungsvoraussetzungen",
+    "setDeadline": "Meldeschluss festlegen",
+    "askRegistration": "Bitte die Meldestelle, den fehlenden Meldeschluss festzulegen.",
     "editCash": "Kasse einrichten",
     "openCash": "Rechnungen öffnen",
     "noBank": "Bankverbindung fehlt.",

@@ -1,7 +1,9 @@
+import {eventContext, privilegesIn, hasPrivilege} from '@authorization/access'
+import {updateRegistrationGlobal} from '@authorization/privileges'
 import {readEventGlobal, readRegistrationGlobal, readInvoiceGlobal} from '@authorization/privileges'
 import {it, expect} from 'vitest'
 import type {BankAccountDto, ContactInformationDto, EventDto} from '@api/types.gen'
-import {officeAccess, cashChecks} from './officeReview'
+import {officeAccess, cashChecks, deadlineAction} from './officeReview'
 
 const areas = ['registrations', 'cash', 'results']
 const none = {entries: false, cash: false, results: false}
@@ -53,4 +55,24 @@ it('unterscheidet fehlende Zahlungsdaten, abgeschlossene Rechnungsläufe und off
         ],
     })
     expect(cashChecks({} as EventDto, {}, {}, now).deadlines[0].state).toBe('missingDeadline')
+})
+
+it('führt nur mit Melderecht in dieser Veranstaltung zum fehlenden Nachmeldeschluss', () => {
+    const billing = cashChecks({...event, hasLateRegistrations: true}, {}, {}, now)
+    const grants = [
+        readEventGlobal,
+        readInvoiceGlobal,
+        readRegistrationGlobal,
+        updateRegistrationGlobal,
+    ].map((p, i) => ({...p, privilegeId: String(i), eventId: i === 3 ? 'a' : undefined}))
+    const action = (id: string, visible = areas) => {
+        const rights = privilegesIn(grants, eventContext(grants, id, {organizerId: 'org'}))
+        const can = (p: typeof readEventGlobal) => hasPrivilege(rights, p)
+        const access = officeAccess(visible, false, can)
+        return deadlineAction(billing, access.entries, can)
+    }
+    expect(action('a')).toBe('setDeadline')
+    expect(action('b')).toBe('askRegistration')
+    expect(action('a', ['cash'])).toBe('askRegistration')
+    expect(deadlineAction(cashChecks(event, {}, {}, now), true, () => true)).toBeNull()
 })

@@ -4,6 +4,7 @@ import {
     readRegistrationGlobal,
     readInvoiceGlobal,
     updateInvoiceGlobal,
+    updateRegistrationGlobal,
     updateResultGlobal,
 } from '@authorization/privileges'
 import type {
@@ -56,4 +57,15 @@ export function cashChecks(
         return {type, state}
     })
     return {missing, deadlines}
+}
+
+export function deadlineAction(
+    billing: ReturnType<typeof cashChecks>,
+    entries: boolean,
+    can: (privilege: Privilege) => boolean,
+) {
+    if (!billing.deadlines.some(d => d.state === 'missingDeadline')) return null
+    return entries && can(updateRegistrationGlobal)
+        ? ('setDeadline' as const)
+        : ('askRegistration' as const)
 }
