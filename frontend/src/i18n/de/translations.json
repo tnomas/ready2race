@@ -1,4 +1,12 @@
 {
+  "handover": {
+    "mode": "Übergaben an einem Gerät üben",
+    "control": "Rennleitung",
+    "start": "Start",
+    "finish": "Ziel",
+    "hint": "Gebt das Gerät weiter. Vergleicht Lauf und Status, bevor ihr übernehmt.",
+    "accept": "Aufgabe übernehmen"
+  },
   "liveFavourites": {
     "title": "Nur Favoriten",
     "star": "{{name}} als Favorit auf diesem Gerät",

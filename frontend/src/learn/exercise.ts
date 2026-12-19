@@ -151,3 +151,47 @@ export function practiceOverlaps(run: Attempt, program: ReturnType<typeof practi
     const end = start + run.elapsed * 1000
     return program.filter(item => intersects({start, end}, item)).sort((a, b) => a.start - b.start)
 }
+
+/** Eine Übung auf einem Gerät. Eine Übergabe verändert niemals den Lauf selbst. */
+export function practiceRole(state: Exercise) {
+    switch (state.runs[state.index]?.phase) {
+        case 'waiting':
+        case 'unconfirmed':
+            return 'control'
+        case 'called':
+            return 'start'
+        case 'running':
+        case 'pending':
+            return 'finish'
+        default:
+            return null
+    }
+}
+
+export const beginTeam = (runs: Run[]) => ({session: begin(runs), team: false, handover: false})
+
+export function teamExercise(
+    state: ReturnType<typeof beginTeam>,
+    action: Action | {type: 'team'} | {type: 'accept'},
+) {
+    if (action.type === 'team')
+        return {
+            ...state,
+            team: !state.team,
+            handover: !state.team && practiceRole(state.session) !== null,
+        }
+    if (action.type === 'accept') return {...state, handover: false}
+    if (state.handover && action.type !== 'restart') return state
+    const session = exercise(state.session, action)
+    const role = practiceRole(session)
+    return {
+        ...state,
+        session,
+        handover:
+            state.team &&
+            role !== null &&
+            (action.type === 'restart' ||
+                role !== practiceRole(state.session) ||
+                session.index !== state.session.index),
+    }
+}

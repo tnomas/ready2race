@@ -1,4 +1,12 @@
 {
+  "handover": {
+    "mode": "Øv overdragelser på én enhed",
+    "control": "Løbsledelse",
+    "start": "Start",
+    "finish": "Mål",
+    "hint": "Giv enheden videre. Tjek løbet og status, før du overtager.",
+    "accept": "Overtag opgaven"
+  },
   "liveFavourites": {
     "title": "Kun favoritter",
     "star": "{{name}} som favorit på denne enhed",

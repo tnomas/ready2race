@@ -1,9 +1,18 @@
-import {begin, exercise, nextOpen, practiceProgram, practiceOverlaps} from './exercise'
+import {
+    beginTeam,
+    teamExercise,
+    practiceRole,
+    nextOpen,
+    practiceProgram,
+    practiceOverlaps,
+} from './exercise'
 import {useMemo, useReducer, useState} from 'react'
 import {
     Alert,
     Box,
     Button,
+    FormControlLabel,
+    Switch,
     Dialog,
     DialogActions,
     DialogContent,
@@ -74,7 +83,8 @@ export function PlanTools({
 
 function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
     const {t} = useTranslation()
-    const [state, dispatch] = useReducer(exercise, runs, begin)
+    const [{session: state, team, handover}, dispatch] = useReducer(teamExercise, runs, beginTeam)
+    const role = practiceRole(state)
     const {index, offline} = state
     const current = state.runs[index]
     const checking = current?.phase === 'unconfirmed'
@@ -104,7 +114,33 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                             aria-label={count}
                         />
                     </Box>
-                    {current ? (
+                    <FormControlLabel
+                        control={
+                            <Switch checked={team} onChange={() => dispatch({type: 'team'})} />
+                        }
+                        label={t('handover.mode')}
+                    />
+                    {team && role && (
+                        <Alert severity="info" role="status">
+                            <Typography variant="subtitle2">{t(`handover.${role}`)}</Typography>
+                            {handover && current && (
+                                <>
+                                    <Typography sx={{overflowWrap: 'anywhere'}}>
+                                        {label(current)} · {current.label} ·{' '}
+                                        {t(`drill.${current.phase}`)}
+                                    </Typography>
+                                    <Typography variant="body2">{t('handover.hint')}</Typography>
+                                    <Button
+                                        variant="contained"
+                                        sx={{mt: 1, minHeight: 44}}
+                                        onClick={() => dispatch({type: 'accept'})}>
+                                        {t('handover.accept')}
+                                    </Button>
+                                </>
+                            )}
+                        </Alert>
+                    )}
+                    {handover ? null : current ? (
                         <>
                             <TextField
                                 select

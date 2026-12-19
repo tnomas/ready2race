@@ -1,4 +1,12 @@
 {
+  "handover": {
+    "mode": "Practise handovers on one device",
+    "control": "Race control",
+    "start": "Start",
+    "finish": "Finish",
+    "hint": "Pass the device on. Check the heat and its status before taking over.",
+    "accept": "Take over"
+  },
   "liveFavourites": {
     "title": "Favourites only",
     "star": "{{name}} as a favourite on this device",

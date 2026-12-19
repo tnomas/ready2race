@@ -15,7 +15,7 @@ Die Zeilen sind nach Priorität sortiert. Die Nummern entsprechen den 13 Themen 
 | 7 Persönliche Arbeitsplätze | Rollenabhängige Apps und persönliche Checkliste mit Direktlinks auf der Veranstaltungsstartseite | Geräteübergreifende Aufgaben und Einbindung bei direktem Einstieg |
 | 10 Mein Wettkampftag | Mein Event mit Startabständen, Ergebnissen, Nachweisen und Material | Persönliche Hinweise und Urkunden im Tagesablauf |
 | 11 Publikum | Ergebnisse, Boards, Stream, Live-Favoriten und Ticker für Grafiken | Favoriten im gesamten Zeitplan, Live-Ticker, Medaillen, Lageplan und teilbare Ansichten |
-| 4 Generalprobe | Lokale Zeitplankopie mit Übungsuhr, Fehlstart, Funkloch und Abgleich | Getrennte Mehrpersonenprobe mit Geräten, Wertung und Folgerunden |
+| 4 Generalprobe | Lokale Zeitplankopie mit Übungsuhr, Fehlstart, Funkloch, Abgleich und Rollenübergabe an einem Gerät | Getrennte Mehrpersonenprobe mit Geräten, Wertung und Folgerunden |
 | 3 Konfliktplanung | Personen, Einzelstarts, Ist-Starts, Pausen und Vergleich vor und nach Verschiebung | Stabile Bootserkennung, Abhängigkeiten, feste Sperrzeiten, Varianten und Optimierung |
 | 5 Ausfallsicherheit | Nachladen, letzter Stand, lokale Zeitmarken, Sicherung und Notfallplan | Gleichzeitige Änderungen serverseitig absichern, Wiederanlauf mit Geräten testen |
 | 6 Rundenplanung und Progression | Zuordnung von Platz zu Folgelauf mit manuellen Setzungen und Prüfhinweisen | Gruppenrunden grafisch verbinden |
@@ -170,3 +170,9 @@ Priorität 10. „Mein Event“ hebt einen aktiven Lauf vor einer Abmeldung herv
 Priorität 11. Im öffentlichen Live-Tab merkt sich ein Stern den Wettkampf für dieses Gerät und diese Veranstaltung. Der Filter zeigt alle zugehörigen Läufe im aktuellen Live-Ausschnitt. Der öffentliche Gesamtzeitplan enthält noch keine stabilen Wettkampfkennungen.
 
 2983 Tests in 259 Dateien, Build und ESLint der geänderten Dateien erfolgreich. Chrome mit Testdaten für 22 Aufgaben, Favoriten und Filter bei 320, 375 und 1366 Pixeln ohne horizontalen Überlauf. Keine Migration. Offen bleiben echte Rollen, Geräte und Screenreader sowie die weiteren Arbeiten in der Tabelle. Als Nächstes folgt die Generalprobe.
+
+## Sechsundzwanzigster Abschnitt
+
+Priorität 4. In „Zeitplan proben“ lässt sich die Übergabe zwischen Rennleitung, Start und Ziel auf einem Gerät üben. Beim Rollenwechsel müssen Lauf und Status übernommen werden. Fehlstart, Wechsel des Laufs und verlorene Antwort beim Abgleich sind berücksichtigt. Ohne Teammodus bleibt die Einzelübung erhalten. Weder echte Daten noch Geräte werden verändert. Mehrere gleichzeitig verbundene Geräte, Wertung und Folgerunden sind weiter offen.
+
+2985 Tests in 259 Dateien, Build und ESLint der geänderten Dateien erfolgreich. Chrome mit einer simulierten Regatta bei 320, 375 und 1366 Pixeln. Alle drei Übergaben und Abschluss ohne horizontalen Überlauf. Keine Migration. Als Nächstes folgt die Konfliktplanung.

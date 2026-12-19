@@ -1,6 +1,14 @@
 import type {EventScheduleDto} from '@api/types.gen'
 import {it, expect} from 'vitest'
-import {begin, exercise, practiceProgram, practiceOverlaps} from './exercise'
+import {
+    beginTeam,
+    teamExercise,
+    practiceRole,
+    begin,
+    exercise,
+    practiceProgram,
+    practiceOverlaps,
+} from './exercise'
 
 const runs = ['2027-04-04T10:00', '2027-04-04T10:05', '2027-04-05T10:00'].map((time, i) => ({
     time,
@@ -90,4 +98,43 @@ it('vergleicht die Übungsuhr mit der festen Pause und erlaubt direkte Anschlüs
     expect(
         practiceOverlaps(exercise(begin(runs), {type: 'delay', minutes: 10}).runs[0], program),
     ).toEqual([])
+})
+
+it('wartet bei jeder Übergabe und trennt Zielzeit und Abgleich nach Funkloch', () => {
+    let s = teamExercise(beginTeam(runs), {type: 'team'})
+    const accept = (role: string) => {
+        expect(s.handover).toBe(true)
+        expect(practiceRole(s.session)).toBe(role)
+        expect(teamExercise(s, {type: 'select', index: 2})).toBe(s)
+        s = teamExercise(s, {type: 'accept'})
+    }
+    accept('control')
+    s = teamExercise(s, {type: 'call'})
+    expect(teamExercise(s, {type: 'start'})).toBe(s)
+    accept('start')
+    s = teamExercise(s, {type: 'start'})
+    accept('finish')
+    s = teamExercise(s, {type: 'falseStart'})
+    accept('start')
+    s = teamExercise(s, {type: 'start'})
+    accept('finish')
+    s = teamExercise(s, {type: 'network'})
+    s = teamExercise(s, {type: 'finish'})
+    expect(s.handover).toBe(false)
+    s = teamExercise(s, {type: 'loseReply'})
+    accept('control')
+    s = teamExercise(s, {type: 'verify'})
+    expect(s.session.runs[0].reconciled).toBe(true)
+    expect(s.session.index).toBe(1)
+    accept('control')
+})
+it('behält beim Wechsel zur Einzelübung den Stand und beginnt beim Neustart mit Übergabe', () => {
+    const s = teamExercise(beginTeam(runs), {type: 'call'})
+    expect(s.handover).toBe(false)
+    const team = teamExercise(s, {type: 'team'})
+    expect(team.handover).toBe(true)
+    expect(teamExercise(team, {type: 'team'})).toEqual(s)
+    expect(teamExercise(team, {type: 'restart'})).toEqual(
+        teamExercise(beginTeam(runs), {type: 'team'}),
+    )
 })
