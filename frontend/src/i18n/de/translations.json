@@ -6643,7 +6643,7 @@
     "local": "Lokaler Funktionstest. Prüft nur die Zeitdifferenz im Browser. Geräte und Dienste bleiben unberührt.",
     "stop": "Ziel erfassen",
     "preview": "Vor dem Fixieren",
-    "count": "Meldungen ohne Nummer – {{n}} · Betroffene Wettkämpfe – {{races}}",
+    "count": "Meldungen ohne Nummer: {{n}}, betroffene Wettkämpfe: {{races}}",
     "review": "Meldeschluss und Besetzung prüfen, dann die Nummernregel kontrollieren. Die Fixierung gilt für alle Wettkämpfe.",
     "path": "Weg in die nächste Runde",
     "test": "Zeitnahme einrichten und testen",

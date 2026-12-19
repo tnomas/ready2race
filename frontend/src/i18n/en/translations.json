@@ -6643,7 +6643,7 @@
     "local": "Local test of elapsed time in this browser only. Devices and services are unaffected.",
     "stop": "Record finish",
     "preview": "Before finalising",
-    "count": "Unnumbered entries – {{n}} · Competitions affected – {{races}}",
+    "count": "Entries without a number: {{n}}, competitions affected: {{races}}",
     "review": "Check the entry deadline, lineups and numbering rule. Finalising applies to all competitions.",
     "path": "Path to the next round",
     "test": "Set up and test timing",

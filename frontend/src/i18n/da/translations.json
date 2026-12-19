@@ -6643,7 +6643,7 @@
     "local": "Lokal test af tidsforskellen i browseren. Enheder og tjenester påvirkes ikke.",
     "stop": "Registrér mål",
     "preview": "Før afslutning",
-    "count": "Tilmeldinger uden nummer – {{n}} · Berørte konkurrencer – {{races}}",
+    "count": "Tilmeldinger uden nummer: {{n}}, berørte konkurrencer: {{races}}",
     "review": "Tjek frist, opstilling og nummerregel. Afslutningen gælder alle konkurrencer.",
     "path": "Vejen til næste runde",
     "test": "Indstil og test tidtagning",
