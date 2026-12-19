@@ -41,7 +41,7 @@ und steuert Helfer über eine QR-basierte App.
 | `api/src/*.tsp` | TypeSpec-Beschreibung derselben API mit ausführlichen Verhaltenskommentaren; wird parallel gepflegt, aber nichts wird daraus generiert |
 | `frontend/` | React 18, Vite 6, TypeScript strikt, MUI 6, TanStack Router (code-basiert), hey-api-Client, i18next (de/en/da), Vitest |
 | `frontend/src/api/*.gen.ts` | generierter Client, eingecheckt, nie von Hand ändern |
-| `frontend/src/theme/` | MUI-Theme und Geltungsbereiche (`AdminThemeScope`, `LegacyThemeScope`), Kontrasthilfen (`readableColor`) |
+| `frontend/src/theme/` | MUI-Theme `adminTheme` in zwei Dichten (ADR-0134) und Geltungsbereiche (`AdminThemeScope`, `WorkplaceThemeScope`, `TouchThemeScope`, `LegacyThemeScope`), Kontrasthilfen (`readableColor`) |
 | `frontend/src/pages/material/`, `frontend/src/components/material/` | Materialvermietung: Anbieter-Dashboard (Anfragen, Zuteilung, Schäden, Einstellungen), Flotte, Verwaltung; Entscheidungslogik in `*Logic.ts`/`materialNumbers.ts`/`materialWorkplace.ts` mit Tests |
 | `frontend/src/pages/event/eventApps.ts` | App-Verzeichnis der Veranstaltung (ADR-0112): Apps, Bereiche, Sichtbarkeit, Arbeitsplätze, Abschnitte der Einstellungsseite (`settingsNav`); die Materialvermietung liegt unter `/event/$eventId/material` |
 | `frontend/src/pages/event/EventSettingsPage.tsx`, `frontend/src/components/event/settings/` | Einstellungsseite der Veranstaltung (ADR-0131): Abschnitte, Listen-Unterseiten, Katalog `settingsCatalog.ts` mit Suche, Feld `CommitTextField`, Schreibstelle `eventSettingsWrite.ts` |
@@ -425,9 +425,26 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   nur an ihr. Schreibknöpfe, `visible`/`writes` und Abschnitte prüfen das Recht der App, das auch der Server verlangt
   (ADR-0120), nicht UPDATE EVENT; UPDATE EVENT nur noch für Veranstaltung einrichten, Dokumente, Anbieter einladen.
   `EntityTable`: `parentResource` schreibt, `readResource` liest.
-- **Theme-Geltungsbereiche:** `AdminThemeScope` für die Verwaltung, `LegacyThemeScope` für Renntag-
-  Arbeitsplätze (Schiedsrichter-Dashboard, Regie, `timing/*`), Mandanten-Theme für öffentliche Seiten und
-  Helfer-App (ADR-0104). Je Lauf eine Primäraktion, Seltenes im flachen ⋮-Menü.
+- **Eine Designsprache in zwei Dichten (ADR-0134):** `adminTheme(outer, dark, density)` ist das eine Theme.
+  `AdminThemeScope` (Dichte `desk`) für Verwaltung und öffentliche Seiten; `WorkplaceThemeScope` (Dichte `touch`,
+  immer hell) für Schiedsrichter-Dashboard und alles unter `/event/$eventId/timing` (`useContentTheme` im
+  `RootLayout`; ein neuer Arbeitsplatz am Steg trägt seine Route dort ein); `TouchThemeScope` für die Helfer-App
+  (`AppLayout`). Zugeschnitten bleiben nur Regie (`LegacyThemeScope`), Sprecher, Boards, Stream-Szenen und Demo.
+  Eine neue Oberfläche wählt eine Dichte, kein eigenes Theme. Je Lauf eine Primäraktion, Seltenes im flachen ⋮-Menü.
+- **Regeln, die kein Theme erzwingt:** kein Abschnitt wiederholt den Seitentitel (eine Tabelle als einziger Inhalt
+  steht ohne `title`, ihr Name für Fehlertexte ist `listName`); Zwischenzeilen in Satzschreibung (`subtitle2`,
+  `text.secondary`), keine Versalien; je Ansicht eine gefüllte Hauptaktion; ein Leerzustand nennt den nächsten
+  Schritt (`EmptyState` mit Aktion, `EntityTable` bietet ihn mit Anlegen-Recht selbst an); Dauern über
+  `utils/humanDuration.ts` bzw. das i18next-Format `{{minutes, humanDuration}}`, nie rohe Minuten; leere Zellen „–“.
+- **Öffentlicher Rahmen:** Wer nicht angemeldet ist, sieht überall `PublicAppBar` (`components/appbar/`) und keine
+  Seitenleiste; ob er gilt, sagt `showsPublicFrame` (`layouts/frameLogic.ts`). Die Startseite entscheidet über
+  `pages/landingLogic.ts` (Abschnitte, die eine gefüllte Aktion, Titel).
+- **Helfer-App:** Seiten bauen auf `AppPageHeader` (das eine `h1`), `AppEntryCard` (Auswahl-Zeile) und
+  `AppSectionHeading` (`components/qrApp/`), nicht auf eigene Köpfe oder Knopfstapel.
+- **Meldung aus Vereinssicht:** „Meine Meldung“ zeigt Vereinen die Zustandskarte `ClubRegistrationStatus` (Sätze und
+  Aktionen aus `clubRegistrationStatusLogic.ts`), dem Regattabüro die Tabelle. Die Wettkampfliste des Assistenten
+  sortiert und filtert nur die Anzeige (`competitionListLogic.ts`): Formularfelder hängen am ursprünglichen Index,
+  ausgeblendete Wettkämpfe bleiben gemountet.
 - **Seiten** werden lazy geladen (`lazyPage` in `routes.tsx`); neue Seiten ebenso. `npm run lint` steht
   bei 0 Fehlern und bleibt dort.
 - **Typen:** kein `any`, keine `as any`-Casts; API-Typen aus `@api` (`types.gen.ts`), keine eigenen

@@ -86,3 +86,13 @@ Je Rolle im Browser: Besucher (Start, Ergebnisse, Anmeldung), Verein (Meine Meld
 absenden“), Leitung (Startseite, Regattabüro, Einstellungen), Schiedsrichter (Dashboard), Zeitnahme
 (Leitstand, Posten), Helfer (App-Anmeldung, Dashboard). Hell und dunkel in der Verwaltung, 375 px Breite für
 öffentliche Seiten und Helfer-App. `npm test`, `npm run build`, `npm run lint` grün.
+
+## Nachtrag aus der Umsetzung (19.12.2026)
+
+- **Arbeitsplätze zeichnen immer hell.** Der Versuch, Steg und Leitstand dem Dunkelmodus der Verwaltung folgen zu
+  lassen, ergab graue Schrift auf dunklem Grund: Die Zustandsfarben und Grautöne der Lauf-Karten sind fest auf helle
+  Flächen abgestimmt. `WorkplaceThemeScope` und `TouchThemeScope` rufen `adminTheme(outer, false, 'touch')`.
+- **Tabellen:** Text und Symbole einer Zeile stehen auf einer Höhe (Zellen als Spalten-Flex in `EntityTable`).
+- **Offen geblieben:** Texte der Helfer-App duzen weiter; die Einzelwettkämpfe im Meldeassistenten haben nur die
+  Sortierung bekommen, keine Suche; `/event` (öffentliche Liste) ist für Besucher nur noch per Adresse erreichbar.
+- Offene Handtests: `docs/superpowers/specs/2026-12-19-eine-designsprache-testkatalog.md`.
