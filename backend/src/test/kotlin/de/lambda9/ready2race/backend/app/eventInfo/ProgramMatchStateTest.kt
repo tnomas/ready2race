@@ -46,6 +46,8 @@ class ProgramMatchStateTest {
             )
         )
 
+        assertEquals(seed.competitionId, (!BoardService.getProgram(seed.eventId)).data.single().competitionId)
+
         fun programState() = (!BoardService.getProgram(seed.eventId)).data.single().state
 
         // Der Seed ruft die erste Runde schon an den Start; für den Ausgangszustand zurücknehmen.

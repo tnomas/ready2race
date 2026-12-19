@@ -16,6 +16,7 @@
     "accept": "Aufgabe übernehmen"
   },
   "liveFavourites": {
+    "emptyProgram": "Im Zeitplan gibt es keine Läufe deiner Favoriten.",
     "title": "Nur Favoriten",
     "star": "{{name}} als Favorit auf diesem Gerät",
     "empty": "Deine Favoriten sind gerade nicht in der Live-Liste.",
@@ -5072,6 +5073,8 @@
   },
   "myEvent": {
     "follow": "Danach um {{time}} Uhr · {{name}} · {{gap}} Startabstand",
+    "changedStart": "{{name}} startet jetzt um {{after}} statt um {{before}}.",
+    "dismissChanges": "Änderungen ausblenden",
     "simultaneous": "Gleiche Startzeit wie {{name}}. Bitte prüfe deinen Zeitplan.",
     "tab": "Mein Event",
     "emptyTitle": "Dein persönlicher Zeitplan",

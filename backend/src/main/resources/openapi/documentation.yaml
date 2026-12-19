@@ -21544,6 +21544,11 @@ components:
       required:
         - state
       properties:
+        competitionId:
+          type: string
+          format: uuid
+          nullable: true
+          description: "Stable competition identifier for favourites. Absent for breaks."
         startTime:
           type: string
           format: date-time

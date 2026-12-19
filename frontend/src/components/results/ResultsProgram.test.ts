@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+import {createElement} from 'react'
+import {fireEvent, render} from '@testing-library/react'
+import {expect, it, vi} from 'vitest'
+import ResultsProgram from './ResultsProgram'
+import {liveFavourites} from './liveFavourites'
+import {browserStore} from '@utils/navigation/lastEvent'
+
+vi.mock('@utils/navigation/lastEvent', () => {
+    const values = new Map<string, string>()
+    const store = {
+        getItem: (key: string) => values.get(key) ?? null,
+        setItem: (key: string, v: string) => values.set(key, v),
+        removeItem: (key: string) => values.delete(key),
+    }
+    return {browserStore: () => store}
+})
+vi.mock('react-i18next', () => ({useTranslation: () => ({t: (key: string) => key})}))
+vi.mock('@components/ui', () => ({}))
+vi.mock('@api/sdk.gen.ts', () => ({}))
+vi.mock('@utils/usePolledFetch.ts', () => ({
+    usePolledFetch: () => ({
+        data: [
+            {competitionId: 'A', competitionName: 'Doppelzweier', state: 'FINISHED'},
+            {name: 'Pause', state: 'UPCOMING'},
+            {competitionId: 'B', competitionName: 'Doppelzweier', state: 'UPCOMING'},
+            {competitionId: 'A', competitionName: 'Doppelzweier', state: 'UPCOMING'},
+        ],
+    }),
+}))
+it('teilt Favoriten mit der Live-Liste und trennt gleichnamige Wettkämpfe auch bei beendeten Läufen', () => {
+    const favourites = liveFavourites('e', browserStore())
+    favourites.write(new Set(['A']))
+    const view = render(createElement(ResultsProgram, {eventId: 'e'}))
+    try {
+        const stars = () => view.getAllByRole('button', {name: 'liveFavourites.star'})
+        expect(stars().map(b => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'true'])
+        fireEvent.click(view.getByRole('button', {name: 'liveFavourites.title (2)'}))
+        expect(view.queryByText('Pause')).toBeNull()
+        expect(stars()).toHaveLength(2)
+        fireEvent.click(stars()[0])
+        expect(favourites.read().size).toBe(0)
+        expect(view.getByText('Pause')).toBeTruthy()
+        fireEvent.click(stars()[1])
+        expect(favourites.read()).toEqual(new Set(['B']))
+    } finally {
+        view.unmount()
+    }
+})

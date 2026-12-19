@@ -200,3 +200,11 @@ Bei fehlendem Melde- oder Nachmeldeschluss verlinkt das Regattabüro auf die Mel
 Wer direkt in einen Veranstaltungsreiter gelangt, findet die persönliche Checkliste unter dessen Inhalt. Änderungen werden zwischen Fenstern desselben Browsers abgeglichen. Separate Arbeitsplätze, andere Geräte und die Abnahme mit echten Rollen bleiben offen. Die mobile Überarbeitung aus 8cfcb842d bleibt enthalten.
 
 2999 Tests in 259 Dateien, ESLint der geänderten TypeScript-Dateien und Produktionsbuild erfolgreich. Kein Backendwechsel und keine Migration. Als Nächstes folgen die persönlichen Hinweise im Wettkampftag (10) und die Favoriten im gesamten Zeitplan (11).
+
+## 19.12.2026 – Zweite Runde, Prioritäten 10 und 11
+
+„Mein Event“ vergleicht die geplanten Startzeiten während der geöffneten Ansicht anhand der Laufkennung. Alte und neue Zeit bleiben bis zum Ausblenden oder zur Rücknahme sichtbar. Bei veraltetem Stand pausiert der Vergleich. Kein dauerhafter Verlauf und keine Push-Nachrichten. Urkunden im Tagesablauf bleiben offen.
+
+Der öffentliche Zeitplan und die Live-Liste verwenden dieselben lokal gespeicherten Wettkampffavoriten. Auch bereits beendete Läufe lassen sich filtern. Die optionale Wettkampfkennung kommt aus der bestehenden Zeitplanabfrage. Pausen haben keine Kennung. Offene Publikumsthemen sind unter anderem Ticker, Medaillen, Lageplan und teilbare Ansichten.
+
+3002 Frontendtests in 260 Dateien, Produktionsbuild, ESLint der bearbeiteten Dateien und wiederholte Client-Generierung erfolgreich. 25 Backendtests für Zeitplan, Boardlogik und Routentrennung bestanden nach Neukompilierung ohne inkrementellen Cache. Keine Migration. Keine vollständige Backendsuite und keine Abnahme mit echten Personen. Weiter mit Generalprobe (4), Konfliktplanung (3) und Ausfallsicherheit (5).

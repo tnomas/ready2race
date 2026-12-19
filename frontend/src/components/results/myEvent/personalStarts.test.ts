@@ -1,6 +1,6 @@
 import {expect, test} from 'vitest'
 import type {MyEventMatchDto} from '@api/types.gen'
-import {personalStarts} from './personalStarts'
+import {personalStarts, compareStarts} from './personalStarts'
 const race = (id: string, startTime: string): MyEventMatchDto => ({
     matchId: id,
     competitionName: id,
@@ -34,5 +34,32 @@ test('keine Abstände über Nacht, mit alten Daten oder unklaren Zeiten', () => 
         {...b, actualStartTime: b.startTime},
     ]) {
         expect(personalStarts([], [a, other], false).follow).toBeNull()
+    }
+})
+
+test('merkt Verschiebungen bis zur Bestätigung und erkennt Rücknahmen nach Umsortierung', () => {
+    const first = compareStarts(new Map(), [a, b])
+    expect(first.changes).toEqual([])
+    const moved = {...a, startTime: '2026-12-20T10:00:00'}
+    const second = compareStarts(first.baseline, [b, moved])
+    expect(second.changes).toEqual([
+        {id: 'A', name: 'A', before: a.startTime, after: moved.startTime},
+    ])
+    expect(compareStarts(second.baseline, [moved]).changes).toEqual(second.changes)
+    expect(compareStarts(second.baseline, [a]).changes).toEqual([])
+    expect(compareStarts(new Map(), [moved]).changes).toEqual([])
+})
+test('vergisst abgemeldete, gestartete und entfallene Läufe und vergleicht nur Laufkennungen', () => {
+    const first = compareStarts(new Map(), [a])
+    for (const rows of [
+        [],
+        [out],
+        [{...a, actualStartTime: a.startTime}],
+        [{...a, startTime: '?'}],
+        [{...b, competitionName: a.competitionName}],
+    ]) {
+        const next = compareStarts(first.baseline, rows)
+        expect(next.changes).toEqual([])
+        expect(next.baseline.has('A')).toBe(false)
     }
 })
