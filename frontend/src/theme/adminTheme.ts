@@ -7,21 +7,88 @@ export const CONTROL_RADIUS = 8
 /** Radius für Behälter (Karte, Dialog, Tabelle). */
 export const CONTAINER_RADIUS = 12
 
+type TypeScale = Record<string, object>
+
+/** Typo-Skala der Dichte `desk`. */
+const deskTypography = (xs: string): TypeScale => ({
+    h1: {
+        fontSize: '1.75rem',
+        fontWeight: 600,
+        lineHeight: 1.25,
+        [xs]: {fontSize: '1.5rem'},
+    },
+    h2: {
+        fontSize: '1.375rem',
+        fontWeight: 600,
+        lineHeight: 1.3,
+        [xs]: {fontSize: '1.25rem'},
+    },
+    h3: {fontSize: '1.125rem', fontWeight: 600, lineHeight: 1.35},
+    h4: {fontSize: '1.0625rem', fontWeight: 600, lineHeight: 1.4},
+    h5: {fontSize: '1rem', fontWeight: 600, lineHeight: 1.4},
+    h6: {fontSize: '0.9375rem', fontWeight: 600, lineHeight: 1.4},
+    subtitle1: {fontSize: '1rem', fontWeight: 500, lineHeight: 1.5},
+    subtitle2: {fontSize: '0.875rem', fontWeight: 500, lineHeight: 1.45},
+    body1: {fontSize: '1rem', lineHeight: 1.5},
+    body2: {fontSize: '0.875rem', lineHeight: 1.45},
+    caption: {fontSize: '0.75rem', lineHeight: 1.4},
+    overline: {
+        fontSize: '0.75rem',
+        fontWeight: 600,
+        letterSpacing: '0.08em',
+        lineHeight: 1.5,
+    },
+    button: {fontSize: '0.875rem', fontWeight: 600, textTransform: 'none'},
+})
+
 /**
- * Das Verwaltungs-Theme: legt Raster, Typo-Skala, Radien, Ebenen, Fokusring und lesbare
+ * Typo-Skala der Dichte `touch`: dieselbe Abstufung und dieselben Schnitte wie `desk`, eine Stufe
+ * größer. `subtitle1` trägt am Steg Laufnamen und Uhrzeiten und bleibt deshalb bei 20 px.
+ */
+const touchTypography = (xs: string): TypeScale => ({
+    h1: {fontSize: '2rem', fontWeight: 600, lineHeight: 1.2, [xs]: {fontSize: '1.75rem'}},
+    h2: {fontSize: '1.625rem', fontWeight: 600, lineHeight: 1.25, [xs]: {fontSize: '1.5rem'}},
+    h3: {fontSize: '1.375rem', fontWeight: 600, lineHeight: 1.3},
+    h4: {fontSize: '1.25rem', fontWeight: 600, lineHeight: 1.35},
+    h5: {fontSize: '1.25rem', fontWeight: 600, lineHeight: 1.35},
+    h6: {fontSize: '1.125rem', fontWeight: 600, lineHeight: 1.4},
+    subtitle1: {fontSize: '1.25rem', fontWeight: 500, lineHeight: 1.4},
+    subtitle2: {fontSize: '0.9375rem', fontWeight: 500, lineHeight: 1.45},
+    body1: {fontSize: '1rem', lineHeight: 1.5},
+    body2: {fontSize: '0.875rem', lineHeight: 1.45},
+    caption: {fontSize: '0.75rem', lineHeight: 1.4},
+    overline: {fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.08em', lineHeight: 1.5},
+    button: {fontSize: '1rem', fontWeight: 600, textTransform: 'none'},
+})
+
+/**
+ * Dichte der einen Designsprache: `desk` für Verwaltung und öffentliche Seiten (Maus, Tastatur),
+ * `touch` für Steg, Posten und Handy (Schiedsrichter-Dashboard, Leitstand, Zeitnahme-Posten,
+ * Startanzeige, Helfer-App). Flächen, Radien, Rahmen, Farbableitungen und Fokusring sind in beiden
+ * gleich; `touch` hat größere Schrift und Klickziele ab 48 px.
+ */
+export type Density = 'desk' | 'touch'
+
+/** Kleinstes Klickziel der Dichte `touch` (Handschuh, nasse Finger, Tablet am Steg). */
+export const TOUCH_TARGET = 48
+
+/**
+ * Die Designsprache der Anwendung: legt Raster, Typo-Skala, Radien, Ebenen, Fokusring und lesbare
  * Farbvarianten über das Mandanten-Theme [outer]. Farben und Schrift des Mandanten bleiben
  * unangetastet; abgeleitet werden nur Lese- und Flächenvarianten.
  *
- * Nur über `AdminThemeScope` verwenden (RootLayout, ResultsLayout) – Boards, Stream-Szenen,
- * Sprecher, Demo und Helfer-App behalten das Mandanten-Theme pixelgleich.
+ * Nur über die Geltungsbereiche in `AdminThemeScope.tsx` verwenden (`AdminThemeScope`,
+ * `WorkplaceThemeScope`, `TouchThemeScope`). Regie, Sprecher, Boards, Stream-Szenen und Demo sind
+ * auf ihre Nutzer zugeschnitten und behalten das Mandanten-Theme pixelgleich (ADR-0134).
  *
  * Designsprache in Kürze: Arbeitsfläche `canvas` (leicht abgedunkelt), Inhaltsflächen `paper`
  * mit feinem Rahmen statt Schatten; Schatten nur für Schwebendes (Menü, Popover, Dialog).
  * Abstände im 8-px-Raster: 0.5 innerhalb einer Zeile, 1 zwischen eng verwandten Elementen,
  * 2 zwischen Feldern/Karteninhalt, 3 zwischen Abschnitten in Karten, 4 zwischen Seitenabschnitten.
  */
-export const adminTheme = (outer: Theme, dark = false): Theme => {
+export const adminTheme = (outer: Theme, dark = false, density: Density = 'desk'): Theme => {
     const {breakpoints} = outer
+    const touch = density === 'touch'
     const paperDark = '#192530'
     const accent = readableColor(outer.palette.primary.main, paperDark, 6)
     const palette = dark
@@ -85,42 +152,13 @@ export const adminTheme = (outer: Theme, dark = false): Theme => {
                 },
             },
             shape: {borderRadius: CONTROL_RADIUS},
-            typography: {
-                h1: {
-                    fontSize: '1.75rem',
-                    fontWeight: 600,
-                    lineHeight: 1.25,
-                    [xs]: {fontSize: '1.5rem'},
-                },
-                h2: {
-                    fontSize: '1.375rem',
-                    fontWeight: 600,
-                    lineHeight: 1.3,
-                    [xs]: {fontSize: '1.25rem'},
-                },
-                h3: {fontSize: '1.125rem', fontWeight: 600, lineHeight: 1.35},
-                h4: {fontSize: '1.0625rem', fontWeight: 600, lineHeight: 1.4},
-                h5: {fontSize: '1rem', fontWeight: 600, lineHeight: 1.4},
-                h6: {fontSize: '0.9375rem', fontWeight: 600, lineHeight: 1.4},
-                subtitle1: {fontSize: '1rem', fontWeight: 500, lineHeight: 1.5},
-                subtitle2: {fontSize: '0.875rem', fontWeight: 500, lineHeight: 1.45},
-                body1: {fontSize: '1rem', lineHeight: 1.5},
-                body2: {fontSize: '0.875rem', lineHeight: 1.45},
-                caption: {fontSize: '0.75rem', lineHeight: 1.4},
-                overline: {
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    letterSpacing: '0.08em',
-                    lineHeight: 1.5,
-                },
-                button: {fontSize: '0.875rem', fontWeight: 600, textTransform: 'none'},
-            },
+            typography: touch ? touchTypography(xs) : deskTypography(xs),
             components: {
                 MuiButtonBase: {
                     styleOverrides: {root: {'&.Mui-focusVisible': focusRing}},
                 },
                 MuiButton: {
-                    defaultProps: {size: 'medium', disableElevation: true},
+                    defaultProps: {size: touch ? 'large' : 'medium', disableElevation: true},
                     styleOverrides: {
                         root: {
                             borderRadius: CONTROL_RADIUS,
@@ -128,15 +166,19 @@ export const adminTheme = (outer: Theme, dark = false): Theme => {
                             overflowWrap: 'anywhere',
                             lineHeight: 1.4,
                         },
-                        sizeSmall: {minHeight: 30},
-                        // Touch: Klickziel nie unter 44 px
-                        sizeMedium: {[xs]: {minHeight: 44}},
+                        sizeSmall: {minHeight: touch ? 36 : 30},
+                        // Handy: Klickziel nie unter 44 px
+                        sizeMedium: touch ? {minHeight: 44} : {[xs]: {minHeight: 44}},
+                        sizeLarge: {minHeight: TOUCH_TARGET, fontSize: '1rem'},
                     },
                 },
                 MuiIconButton: {
-                    styleOverrides: {root: {borderRadius: CONTROL_RADIUS}},
+                    styleOverrides: {
+                        root: {borderRadius: CONTROL_RADIUS},
+                        ...(touch ? {sizeMedium: {padding: 12}} : {}),
+                    },
                 },
-                MuiTextField: {defaultProps: {size: 'small'}},
+                MuiTextField: {defaultProps: {size: touch ? 'medium' : 'small'}},
                 MuiOutlinedInput: {
                     styleOverrides: {
                         root: {borderRadius: CONTROL_RADIUS, backgroundColor: paper},
@@ -281,6 +323,16 @@ export const adminTheme = (outer: Theme, dark = false): Theme => {
                             color: palette.text.secondary,
                         },
                         root: {borderColor: border},
+                    },
+                },
+                MuiToggleButton: {
+                    styleOverrides: {
+                        root: {
+                            borderRadius: CONTROL_RADIUS,
+                            textTransform: 'none',
+                            fontWeight: 600,
+                            ...(touch ? {minHeight: TOUCH_TARGET} : {}),
+                        },
                     },
                 },
                 MuiDataGrid: {

@@ -1,10 +1,11 @@
-import {useEffect} from 'react'
+import {PropsWithChildren, useEffect} from 'react'
 import {Outlet} from '@tanstack/react-router'
 import {Container, Box, Button} from '@mui/material'
 import {useSnackbar} from 'notistack'
 import {useTranslation} from 'react-i18next'
 import {AppSessionProvider} from '@contexts/app/AppSessionContext.tsx'
 import {useRegisterAppSW} from '@pwa/registerAppSW.ts'
+import {TouchThemeScope} from '../theme/AdminThemeScope.tsx'
 
 const AppLayout = () => {
     const {t} = useTranslation()
@@ -25,12 +26,26 @@ const AppLayout = () => {
         }
     }, [needRefresh, enqueueSnackbar, t, updateApp])
 
+    // Die Helfer-App spricht dieselbe Designsprache wie Verwaltung und Steg, in der Dichte `touch`
+    // (ADR-0134): Arbeitsfläche `canvas`, Inhalte auf Karten mit Rahmen.
     return (
+        <TouchThemeScope>
+            <AppSurface>
+                <AppSessionProvider>
+                    <Outlet />
+                </AppSessionProvider>
+            </AppSurface>
+        </TouchThemeScope>
+    )
+}
+
+const AppSurface = ({children}: PropsWithChildren) => (
+    <Box sx={{bgcolor: 'canvas', color: 'text.primary', minHeight: '100dvh'}}>
         <Container
             className="mobile-optimized-layout"
             maxWidth="lg"
             sx={{
-                minHeight: '100vh',
+                minHeight: '100dvh',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -48,12 +63,10 @@ const AppLayout = () => {
                     display: 'flex',
                     flexDirection: 'column',
                 }}>
-                <AppSessionProvider>
-                    <Outlet />
-                </AppSessionProvider>
+                {children}
             </Box>
         </Container>
-    )
-}
+    </Box>
+)
 
 export default AppLayout
