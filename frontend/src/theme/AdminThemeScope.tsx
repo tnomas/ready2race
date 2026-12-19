@@ -3,7 +3,7 @@ import {useMediaQuery} from '@mui/material'
 import {PropsWithChildren, useContext, useMemo, useState} from 'react'
 import {ThemeProvider, useTheme} from '@mui/material/styles'
 import {adminTheme} from './adminTheme.ts'
-import {DarkContext, OuterThemeContext} from './outerThemeContext.ts'
+import {OuterThemeContext} from './outerThemeContext.ts'
 
 /**
  * Legt die Designsprache (`adminTheme`, Dichte `desk`) über das Mandanten-Theme: `RootLayout` und
@@ -32,9 +32,7 @@ export const AdminThemeScope = ({
     return (
         <OuterThemeContext.Provider value={outer}>
             <DisplayContext.Provider value={adjustable ? {mode, select} : null}>
-                <DarkContext.Provider value={dark}>
-                    <ThemeProvider theme={theme}>{children}</ThemeProvider>
-                </DarkContext.Provider>
+                <ThemeProvider theme={theme}>{children}</ThemeProvider>
             </DisplayContext.Provider>
         </OuterThemeContext.Provider>
     )
@@ -43,13 +41,13 @@ export const AdminThemeScope = ({
 /**
  * Arbeitsflächen am Steg und an den Posten unterhalb von `RootLayout` (Schiedsrichter-Dashboard,
  * Leitstand, Zeitnahme-Posten, Startanzeige): dieselbe Designsprache in der Dichte `touch`.
- * Folgt der Hell/Dunkel-Wahl der Verwaltung, bietet sie aber nicht selbst an. Außerhalb eines
- * AdminThemeScope ohne Wirkung.
+ * Immer hell, auch wenn die Verwaltung dunkel zeichnet: Tablet und Handy stehen am Steg in der
+ * Sonne, und die Zustandsfarben der Läufe sind auf helle Flächen abgestimmt. Die helle Fläche
+ * dahinter legt `RootLayout`. Außerhalb eines AdminThemeScope ohne Wirkung.
  */
 export const WorkplaceThemeScope = ({children}: PropsWithChildren) => {
     const outer = useContext(OuterThemeContext)
-    const dark = useContext(DarkContext)
-    const theme = useMemo(() => (outer ? adminTheme(outer, dark, 'touch') : null), [outer, dark])
+    const theme = useMemo(() => (outer ? adminTheme(outer, false, 'touch') : null), [outer])
     return theme ? (
         <DisplayContext.Provider value={null}>
             <ThemeProvider theme={theme}>{children}</ThemeProvider>

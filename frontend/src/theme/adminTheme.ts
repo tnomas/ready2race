@@ -69,6 +69,10 @@ const touchTypography = (xs: string): TypeScale => ({
  */
 export type Density = 'desk' | 'touch'
 
+/** Die helle Arbeitsfläche hinter den Inhaltsflächen, abgeleitet aus dem Mandanten-Theme. */
+export const lightCanvas = (outer: Theme): string =>
+    darken(outer.palette.background.paper, 0.025)
+
 /** Kleinstes Klickziel der Dichte `touch` (Handschuh, nasse Finger, Tablet am Steg). */
 export const TOUCH_TARGET = 48
 
@@ -102,7 +106,7 @@ export const adminTheme = (outer: Theme, dark = false, density: Density = 'desk'
         : outer.palette
     const paper = palette.background.paper
     const textPrimary = palette.text.primary
-    const canvas = dark ? palette.background.default : darken(paper, 0.025)
+    const canvas = dark ? palette.background.default : lightCanvas(outer)
     const border = alpha(textPrimary, 0.12)
     const primaryText = readableColor(palette.primary.main, paper)
     const focusRing = {

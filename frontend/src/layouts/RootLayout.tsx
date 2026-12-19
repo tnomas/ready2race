@@ -29,6 +29,7 @@ import {
     LegacyThemeScope,
     WorkplaceThemeScope,
 } from '../theme/AdminThemeScope.tsx'
+import {lightCanvas} from '../theme/adminTheme.ts'
 import {ButtonLink, TextLink} from '@components/ui/links.tsx'
 import QuickJump from '@components/appbar/QuickJump.tsx'
 import EventSwitcher from '@components/appbar/EventSwitcher.tsx'
@@ -115,11 +116,13 @@ const RootLayoutFrame = () => {
     const contentTheme = useContentTheme()
     const legacyTheme = contentTheme === 'legacy'
     const original = useContext(OuterThemeContext)
+    // Regie und Arbeitsplätze zeichnen immer hell; auch die Fläche dahinter, sonst stünde dunkle
+    // Schrift auf der dunklen Arbeitsfläche der Verwaltung.
     const legacySurface =
-        legacyTheme && !inactiveApp && original
+        contentTheme !== 'desk' && !inactiveApp && original
             ? {
                   colorScheme: original.palette.mode,
-                  bgcolor: original.palette.background.default,
+                  bgcolor: legacyTheme ? original.palette.background.default : lightCanvas(original),
                   color: original.palette.text.primary,
               }
             : {}
