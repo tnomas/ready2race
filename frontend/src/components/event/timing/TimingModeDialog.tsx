@@ -340,6 +340,9 @@ const TimingModeDialog = ({open, onClose, eventId, entity, reloadData}: TimingMo
                             label={t('event.timing.modes.toneSet')}
                             value={selectedToneSet}
                             disabled={!toneSetsReady}
+                            // „Erbt" hat den leeren Wert: ohne das bliebe das Feld leer, obwohl ein
+                            // Satz gilt.
+                            slotProps={{select: {displayEmpty: true}, inputLabel: {shrink: true}}}
                             onChange={event => setToneSet(event.target.value)}>
                             <MenuItem value={INHERIT_VALUE} className="cursor-pointer">
                                 <em>
