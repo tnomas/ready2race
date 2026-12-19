@@ -140,12 +140,17 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
         <Stack spacing={2} sx={{pt: 1}}>
             <Typography variant="body2">{t('operations.checkHint')}</Typography>
             {rows && report && (
-                <Alert severity={report.added ? 'warning' : 'info'}>
+                <Alert severity={report.added || report.changedRisk ? 'warning' : 'info'}>
                     {t('operations.difference', {
                         previous: report.previous,
                         after: conflicts.length,
                         added: report.added,
                     })}
+                    {report.changedRisk > 0 && (
+                        <Typography variant="body2" fontWeight={600}>
+                            {t('operations.changedRisk', {total: report.changedRisk})}
+                        </Typography>
+                    )}
                 </Alert>
             )}
             {rows && report && report.resolved.length > 0 && (
@@ -232,7 +237,20 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
             )}
             <CheckPanel
                 items={conflicts.map(
-                    ({person, before, after, gap, overlaps, isNew, previousGap}, i) => ({
+                    (
+                        {
+                            person,
+                            before,
+                            after,
+                            gap,
+                            overlaps,
+                            isNew,
+                            previousGap,
+                            newCollision,
+                            shorter,
+                        },
+                        i,
+                    ) => ({
                         id: String(i),
                         title: person.name + ' · ' + gapText(gap),
                         severity: overlaps || gap === 0 ? 'error' : 'warning',
@@ -241,6 +259,15 @@ function Check({eventId, rows, close}: {eventId: string; rows?: ShiftTimes; clos
                                 {rows && isNew && (
                                     <Typography variant="body2" fontWeight={600}>
                                         {t('operations.newOverlap')}
+                                    </Typography>
+                                )}
+                                {rows && (newCollision || shorter) && (
+                                    <Typography variant="body2" fontWeight={600}>
+                                        {t(
+                                            newCollision
+                                                ? 'operations.newCollision'
+                                                : 'operations.shorter',
+                                        )}
                                     </Typography>
                                 )}
                                 {rows && previousGap !== undefined && previousGap !== gap && (

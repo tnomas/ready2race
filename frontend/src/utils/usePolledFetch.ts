@@ -22,7 +22,7 @@ import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket.ts'
  * Kanal steht, streckt sich der Takt auf den Sicherheitstakt (`stretchedPollMs`). Reißt der
  * Kanal ab, gilt unverändert der heutige Takt.
  */
-export const usePolledFetch = <T,>(
+export const usePolledFetch = <T>(
     load: (signal: AbortSignal) => Promise<T | null>,
     intervalMs: number,
     deps: unknown[],
@@ -55,6 +55,8 @@ export const usePolledFetch = <T,>(
         const poller = createPoller<T>({
             load: signal => loadRef.current(signal),
             intervalMs,
+            // Ein hängender Abruf darf die Live-Anzeige nicht dauerhaft einfrieren.
+            timeoutMs: 30000,
             onState: setState,
         })
         pollerRef.current = poller

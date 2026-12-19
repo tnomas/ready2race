@@ -177,12 +177,25 @@ export function compareShift(starts: readonly Start[], rows: ShiftTimes, minutes
             const id = key(c)
             remaining.add(id)
             const prior = previous.get(id)
-            return {...c, isNew: !prior, previousGap: prior?.gap}
+            const newCollision = !!prior && !prior.overlaps && c.overlaps
+            const shorter = !!prior && c.gap < prior.gap
+            return {
+                ...c,
+                isNew: !prior,
+                previousGap: prior?.gap,
+                newCollision,
+                shorter,
+                changedRisk: newCollision || shorter,
+            }
         })
-        .sort((a, b) => Number(b.isNew) - Number(a.isNew))
+        .sort(
+            (a, b) =>
+                Number(b.isNew) - Number(a.isNew) || Number(b.changedRisk) - Number(a.changedRisk),
+        )
     const resolved = [...previous].filter(([id]) => !remaining.has(id)).map(([, c]) => c)
     return {
         current,
+        changedRisk: current.filter(c => c.changedRisk).length,
         added: current.filter(c => c.isNew).length,
         resolved,
         previous: previous.size,

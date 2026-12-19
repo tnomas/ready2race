@@ -15,7 +15,7 @@ export type PollerState<T> = {
     failed: boolean
 }
 
-export const initialPollerState = <T,>(): PollerState<T> => ({
+export const initialPollerState = <T>(): PollerState<T> => ({
     data: null,
     lastUpdated: null,
     initialLoad: true,
@@ -30,6 +30,8 @@ export type PollerOptions<T> = {
      */
     load: (signal: AbortSignal) => Promise<T | null>
     intervalMs: number
+    /** Optionales Zeitlimit pro Leseversuch. */
+    timeoutMs?: number
     onState: (state: PollerState<T>) => void
 }
 
@@ -65,7 +67,12 @@ export type Poller = {
  * - **Fehler behalten den Stand.** Siehe [PollerState].
  * - **Im Hintergrund wird nicht geladen**, beim Zurückkehren sofort einmal.
  */
-export const createPoller = <T,>({load, intervalMs, onState}: PollerOptions<T>): Poller => {
+export const createPoller = <T>({
+    load,
+    intervalMs,
+    onState,
+    timeoutMs,
+}: PollerOptions<T>): Poller => {
     let state = initialPollerState<T>()
     let currentIntervalMs = intervalMs
     let timer: ReturnType<typeof setTimeout> | null = null
@@ -100,6 +107,21 @@ export const createPoller = <T,>({load, intervalMs, onState}: PollerOptions<T>):
         current?.abort()
         const own = new AbortController()
         current = own
+        // Auch wenn ein Client den Abbruch ignoriert, darf eine verspätete Antwort
+        // den nächsten Stand nicht überschreiben oder einen zweiten Takt starten.
+        const deadline =
+            timeoutMs && timeoutMs > 0
+                ? setTimeout(() => {
+                      if (current !== own) return
+                      current = null
+                      own.abort()
+                      emit({initialLoad: false, failed: true})
+                      if (!current) schedule()
+                  }, timeoutMs)
+                : undefined
+        const cancelDeadline = () => clearTimeout(deadline)
+        if (deadline !== undefined)
+            own.signal.addEventListener('abort', cancelDeadline, {once: true})
         try {
             const data = await load(own.signal)
             if (current !== own) return
@@ -120,6 +142,8 @@ export const createPoller = <T,>({load, intervalMs, onState}: PollerOptions<T>):
             if (error instanceof Error && error.name === 'AbortError') return
             emit({initialLoad: false, failed: true})
         } finally {
+            cancelDeadline()
+            own.signal.removeEventListener('abort', cancelDeadline)
             // Wurde dieser Abruf zwischenzeitlich abgelöst, überlässt er Timer und Zustand
             // vollständig dem neueren.
             if (current === own) {

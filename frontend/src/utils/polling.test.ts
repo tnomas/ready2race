@@ -15,11 +15,12 @@ const deferred = <T,>() => {
 }
 
 /** Sammelt die Zustände und den Abruf-Verlauf eines Takters. */
-const harness = () => {
+const harness = (timeoutMs?: number) => {
     const pending: {resolve: (value: string | null) => void; reject: (reason: unknown) => void; signal: AbortSignal}[] = []
     const states: PollerState<string>[] = []
     const poller = createPoller<string>({
         intervalMs: INTERVAL,
+        timeoutMs,
         onState: state => states.push(state),
         load: signal => {
             const d = deferred<string | null>()
@@ -44,6 +45,40 @@ describe('createPoller', () => {
     })
     afterEach(() => {
         vi.useRealTimers()
+    })
+
+    it('behält nach Zeitüberschreitung den Stand und ignoriert verspätete Antworten', async () => {
+        const {poller, pending, last} = harness(30000)
+        poller.start()
+        pending[0].resolve('vorher')
+        await flush()
+        const stamp = last().lastUpdated
+        await vi.advanceTimersByTimeAsync(INTERVAL + 30000)
+        expect(pending[1].signal.aborted).toBe(true)
+        expect(last()).toMatchObject({failed: true, data: 'vorher', lastUpdated: stamp})
+        await vi.advanceTimersByTimeAsync(INTERVAL)
+        pending[2].resolve('aktuell')
+        await flush()
+        pending[1].resolve('verspätet')
+        await flush()
+        expect(last()).toMatchObject({failed: false, data: 'aktuell'})
+        expect(vi.getTimerCount()).toBe(1)
+        poller.stop()
+    })
+
+    it('räumt Fristen bei Ersetzung und Stop auf und pausiert nach einem Funkloch', async () => {
+        const {poller, pending, last} = harness(30000)
+        poller.start()
+        poller.refreshNow()
+        expect(vi.getTimerCount()).toBe(1)
+        poller.suspend()
+        await vi.advanceTimersByTimeAsync(60000)
+        expect(last()).toMatchObject({initialLoad: false, failed: true})
+        expect(pending).toHaveLength(2)
+        poller.resume()
+        expect(pending).toHaveLength(3)
+        poller.stop()
+        expect(vi.getTimerCount()).toBe(0)
     })
 
     it('lädt sofort beim Start und meldet die Daten', async () => {

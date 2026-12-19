@@ -176,3 +176,7 @@ Priorität 11. Im öffentlichen Live-Tab merkt sich ein Stern den Wettkampf für
 Priorität 4. In „Zeitplan proben“ lässt sich die Übergabe zwischen Rennleitung, Start und Ziel auf einem Gerät üben. Beim Rollenwechsel müssen Lauf und Status übernommen werden. Fehlstart, Wechsel des Laufs und verlorene Antwort beim Abgleich sind berücksichtigt. Ohne Teammodus bleibt die Einzelübung erhalten. Weder echte Daten noch Geräte werden verändert. Mehrere gleichzeitig verbundene Geräte, Wertung und Folgerunden sind weiter offen.
 
 2985 Tests in 259 Dateien, Build und ESLint der geänderten Dateien erfolgreich. Chrome mit einer simulierten Regatta bei 320, 375 und 1366 Pixeln. Alle drei Übergaben und Abschluss ohne horizontalen Überlauf. Keine Migration. Als Nächstes folgt die Konfliktplanung.
+
+## Siebenundzwanzigster Abschnitt
+
+Prioritäten 3 und 5. Die Verschiebungsvorschau kennzeichnet engere Abstände und neu überlappende Zeitfenster auch bei bereits bekannten Paaren. Treffen beide Merkmale zu, zählt das Paar einmal. Für die öffentliche Live-Liste und den Zeitplan gilt bei hängenden Leseversuchen eine Frist von 30 Sekunden. Der letzte gute Stand bleibt sichtbar, verspätete Antworten werden verworfen. 2989 Frontendtests, Build und ESLint der geänderten Dateien erfolgreich. Keine Migration. Stabile Bootskennungen, konkurrierende Schreibvorgänge und Tests mit echten Zeitnahmegeräten bleiben offen.

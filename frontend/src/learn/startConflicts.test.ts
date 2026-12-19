@@ -225,3 +225,47 @@ it('trennt neue und gelöste Paare und zeigt den bisherigen Abstand trotz Reihen
     expect(result.current[0]).toMatchObject({isNew: false, gap: 2, previousGap: 8})
     expect(result.resolved[0]).toMatchObject({before: {id: 'b'}, after: {id: 'c'}})
 })
+it('meldet engere Abstände und neue Überschneidungen bestehender Paare nur einmal', () => {
+    const shift = (min: number) =>
+        compareShift(
+            [{...start('a', 0), end: 5 * 60000}, start('b', 8)],
+            [
+                {
+                    slotId: 'b',
+                    oldStartTime: new Date(8 * 60000).toISOString(),
+                    newStartTime: new Date(min * 60000).toISOString(),
+                },
+            ],
+            10,
+        )
+    expect(shift(3)).toMatchObject({
+        changedRisk: 1,
+        added: 0,
+        current: [{shorter: true, newCollision: true}],
+    })
+    expect(shift(5)).toMatchObject({
+        changedRisk: 1,
+        current: [{shorter: true, newCollision: false}],
+    })
+    expect(shift(9).changedRisk).toBe(0)
+    expect(shift(10).resolved).toHaveLength(1)
+})
+it('erkennt beim Reihenfolgewechsel eine neue Überschneidung trotz größeren Abstands', () => {
+    const result = compareShift(
+        [start('a', 0), {...start('b', 3), end: 13 * 60000}],
+        [
+            {
+                slotId: 'a',
+                oldStartTime: new Date(0).toISOString(),
+                newStartTime: new Date(9 * 60000).toISOString(),
+            },
+        ],
+        10,
+    )
+    expect(result.current[0]).toMatchObject({
+        gap: 6,
+        newCollision: true,
+        shorter: false,
+        changedRisk: true,
+    })
+})
