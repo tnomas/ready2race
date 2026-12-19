@@ -403,7 +403,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 - **Einrichten im Arbeitsplatz (ADR-0118):** Zeitnahme und Livestream stellt man im Zustand „Einrichten“ ihres
   Arbeitsplatzes ein (`/timing/leitstand?setup=course|flows|profiles|basics`, `/streamPanel?setup=scene`), erreichbar
   über das Zahnrad im Kopf des Arbeitsplatzes und über „Zeitnahme einrichten“/„Livestream einrichten“ auf der
-  Einstellungsseite. Jede Änderung gilt sofort und schreibt über eine Schreibstelle, die frisch liest, nur das Feld
+  Einstellungsseite. Welche Teile der Leitstand je Zeitnahme-System anbietet, sagt nur `setupPartsFor`
+  (`leitstandSetup.ts`): Strecke und Abläufe gibt es nur mit der internen Zeitnahme, Uhr und Verbindungsanzeige ebenso. Jede Änderung gilt sofort und schreibt über eine Schreibstelle, die frisch liest, nur das Feld
   ersetzt und je Gegenstand nacheinander schreibt (`keyedQueue`): `writeTimingConfig` (einziger Aufrufer von
   `updateEventTimingConfig`), `writeStation`, `writeSceneGraphic`/`writeSceneSettings`. Bedienelemente sperren während
   des Speicherns nicht (ein gesperrtes Element verschluckt den zweiten Klick).

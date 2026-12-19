@@ -2063,7 +2063,7 @@
         "invalid": "Bitte prüfen Sie die markierten Töne: Zeitpunkt 0–60000 ms nach Auslösung, Tonhöhe 100–4000 Hz, Dauer 20–10000 ms, Ausklingen 0–5000 ms, mindestens ein und höchstens 30 Töne."
       },
       "toneSets": {
-        "title": "Gemeinsame Ton-Sätze verwalten",
+        "title": "Ton-Sätze",
         "hint": "Ein Ton-Satz steuert Start, Zwischenzeit, Fehlstart und Ziel für alle Abläufe, die ihn verwenden.",
         "none": "Noch keine Ton-Sätze angelegt. Ohne Satz spielen alle Posten die eingebauten Töne — ein Ton für alle Boote.",
         "add": "Ton-Satz anlegen",
@@ -2100,9 +2100,9 @@
         }
       },
       "modes": {
-        "none": "Noch keine Zeitnahmetypen angelegt.",
-        "add": "Zeitnahmetyp anlegen",
-        "edit": "Zeitnahmetyp bearbeiten",
+        "none": "Noch kein Ablauf angelegt.",
+        "add": "Ablauf anlegen",
+        "edit": "Ablauf bearbeiten",
         "name": "Name",
         "startGrouping": {
           "label": "Startart",
@@ -2190,7 +2190,8 @@
         "hint": "Die Veranstaltung gibt das Profil vor. Wettkampf, Runde und Lauf können es überschreiben. Änderungen gelten sofort.",
         "matchLevelExportHint": "Der Startlisten-Sammelexport gruppiert je Wettkampf. Eine Partie mit eigenem Rennen erscheint dort unter dem Rennen ihres Wettkampfs — ihre Startliste muss einzeln exportiert werden.",
         "noSystem": "Für dieses System gibt es keine Profile. Prüfe das System unter Grundlagen.",
-        "noOptions": "Noch kein Zeitnahmetyp. Unter Abläufe einen Typ anlegen.",
+        "noOptions": "Noch kein Ablauf. Unter Abläufe einen anlegen.",
+        "hintIntern": "Welcher Ablauf für welchen Wettkampf gilt. Die Veranstaltung gibt ihn vor; Wettkampf, Runde und Lauf können abweichen. Änderungen gelten sofort.",
         "selectFor": "Profil für {{name}}",
         "noCompetitions": "Diese Veranstaltung hat noch keine Wettkämpfe.",
         "event": "Ganze Veranstaltung",
@@ -4595,6 +4596,11 @@
     },
     "setup": {
       "title": "Zeitnahme einrichten",
+      "notForSystem": {
+        "title": "Gehört zur internen Zeitnahme",
+        "body": "Strecke und Abläufe gibt es nur mit der internen Zeitnahme. Womit gestoppt wird, steht unter Grundlagen.",
+        "action": "Zu den Grundlagen"
+      },
       "part": {
         "course": "Strecke",
         "flows": "Abläufe",
@@ -4628,7 +4634,11 @@
         "unavailable": "Die Posten konnten nicht geladen werden; der Leitstand versucht es weiter. Eingerichtet wird, sobald sie da sind."
       },
       "flows": {
-        "hint": "Wähle einen Schritt, um den Ton zu hören.",
+        "hint": "Ein Ablauf legt fest, wie gestartet wird und was dabei klingt. Schritt antippen, um ihn zu hören.",
+        "sounds": "Töne",
+        "soundsDefault": "Vorgabe der Veranstaltung ({{name}})",
+        "soundsDefaultNone": "Vorgabe der Veranstaltung",
+        "editSounds": "Ton-Sätze bearbeiten",
         "step": {
           "countdown": "Countdown",
           "start": "Start",
@@ -4646,7 +4656,25 @@
       "basics": {
         "title": "Grundlagen",
         "description": "Was für alle Wettkämpfe gilt und keinen Ort auf der Strecke hat.",
-        "system": "Womit die Veranstaltung gestoppt wird; davon hängt ab, welche Profile es gibt.",
+        "system": "Womit die Veranstaltung gestoppt wird. Davon hängt ab, was hier einzurichten ist.",
+        "choice": {
+          "intern": "Posten, Startabläufe und Ergebnisse laufen in dieser Anwendung.",
+          "raceclocker": "Die Zeiten kommen von RaceClocker. Hier stehen nur Rennen und Abruf.",
+          "webscorer": "Die Zeiten kommen von Webscorer. Hier stehen nur die Dateiformate.",
+          "none": "Es wird nichts gestoppt.",
+          "noneLabel": "Keine Zeitnahme",
+          "other": "Ohne interne Zeitnahme"
+        },
+        "path": {
+          "title": "In drei Schritten startklar",
+          "course": "Posten für Start, Zwischenzeiten und Ziel setzen",
+          "flows": "Startart, Countdown und Töne festlegen",
+          "profiles": "Jedem Wettkampf seinen Ablauf zuweisen",
+          "stations": "{{count}} Posten",
+          "flowCount_one": "{{count}} Ablauf",
+          "flowCount_other": "{{count}} Abläufe",
+          "missing": "noch offen"
+        },
         "precision": "Auf welche Stelle die offiziellen Zeiten abgeschnitten werden; Rohzeiten bleiben millisekundengenau.",
         "manualCapture": "Zeigt im Start-Board einen Stempel für Starts ohne Sequenz.",
         "races": "Die Rennen bei RaceClocker, aus denen Ergebnisse geholt werden.",

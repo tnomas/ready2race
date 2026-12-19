@@ -2063,7 +2063,7 @@
         "invalid": "Kontrollér de markerede toner: tidspunkt 0–60000 ms efter udløsning, tonehøjde 100–4000 Hz, varighed 20–10000 ms, efterklang 0–5000 ms, mindst én og højst 30 toner."
       },
       "toneSets": {
-        "title": "Administrer fælles lydsæt",
+        "title": "Lydsæt",
         "hint": "Et lydsæt styrer start, mellemtid, tyvstart og mål for alle forløb, der bruger det.",
         "none": "Endnu ingen tonesæt oprettet. Uden sæt afspiller alle poster de indbyggede toner — én tone for alle både.",
         "add": "Opret tonesæt",
@@ -2100,9 +2100,9 @@
         }
       },
       "modes": {
-        "none": "Endnu ingen tidtagningstyper oprettet.",
-        "add": "Opret tidtagningstype",
-        "edit": "Rediger tidtagningstype",
+        "none": "Endnu ingen forløb.",
+        "add": "Opret forløb",
+        "edit": "Rediger forløb",
         "name": "Navn",
         "startGrouping": {
           "label": "Starttype",
@@ -2190,7 +2190,8 @@
         "hint": "Arrangementet angiver standarden. Konkurrence, runde og løb kan ændre den. Ændringer gælder straks.",
         "matchLevelExportHint": "Sameksporten af startlister grupperer pr. konkurrence. Et heat med sit eget løb optræder der under konkurrencens løb — dets startliste skal eksporteres for sig.",
         "noSystem": "Ingen profiler til dette system. Tjek systemet i grundindstillingerne.",
-        "noOptions": "Opret en tidtagningstype under Forløb.",
+        "noOptions": "Endnu intet forløb. Opret et under Forløb.",
+        "hintIntern": "Hvilket forløb der gælder for hvilken konkurrence. Arrangementet angiver standarden; konkurrence, runde og løb kan afvige. Ændringer gælder straks.",
         "selectFor": "Profil for {{name}}",
         "noCompetitions": "Dette stævne har endnu ingen konkurrencer.",
         "event": "Hele stævnet",
@@ -4595,6 +4596,11 @@
     },
     "setup": {
       "title": "Opsæt tidtagning",
+      "notForSystem": {
+        "title": "Hører til intern tidtagning",
+        "body": "Bane og forløb findes kun med intern tidtagning. Hvad der bruges til tidtagningen, står under grundindstillingerne.",
+        "action": "Til grundindstillingerne"
+      },
       "part": {
         "course": "Bane",
         "flows": "Forløb",
@@ -4628,7 +4634,11 @@
         "unavailable": "Posterne kunne ikke indlæses; kontrolpulten prøver fortsat. Opsætningen er mulig, så snart de er der."
       },
       "flows": {
-        "hint": "Vælg et trin for at høre lyden.",
+        "hint": "Et forløb fastlægger, hvordan der startes, og hvad der lyder. Vælg et trin for at høre det.",
+        "sounds": "Lyde",
+        "soundsDefault": "Arrangementets standard ({{name}})",
+        "soundsDefaultNone": "Arrangementets standard",
+        "editSounds": "Rediger lydsæt",
         "step": {
           "countdown": "Nedtælling",
           "start": "Start",
@@ -4646,7 +4656,26 @@
       "basics": {
         "title": "Grundlag",
         "description": "Hvad der gælder for alle konkurrencer og ikke har et sted på banen.",
-        "system": "Hvad der bruges til tidtagningen; det afgør, hvilke profiler der findes.",
+        "system": "Hvad der bruges til tidtagningen. Det afgør, hvad der skal sættes op her.",
+        "choice": {
+          "intern": "Poster, startforløb og resultater kører i denne applikation.",
+          "raceclocker": "Tiderne kommer fra RaceClocker. Her står kun løb og hentning.",
+          "webscorer": "Tiderne kommer fra Webscorer. Her står kun filformaterne.",
+          "none": "Der tages ingen tid.",
+          "noneLabel": "Ingen tidtagning",
+          "other": "Uden intern tidtagning"
+        },
+        "path": {
+          "title": "Klar i tre trin",
+          "course": "Placér posterne til start, mellemtider og mål",
+          "flows": "Fastlæg starttype, nedtælling og lyde",
+          "profiles": "Giv hver konkurrence sit forløb",
+          "stations_one": "{{count}} post",
+          "stations_other": "{{count}} poster",
+          "flowCount_one": "{{count}} forløb",
+          "flowCount_other": "{{count}} forløb",
+          "missing": "mangler endnu"
+        },
         "precision": "Til hvilket ciffer de officielle tider afkortes; råtider forbliver millisekundpræcise.",
         "manualCapture": "Viser et stempel i startboardet til starter uden sekvens.",
         "races": "Løbene hos RaceClocker, som resultater hentes fra.",

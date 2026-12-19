@@ -193,7 +193,13 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
             </Typography>
             {!competitionId && (
                 <Typography variant={'body2'} color={'text.secondary'}>
-                    <Trans i18nKey={'event.timing.profiles.hint'} />
+                    <Trans
+                        i18nKey={
+                            tree.kind === 'RACE' || !tree.kind
+                                ? 'event.timing.profiles.hint'
+                                : 'event.timing.profiles.hintIntern'
+                        }
+                    />
                 </Typography>
             )}
         </Box>
@@ -391,7 +397,7 @@ const TimingProfileTree = ({eventId, competitionId}: Props) => {
                 </Typography>
             )}
 
-            {anyMatchLevel && (
+            {anyMatchLevel && tree.kind === 'RACE' && (
                 <Alert variant={'outlined'} severity={'info'}>
                     <Trans i18nKey={'event.timing.profiles.matchLevelExportHint'} />
                 </Alert>

@@ -1,19 +1,38 @@
 import {DisclosurePanel} from '@components/ui'
-import {Fragment, useState} from 'react'
-import {Box, Button, ButtonBase, IconButton, Paper, Stack, Tooltip, Typography} from '@mui/material'
+import {Fragment, useRef, useState} from 'react'
+import {
+    Box,
+    Button,
+    ButtonBase,
+    IconButton,
+    MenuItem,
+    Paper,
+    Stack,
+    TextField,
+    Tooltip,
+    Typography,
+} from '@mui/material'
 import Add from '@mui/icons-material/Add'
 import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import EditOutlined from '@mui/icons-material/EditOutlined'
 import PlayArrowRounded from '@mui/icons-material/PlayArrowRounded'
 import {useTranslation} from 'react-i18next'
-import {deleteTimingMode, getTimingModes} from '@api/sdk.gen.ts'
-import {ApiError, TimingModeDto} from '@api/types.gen.ts'
+import {
+    deleteTimingMode,
+    getTimingModes,
+    getTimingToneSets,
+    updateTimingMode,
+} from '@api/sdk.gen.ts'
+import {ApiError, TimingModeDto, TimingToneSetDto} from '@api/types.gen.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {playToneSequence, unlockAudio} from '@utils/timing/feedback.ts'
 import TimingModeDialog from '@components/event/timing/TimingModeDialog.tsx'
 import ToneSetPanel from '@components/event/timing/ToneSetPanel.tsx'
 import {FlowStep, timingFlow} from './timingFlow.ts'
+
+/** Auswahlwert für „kein eigener Ton-Satz". */
+const INHERIT = 'inherit'
 
 type Props = {
     eventId: string
@@ -23,8 +42,9 @@ type Props = {
 
 /**
  * Abläufe (ADR-0118): jeder Zeitnahmetyp als Band Countdown → Start → Zwischenzeit → Ziel, der
- * Fehlstart als Abzweig. An jeder Stelle klingt, was dort wirklich klingt (▶). Die Ton-Sätze, aus
- * denen die Typen wählen, stehen über der Liste; bearbeitet werden Typ und Satz in ihren Dialogen.
+ * Fehlstart als Abzweig. An jeder Stelle klingt, was dort wirklich klingt (▶). Welcher Ton-Satz
+ * einen Ablauf bespielt, wählt man an seiner Karte, und die Wahl gilt sofort; die Ton-Sätze selbst
+ * stehen unter der Liste. Alles andere an einem Ablauf ändert sein Dialog.
  */
 const SequencesSetup = ({eventId, onChanged}: Props) => {
     const {t} = useTranslation()
@@ -37,6 +57,40 @@ const SequencesSetup = ({eventId, onChanged}: Props) => {
         onChanged()
     }
     const [dialog, setDialog] = useState<{open: boolean; mode?: TimingModeDto}>({open: false})
+    const soundsRef = useRef<HTMLDivElement>(null)
+
+    const {data: toneSets} = useFetch(signal => getTimingToneSets({signal, path: {eventId}}), {
+        deps: [eventId, reloaded],
+    })
+
+    /** Den Ton-Satz eines Ablaufs wechseln: alle übrigen Felder bleiben, wie der Server sie hat. */
+    const setToneSet = async (mode: TimingModeDto, toneSet: string | null) => {
+        const {error} = (await updateTimingMode({
+            path: {eventId, modeId: mode.id},
+            body: {
+                name: mode.name,
+                startGrouping: mode.startGrouping,
+                intervalSeconds: mode.intervalSeconds,
+                leadInSeconds: mode.leadInSeconds,
+                toneSet,
+                startSequenceEnabled: mode.startSequenceEnabled,
+                boatKeysPrimary: mode.boatKeysPrimary,
+                boatKeysSecondary: mode.boatKeysSecondary,
+                falseStartEnabled: mode.falseStartEnabled,
+            },
+        })) as {error?: ApiError}
+        if (error !== undefined) feedback.error(t('common.error.unexpected'))
+        reload()
+    }
+
+    const editSounds = () => {
+        setSounds(true)
+        // Erst nach dem Aufklappen ist der Abschnitt hoch genug, um ihn ins Bild zu holen.
+        window.setTimeout(
+            () => soundsRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'}),
+            50,
+        )
+    }
 
     const {data: modes, pending} = useFetch(signal => getTimingModes({signal, path: {eventId}}), {
         deps: [eventId, reloaded],
@@ -73,14 +127,6 @@ const SequencesSetup = ({eventId, onChanged}: Props) => {
                 gridTemplateColumns: 'minmax(0,1fr)',
                 alignItems: 'start',
             }}>
-            <DisclosurePanel
-                title={t('event.timing.toneSets.title')}
-                open={sounds}
-                onChange={setSounds}>
-                <Box sx={{px: 2, pb: 2}}>
-                    <ToneSetPanel eventId={eventId} onChanged={reload} />
-                </Box>
-            </DisclosurePanel>
             <Stack spacing={2}>
                 <Stack direction={'row'} alignItems={'center'} flexWrap="wrap" gap={1}>
                     <Typography variant={'body2'} color={'text.secondary'} sx={{flex: 1}}>
@@ -105,9 +151,22 @@ const SequencesSetup = ({eventId, onChanged}: Props) => {
                         mode={mode}
                         onEdit={() => setDialog({open: true, mode})}
                         onDelete={() => remove(mode)}
+                        toneSets={toneSets ?? null}
+                        onToneSet={toneSet => void setToneSet(mode, toneSet)}
+                        onEditSounds={editSounds}
                     />
                 ))}
             </Stack>
+            <Box ref={soundsRef}>
+                <DisclosurePanel
+                    title={t('event.timing.toneSets.title')}
+                    open={sounds}
+                    onChange={setSounds}>
+                    <Box sx={{px: 2, pb: 2}}>
+                        <ToneSetPanel eventId={eventId} onChanged={reload} />
+                    </Box>
+                </DisclosurePanel>
+            </Box>
 
             <TimingModeDialog
                 open={dialog.open}
@@ -124,10 +183,17 @@ const ModeFlowCard = ({
     mode,
     onEdit,
     onDelete,
+    toneSets,
+    onToneSet,
+    onEditSounds,
 }: {
     mode: TimingModeDto
     onEdit: () => void
     onDelete: () => void
+    /** Die Ton-Sätze der Veranstaltung; `null`, solange sie laden. */
+    toneSets: TimingToneSetDto[] | null
+    onToneSet: (toneSet: string | null) => void
+    onEditSounds: () => void
 }) => {
     const {t} = useTranslation()
     const flow = timingFlow(mode)
@@ -141,6 +207,7 @@ const ModeFlowCard = ({
               ]
             : [t('event.timing.modes.describe.noStartSequence')]),
     ].join(' · ')
+    const defaultSet = toneSets?.find(set => set.isDefault)
     return (
         <Paper variant={'outlined'} sx={{p: {xs: 1.5, sm: 2}}}>
             <Stack direction={'row'} alignItems={'center'} spacing={1}>
@@ -203,6 +270,34 @@ const ModeFlowCard = ({
                     </Stack>
                 )}
             </Box>
+            {/* Was hier klingt, kommt aus einem Ton-Satz: gewählt wird er am Ablauf selbst. */}
+            <Stack direction={'row'} sx={{alignItems: 'center', flexWrap: 'wrap', gap: 1, mt: 1.5}}>
+                <Typography variant={'body2'} sx={{fontWeight: 600}}>
+                    {t('timing.setup.flows.sounds')}
+                </Typography>
+                <TextField
+                    select
+                    size={'small'}
+                    slotProps={{htmlInput: {'aria-label': t('timing.setup.flows.sounds')}}}
+                    value={toneSets === null ? '' : (mode.toneSet ?? INHERIT)}
+                    disabled={toneSets === null}
+                    onChange={e => onToneSet(e.target.value === INHERIT ? null : e.target.value)}
+                    sx={{minWidth: 260}}>
+                    <MenuItem value={INHERIT}>
+                        {defaultSet
+                            ? t('timing.setup.flows.soundsDefault', {name: defaultSet.name})
+                            : t('timing.setup.flows.soundsDefaultNone')}
+                    </MenuItem>
+                    {(toneSets ?? []).map(set => (
+                        <MenuItem key={set.id} value={set.id}>
+                            {set.name}
+                        </MenuItem>
+                    ))}
+                </TextField>
+                <Button size={'small'} onClick={onEditSounds} sx={{cursor: 'pointer'}}>
+                    {t('timing.setup.flows.editSounds')}
+                </Button>
+            </Stack>
         </Paper>
     )
 }

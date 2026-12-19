@@ -3,6 +3,7 @@ import {catalogQuery} from '@utils/catalogQuery.ts'
 import {
     Box,
     Button,
+    ButtonBase,
     IconButton,
     MenuItem,
     Stack,
@@ -11,6 +12,8 @@ import {
     Typography,
 } from '@mui/material'
 import Add from '@mui/icons-material/Add'
+import CheckCircle from '@mui/icons-material/CheckCircle'
+import ChevronRight from '@mui/icons-material/ChevronRight'
 import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import EditOutlined from '@mui/icons-material/EditOutlined'
 import {Trans, useTranslation} from 'react-i18next'
@@ -20,6 +23,7 @@ import {
     getMatchResultImportConfigs,
     getRaceClockerRaces,
     getStartListConfigs,
+    getTimingModes,
 } from '@api/sdk.gen.ts'
 import {EventTimingConfigDto, RaceClockerRaceDto, TimingPrecision} from '@api/types.gen.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
@@ -31,15 +35,18 @@ import {
     timingConfigErrorKey,
     writeTimingConfig,
 } from '@components/event/timing/timingConfigWrite.ts'
+import {LeitstandSetupPart} from './leitstandSetup.ts'
 
 type Props = {
     eventId: string
     /** System oder Rennen geändert: der Profilbaum wählt danach aus anderen Profilen. */
     onChanged: () => void
+    /** Zahl der Posten auf der Strecke, für den Weg „in drei Schritten". */
+    stationCount: number
+    onOpenPart: (part: LeitstandSetupPart) => void
 }
 
 type SystemValue = 'NONE' | 'RACECLOCKER' | 'WEBSCORER' | 'INTERN'
-const SYSTEMS: SystemValue[] = ['NONE', 'INTERN', 'RACECLOCKER', 'WEBSCORER']
 const PRECISIONS: TimingPrecision[] = ['SEKUNDE', 'ZEHNTEL', 'HUNDERTSTEL', 'MILLISEKUNDE']
 const SYSTEM_LABEL = {
     NONE: 'event.timing.systems.none',
@@ -53,7 +60,7 @@ const SYSTEM_LABEL = {
  * manueller Stempel, RaceClocker-Rennen und Abruf, Dateiformate. Zeilen nach dem Muster der
  * Einstellungen; jede schreibt sofort über `writeTimingConfig` (frisch lesen, ein Feld ersetzen).
  */
-const BasicsSetup = ({eventId, onChanged}: Props) => {
+const BasicsSetup = ({eventId, onChanged, stationCount, onOpenPart}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
     const [config, setConfig] = useState<EventTimingConfigDto | null>(null)
@@ -143,44 +150,38 @@ const BasicsSetup = ({eventId, onChanged}: Props) => {
                         </>
                     ) : undefined
                 }>
-                {/* Der Schalter, der den Rest bestimmt, steht oben (Design 7.2). */}
-                <SettingRow
-                    label={t('event.timing.system')}
-                    effect={t('timing.setup.basics.system')}
-                    affects={[
-                        t('timing.setup.basics.affects.profiles'),
-                        t('timing.setup.basics.affects.boards'),
-                    ]}
-                    status={status.timingSystem}
-                    value={t(SYSTEM_LABEL[system])}
-                    control={
-                        <TextField
-                            select
-                            size={'small'}
-                            value={system}
-                            onChange={e => {
-                                const next = e.target.value as SystemValue
-                                void save('timingSystem', {
-                                    timingSystem: next === 'NONE' ? null : next,
-                                })
-                            }}
-                            slotProps={{htmlInput: {'aria-label': t('event.timing.system')}}}
-                            sx={{minWidth: 220}}>
-                            {SYSTEMS.map(s => (
-                                <MenuItem key={s} value={s}>
-                                    {t(SYSTEM_LABEL[s])}
-                                </MenuItem>
-                            ))}
-                        </TextField>
-                    }
-                    more={
-                        system === 'INTERN' ? (
-                            <Trans i18nKey={'event.timing.internHint'} />
-                        ) : system === 'RACECLOCKER' ? (
+                {/* Die Wahl, die den Rest bestimmt, steht oben (Design 7.2): die interne Zeitnahme
+                    zuerst und groß, alles andere darunter. */}
+                <Box sx={{py: 1}}>
+                    <Typography variant={'subtitle2'}>{t('event.timing.system')}</Typography>
+                    <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 1.5}}>
+                        {t('timing.setup.basics.system')}
+                    </Typography>
+                    <SystemChoice
+                        value={system}
+                        saving={status.timingSystem === 'saving'}
+                        onChange={next =>
+                            void save('timingSystem', {
+                                timingSystem: next === 'NONE' ? null : next,
+                            })
+                        }
+                    />
+                    {system === 'RACECLOCKER' && (
+                        <Typography
+                            variant={'body2'}
+                            color={'text.secondary'}
+                            sx={{mt: 1.5, maxWidth: '75ch'}}>
                             <Trans i18nKey={'event.timing.raceclockerHint'} />
-                        ) : undefined
-                    }
-                />
+                        </Typography>
+                    )}
+                </Box>
+                {system === 'INTERN' && (
+                    <InternPath
+                        eventId={eventId}
+                        stationCount={stationCount}
+                        onOpenPart={onOpenPart}
+                    />
+                )}
                 {system === 'INTERN' && (
                     <SettingRow
                         label={t('event.timing.precision.label')}
@@ -288,6 +289,180 @@ const BasicsSetup = ({eventId, onChanged}: Props) => {
                 )}
             </SettingSection>
         </Stack>
+    )
+}
+
+const SYSTEM_EFFECT = {
+    INTERN: 'timing.setup.basics.choice.intern',
+    RACECLOCKER: 'timing.setup.basics.choice.raceclocker',
+    WEBSCORER: 'timing.setup.basics.choice.webscorer',
+    NONE: 'timing.setup.basics.choice.none',
+} as const satisfies Record<SystemValue, string>
+
+/**
+ * Womit gestoppt wird: die interne Zeitnahme als erste, große Wahl; externe Dienste und „keine"
+ * stehen kleiner darunter. Ein Klick gilt sofort.
+ */
+const SystemChoice = ({
+    value,
+    saving,
+    onChange,
+}: {
+    value: SystemValue
+    saving: boolean
+    onChange: (next: SystemValue) => void
+}) => {
+    const {t} = useTranslation()
+    const option = (s: SystemValue, prominent = false) => {
+        const selected = value === s
+        return (
+            <ButtonBase
+                key={s}
+                role={'radio'}
+                aria-checked={selected}
+                onClick={() => {
+                    if (!selected && !saving) onChange(s)
+                }}
+                sx={{
+                    width: '100%',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    textAlign: 'left',
+                    gap: 0.25,
+                    px: 2,
+                    py: prominent ? 2 : 1.25,
+                    borderRadius: 2,
+                    border: 1,
+                    borderColor: selected ? 'primary.main' : 'divider',
+                    boxShadow: theme =>
+                        selected ? `inset 0 0 0 1px ${theme.palette.primary.main}` : 'none',
+                    bgcolor: selected ? 'action.selected' : 'background.paper',
+                    cursor: selected ? 'default' : 'pointer',
+                    '&:hover': selected ? undefined : {bgcolor: 'action.hover'},
+                }}>
+                <Stack direction={'row'} spacing={1} sx={{alignItems: 'center', width: '100%'}}>
+                    <Typography
+                        variant={prominent ? 'subtitle1' : 'body2'}
+                        sx={{fontWeight: 700, flex: 1}}>
+                        {s === 'NONE'
+                            ? t('timing.setup.basics.choice.noneLabel')
+                            : t(SYSTEM_LABEL[s])}
+                    </Typography>
+                    {selected && <CheckCircle color={'primary'} fontSize={'small'} />}
+                </Stack>
+                <Typography variant={'body2'} color={'text.secondary'}>
+                    {t(SYSTEM_EFFECT[s])}
+                </Typography>
+            </ButtonBase>
+        )
+    }
+    return (
+        <Box role={'radiogroup'} aria-label={t('event.timing.system')}>
+            {option('INTERN', true)}
+            <Typography variant={'subtitle2'} color={'text.secondary'} sx={{mt: 2, mb: 1}}>
+                {t('timing.setup.basics.choice.other')}
+            </Typography>
+            <Box
+                sx={{
+                    display: 'grid',
+                    gap: 1,
+                    gridTemplateColumns: {xs: '1fr', md: 'repeat(3, minmax(0, 1fr))'},
+                }}>
+                {option('RACECLOCKER')}
+                {option('WEBSCORER')}
+                {option('NONE')}
+            </Box>
+        </Box>
+    )
+}
+
+/**
+ * Der Weg der internen Zeitnahme: Strecke, Abläufe, Profile – in dieser Reihenfolge, je mit dem
+ * Stand und dem Sprung in den Teil.
+ */
+const InternPath = ({
+    eventId,
+    stationCount,
+    onOpenPart,
+}: {
+    eventId: string
+    stationCount: number
+    onOpenPart: (part: LeitstandSetupPart) => void
+}) => {
+    const {t} = useTranslation()
+    const {data: modes} = useFetch(signal => getTimingModes({signal, path: {eventId}}), {
+        deps: [eventId],
+    })
+    const steps: {part: LeitstandSetupPart; text: string; state: string | null}[] = [
+        {
+            part: 'course',
+            text: t('timing.setup.basics.path.course'),
+            state:
+                stationCount > 0
+                    ? t('timing.setup.basics.path.stations', {count: stationCount})
+                    : t('timing.setup.basics.path.missing'),
+        },
+        {
+            part: 'flows',
+            text: t('timing.setup.basics.path.flows'),
+            state: !modes
+                ? null
+                : modes.length > 0
+                  ? t('timing.setup.basics.path.flowCount', {count: modes.length})
+                  : t('timing.setup.basics.path.missing'),
+        },
+        {part: 'profiles', text: t('timing.setup.basics.path.profiles'), state: null},
+    ]
+    return (
+        <Box sx={{py: 1}}>
+            <Typography variant={'subtitle2'} sx={{mb: 1}}>
+                {t('timing.setup.basics.path.title')}
+            </Typography>
+            <Stack component={'ol'} spacing={1} sx={{listStyle: 'none', p: 0, m: 0}}>
+                {steps.map((step, index) => (
+                    <Box component={'li'} key={step.part}>
+                        <ButtonBase
+                            onClick={() => onOpenPart(step.part)}
+                            sx={{
+                                width: '100%',
+                                justifyContent: 'flex-start',
+                                textAlign: 'left',
+                                gap: 1.5,
+                                px: 2,
+                                py: 1.25,
+                                borderRadius: 2,
+                                border: 1,
+                                borderColor: 'divider',
+                                cursor: 'pointer',
+                                '&:hover': {bgcolor: 'action.hover'},
+                            }}>
+                            <Typography
+                                aria-hidden
+                                sx={{fontWeight: 700, color: 'text.secondary', minWidth: '1.5ch'}}>
+                                {index + 1}
+                            </Typography>
+                            <Box sx={{flex: 1, minWidth: 0}}>
+                                <Typography variant={'body2'} sx={{fontWeight: 600}}>
+                                    {t(`timing.setup.part.${step.part}`)}
+                                </Typography>
+                                <Typography variant={'body2'} color={'text.secondary'}>
+                                    {step.text}
+                                </Typography>
+                            </Box>
+                            {step.state && (
+                                <Typography
+                                    variant={'body2'}
+                                    color={'text.secondary'}
+                                    sx={{flexShrink: 0}}>
+                                    {step.state}
+                                </Typography>
+                            )}
+                            <ChevronRight color={'action'} />
+                        </ButtonBase>
+                    </Box>
+                ))}
+            </Stack>
+        </Box>
     )
 }
 

@@ -2,7 +2,7 @@ import {Alert, Box, Stack, Tab, Tabs} from '@mui/material'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
-import {getEvent, getTimingTeams} from '@api/sdk.gen.ts'
+import {getEvent, getEventTimingConfig, getTimingTeams} from '@api/sdk.gen.ts'
 import {updateTimingGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {TimingSequenceDto} from '@api/types.gen.ts'
@@ -21,7 +21,7 @@ import {useServerClock} from '@utils/timing/useServerClock.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import LeitstandSetup from '@components/timing/leitstand/setup/LeitstandSetup.tsx'
 import {
-    LEITSTAND_SETUP_PARTS,
+    setupPartsFor,
     LeitstandSetupPart,
 } from '@components/timing/leitstand/setup/leitstandSetup.ts'
 import {LEITSTAND_TABS, LeitstandTab} from '@components/timing/leitstand/leitstandTabs.ts'
@@ -93,6 +93,15 @@ const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstan
     const {data: event} = useFetch(signal => getEvent({signal, path: {eventId}}), {
         deps: [eventId],
     })
+    // Das System bestimmt, welche Teile der Einrichtung es gibt; geladen nur, wo eingerichtet wird.
+    const {data: timingConfig, reload: reloadTimingConfig} = useFetch(
+        signal => getEventTimingConfig({signal, path: {eventId}}),
+        {deps: [eventId], preCondition: () => setup !== undefined},
+    )
+    const timingSystem = timingConfig ? (timingConfig.timingSystem ?? null) : undefined
+    const setupParts = setupPartsFor(timingSystem)
+    // Uhr und Verbindung gehören der internen Zeitnahme: wer extern stoppt, richtet ohne sie ein.
+    const internalChrome = !setupPart || timingSystem === undefined || timingSystem === 'INTERN'
     const officialTimesState = useOfficialTimes(eventId)
     const {applyChanged, reload: reloadOfficialTimes} = officialTimesState
     // Schalter „Automatische Übernahme" + Genauigkeit: einmal geladen, live über settingsChanged.
@@ -184,7 +193,11 @@ const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstan
             <WorkplaceBar
                 title={t(setupPart ? 'timing.setup.title' : 'workplace.names.leitstand')}
                 eventName={event?.name}
-                status={<TimingStatusChips wsStatus={wsStatus} clockQuality={clock.quality} />}
+                status={
+                    internalChrome ? (
+                        <TimingStatusChips wsStatus={wsStatus} clockQuality={clock.quality} />
+                    ) : undefined
+                }
                 settings={
                     setup
                         ? {
@@ -195,7 +208,7 @@ const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstan
                         : undefined
                 }
                 close={close}>
-                <ServerClockText now={clock.now} />
+                {internalChrome && <ServerClockText now={clock.now} />}
             </WorkplaceBar>
 
             {showUnauthorizedBanner && (
@@ -253,13 +266,13 @@ const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstan
                 }}>
                 {setupPart ? (
                     <Tabs
-                        value={setupPart}
+                        value={setupParts.includes(setupPart) ? setupPart : false}
                         onChange={(_, value: LeitstandSetupPart) => setup?.onChange(value)}
                         variant="scrollable"
                         allowScrollButtonsMobile
                         aria-label={t('timing.setup.title')}
                         sx={{flex: 1, minWidth: 0}}>
-                        {LEITSTAND_SETUP_PARTS.map(value => (
+                        {setupParts.map(value => (
                             <Tab
                                 key={value}
                                 value={value}
@@ -297,6 +310,9 @@ const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstan
                     <LeitstandSetup
                         eventId={eventId}
                         part={setupPart}
+                        system={timingSystem}
+                        onSystemChanged={reloadTimingConfig}
+                        onOpenPart={part => setup?.onChange(part)}
                         stations={stations}
                         refetchStations={refetch}
                         stationsUnavailable={Boolean(stateError)}

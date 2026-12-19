@@ -2063,7 +2063,7 @@
         "invalid": "Please check the highlighted tones: time 0–60000 ms after the trigger, pitch 100–4000 Hz, duration 20–10000 ms, release 0–5000 ms, at least one and at most 30 tones."
       },
       "toneSets": {
-        "title": "Manage shared sound sets",
+        "title": "Sound sets",
         "hint": "A sound set controls start, split, false start and finish for every flow that uses it.",
         "none": "No tone sets created yet. Without a set every station plays the built-in tones — one tone for all boats.",
         "add": "Add tone set",
@@ -2100,9 +2100,9 @@
         }
       },
       "modes": {
-        "none": "No timing modes created yet.",
-        "add": "Add timing mode",
-        "edit": "Edit timing mode",
+        "none": "No flows yet.",
+        "add": "Add flow",
+        "edit": "Edit flow",
         "name": "Name",
         "startGrouping": {
           "label": "Start type",
@@ -2190,7 +2190,8 @@
         "hint": "The event sets the default. Override it per competition, round or race. Changes apply immediately.",
         "matchLevelExportHint": "The bulk start list export groups by competition. A match with a race of its own appears there under its competition's race — its start list has to be exported on its own.",
         "noSystem": "No profiles for this system. Check the system in Basics.",
-        "noOptions": "Create a timing mode under Flows first.",
+        "noOptions": "No flow yet. Create one under Flows.",
+        "hintIntern": "Which flow applies to which competition. The event sets the default; competition, round and race can differ. Changes apply immediately.",
         "selectFor": "Profile for {{name}}",
         "noCompetitions": "This event has no competitions yet.",
         "event": "Whole event",
@@ -4595,6 +4596,11 @@
     },
     "setup": {
       "title": "Set up timing",
+      "notForSystem": {
+        "title": "Part of internal timing",
+        "body": "Course and flows only exist with internal timing. Choose what the event is timed with under Basics.",
+        "action": "Go to Basics"
+      },
       "part": {
         "course": "Course",
         "flows": "Sequences",
@@ -4628,7 +4634,11 @@
         "unavailable": "The stations could not be loaded; the control desk keeps trying. Setting up is possible once they are there."
       },
       "flows": {
-        "hint": "Select a step to preview its sound.",
+        "hint": "A flow defines how a start runs and what sounds. Select a step to hear it.",
+        "sounds": "Sounds",
+        "soundsDefault": "Event default ({{name}})",
+        "soundsDefaultNone": "Event default",
+        "editSounds": "Edit sound sets",
         "step": {
           "countdown": "Countdown",
           "start": "Start",
@@ -4646,7 +4656,26 @@
       "basics": {
         "title": "Basics",
         "description": "What applies to all competitions and has no place on the course.",
-        "system": "What the event is timed with; it decides which profiles exist.",
+        "system": "What the event is timed with. It decides what there is to set up here.",
+        "choice": {
+          "intern": "Stations, start flows and results all run in this application.",
+          "raceclocker": "Times come from RaceClocker. Only races and retrieval are set here.",
+          "webscorer": "Times come from Webscorer. Only the file formats are set here.",
+          "none": "Nothing is timed.",
+          "noneLabel": "No timing",
+          "other": "Without internal timing"
+        },
+        "path": {
+          "title": "Ready in three steps",
+          "course": "Place the stations for start, splits and finish",
+          "flows": "Set start type, countdown and sounds",
+          "profiles": "Assign a flow to each competition",
+          "stations_one": "{{count}} station",
+          "stations_other": "{{count}} stations",
+          "flowCount_one": "{{count}} flow",
+          "flowCount_other": "{{count}} flows",
+          "missing": "still open"
+        },
         "precision": "To which digit official times are truncated; raw times stay millisecond-accurate.",
         "manualCapture": "Shows a stamp in the start board for starts without a sequence.",
         "races": "The RaceClocker races results are fetched from.",
