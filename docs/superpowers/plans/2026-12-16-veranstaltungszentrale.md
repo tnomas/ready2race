@@ -224,3 +224,11 @@ Die Wegvorschau nutzt bei Gruppenrunden die Setzplätze und Kapazitäten der Gru
 Die Meldestelle findet im Schnellsprung die Teilnehmenden über „Nachweise prüfen“. „Teams 10“ öffnet die Besetzung eines passenden Wettkampfs direkt. Dafür müssen die Teilnehmendenansicht sichtbar und das Leserecht für alle Meldungen der Veranstaltung vorhanden sein. Keine Änderung der Rechte und keine schreibenden Befehle.
 
 3068 Tests in 264 Dateien, ESLint der geänderten TypeScript-Dateien und Produktionsbuild erfolgreich. Keine Migration und keine Backendänderung. Die Abnahme mit echten Gruppen und Rollen im Browser steht aus. Weiter mit selektiver Jahresübernahme (12) und Hilfe (13).
+
+## 20.12.2026 – Zweite Runde, Prioritäten 12 und 13
+
+„Als Vorlage verwenden“ zeigt vor dem Anlegen die verfügbaren Angaben. Ort, Apps und Beschreibung sind unabhängig auswählbar. Freitext wird nur auf Wunsch übernommen und muss auf alte Termine, Links und personenbezogene Inhalte geprüft werden. Der Name bleibt leer. Die Auswahl öffnet einen bearbeitbaren Entwurf ohne Schreibzugriff. Die Veranstaltungstage, Wettkämpfe, Meldefristen, Personenlisten und Abrechnungen bleiben beim Original. Eine Übernahme von Wettkampfstrukturen über diesen Dialog ist noch offen.
+
+Der Leitfaden erklärt in drei Sprachen den Vorlagenablauf, Gruppenplätze, den Sprung zur Besetzung und die erneute Prüfung einer veralteten Zeitplanvorschau.
+
+3072 Frontendtests in 265 Dateien, ESLint und Produktionsbuild erfolgreich. Dialogtest mit simuliertem Speichervorgang und ohne echte Anlage. Keine Backendänderung oder Migration. Keine Browserabnahme mit realen Rollen. In der nächsten Runde zuerst das Cockpit mit unterschiedlichen Rollen und direkten Lösungswegen prüfen, dann die offenen Punkte in bestätigter Reihenfolge bearbeiten.

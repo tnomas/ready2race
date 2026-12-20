@@ -1,3 +1,4 @@
+import {hasDraftFields} from './eventCreateRequest'
 import {useUser} from '@contexts/user/UserContext'
 import {GridActionsCellItem, GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
 import {BaseEntityTableProps} from '@utils/types.ts'
@@ -128,7 +129,8 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
                     !!user.organizerId &&
                     event.organizerId === user.organizerId &&
                     can(createEventGlobal) &&
-                    can(readEventGlobal) && (
+                    can(readEventGlobal) &&
+                    hasDraftFields(event) && (
                         <GridActionsCellItem
                             key="reuse"
                             icon={<ContentCopy />}

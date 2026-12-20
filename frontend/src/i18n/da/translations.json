@@ -4,8 +4,10 @@
     "schedule": "Tidsplanværktøjer"
   },
   "reuseEvent": {
-    "action": "Genbrug sted og apps",
-    "hint": "Kun sted og apps fra “{{name}}” er udfyldt. Angiv et nyt navn og kontrollér valget. Datoer, konkurrencer, tilmeldinger, resultater og fakturaer forbliver i det oprindelige arrangement."
+    "action": "Brug som skabelon",
+    "choose": "Hvad vil du genbruge fra “{{name}}”?",
+    "excluded": "Regattakontoret forbliver aktivt. Datoer, konkurrencer, tilmeldinger, resultater og fakturaer overføres ikke.",
+    "hint": "Udkast fra “{{name}}”. Angiv et nyt navn og tjek sidste års oplysninger, især datoer i beskrivelsen."
   },
   "handover": {
     "mode": "Øv overdragelser på én enhed",
@@ -6156,7 +6158,7 @@
       "initial": "Første arrangement",
       "annual": "Ny udgave",
       "initialHint": "Angiv kontakt, bank og skabeloner hos arrangøren én gang. Vælg apps til dette arrangement her.",
-      "annualHint": "Arrangørens standarder gælder fortsat. Tjek datoer, frister og gebyrer. Skift bank og kontakt under Økonomi. Sidste års data kopieres ikke."
+      "annualHint": "Arrangørens standarder gælder fortsat. Tjek datoer, frister og gebyrer. Skift bank og kontakt under Økonomi."
     },
     "nav": {
       "groups": {
@@ -6597,7 +6599,7 @@
     },
     "event": {
       "title": "Forbered stævnet",
-      "body": "Tjek sted og dage under grundoplysninger. Aktivér de nødvendige apps.\nAngiv start og slut for tilmelding. Tjek konkurrencer og krav til deltagelse.\nGennemgå hvad klubber må se før offentliggørelse. Offentliggørelse og tilmeldingsperiode er separate indstillinger.\nVælg “Genbrug sted og apps” i arrangementslisten til næste år. Indtast et nyt navn, tjek apps og angiv nye datoer og tilmeldingsfrister."
+      "body": "Tjek sted og dage under grundoplysninger. Aktivér de nødvendige apps.\nAngiv start og slut for tilmelding. Tjek konkurrencer og krav til deltagelse.\nGennemgå hvad klubber må se før offentliggørelse. Offentliggørelse og tilmeldingsperiode er separate indstillinger.\nVælg “Brug som skabelon” i arrangementslisten. Vælg sted, apps og beskrivelse hver for sig. Næste åbner et udkast. Tjek datoer og links, før du opretter arrangementet. Angiv derefter nye dage og tilmeldingsfrister."
     },
     "races": {
       "title": "Opret et løb",
@@ -6605,11 +6607,11 @@
     },
     "rounds": {
       "title": "Runder og avancement",
-      "body": "En runde samler heat på samme trin. Med otte hold og fire pladser pr. heat skal du planlægge to indledende heat og en finale.\nLad nr. 1 og 2 fra hvert heat gå videre. Det giver fire finalepladser. Tjek hvor hver plads kommer fra før du gemmer.\nI knockout går vinderen videre. En oversidder går videre uden modstander. Tjek opstillingen igen ved afbud.\nÅbn forhåndsvisningen og vælg rundeskiftet. Filtrér efter indledende løb eller dobbelte og uopnåelige seedninger. Tjek begge målløb ved dubletter."
+      "body": "En runde samler heat på samme trin. Med otte hold og fire pladser pr. heat skal du planlægge to indledende heat og en finale.\nLad nr. 1 og 2 fra hvert heat gå videre. Det giver fire finalepladser. Tjek hvor hver plads kommer fra før du gemmer.\nI knockout går vinderen videre. En oversidder går videre uden modstander. Tjek opstillingen igen ved afbud.\nÅbn forhåndsvisningen og vælg rundeskiftet. Filtrér efter indledende løb eller dobbelte og uopnåelige seedninger. Tjek begge målløb ved dubletter.\nFor grupper skal du åbne “Veje til næste runde”. Gruppeplaceringen afgør seedningen. Visningen forudsætter fuld tilmelding."
     },
     "entries": {
       "title": "Tjek og afslut tilmeldinger",
-      "body": "Tjek holdene i hver konkurrence efter fristen. Spørg klubben om manglende personer.\nVed afslutning tildeles tilmeldingsnumre. Tjek reglen først. Eksisterende heat beholder deres startnumre.\nBrug afmelding efter ændringsfristen. Gebyrerne gælder stadig. Brug udskiftning for at erstatte et besætningsmedlem."
+      "body": "Tjek holdene i hver konkurrence efter fristen. Spørg klubben om manglende personer.\nVed afslutning tildeles tilmeldingsnumre. Tjek reglen først. Eksisterende heat beholder deres startnumre.\nBrug afmelding efter ændringsfristen. Gebyrerne gælder stadig. Brug udskiftning for at erstatte et besætningsmedlem.\nMed læseadgang til alle tilmeldinger kan du skrive “Hold 10” i hurtigsøgningen for at åbne holdene i løb 10. “Kontrollér deltagerkrav” åbner deltagerlisten."
     },
     "schedule": {
       "title": "Tidsplan og starttider",
@@ -6637,7 +6639,7 @@
     },
     "trouble": {
       "title": "Fejlfinding",
-      "body": "Hvorfor kan klubben ikke tilmelde sig? Tjek offentliggørelse, tilmeldingsfrist og godkendelse af klubben.\nHvorfor kan jeg ikke oprette næste runde? Læs beskeden under afvikling. Sammenlign hold og startpladser og tjek manglende placeringer.\nHvorfor mangler resultaterne? Tjek om heatet er afsluttet og resultatet afventer frigivelse. Tjek igen efter rettelser.\nEr livedata forældede? Tjek forbindelsen og tidspunktet for sidste opdatering. Siden opdateres, når forbindelsen er tilbage. Slå “Kun favoritter” fra, hvis et løb mangler."
+      "body": "Hvorfor kan klubben ikke tilmelde sig? Tjek offentliggørelse, tilmeldingsfrist og godkendelse af klubben.\nHvorfor kan jeg ikke oprette næste runde? Læs beskeden under afvikling. Sammenlign hold og startpladser og tjek manglende placeringer.\nHvorfor mangler resultaterne? Tjek om heatet er afsluttet og resultatet afventer frigivelse. Tjek igen efter rettelser.\nEr livedata forældede? Tjek forbindelsen og tidspunktet for sidste opdatering. Siden opdateres, når forbindelsen er tilbage. Slå “Kun favoritter” fra, hvis et løb mangler.\nEr visningen forældet? Luk sammenligningen og lav en ny forhåndsvisning af tidsændringen. Tjek startintervallerne igen. Igangværende løb beholder deres faktiske starttid."
     },
     "helpers": {
       "title": "Planlæg frivillige og vagter",

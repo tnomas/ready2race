@@ -4,8 +4,10 @@
     "schedule": "Schedule tools"
   },
   "reuseEvent": {
-    "action": "Reuse location and apps",
-    "hint": "Only the location and apps from “{{name}}” are prefilled. Enter a new name and review your selection. Dates, competitions, entries, results and invoices stay with the original event."
+    "action": "Use as template",
+    "choose": "What would you like to reuse from “{{name}}”?",
+    "excluded": "The race office stays active. Dates, competitions, entries, results and invoices are excluded.",
+    "hint": "Draft based on “{{name}}”. Enter a new name and review last year’s details, especially dates in the description."
   },
   "handover": {
     "mode": "Practise handovers on one device",
@@ -6156,7 +6158,7 @@
       "initial": "First event",
       "annual": "Next edition",
       "initialHint": "Set up contact, bank details and templates once for the organiser. Choose apps for this event here.",
-      "annualHint": "Organiser defaults still apply. Review dates, deadlines and fees. Override bank and contact details in Finance. Last year’s data is not copied."
+      "annualHint": "Organiser defaults still apply. Review dates, deadlines and fees. Override bank and contact details in Finance."
     },
     "nav": {
       "groups": {
@@ -6597,7 +6599,7 @@
     },
     "event": {
       "title": "Prepare an event",
-      "body": "Check the venue and days in basic settings. Enable the apps you need.\nSet the opening and closing dates for entries. Check the competitions and eligibility rules.\nReview what clubs should see before publishing. Publication and the entry window are separate settings.\nFor next year, choose “Reuse location and apps” in the event list. Enter a new name, check the apps and then set new event days and registration deadlines."
+      "body": "Check the venue and days in basic settings. Enable the apps you need.\nSet the opening and closing dates for entries. Check the competitions and eligibility rules.\nReview what clubs should see before publishing. Publication and the entry window are separate settings.\nChoose “Use as template” in the event list. Select the location, apps and description separately. Next opens a draft. Check dates and links before creating the event. Set new event days and registration deadlines afterwards."
     },
     "races": {
       "title": "Create a race",
@@ -6605,11 +6607,11 @@
     },
     "rounds": {
       "title": "Rounds and qualification",
-      "body": "A round groups heats at the same stage. For eight teams with four places per heat, plan two heats and a final.\nTake first and second from each heat into the final. This fills four places. Check the source of each place before saving.\nIn knockout playoffs the winner advances. A bye advances a team without an opponent. Check the lineup again if teams drop out.\nOpen the progression preview and select the round transition. Filter by source heat or by duplicate and unreachable seeds. For duplicates, check both target heats."
+      "body": "A round groups heats at the same stage. For eight teams with four places per heat, plan two heats and a final.\nTake first and second from each heat into the final. This fills four places. Check the source of each place before saving.\nIn knockout playoffs the winner advances. A bye advances a team without an opponent. Check the lineup again if teams drop out.\nOpen the progression preview and select the round transition. Filter by source heat or by duplicate and unreachable seeds. For duplicates, check both target heats.\nFor groups, open “Paths to the next round”. The group ranking determines the seed. The preview assumes full capacity."
     },
     "entries": {
       "title": "Review and finalise entries",
-      "body": "After entries close, review teams per competition. Ask the entering club about missing people.\nFinalising assigns entry numbers. Check the numbering rule first. Existing heats keep their start numbers.\nFor withdrawals after the edit deadline, deregister the team. Fees still apply. Use substitution to replace a crew member."
+      "body": "After entries close, review teams per competition. Ask the entering club about missing people.\nFinalising assigns entry numbers. Check the numbering rule first. Existing heats keep their start numbers.\nFor withdrawals after the edit deadline, deregister the team. Fees still apply. Use substitution to replace a crew member.\nWith read access to all entries, type “Teams 10” in quick jump to open the lineup for race 10. “Check participant requirements” opens the participant list."
     },
     "schedule": {
       "title": "Schedule and start times",
@@ -6637,7 +6639,7 @@
     },
     "trouble": {
       "title": "Troubleshooting",
-      "body": "Why can’t a club enter? Check publication, the entry window and club approval.\nWhy can’t I create the next round? Read the message in execution. Compare team count with starting places and check for missing placings.\nWhy are results missing? Check whether the heat has finished and release is pending. Recheck release after corrections.\nLive data out of date? Check the connection and the last update time. The page refreshes after reconnection. If a heat is missing, turn off “Favourites only”."
+      "body": "Why can’t a club enter? Check publication, the entry window and club approval.\nWhy can’t I create the next round? Read the message in execution. Compare team count with starting places and check for missing placings.\nWhy are results missing? Check whether the heat has finished and release is pending. Recheck release after corrections.\nLive data out of date? Check the connection and the last update time. The page refreshes after reconnection. If a heat is missing, turn off “Favourites only”.\nOutdated preview? Close the comparison and generate a new schedule shift preview. Check start intervals again. Races already underway retain their actual start times."
     },
     "helpers": {
       "title": "Plan volunteers and shifts",

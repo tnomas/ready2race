@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {createEventRequest, eventDraft} from './eventCreateRequest.ts'
+import {createEventRequest, eventDraft, hasDraftFields} from './eventCreateRequest.ts'
 
 const form = {
     name: 'Förde-Sprint',
@@ -61,4 +61,29 @@ it('übernimmt nur Ort und Apps in einen neuen, frei bearbeitbaren Entwurf', () 
     draft.apps.pop()
     expect(source.apps).toHaveLength(2)
     expect(createEventRequest(draft).apps).toContain('raceOffice')
+})
+
+it('übernimmt nur ausgewählte Felder und setzt den Challenge-Modus nie automatisch', () => {
+    const source = {
+        ...form,
+        description: 'Vorjahr',
+        challengeEvent: true,
+        invoicePrefix: '2026',
+        registrationAvailableFrom: '2026-01-01',
+        published: true,
+    }
+    const draft = eventDraft(source, {location: false, description: true, apps: false})
+    expect(draft).toEqual({...form, name: '', description: 'Vorjahr', location: '', apps: []})
+    expect(createEventRequest(draft).apps).toEqual(['raceOffice'])
+    expect(createEventRequest(draft)).not.toHaveProperty('invoicePrefix')
+})
+it('behält eine ausdrücklich leere App-Auswahl und entfernt doppelte Einträge', () => {
+    expect(eventDraft({apps: []}).apps).toEqual([])
+    expect(eventDraft({apps: ['timing', 'raceOffice', 'timing']}).apps).toEqual(['timing'])
+})
+
+it('bietet die Vorlage nur bei übernehmbaren Angaben an', () => {
+    expect(hasDraftFields({apps: ['raceOffice'], description: ' ', location: ''})).toBe(false)
+    expect(hasDraftFields({apps: [], description: 'Beschreibung'})).toBe(true)
+    expect(hasDraftFields({apps: ['timing']})).toBe(true)
 })

@@ -29,13 +29,30 @@ export const createEventRequest = (form: EventCreateForm): CreateEventRequest =>
 })
 
 // Nur die hier genannten Stammdaten dürfen in den neuen Entwurf gelangen.
-export function eventDraft(source: Pick<EventDto, 'apps' | 'location'>): EventCreateForm {
+type DraftSource = Pick<EventDto, 'apps' | 'location' | 'description'>
+export type DraftSelection = {location: boolean; description: boolean; apps: boolean}
+export function eventDraft(
+    source: DraftSource,
+    selection: DraftSelection = {location: true, description: false, apps: true},
+): EventCreateForm {
     return {
         name: '',
-        description: '',
-        location: source.location ?? '',
+        description: selection.description ? (source.description ?? '') : '',
+        location: selection.location ? (source.location ?? '') : '',
         challengeEvent: false,
         challengeResultType: 'DISTANCE',
-        apps: (source.apps ?? ACTIVATABLE_APPS).filter(id => id !== 'raceOffice'),
+        apps: selection.apps
+            ? ACTIVATABLE_APPS.filter(
+                  id => id !== 'raceOffice' && (source.apps?.includes(id) ?? true),
+              )
+            : [],
     }
+}
+
+export function hasDraftFields(source: DraftSource) {
+    return (
+        !!source.location?.trim() ||
+        !!source.description?.trim() ||
+        eventDraft(source).apps.length > 0
+    )
 }
