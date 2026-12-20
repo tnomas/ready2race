@@ -1,4 +1,4 @@
-import {personalStarts, compareStarts} from './personalStarts'
+import {personalStarts, compareStarts, shiftDirection} from './personalStarts'
 import {formatClockTimeWithSeconds} from '@components/event/info/athleteBoard/common'
 import {Fragment, useCallback, useEffect, useState} from 'react'
 import {Alert, Box, Button, Stack, Typography} from '@mui/material'
@@ -45,6 +45,8 @@ function StartChanges({upcoming, stale}: {upcoming: MyEventDto['upcoming']; stal
         <Alert severity="warning" role="status" sx={{overflowWrap: 'anywhere'}}>
             {changes.map(c => (
                 <div key={c.id}>
+                    <strong>{t(`myEvent.${shiftDirection(c.before, c.after)}`)}</strong>
+                    {' · '}
                     {t('myEvent.changedStart', {
                         name: c.name,
                         before: format.format(new Date(c.before)),

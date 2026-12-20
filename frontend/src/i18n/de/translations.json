@@ -18,6 +18,10 @@
     "accept": "Aufgabe übernehmen"
   },
   "liveFavourites": {
+    "noFavouriteMatches": "Kein Favorit passt zur Suche. Schalte „Nur Favoriten“ aus, um alle Treffer zu sehen.",
+    "searchProgram": "Wettkampf, Runde oder Pause suchen",
+    "noMatches": "Keine passenden Programmpunkte.",
+    "clearSearch": "Suche löschen",
     "emptyProgram": "Im Zeitplan gibt es keine Läufe deiner Favoriten.",
     "title": "Nur Favoriten",
     "star": "{{name}} als Favorit auf diesem Gerät",
@@ -26,6 +30,8 @@
     "reset": "Alle Läufe anzeigen"
   },
   "personalChecks": {
+    "onlyOpen": "Nur offene Aufgaben",
+    "allDone": "Alle Aufgaben erledigt.",
     "title": "Meine Checkliste · {{done}} von {{total}} erledigt",
     "hint": "Vorschläge für deine Rolle. Die Häkchen gelten nur für dein Konto in diesem Browser und ändern nichts an der Veranstaltung.",
     "failed": "Speichern im Browser nicht möglich. Die letzte Änderung geht beim Verlassen der Seite verloren.",
@@ -5171,6 +5177,8 @@
   },
   "myEvent": {
     "follow": "Danach um {{time}} Uhr · {{name}} · {{gap}} Startabstand",
+    "earlier": "Früherer Start",
+    "later": "Späterer Start",
     "changedStart": "{{name}} startet jetzt um {{after}} statt um {{before}}.",
     "dismissChanges": "Änderungen ausblenden",
     "simultaneous": "Gleiche Startzeit wie {{name}}. Bitte prüfe deinen Zeitplan.",

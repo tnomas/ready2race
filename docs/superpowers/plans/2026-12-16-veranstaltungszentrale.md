@@ -238,3 +238,11 @@ Der Leitfaden erklärt in drei Sprachen den Vorlagenablauf, Gruppenplätze, den 
 Wer direkt in einen Veranstaltungsreiter gelangt, kann unter dem Arbeitsbereich neben der persönlichen Checkliste auch das Regattabüro prüfen. Beide Einstiege verwenden denselben Baustein. Daten werden erst beim Aufklappen geladen. Die Prüfung führt mit Bearbeitungsrecht direkt zur Bankverbindung, zum Kontakt, zum Meldezeitraum sowie zu Rechnungs- und Ergebnisvorlagen. Die Einstellung wird hervorgehoben und der Rückweg bleibt erhalten. Escape schließt den aktiven Prüfbereich und setzt den Fokus auf dessen Schalter.
 
 3076 Frontendtests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Komponententests prüfen Meldestelle, Kasse und Leserechte mit simulierten Antworten. Echte Rollen und Geräte sind weiter offen. Keine Backendänderung und keine Migration. Weiter mit persönlichen Arbeitsplätzen (7), Wettkampftag (10) und Publikum (11).
+
+## 20.12.2026 – Dritte Runde, Prioritäten 7, 10 und 11
+
+Die persönliche Checkliste lässt sich auf offene Aufgaben beschränken. Beim Abhaken per Tastatur wechselt der Fokus zum nächsten offenen Punkt oder zum Filter. „Mein Event“ benennt frühere und spätere Starts ausdrücklich, auch über Mitternacht.
+
+Das öffentliche Programm durchsucht Namen, Kurzbezeichnungen, Runden, Läufe und Pausen mit denselben Schreibvarianten wie der Schnellsprung. Die Suche lässt sich mit Favoriten kombinieren und ändert weder ihre Auswahl noch die Programmreihenfolge.
+
+3079 Frontendtests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Backendänderung oder Migration. Keine Abnahme auf physischen Geräten. Geräteübergreifende Aufgaben, persönliche Urkunden, teilbare Ansichten und der Ticker bleiben offen. Weiter mit Generalprobe (4), Konfliktplanung (3) und Ausfallsicherheit (5).

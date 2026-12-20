@@ -1,6 +1,6 @@
 import {useDisclosureState} from '@components/ui/useDisclosureState'
-import {useEffect, useMemo, useState} from 'react'
-import {Alert, Box, Checkbox, FormControlLabel, Stack, Typography} from '@mui/material'
+import {useEffect, useMemo, useState, useRef} from 'react'
+import {Alert, Box, Button, Checkbox, FormControlLabel, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import AreaButton from '@components/event/apps/AreaButton'
 import {DisclosurePanel} from '@components/ui/DisclosurePanel'
@@ -22,6 +22,9 @@ export function PersonalChecklist({
     const areas = useMemo(() => apps.flatMap(app => app.visibleAreas), [apps])
     const checks = useMemo(() => personalChecks(browserStore(), userId, eventId), [userId, eventId])
     const [changes, setChanges] = useState<Partial<Record<EventAreaId, boolean>>>({})
+    const filterButton = useRef<HTMLButtonElement>(null)
+    const inputs = useRef(new Map<EventAreaId, HTMLInputElement>())
+    const [onlyOpen, setOnlyOpen] = useState(false)
     const [failed, setFailed] = useState(false)
     useEffect(() => {
         const refresh = (event: StorageEvent) => {
@@ -42,11 +45,13 @@ export function PersonalChecklist({
         return () => window.removeEventListener('storage', refresh)
     }, [areas, checks])
     const done = (id: EventAreaId) => changes[id] ?? checks.read(id)
+    const remaining = areas.filter(a => !done(a.id))
+    const filter = onlyOpen && areas.length > 1
     if (!areas.length) return null
     return (
         <DisclosurePanel
             title={t('personalChecks.title', {
-                done: areas.filter(a => done(a.id)).length,
+                done: areas.length - remaining.length,
                 total: areas.length,
             })}
             open={open}
@@ -56,7 +61,21 @@ export function PersonalChecklist({
                     {t('personalChecks.hint')}
                 </Typography>
                 {failed && <Alert severity="warning">{t('personalChecks.failed')}</Alert>}
-                {areas.map(({id, target, labelKey}) => (
+                {areas.length > 1 && (
+                    <Button
+                        type="button"
+                        ref={filterButton}
+                        aria-pressed={filter}
+                        variant={filter ? 'contained' : 'outlined'}
+                        sx={{minHeight: 44, alignSelf: 'flex-start'}}
+                        onClick={() => setOnlyOpen(!filter)}>
+                        {t('personalChecks.onlyOpen')} ({remaining.length})
+                    </Button>
+                )}
+                {filter && !remaining.length && (
+                    <Typography role="status">{t('personalChecks.allDone')}</Typography>
+                )}
+                {(filter ? remaining : areas).map(({id, target, labelKey}, index) => (
                     <Box
                         key={id}
                         sx={{
@@ -73,8 +92,24 @@ export function PersonalChecklist({
                             control={
                                 <Checkbox
                                     sx={{p: 1.5}}
+                                    inputRef={(node: HTMLInputElement | null) => {
+                                        if (node) inputs.current.set(id, node)
+                                        else inputs.current.delete(id)
+                                    }}
                                     checked={done(id)}
-                                    onChange={(_, checked) => {
+                                    onChange={(event, checked) => {
+                                        if (
+                                            filter &&
+                                            checked &&
+                                            document.activeElement === event.target
+                                        ) {
+                                            const next =
+                                                remaining[index + 1] ?? remaining[index - 1]
+                                            const focus = next
+                                                ? inputs.current.get(next.id)
+                                                : filterButton.current
+                                            focus?.focus()
+                                        }
                                         setChanges(prev => ({...prev, [id]: checked}))
                                         if (!checks.write(id, checked)) setFailed(true)
                                     }}

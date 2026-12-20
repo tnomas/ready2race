@@ -1,6 +1,20 @@
+import {useState, useRef} from 'react'
+import {quickJumpMatchRank} from '@utils/navigation/quickJump'
+import Clear from '@mui/icons-material/Clear'
 import {useFavourites} from './useFavourites'
 import {useTranslation} from 'react-i18next'
-import {Alert, Box, Card, Chip, Divider, Stack, Typography} from '@mui/material'
+import {
+    Alert,
+    Box,
+    TextField,
+    IconButton,
+    InputAdornment,
+    Card,
+    Chip,
+    Divider,
+    Stack,
+    Typography,
+} from '@mui/material'
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined'
 import {EmptyState, LoadingState} from '@components/ui'
 import {BoardProgramEntry} from '@api/types.gen.ts'
@@ -42,7 +56,22 @@ const ResultsProgram = ({eventId}: Props) => {
         eventId,
     )
 
-    const {controls, star, only, selected} = useFavourites(eventId, data ?? [])
+    const [query, setQuery] = useState('')
+    const input = useRef<HTMLInputElement>(null)
+    const entries = data ?? []
+    const found = query.trim()
+        ? entries.filter(
+              row =>
+                  quickJumpMatchRank(query, [
+                      row.name,
+                      row.competitionName,
+                      row.competitionShortName,
+                      row.roundName,
+                      row.matchName,
+                  ]) !== null,
+          )
+        : entries
+    const {controls, star, only, selected} = useFavourites(eventId, found)
     if (initialLoad) {
         return <LoadingState variant={'section'} />
     }
@@ -61,7 +90,7 @@ const ResultsProgram = ({eventId}: Props) => {
 
     // Gruppierung nach Kalendertag: bei einer Regatta über mehrere Tage trennt eine
     // Tagesüberschrift die Blöcke. Einträge ohne Zeit sammeln sich hinten.
-    const days = (only ? selected : data).reduce<
+    const days = (only ? selected : found).reduce<
         {day: string | null; entries: BoardProgramEntry[]}[]
     >((groups, entry) => {
         const day = entry.startTime ? format(new Date(entry.startTime), 'yyyy-MM-dd') : null
@@ -96,9 +125,50 @@ const ResultsProgram = ({eventId}: Props) => {
                     })}
                 </Typography>
             )}
-            {controls}
-            {only && !selected.length && (
-                <Alert severity="info">{t('liveFavourites.emptyProgram')}</Alert>
+            <Stack direction={{xs: 'column', sm: 'row'}} gap={1} alignItems="center">
+                <TextField
+                    fullWidth
+                    size="small"
+                    inputRef={input}
+                    label={t('liveFavourites.searchProgram')}
+                    value={query}
+                    onChange={event => setQuery(event.target.value)}
+                    slotProps={{
+                        input: {
+                            endAdornment: query && (
+                                <InputAdornment position="end">
+                                    <IconButton
+                                        aria-label={t('liveFavourites.clearSearch')}
+                                        onClick={() => {
+                                            setQuery('')
+                                            input.current?.focus()
+                                        }}>
+                                        <Clear />
+                                    </IconButton>
+                                </InputAdornment>
+                            ),
+                        },
+                    }}
+                />
+                <Box sx={{flexShrink: 0, alignSelf: 'flex-start', '&:empty': {display: 'none'}}}>
+                    {controls}
+                </Box>
+            </Stack>
+            {!found.length ? (
+                <Alert severity="info" role="status">
+                    {t('liveFavourites.noMatches')}
+                </Alert>
+            ) : (
+                only &&
+                !selected.length && (
+                    <Alert severity="info">
+                        {t(
+                            query.trim()
+                                ? 'liveFavourites.noFavouriteMatches'
+                                : 'liveFavourites.emptyProgram',
+                        )}
+                    </Alert>
+                )
             )}
             {days.map((group, groupIndex) => (
                 <Box component={'section'} key={group.day ?? `ohne-tag-${groupIndex}`}>

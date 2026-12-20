@@ -1,6 +1,6 @@
 import {expect, test} from 'vitest'
 import type {MyEventMatchDto} from '@api/types.gen'
-import {personalStarts, compareStarts} from './personalStarts'
+import {personalStarts, compareStarts, shiftDirection} from './personalStarts'
 const race = (id: string, startTime: string): MyEventMatchDto => ({
     matchId: id,
     competitionName: id,
@@ -62,4 +62,11 @@ test('vergisst abgemeldete, gestartete und entfallene Läufe und vergleicht nur 
         expect(next.changes).toEqual([])
         expect(next.baseline.has('A')).toBe(false)
     }
+})
+
+test('unterscheidet frühere und spätere Starts auch über Mitternacht', () => {
+    const first = '2027-06-01T23:59:50',
+        second = '2027-06-02T00:00:10'
+    expect(shiftDirection(first, second)).toBe('later')
+    expect(shiftDirection(second, first)).toBe('earlier')
 })

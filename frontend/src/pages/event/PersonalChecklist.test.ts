@@ -71,3 +71,30 @@ it('übernimmt Änderungen anderer Fenster für dasselbe Konto und dieselbe Vera
         vi.mocked(browserStore).mockReturnValue(null)
     }
 })
+
+it('filtert offene Aufgaben und macht abgehakte Aufgaben wieder zugänglich', () => {
+    const office = EVENT_APPS.find(a => a.id === 'raceOffice')!
+    const view = render(
+        createElement(PersonalChecklist, {
+            eventId: 'e',
+            userId: 'u',
+            apps: [{...office, visibleAreas: office.areas.slice(0, 2)}],
+        }),
+    )
+    try {
+        fireEvent.click(view.getByRole('button'))
+        const filter = view.getByRole('button', {name: /personalChecks.onlyOpen/})
+        fireEvent.click(filter)
+        view.getAllByRole('checkbox')[0].focus()
+        fireEvent.click(view.getAllByRole('checkbox')[0])
+        expect(document.activeElement).toBe(view.getByRole('checkbox'))
+        expect(view.getAllByRole('checkbox')).toHaveLength(1)
+        fireEvent.click(view.getByRole('checkbox'))
+        expect(document.activeElement).toBe(filter)
+        expect(view.getByText('personalChecks.allDone')).toBeTruthy()
+        fireEvent.click(filter)
+        expect(view.getAllByRole('checkbox', {checked: true})).toHaveLength(2)
+    } finally {
+        view.unmount()
+    }
+})

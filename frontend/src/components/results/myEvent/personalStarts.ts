@@ -41,6 +41,10 @@ export function personalStarts(
     }
 }
 
+export function shiftDirection(before: string, after: string) {
+    return Date.parse(after) < Date.parse(before) ? 'earlier' : 'later'
+}
+
 // Vergleich nur während der geöffneten persönlichen Ansicht. Ein Lauf, der die Liste
 // verlässt, erhält bei seiner Rückkehr einen neuen Ausgangswert.
 export function compareStarts(previous: Map<string, string>, upcoming: MyEventMatchDto[]) {

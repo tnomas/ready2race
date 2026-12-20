@@ -18,6 +18,10 @@
     "accept": "Overtag opgaven"
   },
   "liveFavourites": {
+    "noFavouriteMatches": "Ingen favoritter matcher din søgning. Slå favoritfilteret fra for at se alle resultater.",
+    "searchProgram": "Søg efter løb, runder eller pauser",
+    "noMatches": "Ingen matchende programpunkter.",
+    "clearSearch": "Ryd søgning",
     "emptyProgram": "Ingen løb for dine favoritter i tidsplanen.",
     "title": "Kun favoritter",
     "star": "{{name}} som favorit på denne enhed",
@@ -26,6 +30,8 @@
     "reset": "Vis alle løb"
   },
   "personalChecks": {
+    "onlyOpen": "Kun åbne opgaver",
+    "allDone": "Alle opgaver er udført.",
     "title": "Min tjekliste · {{done}} af {{total}} udført",
     "hint": "Forslag til din rolle. Markeringerne gælder kun for din konto i denne browser og ændrer ikke arrangementet.",
     "failed": "Browseren kan ikke gemme ændringen. Den går tabt, når du forlader siden.",
@@ -5172,6 +5178,8 @@
   },
   "myEvent": {
     "follow": "Derefter kl. {{time}} · {{name}} · {{gap}} mellem starter",
+    "earlier": "Tidligere start",
+    "later": "Senere start",
     "changedStart": "{{name}} starter nu kl. {{after}} i stedet for kl. {{before}}.",
     "dismissChanges": "Skjul ændringer",
     "simultaneous": "Samme starttid som {{name}}. Tjek din tidsplan.",

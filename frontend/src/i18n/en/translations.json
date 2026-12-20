@@ -18,6 +18,10 @@
     "accept": "Take over"
   },
   "liveFavourites": {
+    "noFavouriteMatches": "No favourites match your search. Turn off the favourites filter to see all matches.",
+    "searchProgram": "Search competitions, rounds or breaks",
+    "noMatches": "No matching programme entries.",
+    "clearSearch": "Clear search",
     "emptyProgram": "No races for your favourites are on the schedule.",
     "title": "Favourites only",
     "star": "{{name}} as a favourite on this device",
@@ -26,6 +30,8 @@
     "reset": "Show all heats"
   },
   "personalChecks": {
+    "onlyOpen": "Open tasks only",
+    "allDone": "All tasks completed.",
     "title": "My checklist · {{done}} of {{total}} done",
     "hint": "Suggestions for your role. Check marks only apply to your account in this browser and do not affect the event.",
     "failed": "Browser storage unavailable. Your latest change will be lost when you leave this page.",
@@ -5172,6 +5178,8 @@
   },
   "myEvent": {
     "follow": "Then at {{time}} · {{name}} · {{gap}} between starts",
+    "earlier": "Earlier start",
+    "later": "Later start",
     "changedStart": "{{name}} now starts at {{after}} instead of {{before}}.",
     "dismissChanges": "Dismiss changes",
     "simultaneous": "Same start time as {{name}}. Please check your schedule.",

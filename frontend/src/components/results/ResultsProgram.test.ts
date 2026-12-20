@@ -23,7 +23,13 @@ vi.mock('@utils/usePolledFetch.ts', () => ({
         data: [
             {competitionId: 'A', competitionName: 'Doppelzweier', state: 'FINISHED'},
             {name: 'Pause', state: 'UPCOMING'},
-            {competitionId: 'B', competitionName: 'Doppelzweier', state: 'UPCOMING'},
+            {
+                competitionId: 'B',
+                competitionName: 'Doppelzweier',
+                roundName: 'Hoffnungslauf',
+                competitionShortName: 'Männer',
+                state: 'UPCOMING',
+            },
             {competitionId: 'A', competitionName: 'Doppelzweier', state: 'UPCOMING'},
         ],
     }),
@@ -43,6 +49,34 @@ it('teilt Favoriten mit der Live-Liste und trennt gleichnamige Wettkämpfe auch 
         expect(view.getByText('Pause')).toBeTruthy()
         fireEvent.click(stars()[1])
         expect(favourites.read()).toEqual(new Set(['B']))
+    } finally {
+        view.unmount()
+    }
+})
+
+it('sucht über mehrere Felder und Pausen, ohne die Favoriten zu verändern', () => {
+    const favourites = liveFavourites('test', browserStore())
+    favourites.write(new Set(['A']))
+    const view = render(createElement(ResultsProgram, {eventId: 'test'}))
+    try {
+        const input = view.getByRole('textbox')
+        const search = (value: string) => fireEvent.change(input, {target: {value}})
+        const filter = view.getByRole('button', {name: 'liveFavourites.title (2)'})
+        fireEvent.click(filter)
+        search('maenner hoffnung')
+        expect(view.getByText('liveFavourites.noFavouriteMatches')).toBeTruthy()
+        fireEvent.click(filter)
+        expect(view.getAllByText('Doppelzweier')).toHaveLength(1)
+        expect(view.queryByText('Pause')).toBeNull()
+        search('pause')
+        expect(view.getByText('Pause')).toBeTruthy()
+        expect(view.queryByText('Doppelzweier')).toBeNull()
+        search('unbekannt')
+        expect(view.getByText('liveFavourites.noMatches')).toBeTruthy()
+        fireEvent.click(view.getByRole('button', {name: 'liveFavourites.clearSearch'}))
+        expect(document.activeElement).toBe(input)
+        expect(view.getAllByText('Doppelzweier')).toHaveLength(3)
+        expect(favourites.read()).toEqual(new Set(['A']))
     } finally {
         view.unmount()
     }
