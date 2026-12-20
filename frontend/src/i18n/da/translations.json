@@ -528,6 +528,8 @@
     }
   },
   "quickJump": {
+    "teams": "Hold",
+    "teamsHint": "Hold + løbsnummer, f.eks. Hold 10",
     "label": "Hurtigspring",
     "placeholder": "Spring til …",
     "open": "Åbn hurtigspring (tast /)",
@@ -6821,6 +6823,12 @@
     "probeInfo": "Hvad betyder det at øve tidsplanen?"
   },
   "progression": {
+    "groupTitle": "Veje til næste runde",
+    "groupNumber": "Gruppe {{number}}",
+    "allGroups": "Alle startgrupper",
+    "noGroupPath": "Ingen vej er tildelt denne gruppe.",
+    "missingGroup": "Ingen tilsvarende gruppeplacering",
+    "groupHint": "For grupper bruges placeringen i gruppestillingen. Pilene viser de planlagte seedninger ved fuld tilmelding.",
     "filter": "Vis veje",
     "all": "Alle indledende løb",
     "issuesOnly": "Kun dobbelte eller uopnåelige seedninger",
@@ -6863,6 +6871,7 @@
     "reconciled": "Måltid allerede modtaget · talt én gang"
   },
   "officeCheck": {
+    "checkPeople": "Kontrollér deltagerkrav",
     "title": "Tjek regattakontoret",
     "unknown": "Kontrol ufuldstændig",
     "entries": "Tilmeldingsnumre",

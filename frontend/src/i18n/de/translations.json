@@ -528,6 +528,8 @@
     }
   },
   "quickJump": {
+    "teams": "Teams",
+    "teamsHint": "Teams + Rennnummer, z. B. Teams 10",
     "label": "Schnellsprung",
     "placeholder": "Springen zu …",
     "open": "Schnellsprung öffnen (Taste /)",
@@ -6820,6 +6822,12 @@
     "probeInfo": "Was bedeutet „Zeitplan proben“?"
   },
   "progression": {
+    "groupTitle": "Wege in die nächste Runde",
+    "groupNumber": "Gruppe {{number}}",
+    "allGroups": "Alle Ausgangsgruppen",
+    "noGroupPath": "Für diese Gruppe ist kein Weg zugeordnet.",
+    "missingGroup": "Kein passender Gruppenplatz",
+    "groupHint": "Bei Gruppen zählt der Platz in der Gruppenwertung. Die Pfeile zeigen die geplanten Setzplätze bei voller Besetzung.",
     "filter": "Zuordnungen anzeigen",
     "all": "Alle Ausgangsläufe",
     "issuesOnly": "Nur doppelte oder unerreichbare Setzplätze",
@@ -6862,6 +6870,7 @@
     "reconciled": "Zielzeit bereits vorhanden · einmal gewertet"
   },
   "officeCheck": {
+    "checkPeople": "Nachweise prüfen",
     "title": "Regattabüro prüfen",
     "unknown": "Prüfung unvollständig",
     "entries": "Meldungsnummern",

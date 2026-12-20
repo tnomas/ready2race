@@ -4,8 +4,8 @@ import {Alert, Box, Button, MenuItem, Stack, TextField, Typography} from '@mui/m
 import {ArrowForward} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {formatPlaceOrdinal} from '@utils/placeOrdinal'
-import type {FormSetupMatch, FormSetupRound} from './common'
-import {progression, filterProgression} from './progression'
+import type {FormSetupGroup, FormSetupMatch, FormSetupRound} from './common'
+import {progression, filterProgression, progressionEntries} from './progression'
 
 export function ProgressionPreview({
     rounds,
@@ -24,17 +24,26 @@ export function ProgressionPreview({
     const from = rounds[index],
         to = rounds[index + 1]
     const roundLabel = (i: number) => rounds[i].name?.trim() || plan('roundNumber', {number: i + 1})
-    const heatLabel = (match: FormSetupMatch) =>
-        match.name?.trim() || plan('heatNumber', {number: match.executionOrder})
+    const sources = progressionEntries(from)
+    const targets = progressionEntries(to)
+    const grouped = from.isGroupRound || to.isGroupRound
+    const heatLabel = (match: FormSetupMatch | FormSetupGroup, i: number) => {
+        if ('executionOrder' in match)
+            return match.name?.trim() || plan('heatNumber', {number: match.executionOrder})
+        const group = t('progression.groupNumber', {number: i + 1})
+        return match.name?.trim() ? group + ' · ' + match.name.trim() : group
+    }
     const position = (n: number) =>
         i18n.language.startsWith('en') ? formatPlaceOrdinal(n) : n + '.'
-    const view =
-        expanded && !from.isGroupRound && !to.isGroupRound
-            ? progression(from.matches, to.matches)
-            : null
-    const filtered = view ? filterProgression(view, filter, from.matches.length) : null
+    const view = expanded ? progression(sources, targets) : null
+    const filtered = view ? filterProgression(view, filter, sources.length) : null
     return (
-        <DisclosurePanel title={t('progression.title')} open={expanded} onChange={setExpanded}>
+        <DisclosurePanel
+            title={t(
+                rounds.some(r => r.isGroupRound) ? 'progression.groupTitle' : 'progression.title',
+            )}
+            open={expanded}
+            onChange={setExpanded}>
             {expanded && (
                 <Stack spacing={1.5} sx={{p: 2, pt: 1}}>
                     <TextField
@@ -53,16 +62,19 @@ export function ProgressionPreview({
                             </MenuItem>
                         ))}
                     </TextField>
-                    {!view || !filtered ? (
-                        <Alert severity="info">{t('progression.group')}</Alert>
-                    ) : !from.matches.length || !to.matches.length ? (
+                    {!view || !filtered || !sources.length || !targets.length ? (
                         <Typography>{plan('noMatches')}</Typography>
                     ) : (
                         <>
                             <Typography variant="body2" color="text.secondary">
-                                {view.open ? plan('unlimited') : plan('seedHint')}
+                                {grouped
+                                    ? t('progression.groupHint')
+                                    : view.open
+                                      ? plan('unlimited')
+                                      : plan('seedHint')}
+                                {grouped && view.open ? ' ' + plan('unlimited') : null}
                             </Typography>
-                            {(from.matches.length > 1 || view.issues > 0) && (
+                            {(sources.length > 1 || view.issues > 0) && (
                                 <TextField
                                     select
                                     size="small"
@@ -70,21 +82,34 @@ export function ProgressionPreview({
                                     label={t('progression.filter')}
                                     value={filtered.filter}
                                     onChange={e => setFilter(Number(e.target.value))}>
-                                    <MenuItem value={-1}>{t('progression.all')}</MenuItem>
+                                    <MenuItem value={-1}>
+                                        {t(
+                                            from.isGroupRound
+                                                ? 'progression.allGroups'
+                                                : 'progression.all',
+                                        )}
+                                    </MenuItem>
                                     {view.issues > 0 && (
                                         <MenuItem value={-2} sx={{whiteSpace: 'normal'}}>
                                             {t('progression.issuesOnly')}
                                         </MenuItem>
                                     )}
-                                    {from.matches.map((m, i) => (
+                                    {sources.map((m, i) => (
                                         <MenuItem key={i} value={i} sx={{whiteSpace: 'normal'}}>
-                                            {i + 1}. {heatLabel(m)}
+                                            {!from.isGroupRound && i + 1 + '. '}
+                                            {heatLabel(m, i)}
                                         </MenuItem>
                                     ))}
                                 </TextField>
                             )}
                             {!filtered.groups.length && (
-                                <Alert severity="info">{t('progression.noPath')}</Alert>
+                                <Alert severity="info">
+                                    {t(
+                                        from.isGroupRound
+                                            ? 'progression.noGroupPath'
+                                            : 'progression.noPath',
+                                    )}
+                                </Alert>
                             )}
                             {view.issues > 0 && (
                                 <Alert severity="warning">
@@ -110,7 +135,7 @@ export function ProgressionPreview({
                                             pl: 1.5,
                                         }}>
                                         <Typography fontWeight={700}>
-                                            {heatLabel(to.matches[i])}
+                                            {heatLabel(targets[i], i)}
                                         </Typography>
                                         {!paths.length && (
                                             <Typography variant="body2">
@@ -136,11 +161,16 @@ export function ProgressionPreview({
                                                         ? t('progression.origin', {
                                                               place: position(origin.place),
                                                               heat: heatLabel(
-                                                                  from.matches[origin.heat],
+                                                                  sources[origin.heat],
+                                                                  origin.heat,
                                                               ),
                                                           })
                                                         : missing
-                                                          ? t('progression.missing')
+                                                          ? t(
+                                                                from.isGroupRound
+                                                                    ? 'progression.missingGroup'
+                                                                    : 'progression.missing',
+                                                            )
                                                           : t('progression.pending')}
                                                 </Box>
                                                 <ArrowForward

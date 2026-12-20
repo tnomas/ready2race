@@ -216,3 +216,11 @@ Die lokale Generalprobe zeigt vor dem Aufruf auch Konflikte der wartenden Folgel
 Beim Vergleich persönlicher Startabstände prüft die Vorschau nach dem Laden der Aufstellungen erneut den Zeitplan. Bei zwischenzeitlichen Änderungen an Laufzuordnung, Zeitfenstern oder Laufzuständen wird der Vergleich verworfen. Die Prüfung lässt sich manuell wiederholen. Keine serverseitige Schreibsperre. Mehrgeräteprobe, feste Sperrzeiten, Bootserkennung und Wiederanlauf mit Geräten bleiben offen.
 
 Stand 9c0ce7f54 vollständig übernommen. 3066 Frontendtests in 264 Dateien, ESLint der geänderten TypeScript-Dateien und Produktionsbuild erfolgreich. Keine Backendänderung oder Migration. Keine Geräte- oder Browserabnahme. Als Nächstes folgen Gruppenrunden in der Progression (6), Suche (8) und Schnellaktionen (9).
+
+## 20.12.2026 – Zweite Runde, Prioritäten 6, 8 und 9
+
+Die Wegvorschau nutzt bei Gruppenrunden die Setzplätze und Kapazitäten der Gruppen. Einzelläufe innerhalb einer Gruppe ersetzen die Gruppenwertung nicht. Der Filter zeigt auch Wege von Gruppe zu Gruppe. Die Vorschau beschreibt die geplante Setzung, keine berechnete Live-Wertung.
+
+Die Meldestelle findet im Schnellsprung die Teilnehmenden über „Nachweise prüfen“. „Teams 10“ öffnet die Besetzung eines passenden Wettkampfs direkt. Dafür müssen die Teilnehmendenansicht sichtbar und das Leserecht für alle Meldungen der Veranstaltung vorhanden sein. Keine Änderung der Rechte und keine schreibenden Befehle.
+
+3068 Tests in 264 Dateien, ESLint der geänderten TypeScript-Dateien und Produktionsbuild erfolgreich. Keine Migration und keine Backendänderung. Die Abnahme mit echten Gruppen und Rollen im Browser steht aus. Weiter mit selektiver Jahresübernahme (12) und Hilfe (13).

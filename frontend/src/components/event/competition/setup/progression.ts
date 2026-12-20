@@ -1,5 +1,17 @@
-import {fillSeedingList, getHighestTeamsCount, type FormSetupMatch} from './common'
+import {
+    fillSeedingList,
+    getHighestTeamsCount,
+    type FormSetupMatch,
+    type FormSetupRound,
+} from './common'
 import {destinations} from './roundPreview'
+
+/** Die Setzliste einer Gruppenrunde gehört der Gruppe, nicht ihren Einzelrennen. */
+export function progressionEntries(
+    round: Pick<FormSetupRound, 'isGroupRound' | 'matches' | 'groups'>,
+) {
+    return round.isGroupRound ? round.groups : round.matches
+}
 
 type Heat = Pick<FormSetupMatch, 'teams' | 'participants'>
 export type Origin = {heat: number; place: number}

@@ -126,6 +126,17 @@ describe('rankQuickJumpCompetitions', () => {
         competition('c12', '12', 'Mixed Vierer'),
     ]
 
+    it('öffnet die Besetzung nur mit freigeschaltetem Suchbefehl und passendem Rennen', () => {
+        expect(rankQuickJumpCompetitions('Teams 10', 'e1', list)).toEqual([])
+        const [hit] = rankQuickJumpCompetitions('TEAMS 10', 'e1', list, 'Teams')
+        expect(hit.competitionId).toBe('c10')
+        expect(quickJumpTarget(hit, {eventId: 'e1', competitionTab: 'execution'}).search).toEqual({
+            tab: 'teams',
+        })
+        expect(rankQuickJumpCompetitions('Teams', 'e1', list, 'Teams')).toEqual([])
+        expect(rankQuickJumpCompetitions('JM4x', 'e1', list, 'Teams')[0].teamsLabel).toBeUndefined()
+    })
+
     it('liefert ohne Suchbegriff nichts (keine hundert Einträge)', () => {
         expect(rankQuickJumpCompetitions('', 'e1', list)).toEqual([])
     })

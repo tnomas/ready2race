@@ -1,3 +1,4 @@
+import {readRegistrationGlobal} from '@authorization/privileges'
 import {matches, topics, Topic} from '../../learn/helpLogic'
 import {HelpOutline} from '@mui/icons-material'
 import {
@@ -158,16 +159,37 @@ const QuickJump = () => {
             eventId === undefined
                 ? []
                 : visibleEventApps(user).flatMap(app =>
-                      app.visibleAreas.map(area => ({
-                          key: area.id,
-                          task: t(`personalChecks.${area.id}`),
-                          label: `${t(app.nameKey)} › ${t(areaNameKey(area))}`,
-                          target: area.target,
-                      })),
+                      app.visibleAreas.flatMap(area => [
+                          {
+                              key: area.id,
+                              task: t(`personalChecks.${area.id}`),
+                              label: `${t(app.nameKey)} › ${t(areaNameKey(area))}`,
+                              target: area.target,
+                          },
+                          ...(area.id === 'registrations' &&
+                          area.views?.includes('participants') &&
+                          user.checkPrivilege(readRegistrationGlobal)
+                              ? [
+                                    {
+                                        key: 'registrations.participants',
+                                        task: t('officeCheck.checkPeople'),
+                                        label:
+                                            t(app.nameKey) + ' › ' + t('apps.views.participants'),
+                                        target: {
+                                            kind: 'tab' as const,
+                                            tab: 'participants' as const,
+                                        },
+                                    },
+                                ]
+                              : []),
+                      ]),
                   ),
         [eventId, user, t],
     )
 
+    const teamsLabel = sectionInputs.some(s => s.key === 'registrations.participants')
+        ? t('quickJump.teams')
+        : undefined
     // Einstellungen der Veranstaltung: dieselbe Suche wie auf der Einstellungsseite, nur mit Eingabe.
     // Rückweg: auf der Einstellungsseite der dortige, sonst die aktuelle Stelle.
     const searchSettings = useSettingsSearch(user)
@@ -191,7 +213,12 @@ const QuickJump = () => {
             competitions:
                 eventId === undefined || !loadCompetitions
                     ? []
-                    : rankQuickJumpCompetitions(input, eventId, competitions.data?.data ?? []),
+                    : rankQuickJumpCompetitions(
+                          input,
+                          eventId,
+                          competitions.data?.data ?? [],
+                          teamsLabel,
+                      ),
             // Nur Treffer, die zum angezeigten Suchbegriff gehören (sonst flackert beim Tippen
             // das Ergebnis des vorigen Begriffs auf).
             events:
@@ -222,6 +249,7 @@ const QuickJump = () => {
         eventId,
         input,
         sectionInputs,
+        teamsLabel,
         searchSettings,
         settingsCarryHere,
         loadCompetitions,
@@ -355,6 +383,7 @@ const QuickJump = () => {
                                 {option.kind === 'competition' ? (
                                     <>
                                         <Box component={'span'} sx={{fontWeight: 600}}>
+                                            {option.teamsLabel && option.teamsLabel + ' · '}
                                             {option.identifier}
                                         </Box>
                                         {option.shortName && ` · ${option.shortName}`}
@@ -390,7 +419,9 @@ const QuickJump = () => {
                 <TextField
                     {...params}
                     inputRef={inputRef}
-                    placeholder={t('quickJump.placeholder')}
+                    placeholder={
+                        teamsLabel && open ? t('quickJump.teamsHint') : t('quickJump.placeholder')
+                    }
                     slotProps={{
                         htmlInput: {
                             ...params.inputProps,
@@ -469,7 +500,7 @@ const OptionIcon = ({option}: {option: Option}) => {
     if (quickJumpWorkplace(option) !== null) return <WorkplaceWindowIcon sx={sx} />
     if (option.kind === 'section') {
         const Icon = EVENT_APPS.flatMap(app => app.areas).find(
-            area => area.id === option.section,
+            area => area.id === option.section.split('.')[0],
         )?.icon
         return Icon ? <Icon sx={sx} /> : null
     }

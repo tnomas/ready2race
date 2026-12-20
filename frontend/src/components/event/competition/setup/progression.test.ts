@@ -1,5 +1,5 @@
 import {it, expect} from 'vitest'
-import {progression, filterProgression} from './progression'
+import {progression, filterProgression, progressionEntries} from './progression'
 const heat = (teams: string, ...seeds: number[]) => ({
     teams,
     participants: seeds.map(seed => ({seed})),
@@ -48,4 +48,22 @@ it('zeigt im Prüfmodus beide Kopien und fehlende Wege ohne gültige Plätze', (
         [1, 4],
         [1],
     ])
+})
+
+it('verbindet Gruppenplätze unabhängig von den Setzplätzen der Einzelrennen', () => {
+    const match = {...heat('2', 2, 1), executionOrder: 1}
+    const groups = [
+        {...heat('2', 1, 4), matches: [match], matchTeams: 2},
+        {...heat('2', 2, 3), matches: [match], matchTeams: 2},
+    ]
+    const entries = progressionEntries({isGroupRound: true, groups, matches: [match]})
+    const final = progressionEntries({isGroupRound: false, groups, matches: [match]})
+    expect(progression(entries, final).paths[0].map(p => p.origin)).toEqual([
+        {heat: 1, place: 1},
+        {heat: 0, place: 1},
+    ])
+    expect(progression([heat('4')], entries).paths[1].map(p => p.seed)).toEqual([2, 3])
+    expect(filterProgression(progression(entries, entries), 1, 2).groups.map(g => g.index)).toEqual(
+        [1],
+    )
 })

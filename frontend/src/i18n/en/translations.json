@@ -528,6 +528,8 @@
     }
   },
   "quickJump": {
+    "teams": "Teams",
+    "teamsHint": "Teams + race number, e.g. Teams 10",
     "label": "Quick jump",
     "placeholder": "Jump to …",
     "open": "Open quick jump (key /)",
@@ -6821,6 +6823,12 @@
     "probeInfo": "What does rehearsing the schedule mean?"
   },
   "progression": {
+    "groupTitle": "Paths to the next round",
+    "groupNumber": "Group {{number}}",
+    "allGroups": "All source groups",
+    "noGroupPath": "No path is assigned to this group.",
+    "missingGroup": "No matching group rank",
+    "groupHint": "Groups use the rank in the group standings. Arrows show planned seeds at full capacity.",
     "filter": "Show paths",
     "all": "All source heats",
     "issuesOnly": "Only duplicate or unreachable seeds",
@@ -6863,6 +6871,7 @@
     "reconciled": "Finish time already received · counted once"
   },
   "officeCheck": {
+    "checkPeople": "Check participant requirements",
     "title": "Check race office setup",
     "unknown": "Check incomplete",
     "entries": "Entry numbers",
