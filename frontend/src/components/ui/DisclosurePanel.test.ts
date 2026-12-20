@@ -96,3 +96,23 @@ it('wechselt mit Pfeiltasten nur den Fokus und lässt den geöffneten Bereich st
         view.unmount()
     }
 })
+
+it('schließt den eigenen Prüfbereich mit Escape und setzt den Fokus zurück', () => {
+    const view = render(
+        createElement(DisclosureGroup, {children: createElement(Panel, {title: 'Kasse'})}),
+    )
+    try {
+        const heading = view.getByRole('button')
+        fireEvent.click(heading)
+        const content = view.getByText('Inhalt Kasse')
+        const input = document.createElement('input')
+        content.append(input)
+        fireEvent.keyDown(input, {key: 'Escape'})
+        expect(heading.getAttribute('aria-expanded')).toBe('true')
+        fireEvent.keyDown(content, {key: 'Escape'})
+        expect(heading.getAttribute('aria-expanded')).toBe('false')
+        expect(document.activeElement).toBe(heading)
+    } finally {
+        view.unmount()
+    }
+})

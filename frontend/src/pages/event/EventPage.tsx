@@ -32,7 +32,7 @@ import {
     startPageRedirect,
     visibleEventApps,
 } from './eventApps.ts'
-import {PersonalChecklist} from './PersonalChecklist'
+import {EventChecks} from './EventChecks'
 import EventStartPage, {EventDetails} from './EventStartPage.tsx'
 
 // Bereiche mit schweren Abhängigkeiten (Zeitplan mit Drag-and-drop, Schichtplan-Kalender,
@@ -184,12 +184,7 @@ const EventPage = () => {
             />
             {user.loggedIn && directEntry && (
                 <Box sx={{mt: 2}}>
-                    <PersonalChecklist
-                        key={JSON.stringify([user.id, eventId])}
-                        userId={user.id}
-                        apps={apps}
-                        eventId={eventId}
-                    />
+                    <EventChecks event={data} apps={apps}/>
                 </Box>
             )}
         </>

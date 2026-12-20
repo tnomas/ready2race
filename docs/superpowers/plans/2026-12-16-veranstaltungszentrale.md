@@ -232,3 +232,9 @@ Die Meldestelle findet im Schnellsprung die Teilnehmenden über „Nachweise pr�
 Der Leitfaden erklärt in drei Sprachen den Vorlagenablauf, Gruppenplätze, den Sprung zur Besetzung und die erneute Prüfung einer veralteten Zeitplanvorschau.
 
 3072 Frontendtests in 265 Dateien, ESLint und Produktionsbuild erfolgreich. Dialogtest mit simuliertem Speichervorgang und ohne echte Anlage. Keine Backendänderung oder Migration. Keine Browserabnahme mit realen Rollen. In der nächsten Runde zuerst das Cockpit mit unterschiedlichen Rollen und direkten Lösungswegen prüfen, dann die offenen Punkte in bestätigter Reihenfolge bearbeiten.
+
+## 20.12.2026 – Dritte Runde, Prioritäten 1 und 2
+
+Wer direkt in einen Veranstaltungsreiter gelangt, kann unter dem Arbeitsbereich neben der persönlichen Checkliste auch das Regattabüro prüfen. Beide Einstiege verwenden denselben Baustein. Daten werden erst beim Aufklappen geladen. Die Prüfung führt mit Bearbeitungsrecht direkt zur Bankverbindung, zum Kontakt, zum Meldezeitraum sowie zu Rechnungs- und Ergebnisvorlagen. Die Einstellung wird hervorgehoben und der Rückweg bleibt erhalten. Escape schließt den aktiven Prüfbereich und setzt den Fokus auf dessen Schalter.
+
+3076 Frontendtests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Komponententests prüfen Meldestelle, Kasse und Leserechte mit simulierten Antworten. Echte Rollen und Geräte sind weiter offen. Keine Backendänderung und keine Migration. Weiter mit persönlichen Arbeitsplätzen (7), Wettkampftag (10) und Publikum (11).

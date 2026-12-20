@@ -4,6 +4,26 @@ import {Group} from './useDisclosureState'
 function moveFocus(event: KeyboardEvent<HTMLElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented)
         return
+    if (event.key === 'Escape') {
+        const target = event.target
+        if (
+            !(target instanceof HTMLElement) ||
+            !event.currentTarget.contains(target) ||
+            target.closest('input, textarea, select, [contenteditable], [role="combobox"]')
+        )
+            return
+        const panel = target.closest('[data-disclosure]')
+        if (panel?.parentElement !== event.currentTarget) return
+        const heading = panel.querySelector<HTMLButtonElement>(
+            ':scope > button[aria-expanded="true"]',
+        )
+        if (!heading) return
+        event.preventDefault()
+        event.stopPropagation()
+        heading.focus()
+        heading.click()
+        return
+    }
     const keys = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'Home', 'End']
     if (!keys.includes(event.key)) return
     const buttons = Array.from(

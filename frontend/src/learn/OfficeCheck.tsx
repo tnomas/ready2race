@@ -105,9 +105,12 @@ function OfficeDetails({event, access}: {event: EventDto; access: Access}) {
     const awards = useGuideSource(id, access.results, signal =>
         getGapDocumentTemplateTypes({query, signal}),
     )
-    const registration = useSettingsLink(id, {section: 'registrations'})
+    const registration = useSettingsLink(id, {setting: 'registrations.registrationPeriod'})
     const cash = useSettingsLink(id, {section: 'cash'})
-    const results = useSettingsLink(id, {section: 'results'})
+    const results = useSettingsLink(id, {setting: 'results.templates'})
+    const bankLink = useSettingsLink(id, {setting: 'cash.bankAccount'})
+    const contactLink = useSettingsLink(id, {setting: 'cash.contact'})
+    const invoiceTemplate = useSettingsLink(id, {setting: 'cash.invoiceTemplate'})
     const rules = useSettingsLink(id, {list: 'requirements'})
     const billing =
         latest.data && bank.data && contact.data
@@ -221,7 +224,19 @@ function OfficeDetails({event, access}: {event: EventDto; access: Access}) {
                             {billing.missing.length ? (
                                 <Alert severity="warning">
                                     {billing.missing.map(issue => (
-                                        <div key={issue}>{t(`officeCheck.${issue}`)}</div>
+                                        <div key={issue}>
+                                            {t(`officeCheck.${issue}`)}{' '}
+                                            {user.checkPrivilege(updateInvoiceGlobal) &&
+                                                (issue === 'noBank' ? (
+                                                    <TextLink {...bankLink}>
+                                                        {t('settings.raceOffice.bankAccount.label')}
+                                                    </TextLink>
+                                                ) : (
+                                                    <TextLink {...contactLink}>
+                                                        {t('settings.raceOffice.contact.label')}
+                                                    </TextLink>
+                                                ))}
+                                        </div>
                                     ))}
                                 </Alert>
                             ) : (
@@ -262,7 +277,9 @@ function OfficeDetails({event, access}: {event: EventDto; access: Access}) {
                                 <TextLink {...results}>{t('officeCheck.editResults')}</TextLink>
                             )}
                             {access.cash && user.checkPrivilege(updateInvoiceGlobal) && (
-                                <TextLink {...cash}>{t('officeCheck.editCash')}</TextLink>
+                                <TextLink {...invoiceTemplate}>
+                                    {t('settings.raceOffice.invoiceTemplate.label')}
+                                </TextLink>
                             )}
                         </Stack>
                     }>

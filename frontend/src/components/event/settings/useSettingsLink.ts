@@ -1,3 +1,4 @@
+import {settingsCatalogEntry, type SettingId} from './settingsCatalog'
 import {useLocation, useRouter} from '@tanstack/react-router'
 import type {CrumbLink} from '@utils/navigation/breadcrumbs.ts'
 import type {SettingsSectionId} from '../../../pages/event/eventApps.ts'
@@ -15,13 +16,18 @@ import {
  */
 export function useSettingsLink(
     eventId: string,
-    target: {section: SettingsSectionId} | {list: SettingsListId},
+    target: {setting: SettingId} | {section: SettingsSectionId} | {list: SettingsListId},
 ): CrumbLink {
     const router = useRouter()
     const here = useLocation()
+    const from = fromOf(here.href, router.basepath)
+    if ('setting' in target) {
+        const {section, id} = settingsCatalogEntry(target.setting)
+        return {...settingsSectionLink(eventId, section), search: {from, focus: id}}
+    }
     const base =
         'list' in target
             ? settingsListLink(eventId, target.list)
             : settingsSectionLink(eventId, target.section)
-    return {...base, search: {from: fromOf(here.href, router.basepath)}}
+    return {...base, search: {from}}
 }

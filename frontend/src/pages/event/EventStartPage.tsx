@@ -1,6 +1,4 @@
-import {DisclosureGroup} from '@components/ui/DisclosureGroup'
-import {PersonalChecklist} from './PersonalChecklist'
-import {OfficeCheck} from '../../learn/OfficeCheck'
+import {EventChecks} from './EventChecks'
 import {useGuideSource} from '../../learn/useGuideSource'
 import {useRefreshAfterChange} from '@utils/eventChange/useRefreshAfterChange'
 import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket'
@@ -194,24 +192,7 @@ const EventStartPage = ({
                 actions={actions}
             />
             <Stack useFlexGap gap={{xs: 2, sm: 2.5}}>
-                <DisclosureGroup key={event.id}>
-                    {user.loggedIn && (
-                        <PersonalChecklist
-                            key={JSON.stringify([user.id, event.id])}
-                            userId={user.id}
-                            apps={apps}
-                            eventId={event.id}
-                        />
-                    )}
-                    {guide}
-                    <OfficeCheck
-                        key={event.id}
-                        event={event}
-                        areas={
-                            apps.find(a => a.id === 'raceOffice')?.visibleAreas.map(a => a.id) ?? []
-                        }
-                    />
-                </DisclosureGroup>
+                <EventChecks event={event} apps={apps}>{guide}</EventChecks>
                 {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
                 )}
