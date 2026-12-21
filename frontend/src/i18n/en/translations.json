@@ -6817,77 +6817,98 @@
   },
   "help": {
     "title": "Help",
+    "center": "Help center",
+    "lead": "Guides for every role, help for race day and everything to look up.",
     "find": "Search help",
-    "empty": "No matches. Try one word or open the glossary.",
+    "findPlaceholder": "What are you looking for? For example “start number” or “password”",
+    "empty": "No match. Try a single word – or look it up in the glossary.",
+    "resultCount_one": "{{count}} match",
+    "resultCount_other": "{{count}} matches",
     "close": "Close help",
-    "open": "Open as page",
-    "all": "All topics",
-    "start": {
-      "title": "Your first 15 minutes",
-      "body": "Open your event. Check the name and date before making changes. Use the app switcher to reach the race office.\nOpen settings with the gear and add an event day. Go to planning and create a competition with the wizard.\nTry a straight final first. Check race day for a start time. Rehearse in the practice regatta first."
+    "open": "Open in the help center",
+    "all": "Go to the help overview",
+    "context": "About this page",
+    "loadError": "The help could not be loaded.",
+    "notFound": "This help topic does not exist.",
+    "print": "Print",
+    "home": {
+      "iAm": "I am …",
+      "ownAccount": "Matching your account: what you do here and how it works.",
+      "ownPublic": "You do not need an account for these.",
+      "otherRoles": "More roles",
+      "accountRoles": "With an account",
+      "guides": "Guides",
+      "guidesLead": "Step by step, from first setup to the certificate.",
+      "understand": "Understand",
+      "lookup": "Look up and print"
     },
-    "event": {
-      "title": "Prepare an event",
-      "body": "Check the venue and days in basic settings. Enable the apps you need.\nSet the opening and closing dates for entries. Check the competitions and eligibility rules.\nReview what clubs should see before publishing. Publication and the entry window are separate settings.\nChoose “Use as template” in the event list. Select the location, apps and description separately. Next opens a draft. Check dates and links before creating the event. Set new event days and registration deadlines afterwards."
+    "pages": {
+      "trouble": {
+        "title": "When something goes wrong on race day",
+        "summary": "What causes it and what to do now – from a network outage to a wrong result."
+      },
+      "emergencyCard": {
+        "title": "Emergency card",
+        "summary": "All incidents on one sheet, to print and pin up."
+      },
+      "checklists": {
+        "title": "Checklists",
+        "summary": "To tick off and print: the week before, the day before, race day morning, per workplace."
+      },
+      "glossary": {
+        "title": "Glossary",
+        "summary": "The terms of the app – including those that used to be called something else."
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "summary": "Short answers to what is asked most often."
+      }
     },
-    "races": {
-      "title": "Create a race",
-      "body": "Go to planning and add a competition. Choose a short identifier for lists and a clear name for clubs.\nReview category, crew and fees. Save and open round planning.\nOne final is enough if everyone fits. Otherwise plan several heats and a qualification rule."
+    "kind": {
+      "guide": "Guide",
+      "role": "Role",
+      "incident": "Incident",
+      "checklist": "Checklist",
+      "concept": "Understand",
+      "glossary": "Glossary",
+      "faq": "Frequent question"
     },
-    "rounds": {
-      "title": "Rounds and qualification",
-      "body": "A round groups heats at the same stage. For eight teams with four places per heat, plan two heats and a final.\nTake first and second from each heat into the final. This fills four places. Check the source of each place before saving.\nIn knockout playoffs the winner advances. A bye advances a team without an opponent. Check the lineup again if teams drop out.\nOpen the progression preview and select the round transition. Filter by source heat or by duplicate and unreachable seeds. For duplicates, check both target heats.\nFor groups, open “Paths to the next round”. The group ranking determines the seed. The preview assumes full capacity."
+    "role": {
+      "noAccount": "No account needed",
+      "tasks": "Typical tasks",
+      "before": "Before race day",
+      "during": "On race day",
+      "after": "Afterwards",
+      "pitfalls": "Pitfalls"
     },
-    "entries": {
-      "title": "Review and finalise entries",
-      "body": "After entries close, review teams per competition. Ask the entering club about missing people.\nFinalising assigns entry numbers. Check the numbering rule first. Existing heats keep their start numbers.\nFor withdrawals after the edit deadline, deregister the team. Fees still apply. Use substitution to replace a crew member.\nWith read access to all entries, type “Teams 10” in quick jump to open the lineup for race 10. “Check participant requirements” opens the participant list."
+    "guide": {
+      "goThere": "Go there",
+      "notes": "Good to know",
+      "for": "For:",
+      "more": "More on “{{group}}”",
+      "needsEvent": "Open an event first. After that, help takes you straight to the right place.",
+      "needsLogin": "Sign in. After that, help takes you straight to the right place."
     },
-    "schedule": {
-      "title": "Schedule and start times",
-      "body": "Open race day. Select a day and look for unscheduled heats.\nAssign each heat to a time slot. Allow breaks and recovery before the next round.\nFor a missing heat, check round planning. For missing teams, check whether the round was created in execution."
+    "incident": {
+      "cause": "What causes it",
+      "now": "What to do now",
+      "guide": "The guide for this:"
     },
-    "day": {
-      "title": "Run a heat",
-      "body": "Check finalised entries and the plan. Create the round in execution and check the start list.\nCall the heat once stations are ready. A call announces the heat. Timing records the start separately.\nCheck finish times and order. Resolve outstanding cases before assigning the next round."
-    },
-    "timing": {
-      "title": "Set up timing",
-      "body": "Choose the event system in Basics, then check each competition profile.\nConfirm the course and stations for internal timing.\nFor external timing, verify assignments and start numbers before syncing."
-    },
-    "results": {
-      "title": "Release results and certificates",
-      "body": "Compare times, places and withdrawals. Check whether results require release in settings.\nIf enabled, the public sees a pending result until release. Review and release again after corrections.\nCheck the public results list and the spelling of names before generating certificates."
-    },
-    "team": {
-      "title": "Team and missing permissions",
-      "body": "Missing a menu item? Check the event and app first. Roles can be limited to one event.\nAsk the organizer to check assignments under Team and enabled apps. Read access does not allow changes.\nAssign only the role needed for the task. Test access before race day."
+    "card": {
+      "contacts": "Who we call: race office, timing, pontoon, tech support"
     },
     "glossary": {
-      "title": "Glossary",
-      "body": "Competition – a discipline within an event.\nRound – a stage such as heats or final. Heat – a single start with one or more teams.\nSeeding – assigning teams to starting positions. An unseeded heat has no assigned lineup yet.\nSlot – a time window in the schedule.\nEntry number – identifies a team in a competition. Start number – the number for a specific heat."
+      "also": "also:"
     },
-    "trouble": {
-      "title": "Troubleshooting",
-      "body": "Why can’t a club enter? Check publication, the entry window and club approval.\nWhy can’t I create the next round? Read the message in execution. Compare team count with starting places and check for missing placings.\nWhy are results missing? Check whether the heat has finished and release is pending. Recheck release after corrections.\nLive data out of date? Check the connection and the last update time. The page refreshes after reconnection. If a heat is missing, turn off “Favourites only”.\nOutdated preview? Close the comparison and generate a new schedule shift preview. Check start intervals again. Races already underway retain their actual start times."
+    "faq": {
+      "more": "More on this"
     },
-    "helpers": {
-      "title": "Plan volunteers and shifts",
-      "body": "Define work types and minimum staffing in volunteer templates. Ask the organizer if you lack access.\nSelect a date and work type in the shift plan. Check times and required staff for each new shift.\nAssign volunteers and verify that they can see their tasks in the volunteer app."
-    },
-    "displays": {
-      "title": "Displays, announcer and live stream",
-      "body": "Create a board and check its tiles in another window. Test the link on the intended screen.\nCheck the connection and selected heat on the announcer board. Provisional results may already be visible here.\nUse trial data to rehearse the scene. Turn off test mode before broadcasting."
-    },
-    "material": {
-      "title": "Rental equipment and allocation",
-      "body": "Platform administrators create providers. Organizers invite them through event settings.\nAs a provider, review requests per team and decide which ones you can fulfil.\nCheck item numbers and teams during allocation. Record damage against the affected item."
-    },
-    "cash": {
-      "title": "Payments and invoices",
-      "body": "Check bank details, contact and payment due date in payment settings.\nCheck the deadline and fees before creating invoices. Regular and late entries have separate invoice runs.\nReview the invoice list afterwards. If disconnected, refresh the list before trying again."
+    "concept": {
+      "structure": "Open the three levels with where each is maintained"
     }
   },
   "prepCheck": {
+    "timingSteps": "Choose the event system in Basics, then check each competition profile.\nConfirm the course and stations for internal timing.\nFor external timing, verify assignments and start numbers before syncing.",
     "start": "Test start",
     "local": "Local test of elapsed time in this browser only. Devices and services are unaffected.",
     "stop": "Record finish",

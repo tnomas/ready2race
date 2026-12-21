@@ -6816,77 +6816,98 @@
   },
   "help": {
     "title": "Hilfe",
+    "center": "Hilfe-Zentrum",
+    "lead": "Anleitungen für jede Rolle, Hilfe für den Regattatag und alles zum Nachschlagen.",
     "find": "Hilfe durchsuchen",
-    "empty": "Kein Treffer. Versuche ein einzelnes Wort oder öffne das Glossar.",
+    "findPlaceholder": "Wonach suchen Sie? Zum Beispiel „Startnummer“ oder „Passwort“",
+    "empty": "Kein Treffer. Versuchen Sie ein einzelnes Wort – oder sehen Sie im Glossar nach.",
+    "resultCount_one": "{{count}} Treffer",
+    "resultCount_other": "{{count}} Treffer",
     "close": "Hilfe schließen",
-    "open": "Als Seite öffnen",
-    "all": "Alle Themen",
-    "start": {
-      "title": "Die ersten 15 Minuten",
-      "body": "Öffne deine Veranstaltung. Prüfe oben den Namen und das Datum, bevor du etwas änderst. Über den App-Wechsel erreichst du das Regattabüro.\nÖffne über das Zahnrad die Einstellungen und lege einen Veranstaltungstag an. Wechsle zur Planung und erstelle einen Wettkampf mit dem Assistenten.\nPlane zum Einstieg ein direktes Finale. Prüfe im Renntag, ob der Lauf eine Startzeit hat. Teste den Ablauf zuerst in der Übungsregatta."
+    "open": "Im Hilfe-Zentrum öffnen",
+    "all": "Zur Übersicht der Hilfe",
+    "context": "Zu dieser Seite",
+    "loadError": "Die Hilfe konnte nicht geladen werden.",
+    "notFound": "Dieses Hilfethema gibt es nicht.",
+    "print": "Drucken",
+    "home": {
+      "iAm": "Ich bin …",
+      "ownAccount": "Passend zu Ihrem Konto: was Sie hier tun und wie es geht.",
+      "ownPublic": "Dafür brauchen Sie kein Konto.",
+      "otherRoles": "Weitere Rollen",
+      "accountRoles": "Mit Konto",
+      "guides": "Anleitungen",
+      "guidesLead": "Schritt für Schritt, von der ersten Einrichtung bis zur Urkunde.",
+      "understand": "Verstehen",
+      "lookup": "Nachschlagen und drucken"
     },
-    "event": {
-      "title": "Veranstaltung vorbereiten",
-      "body": "Prüfe in den Stammdaten Ort und Veranstaltungstage. Aktiviere unter Apps die benötigten Bereiche.\nLege in den Einstellungen für Meldungen Beginn und Ende fest. Prüfe die Wettkämpfe und ihre Teilnahmebedingungen.\nPrüfe vor der Veröffentlichung, was Vereine sehen sollen. Die Veröffentlichung und der Meldezeitraum sind getrennte Einstellungen.\nWähle in der Veranstaltungsliste „Als Vorlage verwenden“. Du kannst Ort, Apps und Beschreibung einzeln übernehmen. „Weiter“ öffnet den Entwurf. Prüfe alte Datumsangaben und Links, bevor du die Veranstaltung anlegst. Lege danach Veranstaltungstage und Meldefristen neu fest."
+    "pages": {
+      "trouble": {
+        "title": "Wenn am Regattatag etwas schiefgeht",
+        "summary": "Woran es liegt und was jetzt zu tun ist – vom Netzausfall bis zum falschen Ergebnis."
+      },
+      "emergencyCard": {
+        "title": "Notfallkarte",
+        "summary": "Alle Störfälle auf einem Blatt, zum Ausdrucken und Aufhängen."
+      },
+      "checklists": {
+        "title": "Checklisten",
+        "summary": "Zum Abhaken und Ausdrucken: Woche davor, Vortag, Morgen des Regattatags, je Arbeitsplatz."
+      },
+      "glossary": {
+        "title": "Glossar",
+        "summary": "Die Begriffe der App – auch die, die früher oder anderswo anders heißen."
+      },
+      "faq": {
+        "title": "Häufige Fragen",
+        "summary": "Kurze Antworten auf das, was am häufigsten gefragt wird."
+      }
     },
-    "races": {
-      "title": "Ein Rennen anlegen",
-      "body": "Öffne die Planung und lege einen Wettkampf an. Vergib eine kurze Kennung für Listen und einen Namen, den die Vereine verstehen.\nPrüfe Kategorie, Besetzung und Gebühren. Speichere und öffne die Rundenplanung.\nPassen alle Teams in einen Lauf, genügt ein Finale. Bei mehr Teams brauchst du mehrere Läufe und eine Regel für das Weiterkommen."
+    "kind": {
+      "guide": "Anleitung",
+      "role": "Rolle",
+      "incident": "Störfall",
+      "checklist": "Checkliste",
+      "concept": "Verstehen",
+      "glossary": "Glossar",
+      "faq": "Häufige Frage"
     },
-    "rounds": {
-      "title": "Runden und Weiterkommen",
-      "body": "Eine Runde bündelt Läufe derselben Stufe. Beispiel mit acht Teams und vier Startplätzen je Lauf – lege zwei Vorläufe und ein Finale an.\nÜbernimm Platz 1 und 2 aus jedem Vorlauf ins Finale. So ergeben sich vier Finalplätze. Kontrolliere die Herkunft jedes Platzes vor dem Speichern.\nIm K.-o.-System (Playoffs) kommt bei einem Duell der Sieger weiter. Ein Freilos bedeutet Weiterkommen ohne Gegner. Prüfe bei fehlenden Teams die Besetzung erneut.\nÖffne „Wer kommt in welchen Lauf?“ und wähle den Rundenwechsel. Filtere nach dem Ausgangslauf oder nach doppelten und unerreichbaren Setzplätzen. Prüfe bei doppelten Nummern beide Zielläufe.\nBei Gruppen öffnest du „Wege in die nächste Runde“. Der Platz in der Gruppenwertung bestimmt den Setzplatz. Die Vorschau geht von voller Besetzung aus."
+    "role": {
+      "noAccount": "Kein Konto nötig",
+      "tasks": "Typische Aufgaben",
+      "before": "Vor dem Regattatag",
+      "during": "Am Regattatag",
+      "after": "Danach",
+      "pitfalls": "Stolpersteine"
     },
-    "entries": {
-      "title": "Meldungen prüfen und fixieren",
-      "body": "Prüfe nach Meldeschluss die Teams je Wettkampf. Kläre fehlende Personen mit dem meldenden Verein.\nBeim Fixieren vergibt das System Meldungsnummern. Prüfe vorher die Nummernregel. Bestehende Läufe behalten ihre Startnummern.\nBei einem Ausfall nach der Änderungsfrist nutze die Abmeldung. Gebühren bleiben bestehen. Für einen Austausch in der Besetzung nutze die Ummeldung.\nMit Leserechten für alle Meldungen kannst du im Schnellsprung „Teams 10“ eingeben, um die Besetzung von Rennen 10 zu öffnen. „Nachweise prüfen“ führt zu den Teilnehmenden."
+    "guide": {
+      "goThere": "Dorthin",
+      "notes": "Gut zu wissen",
+      "for": "Für:",
+      "more": "Mehr zu „{{group}}“",
+      "needsEvent": "Öffnen Sie zuerst eine Veranstaltung. Danach führt die Hilfe Sie direkt an die richtige Stelle.",
+      "needsLogin": "Melden Sie sich an. Danach führt die Hilfe Sie direkt an die richtige Stelle."
     },
-    "schedule": {
-      "title": "Zeitplan und Startzeiten",
-      "body": "Öffne den Renntag. Wähle den Tag und suche noch nicht eingeplante Läufe.\nOrdne jeden Lauf einem Programmpunkt mit Startzeit zu. Plane Pausen und genügend Erholung vor der nächsten Runde ein.\nFehlt ein Lauf, prüfe die Rundenplanung. Fehlen Teams im Lauf, prüfe in der Durchführung, ob die Runde schon angelegt wurde."
+    "incident": {
+      "cause": "Woran es liegt",
+      "now": "Was jetzt",
+      "guide": "Die Anleitung dazu:"
     },
-    "day": {
-      "title": "Einen Lauf durchführen",
-      "body": "Prüfe vor der ersten Runde die fixierten Meldungen und den Rundenplan. Lege in der Durchführung die Runde an und kontrolliere die Startliste.\nRufe den Lauf erst auf, wenn die Posten bereit sind. Ein Aufruf kündigt den Lauf an. Die Zeitnahme erfasst den Start getrennt.\nPrüfe Zeiten und Reihenfolge im Ziel. Kläre offene Fälle, bevor du die Folgerunde besetzt."
-    },
-    "timing": {
-      "title": "Zeitnahme einrichten",
-      "body": "Wähle unter Grundlagen das System der Veranstaltung.\nPrüfe dann das Profil je Wettkampf.\nBei eigener Zeitnahme bestätige Strecke und Posten.\nBei externer Zeitnahme prüfe vor dem Abgleich die Zuordnung und Startnummern."
-    },
-    "results": {
-      "title": "Ergebnisse freigeben und Urkunden",
-      "body": "Vergleiche Zeiten, Platzierungen und Abmeldungen. Prüfe in den Ergebniseinstellungen, ob eine Freigabe erforderlich ist.\nBei aktiver Freigabe steht öffentlich „Ergebnis folgt“, bis du das Ergebnis freigibst. Nach einer Korrektur erneut prüfen und freigeben.\nKontrolliere die öffentliche Ergebnisliste und die Schreibweise der Namen, bevor du Urkunden erzeugst."
-    },
-    "team": {
-      "title": "Team und fehlende Rechte",
-      "body": "Fehlt ein Menüpunkt? Prüfe zuerst Veranstaltung und App. Eine Rolle kann auf eine einzelne Veranstaltung beschränkt sein.\nBitte die Leitung, unter Team die Zuweisung und die aktivierten Apps zu prüfen. Leserechte erlauben keine Änderungen.\nVergib nur die Rolle für die konkrete Aufgabe. Teste den Zugang vor dem Renntag."
+    "card": {
+      "contacts": "Wen wir anrufen: Regattabüro, Zeitnahme, Steg, Technik"
     },
     "glossary": {
-      "title": "Glossar",
-      "body": "Wettkampf – die ausgeschriebene Disziplin innerhalb einer Veranstaltung.\nRunde – eine Stufe wie Vorlauf oder Finale. Lauf – ein einzelner Start mit mehreren Teams oder einem Team.\nSetzen – Teams auf Startplätze verteilen. Ein noch nicht gesetzter Lauf hat noch keine zugewiesene Besetzung.\nProgrammpunkt (Slot) – ein Zeitfenster im Zeitplan.\nMeldungsnummer – Kennung eines Teams im Wettkampf. Startnummer – Nummer für einen bestimmten Lauf."
+      "also": "auch:"
     },
-    "trouble": {
-      "title": "Was tun, wenn etwas fehlt?",
-      "body": "Warum kann ein Verein nicht melden? Prüfe die Veröffentlichung, die Meldefrist und die Freigabe des Vereins.\nWarum lässt sich die nächste Runde nicht anlegen? Lies den Hinweis in der Durchführung. Vergleiche die Zahl der Teams mit den Startplätzen und prüfe fehlende Platzierungen.\nWarum fehlen Ergebnisse? Kontrolliere, ob der Lauf beendet ist und eine Freigabe aussteht. Prüfe nach Korrekturen die Freigabe erneut.\nDer Live-Stand ist veraltet? Prüfe die Verbindung und die angezeigte Uhrzeit des letzten Abrufs. Nach dem Wiederverbinden lädt die Seite erneut. Wenn ein Lauf fehlt, schalte „Nur Favoriten“ aus.\nDie Vorschau ist veraltet? Schließe den Vergleich und erstelle eine neue Verschiebevorschau. Prüfe die Startabstände erneut. Bereits gestartete Läufe behalten ihren tatsächlichen Start."
+    "faq": {
+      "more": "Mehr dazu"
     },
-    "helpers": {
-      "title": "Helfer und Schichten planen",
-      "body": "Lege unter Vorlagen für Helfer die Arbeitsarten und die benötigte Mindestbesetzung fest. Fehlt der Zugriff, bitte die Leitung darum.\nWähle im Schichtplan den Tag und die Arbeitsart. Prüfe bei jeder neuen Schicht die Uhrzeiten und die Zahl der benötigten Personen.\nOrdne Helfer zu und prüfe vor dem Einsatz, ob sie ihre Aufgaben in der Helfer-App sehen."
-    },
-    "displays": {
-      "title": "Anzeigen, Sprecher und Livestream",
-      "body": "Lege ein Board an und prüfe die Kacheln in einem eigenen Fenster. Teste den Link auf dem vorgesehenen Bildschirm.\nPrüfe am Sprecherplatz, ob die Live-Verbindung steht und der richtige Lauf ausgewählt ist. Vorläufige Ergebnisse können hier schon sichtbar sein.\nTeste in der Regie die Szene mit Probedaten. Prüfe vor der Übertragung, dass der Testmodus ausgeschaltet ist."
-    },
-    "material": {
-      "title": "Leihmaterial und Zuteilung",
-      "body": "Die Plattformverwaltung legt den Anbieter an. Die Veranstaltungsleitung lädt ihn über die Einstellungen ein.\nPrüfe als Anbieter die Anfragen je Team und entscheide, welche du erfüllen kannst.\nVergleiche bei der Zuteilung Stücknummer und Team. Erfasse Schäden am betroffenen Stück."
-    },
-    "cash": {
-      "title": "Kasse und Rechnungen",
-      "body": "Prüfe in den Einstellungen der Kasse die Bankverbindung, den Kontakt und das Zahlungsziel.\nKontrolliere vor der Erstellung den Meldeschluss und die Gebühren. Reguläre Meldungen und Nachmeldungen haben getrennte Rechnungsläufe.\nPrüfe nach der Erstellung die Rechnungsliste. Bei einer unterbrochenen Verbindung lade den Stand neu, bevor du es erneut versuchst."
+    "concept": {
+      "structure": "Die drei Ebenen mit ihren Pflegestellen öffnen"
     }
   },
   "prepCheck": {
+    "timingSteps": "Wähle unter Grundlagen das System der Veranstaltung.\nPrüfe dann das Profil je Wettkampf.\nBei eigener Zeitnahme bestätige Strecke und Posten.\nBei externer Zeitnahme prüfe vor dem Abgleich die Zuordnung und Startnummern.",
     "start": "Teststart",
     "local": "Lokaler Funktionstest. Prüft nur die Zeitdifferenz im Browser. Geräte und Dienste bleiben unberührt.",
     "stop": "Ziel erfassen",

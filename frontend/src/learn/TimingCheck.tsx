@@ -50,7 +50,7 @@ export function TimingCheck({eventId}: {eventId: string}) {
                         )
                     )}
                     <Box component="ol" sx={{pl: 3}}>
-                        {t('help.timing.body')
+                        {t('prepCheck.timingSteps')
                             .split('\n')
                             .map(line => (
                                 <li key={line}>{line}</li>

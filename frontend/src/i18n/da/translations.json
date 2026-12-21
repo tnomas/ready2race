@@ -6817,77 +6817,98 @@
   },
   "help": {
     "title": "Hjælp",
-    "find": "Søg i hjælp",
-    "empty": "Ingen resultater. Prøv ét ord eller åbn ordlisten.",
+    "center": "Hjælpecenter",
+    "lead": "Vejledninger til hver rolle, hjælp til regattadagen og alt til opslag.",
+    "find": "Søg i hjælpen",
+    "findPlaceholder": "Hvad leder du efter? For eksempel ”startnummer” eller ”adgangskode”",
+    "empty": "Ingen resultater. Prøv et enkelt ord – eller slå op i ordlisten.",
+    "resultCount_one": "{{count}} resultat",
+    "resultCount_other": "{{count}} resultater",
     "close": "Luk hjælp",
-    "open": "Åbn som side",
-    "all": "Alle emner",
-    "start": {
-      "title": "De første 15 minutter",
-      "body": "Åbn dit stævne. Tjek navn og dato før du ændrer noget. Brug appmenuen til at finde regattakontoret.\nÅbn indstillinger med tandhjulet og tilføj en stævnedag. Gå til planlægning og opret en konkurrence med guiden.\nPrøv en direkte finale. Tjek starttiden på løbsdagen. Øv dig først i træningsregattaen."
+    "open": "Åbn i hjælpecentret",
+    "all": "Til oversigten over hjælpen",
+    "context": "Om denne side",
+    "loadError": "Hjælpen kunne ikke indlæses.",
+    "notFound": "Dette hjælpeemne findes ikke.",
+    "print": "Udskriv",
+    "home": {
+      "iAm": "Jeg er …",
+      "ownAccount": "Passer til din konto: hvad du gør her, og hvordan det foregår.",
+      "ownPublic": "Til dette behøver du ingen konto.",
+      "otherRoles": "Flere roller",
+      "accountRoles": "Med konto",
+      "guides": "Vejledninger",
+      "guidesLead": "Trin for trin, fra første opsætning til diplomet.",
+      "understand": "Forstå",
+      "lookup": "Slå op og udskriv"
     },
-    "event": {
-      "title": "Forbered stævnet",
-      "body": "Tjek sted og dage under grundoplysninger. Aktivér de nødvendige apps.\nAngiv start og slut for tilmelding. Tjek konkurrencer og krav til deltagelse.\nGennemgå hvad klubber må se før offentliggørelse. Offentliggørelse og tilmeldingsperiode er separate indstillinger.\nVælg “Brug som skabelon” i arrangementslisten. Vælg sted, apps og beskrivelse hver for sig. Næste åbner et udkast. Tjek datoer og links, før du opretter arrangementet. Angiv derefter nye dage og tilmeldingsfrister."
+    "pages": {
+      "trouble": {
+        "title": "Når noget går galt på regattadagen",
+        "summary": "Hvad det skyldes, og hvad du gør nu – fra netværksudfald til forkert resultat."
+      },
+      "emergencyCard": {
+        "title": "Nødkort",
+        "summary": "Alle fejlsituationer på ét ark, til at udskrive og hænge op."
+      },
+      "checklists": {
+        "title": "Tjeklister",
+        "summary": "Til at krydse af og udskrive: ugen før, dagen før, morgenen på regattadagen, pr. arbejdsplads."
+      },
+      "glossary": {
+        "title": "Ordliste",
+        "summary": "Appens begreber – også dem, der tidligere eller andre steder hedder noget andet."
+      },
+      "faq": {
+        "title": "Ofte stillede spørgsmål",
+        "summary": "Korte svar på det, der spørges mest om."
+      }
     },
-    "races": {
-      "title": "Opret et løb",
-      "body": "Opret en konkurrence under planlægning. Vælg en kort kode til lister og et tydeligt navn til klubberne.\nTjek kategori, besætning og gebyrer. Gem og åbn rundeplanen.\nÉn finale er nok hvis alle kan være med. Ellers planlæg flere heat og en regel for avancement."
+    "kind": {
+      "guide": "Vejledning",
+      "role": "Rolle",
+      "incident": "Fejlsituation",
+      "checklist": "Tjekliste",
+      "concept": "Forstå",
+      "glossary": "Ordliste",
+      "faq": "Ofte stillet spørgsmål"
     },
-    "rounds": {
-      "title": "Runder og avancement",
-      "body": "En runde samler heat på samme trin. Med otte hold og fire pladser pr. heat skal du planlægge to indledende heat og en finale.\nLad nr. 1 og 2 fra hvert heat gå videre. Det giver fire finalepladser. Tjek hvor hver plads kommer fra før du gemmer.\nI knockout går vinderen videre. En oversidder går videre uden modstander. Tjek opstillingen igen ved afbud.\nÅbn forhåndsvisningen og vælg rundeskiftet. Filtrér efter indledende løb eller dobbelte og uopnåelige seedninger. Tjek begge målløb ved dubletter.\nFor grupper skal du åbne “Veje til næste runde”. Gruppeplaceringen afgør seedningen. Visningen forudsætter fuld tilmelding."
+    "role": {
+      "noAccount": "Ingen konto nødvendig",
+      "tasks": "Typiske opgaver",
+      "before": "Før regattadagen",
+      "during": "På regattadagen",
+      "after": "Bagefter",
+      "pitfalls": "Faldgruber"
     },
-    "entries": {
-      "title": "Tjek og afslut tilmeldinger",
-      "body": "Tjek holdene i hver konkurrence efter fristen. Spørg klubben om manglende personer.\nVed afslutning tildeles tilmeldingsnumre. Tjek reglen først. Eksisterende heat beholder deres startnumre.\nBrug afmelding efter ændringsfristen. Gebyrerne gælder stadig. Brug udskiftning for at erstatte et besætningsmedlem.\nMed læseadgang til alle tilmeldinger kan du skrive “Hold 10” i hurtigsøgningen for at åbne holdene i løb 10. “Kontrollér deltagerkrav” åbner deltagerlisten."
+    "guide": {
+      "goThere": "Gå dertil",
+      "notes": "Godt at vide",
+      "for": "For:",
+      "more": "Mere om ”{{group}}”",
+      "needsEvent": "Åbn først et arrangement. Derefter fører hjælpen dig direkte til det rigtige sted.",
+      "needsLogin": "Log ind. Derefter fører hjælpen dig direkte til det rigtige sted."
     },
-    "schedule": {
-      "title": "Tidsplan og starttider",
-      "body": "Åbn løbsdagen. Vælg dag og find heat uden starttid.\nTildel hvert heat et tidsrum. Husk pauser og hvile før næste runde.\nMangler et heat, så tjek rundeplanen. Mangler hold, så tjek om runden er oprettet under afvikling."
+    "incident": {
+      "cause": "Hvad det skyldes",
+      "now": "Hvad nu",
+      "guide": "Vejledningen hertil:"
     },
-    "day": {
-      "title": "Afvikl et heat",
-      "body": "Tjek afsluttede tilmeldinger og planen. Opret runden under afvikling og tjek startlisten.\nKald heatet frem når posterne er klar. Tidtagningen registrerer starten separat.\nTjek tider og rækkefølge i mål. Afklar åbne spørgsmål før næste runde."
-    },
-    "timing": {
-      "title": "Indstil tidtagning",
-      "body": "Vælg systemet i grundindstillingerne og tjek hver konkurrences profil.\nKontroller bane og poster ved intern tidtagning.\nVed ekstern tidtagning tjekkes tilknytning og startnumre før synkronisering."
-    },
-    "results": {
-      "title": "Frigiv resultater og diplomer",
-      "body": "Sammenlign tider, placeringer og afmeldinger. Tjek om resultater kræver frigivelse.\nI så fald venter offentligheden på resultatet indtil frigivelse. Kontrollér og frigiv igen efter rettelser.\nTjek den offentlige resultatliste og stavningen af navne før du opretter diplomer."
-    },
-    "team": {
-      "title": "Team og manglende rettigheder",
-      "body": "Mangler et menupunkt? Tjek stævne og app først. En rolle kan være begrænset til ét stævne.\nBed arrangøren tjekke tildelinger under Team og aktive apps. Læseadgang giver ingen ret til ændringer.\nTildel kun den nødvendige rolle. Test adgang før løbsdagen."
+    "card": {
+      "contacts": "Hvem vi ringer til: regattakontor, tidtagning, bro, teknik"
     },
     "glossary": {
-      "title": "Ordliste",
-      "body": "Konkurrence – en disciplin ved et stævne.\nRunde – et trin som indledende heat eller finale. Heat – én start med et eller flere hold.\nSeedning – fordeling af hold på startpladser. Et useedet heat mangler sin opstilling.\nSlot – et tidsrum i tidsplanen.\nTilmeldingsnummer – identificerer et hold i en konkurrence. Startnummer – nummeret i et bestemt heat."
+      "also": "også:"
     },
-    "trouble": {
-      "title": "Fejlfinding",
-      "body": "Hvorfor kan klubben ikke tilmelde sig? Tjek offentliggørelse, tilmeldingsfrist og godkendelse af klubben.\nHvorfor kan jeg ikke oprette næste runde? Læs beskeden under afvikling. Sammenlign hold og startpladser og tjek manglende placeringer.\nHvorfor mangler resultaterne? Tjek om heatet er afsluttet og resultatet afventer frigivelse. Tjek igen efter rettelser.\nEr livedata forældede? Tjek forbindelsen og tidspunktet for sidste opdatering. Siden opdateres, når forbindelsen er tilbage. Slå “Kun favoritter” fra, hvis et løb mangler.\nEr visningen forældet? Luk sammenligningen og lav en ny forhåndsvisning af tidsændringen. Tjek startintervallerne igen. Igangværende løb beholder deres faktiske starttid."
+    "faq": {
+      "more": "Mere om dette"
     },
-    "helpers": {
-      "title": "Planlæg frivillige og vagter",
-      "body": "Angiv arbejdstyper og minimumsbemanding i skabeloner for frivillige. Spørg arrangøren hvis du mangler adgang.\nVælg dag og arbejdstype i vagtplanen. Tjek tider og bemanding for hver ny vagt.\nTildel frivillige og tjek at de kan se opgaverne i appen."
-    },
-    "displays": {
-      "title": "Skærme, speaker og livestream",
-      "body": "Opret en skærm og tjek felterne i et separat vindue. Test linket på den rigtige skærm.\nKontrollér forbindelsen og det valgte heat hos speakeren. Foreløbige resultater kan være synlige her.\nAfprøv scenen med testdata. Slå testtilstand fra før udsendelsen."
-    },
-    "material": {
-      "title": "Lejeudstyr og tildeling",
-      "body": "Platformens administratorer opretter udbyderen. Arrangøren inviterer via indstillingerne.\nGennemgå som udbyder hvert holds forespørgsler og afgør hvilke du kan opfylde.\nKontrollér numre og hold ved tildeling. Registrér skader på det berørte udstyr."
-    },
-    "cash": {
-      "title": "Betaling og fakturaer",
-      "body": "Tjek bankoplysninger, kontakt og betalingsfrist under indstillinger.\nKontrollér frist og gebyrer før fakturering. Ordinære og sene tilmeldinger faktureres separat.\nGennemgå fakturalisten bagefter. Ved afbrudt forbindelse skal du opdatere listen før du prøver igen."
+    "concept": {
+      "structure": "Åbn de tre niveauer med, hvor hvert vedligeholdes"
     }
   },
   "prepCheck": {
+    "timingSteps": "Vælg systemet i grundindstillingerne og tjek hver konkurrences profil.\nKontroller bane og poster ved intern tidtagning.\nVed ekstern tidtagning tjekkes tilknytning og startnumre før synkronisering.",
     "start": "Teststart",
     "local": "Lokal test af tidsforskellen i browseren. Enheder og tjenester påvirkes ikke.",
     "stop": "Registrér mål",

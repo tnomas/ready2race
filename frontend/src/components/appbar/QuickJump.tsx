@@ -1,5 +1,7 @@
 import {readRegistrationGlobal} from '@authorization/privileges'
-import {matches, topics, Topic} from '../../learn/helpLogic'
+import type {Slug} from '../../learn/help/catalog.ts'
+import {searchHelp} from '../../learn/help/search.ts'
+import {useHelp} from '../../learn/help/useHelp.ts'
 import {HelpOutline} from '@mui/icons-material'
 import {
     Autocomplete,
@@ -53,7 +55,9 @@ import {useSettingsSearch} from '@components/event/settings/useSettingsSearch.ts
 import {EventSettingsSearch, settingsCarry} from '@utils/navigation/searchParams.ts'
 import {fromOf} from '../../pages/event/eventSettingsPageLogic.ts'
 
-type Option = QuickJumpOption | {kind: 'help'; id: string; topic: Topic; label: string}
+type Option =
+    | QuickJumpOption
+    | {kind: 'help'; id: string; topic: Slug; hash?: string; label: string}
 const INPUT_ID = 'ready2race-quick-jump'
 
 /** Auf der Einstellungsseite reist ihr Rückweg mit, statt auf sie selbst zu zeigen. */
@@ -96,6 +100,8 @@ const QuickJump = () => {
     const [expanded, setExpanded] = useState(false) // nur schmal: Feld über die Kopfleiste gelegt
     const [open, setOpen] = useState(false)
     const [input, setInput] = useState('')
+    // Die Hilfetexte lädt der Schnellsprung erst, wenn jemand tippt.
+    const help = useHelp(input.trim().length >= 2)
     const [debouncedInput, setDebouncedInput] = useState('')
 
     const context = useMemo(
@@ -227,24 +233,21 @@ const QuickJump = () => {
                     : [],
         })
         if (input.trim().length < 2) return navigation
-        const articles = topics.map(topic => ({
-            topic,
-            title: t(`help.${topic}.title`),
-            body: t(`help.${topic}.body`),
-        }))
+        if (help.status !== 'ready') return navigation
         return [
             ...navigation,
-            ...matches(articles, input)
+            ...searchHelp(help.index, input, help.content.synonyms)
                 .slice(0, 4)
-                .map(a => ({
+                .map(doc => ({
                     kind: 'help' as const,
-                    id: 'help-' + a.topic,
-                    topic: a.topic,
-                    label: a.title,
+                    id: 'help-' + doc.key,
+                    topic: doc.slug,
+                    hash: doc.hash,
+                    label: doc.title,
                 })),
         ]
     }, [
-        t,
+        help,
         user.loggedIn,
         eventId,
         input,
@@ -297,7 +300,11 @@ const QuickJump = () => {
     const jump = (option: Option) => {
         if (option.kind === 'help') {
             close()
-            void navigate({to: '/help/$topic', params: {topic: option.topic}})
+            void navigate({
+                to: '/help/$topic',
+                params: {topic: option.topic},
+                hash: option.hash,
+            })
             return
         }
         const target = quickJumpTarget(option, context)

@@ -1,5 +1,4 @@
 import {canRegisterClub} from '@contexts/user/scopeUser.ts'
-import {HelpPage} from './learn/Help'
 import {ComponentType, lazy, useEffect} from 'react'
 import {parsePersonSearch} from '@components/personLink/personLinkLogic.ts'
 import {scopeUserOutside, scopeUserToEvent} from '@contexts/user/scopeUser.ts'
@@ -258,10 +257,19 @@ export const mainLayoutRoute = createRoute({
     beforeLoad: ({context}) => scopeUserOutside(context.sessionUser),
 })
 
+// Hilfe-Zentrum (ADR-0136): ohne Anmeldung erreichbar, dann im öffentlichen Rahmen.
+const HelpCenterPage = lazyPage(() => import('./learn/help/HelpCenter.tsx'))
+
+const helpHomeRoute = createRoute({
+    getParentRoute: () => mainLayoutRoute,
+    path: 'help',
+    component: HelpCenterPage,
+})
+
 const helpRoute = createRoute({
     getParentRoute: () => mainLayoutRoute,
     path: 'help/$topic',
-    component: HelpPage,
+    component: HelpCenterPage,
 })
 
 export const mobileRoute = createRoute({
@@ -1492,6 +1500,7 @@ export const streamSceneRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
     mainLayoutRoute.addChildren([
+        helpHomeRoute,
         helpRoute,
         indexRoute,
         loginRoute,

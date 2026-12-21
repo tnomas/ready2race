@@ -1,33 +1,33 @@
-import {useState} from 'react'
+import {useMemo, useState} from 'react'
 import {useTranslation} from 'react-i18next'
-import {
-    Box,
-    Button,
-    Divider,
-    Drawer,
-    IconButton,
-    Stack,
-    TextField,
-    Tooltip,
-    Typography,
-} from '@mui/material'
-import {Close, HelpOutline, ArrowBack, ChevronRight, OpenInNew} from '@mui/icons-material'
-import {useLocation, useParams} from '@tanstack/react-router'
-import {ButtonLink} from '@components/ui'
-import {contextTopic, matches, Topic, topics} from './helpLogic'
+import {Box, Button, Divider, Drawer, IconButton, Stack, Tooltip, Typography} from '@mui/material'
+import {ArrowBack, ChevronRight, Close, HelpOutline, OpenInNew} from '@mui/icons-material'
+import {useLocation} from '@tanstack/react-router'
+import {ButtonLink, ErrorState, LoadingState} from '@components/ui'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {Entry, entryOf, GuideId, ROLES, Slug, slugOf} from './help/catalog.ts'
+import {contextSlug} from './help/context.ts'
+import type {HelpContent} from './help/content/types.ts'
+import {searchHelp, SearchDoc} from './help/search.ts'
+import {useHelp} from './help/useHelp.ts'
+import {entryHead, GuideCore, SearchField, usePageHead} from './help/HelpCenter.tsx'
 
+/**
+ * Das Fragezeichen der Kopfleiste: die kurze Hilfe zur Seite, auf der man steht (ADR-0136). Sie bleibt neben
+ * der Arbeit offen, zeigt die passende Anleitung mit „Dorthin“ und führt für alles Weitere ins Hilfe-Zentrum.
+ * Die Texte lädt sie erst beim Öffnen.
+ */
 export function HelpButton() {
     const {t} = useTranslation()
     const [open, setOpen] = useState(false)
-    const location = useLocation()
-    const topic = contextTopic(location.pathname, (location.search as {tab?: unknown}).tab)
     return (
         <>
             <Tooltip title={t('help.title')}>
                 <IconButton
                     aria-label={t('help.title')}
                     color="inherit"
-                    onClick={() => setOpen(true)}>
+                    onClick={() => setOpen(true)}
+                    sx={{cursor: 'pointer'}}>
                     <HelpOutline />
                 </IconButton>
             </Tooltip>
@@ -35,127 +35,199 @@ export function HelpButton() {
                 anchor="right"
                 open={open}
                 onClose={() => setOpen(false)}
-                PaperProps={{sx: {width: 'min(440px,100vw)'}}}>
+                PaperProps={{sx: {width: 'min(460px,100vw)'}}}>
                 <Stack
                     direction="row"
                     alignItems="center"
                     justifyContent="space-between"
                     sx={{px: 2, py: 1, borderBottom: 1, borderColor: 'divider'}}>
-                    <Typography variant="h6">{t('help.title')}</Typography>
+                    <Typography variant="h6" component="h2">
+                        {t('help.title')}
+                    </Typography>
                     <IconButton aria-label={t('help.close')} onClick={() => setOpen(false)}>
                         <Close />
                     </IconButton>
                 </Stack>
-                {open && <Reader initial={topic} drawer />}
+                {open && <DrawerHelp onNavigate={() => setOpen(false)} />}
             </Drawer>
         </>
     )
 }
 
-export function HelpPage() {
-    const {topic} = useParams({from: '/main-layout/help/$topic'})
+function DrawerHelp({onNavigate}: {onNavigate: () => void}) {
+    const {t} = useTranslation()
+    const user = useUser()
+    const location = useLocation()
+    const help = useHelp()
+    const context = useMemo(() => {
+        const search = location.search as {tab?: unknown; setup?: unknown}
+        return contextSlug(location.pathname, search, {
+            loggedIn: user.loggedIn,
+            clubView:
+                user.loggedIn &&
+                user.clubId !== undefined &&
+                user.getPrivilegeScope('UPDATE', 'REGISTRATION') !== 'GLOBAL',
+        })
+    }, [location.pathname, location.search, user])
+    const [picked, pick] = useState<Slug | null>(null)
+    const [query, setQuery] = useState('')
+
+    if (help.status === 'loading') return <LoadingState />
+    if (help.status === 'error')
+        return <ErrorState dense message={t('help.loadError')} onRetry={help.retry} />
+    const {content, index} = help
+    const searching = query.trim().length >= 2
+    const found = searching ? searchHelp(index, query, content.synonyms).slice(0, 12) : []
+    const entry = entryOf(picked ?? context)
+
     return (
-        <Box
-            sx={{
-                width: '100%',
-                maxWidth: 820,
-                mx: 'auto',
-                bgcolor: 'background.paper',
-                borderRadius: 2,
-            }}>
-            <Reader key={topic} initial={topics.find(id => id === topic)} />
-        </Box>
+        <Stack spacing={2} sx={{p: 2, overflowY: 'auto'}}>
+            <SearchField value={query} onChange={setQuery} />
+            {searching ? (
+                <Results
+                    docs={found}
+                    onPick={doc => {
+                        pick(doc.slug)
+                        setQuery('')
+                    }}
+                />
+            ) : (
+                entry && (
+                    <DrawerEntry
+                        entry={entry}
+                        content={content}
+                        contextual={picked === null}
+                        onBack={picked === null ? undefined : () => pick(null)}
+                        onPick={pick}
+                        onNavigate={onNavigate}
+                    />
+                )
+            )}
+            <Divider />
+            <Stack spacing={1} alignItems="flex-start">
+                <ButtonLink
+                    to="/help/$topic"
+                    params={{topic: 'trouble'}}
+                    target="_blank"
+                    endIcon={<OpenInNew />}>
+                    {t('help.pages.trouble.title')}
+                </ButtonLink>
+                <ButtonLink to="/help" target="_blank" endIcon={<OpenInNew />}>
+                    {t('help.center')}
+                </ButtonLink>
+            </Stack>
+        </Stack>
     )
 }
 
-function Reader({initial, drawer}: {initial?: Topic; drawer?: boolean}) {
+function Results({docs, onPick}: {docs: SearchDoc[]; onPick: (doc: SearchDoc) => void}) {
     const {t} = useTranslation()
-    const [query, search] = useState('')
-    const [current, select] = useState(initial)
-    const articles = topics.map(topic => ({
-        topic,
-        title: t(`help.${topic}.title`),
-        body: t(`help.${topic}.body`),
-    }))
-    const article = !query.trim() && articles.find(a => a.topic === current)
-    const found = matches(articles, query)
+    if (docs.length === 0) return <Typography role="status">{t('help.empty')}</Typography>
     return (
-        <Stack spacing={2} sx={{p: {xs: 2, sm: 3}}}>
-            <TextField
-                type="search"
-                label={t('help.find')}
-                value={query}
-                onChange={e => search(e.target.value)}
-            />
-            {article ? (
-                <Stack spacing={2}>
-                    <Button
-                        sx={{alignSelf: 'start'}}
-                        startIcon={<ArrowBack />}
-                        onClick={() => select(undefined)}>
-                        {t('help.all')}
-                    </Button>
-                    <Typography variant="h2" component="h1">
-                        {article.title}
-                    </Typography>
-                    <Box
-                        component="ol"
-                        sx={{
-                            pl: 3,
-                            m: 0,
-                            '& li': {mb: 1.5, pl: 0.75},
-                            '& li::marker': {color: 'primaryText', fontWeight: 700},
-                        }}>
-                        {article.body.split('\n').map(line => (
-                            <li key={line}>{line}</li>
-                        ))}
+        <Stack divider={<Divider />}>
+            {docs.map(doc => (
+                <Button
+                    key={doc.key}
+                    onClick={() => onPick(doc)}
+                    endIcon={<ChevronRight />}
+                    sx={{justifyContent: 'space-between', textAlign: 'left', py: 1.25}}>
+                    <Box>
+                        <Box component="span" sx={{display: 'block'}}>
+                            {doc.title}
+                        </Box>
+                        <Typography variant="caption" color="text.secondary">
+                            {t(`help.kind.${doc.kind}`)}
+                        </Typography>
                     </Box>
-                    {drawer && (
-                        <ButtonLink
-                            to="/help/$topic"
-                            params={{topic: article.topic}}
-                            target="_blank"
-                            endIcon={<OpenInNew />}>
-                            {t('help.open')}
-                        </ButtonLink>
-                    )}
-                </Stack>
-            ) : (
-                <Stack divider={<Divider />}>
-                    {found.length === 0 && <Typography role="status">{t('help.empty')}</Typography>}
-                    {(found.length ? found : articles.filter(a => a.topic === 'glossary')).map(
-                        a => {
-                            const props = {
-                                endIcon: <ChevronRight />,
-                                sx: {justifyContent: 'space-between', py: 1.5, textAlign: 'left'},
-                            } as const
-                            return drawer ? (
-                                <Button
-                                    key={a.topic}
-                                    {...props}
-                                    onClick={() => {
-                                        search('')
-                                        select(a.topic)
-                                    }}>
-                                    {a.title}
-                                </Button>
-                            ) : (
-                                <ButtonLink
-                                    key={a.topic}
-                                    {...props}
-                                    to="/help/$topic"
-                                    params={{topic: a.topic}}
-                                    onClick={() => {
-                                        search('')
-                                        select(a.topic)
-                                    }}>
-                                    {a.title}
-                                </ButtonLink>
-                            )
-                        },
-                    )}
-                </Stack>
+                </Button>
+            ))}
+        </Stack>
+    )
+}
+
+function GuideButtons({
+    guides,
+    content,
+    onPick,
+}: {
+    guides: readonly GuideId[]
+    content: HelpContent
+    onPick: (slug: Slug) => void
+}) {
+    return (
+        <Stack divider={<Divider />}>
+            {guides.map(guide => (
+                <Button
+                    key={guide}
+                    onClick={() => onPick(guide)}
+                    endIcon={<ChevronRight />}
+                    sx={{justifyContent: 'space-between', textAlign: 'left', py: 1.25}}>
+                    {content.guides[guide].title}
+                </Button>
+            ))}
+        </Stack>
+    )
+}
+
+function DrawerEntry({
+    entry,
+    content,
+    contextual,
+    onBack,
+    onPick,
+    onNavigate,
+}: {
+    entry: Entry
+    content: HelpContent
+    contextual: boolean
+    onBack?: () => void
+    onPick: (slug: Slug) => void
+    onNavigate: () => void
+}) {
+    const {t} = useTranslation()
+    const pageHead = usePageHead()
+    const head = entryHead(entry, content, pageHead)
+    return (
+        <Stack spacing={2}>
+            {onBack && (
+                <Button sx={{alignSelf: 'start'}} startIcon={<ArrowBack />} onClick={onBack}>
+                    {t('help.context')}
+                </Button>
             )}
+            <Box>
+                {contextual && (
+                    <Typography variant="body2" color="text.secondary">
+                        {t('help.context')}
+                    </Typography>
+                )}
+                <Typography variant="h2" component="h3">
+                    {head.title}
+                </Typography>
+                <Typography color="text.secondary" sx={{mt: 0.5}}>
+                    {head.summary}
+                </Typography>
+            </Box>
+            {/* Links im Eintrag führen aus der Seite heraus; die Schublade schließt dann. */}
+            <Box onClick={e => (e.target as HTMLElement).closest('a') && onNavigate()}>
+                {entry.kind === 'guide' ? (
+                    <GuideCore id={entry.id} content={content} />
+                ) : entry.kind === 'role' ? (
+                    <GuideButtons
+                        guides={ROLES[entry.id].guides}
+                        content={content}
+                        onPick={onPick}
+                    />
+                ) : null}
+            </Box>
+            <ButtonLink
+                to="/help/$topic"
+                params={{topic: slugOf(entry)}}
+                target="_blank"
+                variant="outlined"
+                endIcon={<OpenInNew />}
+                sx={{alignSelf: 'start'}}>
+                {t('help.open')}
+            </ButtonLink>
         </Stack>
     )
 }

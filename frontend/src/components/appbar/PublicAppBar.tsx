@@ -68,6 +68,14 @@ const PublicNavLinks = ({row = false}: {row?: boolean}) => {
                 sx={linkSx}>
                 {t('landing.liveEventsLink')}
             </ButtonLink>
+            <ButtonLink
+                to={'/help'}
+                variant={'text'}
+                color={'inherit'}
+                activeOptions={{includeSearch: false}}
+                sx={linkSx}>
+                {t('help.title')}
+            </ButtonLink>
         </>
     )
 }
