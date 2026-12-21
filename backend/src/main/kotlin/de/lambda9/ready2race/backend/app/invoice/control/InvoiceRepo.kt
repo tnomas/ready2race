@@ -35,25 +35,31 @@ object InvoiceRepo {
     fun count(
         organizer: UUID,
         search: String?,
+        event: UUID? = null,
     ): JIO<Int> = Jooq.query {
         with(INVOICE_FOR_EVENT_REGISTRATION) {
             fetchCount(
                 this,
-                DSL.and(ORGANIZER.eq(organizer), search.metaSearch(searchFields())),
+                DSL.and(ORGANIZER.eq(organizer), ofEvent(event), search.metaSearch(searchFields())),
             )
         }
     }
 
+    /** Alle Rechnungen des Ausrichters; mit [event] nur die dieser Veranstaltung. */
     fun page(
         organizer: UUID,
         params: PaginationParameters<InvoiceForEventRegistrationSort>,
+        event: UUID? = null,
     ): JIO<List<InvoiceForEventRegistrationRecord>> = Jooq.query {
         with(INVOICE_FOR_EVENT_REGISTRATION) {
             selectFrom(this)
-                .page(params, searchFields()) { ORGANIZER.eq(organizer) }
+                .page(params, searchFields()) { DSL.and(ORGANIZER.eq(organizer), ofEvent(event)) }
                 .fetch()
         }
     }
+
+    private fun ofEvent(event: UUID?) =
+        event?.let { INVOICE_FOR_EVENT_REGISTRATION.EVENT.eq(it) } ?: DSL.noCondition()
 
     fun countForEvent(
         eventId: UUID,

@@ -50,6 +50,37 @@ class InvoiceContextTest {
         assertEquals(HttpStatusCode.NoContent, put("/invoice/$invoiceA2", !session(organizer = FIRST_ORGANIZER)).status, "Kasse beim Ausrichter")
     }
 
+    /**
+     * Die Liste `GET /invoice` folgt dem geprüften Kontext: Mit `?event=A1` las eine Kasse nur an A1
+     * sonst alle Rechnungen des Ausrichters samt Empfängern und Beträgen (Befund E-1, 21.12.2026).
+     */
+    @Test
+    fun `Rechnungsliste an einer Veranstaltung zeigt nur deren Rechnungen`() = testApplicationComprehension {
+        client.get("/api/health")
+        !seed()
+
+        suspend fun list(query: String, session: String) =
+            client.get("/api/invoice?limit=100&offset=0$query") { header("X-Api-Session", session) }
+
+        val financeA1 = !session(event = eventA1)
+        val atA1 = list("&event=$eventA1", financeA1)
+        assertEquals(HttpStatusCode.OK, atA1.status)
+        assertTrue(!atA1.bodyAsText().contains(invoiceA2.toString()), "Kasse an A1 sieht die Rechnung von A2 nicht")
+        assertTrue(atA1.bodyAsText().contains("\"total\":0"), "A1 hat keine Rechnung: ${atA1.bodyAsText()}")
+        assertEquals(HttpStatusCode.Forbidden, list("", financeA1).status, "ohne Query")
+        assertEquals(HttpStatusCode.Forbidden, list("&event=$eventA2", financeA1).status, "fremde Veranstaltung")
+
+        val atA2 = list("&event=$eventA2", !session(event = eventA2))
+        assertTrue(atA2.bodyAsText().contains(invoiceA2.toString()), "Kasse an A2 sieht ihre Rechnung")
+        assertTrue(!atA2.bodyAsText().contains(invoiceWithoutRegistration.toString()), "aber keine ohne Veranstaltung")
+
+        // Beim Ausrichter: ohne Query alle, mit ?event= nur die der Veranstaltung.
+        val organizer = !session(organizer = FIRST_ORGANIZER)
+        val all = list("", organizer).bodyAsText()
+        assertTrue(all.contains(invoiceA2.toString()), "Ausrichter sieht die Rechnungen aller Veranstaltungen")
+        assertTrue(!list("&event=$eventA1", organizer).bodyAsText().contains(invoiceA2.toString()), "Ausrichter mit ?event=A1")
+    }
+
     private suspend fun TestApplicationComprehensionScope<*>.put(path: String, session: String): HttpResponse =
         client.put("/api$path") {
             header("X-Api-Session", session)

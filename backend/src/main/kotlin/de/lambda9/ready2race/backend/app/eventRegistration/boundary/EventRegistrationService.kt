@@ -180,6 +180,18 @@ object EventRegistrationService {
         )
     }
 
+    /**
+     * In der Nachmeldefrist nimmt ein Wettkampf nur Meldungen an, wenn er Nachmeldungen erlaubt. Die
+     * Oberfläche sperrt ihn; am Formular vorbei entstand die Nachmeldung trotzdem (Befund B-2).
+     */
+    private fun checkLateAllowed(
+        type: OpenForRegistrationType,
+        competition: EventRegistrationCompetitionDto,
+    ): App<EventRegistrationError, Unit> =
+        KIO.failOn(type == OpenForRegistrationType.LATE && !competition.lateRegistrationAllowed) {
+            EventRegistrationError.InvalidRegistration("Late registration is not allowed in competition '${competition.name}'")
+        }
+
     fun upsertRegistrationForEvent(
         eventId: UUID,
         registrationDto: EventRegistrationUpsertDto,
@@ -551,6 +563,7 @@ object EventRegistrationService {
                     !KIO.failOnNull(template?.competitionsSingle?.find { it.id == competitionRegistrationDto.competitionId }) {
                         EventRegistrationError.CompetitionNotFound(competitionRegistrationDto.competitionId)
                     }
+                !checkLateAllowed(type, competition)
 
                 val previous = carryOver.previous(competitionRegistrationDto.id, competitionRegistrationDto.competitionId)
                 val name = if (competitionRegistrationDto.competitionId in carryOver.unchangedCompetitions) {
@@ -664,6 +677,10 @@ object EventRegistrationService {
                     competitionRegistrationDto.competitionId
                 )
             }
+
+        if (!competitionRegistrationDto.teams.isNullOrEmpty()) {
+            !checkLateAllowed(type, competition)
+        }
 
         val participantIds =
             competitionRegistrationDto.teams?.flatMap { teamDto -> teamDto.namedParticipants.flatMap { np -> np.participantIds } }

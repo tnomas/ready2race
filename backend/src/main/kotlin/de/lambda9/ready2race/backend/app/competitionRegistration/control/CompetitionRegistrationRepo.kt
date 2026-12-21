@@ -434,6 +434,9 @@ object CompetitionRegistrationRepo {
             .where(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.NAMED_PARTICIPANT.eq(NAMED_PARTICIPANT.ID))
             .and(COMPETITION_REGISTRATION_NAMED_PARTICIPANT.COMPETITION_REGISTRATION.eq(COMPETITION_REGISTRATION.ID))
             .and(COMPETITION.EVENT.eq(PARTICIPANT_FOR_EVENT.EVENT_ID))
+            // Die Sicht trägt je meldendem Verein eine Zeile: Ohne diese Bedingung steht eine Person,
+            // die zwei Vereine in derselben Veranstaltung melden, doppelt im Boot (Befund B-1).
+            .and(PARTICIPANT_FOR_EVENT.CLUB_ID.eq(COMPETITION_REGISTRATION.CLUB))
             .groupBy(
                 PARTICIPANT_FOR_EVENT.EVENT_ID,
                 PARTICIPANT_FOR_EVENT.ID,

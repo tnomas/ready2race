@@ -100,11 +100,12 @@ object InvoiceService {
 
     fun page(
         params: PaginationParameters<InvoiceForEventRegistrationSort>,
+        event: UUID? = null,
     ): App<InvoiceError, ApiResponse.Page<InvoiceDto, InvoiceForEventRegistrationSort>> = KIO.comprehension {
 
         val organizer = !OrganizerContext.ofRequest()
-        val total = !InvoiceRepo.count(organizer, params.search).orDie()
-        val page = !InvoiceRepo.page(organizer, params).orDie()
+        val total = !InvoiceRepo.count(organizer, params.search, event).orDie()
+        val page = !InvoiceRepo.page(organizer, params, event).orDie()
         val contacts = !contactsByClub(page)
         page.traverse { it.toDto(contacts[it.club] ?: emptyList()) }.map {
             ApiResponse.Page(

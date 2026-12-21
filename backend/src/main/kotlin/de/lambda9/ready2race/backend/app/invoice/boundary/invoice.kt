@@ -7,6 +7,8 @@ import de.lambda9.ready2race.backend.calls.requests.authenticate
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
+import de.lambda9.ready2race.backend.calls.requests.requestContext
+import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
 import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.uuid
 import io.ktor.server.routing.Route
@@ -22,7 +24,10 @@ fun Route.invoice() {
             call.respondComprehension {
                 !authenticate(Privilege.ReadInvoiceGlobal)
                 val params = !pagination<InvoiceForEventRegistrationSort>()
-                InvoiceService.page(params)
+                // Der geprüfte Kontext deckelt auch die Daten: An einer Veranstaltung (`?event=`)
+                // gibt es nur deren Rechnungen, sonst läse eine Kasse nur an ihr die aller anderen.
+                val event = (!requestContext() as? RequestContext.Event)?.id
+                InvoiceService.page(params, event)
             }
         }
 
