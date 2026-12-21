@@ -175,6 +175,8 @@ const EventRegistrationCreatePage = () => {
     // Entwurf auf diesem Gerät: nur für die Meldung des eigenen Vereins, nicht im Regattabüro.
     const draftStorageKey =
         !forClubId && user.loggedIn && user.clubId ? draftKey(eventId, user.clubId) : null
+    // Der Entwurf gehört dem Konto, das ihn schreibt (Namen und Jahrgänge, siehe registrationDraft.ts).
+    const draftOwner = user.loggedIn ? user.id : ''
     const draftCleared = useRef(false)
     const clearDraft = () => {
         draftCleared.current = true
@@ -395,14 +397,14 @@ const EventRegistrationCreatePage = () => {
         freshRef.current = fresh
         reset(fresh)
         if (!draftStorageKey) return
-        const draft = parseDraft(readStored(draftStorageKey), new Date())
+        const draft = parseDraft(readStored(draftStorageKey), new Date(), draftOwner)
         if (draft && draftFitsTemplate(draft.data, fresh) && draftDiffers(draft.data, fresh)) {
             offeredRef.current = true
             setOfferedDraft(draft)
         } else {
             removeStored(draftStorageKey)
         }
-    }, [data, reset, draftStorageKey])
+    }, [data, reset, draftStorageKey, draftOwner])
 
     // Entwurf mitschreiben: jede Änderung, kurz verzögert. Ein angebotener, noch nicht
     // fortgesetzter Entwurf wird erst überschrieben, wenn wirklich neu eingegeben wird.
@@ -417,7 +419,7 @@ const EventRegistrationCreatePage = () => {
                 if (!fresh || draftCleared.current) return
                 const values = formContext.getValues()
                 if (draftDiffers(values, fresh)) {
-                    writeStored(draftStorageKey, serializeDraft(values, new Date()))
+                    writeStored(draftStorageKey, serializeDraft(values, new Date(), draftOwner))
                     offeredRef.current = false
                     setOfferedDraft(null)
                 } else if (!offeredRef.current) {

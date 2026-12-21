@@ -5,9 +5,16 @@ import type {EventRegistrationFormData} from '../../pages/eventRegistration/Even
  * wer vorher unterbrochen wird (Anruf, Akku, falscher Link), findet seine Eingaben beim nächsten
  * Öffnen wieder. Der Entwurf liegt nur im Browser, gilt für einen Verein an einer Veranstaltung
  * und verfällt nach zwei Wochen.
+ *
+ * Er enthält Namen und Jahrgänge und gehört deshalb dem Konto, das ihn geschrieben hat: Wer sich
+ * abmeldet, nimmt alle Entwürfe mit ([clearDrafts]); meldet sich nach einer abgelaufenen Sitzung
+ * ein anderes Konto an, verschwinden die fremden. Eine abgelaufene Sitzung allein löscht nichts
+ * – genau dann soll der Entwurf nach der erneuten Anmeldung noch da sein.
  */
 export type RegistrationDraft = {
     version: 1
+    /** Kennung des Kontos, das den Entwurf geschrieben hat. */
+    owner: string
     /** ISO-Zeitpunkt der letzten Änderung. */
     savedAt: string
     data: EventRegistrationFormData
@@ -15,17 +22,61 @@ export type RegistrationDraft = {
 
 export const DRAFT_MAX_AGE_DAYS = 14
 
-export const draftKey = (eventId: string, clubId: string): string =>
-    `registration.draft.${eventId}.${clubId}`
+export const DRAFT_KEY_PREFIX = 'registration.draft.'
 
-export const serializeDraft = (data: EventRegistrationFormData, now: Date): string =>
-    JSON.stringify({version: 1, savedAt: now.toISOString(), data} satisfies RegistrationDraft)
+export const draftKey = (eventId: string, clubId: string): string =>
+    `${DRAFT_KEY_PREFIX}${eventId}.${clubId}`
+
+export const serializeDraft = (data: EventRegistrationFormData, now: Date, owner: string): string =>
+    JSON.stringify({
+        version: 1,
+        owner,
+        savedAt: now.toISOString(),
+        data,
+    } satisfies RegistrationDraft)
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null
 
-/** Liest einen gespeicherten Entwurf; alles Unlesbare, Fremde oder Abgelaufene ist `null`. */
-export const parseDraft = (raw: string | null, now: Date): RegistrationDraft | null => {
+const ownerOf = (raw: string | null): string | null => {
+    if (!raw) return null
+    try {
+        const parsed: unknown = JSON.parse(raw)
+        return isRecord(parsed) && typeof parsed.owner === 'string' ? parsed.owner : null
+    } catch {
+        return null
+    }
+}
+
+/**
+ * Räumt Entwürfe von diesem Gerät. Ohne `keepOwner` alle (Abmelden); mit `keepOwner` alle, die
+ * nicht diesem Konto gehören oder keinen lesbaren Besitzer tragen (Anmelden eines Kontos).
+ */
+export const clearDrafts = (
+    storage: Pick<Storage, 'length' | 'key' | 'getItem' | 'removeItem'>,
+    keepOwner?: string,
+): void => {
+    const keys: string[] = []
+    for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i)
+        if (key?.startsWith(DRAFT_KEY_PREFIX)) keys.push(key)
+    }
+    for (const key of keys) {
+        if (keepOwner === undefined || ownerOf(storage.getItem(key)) !== keepOwner) {
+            storage.removeItem(key)
+        }
+    }
+}
+
+/**
+ * Liest einen gespeicherten Entwurf; alles Unlesbare, Abgelaufene oder einem anderen Konto
+ * Gehörende ist `null`.
+ */
+export const parseDraft = (
+    raw: string | null,
+    now: Date,
+    owner: string,
+): RegistrationDraft | null => {
     if (!raw) return null
     let parsed: unknown
     try {
@@ -34,6 +85,7 @@ export const parseDraft = (raw: string | null, now: Date): RegistrationDraft | n
         return null
     }
     if (!isRecord(parsed) || parsed.version !== 1 || typeof parsed.savedAt !== 'string') return null
+    if (parsed.owner !== owner) return null
     const savedAt = new Date(parsed.savedAt).getTime()
     if (Number.isNaN(savedAt)) return null
     if (now.getTime() - savedAt > DRAFT_MAX_AGE_DAYS * 24 * 60 * 60 * 1000) return null
@@ -44,7 +96,7 @@ export const parseDraft = (raw: string | null, now: Date): RegistrationDraft | n
         !Array.isArray(data.competitionRegistrations)
     )
         return null
-    return {version: 1, savedAt: parsed.savedAt, data: data as EventRegistrationFormData}
+    return {version: 1, owner, savedAt: parsed.savedAt, data: data as EventRegistrationFormData}
 }
 
 /**

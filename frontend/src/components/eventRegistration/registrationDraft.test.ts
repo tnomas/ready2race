@@ -3,6 +3,7 @@ import type {EventRegistrationFormData} from '../../pages/eventRegistration/Even
 import {
     draftDiffers,
     draftFitsTemplate,
+    clearDrafts,
     draftKey,
     parseDraft,
     serializeDraft,
@@ -26,22 +27,28 @@ describe('Entwurf der Meldung', () => {
     })
 
     it('liest zurück, was gespeichert wurde', () => {
-        const draft = parseDraft(serializeDraft(form(), now), now)
+        const draft = parseDraft(serializeDraft(form(), now, 'u1'), now, 'u1')
         expect(draft?.data).toEqual(form())
         expect(draft?.savedAt).toBe(now.toISOString())
     })
 
     it('verwirft Unlesbares, fremde Fassungen und Abgelaufenes', () => {
-        expect(parseDraft(null, now)).toBeNull()
-        expect(parseDraft('{kaputt', now)).toBeNull()
-        expect(parseDraft(JSON.stringify({version: 2, savedAt: now, data: form()}), now)).toBeNull()
+        expect(parseDraft(null, now, 'u1')).toBeNull()
+        expect(parseDraft('{kaputt', now, 'u1')).toBeNull()
         expect(
-            parseDraft(JSON.stringify({version: 1, savedAt: now, data: {participants: 1}}), now),
+            parseDraft(JSON.stringify({version: 2, savedAt: now, data: form()}), now, 'u1'),
+        ).toBeNull()
+        expect(
+            parseDraft(
+                JSON.stringify({version: 1, owner: 'u1', savedAt: now, data: {participants: 1}}),
+                now,
+                'u1',
+            ),
         ).toBeNull()
         const later = new Date('2027-01-06T10:00:01Z')
-        expect(parseDraft(serializeDraft(form(), now), later)).toBeNull()
+        expect(parseDraft(serializeDraft(form(), now, 'u1'), later, 'u1')).toBeNull()
         const stillFine = new Date('2027-01-05T09:00:00Z')
-        expect(parseDraft(serializeDraft(form(), now), stillFine)).not.toBeNull()
+        expect(parseDraft(serializeDraft(form(), now, 'u1'), stillFine, 'u1')).not.toBeNull()
     })
 })
 
@@ -125,5 +132,52 @@ describe('draftDiffers', () => {
             ],
         })
         expect(draftDiffers(prefilled, form())).toBe(false)
+    })
+})
+
+describe('Entwürfe und Konto', () => {
+    const memory = (entries: Record<string, string>) => {
+        const data = new Map(Object.entries(entries))
+        return {
+            get length() {
+                return data.size
+            },
+            key: (i: number) => [...data.keys()][i] ?? null,
+            getItem: (k: string) => data.get(k) ?? null,
+            removeItem: (k: string) => void data.delete(k),
+            keys: () => [...data.keys()],
+        }
+    }
+
+    it('ein Entwurf eines anderen Kontos wird nicht angeboten', () => {
+        expect(parseDraft(serializeDraft(form(), now, 'u1'), now, 'u2')).toBeNull()
+        // Entwürfe ohne Besitzer (ältere Fassung) gehören niemandem.
+        expect(
+            parseDraft(JSON.stringify({version: 1, savedAt: now, data: form()}), now, 'u1'),
+        ).toBeNull()
+    })
+
+    it('Abmelden entfernt alle Entwürfe und lässt alles andere stehen', () => {
+        const storage = memory({
+            [draftKey('e1', 'k1')]: serializeDraft(form(), now, 'u1'),
+            [draftKey('e2', 'k1')]: serializeDraft(form(), now, 'u2'),
+            [draftKey('e3', 'k1')]: '{kaputt',
+            'session.admin': 'bleibt',
+            'registration.other': 'bleibt',
+        })
+        clearDrafts(storage)
+        expect(storage.keys()).toEqual(['session.admin', 'registration.other'])
+    })
+
+    it('Anmelden behält nur die Entwürfe des eigenen Kontos', () => {
+        const storage = memory({
+            [draftKey('e1', 'k1')]: serializeDraft(form(), now, 'u1'),
+            [draftKey('e2', 'k1')]: serializeDraft(form(), now, 'u2'),
+            [draftKey('e3', 'k1')]: '{kaputt',
+            [draftKey('e4', 'k1')]: JSON.stringify({version: 1, savedAt: now, data: form()}),
+            'session.admin': 'bleibt',
+        })
+        clearDrafts(storage, 'u1')
+        expect(storage.keys()).toEqual([draftKey('e1', 'k1'), 'session.admin'])
     })
 })

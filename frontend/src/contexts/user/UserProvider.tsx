@@ -19,6 +19,7 @@ import {
     writeSessionUser,
 } from './sessionToken.ts'
 import {clearCachedReads} from '@pwa/readCache.ts'
+import {clearDrafts} from '@components/eventRegistration/registrationDraft.ts'
 import {
     LEGACY_APP_FUNCTION_KEY,
     REQUIREMENT_COMPETITION_KEY,
@@ -327,6 +328,9 @@ const UserProvider = ({children}: PropsWithChildren) => {
             }
             token = (JSON.parse(sessionHeader) as Session).token
             writeSessionToken(token, isInApp)
+            // Eine echte Anmeldung: Meldeentwürfe eines anderen Kontos (liegen geblieben, weil
+            // dessen Sitzung nur abgelaufen ist) verschwinden, die eigenen bleiben.
+            clearDrafts(localStorage, data.id)
         }
         if (!token) {
             throw Error('Missing session token on login')
@@ -418,6 +422,10 @@ const UserProvider = ({children}: PropsWithChildren) => {
     const userLogoutAction = useCallback(
         (isInApp: boolean = false) => {
             userInitiatedRef.current = true
+            // Wer sich selbst abmeldet, lässt keine Meldeentwürfe (Namen, Jahrgänge) auf dem Gerät.
+            // Bewusst nur hier und nicht in `logout`: Eine abgelaufene Sitzung ist genau der Fall,
+            // für den es den Entwurf gibt.
+            clearDrafts(localStorage)
             return logout(isInApp)
         },
         [logout],
