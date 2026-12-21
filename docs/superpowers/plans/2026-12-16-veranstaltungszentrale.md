@@ -268,3 +268,9 @@ Schließen und Neustart fragen bei Fortschritt nach, auch bei ausstehender Zielb
 Die Vorlage bietet alle bisherigen Apps einzeln und zusammen an. Die Auswahl öffnet auf dem Handy im Vollbild. Im Entwurf werden Jahreszahlen der übernommenen Beschreibung zum Prüfen angezeigt. Der Text bleibt unverändert. Ein eigener durchsuchbarer Hilfeartikel erklärt die Jahresübernahme und die anschließende Einrichtung in drei Sprachen.
 
 3087 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Dialogprüfung öffnete nur einen Entwurf. Keine Migration und keine Übernahme echter Daten. Die direkte Übernahme ausgewählter Wettkämpfe und Runden aus der Vorveranstaltung bleibt offen. Weiter in der bestätigten Reihenfolge mit dem Cockpit (1) und der mobilen Prüfung der Seitenköpfe (2).
+
+### 21.12.2026 · Cockpit und Seitenköpfe (1, 2)
+
+Die Bereiche im Regattabüro folgen einem gleichmäßigen Raster. Auf schmalen Bildschirmen stehen Status und Aktionen unter dem Titel. Die Navigation wiederholt den identischen Seitentitel nicht mehr. Die Fachlogik bleibt unverändert.
+
+3087 Tests in 266 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome den gemeinsamen Seitenkopf mit langem Titel, zwei Statusanzeigen und zwei Aktionen bei 320, 375, 600, 768 und 1366 Pixeln geprüft. Kein horizontaler Überlauf, Schaltflächen mindestens 44 Pixel hoch. Keine Abnahme des gesamten Cockpits mit realen Rollen oder physischen Geräten. Weiter mit persönlichen Arbeitsplätzen (7) und Wettkampftag (10).

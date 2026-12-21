@@ -192,7 +192,9 @@ const EventStartPage = ({
                 actions={actions}
             />
             <Stack useFlexGap gap={{xs: 2, sm: 2.5}}>
-                <EventChecks event={event} apps={apps}>{guide}</EventChecks>
+                <EventChecks event={event} apps={apps}>
+                    {guide}
+                </EventChecks>
                 {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
                 )}
@@ -353,7 +355,10 @@ const AppRow = ({
                             />
                         )}
                     </Stack>
-                    <Typography variant={'body2'} color={'text.secondary'}>
+                    <Typography
+                        variant={'body2'}
+                        color={'text.secondary'}
+                        sx={{overflowWrap: 'anywhere'}}>
                         <AppStatus
                             app={app}
                             event={event}
@@ -364,12 +369,26 @@ const AppRow = ({
                     </Typography>
                 </Box>
             </Stack>
-            <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center'}}>
+            <Box
+                sx={{
+                    display: 'grid',
+                    gridTemplateColumns: office
+                        ? 'repeat(auto-fit,minmax(min(100%, 10rem),1fr))'
+                        : 'minmax(0,1fr)',
+                    gap: 1,
+                    alignItems: 'stretch',
+                    '& .MuiButton-root': {
+                        minWidth: 0,
+                        minHeight: 44,
+                        overflowWrap: 'anywhere',
+                        whiteSpace: 'normal',
+                    },
+                }}>
                 <AreaButton
                     eventId={event.id}
                     target={primary.target}
                     variant={office ? 'contained' : 'outlined'}
-                    sx={{width: office ? {xs: '100%', sm: 'auto'} : '100%', minHeight: 44}}>
+                    sx={{gridColumn: office ? {xs: '1 / -1', sm: 'auto'} : undefined}}>
                     {t('apps.start.openArea', {area: t(areaNameKey(primary))})}
                 </AreaButton>
                 {office &&
@@ -385,7 +404,7 @@ const AppRow = ({
                                 sx={{
                                     minHeight: 44,
                                     justifyContent: {xs: 'flex-start', sm: 'center'},
-                                    flex: {xs: '1 1 42%', sm: '0 1 auto'},
+
                                     minWidth: 0,
                                     px: 1,
                                     overflowWrap: 'anywhere',
