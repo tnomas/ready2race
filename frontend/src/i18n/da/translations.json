@@ -536,6 +536,9 @@
     }
   },
   "quickJump": {
+    "rounds": "Runder",
+    "roundsHint": "Runder 10",
+    "actionsHint": "Hold 10 eller Runder 10",
     "teams": "Hold",
     "teamsHint": "Hold + løbsnummer, f.eks. Hold 10",
     "label": "Hurtigspring",
@@ -6833,6 +6836,8 @@
     "probeInfo": "Hvad betyder det at øve tidsplanen?"
   },
   "progression": {
+    "fromEntry": "Fra {{name}}",
+    "toEntry": "Til {{name}}",
     "groupTitle": "Veje til næste runde",
     "groupNumber": "Gruppe {{number}}",
     "allGroups": "Alle startgrupper",

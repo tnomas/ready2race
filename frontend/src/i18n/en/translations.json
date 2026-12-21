@@ -536,6 +536,9 @@
     }
   },
   "quickJump": {
+    "rounds": "Rounds",
+    "roundsHint": "Rounds 10",
+    "actionsHint": "Teams 10 or Rounds 10",
     "teams": "Teams",
     "teamsHint": "Teams + race number, e.g. Teams 10",
     "label": "Quick jump",
@@ -6833,6 +6836,8 @@
     "probeInfo": "What does rehearsing the schedule mean?"
   },
   "progression": {
+    "fromEntry": "From {{name}}",
+    "toEntry": "To {{name}}",
     "groupTitle": "Paths to the next round",
     "groupNumber": "Group {{number}}",
     "allGroups": "All source groups",

@@ -67,3 +67,10 @@ it('verbindet Gruppenplätze unabhängig von den Setzplätzen der Einzelrennen',
         [1],
     )
 })
+
+it('zeigt alle Herkunftsplätze eines Ziels und fällt bei gelöschtem Ziel zurück', () => {
+    const view = progression([heat('2'), heat('2')], [heat('2', 1, 4), heat('2', 3, 2)])
+    expect(filterProgression(view, -4, 2).groups).toEqual([{index: 1, paths: view.paths[1]}])
+    expect(filterProgression(view, -5, 2).filter).toBe(-1)
+    expect(filterProgression(progression([heat('2')], [heat('2', 1, 2)]), -3, 1).filter).toBe(-1)
+})

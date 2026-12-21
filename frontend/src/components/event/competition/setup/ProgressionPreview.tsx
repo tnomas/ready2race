@@ -5,7 +5,7 @@ import {ArrowForward} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {formatPlaceOrdinal} from '@utils/placeOrdinal'
 import type {FormSetupGroup, FormSetupMatch, FormSetupRound} from './common'
-import {progression, filterProgression, progressionEntries} from './progression'
+import {destinationFilter, progression, filterProgression, progressionEntries} from './progression'
 
 export function ProgressionPreview({
     rounds,
@@ -74,7 +74,7 @@ export function ProgressionPreview({
                                       : plan('seedHint')}
                                 {grouped && view.open ? ' ' + plan('unlimited') : null}
                             </Typography>
-                            {(sources.length > 1 || view.issues > 0) && (
+                            {(sources.length > 1 || targets.length > 1 || view.issues > 0) && (
                                 <TextField
                                     select
                                     size="small"
@@ -94,12 +94,32 @@ export function ProgressionPreview({
                                             {t('progression.issuesOnly')}
                                         </MenuItem>
                                     )}
-                                    {sources.map((m, i) => (
-                                        <MenuItem key={i} value={i} sx={{whiteSpace: 'normal'}}>
-                                            {!from.isGroupRound && i + 1 + '. '}
-                                            {heatLabel(m, i)}
-                                        </MenuItem>
-                                    ))}
+                                    {sources.length > 1 &&
+                                        sources.map((m, i) => (
+                                            <MenuItem
+                                                key={i}
+                                                value={i}
+                                                sx={{
+                                                    whiteSpace: 'normal',
+                                                    overflowWrap: 'anywhere',
+                                                }}>
+                                                {t('progression.fromEntry', {
+                                                    name: heatLabel(m, i),
+                                                })}
+                                            </MenuItem>
+                                        ))}
+                                    {targets.length > 1 &&
+                                        targets.map((m, i) => (
+                                            <MenuItem
+                                                key={destinationFilter(i)}
+                                                value={destinationFilter(i)}
+                                                sx={{
+                                                    whiteSpace: 'normal',
+                                                    overflowWrap: 'anywhere',
+                                                }}>
+                                                {t('progression.toEntry', {name: heatLabel(m, i)})}
+                                            </MenuItem>
+                                        ))}
                                 </TextField>
                             )}
                             {!filtered.groups.length && (
@@ -207,13 +227,13 @@ export function ProgressionPreview({
                                 )}
                         </>
                     )}
-                    <Stack direction="row" flexWrap="wrap" useFlexGap gap={1}>
+                    <Stack direction={{xs: 'column', sm: 'row'}} flexWrap="wrap" useFlexGap gap={1}>
                         {[index, index + 1].map(i => (
                             <Button
                                 variant="outlined"
                                 key={i}
                                 type="button"
-                                sx={{overflowWrap: 'anywhere'}}
+                                sx={{overflowWrap: 'anywhere', minHeight: 44}}
                                 onClick={() => go(i)}>
                                 {t('progression.open', {round: roundLabel(i)})}
                             </Button>

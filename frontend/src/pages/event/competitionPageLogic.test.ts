@@ -2,6 +2,7 @@ import {describe, expect, test} from 'vitest'
 import {Privilege} from '@api/types.gen.ts'
 import {
     adjacentCompetitions,
+    canPlanRounds,
     canEditCompetition,
     COMPETITION_PAGE_TABS,
     competitionCrumbLabel,
@@ -225,4 +226,20 @@ describe('competitionCrumbLabel', () => {
             '12 Junioren',
         )
     })
+})
+
+test('Rundenplanung setzt eine geladene Regatta und das volle Planungsrecht voraus', () => {
+    const planner = {loggedIn: true, checkPrivilege: checkOf(p('UPDATE', 'COMPETITION'))}
+    expect(canPlanRounds(planner, false)).toBe(true)
+    expect(canPlanRounds(planner, true)).toBe(false)
+    expect(canPlanRounds(planner, undefined)).toBe(false)
+    expect(
+        canPlanRounds(
+            {
+                ...planner,
+                checkPrivilege: checkOf(p('READ', 'EVENT'), p('UPDATE', 'COMPETITION', 'OWN')),
+            },
+            false,
+        ),
+    ).toBe(false)
 })

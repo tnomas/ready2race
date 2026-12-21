@@ -50,13 +50,23 @@ export function progression(from: Heat[], to: Heat[]) {
     }
 }
 
-// Negative Werte stehen für alle Zuordnungen (-1) oder die Prüfhinweise (-2).
+// -1 zeigt alle Wege, -2 die Prüfhinweise. Zielpositionen beginnen bei -3.
+export const destinationFilter = (index: number) => -3 - index
+
 // Die ursprüngliche Zielposition muss auch bei ausgeblendeten Läufen erhalten bleiben.
 export function filterProgression(
     view: ReturnType<typeof progression>,
     selected: number,
     count: number,
 ) {
+    const destination = destinationFilter(selected)
+    if (
+        Number.isInteger(destination) &&
+        destination >= 0 &&
+        destination < view.paths.length &&
+        view.paths.length > 1
+    )
+        return {filter: selected, groups: [{index: destination, paths: view.paths[destination]}]}
     const filter =
         selected === -2 && view.issues > 0
             ? -2

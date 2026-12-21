@@ -254,3 +254,11 @@ Die Übung öffnet auf dem Handy im Vollbild mit umbrechenden Aktionen. Beim Ver
 Schließen und Neustart fragen bei Fortschritt nach, auch bei ausstehender Zielbestätigung. Der Stand ist lokal im Dialog und übersteht keinen Seitenneustart. Keine Änderung an der echten Zeitnahme oder Datenbank.
 
 3081 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Prüfung auf echten Geräten, stabile Bootskennungen und konkurrierende Schreibvorgänge bleiben offen. Weiter mit Rundenplanung (6), Suche (8) und Schnellaktionen (9).
+
+### 21.12.2026 · Rundenplanung, Suche und Schnellaktionen (6, 8, 9)
+
+„Von“ und „Nach“ filtern in derselben Auswahl nach Herkunft oder Ziel. So lässt sich zum Beispiel für das B-Finale prüfen, welche Plätze aus den Vorläufen dorthin führen. Die Reihenfolge und manuelle Setzung bleiben erhalten. Auf dem Handy stehen die beiden Rundenschaltflächen untereinander.
+
+„Runden 10“ oder „Runden JM4x“ öffnet aus dem Schnellsprung direkt die Rundenplanung. Der Befehl nutzt das Planungsrecht der Wettkampfseite und die bereits geladene Veranstaltung. Bei Challenges, unbekanntem Veranstaltungstyp und reinem Lesezugriff bleibt er aus.
+
+3084 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Migration. Eine Geräteprüfung und der Vergleich über mehr als zwei Runden bleiben offen. Weiter mit Jahresübernahme und Vorlagen (12), anschließend Hilfe und Onboarding (13).

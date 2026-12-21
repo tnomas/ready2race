@@ -536,6 +536,9 @@
     }
   },
   "quickJump": {
+    "rounds": "Runden",
+    "roundsHint": "Runden 10",
+    "actionsHint": "Teams 10 oder Runden 10",
     "teams": "Teams",
     "teamsHint": "Teams + Rennnummer, z. B. Teams 10",
     "label": "Schnellsprung",
@@ -6832,6 +6835,8 @@
     "probeInfo": "Was bedeutet „Zeitplan proben“?"
   },
   "progression": {
+    "fromEntry": "Von {{name}}",
+    "toEntry": "Nach {{name}}",
     "groupTitle": "Wege in die nächste Runde",
     "groupNumber": "Gruppe {{number}}",
     "allGroups": "Alle Ausgangsgruppen",

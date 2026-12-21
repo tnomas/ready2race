@@ -42,6 +42,7 @@ const EventUserScope = ({children}: PropsWithChildren) => {
     const activeApps = useMemo<readonly EventAppKey[] | undefined>(() => fetchedApps, [appsKey])
     // Der Ausrichter der Veranstaltung gehört zur Verengung: sonst sähe die Leitung eines anderen
     // Ausrichters hier die volle Oberfläche, obwohl der Server jede Anfrage abweist.
+    const challengeEvent = event?.id === eventId ? event.challengeEvent : undefined
     const loadedId = event?.id
     const loadedOrganizerId = event?.organizerId
     const scoped = useMemo(
@@ -54,9 +55,10 @@ const EventUserScope = ({children}: PropsWithChildren) => {
                           loadedId ? {id: loadedId, organizerId: loadedOrganizerId} : null,
                       ),
                       activeApps,
+                      challengeEvent,
                   }
                 : scopeUserOutside(user),
-        [user, eventId, activeApps, loadedId, loadedOrganizerId],
+        [user, eventId, activeApps, challengeEvent, loadedId, loadedOrganizerId],
     )
     return (
         <EventAppsReloadContext.Provider value={reload}>
