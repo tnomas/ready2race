@@ -1,6 +1,6 @@
 # ADR-0133: Hilfe und Übungsregatta bleiben lokal in der Verwaltung
 
-- Status: angenommen, teilweise ersetzt durch ADR-0135 (die Übungsregatta: geübt wird an einer Testveranstaltung)
+- Status: angenommen, teilweise ersetzt durch ADR-0135 (die Übungsregatta: geübt wird an einer Testveranstaltung); Leitfaden und Schublade: ersetzt durch ADR-0136
 - Datum: 2026-12-16
 - Bereich: frontend
 

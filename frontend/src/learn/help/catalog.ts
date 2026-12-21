@@ -221,7 +221,11 @@ export const ROLES = {
         checklist: 'desk-timing',
     },
     speaker: {account: true, guides: ['speaker', 'follow', 'account'], checklist: 'desk-speaker'},
-    director: {account: true, guides: ['livestream', 'race-day', 'account'], checklist: 'desk-director'},
+    director: {
+        account: true,
+        guides: ['livestream', 'race-day', 'account'],
+        checklist: 'desk-director',
+    },
     displays: {account: true, guides: ['boards', 'delay', 'release'], checklist: 'desk-displays'},
     cash: {account: true, guides: ['invoices', 'check-entries', 'find-settings']},
     provider: {account: true, guides: ['material-provider', 'material-event', 'account']},

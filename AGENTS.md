@@ -49,7 +49,7 @@ und steuert Helfer über eine QR-basierte App.
 | `frontend/src/components/timing/leitstand/setup/`, `frontend/src/components/event/stream/director/setup/` | Einrichten im Arbeitsplatz (ADR-0118): Leitstand › Strecke, Abläufe, Profile, Grundlagen; Regie › Szene und Grafiken mit Platz-Raster über der Vorschau; Schreibstellen `stationWrite.ts`, `streamSetupWrite.ts` |
 | `frontend/src/components/ui/` | gemeinsame Seitenbausteine (`PageHeader`, `EmptyState`, `ErrorState`, `LoadingState`, Link-Varianten), Import über `@components/ui` |
 | `frontend/src/pwa/` | Helfer-App als PWA unter `/app/` (eigener Service Worker) |
-| `frontend/src/learn/` | Leitfaden, kontextbezogene Hilfe und lokale Übungsregatta (ADR-0133). Keine Schreibzugriffe aus Übungen. |
+| `frontend/src/learn/` | Hilfe-Zentrum unter `/help` und Schublade hinter dem Fragezeichen (ADR-0136): `help/catalog.ts` sprachneutral, Texte je Sprache unter `help/content/`, Bezeichnungen der Oberfläche als Marke `[[i18n.schlüssel]]`, Ziele von „Dorthin“ in `help/links.ts`, Seite → Eintrag in `help/context.ts`; dazu die Generalprobe des Zeitplans. Die Hilfe lädt und schreibt keine Daten. |
 | `frontend/src/demo/` | Sprecher-Board-Demo und Livestream-Grafik-Galerie ohne Backend |
 | `docs/adr/` | Architecture Decision Records (Index in `README.md`, Vorlage `template.md`) |
 | `docs/superpowers/specs/`, `plans/` | Design-Specs, Testkataloge, Umsetzungspläne (Datumspräfix) |
