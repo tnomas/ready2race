@@ -3234,12 +3234,17 @@
         "inMinutes": "in {{time}}"
       },
       "share": {
+        "steps": {
+          "browser": "Am Bildschirm (Fernseher, Laptop, Tablet) einen Browser öffnen.",
+          "open": "Diesen Link dort öffnen: QR-Code mit dem Gerät scannen oder den Link kopieren und hinschicken. Eine Anmeldung braucht der Bildschirm nicht.",
+          "fullscreen": "Auf Vollbild schalten – der Knopf erscheint oben rechts, sobald man die Maus bewegt. Das Board hält sich danach selbst aktuell."
+        },
         "action": "Link teilen",
-        "title": "Board „{{name}}“ teilen",
+        "title": "„{{name}}“ auf einen Bildschirm bringen",
         "description": "Der Link trägt den Geräte-Zugang dieses Boards: Der Bildschirm (montierte Anzeige, OBS-Browserquelle, Telefon) braucht keine Anmeldung. Dasselbe Board liefert immer denselben Link — bis er hier zurückgezogen wird.",
         "copy": "Link kopieren",
         "copied": "Link kopiert",
-        "revokeHint": "Der Link bleibt hier jederzeit abrufbar. Er gilt nur für dieses eine Board — ein zweites Board am selben Bildschirm braucht seinen eigenen Link.",
+        "revokeHint": "Der Link bleibt hier jederzeit abrufbar und gilt nur für dieses Board: Ein zweites Board braucht seinen eigenen Link. Er funktioniert auch als Browserquelle in OBS.",
         "error": "Der Link konnte nicht erzeugt werden.",
         "again": "Neuen Link erzeugen",
         "revoke": {
@@ -3395,8 +3400,8 @@
         "trial": {
           "title": "Probemodus",
           "chip": "Probemodus",
-          "off": "Aus – die Bühne zeigt echte Daten.",
-          "on": "An – die Bühne zeigt einen Demo-Lauf, keine echten Daten.",
+          "off": "Aus – die Bühne zeigt echte Daten. Zum Proben einschalten, dann eine Phase antippen.",
+          "on": "An – die Bühne zeigt einen Demo-Lauf, keine echten Daten. Vor der Übertragung wieder ausschalten.",
           "retrigger": "Phase erneut auslösen",
           "retriggerHint": "Ein Klick auf die aktive Phase startet ihre Einblendungen neu.",
           "phase": {
@@ -4461,6 +4466,12 @@
       "noDays": "Keine Veranstaltungstage hinterlegt"
     },
     "settings": {
+      "logoutConfirm": "Abmelden? Zum Weiterarbeiten brauchst du danach wieder E-Mail und Passwort.",
+      "trouble": {
+        "title": "Wenn etwas hakt",
+        "help": "Schritte, häufige Fälle und was dann zu tun ist",
+        "hint": "Zeigt die App alte Inhalte oder lädt nicht richtig, hilft Zurücksetzen. Du bleibst angemeldet."
+      },
       "title": "Einstellungen",
       "event": {
         "title": "Veranstaltung",
@@ -5793,7 +5804,7 @@
     "nextUp": "Als Nächstes",
     "connection": {
       "live": "Live verbunden",
-      "polling": "Abruf alle 30 s"
+      "polling": "Keine Live-Verbindung – Stand kommt alle 30 s"
     },
     "material": {
       "own": "eigenes Boot",
@@ -5858,8 +5869,8 @@
     },
     "events": {
       "none": "Der Anbieter ist zu keiner Veranstaltung eingeladen.",
-      "open": "Anfragen offen",
-      "subtitle": "Veranstaltungen, zu denen der Anbieter eingeladen ist"
+      "open": "Vergabe offen",
+      "subtitle": "Veranstaltung wählen, um Anfragen zu entscheiden und Material zuzuteilen"
     },
     "dashboard": {
       "subtitleProvider": "{{name}} · Anfragen, Zuteilung und Schäden dieser Veranstaltung",

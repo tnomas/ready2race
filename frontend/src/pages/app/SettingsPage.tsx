@@ -13,6 +13,7 @@ import {useAppSession} from '@contexts/app/AppSessionContext.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {resetAppInstallation} from '@pwa/registerAppSW.ts'
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 import {parseEventDay} from '@components/qrApp/eventOperations.ts'
 import {ScanMode} from '@components/qrApp/appAccess.ts'
 import {languageNames} from '@i18n/config.ts'
@@ -118,9 +119,28 @@ const SettingsPage = () => {
                     size="large"
                     fullWidth
                     startIcon={<LogoutIcon />}
-                    onClick={() => 'logout' in user && user.logout(true)}>
+                    onClick={() =>
+                        // Ein versehentlicher Tipp sperrt sonst aus: Das Passwort hat am Steg
+                        // oft nur die Helfer-Koordination.
+                        confirmAction(() => void ('logout' in user && user.logout(true)), {
+                            content: t('app.settings.logoutConfirm'),
+                            okText: t('user.settings.logout'),
+                        })
+                    }>
                     {t('user.settings.logout')}
                 </Button>
+            </Stack>
+            <Stack spacing={1}>
+                <AppSectionHeading>{t('app.settings.trouble.title')}</AppSectionHeading>
+                <AppEntryCard
+                    icon={<HelpOutlineIcon />}
+                    title={t('app.help.title')}
+                    description={t('app.settings.trouble.help')}
+                    onClick={() => void navigate({to: '/app/hilfe'})}
+                />
+                <Typography variant="body2" color="text.secondary">
+                    {t('app.settings.trouble.hint')}
+                </Typography>
                 <Button
                     variant="text"
                     fullWidth

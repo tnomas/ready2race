@@ -3234,12 +3234,17 @@
         "inMinutes": "in {{time}}"
       },
       "share": {
+        "steps": {
+          "browser": "Open a browser on the screen (TV, laptop, tablet).",
+          "open": "Open this link there: scan the QR code with the device, or copy the link and send it over. The screen needs no login.",
+          "fullscreen": "Switch to full screen – the button appears at the top right as soon as you move the mouse. The board then keeps itself up to date."
+        },
         "action": "Share link",
-        "title": "Share board “{{name}}”",
+        "title": "Put “{{name}}” on a screen",
         "description": "The link carries this board’s device access: the screen (wall-mounted display, OBS browser source, phone) needs no login. The same board always returns the same link — until it is withdrawn here.",
         "copy": "Copy link",
         "copied": "Link copied",
-        "revokeHint": "The link stays retrievable here at any time. It is valid for this one board only — a second board on the same screen needs its own link.",
+        "revokeHint": "The link stays available here at any time and is valid for this board only: a second board needs its own link. It also works as a browser source in OBS.",
         "error": "The link could not be created.",
         "again": "Create new link",
         "revoke": {
@@ -3395,8 +3400,8 @@
         "trial": {
           "title": "Trial mode",
           "chip": "Trial mode",
-          "off": "Off – the stage shows real data.",
-          "on": "On – the stage shows a demo race, no real data.",
+          "off": "Off – the stage shows real data. Switch on to rehearse, then tap a phase.",
+          "on": "On – the stage shows a demo race, not real data. Switch off again before the broadcast.",
           "retrigger": "Re-trigger phase",
           "retriggerHint": "Clicking the active phase restarts its display windows.",
           "phase": {
@@ -4461,6 +4466,12 @@
       "noDays": "No event days set"
     },
     "settings": {
+      "logoutConfirm": "Log out? To continue working you will need your e-mail and password again.",
+      "trouble": {
+        "title": "If something is stuck",
+        "help": "Steps, common cases and what to do then",
+        "hint": "If the app shows old content or does not load properly, resetting helps. You stay logged in."
+      },
       "title": "Settings",
       "event": {
         "title": "Event",
@@ -5794,7 +5805,7 @@
     "nextUp": "Up next",
     "connection": {
       "live": "Live connected",
-      "polling": "Polling every 30 s"
+      "polling": "No live connection – data arrives every 30 s"
     },
     "material": {
       "own": "own boat",
@@ -5859,8 +5870,8 @@
     },
     "events": {
       "none": "The provider is not invited to any event.",
-      "open": "Requests open",
-      "subtitle": "Events the provider is invited to"
+      "open": "Allocation open",
+      "subtitle": "Choose an event to decide requests and assign equipment"
     },
     "dashboard": {
       "subtitleProvider": "{{name}} · requests, assignment and damage for this event",

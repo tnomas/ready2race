@@ -7,10 +7,8 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    IconButton,
     Paper,
     Stack,
-    Tooltip,
     Typography,
 } from '@mui/material'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
@@ -150,9 +148,15 @@ const BoardShareDialog = ({open, onClose, eventId, board}: BoardShareDialogProps
             <DialogTitle>{t('event.boards.share.title', {name: board.name})}</DialogTitle>
             <DialogContent>
                 <Stack spacing={2} sx={{mt: 1}} alignItems="center">
-                    <Typography variant="body2" color="text.secondary" sx={{width: 1}}>
-                        {t('event.boards.share.description')}
-                    </Typography>
+                    {/* Eine echte Reihenfolge: Wer den Bildschirm zum ersten Mal einrichtet,
+                        arbeitet sie von oben nach unten ab. */}
+                    <Box component="ol" sx={{width: 1, m: 0, pl: 2.5, '& li': {mb: 0.5}}}>
+                        {(['browser', 'open', 'fullscreen'] as const).map(step => (
+                            <Typography key={step} component="li" variant="body2">
+                                {t(`event.boards.share.steps.${step}`)}
+                            </Typography>
+                        ))}
+                    </Box>
                     {error && (
                         <Alert severity="error" sx={{width: 1}}>
                             {t('event.boards.share.error')}
@@ -187,14 +191,14 @@ const BoardShareDialog = ({open, onClose, eventId, board}: BoardShareDialogProps
                                     }}>
                                     {shareUrl}
                                 </Typography>
-                                <Tooltip title={t('event.boards.share.copy')}>
-                                    <IconButton
-                                        aria-label={t('event.boards.share.copy')}
-                                        onClick={handleCopy}>
-                                        <ContentCopyIcon />
-                                    </IconButton>
-                                </Tooltip>
                             </Stack>
+                            <Button
+                                variant="outlined"
+                                startIcon={<ContentCopyIcon />}
+                                onClick={handleCopy}
+                                sx={{alignSelf: 'flex-start', cursor: 'pointer'}}>
+                                {t('event.boards.share.copy')}
+                            </Button>
                             <Box sx={{width: 1}}>
                                 <Typography variant="body2" color="text.secondary">
                                     {t('event.boards.share.revokeHint')}
@@ -206,7 +210,7 @@ const BoardShareDialog = ({open, onClose, eventId, board}: BoardShareDialogProps
             </DialogContent>
             <DialogActions>
                 {shareUrl !== null && (
-                    <Button color="error" disabled={busy} onClick={handleRevoke}>
+                    <Button color="error" disabled={busy} onClick={handleRevoke} sx={{mr: 'auto'}}>
                         {t('event.boards.share.revoke.action')}
                     </Button>
                 )}

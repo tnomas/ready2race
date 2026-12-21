@@ -4,6 +4,17 @@ import {useTranslation} from 'react-i18next'
 import {BoardElement, BoardViewDto} from '@api/types.gen'
 import {formatClockTime, scaled, teamLabel} from '../info/athleteBoard/common'
 import {formatPlaceOrdinal} from '@utils/placeOrdinal'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
+
+/**
+ * Schriftgröße der Liste: quer an der Breite bemessen wie alle Kacheln, hochkant an der kurzen
+ * Seite. Ein hochkant gehängter Fernseher ist nur 1080 Punkte breit; an der Breite bemessen wäre
+ * die Schrift dort halb so groß wie quer und vom Steg aus nicht zu lesen.
+ */
+const listFont = (min: string, landscape: string, portrait: string, max: string) => ({
+    fontSize: scaled(min, landscape, max),
+    '@media (orientation: portrait)': {fontSize: scaled(min, portrait, max)},
+})
 import {listForElement, programForElement} from './boardView'
 
 interface BoardMatchListElementProps {
@@ -53,8 +64,8 @@ const BoardMatchListElement = ({element, view}: BoardMatchListElementProps) => {
                       entry.name ??
                       [
                           competitionLabel(entry.competitionName ?? '', entry.competitionShortName),
-                          entry.roundName,
-                          entry.matchName,
+                          // eine Stelle für „Runde · Lauf“: kein „Finale · Finale“
+                          roundMatchLabel(entry.roundName, entry.matchName),
                       ]
                           .filter(Boolean)
                           .join(' · '),
@@ -71,8 +82,8 @@ const BoardMatchListElement = ({element, view}: BoardMatchListElementProps) => {
                         time: result.startTime ? formatClockTime(result.startTime) : null,
                         label: [
                             competitionLabel(result.competitionName, result.competitionShortName),
-                            result.roundName,
-                            result.matchName,
+                            // eine Stelle für „Runde · Lauf“: kein „Finale · Finale“
+                            roundMatchLabel(result.roundName, result.matchName),
                         ]
                             .filter(Boolean)
                             .join(' · '),
@@ -88,8 +99,8 @@ const BoardMatchListElement = ({element, view}: BoardMatchListElementProps) => {
                         match.name ??
                         [
                             competitionLabel(match.competitionName, match.competitionShortName),
-                            match.roundName,
-                            match.matchName,
+                            // eine Stelle für „Runde · Lauf“: kein „Finale · Finale“
+                            roundMatchLabel(match.roundName, match.matchName),
                         ]
                             .filter(Boolean)
                             .join(' · '),
@@ -140,7 +151,7 @@ const BoardMatchListElement = ({element, view}: BoardMatchListElementProps) => {
             }}>
             <Typography
                 sx={{
-                    fontSize: scaled('0.75rem', '1vw', '1.8rem'),
+                    ...listFont('0.75rem', '1vw', '1.5vmin', '1.8rem'),
                     fontWeight: 700,
                     textTransform: 'uppercase',
                     letterSpacing: '0.04em',
@@ -158,7 +169,7 @@ const BoardMatchListElement = ({element, view}: BoardMatchListElementProps) => {
                 sx={{minHeight: 0, overflow: 'auto'}}>
                 {rows.length === 0 ? (
                     <Typography
-                        sx={{fontSize: scaled('0.85rem', '1.2vw', '1.8rem')}}
+                        sx={listFont('0.85rem', '1.2vw', '1.8vmin', '1.8rem')}
                         color="text.secondary">
                         {element.listMode === 'RESULTS'
                             ? t('event.boards.element.emptyPast')
@@ -184,7 +195,7 @@ const BoardMatchListElement = ({element, view}: BoardMatchListElementProps) => {
                             }}>
                             <Typography
                                 sx={{
-                                    fontSize: scaled('0.9rem', '1.4vw', '2rem'),
+                                    ...listFont('0.9rem', '1.4vw', '2vmin', '2rem'),
                                     fontWeight: 700,
                                     flexShrink: 0,
                                     minWidth: '3.2em',
@@ -198,7 +209,7 @@ const BoardMatchListElement = ({element, view}: BoardMatchListElementProps) => {
                                 <Typography
                                     noWrap
                                     sx={{
-                                        fontSize: scaled('0.9rem', '1.4vw', '2rem'),
+                                        ...listFont('0.9rem', '1.4vw', '2vmin', '2rem'),
                                         fontWeight: row.state === 'RUNNING' ? 800 : 600,
                                         opacity: row.state === 'FINISHED' ? 0.45 : 1,
                                     }}
@@ -209,7 +220,7 @@ const BoardMatchListElement = ({element, view}: BoardMatchListElementProps) => {
                                 {row.detail && (
                                     <Typography
                                         noWrap
-                                        sx={{fontSize: scaled('0.7rem', '1.1vw', '1.5rem')}}
+                                        sx={listFont('0.7rem', '1.1vw', '1.6vmin', '1.5rem')}
                                         color="text.secondary">
                                         {row.detail}
                                     </Typography>

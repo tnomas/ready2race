@@ -3234,12 +3234,17 @@
         "inMinutes": "om {{time}}"
       },
       "share": {
+        "steps": {
+          "browser": "Åbn en browser på skærmen (tv, bærbar, tablet).",
+          "open": "Åbn dette link dér: scan QR-koden med enheden, eller kopiér linket og send det over. Skærmen behøver intet login.",
+          "fullscreen": "Skift til fuld skærm – knappen vises øverst til højre, så snart musen bevæges. Boardet holder sig derefter selv opdateret."
+        },
         "action": "Del link",
-        "title": "Del boardet “{{name}}”",
+        "title": "Vis ”{{name}}” på en skærm",
         "description": "Linket bærer dette boards enhedsadgang: skærmen (fastmonteret visning, OBS-browserkilde, telefon) behøver intet login. Samme board giver altid samme link — indtil det trækkes tilbage her.",
         "copy": "Kopiér link",
         "copied": "Link kopieret",
-        "revokeHint": "Linket kan altid hentes her igen. Det gælder kun for dette ene board — et andet board på samme skærm kræver sit eget link.",
+        "revokeHint": "Linket kan altid hentes her og gælder kun for dette board: et andet board skal bruge sit eget link. Det virker også som browserkilde i OBS.",
         "error": "Linket kunne ikke oprettes.",
         "again": "Opret nyt link",
         "revoke": {
@@ -3395,8 +3400,8 @@
         "trial": {
           "title": "Prøvetilstand",
           "chip": "Prøvetilstand",
-          "off": "Fra – scenen viser rigtige data.",
-          "on": "Til – scenen viser et demoløb, ingen rigtige data.",
+          "off": "Fra – scenen viser rigtige data. Slå til for at prøve, og tryk så på en fase.",
+          "on": "Til – scenen viser et demoløb, ikke rigtige data. Slå fra igen før udsendelsen.",
           "retrigger": "Udløs fasen igen",
           "retriggerHint": "Et klik på den aktive fase starter dens visninger forfra.",
           "phase": {
@@ -4461,6 +4466,12 @@
       "noDays": "Ingen arrangementsdage angivet"
     },
     "settings": {
+      "logoutConfirm": "Log ud? For at arbejde videre skal du bruge din e-mail og adgangskode igen.",
+      "trouble": {
+        "title": "Hvis noget driller",
+        "help": "Trin, hyppige tilfælde og hvad du så gør",
+        "hint": "Viser appen gammelt indhold, eller indlæses den ikke rigtigt, hjælper en nulstilling. Du forbliver logget ind."
+      },
       "title": "Indstillinger",
       "event": {
         "title": "Stævne",
@@ -5794,7 +5805,7 @@
     "nextUp": "Næste",
     "connection": {
       "live": "Live forbundet",
-      "polling": "Henter hvert 30. s"
+      "polling": "Ingen live-forbindelse – status hentes hvert 30. sekund"
     },
     "material": {
       "own": "egen båd",
@@ -5859,8 +5870,8 @@
     },
     "events": {
       "none": "Udbyderen er ikke inviteret til noget arrangement.",
-      "open": "Forespørgsler åbne",
-      "subtitle": "Arrangementer, som udbyderen er inviteret til"
+      "open": "Tildeling åben",
+      "subtitle": "Vælg et arrangement for at afgøre forespørgsler og tildele materiel"
     },
     "dashboard": {
       "subtitleProvider": "{{name}} · forespørgsler, tildeling og skader ved dette stævne",
