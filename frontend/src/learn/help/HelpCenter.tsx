@@ -14,6 +14,8 @@ import {
 import {
     ArrowForward,
     ChevronRight,
+    ExpandLess,
+    ExpandMore,
     OpenInNew,
     Print,
     Search,
@@ -57,7 +59,7 @@ import {
 import type {HelpContent} from './content/types.ts'
 import {orderedRoles, roleFacts} from './roles.ts'
 import {anchorOf, SearchDoc, searchHelp} from './search.ts'
-import {resolveTarget} from './links.ts'
+import {eventIdOfPath, resolveTarget} from './links.ts'
 import {useHelp, useLabel, useTargetContext} from './useHelp.ts'
 import {Blocks, Bullets, Diagram, Rich, Steps} from './HelpParts.tsx'
 import {statusTextColor} from '../../theme/themeColors.ts'
@@ -228,10 +230,13 @@ export function SearchField({
     value,
     onChange,
     autoFocus,
+    hint,
 }: {
     value: string
     onChange: (value: string) => void
     autoFocus?: boolean
+    /** Beispiele unter dem Feld (Übersicht). */
+    hint?: boolean
 }) {
     const {t} = useTranslation()
     return (
@@ -241,7 +246,8 @@ export function SearchField({
             autoFocus={autoFocus}
             value={value}
             onChange={e => onChange(e.target.value)}
-            placeholder={t('help.findPlaceholder')}
+            placeholder={t('help.find')}
+            helperText={hint ? t('help.findPlaceholder') : undefined}
             inputProps={{'aria-label': t('help.find')}}
             InputProps={{
                 startAdornment: (
@@ -255,16 +261,11 @@ export function SearchField({
     )
 }
 
-const firstSentence = (text: string) => {
-    const end = text.search(/[.!?](\s|$)/)
-    return end < 0 ? text : text.slice(0, end + 1)
-}
-
 // ---------------------------------------------------------------------------------------------
 // Übersicht
 // ---------------------------------------------------------------------------------------------
 
-function RoleTile({id, content}: {id: RoleId; content: HelpContent}) {
+function RoleTile({id, content, compact}: {id: RoleId; content: HelpContent; compact?: boolean}) {
     const role = content.roles[id]
     return (
         <ButtonLink
@@ -276,18 +277,31 @@ function RoleTile({id, content}: {id: RoleId; content: HelpContent}) {
                 display: 'block',
                 textAlign: 'left',
                 textTransform: 'none',
-                p: 2,
+                px: 2,
+                py: compact ? 1.25 : 2,
                 bgcolor: 'background.paper',
                 borderColor: 'divider',
                 height: '100%',
             }}>
             <Stack direction={'row'} justifyContent={'space-between'} alignItems={'center'}>
-                <Typography sx={{fontWeight: 700}}>{role.name}</Typography>
+                <Typography sx={{fontWeight: compact ? 600 : 700}}>{role.name}</Typography>
                 <ChevronRight sx={{color: 'text.secondary'}} />
             </Stack>
-            <Typography variant={'body2'} color={'text.secondary'} sx={{mt: 0.5, fontWeight: 400}}>
-                {firstSentence(role.lead)}
-            </Typography>
+            {!compact && (
+                <Typography
+                    variant={'body2'}
+                    color={'text.secondary'}
+                    sx={{
+                        mt: 0.5,
+                        fontWeight: 400,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 3,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                    }}>
+                    {role.lead}
+                </Typography>
+            )}
         </ButtonLink>
     )
 }
@@ -312,6 +326,7 @@ function Home({content, index}: {content: HelpContent; index: SearchDoc[]}) {
     const {t} = useTranslation()
     const user = useUser()
     const [query, setQuery] = useState('')
+    const [allRoles, setAllRoles] = useState(false)
     const {own, others} = useMemo(() => orderedRoles(roleFacts(user)), [user])
     const found = useMemo(
         () => searchHelp(index, query, content.synonyms),
@@ -336,7 +351,7 @@ function Home({content, index}: {content: HelpContent; index: SearchDoc[]}) {
             <Box>
                 <PageHeader title={t('help.center')} subtitle={t('help.lead')} />
                 <Box sx={{maxWidth: READING_WIDTH}}>
-                    <SearchField value={query} onChange={setQuery} />
+                    <SearchField value={query} onChange={setQuery} hint />
                 </Box>
             </Box>
             {searching ? (
@@ -355,30 +370,36 @@ function Home({content, index}: {content: HelpContent; index: SearchDoc[]}) {
                                 <RoleTile key={id} id={id} content={content} />
                             ))}
                         </Box>
-                        {others.length > 0 && (
+                        {others.length > 0 && !user.loggedIn && (
                             <Box>
                                 <Typography
                                     variant={'subtitle2'}
                                     color={'text.secondary'}
-                                    sx={{mb: 0.5}}>
-                                    {t(
-                                        user.loggedIn
-                                            ? 'help.home.otherRoles'
-                                            : 'help.home.accountRoles',
-                                    )}
+                                    sx={{mb: 0.75}}>
+                                    {t('help.home.accountRoles')}
                                 </Typography>
-                                <Stack
-                                    direction={'row'}
-                                    flexWrap={'wrap'}
-                                    useFlexGap
-                                    columnGap={2.5}
-                                    rowGap={0.75}>
+                                <Box sx={tileGrid}>
                                     {others.map(id => (
-                                        <HelpLink key={id} slug={`role-${id}`}>
-                                            {content.roles[id].name}
-                                        </HelpLink>
+                                        <RoleTile key={id} id={id} content={content} compact />
                                     ))}
-                                </Stack>
+                                </Box>
+                            </Box>
+                        )}
+                        {others.length > 0 && user.loggedIn && (
+                            <Box>
+                                <Button
+                                    onClick={() => setAllRoles(open => !open)}
+                                    aria-expanded={allRoles}
+                                    endIcon={allRoles ? <ExpandLess /> : <ExpandMore />}>
+                                    {t('help.home.otherRoles')}
+                                </Button>
+                                {allRoles && (
+                                    <Box sx={[tileGrid, {mt: 1}]}>
+                                        {others.map(id => (
+                                            <RoleTile key={id} id={id} content={content} compact />
+                                        ))}
+                                    </Box>
+                                )}
                             </Box>
                         )}
                     </HomeSection>
@@ -507,6 +528,11 @@ function GoThere({guide}: {guide: GuideId}) {
     const links = resolved.filter(r => r.state === 'link')
     const needsEvent = resolved.some(r => r.state === 'needsEvent')
     const needsLogin = resolved.some(r => r.state === 'needsLogin')
+    const path = useLocation({select: location => location.pathname})
+    const outsideEvent = eventIdOfPath(path) === null
+    const eventBound = targetsOf(guide).some(
+        target => target.kind !== 'route' && target.kind !== 'account' && target.kind !== 'ownClub',
+    )
     return (
         <Box
             data-help-noprint
@@ -531,6 +557,11 @@ function GoThere({guide}: {guide: GuideId}) {
                         </ButtonLink>
                     ))}
                 </Stack>
+            )}
+            {links.length > 0 && eventBound && outsideEvent && (
+                <Typography variant={'body2'} color={'text.secondary'} sx={{mt: 1}}>
+                    {t('help.guide.lastEvent')}
+                </Typography>
             )}
             {needsEvent && (
                 <Stack spacing={1} alignItems={'flex-start'}>

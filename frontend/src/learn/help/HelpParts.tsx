@@ -116,20 +116,23 @@ export function HelpTable({head, rows}: {head: string[]; rows: string[][]}) {
                     verticalAlign: 'top',
                     py: 1,
                     pr: 2,
-                    borderBottom: 1,
-                    borderColor: 'divider',
+                    borderBottom: '1px solid',
+                    borderBottomColor: 'divider',
                     lineHeight: 1.5,
                 },
                 '& thead th': {color: 'text.secondary', fontWeight: 500},
                 '& thead': {display: {xs: 'none', sm: 'table-header-group'}},
                 '& tbody tr': {display: {xs: 'block', sm: 'table-row'}, breakInside: 'avoid'},
                 '& tbody th, & tbody td': {display: {xs: 'block', sm: 'table-cell'}},
-                '& tbody th': {fontWeight: 600, borderBottom: {xs: 0, sm: 1}, pb: {xs: 0, sm: 1}},
-                '& tbody td:not(:last-child)': {borderBottom: {xs: 0, sm: 1}, pb: {xs: 0, sm: 1}},
+                '& tbody th': {fontWeight: 600},
+                '& tbody th, & tbody td:not(:last-child)': {
+                    borderBottomWidth: {xs: 0, sm: 1},
+                    pb: {xs: 0, sm: 1},
+                },
                 '@media print': {
                     '& thead': {display: 'table-header-group'},
                     '& tbody tr': {display: 'table-row'},
-                    '& tbody th, & tbody td': {display: 'table-cell', borderBottom: 1, pb: 1},
+                    '& tbody th, & tbody td': {display: 'table-cell', borderBottomWidth: 1, pb: 1},
                 },
             }}>
             <thead>
@@ -411,7 +414,7 @@ function MatchStatesDiagram({texts}: {texts: DiagramTexts['matchStates']}) {
               },
               {from: [70, 228], to: [70, 368], label: texts.finish, at: [62, 300], anchor: 'end'},
               {
-                  from: [215, 228],
+                  from: [165, 228],
                   to: [215, 278],
                   label: texts.clarify,
                   at: [225, 258],

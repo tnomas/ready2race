@@ -6819,7 +6819,7 @@
     "center": "Hilfe-Zentrum",
     "lead": "Anleitungen für jede Rolle, Hilfe für den Regattatag und alles zum Nachschlagen.",
     "find": "Hilfe durchsuchen",
-    "findPlaceholder": "Wonach suchen Sie? Zum Beispiel „Startnummer“ oder „Passwort“",
+    "findPlaceholder": "Zum Beispiel „Startnummer“, „Meldeschluss“ oder „Passwort“",
     "empty": "Kein Treffer. Versuchen Sie ein einzelnes Wort – oder sehen Sie im Glossar nach.",
     "resultCount_one": "{{count}} Treffer",
     "resultCount_other": "{{count}} Treffer",
@@ -6882,6 +6882,7 @@
     },
     "guide": {
       "goThere": "Dorthin",
+      "lastEvent": "Die Links öffnen die Veranstaltung, in der Sie zuletzt gearbeitet haben.",
       "notes": "Gut zu wissen",
       "for": "Für:",
       "more": "Mehr zu „{{group}}“",

@@ -6820,7 +6820,7 @@
     "center": "Help center",
     "lead": "Guides for every role, help for race day and everything to look up.",
     "find": "Search help",
-    "findPlaceholder": "What are you looking for? For example “start number” or “password”",
+    "findPlaceholder": "For example “start number”, “registration deadline” or “password”",
     "empty": "No match. Try a single word – or look it up in the glossary.",
     "resultCount_one": "{{count}} match",
     "resultCount_other": "{{count}} matches",
@@ -6883,6 +6883,7 @@
     },
     "guide": {
       "goThere": "Go there",
+      "lastEvent": "The links open the event you last worked in.",
       "notes": "Good to know",
       "for": "For:",
       "more": "More on “{{group}}”",
