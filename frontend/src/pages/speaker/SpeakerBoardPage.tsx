@@ -45,6 +45,7 @@ import {Navigate, useParams} from '@tanstack/react-router'
 import WorkplaceBar from '@components/workplace/WorkplaceBar.tsx'
 import {useWorkplaceClose} from '@components/workplace/useWorkplaceClose.ts'
 import NoticeJumpLink from '@components/eventNotice/NoticeJumpLink.tsx'
+import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {scopeUserAtEvent} from '@contexts/user/scopeUser.ts'
 import {EVENT_APPS, EventAppAccess, isAppIdActive} from '../event/eventApps.ts'
@@ -250,6 +251,13 @@ const SpeakerBoard = ({
         {deps: [eventId, reloadInterval], autoReloadInterval: reloadInterval},
     )
 
+    // Der Hinweis für alle (etwa eine Wetterwarnung) reist mit der Veranstaltung. Die Sprecherin
+    // sagt ihn an, also steht er auch hier, im Takt der übrigen Abrufe und bei jedem Push.
+    const {data: noticeEvent, reload: reloadNotice} = useFetch(
+        signal => getEvent({signal, path: {eventId}}),
+        {deps: [eventId, reloadInterval], autoReloadInterval: reloadInterval},
+    )
+
     // Geladen, sobald ein Feed da ist - oder alle drei gescheitert sind: dann zeigt das Board
     // den Banner statt ewig den Wartekreis. Ein gescheiterter Feed bei stehenden anderen ist
     // ein leiser Fehler, den die Sprecherin sonst nie sähe (die Listen wären nur unvollständig).
@@ -271,6 +279,7 @@ const SpeakerBoard = ({
         reloadUpcoming()
         reloadRunning()
         reloadResults()
+        reloadNotice()
     }
     reloadAllRef.current = reloadAll
 
@@ -521,6 +530,10 @@ const SpeakerBoard = ({
                         <RefreshIcon />
                     </IconButton>
                 </WorkplaceBar>
+                <EventNoticeBanner
+                    notice={noticeEvent?.notice}
+                    sx={{mx: 2, mt: 2, flexShrink: 0}}
+                />
                 {feeds.failed > 0 && (
                     <Box
                         role={'alert'}
