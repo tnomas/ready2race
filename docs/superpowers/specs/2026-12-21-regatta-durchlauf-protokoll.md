@@ -284,3 +284,67 @@ frieren dann ein, Bildschirmfotos von Dialogen taugen nichts; geprüft wurde in 
 - **N-20 (hinderlich, offen):** Nach abgelaufener Sitzung zeigte das Dashboard noch über eine Minute alte Daten und
   „Live verbunden“ (im Browser-Pane, Timer dort womöglich gedrosselt – nicht belegt); der nächste Klick führte zur
   Anmeldung, einen Satz „Sitzung abgelaufen“ habe ich dort nicht gesehen.
+
+### 12. Anzeigen und Livestream (a1-leitung, a1-regie)
+
+- Boards › „Board anlegen“ · großer Dialog (je Kachel 15 Felder), mit Namen gespeichert · „Board gespeichert“ ·
+  Adresse des Boards zeigt den laufenden Lauf mit Namen, Uhr und den Hinweis für alle · ok.
+- **N-23 (hinderlich, offen):** Ein neues Board bringt drei gleiche Kacheln „Aktueller Lauf“ mit; wer nicht täglich
+  damit arbeitet, sieht dreimal dasselbe. Vorschlag: Vorlagen zur Wahl („Steg: aktuell · als Nächstes · letztes
+  Ergebnis“, „Tagesprogramm“).
+- Regie: „Erste Szene anlegen“ (ein Klick) → Einrichten; Grafiken „Startliste“ und „Uhr“ eingeschaltet → Programm
+  zeigt „RENNZEIT · M1x · 0:51.4“ · „Link für Wirecast“ nennt den Geräte-Link · Szene über den Link ohne Anmeldung
+  geöffnet: „RENNZEIT · M1x“, durchsichtiger Hintergrund · ok. Probemodus und Ergebnisgrafik nicht gespielt.
+- Zwischenzeit: vier Marken am Posten „Wendeboje 500 m“ **per API mit Geräte-Token** angenommen (201/204); wo sie
+  angezeigt werden, nicht geprüft.
+- Verzögerung des Tages: nur in „Zeitplan proben“ gesehen, im echten Zeitplan nicht gespielt.
+
+## Etappe 6 – Danach
+
+- Öffentliche Ergebnisse (ohne Anmeldung): Liste je Wettkampf, Karte nennt den Sieger, Klick öffnet die Tabelle
+  mit Platz (als Ordnungszahl), Besatzung, Jahrgang, Zeit · ok.
+- Helfer-App (a1-helfer, `session.app`): landet auf „Scannen“ mit der Veranstaltung. Kamera im Browser-Pane
+  gesperrt; „Code von Hand eingeben“ ist da (alt R-44 erledigt). Unbekanntes Band: „Dieses Band ist niemandem
+  zugeordnet. Bänder zuweisen darf nur die Bandausgabe.“ · ok.
+- **N-24 (hinderlich, offen):** Die Handeingabe nimmt nur die 32-stellige Kennung des QR-Codes; alles andere
+  ergibt „Ungültiges QR-Code Format“ ohne zu sagen, was erwartet wird. Der Hilfetext verspricht „die Kennung, die
+  auf dem Band steht“. Vorschlag: kurze, gedruckte Bandnummer zulassen oder den Fehlertext konkret machen.
+- Band zuweisen (a1-leitung in der Helfer-App): unbekanntes Band → Personenliste → Annika Boysen → Bestätigung →
+  „QR-Code erfolgreich dem Teilnehmer zugewiesen“ · ok. Zweites Band an Tammo Boysen · ok.
+- Check-in (a1-helfer): Band scannen (Adresse mit Code) → Person, Teams; M1x verlangt An-/Abmeldung →
+  „Einchecken“ → „Teilnehmer erfolgreich eingecheckt“ · ok. Für Wettkämpfe ohne Pflicht: „keine An-/Abmeldung
+  nötig“ · ok. Posten-Seiten der Helfer-App: Einstieg gesehen (Start, Wendeboje, Ziel), nicht bedient.
+- Mein Event mit Band-Code (`/results/<code>`, ohne Anmeldung): „Annika Boysen · Glücksburger
+  Ruder-Gesellschaft“, „Meine Ergebnisse“ mit drei Läufen, Platz und Zeit, Hinweis für alle · ok. Mit Verbindung
+  Person–Konto nicht gespielt.
+- Platzierungen W1x **per API**: 1–4 aus dem Finale, **N-25 (falsch, offen, Backend B-10):** Thea Callsen (DNF im
+  Vorlauf) und Svea Ingwersen (DSQ im Vorlauf) stehen beide auf „Platz 5“, ohne Kennzeichen; im Ergebnis-PDF
+  fehlen sie ganz. Ida Sörensen steht als „abgemeldet“ am Ende · ok.
+- Ergebnis-PDF **per API** (`GET …/resultList/pdf`): 8 Seiten, je Wettkampf Platz, Verein bzw. Vereinskette, Lauf,
+  Zeit, Besatzung · ok. Beobachtung: bei gemischten Booten steht „Meldender Verein: …“.
+- Siegerehrungsbogen **per API** (`POST …/awardCeremony/pdf`): 8 Seiten, je Wettkampf Finale mit Platz 1–3 · ok.
+- Startliste als PDF **per API** · ok. Platzierungen als CSV · ok.
+- Urkunden: `GET …/certificatesOfParticipation` → 400 `CERTIFICATE_NO_RESULTS`; nicht weiter gespielt.
+- Kasse (a1-kasse): Summe 550,00 €, drei Rechnungen; „Zahlungseingang feststellen“ · „Davon bereits bezahlt:
+  255,00 €“, Knopf wird „Zahlungseingang zurücknehmen“ · ok (keine Meldung, keine Rückfrage). Rechnungs-PDF **per
+  API**: eine Seite, Positionen je Wettkampf, Bankverbindung, Zahlungsziel · ok. Beobachtung: Der Text sagt
+  „Rechnungen können hier einmalig … erstellt werden“ – was mit Nachmeldungen nach dem Erstellen geschieht, steht
+  nirgends; nicht gespielt.
+- Materialvermietung **per API**: Anbieter „Bootshaus Nord“ eingeladen (a1-leitung, 204), Angebot C1x als
+  Anbieter-Konto (201). Anfrage des Vereins → 409 `MATERIAL_TYPE_NOT_DEMANDED` (der Wettkampf verlangt die Art
+  nicht) – richtig abgewiesen; Anfrage → Zuteilung deshalb nicht gespielt.
+- Export (WebDAV, Daten des Ausrichters): nicht gespielt.
+
+## Alte offene Punkte (Protokoll vom 21.11.)
+
+| Punkt | Stand |
+|---|---|
+| R-3, R-6, R-38 | erledigt (Etappe 1–3) |
+| R-8 | teilweise, siehe N-2 |
+| R-13 | serverseitig in Ordnung, Oberfläche nicht nachgeprüft |
+| R-14 | offen |
+| R-31 | erledigt: Dashboard zeigt „Teilnahmebedingung offen“ am Boot |
+| R-32 | erledigt: „Ergebnis freigeben“ und Kennzeichen „Ergebnis nicht freigegeben“; Bedienung siehe N-22 |
+| R-43 | Einstieg „Meine Einsätze“ ist da; Inhalt nicht geprüft |
+| R-44 | erledigt: „Code von Hand eingeben“; siehe N-24 |
+| R-9, R-29, R-35, R-36, R-41, R-42 | nicht nachgeprüft |
