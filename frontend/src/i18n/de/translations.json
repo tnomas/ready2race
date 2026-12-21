@@ -27,7 +27,8 @@
     "star": "{{name}} als Favorit auf diesem Gerät",
     "empty": "Deine Favoriten sind gerade nicht in der Live-Liste.",
     "storage": "Favoriten bleiben nur bis zum Verlassen dieser Ansicht gespeichert.",
-    "reset": "Alle Läufe anzeigen"
+    "reset": "Alle Läufe anzeigen",
+    "hint": "Stern antippen: Der Wettkampf steht dann unter „Nur Favoriten“."
   },
   "personalChecks": {
     "onlyOpen": "Nur offene Aufgaben",
@@ -1305,6 +1306,12 @@
         },
         "nextRound": {
           "create": "Nächste Runde anlegen",
+          "unnumbered": {
+            "title": "Meldungen ohne Meldungsnummer",
+            "content_one": "Eine Meldung dieses Wettkampfs hat noch keine Meldungsnummer und käme in keinen Lauf: {{names}}. Fixieren Sie die Meldungen im Regattabüro erneut, damit sie dabei ist.",
+            "content_other": "{{count}} Meldungen dieses Wettkampfs haben noch keine Meldungsnummer und kämen in keinen Lauf: {{names}}. Fixieren Sie die Meldungen im Regattabüro erneut, damit sie dabei sind.",
+            "confirm": "Trotzdem anlegen"
+          },
           "error": "Nächste Runde konnte nicht erstellt werden",
           "success": "Nächste Runde erstellt",
           "reasons": {
@@ -3519,7 +3526,15 @@
           "unavailable": "Derzeit sind keine Veranstaltungen mit Wettkämpfen zur Selbstanmeldung von Teilnehmer:innen verfügbar."
         }
       },
-      "competitionSelectionOptional": "Die Auswahl einer Veranstaltung und von Wettkämpfen ist optional - Sie können sich auch später über Ihr Vereinskonto anmelden."
+      "competitionSelectionOptional": "Die Auswahl einer Veranstaltung und von Wettkämpfen ist optional - Sie können sich auch später über Ihr Vereinskonto anmelden.",
+      "stepOf": "Schritt {{current}} von {{total}}: {{name}}",
+      "stepName": {
+        "type": "Art des Kontos",
+        "basic": "Ihre Angaben",
+        "competitions": "Wettkämpfe",
+        "confirmation": "Prüfen und absenden"
+      },
+      "noAccountNeeded": "Nur zuschauen oder die eigenen Läufe sehen? Dafür brauchen Sie kein Konto:"
     },
     "resetPassword": {
       "resetPassword": "Passwort zurücksetzen",
@@ -3527,14 +3542,16 @@
       "newPassword": "Neues Passwort",
       "init": {
         "instruction": "Bitte geben Sie Ihre E-Mail-Adresse ein. Wir senden Ihnen einen Link, mit dem Sie Ihr Passwort zurücksetzen können.",
-        "submit": "Passwort zurücksetzen"
+        "submit": "Link zusenden",
+        "remembered": "Passwort wieder eingefallen?"
       },
       "emailSent": {
         "header": "Prüfen Sie Ihr Postfach",
         "message": {
-          "part1": "Wir haben Ihnen eine E-Mail mit weiteren Anweisungen zum Zurücksetzen Ihres Passworts geschickt.",
+          "part1": "Gibt es zu dieser Adresse ein Konto, ist jetzt eine E-Mail mit einem Link unterwegs. Der Link gilt 24 Stunden.",
           "part2": "Wenn Sie die E-Mail nicht sehen, überprüfen Sie bitte Ihren Spam-Ordner."
-        }
+        },
+        "toLogin": "Zur Anmeldung"
       },
       "success": {
         "header": "Passwort geändert!",
@@ -3564,7 +3581,12 @@
       "generic": "Name und Rollen sind gespeichert, die Anbieter-Zuordnung nicht.",
       "notFound": "Den gewählten Anbieter gibt es nicht mehr; die Zuordnung wurde nicht gespeichert."
     },
-    "managedRoles": "Außerdem, über eigene Abläufe vergeben: {{roles}}"
+    "managedRoles": "Außerdem, über eigene Abläufe vergeben: {{roles}}",
+    "ownAccount": {
+      "signIn": "Anmeldung",
+      "passwordHint": "Sie melden sich mit {{email}} an. Ein neues Passwort setzen Sie über einen Link, den wir an diese Adresse schicken.",
+      "changePassword": "Passwort ändern"
+    }
   },
   "role": {
     "role": "Rolle",
@@ -4828,7 +4850,8 @@
     "allResults": "Alle Ergebnisse",
     "allEvents": "Alle Veranstaltungen",
     "noUpcoming": "Zurzeit ist keine Veranstaltung angekündigt.",
-    "toManagement": "Zur Verwaltung"
+    "toManagement": "Zur Verwaltung",
+    "toOverview": "Zur Übersicht"
   },
   "panic": {
     "retry": "Erneut versuchen",
@@ -4872,8 +4895,8 @@
     },
     "liveMatches": {
       "noMatches": "Gerade steht kein Lauf an.",
-      "loadFailed": "Die Läufe konnten nicht geladen werden.",
-      "stale": "Stand von {{time}}",
+      "loadFailed": "Die Läufe konnten nicht geladen werden. Die Seite versucht es von selbst wieder – prüfen Sie Ihre Verbindung.",
+      "stale": "Keine Verbindung – Stand von {{time}}. Die Seite aktualisiert sich, sobald es wieder geht.",
       "pendingRound": "Aufstellung steht noch nicht fest",
       "noMatchesHint": "Sobald ein Lauf aufgerufen wird, erscheint er hier – die Seite aktualisiert sich von selbst.",
       "toResults": "Ergebnisse ansehen",
@@ -4902,7 +4925,7 @@
     },
     "noEvents": "Keine Veranstaltungen verfügbar",
     "program": {
-      "loadFailed": "Der Zeitplan konnte nicht geladen werden.",
+      "loadFailed": "Der Zeitplan konnte nicht geladen werden. Die Seite versucht es von selbst wieder – prüfen Sie Ihre Verbindung.",
       "empty": "Für diese Veranstaltung ist kein Zeitplan hinterlegt.",
       "running": "Läuft",
       "finished": "Beendet",
@@ -5830,6 +5853,7 @@
     "frame": {
       "eventSwitcher": "Veranstaltung wechseln",
       "management": "Verwaltung",
+      "managementHint": "Was über eine einzelne Veranstaltung hinaus gilt",
       "allEvents": "Alle Veranstaltungen",
       "startPage": "Startseite der Veranstaltung",
       "appSwitcher": "App wechseln",
@@ -5847,7 +5871,6 @@
       "publicPage": "Öffentliche Seite",
       "details": "Über die Veranstaltung"
     },
-      "managementHint": "Was über eine einzelne Veranstaltung hinaus gilt",
     "status": {
       "raceOffice": {
         "called_one": "{{count}} Lauf in Vorbereitung oder laufend",
@@ -6541,26 +6564,6 @@
       }
     }
   },
-  "personLink": {
-    "club": {
-      "menu": "Verbindung mit Konto",
-      "title": "Verbindung mit einem Konto – {{name}}",
-      "effect": "Mit einer Verbindung öffnet ein Konto „Mein Event“ dieser Person ohne Zugangscode. Verbinden kann nur die Person selbst: Sie bekommt einen Link an die hier eingetragene E-Mail-Adresse und bestätigt angemeldet. An Meldungen und am Verein ändert sich nichts; welches Konto es ist, bleibt dem Verein verborgen.",
-      "state": {
-        "NONE": "Nicht verbunden.",
-        "INVITED": "Eingeladen am {{date}} an {{email}}; der Link gilt bis {{expires}}.",
-        "LINKED": "Verbunden seit {{date}}.",
-        "RELEASED": "Verbindung gelöst am {{date}}."
-      },
-      "noEmail": "Ohne E-Mail-Adresse an der Person lässt sich keine Einladung senden; die Adresse lässt sich unter „Bearbeiten“ eintragen.",
-      "invite": "Einladen",
-      "resend": "Erneut senden",
-      "release": "Lösen",
-      "withdraw": "Einladung zurückziehen",
-      "invited": "Einladung an {{email}} gesendet.",
-      "releaseTitle": "Verbindung lösen?",
-      "releaseConfirm": "Das Konto verliert sofort den Zugang zu „Mein Event“ von {{name}}. Der Personen-Eintrag bleibt.",
-      "releaseDone": "Verbindung gelöst.",
   "scope": {
     "platform": "Gilt für die ganze Plattform",
     "organizer": "Gilt für alle Veranstaltungen dieses Ausrichters",
@@ -6599,7 +6602,6 @@
   "levels": {
     "title": "Die drei Ebenen",
     "subtitle": "Was für die ganze Plattform gilt, was für einen Ausrichter und was nur für eine Veranstaltung.",
-    "open": "Öffnen",
     "many": {
       "organizers": "Auf der Plattform arbeiten beliebig viele Ausrichter. Keiner sieht die Daten eines anderen.",
       "events": "Ein Ausrichter richtet beliebig viele Veranstaltungen aus."
@@ -6664,6 +6666,26 @@
     },
     "help": "Ausführlich in der Hilfe"
   },
+  "personLink": {
+    "club": {
+      "menu": "Verbindung mit Konto",
+      "title": "Verbindung mit einem Konto – {{name}}",
+      "effect": "Mit einer Verbindung öffnet ein Konto „Mein Event“ dieser Person ohne Zugangscode. Verbinden kann nur die Person selbst: Sie bekommt einen Link an die hier eingetragene E-Mail-Adresse und bestätigt angemeldet. An Meldungen und am Verein ändert sich nichts; welches Konto es ist, bleibt dem Verein verborgen.",
+      "state": {
+        "NONE": "Nicht verbunden.",
+        "INVITED": "Eingeladen am {{date}} an {{email}}; der Link gilt bis {{expires}}.",
+        "LINKED": "Verbunden seit {{date}}.",
+        "RELEASED": "Verbindung gelöst am {{date}}."
+      },
+      "noEmail": "Ohne E-Mail-Adresse an der Person lässt sich keine Einladung senden; die Adresse lässt sich unter „Bearbeiten“ eintragen.",
+      "invite": "Einladen",
+      "resend": "Erneut senden",
+      "release": "Lösen",
+      "withdraw": "Einladung zurückziehen",
+      "invited": "Einladung an {{email}} gesendet.",
+      "releaseTitle": "Verbindung lösen?",
+      "releaseConfirm": "Das Konto verliert sofort den Zugang zu „Mein Event“ von {{name}}. Der Personen-Eintrag bleibt.",
+      "releaseDone": "Verbindung gelöst.",
       "withdrawTitle": "Einladung zurückziehen?",
       "withdrawConfirm": "Der Link an {{name}} wird ungültig.",
       "withdrawDone": "Einladung zurückgezogen.",

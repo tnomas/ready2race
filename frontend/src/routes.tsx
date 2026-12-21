@@ -156,8 +156,8 @@ const OrganizerHelperTemplatesPage = lazyPage(
 )
 const OrganizerDataPage = lazyPage(() => import('./pages/organizer/OrganizerDataPage.tsx'))
 const PlatformOrganizersPage = lazyPage(() => import('./pages/platform/PlatformOrganizersPage.tsx'))
-const LandingPage = lazyPage(() => import('./pages/LandingPage.tsx'))
 const StructurePage = lazyPage(() => import('./pages/structure/StructurePage.tsx'))
+const LandingPage = lazyPage(() => import('./pages/LandingPage.tsx'))
 const AppLayout = lazyPage(() => import('./layouts/AppLayout.tsx'))
 const AppLoginPage = lazyPage(() => import('./pages/app/AppLoginPage.tsx'))
 const AppEntryPage = lazyPage(() => import('./pages/app/AppEntryPage.tsx'))
@@ -538,7 +538,6 @@ export const platformOrganizersRoute = createRoute({
         checkAuth(context, location, readAdministrationConfigGlobal),
 })
 
-export const eventsRoute = createRoute({
 /** „Die drei Ebenen“ (ADR-0137): Schaubild Plattform · Ausrichter · Veranstaltung mit den Pflegestellen. */
 export const structureRoute = createRoute({
     getParentRoute: () => mainLayoutRoute,
@@ -547,6 +546,7 @@ export const structureRoute = createRoute({
     beforeLoad: ({context, location}) => checkAuth(context, location),
 })
 
+export const eventsRoute = createRoute({
     getParentRoute: () => mainLayoutRoute,
     path: 'event',
 })
@@ -1509,6 +1509,7 @@ const routeTree = rootRoute.addChildren([
         ]),
         configurationRoute,
         platformOrganizersRoute,
+        structureRoute,
         administrationRoute.addChildren([administrationIndexRoute]),
         eventsRoute.addChildren([
             eventsIndexRoute,
@@ -1520,7 +1521,6 @@ const routeTree = rootRoute.addChildren([
                     eventSettingsSectionRoute,
                     eventSettingsListRoute,
                 ]),
-        structureRoute,
                 eventRegistrationRoute,
                 eventInfoRoute,
                 eventStreamScenesRoute,

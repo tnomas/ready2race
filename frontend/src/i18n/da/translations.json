@@ -27,7 +27,8 @@
     "star": "{{name}} som favorit på denne enhed",
     "empty": "Ingen af dine favoritter er på livelisten lige nu.",
     "storage": "Favoritter går tabt, når du forlader denne visning.",
-    "reset": "Vis alle løb"
+    "reset": "Vis alle løb",
+    "hint": "Tryk på en stjerne for at gemme et løb under “Kun favoritter”."
   },
   "personalChecks": {
     "onlyOpen": "Kun åbne opgaver",
@@ -1305,6 +1306,12 @@
         },
         "nextRound": {
           "create": "Opret næste runde",
+          "unnumbered": {
+            "title": "Tilmeldinger uden tilmeldingsnummer",
+            "content_one": "En tilmelding i denne konkurrence har endnu intet tilmeldingsnummer og ville ikke komme med i noget løb: {{names}}. Fastlås tilmeldingerne igen i regattakontoret, så den kommer med.",
+            "content_other": "{{count}} tilmeldinger i denne konkurrence har endnu intet tilmeldingsnummer og ville ikke komme med i noget løb: {{names}}. Fastlås tilmeldingerne igen i regattakontoret, så de kommer med.",
+            "confirm": "Opret alligevel"
+          },
           "error": "Næste runde kunne ikke oprettes",
           "success": "Næste runde oprettet",
           "reasons": {
@@ -3519,7 +3526,15 @@
           "unavailable": "Der er i øjeblikket ingen arrangementer med konkurrencer åbne for deltagernes selvtilmelding."
         }
       },
-      "competitionSelectionOptional": "Det er valgfrit at vælge et arrangement og konkurrencer - du kan også tilmelde dig senere via din klubkonto."
+      "competitionSelectionOptional": "Det er valgfrit at vælge et arrangement og konkurrencer - du kan også tilmelde dig senere via din klubkonto.",
+      "stepOf": "Trin {{current}} af {{total}}: {{name}}",
+      "stepName": {
+        "type": "Kontotype",
+        "basic": "Dine oplysninger",
+        "competitions": "Løb",
+        "confirmation": "Kontrollér og send"
+      },
+      "noAccountNeeded": "Vil du kun se med eller se dine egne løb? Det kræver ingen konto:"
     },
     "resetPassword": {
       "resetPassword": "Nulstil adgangskode",
@@ -3527,14 +3542,16 @@
       "newPassword": "Ny adgangskode",
       "init": {
         "instruction": "Angiv venligst din e-mailadresse. Vi sender dig et link, så du kan nulstille din adgangskode.",
-        "submit": "Nulstil adgangskode"
+        "submit": "Send link",
+        "remembered": "Kom du i tanke om adgangskoden?"
       },
       "emailSent": {
         "header": "Tjek din indbakke",
         "message": {
-          "part1": "Vi har sendt dig en e-mail med yderligere instruktioner til nulstilling af din adgangskode.",
+          "part1": "Hvis der findes en konto til denne adresse, er en e-mail med et link på vej. Linket gælder i 24 timer.",
           "part2": "Hvis du ikke kan se e-mailen, så tjek venligst din spam-mappe."
-        }
+        },
+        "toLogin": "Til login"
       },
       "success": {
         "header": "Adgangskode ændret!",
@@ -3564,7 +3581,12 @@
       "generic": "Navn og roller er gemt, udbydertildelingen ikke.",
       "notFound": "Den valgte udbyder findes ikke længere; tildelingen blev ikke gemt."
     },
-    "managedRoles": "Desuden tildelt via egne processer: {{roles}}"
+    "managedRoles": "Desuden tildelt via egne processer: {{roles}}",
+    "ownAccount": {
+      "signIn": "Login",
+      "passwordHint": "Du logger ind med {{email}}. En ny adgangskode sætter du via et link, vi sender til denne adresse.",
+      "changePassword": "Skift adgangskode"
+    }
   },
   "role": {
     "role": "Rolle",
@@ -4829,7 +4851,8 @@
     "allResults": "Alle resultater",
     "allEvents": "Alle arrangementer",
     "noUpcoming": "Der er ingen annoncerede arrangementer lige nu.",
-    "toManagement": "Til administrationen"
+    "toManagement": "Til administrationen",
+    "toOverview": "Til oversigten"
   },
   "panic": {
     "retry": "Prøv igen",
@@ -4873,8 +4896,8 @@
     },
     "liveMatches": {
       "noMatches": "Der er ingen løb på vej lige nu.",
-      "loadFailed": "Løbene kunne ikke indlæses.",
-      "stale": "Opdateret {{time}}",
+      "loadFailed": "Løbene kunne ikke indlæses. Siden prøver selv igen – tjek din forbindelse.",
+      "stale": "Ingen forbindelse – status fra {{time}}. Siden opdateres, så snart den er tilbage.",
       "pendingRound": "Holdopstillingen er endnu ikke fastlagt",
       "noMatchesHint": "Så snart et løb kaldes frem, vises det her – siden opdaterer sig selv.",
       "toResults": "Se resultater",
@@ -4903,7 +4926,7 @@
     },
     "noEvents": "Ingen arrangementer tilgængelige",
     "program": {
-      "loadFailed": "Tidsplanen kunne ikke indlæses.",
+      "loadFailed": "Tidsplanen kunne ikke indlæses. Siden prøver selv igen – tjek din forbindelse.",
       "empty": "Der er ikke oprettet en tidsplan for dette stævne.",
       "running": "I gang",
       "finished": "Afsluttet",
@@ -5831,6 +5854,7 @@
     "frame": {
       "eventSwitcher": "Skift arrangement",
       "management": "Administration",
+      "managementHint": "Det, der gælder ud over et enkelt arrangement",
       "allEvents": "Alle arrangementer",
       "startPage": "Arrangementets startside",
       "appSwitcher": "Skift app",
@@ -5848,7 +5872,6 @@
       "publicPage": "Offentlig side",
       "details": "Om arrangementet"
     },
-      "managementHint": "Det, der gælder ud over et enkelt arrangement",
     "status": {
       "raceOffice": {
         "called_one": "{{count}} løb under forberedelse eller i gang",
@@ -6542,26 +6565,6 @@
       }
     }
   },
-  "personLink": {
-    "club": {
-      "menu": "Forbindelse til konto",
-      "title": "Forbindelse til en konto – {{name}}",
-      "effect": "Med en forbindelse kan en konto åbne „Min begivenhed“ for denne person uden adgangskode. Kun personen selv kan forbinde: vedkommende får et link til den e-mailadresse, der er angivet her, og bekræfter som logget ind. Intet ændres ved tilmeldinger eller klubben; I ser aldrig, hvilken konto det er.",
-      "state": {
-        "NONE": "Ikke forbundet.",
-        "INVITED": "Inviteret den {{date}} på {{email}}; linket gælder til {{expires}}.",
-        "LINKED": "Forbundet siden {{date}}.",
-        "RELEASED": "Forbindelsen ophævet den {{date}}."
-      },
-      "noEmail": "Uden e-mailadresse på personen kan der ikke sendes en invitation. Angiv den under „Rediger“.",
-      "invite": "Inviter",
-      "resend": "Send igen",
-      "release": "Ophæv",
-      "withdraw": "Træk invitationen tilbage",
-      "invited": "Invitation sendt til {{email}}.",
-      "releaseTitle": "Ophæv forbindelsen?",
-      "releaseConfirm": "Kontoen mister straks adgangen til „Min begivenhed“ for {{name}}. Personposten bevares.",
-      "releaseDone": "Forbindelsen er ophævet.",
   "scope": {
     "platform": "Gælder for hele platformen",
     "organizer": "Gælder for alle denne arrangørs arrangementer",
@@ -6600,7 +6603,6 @@
   "levels": {
     "title": "De tre niveauer",
     "subtitle": "Hvad der gælder for hele platformen, hvad for én arrangør og hvad kun for ét arrangement.",
-    "open": "Åbn",
     "many": {
       "organizers": "På platformen arbejder vilkårligt mange arrangører. Ingen ser en andens data.",
       "events": "En arrangør afholder vilkårligt mange arrangementer."
@@ -6665,6 +6667,26 @@
     },
     "help": "Udførligt i hjælpen"
   },
+  "personLink": {
+    "club": {
+      "menu": "Forbindelse til konto",
+      "title": "Forbindelse til en konto – {{name}}",
+      "effect": "Med en forbindelse kan en konto åbne „Min begivenhed“ for denne person uden adgangskode. Kun personen selv kan forbinde: vedkommende får et link til den e-mailadresse, der er angivet her, og bekræfter som logget ind. Intet ændres ved tilmeldinger eller klubben; I ser aldrig, hvilken konto det er.",
+      "state": {
+        "NONE": "Ikke forbundet.",
+        "INVITED": "Inviteret den {{date}} på {{email}}; linket gælder til {{expires}}.",
+        "LINKED": "Forbundet siden {{date}}.",
+        "RELEASED": "Forbindelsen ophævet den {{date}}."
+      },
+      "noEmail": "Uden e-mailadresse på personen kan der ikke sendes en invitation. Angiv den under „Rediger“.",
+      "invite": "Inviter",
+      "resend": "Send igen",
+      "release": "Ophæv",
+      "withdraw": "Træk invitationen tilbage",
+      "invited": "Invitation sendt til {{email}}.",
+      "releaseTitle": "Ophæv forbindelsen?",
+      "releaseConfirm": "Kontoen mister straks adgangen til „Min begivenhed“ for {{name}}. Personposten bevares.",
+      "releaseDone": "Forbindelsen er ophævet.",
       "withdrawTitle": "Træk invitationen tilbage?",
       "withdrawConfirm": "Linket til {{name}} bliver ugyldigt.",
       "withdrawDone": "Invitationen er trukket tilbage.",

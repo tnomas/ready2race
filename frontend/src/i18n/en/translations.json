@@ -27,7 +27,8 @@
     "star": "{{name}} as a favourite on this device",
     "empty": "None of your favourites are in the live list right now.",
     "storage": "Favourites will be lost when you leave this view.",
-    "reset": "Show all heats"
+    "reset": "Show all heats",
+    "hint": "Tap a star to keep a competition under “Favourites only”."
   },
   "personalChecks": {
     "onlyOpen": "Open tasks only",
@@ -1305,6 +1306,12 @@
         },
         "nextRound": {
           "create": "Create next round",
+          "unnumbered": {
+            "title": "Entries without an entry number",
+            "content_one": "One entry of this competition has no entry number yet and would not be placed in any heat: {{names}}. Finalize the entries again in the race office to include it.",
+            "content_other": "{{count}} entries of this competition have no entry number yet and would not be placed in any heat: {{names}}. Finalize the entries again in the race office to include them.",
+            "confirm": "Create anyway"
+          },
           "error": "Next round could not be created.",
           "success": "Next round created",
           "reasons": {
@@ -3519,7 +3526,15 @@
           "unavailable": "Currently no events with competitions are open for participant self-registration."
         }
       },
-      "competitionSelectionOptional": "Selecting an event and competitions is optional - you can also register for them later through your club account."
+      "competitionSelectionOptional": "Selecting an event and competitions is optional - you can also register for them later through your club account.",
+      "stepOf": "Step {{current}} of {{total}}: {{name}}",
+      "stepName": {
+        "type": "Type of account",
+        "basic": "Your details",
+        "competitions": "Competitions",
+        "confirmation": "Check and submit"
+      },
+      "noAccountNeeded": "Just watching or looking up your own races? You don't need an account for that:"
     },
     "resetPassword": {
       "resetPassword": "Reset password",
@@ -3527,14 +3542,16 @@
       "newPassword": "New Passwort",
       "init": {
         "instruction": "Enter your email adress and we'll send you a link to reset your password.",
-        "submit": "Reset password"
+        "submit": "Send link",
+        "remembered": "Remembered your password?"
       },
       "emailSent": {
         "header": "Check your email",
         "message": {
-          "part1": "We've sent you an email with further instructions to reset your password.",
+          "part1": "If there is an account for this address, an email with a link is on its way. The link is valid for 24 hours.",
           "part2": "If you don't see it, you may need to check your spam folder."
-        }
+        },
+        "toLogin": "To sign-in"
       },
       "success": {
         "header": "Password changed!",
@@ -3564,7 +3581,12 @@
       "generic": "Name and roles are saved, the provider assignment is not.",
       "notFound": "The selected provider no longer exists; the assignment was not saved."
     },
-    "managedRoles": "Also assigned through their own processes: {{roles}}"
+    "managedRoles": "Also assigned through their own processes: {{roles}}",
+    "ownAccount": {
+      "signIn": "Sign-in",
+      "passwordHint": "You sign in with {{email}}. You set a new password via a link we send to this address.",
+      "changePassword": "Change password"
+    }
   },
   "role": {
     "role": "Role",
@@ -4829,7 +4851,8 @@
     "allResults": "All results",
     "allEvents": "All events",
     "noUpcoming": "No events are announced at the moment.",
-    "toManagement": "To management"
+    "toManagement": "To management",
+    "toOverview": "To overview"
   },
   "panic": {
     "retry": "Try again",
@@ -4873,8 +4896,8 @@
     },
     "liveMatches": {
       "noMatches": "No race is coming up right now.",
-      "loadFailed": "The matches could not be loaded.",
-      "stale": "As of {{time}}",
+      "loadFailed": "The races could not be loaded. The page keeps trying on its own – please check your connection.",
+      "stale": "No connection – as of {{time}}. The page updates as soon as it is back.",
       "pendingRound": "Line-up not decided yet",
       "noMatchesHint": "As soon as a race is called it appears here – the page updates on its own.",
       "toResults": "View results",
@@ -4903,7 +4926,7 @@
     },
     "noEvents": "No events available",
     "program": {
-      "loadFailed": "The schedule could not be loaded.",
+      "loadFailed": "The schedule could not be loaded. The page keeps trying on its own – please check your connection.",
       "empty": "No schedule has been set up for this event.",
       "running": "Running",
       "finished": "Finished",
@@ -5831,6 +5854,7 @@
     "frame": {
       "eventSwitcher": "Switch event",
       "management": "Administration",
+      "managementHint": "What applies beyond a single event",
       "allEvents": "All events",
       "startPage": "Event start page",
       "appSwitcher": "Switch app",
@@ -5848,7 +5872,6 @@
       "publicPage": "Public page",
       "details": "About the event"
     },
-      "managementHint": "What applies beyond a single event",
     "status": {
       "raceOffice": {
         "called_one": "{{count}} race in preparation or running",
@@ -6542,26 +6565,6 @@
       }
     }
   },
-  "personLink": {
-    "club": {
-      "menu": "Link to account",
-      "title": "Link to an account – {{name}}",
-      "effect": "With a link, an account can open this person’s “My Event” without an access code. Only the person can link: they receive a link at the email address entered here and confirm while signed in. Nothing changes about registrations or the club; you never see which account it is.",
-      "state": {
-        "NONE": "Not linked.",
-        "INVITED": "Invited on {{date}} at {{email}}; the link is valid until {{expires}}.",
-        "LINKED": "Linked since {{date}}.",
-        "RELEASED": "Link released on {{date}}."
-      },
-      "noEmail": "Without an email address for the person, no invitation can be sent. Enter it under “Edit”.",
-      "invite": "Invite",
-      "resend": "Send again",
-      "release": "Release",
-      "withdraw": "Withdraw invitation",
-      "invited": "Invitation sent to {{email}}.",
-      "releaseTitle": "Release link?",
-      "releaseConfirm": "The account immediately loses access to the “My Event” of {{name}}. The person entry stays.",
-      "releaseDone": "Link released.",
   "scope": {
     "platform": "Applies to the whole platform",
     "organizer": "Applies to all events of this organizer",
@@ -6600,7 +6603,6 @@
   "levels": {
     "title": "The three levels",
     "subtitle": "What applies to the whole platform, what to one organizer and what to a single event.",
-    "open": "Open",
     "many": {
       "organizers": "Any number of organizers work on the platform. None sees another's data.",
       "events": "An organizer runs any number of events."
@@ -6665,6 +6667,26 @@
     },
     "help": "In detail in the help"
   },
+  "personLink": {
+    "club": {
+      "menu": "Link to account",
+      "title": "Link to an account – {{name}}",
+      "effect": "With a link, an account can open this person’s “My Event” without an access code. Only the person can link: they receive a link at the email address entered here and confirm while signed in. Nothing changes about registrations or the club; you never see which account it is.",
+      "state": {
+        "NONE": "Not linked.",
+        "INVITED": "Invited on {{date}} at {{email}}; the link is valid until {{expires}}.",
+        "LINKED": "Linked since {{date}}.",
+        "RELEASED": "Link released on {{date}}."
+      },
+      "noEmail": "Without an email address for the person, no invitation can be sent. Enter it under “Edit”.",
+      "invite": "Invite",
+      "resend": "Send again",
+      "release": "Release",
+      "withdraw": "Withdraw invitation",
+      "invited": "Invitation sent to {{email}}.",
+      "releaseTitle": "Release link?",
+      "releaseConfirm": "The account immediately loses access to the “My Event” of {{name}}. The person entry stays.",
+      "releaseDone": "Link released.",
       "withdrawTitle": "Withdraw invitation?",
       "withdrawConfirm": "The link sent to {{name}} becomes invalid.",
       "withdrawDone": "Invitation withdrawn.",
