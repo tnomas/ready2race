@@ -1469,7 +1469,24 @@
           "released": "Ergebnis freigegeben",
           "releasedSuccess": "Ergebnis freigegeben – es ist jetzt öffentlich",
           "revokedSuccess": "Freigabe zurückgenommen – das Ergebnis ist nicht mehr öffentlich",
-          "error": "Die Freigabe konnte nicht geändert werden"
+          "error": "Die Freigabe konnte nicht geändert werden",
+          "all": {
+            "title_one": "Ein beendeter Lauf wartet auf die Freigabe",
+            "title_other": "{{count}} beendete Läufe warten auf die Freigabe",
+            "text": "Öffentlich, auf den Anzeigen und im Livestream steht dort bis zur Freigabe „Ergebnis folgt“.",
+            "split": "Davon {{here}} in diesem Wettkampf, {{elsewhere}} in anderen.",
+            "showList": "Läufe anzeigen",
+            "hideList": "Läufe ausblenden",
+            "action_one": "Ergebnis freigeben",
+            "action_other": "Alle {{count}} freigeben",
+            "confirmTitle": "Ergebnisse freigeben?",
+            "confirmText_one": "Das Ergebnis des einen beendeten Laufs wird sofort öffentlich: in der Ergebnisliste, auf den Anzeigen und im Livestream. Die Freigabe lässt sich je Lauf in der Durchführung zurücknehmen.",
+            "confirmText_other": "Die Ergebnisse aller {{count}} beendeten Läufe werden sofort öffentlich: in der Ergebnisliste, auf den Anzeigen und im Livestream. Die Freigabe lässt sich je Lauf in der Durchführung zurücknehmen.",
+            "done_one": "Ein Ergebnis freigegeben – es ist jetzt öffentlich",
+            "done_other": "{{count}} Ergebnisse freigegeben – sie sind jetzt öffentlich",
+            "error": "Die Ergebnisse konnten nicht freigegeben werden",
+            "noRight": "Freigeben kann, wer Ergebnisse bearbeiten darf (Regattabüro, Wettkampfleitung)."
+          }
         },
         "resetMatch": {
           "action": "Lauf zurücksetzen",
@@ -1659,6 +1676,15 @@
               "notInFile": "In der Datei stehen keine Boote dieses Laufs — wurde die Startliste mit gemappter R2R-Kennung nach RaceClocker exportiert?",
               "imported": "Ergebnisse aus der RaceClocker-Datei übernommen."
             }
+          },
+          "conflict": {
+            "title": "Inzwischen geändert",
+            "text": "Jemand anderes hat dieses Ergebnis gespeichert, während dieser Dialog offen war. Ihre Eingabe steht unverändert unten. Am Lauf steht jetzt:",
+            "row": "Startnr. {{startNumber}}: {{result}}",
+            "place": "{{place}}.",
+            "open": "noch offen",
+            "adopt": "Diesen Stand übernehmen",
+            "hint": "Mit „Speichern“ schreiben Sie Ihre Eingabe über diesen Stand."
           }
         },
         "matchData": {
@@ -1761,7 +1787,8 @@
       "places": {
         "places": "Platzierungen",
         "tabTitle": "Platzierungen",
-        "noPlaces": "Für diesen Wettbewerb gibt es noch keine Platzierungen."
+        "noPlaces": "Für diesen Wettbewerb gibt es noch keine Platzierungen.",
+        "noResult": "ohne Wertung"
       },
       "material": {
         "demand": "Bedarf"
@@ -2672,7 +2699,21 @@
         "errorReason": {
           "finishReservedForOffice": "Für diese Veranstaltung beendet das Regattabüro die Läufe über den Zeitplan. Der Lauf bleibt aktiv — bitte dem Regattabüro melden, dass er im Ziel ist."
         },
-        "moreActions": "Weitere Aktionen"
+        "moreActions": "Weitere Aktionen",
+        "confirmFinish": {
+          "title": "Lauf beenden?",
+          "consequences": "Das Ergebnis steht damit fest, der Lauf verlässt diese Ansicht und die nächsten Läufe werden aufgerufen. Sind alle Läufe der Runde beendet und ist die Folgerunden-Automatik eingeschaltet, entsteht daraus die nächste Runde.",
+          "wayBack": "Versehentlich beendet? Oben erscheint danach „Wieder öffnen“ – das geht, solange die nächste Runde noch nicht angelegt ist.",
+          "withStatus": "Beenden, offene Boote: {{status}} – {{label}}",
+          "keepOpen": "Beenden, Boote offen lassen"
+        },
+        "reopen": {
+          "action": "Wieder öffnen",
+          "offer": "{{match}} wurde um {{time}} beendet. Versehentlich?",
+          "done": "Der Lauf ist wieder offen und steht wieder unter „Läuft“.",
+          "blockedNextRound": "{{match}} lässt sich hier nicht mehr öffnen: Aus dem Lauf ist schon die nächste Runde entstanden. Bitte das Regattabüro rufen – dort wird in der Durchführung erst die nächste Runde gelöscht, dann „Beenden zurücknehmen“ gewählt.",
+          "blockedOffice": "{{match}}: In dieser Veranstaltung beendet und öffnet nur das Regattabüro die Läufe (Zeitplan › „Beenden zurücknehmen“)."
+        }
       },
       "clarification": {
         "sectionTitle": "Klärung ({{n}})",
@@ -3261,6 +3302,8 @@
       },
       "display": {
         "unauthorized": {
+          "appOff": "Hat der Bildschirm schon etwas gezeigt, wurde der Link zurückgezogen oder die App Anzeigen in der Veranstaltung abgeschaltet. Ist das behoben, diese Seite neu laden.",
+          "reload": "Seite neu laden",
           "title": "Diese Anzeige ist nicht freigegeben",
           "hint": "Dieser Bildschirm braucht den Link des Boards. Den gibt es in der Veranstaltung unter Anzeigen › Boards mit „Auf einen Bildschirm bringen“."
         }
@@ -3578,6 +3621,8 @@
     }
   },
   "participantRequirement": {
+    "inactiveHere": "Gilt in dieser Veranstaltung nicht",
+    "activeHere": "Gilt in dieser Veranstaltung",
     "participantRequirement": "Teilnahmebedingung",
     "participantRequirements": "Teilnahmebedingungen",
     "active": "Aktiv",
@@ -4125,6 +4170,7 @@
   "invoice": {
     "office": {
       "empty": {
+        "descriptionReadOnly": "Die Kasse erstellt sie nach dem Meldeschluss – je Verein eine. Ihre Rolle zeigt die Rechnungen, erstellt aber keine.",
         "description": "Sie entstehen nach dem Meldeschluss mit „Rechnungen erstellen“ – je Verein eine.",
         "title": "Noch keine Rechnungen"
       }
@@ -4338,6 +4384,8 @@
       "message": "Scans und Änderungen brauchen eine Verbindung. Warte kurz oder wechsle ins WLAN oder auf mobile Daten – die Seite kannst du offen lassen."
     },
     "checkin": {
+      "doneIn": "{{name}} ist eingecheckt.",
+      "doneOut": "{{name}} ist ausgecheckt.",
       "stateIn": "Eingecheckt",
       "stateOut": "Ausgecheckt",
       "stateNever": "Noch nicht eingecheckt",
@@ -4823,7 +4871,8 @@
         },
         "source": {
           "APP_USER": "App",
-          "HARDWARE": "Hardware"
+          "HARDWARE": "Hardware",
+          "MANUAL": "Nachgetragen"
         },
         "delete": {
           "action": "Gelöschte Zeiten endgültig entfernen",
@@ -4914,6 +4963,35 @@
           "success": "Zeit gespeichert",
           "penaltyNote": "Grund der Strafzeit",
           "penaltyNoteHelp": "Freitext; wird mit der Strafe am Lauf angezeigt"
+        },
+        "group": {
+          "noMatch": "Ohne Lauf"
+        },
+        "manualStart": {
+          "action": "Start nachtragen",
+          "missing_one": "{{count}} Boot im Ziel ohne Startzeit",
+          "missing_other": "{{count}} Boote im Ziel ohne Startzeit",
+          "title": "Start nachtragen",
+          "intro_one": "Der Start dieses Laufs wurde nicht gemessen. Die Uhrzeit gilt für das eine Boot ohne Startzeit; eine erfasste Zielzeit rechnet danach sofort.",
+          "intro_other": "Der Start dieses Laufs wurde nicht gemessen. Die Uhrzeit gilt für alle {{count}} Boote ohne Startzeit; erfasste Zielzeiten rechnen danach sofort.",
+          "time": "Startzeit (Uhrzeit)",
+          "timeHelp": "Stunde:Minute:Sekunde, dahinter Zehntel oder Hundertstel – etwa 14:03:27.45.",
+          "timeHelpJetty": "Vorschlag: Start laut Steg ({{time}}). Genauer eintragen, wenn die Uhrzeit bekannt ist.",
+          "reason": "Grund (optional)",
+          "reasonHelp": "Steht mit Ihrem Konto und der Uhrzeit im Protokoll.",
+          "submit": "Start eintragen",
+          "success": "Start {{time}} für {{match}} eingetragen.",
+          "error": "Der Start konnte nicht eingetragen werden.",
+          "problem": {
+            "INVALID": "Bitte eine Uhrzeit eintragen, etwa 14:03:27.45.",
+            "IN_FUTURE": "Diese Uhrzeit liegt in der Zukunft.",
+            "AFTER_FINISH": "Der Start muss vor der ersten Zielzeit liegen ({{finish}})."
+          },
+          "server": {
+            "TIMING_MANUAL_START_NOT_NEEDED": "Alle Boote dieses Laufs haben inzwischen eine Startzeit. Wer eine gemessene Startzeit ersetzen will, nimmt sie erst unter „Zeiten“ zurück.",
+            "TIMING_MANUAL_START_NO_STATION": "Die Strecke hat keinen Start-Posten. Legen Sie unter „Einrichten › Strecke“ einen an, dann lässt sich der Start nachtragen.",
+            "TIMING_MANUAL_START_IN_FUTURE": "Diese Uhrzeit liegt nach der Uhr des Servers in der Zukunft."
+          }
         }
       },
       "devices": {
@@ -5025,7 +5103,8 @@
       }
     },
     "marks": {
-      "noMatchGroup": "Ohne Partie"
+      "noMatchGroup": "Ohne Partie",
+      "startNumber": "Nr. {{number}}"
     },
     "setup": {
       "title": "Zeitnahme einrichten",

@@ -1469,7 +1469,24 @@
           "released": "Result released",
           "releasedSuccess": "Result released – it is public now",
           "revokedSuccess": "Release withdrawn – the result is no longer public",
-          "error": "The release could not be changed"
+          "error": "The release could not be changed",
+          "all": {
+            "title_one": "One finished match is waiting for release",
+            "title_other": "{{count}} finished matches are waiting for release",
+            "text": "Until the release, the public pages, the displays and the livestream show “Result to follow” there.",
+            "split": "{{here}} of them in this competition, {{elsewhere}} in others.",
+            "showList": "Show matches",
+            "hideList": "Hide matches",
+            "action_one": "Release result",
+            "action_other": "Release all {{count}}",
+            "confirmTitle": "Release results?",
+            "confirmText_one": "The result of the one finished match becomes public immediately: in the result list, on the displays and in the livestream. The release can be taken back per match in the execution view.",
+            "confirmText_other": "The results of all {{count}} finished matches become public immediately: in the result list, on the displays and in the livestream. The release can be taken back per match in the execution view.",
+            "done_one": "One result released – it is public now",
+            "done_other": "{{count}} results released – they are public now",
+            "error": "The results could not be released",
+            "noRight": "Results can be released by whoever may edit results (regatta office, race management)."
+          }
         },
         "resetMatch": {
           "action": "Reset race",
@@ -1659,6 +1676,15 @@
               "notInFile": "The file has no boats of this heat — was the start list exported to RaceClocker with the R2R id mapped?",
               "imported": "Results imported from the RaceClocker file."
             }
+          },
+          "conflict": {
+            "title": "Changed in the meantime",
+            "text": "Someone else saved this result while this dialog was open. Your input is unchanged below. The match now says:",
+            "row": "Start no. {{startNumber}}: {{result}}",
+            "place": "place {{place}}",
+            "open": "still open",
+            "adopt": "Use this state",
+            "hint": "“Save” writes your input over this state."
           }
         },
         "matchData": {
@@ -1761,7 +1787,8 @@
       "places": {
         "places": "Places",
         "tabTitle": "Results",
-        "noPlaces": "There are no places for this competition yet."
+        "noPlaces": "There are no places for this competition yet.",
+        "noResult": "no result"
       },
       "material": {
         "demand": "Demand"
@@ -2672,7 +2699,21 @@
         "errorReason": {
           "finishReservedForOffice": "For this event the regatta office finishes runs via the schedule. The run stays active — please tell the regatta office that it has finished."
         },
-        "moreActions": "More actions"
+        "moreActions": "More actions",
+        "confirmFinish": {
+          "title": "Finish match?",
+          "consequences": "This fixes the result, the match leaves this view and the next matches are called. Once every match of the round is finished and automatic round progression is on, the next round is created from it.",
+          "wayBack": "Finished by mistake? “Reopen” appears at the top afterwards – it works as long as the next round has not been created.",
+          "withStatus": "Finish, open boats: {{status}} – {{label}}",
+          "keepOpen": "Finish, leave boats open"
+        },
+        "reopen": {
+          "action": "Reopen",
+          "offer": "{{match}} was finished at {{time}}. By mistake?",
+          "done": "The match is open again and listed under “Running”.",
+          "blockedNextRound": "{{match}} can no longer be reopened here: the next round has already been created from it. Please call the regatta office – in the execution view they first delete the next round, then choose “Undo finish”.",
+          "blockedOffice": "{{match}}: at this event only the regatta office finishes and reopens matches (schedule › “Undo finish”)."
+        }
       },
       "clarification": {
         "sectionTitle": "Under review ({{n}})",
@@ -3261,6 +3302,8 @@
       },
       "display": {
         "unauthorized": {
+          "appOff": "If the screen was already showing something, the link was revoked or the Displays app was switched off in the event. Once that is fixed, reload this page.",
+          "reload": "Reload page",
           "title": "This display is not shared",
           "hint": "This screen needs the link of the board. You get it in the event under Displays › Boards with “Put on a screen”."
         }
@@ -3578,6 +3621,8 @@
     }
   },
   "participantRequirement": {
+    "inactiveHere": "Does not apply in this event",
+    "activeHere": "Applies in this event",
     "participantRequirement": "Participant requirement",
     "participantRequirements": "Participant requirements",
     "active": "Active",
@@ -4125,6 +4170,7 @@
   "invoice": {
     "office": {
       "empty": {
+        "descriptionReadOnly": "The cash desk creates them after the entry deadline – one per club. Your role shows the invoices but does not create any.",
         "description": "They are produced after the entry deadline with “Produce invoices” – one per club.",
         "title": "No invoices yet"
       }
@@ -4338,6 +4384,8 @@
       "message": "Scans and changes need a connection. Wait a moment or switch to Wi-Fi or mobile data – you can leave the page open."
     },
     "checkin": {
+      "doneIn": "{{name}} is checked in.",
+      "doneOut": "{{name}} is checked out.",
       "stateIn": "Checked in",
       "stateOut": "Checked out",
       "stateNever": "Not checked in yet",
@@ -4823,7 +4871,8 @@
         },
         "source": {
           "APP_USER": "App",
-          "HARDWARE": "Hardware"
+          "HARDWARE": "Hardware",
+          "MANUAL": "Recorded later"
         },
         "delete": {
           "action": "Permanently remove retracted times",
@@ -4914,6 +4963,35 @@
           "success": "Time saved",
           "penaltyNote": "Penalty reason",
           "penaltyNoteHelp": "Free text; shown with the penalty on the match"
+        },
+        "group": {
+          "noMatch": "Without a match"
+        },
+        "manualStart": {
+          "action": "Record start",
+          "missing_one": "{{count}} boat finished without a start time",
+          "missing_other": "{{count}} boats finished without a start time",
+          "title": "Record start afterwards",
+          "intro_one": "The start of this match was not measured. The time applies to the one boat without a start time; a captured finish time computes right away.",
+          "intro_other": "The start of this match was not measured. The time applies to all {{count}} boats without a start time; captured finish times compute right away.",
+          "time": "Start time (time of day)",
+          "timeHelp": "Hour:minute:second, followed by tenths or hundredths – for example 14:03:27.45.",
+          "timeHelpJetty": "Suggestion: start as recorded at the jetty ({{time}}). Enter it more precisely if the time is known.",
+          "reason": "Reason (optional)",
+          "reasonHelp": "Logged together with your account and the time.",
+          "submit": "Record start",
+          "success": "Start {{time}} recorded for {{match}}.",
+          "error": "The start could not be recorded.",
+          "problem": {
+            "INVALID": "Please enter a time of day, for example 14:03:27.45.",
+            "IN_FUTURE": "This time lies in the future.",
+            "AFTER_FINISH": "The start must lie before the first finish time ({{finish}})."
+          },
+          "server": {
+            "TIMING_MANUAL_START_NOT_NEEDED": "Every boat of this match has a start time by now. To replace a measured start time, retract it under “Times” first.",
+            "TIMING_MANUAL_START_NO_STATION": "The course has no start station. Create one under “Set up › Course”, then the start can be recorded.",
+            "TIMING_MANUAL_START_IN_FUTURE": "According to the server clock this time lies in the future."
+          }
         }
       },
       "devices": {
@@ -5025,7 +5103,8 @@
       }
     },
     "marks": {
-      "noMatchGroup": "No match"
+      "noMatchGroup": "No match",
+      "startNumber": "No. {{number}}"
     },
     "setup": {
       "title": "Set up timing",

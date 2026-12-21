@@ -1,3 +1,4 @@
+import {statusTextColor} from '../../theme/themeColors.ts'
 import {useState} from 'react'
 import {
     Autocomplete,
@@ -189,7 +190,13 @@ const OrganizerCard = ({
                             </Typography>
                             <Typography
                                 variant={'body2'}
-                                color={state === 'none' ? 'warning.main' : 'text.secondary'}>
+                                sx={{
+                                    // `warning.main` ist als Fließtext auf Weiß kaum lesbar.
+                                    color: theme =>
+                                        state === 'none'
+                                            ? statusTextColor(theme, 'warning')
+                                            : theme.palette.text.secondary,
+                                }}>
                                 {state === 'lead'
                                     ? t('platform.organizers.lead.some', {
                                           names: organizer.leads

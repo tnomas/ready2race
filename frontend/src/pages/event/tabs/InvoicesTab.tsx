@@ -271,7 +271,10 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                         : user.checkPrivilege(readInvoiceGlobal)
                           ? {
                                 title: t('invoice.office.empty.title'),
-                                description: t('invoice.office.empty.description'),
+                                // Wer den Lauf nicht selbst starten darf, liest, wer es tut.
+                                description: mayProduce
+                                    ? t('invoice.office.empty.description')
+                                    : t('invoice.office.empty.descriptionReadOnly'),
                             }
                           : {
                                 title: t('invoice.club.empty.title'),

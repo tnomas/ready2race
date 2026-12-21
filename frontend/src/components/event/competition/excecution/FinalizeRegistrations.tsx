@@ -222,7 +222,11 @@ const FinalizeRegistrations = ({
                                         width: 1,
                                         alignItems: 'center',
                                         flexWrap: {xs: 'wrap', sm: 'nowrap'},
+                                        // Schmal: Symbol und Satz bleiben in einer Zeile, der
+                                        // Knopf bekommt die nächste für sich.
+                                        '& .MuiAlert-message': {flex: '1 1 0', minWidth: 0},
                                         '& .MuiAlert-action': {
+                                            flexBasis: {xs: '100%', sm: 'auto'},
                                             pt: 0,
                                             pl: {xs: 4, sm: 2},
                                             ml: {xs: 0, sm: 'auto'},

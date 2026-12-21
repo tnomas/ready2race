@@ -1469,7 +1469,24 @@
           "released": "Resultat frigivet",
           "releasedSuccess": "Resultat frigivet – det er nu offentligt",
           "revokedSuccess": "Frigivelse trukket tilbage – resultatet er ikke længere offentligt",
-          "error": "Frigivelsen kunne ikke ændres"
+          "error": "Frigivelsen kunne ikke ændres",
+          "all": {
+            "title_one": "Ét afsluttet løb venter på frigivelse",
+            "title_other": "{{count}} afsluttede løb venter på frigivelse",
+            "text": "Offentligt, på skærmene og i livestreamen står der „Resultat følger“, indtil resultatet er frigivet.",
+            "split": "Heraf {{here}} i denne konkurrence, {{elsewhere}} i andre.",
+            "showList": "Vis løb",
+            "hideList": "Skjul løb",
+            "action_one": "Frigiv resultat",
+            "action_other": "Frigiv alle {{count}}",
+            "confirmTitle": "Frigiv resultater?",
+            "confirmText_one": "Resultatet af det ene afsluttede løb bliver straks offentligt: i resultatlisten, på skærmene og i livestreamen. Frigivelsen kan trækkes tilbage pr. løb under afviklingen.",
+            "confirmText_other": "Resultaterne af alle {{count}} afsluttede løb bliver straks offentlige: i resultatlisten, på skærmene og i livestreamen. Frigivelsen kan trækkes tilbage pr. løb under afviklingen.",
+            "done_one": "Ét resultat frigivet – det er nu offentligt",
+            "done_other": "{{count}} resultater frigivet – de er nu offentlige",
+            "error": "Resultaterne kunne ikke frigives",
+            "noRight": "Frigive kan den, der må redigere resultater (regattakontor, stævneledelse)."
+          }
         },
         "resetMatch": {
           "action": "Nulstil løb",
@@ -1659,6 +1676,15 @@
               "notInFile": "Filen indeholder ingen både fra dette løb — blev startlisten eksporteret til RaceClocker med R2R-id?",
               "imported": "Resultater importeret fra RaceClocker-filen."
             }
+          },
+          "conflict": {
+            "title": "Ændret i mellemtiden",
+            "text": "En anden har gemt dette resultat, mens denne dialog var åben. Din indtastning står uændret nedenfor. Ved løbet står der nu:",
+            "row": "Startnr. {{startNumber}}: {{result}}",
+            "place": "{{place}}.",
+            "open": "stadig åbent",
+            "adopt": "Overtag denne status",
+            "hint": "Med „Gem“ skriver du din indtastning oven i denne status."
           }
         },
         "matchData": {
@@ -1761,7 +1787,8 @@
       "places": {
         "places": "Placeringer",
         "tabTitle": "Placeringer",
-        "noPlaces": "Der er endnu ingen placeringer for denne konkurrence."
+        "noPlaces": "Der er endnu ingen placeringer for denne konkurrence.",
+        "noResult": "uden placering"
       },
       "material": {
         "demand": "Behov"
@@ -2672,7 +2699,21 @@
         "errorReason": {
           "finishReservedForOffice": "Ved dette stævne afslutter regattakontoret løbene via tidsplanen. Løbet forbliver aktivt — meld til regattakontoret, at det er i mål."
         },
-        "moreActions": "Flere handlinger"
+        "moreActions": "Flere handlinger",
+        "confirmFinish": {
+          "title": "Afslut løbet?",
+          "consequences": "Dermed ligger resultatet fast, løbet forlader denne visning, og de næste løb kaldes frem. Når alle løb i runden er afsluttet, og automatikken for følgerunder er slået til, oprettes den næste runde ud fra det.",
+          "wayBack": "Afsluttet ved en fejl? Øverst vises derefter „Åbn igen“ – det kan lade sig gøre, så længe den næste runde ikke er oprettet.",
+          "withStatus": "Afslut, åbne både: {{status}} – {{label}}",
+          "keepOpen": "Afslut, lad bådene stå åbne"
+        },
+        "reopen": {
+          "action": "Åbn igen",
+          "offer": "{{match}} blev afsluttet kl. {{time}}. Ved en fejl?",
+          "done": "Løbet er åbent igen og står igen under „I gang“.",
+          "blockedNextRound": "{{match}} kan ikke længere åbnes her: Den næste runde er allerede oprettet ud fra løbet. Tilkald regattakontoret – der slettes først den næste runde under afviklingen, derefter vælges „Fortryd afslutning“.",
+          "blockedOffice": "{{match}}: Ved dette stævne er det kun regattakontoret, der afslutter og åbner løb (tidsplan › „Fortryd afslutning“)."
+        }
       },
       "clarification": {
         "sectionTitle": "Afklaring ({{n}})",
@@ -3261,6 +3302,8 @@
       },
       "display": {
         "unauthorized": {
+          "appOff": "Har skærmen allerede vist noget, er linket trukket tilbage, eller appen Skærme er slået fra i stævnet. Når det er rettet, genindlæs denne side.",
+          "reload": "Genindlæs siden",
           "title": "Denne visning er ikke frigivet",
           "hint": "Denne skærm skal bruge boardets link. Det findes i stævnet under Skærme › Boards med ”Vis på en skærm”."
         }
@@ -3578,6 +3621,8 @@
     }
   },
   "participantRequirement": {
+    "inactiveHere": "Gælder ikke i dette arrangement",
+    "activeHere": "Gælder i dette arrangement",
     "participantRequirement": "Deltagelsesbetingelse",
     "participantRequirements": "Deltagelsesbetingelser",
     "active": "Aktiv",
@@ -4125,6 +4170,7 @@
   "invoice": {
     "office": {
       "empty": {
+        "descriptionReadOnly": "Kassen opretter dem efter tilmeldingsfristen – én pr. klub. Din rolle viser fakturaerne, men opretter ingen.",
         "description": "De oprettes efter tilmeldingsfristen med „Opret fakturaer“ – én pr. klub.",
         "title": "Ingen fakturaer endnu"
       }
@@ -4338,6 +4384,8 @@
       "message": "Scanninger og ændringer kræver forbindelse. Vent lidt, eller skift til wifi eller mobildata – du kan lade siden stå åben."
     },
     "checkin": {
+      "doneIn": "{{name}} er tjekket ind.",
+      "doneOut": "{{name}} er tjekket ud.",
       "stateIn": "Tjekket ind",
       "stateOut": "Tjekket ud",
       "stateNever": "Endnu ikke tjekket ind",
@@ -4823,7 +4871,8 @@
         },
         "source": {
           "APP_USER": "App",
-          "HARDWARE": "Hardware"
+          "HARDWARE": "Hardware",
+          "MANUAL": "Efterregistreret"
         },
         "delete": {
           "action": "Fjern tilbagetrukne tider permanent",
@@ -4914,6 +4963,35 @@
           "success": "Tid gemt",
           "penaltyNote": "Årsag til straftid",
           "penaltyNoteHelp": "Fritekst; vises sammen med straffen på løbet"
+        },
+        "group": {
+          "noMatch": "Uden løb"
+        },
+        "manualStart": {
+          "action": "Efterregistrer start",
+          "missing_one": "{{count}} båd i mål uden starttid",
+          "missing_other": "{{count}} både i mål uden starttid",
+          "title": "Efterregistrer start",
+          "intro_one": "Starten på dette løb blev ikke målt. Klokkeslættet gælder for den ene båd uden starttid; en registreret måltid beregnes straks.",
+          "intro_other": "Starten på dette løb blev ikke målt. Klokkeslættet gælder for alle {{count}} både uden starttid; registrerede måltider beregnes straks.",
+          "time": "Starttid (klokkeslæt)",
+          "timeHelp": "Time:minut:sekund, derefter tiendedele eller hundrededele – f.eks. 14:03:27.45.",
+          "timeHelpJetty": "Forslag: start ifølge broen ({{time}}). Angiv det mere præcist, hvis klokkeslættet kendes.",
+          "reason": "Begrundelse (valgfri)",
+          "reasonHelp": "Står i protokollen sammen med din konto og klokkeslættet.",
+          "submit": "Registrer start",
+          "success": "Start {{time}} registreret for {{match}}.",
+          "error": "Starten kunne ikke registreres.",
+          "problem": {
+            "INVALID": "Angiv et klokkeslæt, f.eks. 14:03:27.45.",
+            "IN_FUTURE": "Dette klokkeslæt ligger i fremtiden.",
+            "AFTER_FINISH": "Starten skal ligge før den første måltid ({{finish}})."
+          },
+          "server": {
+            "TIMING_MANUAL_START_NOT_NEEDED": "Alle både i dette løb har nu en starttid. Vil man erstatte en målt starttid, trækkes den først tilbage under „Tider“.",
+            "TIMING_MANUAL_START_NO_STATION": "Banen har ingen startpost. Opret en under „Opsætning › Bane“, så kan starten efterregistreres.",
+            "TIMING_MANUAL_START_IN_FUTURE": "Ifølge serverens ur ligger dette klokkeslæt i fremtiden."
+          }
         }
       },
       "devices": {
@@ -5025,7 +5103,8 @@
       }
     },
     "marks": {
-      "noMatchGroup": "Uden løb"
+      "noMatchGroup": "Uden løb",
+      "startNumber": "Nr. {{number}}"
     },
     "setup": {
       "title": "Opsæt tidtagning",
@@ -5880,7 +5959,7 @@
       "subtitle": "Vælg et arrangement for at afgøre forespørgsler og tildele materiel"
     },
     "dashboard": {
-      "subtitleProvider": "{{name}} · forespørgsler, tildeling og skader ved dette stævne",
+      "subtitleProvider": "{{name}} · forespørgsler, tildeling og skader ved dette arrangement",
       "closed": "Tildeling lukket",
       "work": {
         "requests_one": "{{count}} forespørgsel venter på afgørelse",
