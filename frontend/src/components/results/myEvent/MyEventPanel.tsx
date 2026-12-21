@@ -2,7 +2,6 @@ import {personalStarts, compareStarts, shiftDirection} from './personalStarts'
 import {formatClockTimeWithSeconds} from '@components/event/info/athleteBoard/common'
 import {Fragment, useCallback, useEffect, useState} from 'react'
 import {Alert, Box, Button, Stack, Typography} from '@mui/material'
-import QrCode2Icon from '@mui/icons-material/QrCode2'
 import {useTranslation} from 'react-i18next'
 import {getMyEvent, getMyEventLinked} from '@api/sdk.gen.ts'
 import {MyEventDto} from '@api/types.gen.ts'
@@ -24,6 +23,7 @@ import EventNoticeBanner from '@components/eventNotice/EventNoticeBanner.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useLocation} from '@tanstack/react-router'
 import {ButtonLink} from '@components/ui'
+import {MyEventEmpty} from './MyEventEmpty.tsx'
 
 function StartChanges({upcoming, stale}: {upcoming: MyEventDto['upcoming']; stale: boolean}) {
     const {t, i18n} = useTranslation()
@@ -67,10 +67,7 @@ function StartChanges({upcoming, stale}: {upcoming: MyEventDto['upcoming']; stal
 const FALLBACK_INTERVAL_SECONDS = 15
 
 const BlockHeading = ({title}: {title: string}) => (
-    <Typography
-        sx={{fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', mb: 0.5}}
-        variant="body2"
-        color="text.secondary">
+    <Typography variant="subtitle2" component="h3" color="text.secondary" sx={{mb: 0.75}}>
         {title}
     </Typography>
 )
@@ -391,18 +388,9 @@ export const MyEventPanel = ({eventId, personId}: {eventId: string; personId?: s
         // Funktion, und die Bänder erklären sich nicht von selbst. Statt einer knappen
         // Warnleiste steht hier ein freundlicher Leerzustand, der den einzigen echten Weg
         // beschreibt: den QR-Code auf dem Teilnehmerband scannen. Eine manuelle Code-Eingabe
-        // gibt es bewusst nicht, also verspricht der Text auch keine.
-        return (
-            <Stack alignItems="center" textAlign="center" gap={1} sx={{py: 6, px: 2}}>
-                <QrCode2Icon sx={{fontSize: 56, color: 'text.secondary'}} />
-                <Typography variant="h6" sx={{fontWeight: 700}}>
-                    {t('myEvent.emptyTitle')}
-                </Typography>
-                <Typography color="text.secondary" sx={{maxWidth: 420}}>
-                    {t('myEvent.emptyHint')}
-                </Typography>
-            </Stack>
-        )
+        // gibt es bewusst nicht, also verspricht der Text auch keine. Darunter der Weg über das
+        // verbundene Konto (siehe MyEventEmpty).
+        return <MyEventEmpty eventId={eventId} />
     }
 
     return (

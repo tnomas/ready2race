@@ -60,7 +60,7 @@
   },
   "notFound": {
     "title": "Page not found",
-    "description": "This address does not exist (anymore). The link may be outdated or contain a typo.",
+    "description": "This address does not exist (any more). The link may be outdated or contain a typo. From the home page you can reach every published event.",
     "home": "Go to start page",
     "appHome": "Go to helper app"
   },
@@ -3378,8 +3378,11 @@
       },
       "submit": "Login",
       "error": {
-        "credentials": "Incorrect credentials",
-        "tooManyRequests": "Too many login requests. Try again later."
+        "credentials": "E-mail address or password is incorrect. A new account must first be activated via the link in the confirmation e-mail.",
+        "tooManyRequests": "Too many sign-in attempts. Please wait a few minutes and try again."
+      },
+      "spectator": {
+        "message": "Just watching? You do not need an account:"
       }
     },
     "settings": {
@@ -3467,11 +3470,12 @@
           "message": "Your email adress has been successfully verified. Your account is now activated."
         },
         "verificationError": {
-          "header": "An error has occurred",
+          "header": "The link could not be confirmed",
           "message": {
-            "notFound": "There is no open registration for this link. Please check that the link is correct or whether the e-mail address has already been confirmed.",
+            "notFound": "There is no pending registration for this link. Usually the e-mail address is already confirmed – then you can sign in right away. If the link has expired, please register again.",
             "unexpected": "Your e-mail address could not be confirmed. Please try again later."
-          }
+          },
+          "registerAgain": "Register again"
         }
       },
       "type": {
@@ -3505,12 +3509,13 @@
         "message": "Your password has been successfully changed."
       },
       "error": {
-        "header": "An error has occurred",
+        "header": "This link is no longer valid",
         "message": {
-          "part1": "An error has occurred when resetting your password.",
-          "part2": "Make sure that you are using the correct and complete link from the email. Only the last link sent is valid. The link is valid for 24 hours."
+          "part1": "The password was not changed.",
+          "part2": "A link is valid for 24 hours and only once; a new link invalidates older ones. Simply request a new one."
         },
-        "invalid": "The form sent was invalid"
+        "invalid": "The form sent was invalid",
+        "requestNew": "Request a new link"
       }
     },
     "materialProvider": "Equipment provider",
@@ -3931,6 +3936,10 @@
       "benefitSubstitute": "Races where you step in as a substitute, too",
       "benefitLive": "Everything updates by itself — no reloading needed",
       "rescan": "Then simply scan the band again."
+    },
+    "failed": {
+      "title": "This code cannot be opened",
+      "message": "The code is unknown or the connection just dropped. Scan the wristband again – if that does not help, the regatta office knows why."
     }
   },
   "qrAppuser": {
@@ -4831,10 +4840,19 @@
       "byCompetitionSection": "By competition"
     },
     "liveMatches": {
-      "noMatches": "No match is scheduled right now.",
+      "noMatches": "No race is coming up right now.",
       "loadFailed": "The matches could not be loaded.",
       "stale": "As of {{time}}",
-      "pendingRound": "Line-up not decided yet"
+      "pendingRound": "Line-up not decided yet",
+      "noMatchesHint": "As soon as a race is called it appears here – the page updates on its own.",
+      "toResults": "View results",
+      "toSchedule": "View schedule",
+      "search": "Search club, name or event",
+      "searchEmpty": "No race matches “{{query}}”.",
+      "searchEmptyHint": "Only current and upcoming races are listed here. Races already finished are under “Results”.",
+      "searchReset": "Clear search",
+      "sectionNow": "Now",
+      "sectionNext": "Up next"
     },
     "clubRanking": {
       "error": "Error loading club rankings"
@@ -4859,7 +4877,13 @@
       "finished": "Finished",
       "upcoming": "Upcoming"
     },
-    "resultPending": "Result to follow"
+    "resultPending": "Result to follow",
+    "card": {
+      "winner": "Winner",
+      "moreWinners_one": "and one more category",
+      "moreWinners_other": "and {{count}} more categories",
+      "moreClubs": "+{{count}}"
+    }
   },
   "webDAV": {
     "infoText": {
@@ -5217,6 +5241,14 @@
       "ownBoat": "own boat",
       "deviates": "deviating",
       "lineProvider": "{{type}} · {{provider}}"
+    },
+    "emptyWhere": "You get the wristband at check-in at the regatta office.",
+    "withoutBand": {
+      "title": "Without a wristband",
+      "login": "Has your club linked your entry to your account? Then sign in and open “My event” without a code.",
+      "askClub": "Your account is not linked to a person yet. Ask your club to invite you – after that it works without a code.",
+      "notHere": "None of your linked persons is entered for this event.",
+      "open": "Open my event for {{name}}"
     }
   },
   "speaker": {

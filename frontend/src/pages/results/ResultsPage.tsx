@@ -25,7 +25,8 @@ import PublicPageHeader, {PublicMetaItem} from '@components/results/PublicPageHe
 import ResultsClubRanking from '@components/results/ResultsClubRanking.tsx'
 import ResultsIndividualRanking from '@components/results/ResultsIndividualRanking.tsx'
 import {MyEventPanel} from '@components/results/myEvent/MyEventPanel.tsx'
-import {initialResultsTab, ResultsTab, resultsTabSearchValue} from './resultsTab.ts'
+import {ResultsTab, resultsTabSearchValue} from './resultsTab.ts'
+import {openingResultsTab} from '@components/results/publicMatchLogic.ts'
 import {formatEventDateRange} from './publicEventsLogic.ts'
 
 export type ChallengeResultsTab = 'club' | 'individual' | 'relative'
@@ -61,17 +62,26 @@ const ResultsPage = () => {
         competition: competitionFromSearch,
         person: personFromSearch,
     } = resultsEventRoute.useSearch()
-    const [activeResultsTab, setActiveResultsTab] = useState<ResultsTab>(
-        initialResultsTab(tabFromSearch),
-    )
+    // Solange niemand einen Reiter gewählt hat, entscheidet die Adresse – und ohne `?tab=` der
+    // Tag: am Wettkampftag öffnet die Seite auf „Live“ (siehe `openingResultsTab`).
+    const [chosenResultsTab, setChosenResultsTab] = useState<ResultsTab | null>(null)
     // Der Reiter steht in der Adresse (?tab=…), damit ein geteilter Link dort landet, wo man war;
     // replace wie beim Wettkampf, der Zurück-Knopf verlässt die Seite.
     const switchResultsTab = (tab: ResultsTab) => {
         setCompetitionSelected(null)
-        setActiveResultsTab(tab)
+        setChosenResultsTab(tab)
         void navigate({
             to: '.',
-            search: prev => ({...prev, competition: undefined, tab: resultsTabSearchValue(tab)}),
+            search: prev => ({
+                ...prev,
+                competition: undefined,
+                // Am Wettkampftag ist „Live“ der Reiter ohne Parameter; die Ergebnisse stehen
+                // dann ausgeschrieben in der Adresse, sonst führte ein Neuladen zurück auf „Live“.
+                tab:
+                    tab === 'latest-results' && openingWithoutSearch !== 'latest-results'
+                        ? 'results'
+                        : resultsTabSearchValue(tab),
+            }),
             replace: true,
         })
     }
@@ -86,11 +96,6 @@ const ResultsPage = () => {
         deps: [eventId],
     })
     const hasProgram = (programData?.length ?? 0) > 0
-    // Solange das Programm noch lädt (oder es keines gibt), existiert der Zeitplan-Reiter nicht —
-    // ein ?tab=schedule-Einstieg fällt dann sauber auf die Ergebnisse zurück, statt die Tabs auf
-    // einen nicht gerenderten Wert zu stellen.
-    const effectiveResultsTab: ResultsTab =
-        activeResultsTab === 'schedule' && !hasProgram ? 'latest-results' : activeResultsTab
 
     const {
         data: eventData,
@@ -120,6 +125,15 @@ const ResultsPage = () => {
               format(date, t('format.date')),
           )
         : null
+
+    const openingWithoutSearch = openingResultsTab(undefined, eventData ?? null, new Date())
+    const activeResultsTab =
+        chosenResultsTab ?? openingResultsTab(tabFromSearch, eventData ?? null, new Date())
+    // Solange das Programm noch lädt (oder es keines gibt), existiert der Zeitplan-Reiter nicht —
+    // ein ?tab=schedule-Einstieg fällt dann sauber auf die Ergebnisse zurück, statt die Tabs auf
+    // einen nicht gerenderten Wert zu stellen.
+    const effectiveResultsTab: ResultsTab =
+        activeResultsTab === 'schedule' && !hasProgram ? 'latest-results' : activeResultsTab
 
     if (eventPending && !eventData) {
         return <LoadingState variant={'page'} />
@@ -223,7 +237,14 @@ const ResultsPage = () => {
                         />
                     </TabPanel>
                     <TabPanel index={'live'} activeTab={effectiveResultsTab}>
-                        <ResultsLiveMatches key={eventId} eventId={eventId} />
+                        <ResultsLiveMatches
+                            key={eventId}
+                            eventId={eventId}
+                            onShowResults={() => switchResultsTab('latest-results')}
+                            onShowSchedule={
+                                hasProgram ? () => switchResultsTab('schedule') : undefined
+                            }
+                        />
                     </TabPanel>
                     {hasProgram && (
                         <TabPanel index={'schedule'} activeTab={effectiveResultsTab}>

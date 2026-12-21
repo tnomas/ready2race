@@ -10,6 +10,7 @@ import {resetPasswordTokenRoute} from '@routes'
 import RequestStatusResponse from '@components/user/RequestStatusResponse.tsx'
 import {SubmitButton} from '@components/form/SubmitButton.tsx'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
+import {ButtonLink} from '@components/ui'
 
 type Form = PasswordFormPart
 
@@ -83,7 +84,17 @@ const ResetPasswordPage = () => {
                 (requestSuccessful === false && (
                     <RequestStatusResponse
                         success={false}
-                        header={t('user.resetPassword.error.header')}>
+                        header={t('user.resetPassword.error.header')}
+                        actions={
+                            <>
+                                <ButtonLink to="/resetPassword" variant="contained">
+                                    {t('user.resetPassword.error.requestNew')}
+                                </ButtonLink>
+                                <ButtonLink to="/login" variant="outlined">
+                                    {t('user.login.login')}
+                                </ButtonLink>
+                            </>
+                        }>
                         <>
                             <Typography textAlign="center">
                                 {t('user.resetPassword.error.message.part1')}

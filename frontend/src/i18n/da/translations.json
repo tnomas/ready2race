@@ -60,7 +60,7 @@
   },
   "notFound": {
     "title": "Siden blev ikke fundet",
-    "description": "Denne adresse findes ikke (længere). Linket er måske forældet eller indeholder en tastefejl.",
+    "description": "Denne adresse findes ikke (længere). Måske er linket forældet eller indeholder en tastefejl. Fra startsiden finder du alle offentliggjorte arrangementer.",
     "home": "Til startsiden",
     "appHome": "Til hjælper-appen"
   },
@@ -3378,8 +3378,11 @@
       },
       "submit": "Log ind",
       "error": {
-        "credentials": "Loginoplysninger er forkerte",
-        "tooManyRequests": "For mange loginforsøg. Prøv igen senere."
+        "credentials": "E-mailadresse eller adgangskode er forkert. En ny konto skal først aktiveres via linket i bekræftelsesmailen.",
+        "tooManyRequests": "For mange loginforsøg. Vent venligst nogle minutter og prøv igen."
+      },
+      "spectator": {
+        "message": "Kun tilskuer? Det kræver ingen konto:"
       }
     },
     "settings": {
@@ -3467,11 +3470,12 @@
           "message": "Din e-mailadresse blev bekræftet. Din konto er nu aktiveret."
         },
         "verificationError": {
-          "header": "Der opstod en fejl",
+          "header": "Linket kunne ikke bekræftes",
           "message": {
-            "notFound": "Der findes ingen åben registrering for dette link. Kontrollér venligst, om linket er korrekt, eller om e-mailadressen allerede er bekræftet.",
+            "notFound": "Der er ingen åben registrering til dette link. Oftest er e-mailadressen allerede bekræftet – så kan du logge ind med det samme. Er linket udløbet, så registrér dig venligst igen.",
             "unexpected": "Din e-mailadresse kunne ikke bekræftes. Prøv venligst igen senere."
-          }
+          },
+          "registerAgain": "Registrér igen"
         }
       },
       "type": {
@@ -3505,12 +3509,13 @@
         "message": "Din adgangskode blev ændret."
       },
       "error": {
-        "header": "Der opstod en fejl",
+        "header": "Dette link gælder ikke længere",
         "message": {
-          "part1": "Der opstod en fejl ved nulstilling af din adgangskode.",
-          "part2": "Kontrollér, at du bruger det korrekte og komplette link fra e-mailen. Kun det senest sendte link er gyldigt. Linket er gyldigt i 24 timer."
+          "part1": "Adgangskoden blev ikke ændret.",
+          "part2": "Et link gælder i 24 timer og kun én gang; et nyt link gør ældre ugyldige. Bed blot om et nyt."
         },
-        "invalid": "Den sendte formular var ugyldig"
+        "invalid": "Den sendte formular var ugyldig",
+        "requestNew": "Bed om et nyt link"
       }
     },
     "materialProvider": "Materieludlejer",
@@ -3931,6 +3936,10 @@
       "benefitSubstitute": "Også løb, hvor du er sat ind som reserve",
       "benefitLive": "Alt opdaterer sig selv — ingen genindlæsning",
       "rescan": "Scan derefter blot båndet igen."
+    },
+    "failed": {
+      "title": "Denne kode kan ikke åbnes",
+      "message": "Koden er ukendt, eller forbindelsen er væk lige nu. Scan armbåndet igen – hjælper det ikke, kender regattakontoret årsagen."
     }
   },
   "qrAppuser": {
@@ -4831,10 +4840,19 @@
       "byCompetitionSection": "Efter konkurrence"
     },
     "liveMatches": {
-      "noMatches": "Der er ingen løb planlagt lige nu.",
+      "noMatches": "Der er ingen løb på vej lige nu.",
       "loadFailed": "Løbene kunne ikke indlæses.",
       "stale": "Opdateret {{time}}",
-      "pendingRound": "Holdopstillingen er endnu ikke fastlagt"
+      "pendingRound": "Holdopstillingen er endnu ikke fastlagt",
+      "noMatchesHint": "Så snart et løb kaldes frem, vises det her – siden opdaterer sig selv.",
+      "toResults": "Se resultater",
+      "toSchedule": "Se tidsplan",
+      "search": "Søg klub, navn eller løb",
+      "searchEmpty": "Intet løb passer til “{{query}}”.",
+      "searchEmptyHint": "Her står kun igangværende og kommende løb. Afsluttede løb findes under “Resultater”.",
+      "searchReset": "Ryd søgning",
+      "sectionNow": "Nu",
+      "sectionNext": "Næste"
     },
     "clubRanking": {
       "error": "Fejl ved indlæsning af klubrangliste"
@@ -4859,7 +4877,13 @@
       "finished": "Afsluttet",
       "upcoming": "Kommende"
     },
-    "resultPending": "Resultat følger"
+    "resultPending": "Resultat følger",
+    "card": {
+      "winner": "Vinder",
+      "moreWinners_one": "og én kategori mere",
+      "moreWinners_other": "og {{count}} kategorier mere",
+      "moreClubs": "+{{count}}"
+    }
   },
   "webDAV": {
     "infoText": {
@@ -5217,6 +5241,14 @@
       "ownBoat": "egen båd",
       "deviates": "afvigende",
       "lineProvider": "{{type}} · {{provider}}"
+    },
+    "emptyWhere": "Du får armbåndet ved check-in i regattakontoret.",
+    "withoutBand": {
+      "title": "Uden armbånd",
+      "login": "Har din klub knyttet din tilmelding til din konto? Så log ind og åbn “Mit event” uden kode.",
+      "askClub": "Din konto er endnu ikke knyttet til en person. Bed din klub om at invitere dig – derefter virker det uden kode.",
+      "notHere": "Ingen af dine tilknyttede personer er tilmeldt dette arrangement.",
+      "open": "Åbn mit event for {{name}}"
     }
   },
   "speaker": {

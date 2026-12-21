@@ -3,7 +3,7 @@ import {useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useFeedback} from '@utils/hooks.ts'
 import {FormContainer, useForm} from 'react-hook-form-mui'
-import {Box, Stack, Typography} from '@mui/material'
+import {Alert, Box, Stack, Typography} from '@mui/material'
 import SimpleFormLayout from '@components/SimpleFormLayout.tsx'
 import AccountHint from '@components/user/AccountHint.tsx'
 import {SubmitButton} from '@components/form/SubmitButton.tsx'
@@ -22,11 +22,15 @@ const LoginPage = () => {
     const feedback = useFeedback()
 
     const [submitting, setSubmitting] = useState(false)
+    // Die Absage bleibt im Formular stehen, bis der nächste Versuch läuft: eine Einblendung, die
+    // nach Sekunden verschwindet, liest niemand, der gerade sein Passwort sucht.
+    const [failure, setFailure] = useState<string | null>(null)
 
     const formContext = useForm<Form>()
 
     const handleSubmit = async (formData: Form) => {
         const captured: {response?: Response} = {}
+        setFailure(null)
         const {data, error} = await runRequest(setSubmitting, async () => {
             const result = await userLogin({body: formData})
             captured.response = result.response
@@ -40,11 +44,11 @@ const LoginPage = () => {
             feedback.error(t('common.error.network'))
         } else if (error) {
             if (error.status.value === 429) {
-                feedback.error(t('user.login.error.tooManyRequests'))
+                setFailure(t('user.login.error.tooManyRequests'))
             } else if (error.status.value === 500) {
                 feedback.error(t('common.error.unexpected'))
             } else {
-                feedback.error(t('user.login.error.credentials'))
+                setFailure(t('user.login.error.credentials'))
             }
         }
     }
@@ -53,11 +57,18 @@ const LoginPage = () => {
         <SimpleFormLayout
             maxWidth={440}
             below={
-                <AccountHint message={t('user.login.signUp.message')}>
-                    <TextLink to="/registration" variant={'body2'}>
-                        {t('user.login.signUp.link')}
-                    </TextLink>
-                </AccountHint>
+                <Stack spacing={1}>
+                    <AccountHint message={t('user.login.signUp.message')}>
+                        <TextLink to="/registration" variant={'body2'}>
+                            {t('user.login.signUp.link')}
+                        </TextLink>
+                    </AccountHint>
+                    <AccountHint message={t('user.login.spectator.message')}>
+                        <TextLink to="/results" variant={'body2'}>
+                            {t('landing.liveEventsLink')}
+                        </TextLink>
+                    </AccountHint>
+                </Stack>
             }>
             <Box sx={{mb: 3}}>
                 <Typography variant="h1" textAlign="center">
@@ -66,6 +77,11 @@ const LoginPage = () => {
             </Box>
             <FormContainer formContext={formContext} onSuccess={handleSubmit}>
                 <Stack spacing={3}>
+                    {failure && (
+                        <Alert severity="error" role="alert">
+                            {failure}
+                        </Alert>
+                    )}
                     <FormInputText name="email" label={t('user.email.email')} required />
                     <Box sx={{display: 'flex', flexDirection: 'column'}}>
                         <FormInputPassword

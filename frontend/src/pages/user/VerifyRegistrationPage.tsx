@@ -6,6 +6,7 @@ import Throbber from '@components/Throbber.tsx'
 import SimpleFormLayout from '@components/SimpleFormLayout.tsx'
 import {useTranslation} from 'react-i18next'
 import RequestStatusResponse from '@components/user/RequestStatusResponse.tsx'
+import {ButtonLink} from '@components/ui'
 
 // TODO: validate/sanitize basepath (also in routes.tsx)
 const basepath = document.getElementById('ready2race-root')!.dataset.basepath
@@ -51,7 +52,14 @@ const VerifyRegistrationPage = () => {
                             ? t('user.registration.requested.verified.header')
                             : t('user.registration.requested.verificationError.header')
                     }
-                    showLoginNavigation>
+                    showLoginNavigation
+                    actions={
+                        requestResult !== 'Success' && (
+                            <ButtonLink to="/registration" variant="outlined">
+                                {t('user.registration.requested.verificationError.registerAgain')}
+                            </ButtonLink>
+                        )
+                    }>
                     <Typography textAlign="center">
                         {requestResult === 'Success'
                             ? t('user.registration.requested.verified.message')

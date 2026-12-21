@@ -3,7 +3,8 @@ import {Box, Card, CardActionArea, CardContent, Chip, Stack, Typography} from '@
 import {format} from 'date-fns'
 import {useTranslation} from 'react-i18next'
 import {MatchChip} from '@components/event/match/matchStatusChip.ts'
-import {ChevronRight} from '@mui/icons-material'
+import {ChevronRight, EmojiEventsOutlined} from '@mui/icons-material'
+import {cardWinners, clubsOnCard, startTimeLabel} from './publicMatchLogic.ts'
 import {primaryTextColor} from '../../theme/themeColors.ts'
 import StatusChip from '@components/event/match/StatusChip.tsx'
 
@@ -42,7 +43,15 @@ type Props<M extends ResultsMatchInfo> = {
      * und sollen deshalb nicht durchgestrichen werden.
      */
     cancelled?: boolean
+    /**
+     * Die Vereine des Laufs als zurückgenommene Zeile – für die Live-Liste, in der Zuschauer
+     * nach „ihrem“ Boot suchen. Auf Ergebnis-Karten steht stattdessen der Sieger.
+     */
+    showClubs?: boolean
 }
+
+/** Höchstens so viele Sieger-Zeilen trägt eine Karte; der Rest wird gezählt. */
+const MAX_WINNER_LINES = 2
 
 /**
  * Die Karte eines Laufs auf der öffentlichen Ergebnisseite (Reiter „Ergebnisse" und „Live").
@@ -64,8 +73,9 @@ const ResultsMatchCard = <M extends ResultsMatchInfo>({
     disabled = false,
     note,
     cancelled = false,
+    showClubs = false,
 }: Props<M>) => {
-    const {t} = useTranslation()
+    const {t, i18n} = useTranslation()
 
     const strikethrough = cancelled ? {textDecoration: 'line-through'} : undefined
     // "Zeitfahren" als Runde und "Zeitfahren" als Laufname: einmal reicht.
@@ -89,10 +99,26 @@ const ResultsMatchCard = <M extends ResultsMatchInfo>({
 
     const roundLine = [match.roundName, matchName].filter(Boolean).join(' · ')
 
+    // Wer gewonnen hat, steht schon auf der Karte – nur bei einem Ergebnis, das Werte trägt.
+    const winners = 'updatedAt' in match && !pending ? cardWinners(match.teams) : []
+    const clubs = showClubs ? clubsOnCard(match.teams) : {names: [], more: 0}
+    const startTime = match.startTime ? new Date(match.startTime) : null
+
     const content = (
         <CardContent sx={{px: {xs: 2, sm: 2.5}, py: 1.75, '&:last-child': {pb: 1.75}}}>
-            <Box sx={{display: 'flex', alignItems: 'flex-start', columnGap: 1.5}}>
-                <Box sx={{flex: 1, minWidth: 0}}>
+            {/* Telefon: Zustand in einer eigenen Zeile über dem Namen, damit der Name die ganze
+                Breite behält; ab sm rechts neben dem Namen. */}
+            <Box
+                sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                        xs: 'minmax(0, 1fr) auto',
+                        sm: 'minmax(0, 1fr) auto auto',
+                    },
+                    alignItems: 'start',
+                    columnGap: 1.5,
+                }}>
+                <Box sx={{minWidth: 0, gridRow: {xs: 2, sm: 1}, gridColumn: 1}}>
                     {competition && (
                         <Stack
                             direction={'row'}
@@ -127,13 +153,77 @@ const ResultsMatchCard = <M extends ResultsMatchInfo>({
                             {roundLine}
                         </Typography>
                     )}
-                    {match.startTime && (
+                    {startTime && (
                         <Typography
                             variant={'body2'}
                             color={'text.secondary'}
                             sx={{fontVariantNumeric: 'tabular-nums', mt: 0.25}}>
-                            {format(new Date(match.startTime), t('format.datetime'))}
+                            {startTimeLabel(
+                                startTime,
+                                new Date(),
+                                i18n.language,
+                                format(startTime, t('format.time')),
+                            )}
                         </Typography>
+                    )}
+                    {clubs.names.length > 0 && (
+                        <Typography
+                            variant={'body2'}
+                            color={'text.secondary'}
+                            sx={{overflowWrap: 'anywhere', mt: 0.25}}>
+                            {clubs.names.join(', ')}
+                            {clubs.more > 0 &&
+                                ` ${t('results.card.moreClubs', {count: clubs.more})}`}
+                        </Typography>
+                    )}
+                    {winners.length > 0 && (
+                        <Stack spacing={0.25} sx={{mt: 0.75}}>
+                            {winners.slice(0, MAX_WINNER_LINES).map((winner, index) => (
+                                <Stack
+                                    key={index}
+                                    direction={'row'}
+                                    spacing={0.75}
+                                    sx={{alignItems: 'flex-start'}}>
+                                    <EmojiEventsOutlined
+                                        titleAccess={t('results.card.winner')}
+                                        sx={{
+                                            fontSize: 18,
+                                            mt: '2px',
+                                            flexShrink: 0,
+                                            color: theme => primaryTextColor(theme),
+                                        }}
+                                    />
+                                    <Typography variant={'body2'} sx={{overflowWrap: 'anywhere'}}>
+                                        {winner.category && (
+                                            <Box component={'span'} sx={{color: 'text.secondary'}}>
+                                                {winner.category}:{' '}
+                                            </Box>
+                                        )}
+                                        <Box component={'span'} sx={{fontWeight: 600}}>
+                                            {winner.club}
+                                        </Box>
+                                        {winner.time && (
+                                            <Box
+                                                component={'span'}
+                                                sx={{
+                                                    color: 'text.secondary',
+                                                    fontVariantNumeric: 'tabular-nums',
+                                                }}>
+                                                {' · '}
+                                                {winner.time}
+                                            </Box>
+                                        )}
+                                    </Typography>
+                                </Stack>
+                            ))}
+                            {winners.length > MAX_WINNER_LINES && (
+                                <Typography variant={'body2'} color={'text.secondary'}>
+                                    {t('results.card.moreWinners', {
+                                        count: winners.length - MAX_WINNER_LINES,
+                                    })}
+                                </Typography>
+                            )}
+                        </Stack>
                     )}
                     {note && (
                         <Typography
@@ -148,11 +238,14 @@ const ResultsMatchCard = <M extends ResultsMatchInfo>({
                 <Box
                     sx={{
                         display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'flex-end',
+                        flexDirection: {xs: 'row', sm: 'column'},
+                        flexWrap: 'wrap',
+                        alignItems: {xs: 'center', sm: 'flex-end'},
                         gap: 0.5,
-                        flexShrink: 0,
-                        maxWidth: '50%',
+                        gridRow: 1,
+                        gridColumn: {xs: 1, sm: 2},
+                        mb: {xs: 0.75, sm: 0},
+                        '&:empty': {display: 'none'},
                     }}>
                     <StatusChip chip={statusChip ?? null} />
                     <StatusChip chip={secondaryChip ?? null} />
@@ -175,7 +268,12 @@ const ResultsMatchCard = <M extends ResultsMatchInfo>({
                 {!inactive && (
                     <ChevronRight
                         aria-hidden
-                        sx={{color: 'text.secondary', alignSelf: 'center', flexShrink: 0}}
+                        sx={{
+                            color: 'text.secondary',
+                            alignSelf: 'center',
+                            gridColumn: {xs: 2, sm: 3},
+                            gridRow: {xs: '1 / span 2', sm: 1},
+                        }}
                     />
                 )}
             </Box>

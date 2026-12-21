@@ -60,7 +60,7 @@
   },
   "notFound": {
     "title": "Seite nicht gefunden",
-    "description": "Diese Adresse gibt es nicht (mehr). Vielleicht ist der Link veraltet oder enthält einen Tippfehler.",
+    "description": "Diese Adresse gibt es nicht (mehr). Vielleicht ist der Link veraltet oder enthält einen Tippfehler. Von der Startseite aus finden Sie jede veröffentlichte Veranstaltung.",
     "home": "Zur Startseite",
     "appHome": "Zur Helfer-App"
   },
@@ -3378,8 +3378,11 @@
       },
       "submit": "Anmelden",
       "error": {
-        "credentials": "Logindaten inkorrekt",
-        "tooManyRequests": "Zu viele Anmeldeversuche. Versuchen Sie es später erneut."
+        "credentials": "E-Mail-Adresse oder Passwort stimmt nicht. Ein neues Konto muss zuerst über den Link in der Bestätigungs-E-Mail aktiviert werden.",
+        "tooManyRequests": "Zu viele Anmeldeversuche. Bitte warten Sie einige Minuten und versuchen Sie es dann erneut."
+      },
+      "spectator": {
+        "message": "Nur zuschauen? Dafür brauchen Sie kein Konto:"
       }
     },
     "settings": {
@@ -3467,11 +3470,12 @@
           "message": "Ihre E-Mail-Adresse wurde erfolgreich bestätigt. Ihr Konto ist nun aktiviert."
         },
         "verificationError": {
-          "header": "Es ist ein Fehler aufgetreten",
+          "header": "Der Link ließ sich nicht bestätigen",
           "message": {
-            "notFound": "Für diesen Link gibt es keine offene Registrierung. Bitte überprüfen Sie, ob der Link korrekt ist oder ob die E-Mail-Adresse bereits bestätigt wurde.",
+            "notFound": "Zu diesem Link gibt es keine offene Registrierung. Meist ist die E-Mail-Adresse schon bestätigt – dann können Sie sich direkt anmelden. Ist der Link abgelaufen, registrieren Sie sich bitte noch einmal.",
             "unexpected": "Ihre E-Mail-Adresse konnte nicht bestätigt werden. Bitte versuchen Sie es später erneut."
-          }
+          },
+          "registerAgain": "Neu registrieren"
         }
       },
       "type": {
@@ -3505,12 +3509,13 @@
         "message": "Ihr Passwort wurde erfolgreich geändert."
       },
       "error": {
-        "header": "Ein Fehler ist aufgetreten",
+        "header": "Dieser Link gilt nicht mehr",
         "message": {
-          "part1": "Beim Zurücksetzen Ihres Passworts ist ein Fehler aufgetreten.",
-          "part2": "Prüfen Sie, ob Sie den korrekten und vollständigen Link aus der E-Mail verwenden. Nur der zuletzt versendete Link ist gültig. Der Link ist 24 Stunden lang gültig."
+          "part1": "Das Passwort wurde nicht geändert.",
+          "part2": "Ein Link gilt 24 Stunden und nur einmal; ein neuer Link macht ältere ungültig. Fordern Sie einfach einen neuen an."
         },
-        "invalid": "Das versendete Formular war fehlerhaft"
+        "invalid": "Das versendete Formular war fehlerhaft",
+        "requestNew": "Neuen Link anfordern"
       }
     },
     "materialProvider": "Materialanbieter",
@@ -3931,6 +3936,10 @@
       "benefitSubstitute": "Auch Läufe, in denen du als Ersatz eingesetzt bist",
       "benefitLive": "Alles aktualisiert sich von selbst — kein Neuladen nötig",
       "rescan": "Danach einfach das Band noch einmal scannen."
+    },
+    "failed": {
+      "title": "Dieser Code lässt sich nicht öffnen",
+      "message": "Der Code ist unbekannt oder die Verbindung ist gerade weg. Scanne das Band noch einmal – hilft das nicht, kennt die Meldestelle den Grund."
     }
   },
   "qrAppuser": {
@@ -4830,10 +4839,19 @@
       "byCompetitionSection": "Nach Wettkampf"
     },
     "liveMatches": {
-      "noMatches": "Zurzeit ist kein Lauf angesetzt.",
+      "noMatches": "Gerade steht kein Lauf an.",
       "loadFailed": "Die Läufe konnten nicht geladen werden.",
       "stale": "Stand von {{time}}",
-      "pendingRound": "Aufstellung steht noch nicht fest"
+      "pendingRound": "Aufstellung steht noch nicht fest",
+      "noMatchesHint": "Sobald ein Lauf aufgerufen wird, erscheint er hier – die Seite aktualisiert sich von selbst.",
+      "toResults": "Ergebnisse ansehen",
+      "toSchedule": "Zeitplan ansehen",
+      "search": "Verein, Name oder Wettkampf suchen",
+      "searchEmpty": "Kein Lauf passt zu „{{query}}“.",
+      "searchEmptyHint": "Hier stehen nur laufende und anstehende Läufe. Schon gefahrene Läufe finden Sie unter „Ergebnisse“.",
+      "searchReset": "Suche löschen",
+      "sectionNow": "Jetzt",
+      "sectionNext": "Als Nächstes"
     },
     "clubRanking": {
       "error": "Fehler beim Laden der Vereinsrangliste"
@@ -4858,7 +4876,13 @@
       "finished": "Beendet",
       "upcoming": "Anstehend"
     },
-    "resultPending": "Ergebnis folgt"
+    "resultPending": "Ergebnis folgt",
+    "card": {
+      "winner": "Sieg",
+      "moreWinners_one": "und eine weitere Wertung",
+      "moreWinners_other": "und {{count}} weitere Wertungen",
+      "moreClubs": "+{{count}}"
+    }
   },
   "webDAV": {
     "infoText": {
@@ -5216,6 +5240,14 @@
       "ownBoat": "eigenes Boot",
       "deviates": "abweichend",
       "lineProvider": "{{type}} · {{provider}}"
+    },
+    "emptyWhere": "Das Band bekommst du beim Check-in in der Meldestelle.",
+    "withoutBand": {
+      "title": "Ohne Band",
+      "login": "Hat dein Verein deinen Eintrag mit deinem Konto verbunden? Dann melde dich an und öffne „Mein Event“ ohne Code.",
+      "askClub": "Dein Konto ist noch mit keiner Person verbunden. Bitte deinen Verein, dich einzuladen – danach geht es ohne Code.",
+      "notHere": "Keine deiner verbundenen Personen ist zu dieser Veranstaltung gemeldet.",
+      "open": "Mein Event von {{name}} öffnen"
     }
   },
   "speaker": {

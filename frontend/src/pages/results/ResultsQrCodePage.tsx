@@ -1,15 +1,14 @@
 import {useState} from 'react'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {checkQrCode} from '@api/sdk.gen.ts'
-import {Box, Stack, Typography} from '@mui/material'
+import {Box, Card, Stack, Typography} from '@mui/material'
 import QrCode2Icon from '@mui/icons-material/QrCode2'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import {useTranslation} from 'react-i18next'
 import {resultsQRCodeRoute, router} from '@routes'
-import Throbber from '@components/Throbber.tsx'
 import {rememberMyEventCode} from '@utils/myEventStorage.ts'
 import {qrScanOutcome} from './qrScanOutcome.ts'
-import {ButtonLink} from '@components/ui'
+import {ButtonLink, ErrorState, LoadingState} from '@components/ui'
 
 /**
  * Die einladende Hinweisansicht für ein noch unverknüpftes Band: Wer vor dem Check-in
@@ -35,7 +34,7 @@ const UnlinkedQrHint = () => {
             gap={1.5}
             sx={{py: 6, px: 2, maxWidth: 480, mx: 'auto'}}>
             <QrCode2Icon sx={{fontSize: 56, color: 'text.secondary'}} />
-            <Typography variant="h6" sx={{fontWeight: 700}}>
+            <Typography variant="h2" component="h1">
                 {t('qrCode.unlinked.title')}
             </Typography>
             <Typography color="text.secondary">{t('qrCode.unlinked.intro')}</Typography>
@@ -49,7 +48,7 @@ const UnlinkedQrHint = () => {
             </Stack>
             <Typography color="text.secondary">{t('qrCode.unlinked.rescan')}</Typography>
             <ButtonLink to={'/results'} variant={'contained'}>
-                {t('common.back')}
+                {t('landing.liveEventsLink')}
             </ButtonLink>
         </Stack>
     )
@@ -66,8 +65,9 @@ const ResultsQrCodePage = () => {
     // Ein unverknüpftes Band ist ein erwarteter Zustand (Backend: 204 ohne Inhalt) und
     // bekommt eine eigene Ansicht — nur echte Fehlerantworten bleiben eine Fehlermeldung.
     const [unlinked, setUnlinked] = useState(false)
+    const [failed, setFailed] = useState(false)
 
-    const {pending} = useFetch(signal => checkQrCode({signal, path: {qrCodeId: qrCode}}), {
+    const {pending, reload} = useFetch(signal => checkQrCode({signal, path: {qrCodeId: qrCode}}), {
         onResponse: response => {
             const outcome = qrScanOutcome({
                 data: response.data,
@@ -76,9 +76,11 @@ const ResultsQrCodePage = () => {
             })
             switch (outcome.kind) {
                 case 'unlinked':
+                    setFailed(false)
                     setUnlinked(true)
                     break
                 case 'error':
+                    setFailed(true)
                     feedback.error(
                         t('common.load.error.single', {
                             entity: t('qrCode.qrCode'),
@@ -113,16 +115,34 @@ const ResultsQrCodePage = () => {
         return <UnlinkedQrHint />
     }
 
+    if (pending) {
+        return <LoadingState variant={'page'} />
+    }
+
+    // Ein Code, den es nicht gibt, oder ein Abruf, der scheitert: sagen, was los ist, und beide
+    // Auswege anbieten – noch einmal versuchen (Funkloch) oder ohne Band weiter zu den Ergebnissen.
     return (
-        <Box sx={{display: 'flex', justifyContent: 'center', p: 2}}>
-            {pending ? (
-                <Throbber />
-            ) : (
-                <ButtonLink to={'/results'} variant={'contained'}>
-                    {t('common.back')}
+        <Card sx={{maxWidth: 480, mx: 'auto', mt: 2, px: 2, pt: 3}}>
+            <Typography variant="h2" component="h1" textAlign="center">
+                {t('qrCode.failed.title')}
+            </Typography>
+            <ErrorState
+                message={t('qrCode.failed.message')}
+                onRetry={
+                    failed
+                        ? () => {
+                              setFailed(false)
+                              reload()
+                          }
+                        : undefined
+                }
+            />
+            <Box sx={{display: 'flex', justifyContent: 'center', pb: 3}}>
+                <ButtonLink to={'/results'} variant={'outlined'}>
+                    {t('landing.liveEventsLink')}
                 </ButtonLink>
-            )}
-        </Box>
+            </Box>
+        </Card>
     )
 }
 export default ResultsQrCodePage
