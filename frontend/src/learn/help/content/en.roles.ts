@@ -23,9 +23,9 @@ export const roles: HelpContent['roles'] = {
     },
     athlete: {
         name: 'Athlete',
-        lead: 'You race yourself. Your club has registered you; you want to know when and where it is your turn. The code on your wristband opens your personal schedule – without an account.',
+        lead: 'You race yourself. Your club has entered you; you want to know when and where it is your turn. The code on your wristband opens your personal schedule – without an account.',
         before: [
-            'Ask your club which competitions you are registered for.',
+            'Ask your club which competitions you are entered for.',
             'Find out which requirements the event demands, and bring the proof with you.',
         ],
         during: [
@@ -37,30 +37,30 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'The start number applies to one race. In the final you may wear a different one than in the heat.',
             'Depending on the event, you may not start without completed requirements.',
-            'You cannot make a substitution yourself. Your club does that through the registration office.',
+            'You cannot make a substitution yourself. Your club does that through the race office.',
         ],
         keywords: 'rower sportsman sportswoman participant competitor starter racer',
     },
     club: {
-        name: 'Club (registering person)',
-        lead: 'You register the athletes of your club. You maintain the people once, register them for competitions, request rental equipment and receive the invoice.',
+        name: 'Club (entering person)',
+        lead: 'You enter the athletes of your club. You maintain the people once, enter them for competitions, request rental equipment and receive the invoice.',
         before: [
             'Create your account and wait for your club to be approved.',
             'Maintain your people: name, year of birth, gender.',
-            'Register in good time before the registration deadline. Until then you can change everything.',
-            'After the registration deadline, check your invoice and transfer the money.',
+            'Enter in good time before the entry deadline. Until then you can change everything.',
+            'After the entry deadline, check your invoice and transfer the money.',
         ],
         during: [
-            'Report dropouts and changes in the boat to the registration office. It enters the substitution or deregistration.',
+            'Report dropouts and changes in the boat to the race office. It enters the substitution or withdrawal.',
             'Results and schedule of your teams are in the event and on the public page.',
         ],
         after: [
             'You find results and certificates of your teams in the event under “[[apps.areas.clubResults]]”.',
         ],
         pitfalls: [
-            'Published does not mean that registration is open: the registration period is a separate setting.',
-            'After the registration deadline, registered teams are binding.',
-            'Lists show the clubs of the people in the boat, not the club that registered.',
+            'Published does not mean that entries are open: the entry period is a separate setting.',
+            'After the entry deadline, entered teams are binding.',
+            'Lists show the clubs of the people in the boat, not the club that entered.',
             'Without an email address on the person you cannot link them to an account.',
         ],
         keywords: 'club representative club official coach team manager captain entries secretary',
@@ -69,14 +69,14 @@ export const roles: HelpContent['roles'] = {
         name: 'Helper',
         lead: 'You lend a hand on race day: at check-in, at handing out, at a timing station. You work with a phone in the helper app and only see what belongs to your task.',
         before: [
-            'Accept the invitation and log in once.',
+            'Accept the invitation and sign in once.',
             'Open the helper app and add it to the home screen of your phone.',
             'Look under “[[app.assignments.title]]” to see when and where you are assigned.',
         ],
         during: [
             'Come with a charged phone. Allow access to the camera.',
             'Scan the wristband, read name and state, and confirm with the large button.',
-            'Unclear case? Send the person to the registration office instead of guessing.',
+            'Unclear case? Send the person to the race office instead of guessing.',
         ],
         after: ['Log out when you return a borrowed device.'],
         pitfalls: [
@@ -86,22 +86,22 @@ export const roles: HelpContent['roles'] = {
         keywords: 'volunteer volunteering marshal checkin station scan',
     },
     raceOffice: {
-        name: 'Race office and registration office',
-        lead: 'You are the point of contact for clubs. You keep an eye on the registration period, check registrations and requirements, enter substitutions and deregistrations and finalize the registrations.',
+        name: 'Race office',
+        lead: 'You are the point of contact for clubs. You keep an eye on the entry period, check entries and requirements, enter substitutions and withdrawals and finalize the entries.',
         before: [
-            'Check the registration period and the participant requirements.',
-            'Answer questions from the clubs and look through incoming registrations.',
-            'Finalize the registrations after the registration deadline.',
+            'Check the entry period and the participant requirements.',
+            'Answer questions from the clubs and look through incoming entries.',
+            'Finalize the entries after the entry deadline.',
         ],
         during: [
-            'Enter substitutions and deregistrations at once so that start lists are right.',
+            'Enter substitutions and withdrawals at once so that start lists are right.',
             'Tick off requirements that are handed in on the day.',
-            'Finalize again after late registrations – keeping the numbers.',
+            'Finalize again after late entries – keeping the numbers.',
         ],
         after: ['Clear up open requirements and questions about invoices with finance.'],
         pitfalls: [
-            'Newly registered teams do not start before you have finalized again.',
-            'A deregistration does not cancel a fee.',
+            'Newly entered teams do not start before you have finalized again.',
+            'A withdrawal does not cancel a fee.',
             'A substitution applies from a round. Check that it is the right one.',
         ],
         keywords:
@@ -128,7 +128,7 @@ export const roles: HelpContent['roles'] = {
         ],
         pitfalls: [
             'The round planning is only the plan. Races with teams only exist once the round is created.',
-            'Without finalized registrations no round can be created.',
+            'Without finalized entries no round can be created.',
             'Automation never calls races without a place in the schedule.',
         ],
         keywords:
@@ -233,19 +233,19 @@ export const roles: HelpContent['roles'] = {
     },
     cash: {
         name: 'Finance',
-        lead: 'You bill the registration fees. You store bank account and payment terms, produce the invoices after the registration deadline and record payments.',
+        lead: 'You bill the entry fees. You store bank account and payment terms, produce the invoices after the entry deadline and record payments.',
         before: [
             'Check bank account, contact, invoice prefix and payment terms.',
-            'After the registration deadline, produce the invoices for the registrations.',
+            'After the entry deadline, produce the invoices for the entries.',
         ],
         during: [
-            'Produce the invoices for late registrations when late registration is closed.',
+            'Produce the invoices for late entries when late entry is closed.',
             'Record cash payments right away.',
         ],
         after: ['Reconcile incoming payments and follow up on open invoices.'],
         pitfalls: [
             'The invoice goes to the accounts of the club, not to a separate billing address.',
-            'Deregistrations do not change the invoice.',
+            'Withdrawals do not change the invoice.',
             'The app does not bill rental equipment.',
         ],
         keywords: 'treasurer cashier finances accounting bookkeeping invoice billing',
@@ -256,7 +256,7 @@ export const roles: HelpContent['roles'] = {
         before: [
             'Maintain your fleet.',
             'Create your offers as soon as the event has invited you.',
-            'Decide the requests and close requests before the registrations are finalized.',
+            'Decide the requests and close requests before the entries are finalized.',
             'Assign the items.',
         ],
         during: [
@@ -268,7 +268,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'Nobody moves up automatically.',
             'Damage that takes an item out of service does not change any assignment. You do that with an exception per race.',
-            'If a club withdraws its registration, it also gives up its requests.',
+            'If a club withdraws its entry, it also gives up its requests.',
         ],
         keywords: 'rental hire boat hire rental boats fleet lender supplier',
     },

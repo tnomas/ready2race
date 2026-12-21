@@ -431,7 +431,7 @@ const EventRegistrationCreatePage = () => {
             clearTimeout(timer)
             subscription.unsubscribe()
         }
-    }, [watch, draftStorageKey, formContext])
+    }, [watch, draftStorageKey, draftOwner, formContext])
 
     const resumeDraft = () => {
         if (!offeredDraft) return

@@ -37,7 +37,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'Startnummeret gælder for ét løb. I finalen kan du have et andet end i det indledende heat.',
             'Uden godkendt dokumentation må du, alt efter arrangementet, ikke starte.',
-            'Du kan ikke selv foretage en ombytning. Det gør din klub via tilmeldingskontoret.',
+            'Du kan ikke selv foretage en ombytning. Det gør din klub via regattakontoret.',
         ],
         keywords: 'roer udøver sportsudøver deltager starter aktiv aktive',
     },
@@ -51,7 +51,7 @@ export const roles: HelpContent['roles'] = {
             'Tjek din faktura efter tilmeldingsfristen, og overfør beløbet.',
         ],
         during: [
-            'Frafald og udskiftninger i båden melder du til tilmeldingskontoret. Det registrerer ombytningen eller afmeldingen.',
+            'Frafald og udskiftninger i båden melder du til regattakontoret. Det registrerer ombytningen eller afmeldingen.',
             'Dine holds resultater og tidsplan står i arrangementet og på den offentlige side.',
         ],
         after: [
@@ -77,7 +77,7 @@ export const roles: HelpContent['roles'] = {
         during: [
             'Kom med en opladet telefon. Giv adgang til kameraet.',
             'Scan armbåndet, læs navn og tilstand, og bekræft med den store knap.',
-            'Uklart tilfælde? Send personen til tilmeldingskontoret i stedet for at gætte.',
+            'Uklart tilfælde? Send personen til regattakontoret i stedet for at gætte.',
         ],
         after: ['Log ud, når du afleverer en lånt enhed.'],
         pitfalls: [
@@ -87,7 +87,7 @@ export const roles: HelpContent['roles'] = {
         keywords: 'frivillig frivillige official volunteer checkin post scanne',
     },
     raceOffice: {
-        name: 'Regattakontor og tilmeldingskontor',
+        name: 'Regattakontor',
         lead: 'Du er klubbernes kontaktpunkt. Du holder øje med tilmeldingsperioden, kontrollerer tilmeldinger og dokumentation, registrerer ombytninger og afmeldinger og færdiggør tilmeldingerne.',
         before: [
             'Tjek tilmeldingsperiode og deltagerbetingelser.',
@@ -251,7 +251,7 @@ export const roles: HelpContent['roles'] = {
         keywords: 'kasserer økonomi økonomiansvarlig regnskab bogholderi faktura',
     },
     provider: {
-        name: 'Materieludlejer',
+        name: 'Materieludbyder',
         lead: 'Du udlejer både og udstyr. Du vedligeholder din flåde, laver tilbud til hvert arrangement, afgør klubbernes forespørgsler, tildeler stykker og registrerer skader.',
         before: [
             'Vedligehold din flåde.',
@@ -291,11 +291,11 @@ export const roles: HelpContent['roles'] = {
     },
     operator: {
         name: 'Platformens operatør',
-        lead: 'Du driver platformen. Du opretter arrangører, vedligeholder konti, klubber og materieludlejere og træder til hos enhver arrangør, når noget driller.',
+        lead: 'Du driver platformen. Du opretter arrangører, vedligeholder konti, klubber og materieludbydere og træder til hos enhver arrangør, når noget driller.',
         before: [
             'Opret arrangøren, og indsæt arrangørens første ledelse.',
             'Godkend nyregistrerede klubber.',
-            'Opret materieludlejere, og tilknyt konti til dem.',
+            'Opret materieludbydere, og tilknyt konti til dem.',
         ],
         during: ['Hold dig klar: Du kan arbejde i ethvert arrangement hos enhver arrangør.'],
         after: [

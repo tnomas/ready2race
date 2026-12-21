@@ -70,7 +70,7 @@ export const incidents: HelpContent['incidents'] = {
         cause: 'Tapped “[[event.competition.execution.match.control.finish]]” too early. With automation switched on, the next race has already been called as a result.',
         now: [
             'At the jetty: after finishing, the [[event.liveDashboard.title]] shows a notice at the top with “[[event.liveDashboard.control.reopen.action]]”. This works as long as no next round has been created from the race.',
-            'In the regatta office: on the race, choose “[[event.competition.execution.match.control.reopen]]”. If the next round already exists, delete that round first.',
+            'In the race office: on the race, choose “[[event.competition.execution.match.control.reopen]]”. If the next round already exists, delete that round first.',
             'If the next race was called as a result and its turn has not come yet: choose “[[event.match.call.uncall]]” there.',
             'Bring the race to its regular end.',
         ],
@@ -91,25 +91,25 @@ export const incidents: HelpContent['incidents'] = {
     },
     'boat-missing': {
         title: 'A boat is missing from the start list',
-        cause: 'The team was registered after finalizing, it is deregistered, or the round was created before it was registered.',
+        cause: 'The team was entered after finalizing, it is withdrawn, or the round was created before it was entered.',
         now: [
-            'Open the competition, tab “[[event.competition.page.tabs.registrations]]”: is the team registered? Does it have an entry number? Is it deregistered?',
+            'Open the competition, tab “[[event.competition.page.tabs.registrations]]”: is the team entered? Does it have an entry number? Is it withdrawn?',
             'If the number is missing: under [[apps.areas.registrations]], choose “[[event.action.finalizeRegistrations.refinalize]]” and keep the assigned numbers.',
             'If the round already exists and has no results yet: delete the round and create it again.',
             'If the round already has results: the competition management decides whether the boat races in a later race.',
         ],
-        card: 'Registered? Number assigned? Deregistered? Finalize again (keep numbers), re-create a round without results.',
+        card: 'Entered? Number assigned? Withdrawn? Finalize again (keep numbers), re-create a round without results.',
         keywords: 'team missing start list not on it forgotten late entry not seeded',
     },
     'session-expired': {
-        title: 'The login has expired',
-        cause: 'After six hours without activity the login ends. The app leads to the login page, or a workplace shows “[[timing.board.banner.unauthorized]]”.',
+        title: 'The session has expired',
+        cause: 'After six hours without activity the session ends. The app leads to the sign-in page, or a workplace shows “[[timing.board.banner.unauthorized]]”.',
         now: [
-            'Log in again. The app takes you back to where you were.',
+            'Sign in again. The app takes you back to where you were.',
             'Enter once more any input you had just started.',
             'Devices at stations, boards and scenes work with their own link and are not affected.',
         ],
-        card: 'Log in again. Devices with their own link (stations, boards) are not affected.',
+        card: 'Sign in again. Devices with their own link (stations, boards) are not affected.',
         keywords: 'logged out signed out session login expired timeout',
     },
     'stale-display': {
@@ -158,28 +158,28 @@ export const incidents: HelpContent['incidents'] = {
         keywords: 'app missing not activated switched off disappeared gone deactivated disabled',
     },
     'club-cannot-enter': {
-        title: 'A club cannot register',
-        cause: 'The event is not published, the registration period has not started or is over, or the club has not been approved yet.',
+        title: 'A club cannot enter',
+        cause: 'The event is not published, the entry period has not started or is over, or the club has not been approved yet.',
         now: [
             'Check under [[apps.frame.settings]] › [[settings.sections.publication]]: is “[[settings.setup.published.label]]” on?',
             'Check the “[[settings.raceOffice.registrationPeriod.label]]” under [[apps.frame.settings]] › [[settings.sections.registrations]].',
-            'After the registration deadline: does the competition accept late registrations?',
+            'After the entry deadline: does the competition accept late entries?',
             'Is the club new? Then the operator has to approve it.',
         ],
-        card: 'Published? Registration period open? Competition accepts late registrations? Club approved?',
+        card: 'Published? Entry period open? Competition accepts late entries? Club approved?',
         keywords: 'club registration entry not working closed cannot enter sign-up not possible',
     },
     'next-round-blocked': {
         title: 'The next round cannot be created',
-        cause: 'Places are missing, a race is under review, or the registrations are not finalized. The app states the reason in the tab “[[event.competition.page.tabs.execution]]”.',
+        cause: 'Places are missing, a race is under review, or the entries are not finalized. The app states the reason in the tab “[[event.competition.page.tabs.execution]]”.',
         now: [
             'Read the notice in the tab “[[event.competition.page.tabs.execution]]”.',
             'Enter missing results, resolve reviews.',
             'If only one boat starts in a race, place 1 is missing there too: the notice offers “[[event.competition.execution.soloMatches.name]]”.',
-            'If the registrations are not finalized: finalize them under [[apps.areas.registrations]].',
+            'If the entries are not finalized: finalize them under [[apps.areas.registrations]].',
             'Then choose “[[event.competition.execution.nextRound.create]]”.',
         ],
-        card: 'Read the notice under Execution: results complete? Review open? Registrations finalized?',
+        card: 'Read the notice under Execution: results complete? Review open? Entries finalized?',
         keywords: 'following round next round final not working create blocked missing',
     },
     'mail-missing': {
@@ -201,11 +201,11 @@ export const checklists: HelpContent['checklists'] = {
         title: 'One week before',
         intro: 'For the competition management. What is in place now, nobody has to look for on race day.',
         items: [
-            'The registration deadline has passed, registrations are checked and finalized.',
+            'The entry deadline has passed, entries are checked and finalized.',
             'Every competition has a round planning.',
             'Every race has a place in the schedule. The schedule has been rehearsed once.',
-            'Invoices for the registrations are produced.',
-            'The team is in place: every person has their role and has logged in once.',
+            'Invoices for the entries are produced.',
+            'The team is in place: every person has their role and has signed in once.',
             'Timing is set up: system chosen, stations created, sequences listened to.',
             'Boards are built and checked on the real screens.',
             'Livestream: scene embedded and rehearsed in trial mode.',
@@ -225,7 +225,7 @@ export const checklists: HelpContent['checklists'] = {
             'Every station device is connected and has sent a test time.',
             'Start sequence heard with sound over the system.',
             'Every screen shows its board. Power saving is off.',
-            'Late registrations are worked in, finalized again with the numbers kept.',
+            'Late entries are worked in, finalized again with the numbers kept.',
             'The first round of the first competitions is created, start lists are checked.',
             'Start lists and schedule are printed out in the race office.',
             'Agreed: who calls, who finishes, who releases.',
@@ -237,14 +237,14 @@ export const checklists: HelpContent['checklists'] = {
         intro: 'One hour before the first start.',
         items: [
             'The right event is open, on every device.',
-            'Everyone is logged in. The login lasts six hours without activity.',
+            'Everyone is signed in. The session lasts six hours without activity.',
             'Control desk: all stations connected.',
             'The referee dashboard shows the first race.',
             'The announcer board is live connected.',
             'Boards are running. No notice from yesterday is left.',
             'Livestream: trial mode is off.',
             'Check-in is staffed and scanning.',
-            'Substitutions and deregistrations from the morning are entered.',
+            'Substitutions and withdrawals from the morning are entered.',
             'The first race of the day is called by hand.',
         ],
     },
@@ -256,7 +256,7 @@ export const checklists: HelpContent['checklists'] = {
             'All results are released.',
             'No station device still holds unsubmitted times.',
             'Certificates are produced, the prize-giving is prepared.',
-            'Invoices for late registrations are produced.',
+            'Invoices for late entries are produced.',
             'Damage to rental equipment is recorded.',
             'The notice for everyone is removed.',
             'Borrowed devices are logged out, shared links withdrawn.',
@@ -265,14 +265,14 @@ export const checklists: HelpContent['checklists'] = {
     },
     'desk-office': {
         title: 'Workplace race office',
-        intro: 'For registration office and competition management on race day.',
+        intro: 'For race office and competition management on race day.',
         items: [
             'Computer plugged in, printer works.',
             'Open: [[apps.ids.raceOffice.name]] › [[apps.areas.raceDay]].',
             'The band “[[event.raceDay.band.title]]” shows the first race under “[[event.raceDay.band.next]]”.',
             'Known whether automation is on.',
             'Start lists and schedule on paper within reach.',
-            'A form or slips for substitutions and deregistrations are laid out.',
+            'A form or slips for substitutions and withdrawals are laid out.',
             'Phone numbers of pontoon, timing and announcer are at hand.',
             'The emergency card hangs where it can be seen.',
         ],
@@ -341,12 +341,12 @@ export const checklists: HelpContent['checklists'] = {
         title: 'Workplace check-in and handing out',
         intro: 'For helpers with the helper app.',
         items: [
-            'Phone charged, helper app open, logged in.',
+            'Phone charged, helper app open, signed in.',
             'The right event is chosen.',
             'Camera allowed, a test scan has worked.',
             'The line “Task: …” above the camera is right.',
             'Known how to enter a code by hand and where the help is (question mark at the top right).',
-            'Known where unclear cases go: to the registration office.',
+            'Known where unclear cases go: to the race office.',
         ],
     },
 }
@@ -367,7 +367,7 @@ export const concepts: HelpContent['concepts'] = {
                 heading: 'What belongs to everyone together: the platform',
                 list: [
                     'Accounts. A person has one account, no matter how many organizers or clubs they work for.',
-                    'Clubs and their people. A club maintains its athletes once and registers them with every organizer.',
+                    'Clubs and their people. A club maintains its athletes once and enters them with every organizer.',
                     'Equipment providers and their fleets. Every event can invite a provider.',
                     'The fixed roles such as “[[job.COMPETITION_MANAGEMENT.name]]” or “[[job.TIMEKEEPER.name]]”. They have the same name everywhere and mean the same everywhere.',
                     'The appearance of the platform and the mail server.',
@@ -396,10 +396,10 @@ export const concepts: HelpContent['concepts'] = {
             {
                 heading: 'What belongs to one event only',
                 list: [
-                    'Name, location, days, publication and registration period.',
+                    'Name, location, days, publication and entry period.',
                     'The selection of apps.',
                     'Competitions, rounds, races and the schedule.',
-                    'Registrations, substitutions, deregistrations and requirements.',
+                    'Entries, substitutions, withdrawals and requirements.',
                     'The timing setup: course, stations, devices.',
                     'Boards, scenes of the livestream, shifts and tasks.',
                     'Results and certificates.',
@@ -458,7 +458,7 @@ export const concepts: HelpContent['concepts'] = {
                 heading: 'What an organizer does not see',
                 paragraphs: [
                     'No organizer sees the events, catalogs, templates, roles or invoices of another.',
-                    'Accounts and clubs, by contrast, are shared: a club that registers with two organizers is the same club with the same people.',
+                    'Accounts and clubs, by contrast, are shared: a club that enters with two organizers is the same club with the same people.',
                 ],
             },
             {
@@ -574,9 +574,9 @@ export const concepts: HelpContent['concepts'] = {
                 ],
             },
             {
-                heading: '3. Register',
+                heading: '3. Entries',
                 paragraphs: [
-                    'Publish and open the registration period. Clubs register. After the registration deadline check, finalize, produce invoices. Then draw up the schedule.',
+                    'Publish and open the entry period. Clubs enter. After the entry deadline check, finalize, produce invoices. Then draw up the schedule.',
                 ],
             },
             {
@@ -588,7 +588,7 @@ export const concepts: HelpContent['concepts'] = {
             {
                 heading: '5. Wrap up',
                 paragraphs: [
-                    'Check results, produce certificates, bill late registrations, record damage. The event is the starting point for next year.',
+                    'Check results, produce certificates, bill late entries, record damage. The event is the starting point for next year.',
                 ],
             },
             {
@@ -599,7 +599,7 @@ export const concepts: HelpContent['concepts'] = {
                     'Whether an event runs in challenge mode: that is set when it is created.',
                 ],
                 paragraphs: [
-                    'Almost everything else can be taken back: call, finish, release, deregistration, publication.',
+                    'Almost everything else can be taken back: call, finish, release, withdrawal, publication.',
                 ],
             },
         ],
@@ -651,7 +651,7 @@ export const concepts: HelpContent['concepts'] = {
                 heading: 'Three special cases',
                 list: [
                     'Bye: a race without an opponent. Not a state of its own – the team advances without racing.',
-                    'Deregistered: the boat is in the list, without a place and at the end. It does not start.',
+                    'Withdrawn: the boat is in the list, without a place and at the end. It does not start.',
                     'Released: not a state of the race but of the result. A finished race can still show “[[results.resultPending]]” in public.',
                 ],
             },
@@ -677,11 +677,7 @@ export const concepts: HelpContent['concepts'] = {
                     head: ['', 'Entry number', 'Start number'],
                     rows: [
                         ['Applies to', 'the whole competition', 'a single race'],
-                        [
-                            'Is created',
-                            'when registrations are finalized',
-                            'when the round is created',
-                        ],
+                        ['Is created', 'when entries are finalized', 'when the round is created'],
                         ['Changes', 'no more once the team is in a race', 'from round to round'],
                         [
                             'Serves',
@@ -814,11 +810,6 @@ export const glossary: HelpContent['glossary'] = [
         text: 'Bank account or contact of the organizer, which an event inherits as long as it has none of its own.',
     },
     {
-        term: 'Deregistration',
-        also: ['scratch', 'withdrawal', 'DNS'],
-        text: 'A registered boat does not start. It stays in the lists, without a place and at the end. Fees remain.',
-    },
-    {
         term: 'Device link',
         also: ['token', 'QR code', 'station link'],
         text: 'A link with which a device works without an account: at a station, as a board or as a scene.',
@@ -829,19 +820,28 @@ export const glossary: HelpContent['glossary'] = [
         text: 'The workplace for the graphics of the livestream.',
     },
     {
+        term: 'Entering club',
+        text: 'The club that submits an entry and receives the invoice. It is not shown anywhere.',
+    },
+    {
+        term: 'Entry',
+        also: ['entry', 'sign-up'],
+        text: 'A club enters people or teams for competitions of an event.',
+    },
+    {
         term: 'Entry number',
         also: ['boat number', 'team number'],
-        text: 'The fixed number of a team in the competition. Created when registrations are finalized.',
+        text: 'The fixed number of a team in the competition. Created when entries are finalized.',
     },
     {
         term: 'Event',
         also: ['regatta', 'meet', 'competition weekend'],
-        text: 'A regatta with its days, competitions, registrations and results.',
+        text: 'A regatta with its days, competitions, entries and results.',
     },
     {
         term: 'Finalize',
         also: ['finalise', 'close entries'],
-        text: 'The step after the registration deadline that gives every team its entry number. Required before rounds can be created.',
+        text: 'The step after the entry deadline that gives every team its entry number. Required before rounds can be created.',
     },
     {
         term: 'Helper app',
@@ -854,9 +854,9 @@ export const glossary: HelpContent['glossary'] = [
         text: 'The number of a competition in the notice of race, for example “12”.',
     },
     {
-        term: 'Late registration',
+        term: 'Late entry',
         also: ['late entry'],
-        text: 'A registration after the registration deadline, with its own fee and only in competitions that allow it.',
+        text: 'An entry after the entry deadline, with its own fee and only in competitions that allow it.',
     },
     {
         term: 'My Event',
@@ -891,21 +891,12 @@ export const glossary: HelpContent['glossary'] = [
     {
         term: 'Race office',
         also: ['registration office', 'entries office'],
-        text: 'The app for planning, registrations, race day, results and finance. Always switched on.',
+        text: 'The app for planning, entries, race day, results and finance. Always switched on.',
     },
     {
         term: 'Rating category',
         also: ['classification', 'class'],
         text: 'A separate ranking within a competition, for example by age group.',
-    },
-    {
-        term: 'Registering club',
-        text: 'The club that submits a registration and receives the invoice. It is not shown anywhere.',
-    },
-    {
-        term: 'Registration',
-        also: ['entry', 'sign-up'],
-        text: 'A club registers people or teams for competitions of an event.',
     },
     {
         term: 'Release',
@@ -1017,6 +1008,11 @@ export const glossary: HelpContent['glossary'] = [
         text: 'Races that are called together in the schedule.',
     },
     {
+        term: 'Withdrawal',
+        also: ['scratch', 'withdrawal', 'DNS'],
+        text: 'An entered boat does not start. It stays in the lists, without a place and at the end. Fees remain.',
+    },
+    {
         term: 'Workplace',
         also: ['full screen'],
         text: 'An application in its own window: control desk, stations, director, announcer.',
@@ -1033,8 +1029,8 @@ export const faq: HelpContent['faq'] = {
         answer: 'Accounts, clubs, people and equipment providers are shared by all. Events, catalogs, templates, custom roles and invoices each belong to one organizer.',
     },
     'change-after-close': {
-        question: 'The registration deadline has passed. What is still possible?',
-        answer: 'Late registration, as long as late registration is open and the competition allows it. After that, the registration office enters substitutions and deregistrations.',
+        question: 'The entry deadline has passed. What is still possible?',
+        answer: 'Late entry, as long as late entries are open and the competition allows it. After that, the race office enters substitutions and withdrawals.',
     },
     'two-numbers': {
         question: 'Why does a boat have two numbers?',
@@ -1058,7 +1054,7 @@ export const faq: HelpContent['faq'] = {
     },
     'forgot-password': {
         question: 'I have forgotten my password.',
-        answer: 'On the login page, choose “[[user.login.forgotPassword]]”. You get a link by email.',
+        answer: 'On the sign-in page, choose “[[user.login.forgotPassword]]”. You get a link by email.',
     },
     language: {
         question: 'How do I change the language?',
@@ -1070,7 +1066,7 @@ export const faq: HelpContent['faq'] = {
     },
     'no-account-needed': {
         question: 'Do I need an account?',
-        answer: 'Not for watching. Athletes open their schedule with the code on the wristband. You need an account if you register or work at the event.',
+        answer: 'Not for watching. Athletes open their schedule with the code on the wristband. You need an account if you enter crews or work at the event.',
     },
 }
 
@@ -1099,7 +1095,7 @@ export const diagrams: HelpContent['diagrams'] = {
             name: 'Event',
             items: [
                 'Competitions and races',
-                'Registrations',
+                'Entries',
                 'Schedule',
                 'Timing',
                 'Boards',
@@ -1122,7 +1118,7 @@ export const diagrams: HelpContent['diagrams'] = {
         phases: [
             {name: 'Set up', items: ['create', 'apps', 'team']},
             {name: 'Plan', items: ['competitions', 'rounds', 'timing']},
-            {name: 'Register', items: ['publish', 'finalize', 'schedule']},
+            {name: 'Entries', items: ['publish', 'finalize', 'schedule']},
             {name: 'Race day', items: ['call', 'start', 'release']},
             {name: 'Wrap up', items: ['results', 'certificates', 'finance']},
         ],

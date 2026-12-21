@@ -20,9 +20,9 @@
   "duplicateEvent": {
     "pastDay": "Denne dag ligger i fortiden: Kopiens tilmeldingsperiode og tidsplan ville allerede være udløbet. Vælg den nye dato til næste udgave; til ren øvelse kan den blive stående.",
     "success": "„{{name}}“ er oprettet. Tjek venligst datoer og tilmeldingsperiode.",
-    "excludedWithRegistrations": "Løb og resultater, fakturaer, arrangementets team, enhedslinks, materialeforespørgsler og dokumenter.",
-    "includedWithRegistrations": "Indstillinger og apps, dage, konkurrencer med gebyrer og rundeopbygning, alle tilmeldinger, tidsplan, tidtagning, boards, livestream-scener, opgaver, vagter og materialetilbud.",
-    "included": "Indstillinger og apps, dage, konkurrencer med gebyrer og rundeopbygning, tidsplan, tidtagning, boards, livestream-scener, opgaver, vagter og materialetilbud.",
+    "excludedWithRegistrations": "Løb og resultater, fakturaer, arrangementets team, enhedslinks, materielforespørgsler og dokumenter.",
+    "includedWithRegistrations": "Indstillinger og apps, dage, konkurrencer med gebyrer og rundeopbygning, alle tilmeldinger, tidsplan, tidtagning, boards, livestream-scener, opgaver, vagter og materieltilbud.",
+    "included": "Indstillinger og apps, dage, konkurrencer med gebyrer og rundeopbygning, tidsplan, tidtagning, boards, livestream-scener, opgaver, vagter og materieltilbud.",
     "excludedTitle": "Bliver ved kilden",
     "includedTitle": "Kopieres",
     "action": "Dupliker",
@@ -35,7 +35,7 @@
     "asTest": "Som testarrangement",
     "withRegistrations": "Kopier tilmeldinger med",
     "withRegistrationsHint": "Kun muligt til et testarrangement. Klubber og deltagere får ingen mail om det.",
-    "excluded": "Tilmeldinger, løb og resultater, fakturaer, arrangementets team, enhedslinks, materialeforespørgsler og dokumenter.",
+    "excluded": "Tilmeldinger, løb og resultater, fakturaer, arrangementets team, enhedslinks, materielforespørgsler og dokumenter.",
     "submit": "Dupliker",
     "error": "Arrangementet kunne ikke dupliceres.",
     "copyName": "{{name}} (kopi)",
@@ -83,12 +83,12 @@
     "title": "Min tjekliste · {{done}} af {{total}} udført",
     "hint": "Forslag til din rolle. Markeringerne gælder kun for din konto i denne browser og ændrer ikke arrangementet.",
     "failed": "Browseren kan ikke gemme ændringen. Den går tabt, når du forlader siden.",
-    "planning": "Tjek runder og heatinddeling",
+    "planning": "Tjek runder og løbsinddeling",
     "registrations": "Tjek om tilmeldingerne er komplette",
     "raceDay": "Tjek starttider og pauser",
     "results": "Tjek resultater og offentliggørelse",
     "cash": "Gennemgå ubetalte fakturaer",
-    "dashboard": "Afstem heatstatus med løbsledelsen",
+    "dashboard": "Afstem løbsstatus med løbsledelsen",
     "leitstand": "Tjek tidtagning og bane",
     "stations": "Tjek forbindelsen til tidtagningsposterne",
     "boards": "Kontrollér skærmene på stedet",
@@ -372,7 +372,7 @@
         "assignments": {
           "global": "Arrangørens diplomskabeloner",
           "error": {
-            "typeMismatch": "This template does not match the certificate type and could not be assigned."
+            "typeMismatch": "Denne skabelon passer ikke til diplomtypen og kunne ikke tildeles."
           }
         },
         "loading": "Indlæser...",
@@ -880,10 +880,10 @@
       },
       "certificate": {
         "error": {
-          "noResults": "Der er ikke registreret et resultat for denne person i dette stævne. Et deltagerdiplom kan først udstedes, når et resultat er registreret og — om nødvendigt — bekræftet.",
-          "missingTemplate": "Der er ikke tilknyttet en skabelon til deltagerdiplomer. Tilknyt en skabelon under Konfiguration → Stævneelementer.",
+          "noResults": "Der er ikke registreret et resultat for denne person i dette arrangement. Et deltagerdiplom kan først udstedes, når et resultat er registreret og — om nødvendigt — bekræftet.",
+          "missingTemplate": "Der er ikke tilknyttet en skabelon til deltagerdiplomer. Tilknyt en skabelon under Konfiguration → Arrangementselementer.",
           "unreadableTemplate": "Den tilknyttede skabelon til deltagerdiplomer kan ikke læses. Kontrollér PDF-filen, og upload den igen.",
-          "notAChallengeEvent": "Deltagerdiplomer findes kun ved challenge-stævner.",
+          "notAChallengeEvent": "Deltagerdiplomer findes kun ved challenge-arrangementer.",
           "challengeStillInProgress": "Challengen er stadig i gang. Deltagerdiplomer kan først oprettes, når alle challenge-konkurrencer er afsluttet.",
           "unexpected": "Diplomet kunne ikke oprettes. Genindlæs siden, og prøv igen."
         }
@@ -1040,7 +1040,7 @@
       "challenge": {
         "configs": "Challenge-indstillinger",
         "resultConfirmationImageRequired": "Bekræftelsesbillede for resultater påkrævet",
-        "start": "Challenge start",
+        "start": "Challenge-start",
         "end": "Challenge slut"
       },
       "tableHint": {
@@ -1184,7 +1184,7 @@
         },
         "teamNumber": {
           "label": "Tilmeldingsnr. {{number}}",
-          "hint": "Tilmeldingsnummer i konkurrencen, tildelt ved færdiggørelsen af tilmeldingerne. Den ordner seedningen i første runde. Er der færdiggjort med „Tildel tilmeldingsnumre efter bådnumre“, er det også startnummeret i hvert heat; ellers tildeler runde-oprettelsen startnumre pr. heat."
+          "hint": "Tilmeldingsnummer i konkurrencen, tildelt ved færdiggørelsen af tilmeldingerne. Den ordner seedningen i første runde. Er der færdiggjort med „Tildel tilmeldingsnumre efter bådnumre“, er det også startnummeret i hvert løb; ellers tildeler runde-oprettelsen startnumre pr. løb."
         },
         "error": {
           "crewIncomplete": "Udfyld venligst alle pladser ({{count}}).",
@@ -1253,7 +1253,7 @@
           "outcome": {
             "outcome": "Seedning",
             "outcomes": "Seedninger",
-            "tooltip": "Resulterende seedninger for denne kamp",
+            "tooltip": "Resulterende seedninger for dette løb",
             "result": "Resultat"
           },
           "remove": "Fjern løb",
@@ -1306,7 +1306,7 @@
           "duplicatePositions": {
             "one": "I udførelsesrækkefølgen bruges {{positions}} flere gange.",
             "multiple": "I udførelsesrækkefølgen bruges {{positions}} flere gange.",
-            "message": "Tilføj venligst hver værdi til højst én kamp pr. runde."
+            "message": "Tilføj venligst hver værdi til højst ét løb pr. runde."
           }
         },
         "tableHint": "Muliggør hurtig oprettelse af konkurrenceforløb for forskellige konkurrencer.",
@@ -1347,7 +1347,7 @@
           "byes_one": "Et hold går videre uden modstander i første runde.",
           "byes_other": "{{count}} hold går videre uden modstander i første runde.",
           "replace": "Når planen anvendes, går ikke-gemte ændringer i den nuværende plan tabt.",
-          "bye": "Frirunde – holdet får førstepladsen i løbet uden at starte.",
+          "bye": "Oversidder – holdet får førstepladsen i løbet uden at starte.",
           "finalHint": "Målrækkefølgen afgør seedningen (#) i denne runde. Reglen ovenfor afgør den endelige placering."
         },
         "wizard": {
@@ -1420,7 +1420,7 @@
           "description": "Opret første runde for at fordele holdene på løb."
         },
         "progress": {
-          "error": "Kampene i konkurrencen kunne ikke indlæses."
+          "error": "Løbene i konkurrencen kunne ikke indlæses."
         },
         "autoRefresh": {
           "lastUpdated": "Data fra {{time}}",
@@ -1485,7 +1485,7 @@
             "done_one": "Ét resultat frigivet – det er nu offentligt",
             "done_other": "{{count}} resultater frigivet – de er nu offentlige",
             "error": "Resultaterne kunne ikke frigives",
-            "noRight": "Frigive kan den, der må redigere resultater (regattakontor, stævneledelse)."
+            "noRight": "Frigive kan den, der må redigere resultater (regattakontor, konkurrenceledelse)."
           }
         },
         "resetMatch": {
@@ -1504,7 +1504,7 @@
         "cancelRound": {
           "action": "Aflys runden",
           "confirmation": {
-            "content": "Runden „{{round}}“ aflyses helt? I denne runde er der ingen løb at afvikle (alle både har frirunde). De tilhørende slots i tidsplanen markeres som aflyst og springes over af kæden.",
+            "content": "Runden „{{round}}“ aflyses helt? I denne runde er der ingen løb at afvikle (alle både er oversiddere). De tilhørende slots i tidsplanen markeres som aflyst og springes over af kæden.",
             "ok": "Aflys runden"
           },
           "error": {
@@ -1515,7 +1515,7 @@
           },
           "success": "Runden er markeret som aflyst"
         },
-        "teamsWithBye": "Hold med frirunde",
+        "teamsWithBye": "Hold, der sidder over",
         "byeMustRace": {
           "label": "Skal gennemføres",
           "hint": "Fairness: atleterne gennemfører distancen trods oversidderen. Placeringen er uden betydning – holdet går videre uanset – tiden tages og vises uden for konkurrence.",
@@ -1534,7 +1534,7 @@
           "time": "Tid",
           "placeAndTime": "Placering/Tid/Straf",
           "running": "Kører",
-          "roundAndMatch": "Runde {{round}}, kamp {{match}}",
+          "roundAndMatch": "Runde {{round}}, løb {{match}}",
           "control": {
             "markStarted": "Registrér start",
             "finish": "Afslut løb",
@@ -1575,9 +1575,9 @@
             "duplicates": {
               "single": "Placeringen: {{places}} bruges flere gange.",
               "multiple": "Placeringerne: {{places}} bruges flere gange.",
-              "message": "Vælg venligst unikke placeringer pr. kamp."
+              "message": "Vælg venligst unikke placeringer pr. løb."
             },
-            "noResultsEntered": "Angiv venligst mindst enten alle placeringer eller alle tider for alle hold i denne kamp.",
+            "noResultsEntered": "Angiv venligst mindst enten alle placeringer eller alle tider for alle hold i dette løb.",
             "partialHint": "Delresultater er tilladt: rækker uden placering og uden tid forbliver åbne og kan udfyldes senere.",
             "penaltyHint": "Tidsstraffe registreres kun til information og lægges ikke til tiden — den indtastede tid gælder som registreret (inkl. straf)."
           },
@@ -1610,13 +1610,13 @@
           "challenge": {
             "challengeResults": "Challenge-resultat",
             "error": {
-              "notAChallengeEvent": "Dette stævne er ikke et challenge-stævne.",
+              "notAChallengeEvent": "Dette arrangement er ikke et challenge-arrangement.",
               "alreadyStarted": "Challengen er allerede begyndt og kan ikke længere ændres.",
               "notStartedYet": "Challengen er endnu ikke begyndt. Resultater kan først indtastes fra starttidspunktet.",
               "corruptedSetup": "Konkurrenceopsætningen er fejlbehæftet og opfører sig ikke som forventet. Kontakt en administrator — det kan ikke rettes herfra.",
               "resultAlreadySubmitted": "Der er allerede indsendt et resultat for denne båd. Det eksisterende resultat skal slettes først.",
               "noResultSubmitted": "Der foreligger endnu ikke et resultat for denne båd.",
-              "selfSubmissionNotAllowed": "Ved dette stævne må resultater ikke indsendes af deltagerne selv. Meld resultatet til regattakontoret.",
+              "selfSubmissionNotAllowed": "Ved dette arrangement må resultater ikke indsendes af deltagerne selv. Meld resultatet til regattakontoret.",
               "unexpected": "Der opstod en fejl ved lagring af resultatet. Genindlæs visningen, og prøv igen."
             },
             "success": "Resultatet blev sendt.",
@@ -1659,10 +1659,10 @@
               "urlMissing": "Der er ikke valgt et RaceClocker-løb til denne konkurrence.",
               "urlInvalid": "Den angivne RaceClocker-URL er ugyldig. Der forventes en adresse på raceclocker.com.",
               "unreachable": "Resultaterne kunne ikke hentes fra RaceClocker. Kontroller URL og forbindelse.",
-              "matchNotInFeed": "Heatet findes ikke i {{races}}. Er startlisten importeret dertil?",
+              "matchNotInFeed": "Løbet findes ikke i {{races}}. Er startlisten importeret dertil?",
               "duplicateTeams": "RaceClocker indeholder dublerede besætninger ({{teams}}). Ryd op der, og hent igen.",
-              "noResults": "Der foreligger endnu ingen tider for dette heat i RaceClocker.",
-              "matchIsBye": "Dette heat er en frirunde: holdet går videre uden at køre, så der er ingen resultater at hente."
+              "noResults": "Der foreligger endnu ingen tider for dette løb i RaceClocker.",
+              "matchIsBye": "Dette løb er en oversidder: holdet går videre uden at køre, så der er ingen resultater at hente."
             },
             "poll": {
               "lastPolled": "Hentet automatisk: {{time}}",
@@ -1688,31 +1688,31 @@
           }
         },
         "matchData": {
-          "edit": "Rediger kamp",
+          "edit": "Rediger løb",
           "title": {
             "named": "Detaljer for {{matchName}}",
-            "unnamed": "Detaljer for kamp"
+            "unnamed": "Detaljer for løb"
           },
           "randomizeStartNumbers": "Tildel startnumre tilfældigt",
           "validation": {
             "duplicates": {
               "single": "Startnummeret: {{startNumbers}} bruges flere gange.",
               "multiple": "Startnumrene: {{startNumbers}} bruges flere gange.",
-              "message": "Vælg venligst unikke startnumre pr. kamp."
+              "message": "Vælg venligst unikke startnumre pr. løb."
             }
           },
           "submit": {
             "error": "Der opstod en fejl ved lagring af detaljerne",
-            "success": "Kamp gemt"
+            "success": "Løb gemt"
           }
         },
         "startList": {
           "error": {
-            "missingStartTime": "Der er endnu ikke sat en starttid for denne kamp.",
+            "missingStartTime": "Der er endnu ikke sat en starttid for dette løb.",
             "notConfigured": "Der er ikke registreret et startlistepreset for denne konkurrence. Angiv det venligst under fanen \"Tidtagning\"."
           },
           "downloadRound": "Hent rundens startliste (CSV)",
-          "showMaterial": "Download af startliste (PDF/CSV pr. heat): vis altid båd"
+          "showMaterial": "Download af startliste (PDF/CSV pr. løb): vis altid båd"
         },
         "substitution": {
           "substitutions": "Ombytninger",
@@ -1750,7 +1750,7 @@
         },
         "error": {
           "matchResultsLocked": "Kun resultaterne fra den aktuelle runde kan redigeres. For et løb fra en tidligere runde skal den nyere runde først trækkes tilbage.",
-          "matchIsBye": "Dette løb er en frirunde: båden går videre uden at ro, der er intet resultat at registrere.",
+          "matchIsBye": "Dette løb er en oversidder: båden går videre uden at ro, der er intet resultat at registrere.",
           "placesNotContinuous": "Placeringerne skal begynde ved 1 uden huller. Der blev forventet placering {{expected}}, men placering {{actual}} er indtastet.",
           "startTimeManagedBySchedule": "Starttidspunktet for dette løb styres via tidsplanen og kan ikke ændres her. Justér slotten under fanen Tidsplan.",
           "resetBlockedByNextRound": "Løbet kan ikke længere nulstilles: Den næste runde er allerede oprettet ud fra resultaterne. Slet først den nyere runde, og nulstil derefter løbet.",
@@ -1779,7 +1779,7 @@
         "incomplete": {
           "title": "Denne tidtagning er endnu ikke klar til brug",
           "startlist": "Startlistepresettet mangler – uden det kan der ikke eksporteres en startliste som CSV.",
-          "link": "Gå til stævnets tidtagningsindstillinger"
+          "link": "Gå til arrangementets tidtagningsindstillinger"
         },
         "stations": {
           "title": "Poster på ruten",
@@ -1848,11 +1848,11 @@
       },
       "scope": {
         "competitionHelp": "Afstemningen gælder kun for denne konkurrence - bekræftelser for andre konkurrencer røres ikke.",
-        "chooseCompetition": "Dette krav gælder pr. konkurrence. Vælg først konkurrencen.",
-        "todayOnly": "Dette krav gælder pr. stævnedag. Afstemningen skriver og rydder kun dagen i dag."
+        "chooseCompetition": "Denne betingelse gælder pr. konkurrence. Vælg først konkurrencen.",
+        "todayOnly": "Denne betingelse gælder pr. arrangementsdag. Afstemningen skriver og rydder kun dagen i dag."
       },
       "log": {
-        "title": "Log over krav",
+        "title": "Log over betingelser",
         "openAction": "Log …",
         "filter": "Betingelse",
         "allRequirements": "Alle betingelser",
@@ -1862,7 +1862,7 @@
         "scope": "Gælder for",
         "source": "Via",
         "by": "Af",
-        "wholeEvent": "hele stævnet",
+        "wholeEvent": "hele arrangementet",
         "actions": {
           "APPROVED": "bekræftet",
           "REVOKED": "trukket tilbage"
@@ -1899,8 +1899,8 @@
         "reshuffle": "Alle hold har et nummer; en ny færdiggørelse tildeler dem på ny, undtagen for hold i løb.",
         "success": "Tilmeldinger færdiggjort: Hvert hold har et tilmeldingsnummer.",
         "material": {
-          "openRequestsHint_one": "{{count}} materialeanmodning er endnu ikke afgjort. Afgør først, færdiggør derefter, ellers rammer nummerligheden kun tilfældigt.",
-          "openRequestsHint_other": "{{count}} materialeanmodninger er endnu ikke afgjort. Afgør først, færdiggør derefter, ellers rammer nummerligheden kun tilfældigt.",
+          "openRequestsHint_one": "{{count}} materielforespørgsel er endnu ikke afgjort. Afgør først, færdiggør derefter, ellers rammer nummerligheden kun tilfældigt.",
+          "openRequestsHint_other": "{{count}} materielforespørgsler er endnu ikke afgjort. Afgør først, færdiggør derefter, ellers rammer nummerligheden kun tilfældigt.",
           "existingMatches": "Eksisterende løb beholder deres startnumre. Tilpasning: slet en runde uden resultater og opret den igen."
         },
         "whereNumbers": "Der er tildelt tilmeldingsnumre pr. konkurrence. De står under fanen „Tilmeldinger“ i hver konkurrence („Tilmeldingsnr. n“ ved holdet) og i tilmeldingsresultatet (PDF, knappen ovenfor) og ordner seedningen i første runde.",
@@ -2069,13 +2069,13 @@
           "title": "Sådan går det videre",
           "mail": "Du får en bekræftelse pr. e-mail.",
           "changeable": "Indtil fristen kan du ændre alt: under „Min tilmelding“ med „Rediger tilmelding“.",
-          "binding": "Eftertilmeldte både er bindende. Falder én fra, framelder regattakontoret den.",
+          "binding": "Eftertilmeldte både er bindende. Falder én fra, afmelder regattakontoret den.",
           "invoice": "Fakturaen for startgebyret kommer pr. e-mail efter fristen og står derefter under „Fakturaer“.",
           "material": "Udbyderen afgør det materiel, du har anmodet om, og afregner selv lejen med dig. Status ser du under „Min tilmelding“."
         }
       },
       "error": {
-        "closed": "Tilmeldingsfristen er udløbet: der kan ikke længere tilmeldes til denne begivenhed.",
+        "closed": "Tilmeldingsfristen er udløbet: der kan ikke længere tilmeldes til dette arrangement.",
         "participantUpsertNotFound": "En af personerne findes ikke længere. Genindlæs siden, og tjek dine personer i første trin.",
         "teamParticipantNotFound": "Et hold indeholder en person, der ikke længere findes. Genindlæs siden, og besæt holdet igen.",
         "competitionNotFound": "En af de valgte konkurrencer findes ikke længere. Genindlæs siden; du skal derefter indtaste dine valg igen.",
@@ -2255,7 +2255,7 @@
         "outcome": {
           "noTime": "uden tid",
           "failed": "ikke placeret",
-          "deregistered": "frameldt",
+          "deregistered": "afmeldt",
           "pending": "resultat følger"
         },
         "toSchedule": "Hele tidsplanen",
@@ -2273,7 +2273,7 @@
     },
     "notice": {
       "title": "Meddelelse til alle",
-      "description": "Et banner på alle offentlige visninger (resultatside, Mit arrangement, boards) og på dommer-dashboardet — f.eks. til en vejrvarsel. Ændringer vises på enhederne ved næste opdatering (få sekunder op til et kvart minut).",
+      "description": "Et banner på alle offentlige visninger (resultatside, Mit event, boards) og på dommer-dashboardet — f.eks. til en vejrvarsel. Ændringer vises på enhederne ved næste opdatering (få sekunder op til et kvart minut).",
       "text": "Meddelelsestekst",
       "severity": {
         "label": "Niveau",
@@ -2296,12 +2296,12 @@
         "webscorer": "Webscorer",
         "intern": "Intern tidtagning"
       },
-      "raceclockerHint": "RaceClocker-løb hører til arrangementet, ikke til konkurrencen. Hvert løb oprettes én gang (fx „Langdistance“ og „Kortdistance“); hvilken konkurrence, runde eller kamp der køres i hvilket løb, angives under „Profiler“.",
+      "raceclockerHint": "RaceClocker-løb hører til arrangementet, ikke til konkurrencen. Hvert løb oprettes én gang (fx „Langdistance“ og „Kortdistance“); hvilken konkurrence, runde eller hvilket enkelt løb der køres i hvilket RaceClocker-løb, angives under „Profiler“.",
       "autoPull": {
         "enabled": "Hent resultater automatisk",
-        "hint": "Når et heat er i gang, henter serveren resultaterne i det hurtige interval. Kommende heats overvåges i det langsomme interval for at opdage deres start; afsluttede heats hentes ikke.",
-        "intervalActive": "Interval ved igangværende heat (sekunder)",
-        "intervalUpcoming": "Interval ved kommende heat (sekunder)",
+        "hint": "Når et løb er i gang, henter serveren resultaterne i det hurtige interval. Kommende løb overvåges i det langsomme interval for at opdage deres start; afsluttede løb hentes ikke.",
+        "intervalActive": "Interval ved igangværende løb (sekunder)",
+        "intervalUpcoming": "Interval ved kommende løb (sekunder)",
         "watchBefore": "Overvåg fra (minutter før planlagt start)",
         "watchAfter": "Overvåg til (minutter efter planlagt start)"
       },
@@ -2365,9 +2365,9 @@
         "edit": "Rediger tonesæt",
         "name": "Navn",
         "nameHelp": "Et navn, der beskriver lyden — \"Højt til vandet\", \"Stille til hallen\".",
-        "isDefault": "Stævnets standardsæt",
+        "isDefault": "Arrangementets standardsæt",
         "isDefaultHelp": "Tidtagningstyper uden eget valg arver standardsættet. Bliver dette sæt standard, afgiver det hidtidige standardsæt markeringen.",
-        "isDefaultFirstHelp": "Det første tonesæt i et stævne bliver altid standard — ellers ville ingen arve det.",
+        "isDefaultFirstHelp": "Det første tonesæt i et arrangement bliver altid standard — ellers ville ingen arve det.",
         "isDefaultLockedHelp": "Standarden gives videre, den fravælges ikke: markér et andet sæt som standard på listen, så afgiver dette sæt markeringen.",
         "defaultChip": "Standard",
         "makeDefault": "Brug som standard",
@@ -2435,7 +2435,7 @@
         "startSequenceEnabledHelp": "Appen styrer nedtælling og startlyde. Slå fra ved manuel start.",
         "toneSet": "Tonesæt",
         "toneSetInherit": "Arver ({{name}})",
-        "toneSetInheritNone": "Arver stævnets standardsæt",
+        "toneSetInheritNone": "Arver arrangementets standardsæt",
         "toneSetLoading": "Indlæses …",
         "toneSetHelp": "Arrangementets lydsæt bruges som standard.",
         "boatKeys": {
@@ -2483,13 +2483,13 @@
       "profiles": {
         "title": "Tidtagningsprofiler",
         "hint": "Arrangementet angiver standarden. Konkurrence, runde og løb kan ændre den. Ændringer gælder straks.",
-        "matchLevelExportHint": "Sameksporten af startlister grupperer pr. konkurrence. Et heat med sit eget løb optræder der under konkurrencens løb — dets startliste skal eksporteres for sig.",
+        "matchLevelExportHint": "Sameksporten af startlister grupperer pr. konkurrence. Et enkelt løb med sit eget RaceClocker-løb optræder der under konkurrencens RaceClocker-løb — dets startliste skal eksporteres for sig.",
         "noSystem": "Ingen profiler til dette system. Tjek systemet i grundindstillingerne.",
         "noOptions": "Endnu intet forløb. Opret et under Forløb.",
         "hintIntern": "Hvilket forløb der gælder for hvilken konkurrence. Arrangementet angiver standarden; konkurrence, runde og løb kan afvige. Ændringer gælder straks.",
         "selectFor": "Profil for {{name}}",
-        "noCompetitions": "Dette stævne har endnu ingen konkurrencer.",
-        "event": "Hele stævnet",
+        "noCompetitions": "Dette arrangement har endnu ingen konkurrencer.",
+        "event": "Hele arrangementet",
         "unset": "ikke angivet",
         "inherit": "Arver ({{profile}})",
         "inheritsNothing": "Arver (intet angivet)",
@@ -2500,9 +2500,9 @@
         "deviations_one": "{{count}} egen profil nedenunder",
         "deviations_other": "{{count}} egne profiler nedenunder",
         "resetAll": "Sæt alt nedenunder til at arve",
-        "resetCompetition": "Sæt denne konkurrences runder og heats til at arve",
-        "resetConfirmEvent": "Alle tildelinger for hele arrangementet fjernes. Derefter arver hver konkurrence, runde og heat igen ovenfra. Fortsæt?",
-        "resetConfirmCompetition": "Alle tildelinger for runderne og heats i {{identifier}} {{name}} fjernes. Derefter arver de igen fra konkurrencen. Fortsæt?",
+        "resetCompetition": "Sæt denne konkurrences runder og løb til at arve",
+        "resetConfirmEvent": "Alle tildelinger for hele arrangementet fjernes. Derefter arver hver konkurrence, runde og løb igen ovenfra. Fortsæt?",
+        "resetConfirmCompetition": "Alle tildelinger for runderne og løbene i {{identifier}} {{name}} fjernes. Derefter arver de igen fra konkurrencen. Fortsæt?",
         "reset": "Tildelinger fjernet",
         "noRaces": "Tilføj et RaceClocker-løb i grundindstillingerne."
       },
@@ -2512,7 +2512,7 @@
       },
       "startDisplay": {
         "title": "Startskærm",
-        "hint": "Atletskærmen ved starten: hvad der vises for hver båd, og hvor stort. En 27\" skærm på broen kræver andre skriftstørrelser end en tablet i båden, og ét stævne råber startnumre op, mens det næste råber bådnavne op. Ændringer når hver tilsluttet skærm med det samme — uden genindlæsning.",
+        "hint": "Atletskærmen ved starten: hvad der vises for hver båd, og hvor stort. En 27\" skærm på broen kræver andre skriftstørrelser end en tablet i båden, og ét arrangement råber startnumre op, mens det næste råber bådnavne op. Ændringer når hver tilsluttet skærm med det samme — uden genindlæsning.",
         "open": "Visningsindstillinger",
         "saved": "Visningsindstillinger gemt",
         "showPosition": "Løbenummer foran båden",
@@ -2710,7 +2710,7 @@
         },
         "error": "Løbet kunne ikke ændres.",
         "errorReason": {
-          "finishReservedForOffice": "Ved dette stævne afslutter regattakontoret løbene via tidsplanen. Løbet forbliver aktivt — meld til regattakontoret, at det er i mål."
+          "finishReservedForOffice": "Ved dette arrangement afslutter regattakontoret løbene via tidsplanen. Løbet forbliver aktivt — meld til regattakontoret, at det er i mål."
         },
         "moreActions": "Flere handlinger",
         "confirmFinish": {
@@ -2725,7 +2725,7 @@
           "offer": "{{match}} blev afsluttet kl. {{time}}. Ved en fejl?",
           "done": "Løbet er åbent igen og står igen under „I gang“.",
           "blockedNextRound": "{{match}} kan ikke længere åbnes her: Den næste runde er allerede oprettet ud fra løbet. Tilkald regattakontoret – der slettes først den næste runde under afviklingen, derefter vælges „Fortryd afslutning“.",
-          "blockedOffice": "{{match}}: Ved dette stævne er det kun regattakontoret, der afslutter og åbner løb (tidsplan › „Fortryd afslutning“)."
+          "blockedOffice": "{{match}}: Ved dette arrangement er det kun regattakontoret, der afslutter og åbner løb (tidsplan › „Fortryd afslutning“)."
         }
       },
       "clarification": {
@@ -2769,7 +2769,7 @@
         "notChecked": "Ikke opfyldt",
         "notCheckedOptional": "Ikke opfyldt (valgfri)",
         "note": "Note: {{note}}",
-        "none": "Ingen krav tildelt"
+        "none": "Ingen betingelser tildelt"
       },
       "notes": {
         "title": "Noter",
@@ -2800,7 +2800,7 @@
         "uniform": "alle: {{severity}}",
         "mixed": "blandet",
         "noCheckInOut": "ingen ind-/udtjekning påkrævet",
-        "noCompetitions": "Denne begivenhed har endnu ingen konkurrencer. Der er derfor intet at indstille.",
+        "noCompetitions": "Dette arrangement har endnu ingen konkurrencer. Der er derfor intet at indstille.",
         "check": {
           "INVOICE_OPEN": "Faktura åben",
           "NOT_IN_ARENA": "Ikke i arenaen",
@@ -2921,7 +2921,7 @@
         "decline": "Ryk ikke frem",
         "success": "Tidsplanen blev rykket {{minutes}} minutter frem.",
         "error": {
-          "noDelta": "Der kan ikke udledes frigjort tid fra denne slot — den har hverken en planlagt varighed eller en slot efter sig samme stævnedag. Brug „Tilpas tidsplan“ til at flytte tidsplanen manuelt.",
+          "noDelta": "Der kan ikke udledes frigjort tid fra denne slot — den har hverken en planlagt varighed eller en slot efter sig samme arrangementsdag. Brug „Tilpas tidsplan“ til at flytte tidsplanen manuelt.",
           "slotNotSkipped": "Denne slot er ikke (længere) aflyst — der rykkes kun ind i tid, som en aflysning frigør. Genindlæs venligst tidsplanen.",
           "targetInvalid": "Den valgte slot er ikke blandt dem, der kan rykke frem. Genindlæs tidsplanen, og vælg en slot efter den aflyste."
         }
@@ -2935,7 +2935,7 @@
       "managedHint": "Vedligeholdes via tidsplanen",
       "unplanned": "Ikke planlagte løb",
       "noUnplanned": "Alle løb er planlagt.",
-      "noSlots": "Der er endnu ikke oprettet en tidsplan for denne begivenhed.",
+      "noSlots": "Der er endnu ikke oprettet en tidsplan for dette arrangement.",
       "noSlotsHint": "Tilføj slots enkeltvis, eller overtag tidsplanen fra en Excel-fil.",
       "plan": "Planlæg",
       "adjust": "Juster tidsplan",
@@ -3057,7 +3057,7 @@
       "markStarted": "Registrér start (reel start)",
       "reopen": "Fortryd afslutning",
       "reopenConfirm": "Fortryd afslutningen af „{{label}}“ kl. {{time}}? Kald, reel start og resultater bevares; en allerede oprettet efterfølgende runde skal muligvis slettes først.",
-      "allDays": "Alle stævnedage",
+      "allDays": "Alle arrangementsdage",
       "unskipShiftHint": "Aflysningen er ophævet. Hvis dagen blev rykket frem, kan den flyttes tilbage her."
     },
     "results": {
@@ -3151,7 +3151,7 @@
       },
       "title": "Boards",
       "none": "Ingen boards oprettet endnu",
-      "description": "Et board er en skærmside af felter. Hvert board har sin egen adresse, som en skærm på stævnepladsen indlæser.",
+      "description": "Et board er en skærmside af felter. Hvert board har sin egen adresse, som en skærm på pladsen indlæser.",
       "create": "Opret board",
       "edit": "Rediger board",
       "saved": "Board gemt",
@@ -3216,7 +3216,7 @@
         "showTimes": "Vis tider/mellemtider",
         "contrastColors": "Farver",
         "autoFit": "Tilpas størrelse automatisk",
-        "showEventName": "Vis stævnenavn",
+        "showEventName": "Vis arrangementsnavn",
         "text": "Tekst",
         "limit": "Antal rækker",
         "listMode": {
@@ -3255,7 +3255,7 @@
         "borderColor": "Kantfarve",
         "colorRemove": "Fjern farve",
         "backgroundColorHint": "Lyse farvetoner holder indholdet læseligt",
-        "showMaterial": "Vis bådmateriale"
+        "showMaterial": "Vis bådmateriel"
       },
       "columns": "Kolonner",
       "columnCount": "{{count}} kolonner",
@@ -3316,13 +3316,13 @@
       "display": {
         "appInactive": {
           "title": "Appen Skærme er slået fra",
-          "hint": "Denne skærm kommer tilbage af sig selv, så snart appen er slået til igen i stævnet. Ingen behøver at genindlæse den."
+          "hint": "Denne skærm kommer tilbage af sig selv, så snart appen er slået til igen i arrangementet. Ingen behøver at genindlæse den."
         },
         "unauthorized": {
           "appOff": "Har skærmen allerede vist noget, er linket trukket tilbage, eller login er udløbet. Genindlæs denne side med det nye link eller efter login.",
           "reload": "Genindlæs siden",
           "title": "Denne visning er ikke frigivet",
-          "hint": "Denne skærm skal bruge boardets link. Det findes i stævnet under Skærme › Boards med ”Vis på en skærm”."
+          "hint": "Denne skærm skal bruge boardets link. Det findes i arrangementet under Skærme › Boards med ”Vis på en skærm”."
         }
       },
       "material": {
@@ -3368,7 +3368,7 @@
         },
         "share": {
           "title": "Del scenen „{{name}}“",
-          "description": "Linket bærer denne scenes enhedsadgang: En Wirecast-/OBS-kilde behøver ingen login. Samme scene giver altid samme link — indtil det trækkes tilbage her.",
+          "description": "Linket bærer denne scenes enhedsadgang: En Wirecast-/OBS-kilde behøver intet login. Samme scene giver altid samme link — indtil det trækkes tilbage her.",
           "copy": "Kopiér link",
           "copied": "Link kopieret",
           "revokeHint": "Linket kan altid hentes her igen. Det gælder kun for denne ene scene — en anden scene skal have sit eget link.",
@@ -3398,9 +3398,9 @@
           "numberRange": "Helt tal mellem {{min}} og {{max}}",
           "image": "Billede",
           "imageNone": "Intet billede valgt",
-          "imageHint": "Billeder uploades via stævnets dokumenter.",
-          "imageForbidden": "For at vælge et billede kræves læseret til stævnet (READ EVENT) — med ren stream-ret forbliver valget tomt. Grafikken kan alligevel aktiveres; den viser så foreløbig intet billede.",
-          "imageEmpty": "Endnu ingen dokumenter — upload først et billede via stævnets dokumenter.",
+          "imageHint": "Billeder uploades via arrangementets dokumenter.",
+          "imageForbidden": "For at vælge et billede kræves læseret til arrangementet (READ EVENT) — med ren stream-ret forbliver valget tomt. Grafikken kan alligevel aktiveres; den viser så foreløbig intet billede.",
+          "imageEmpty": "Endnu ingen dokumenter — upload først et billede via arrangementets dokumenter.",
           "imageLoadError": "Dokumenterne kunne ikke indlæses.",
           "showMaterial": "Vis altid materiel"
         },
@@ -3426,7 +3426,7 @@
         }
       },
       "director": {
-        "shareLinkHint": "Indsæt som browserkilde i Wirecast eller OBS. Linket kræver ingen login.",
+        "shareLinkHint": "Indsæt som browserkilde i Wirecast eller OBS. Linket kræver intet login.",
         "title": "Regi",
         "program": "Program",
         "programHint": "Det, scenen sender lige nu",
@@ -3436,7 +3436,7 @@
         "inactive": "Ikke aktive grafikker",
         "inactiveHint": "Slå til via „Opsæt“",
         "forceHint": "Uden indhold viser tvunget visning intet.",
-        "sceneGone": "Denne scene findes ikke længere — den er slettet eller hører til et andet stævne.",
+        "sceneGone": "Denne scene findes ikke længere — den er slettet eller hører til et andet arrangement.",
         "health": {
           "live": "Forbundet",
           "connecting": "Forbinder …",
@@ -3559,15 +3559,15 @@
       "providers": "Materieludbydere",
       "invite": "Inviter udbyder",
       "uninvite": "Fjern invitation",
-      "uninviteConfirm": "Udlejeren fjernes fra arrangementet, og dens tilbud til dette arrangement bortfalder. Det er kun muligt, så længe ingen klub har sendt den en forespørgsel.",
+      "uninviteConfirm": "Udbyderen fjernes fra arrangementet, og dens tilbud til dette arrangement bortfalder. Det er kun muligt, så længe ingen klub har sendt den en forespørgsel.",
       "closed": "Lukket",
       "none": "Ingen udbyder inviteret.",
-      "inviteNeedsMaterialRead": "Invitation kræver ret til at læse udlejere.",
+      "inviteNeedsMaterialRead": "Invitation kræver ret til at læse udbydere.",
       "counts": "Uafgjorte forespørgsler: {{requests}} · åbne skader: {{damages}}",
       "description": "Inviterede udbydere opretter tilbud; klubber forespørger ved tilmeldingen. Udbyderen afgør forespørgslerne i sit dashboard.",
       "uninviteNamed": "Fjern invitation for {{name}}",
       "uninviteTitle": "Fjern invitation for {{name}}?",
-      "uninviteInUse": "{{name}} har allerede forespørgsler fra klubber og kan derfor ikke fjernes. Skal der ikke komme flere forespørgsler, lukker udlejeren for tildelingen i sit dashboard.",
+      "uninviteInUse": "{{name}} har allerede forespørgsler fra klubber og kan derfor ikke fjernes. Skal der ikke komme flere forespørgsler, lukker udbyderen for tildelingen i sit dashboard.",
       "inviteSuccess": "Udbyder inviteret",
       "inviteError": "Udbyderen kunne ikke inviteres",
       "uninviteSuccess": "Invitationen for {{name}} er fjernet",
@@ -3672,12 +3672,12 @@
     "removedGlobal": "Tildeling til alle fjernet",
     "checkRequirements": "Kontrollér betingelser",
     "checkInApp": "Kan kontrolleres i app",
-    "publiclyVisible": "Synlig for deltagere (Min begivenhed)",
+    "publiclyVisible": "Synlig for deltagere (Mit event)",
     "checkEarliestMinutesBefore": "Tidligst (minutter før start)",
     "checkLatestMinutesBefore": "Senest (minutter før start)",
-    "publicNote": "Offentlig bemærkning (Min begivenhed)",
+    "publicNote": "Offentlig bemærkning (Mit event)",
     "publicNoteHint": "Vises ordret for atleterne — beskrivelsen ovenfor forbliver intern.",
-    "perEventDay": "Gælder pr. stævnedag",
+    "perEventDay": "Gælder pr. arrangementsdag",
     "perEventDayHint": "Betingelsen skal opfyldes på ny hver dag. Uden flueben er én gang nok for hele arrangementet.",
     "perCompetition": "Gælder pr. konkurrence",
     "perCompetitionHint": "Betingelsen skal opfyldes for hver konkurrence for sig. Begge flueben sammen betyder: pr. konkurrence og dag.",
@@ -3875,8 +3875,8 @@
         "requestNew": "Bed om et nyt link"
       }
     },
-    "materialProvider": "Materieludlejer",
-    "materialProviderNone": "Ingen udlejer",
+    "materialProvider": "Materieludbyder",
+    "materialProviderNone": "Ingen udbyder",
     "materialProviderHint": "Rollen \"Materieludbyder\" følger denne tildeling: Med udbyder får kontoen den, uden udbyder fjernes den. Den kan ikke vælges i rollelisten.",
     "materialProviderBlocked": {
       "self": "Din egen tildeling skal ændres af en anden person med ret til at administrere personale.",
@@ -3929,7 +3929,7 @@
   "job": {
     "SUPERADMIN": {
       "name": "Superadmin",
-      "description": "Driver platformen. The only role that can see and assign superadmin accounts."
+      "description": "Driver platformen. Den eneste rolle, der ser og tildeler superadmin-konti."
     },
     "ADMIN": {
       "name": "Admin",
@@ -3937,27 +3937,27 @@
     },
     "USER": {
       "name": "Bruger",
-      "description": "Read and change own account. Held by every account."
+      "description": "Læse og ændre egen konto. Har enhver konto."
     },
     "CLUB_REPRESENTATIVE": {
       "name": "Klubrepræsentant",
-      "description": "Own club, own registrations, invoices and results."
+      "description": "Egen klub, egne tilmeldinger, fakturaer og resultater."
     },
     "COMPETITION_MANAGEMENT": {
       "name": "Konkurrenceledelse",
-      "description": "Event, competitions, execution and day-of team."
+      "description": "Arrangement, konkurrencer, afvikling og dagens team."
     },
     "REGISTRATION_OFFICE": {
-      "name": "Tilmeldingskontor",
-      "description": "Review registrations and rebook."
+      "name": "Regattakontor",
+      "description": "Kontrollere tilmeldinger og ommelde."
     },
     "FINANCE": {
       "name": "Kasse",
-      "description": "Invoices and bank accounts."
+      "description": "Fakturaer og bankkonti."
     },
     "JUDGE": {
       "name": "Dommer",
-      "description": "Penalties, clarification, judge dashboard."
+      "description": "Straffe, afklaring, dommer-dashboard."
     },
     "TIMEKEEPER": {
       "name": "Tidtagning",
@@ -3969,23 +3969,23 @@
     },
     "STREAM_DIRECTOR": {
       "name": "Regi",
-      "description": "Livestream graphics and director board."
+      "description": "Livestream-grafik og regi-board."
     },
     "HELPER_REQUIREMENTS": {
       "name": "Hjælper: betingelser",
-      "description": "Check participant requirements."
+      "description": "Kontrollere deltagernes betingelser."
     },
     "HELPER_ACCESS_PASS": {
       "name": "Hjælper: udlevering",
-      "description": "Issue wristbands and QR codes."
+      "description": "Udlevere armbånd og QR-koder."
     },
     "HELPER_CHECK_IN": {
       "name": "Hjælper: check-in",
-      "description": "Check-in, check-out and competition check."
+      "description": "Check-in, check-out og konkurrence-check."
     },
     "HELPER_CATERING": {
       "name": "Hjælper: forplejning",
-      "description": "Serve catering."
+      "description": "Udlevere forplejning."
     },
     "ORGANIZER_MANAGEMENT": {
       "name": "Arrangørens ledelse",
@@ -4000,8 +4000,8 @@
       "description": "Opgaver, vagter og hjælperteamet til arrangementet."
     },
     "MATERIAL_PROVIDER": {
-      "name": "Materieludlejer",
-      "description": "Egen flåde, tilbud og forespørgsler for den tildelte udlejer. Tildeles via udlejertilknytningen på brugersiden."
+      "name": "Materieludbyder",
+      "description": "Egen flåde, tilbud og forespørgsler for den tildelte udbyder. Tildeles via udbydertilknytningen på brugersiden."
     }
   },
   "privilege": {
@@ -4023,14 +4023,14 @@
       "REGISTRATION": "Tilmeldinger",
       "INVOICE": "Fakturaer",
       "SUBSTITUTION": "Rebookings",
-      "APP_EVENT_REQUIREMENT": "App: requirements",
-      "APP_QR_MANAGEMENT": "App: wristbands",
-      "APP_COMPETITION_CHECK": "App: competition check",
-      "APP_CATERER": "App: catering",
-      "APP_TIMING": "App: timing",
+      "APP_EVENT_REQUIREMENT": "App: betingelser",
+      "APP_QR_MANAGEMENT": "App: armbånd",
+      "APP_COMPETITION_CHECK": "App: konkurrence-check",
+      "APP_CATERER": "App: forplejning",
+      "APP_TIMING": "App: tidtagning",
       "WEB_DAV": "WebDAV",
       "RESULT": "Resultater",
-      "LIVE_DASHBOARD": "Judge dashboard",
+      "LIVE_DASHBOARD": "Dommer-dashboard",
       "BOARD": "Tavler",
       "STREAM": "Livestream",
       "ADMINISTRATION": "Platform: arrangører og mailserver",
@@ -4138,14 +4138,14 @@
             "name": "Navn",
             "startNumber": "Startnummer",
             "registrationId": "Intern hold-id (på tværs af runder)",
-            "matchId": "Intern heat-id (pr. runde)",
+            "matchId": "Internt løbs-id (pr. runde)",
             "ratingCategory": "Rangeringskategori",
             "club": "Klub (samlet)",
             "deregistered": "Afmeldt",
             "deregisteredValue": "Afmeldt-værdi"
           },
           "match": {
-            "heading": "Kamp",
+            "heading": "Løb",
             "name": "Navn",
             "startTime": "Starttid"
           },
@@ -4328,7 +4328,7 @@
     "cameraError": "Kameraet kan ikke startes",
     "unlinked": {
       "title": "Dette bånd er ikke knyttet endnu",
-      "intro": "Kig forbi sekretariatet og få det knyttet til dit navn — så har du hele dit stævne lige her:",
+      "intro": "Kig forbi regattakontoret og få det knyttet til dit navn — så har du hele dit arrangement lige her:",
       "benefitMatches": "Dine løb med starttider på et øjeblik",
       "benefitCountdown": "Nedtælling til din næste start",
       "benefitResults": "Dine tider og placeringer straks efter målgang",
@@ -4360,12 +4360,12 @@
     "competitionLabel": "Konkurrence",
     "competitionHelp": "Gælder for alle bekræftelser, indtil en anden vælges.",
     "noCompetitions": "Denne person er ikke tilmeldt nogen konkurrence - konkurrencebaserede krav kan ikke bekræftes.",
-    "noEventDayToday": "I dag kan ikke knyttes til en stævnedag - dagsbaserede krav gælder ikke.",
+    "noEventDayToday": "I dag kan ikke knyttes til en arrangementsdag - dagsbaserede krav gælder ikke.",
     "chooseCompetitionFirst": "Vælg først konkurrence",
     "revoke": "Tilbagekald bekræftelsen",
     "scope": {
       "perCompetition": "pr. konkurrence",
-      "perEventDay": "pr. stævnedag",
+      "perEventDay": "pr. arrangementsdag",
       "perCompetitionAndDay": "pr. konkurrence og dag"
     },
     "status": {
@@ -4387,10 +4387,10 @@
   },
   "qrEvents": {
     "operating": "I drift",
-    "none": "Der er intet igangværende event.",
+    "none": "Der er intet igangværende arrangement.",
     "noneHint": "Driften begynder med akkrediteringen den første dag.",
-    "showAll": "Alle events",
-    "all": "Alle events"
+    "showAll": "Alle arrangementer",
+    "all": "Alle arrangementer"
   },
   "app": {
     "login": {
@@ -4427,11 +4427,11 @@
         },
         "unknown": {
           "title": "„Ukendt armbånd“",
-          "text": "Armbåndet er endnu ikke tildelt nogen. Send personen til armbåndsudleveringen i stævnekontoret."
+          "text": "Armbåndet er endnu ikke tildelt nogen. Send personen til armbåndsudleveringen i regattakontoret."
         },
         "otherEvent": {
-          "title": "„Forkert stævne“",
-          "text": "Armbåndet stammer fra et andet stævne. Tjek via tandhjulet, om du er i det rigtige."
+          "title": "„Forkert arrangement“",
+          "text": "Armbåndet stammer fra et andet arrangement. Tjek via tandhjulet, om du er i det rigtige."
         },
         "offline": {
           "title": "Ingen forbindelse",
@@ -4443,14 +4443,14 @@
         },
         "unsure": {
           "title": "Du er i tvivl",
-          "text": "Gæt ikke. Send personen til stævnekontoret, eller spørg hjælperkoordineringen."
+          "text": "Gæt ikke. Send personen til regattakontoret, eller spørg hjælperkoordineringen."
         }
       },
       "allTopics": "Åbn alle hjælpeemner"
     },
     "forbidden": {
       "title": "Ingen adgang",
-      "message": "Din konto har ingen opgave i hjælper-appen ved dette stævne. Hjælperkoordineringen kan give dig en rolle – log derefter ind igen."
+      "message": "Din konto har ingen opgave i hjælper-appen ved dette arrangement. Hjælperkoordineringen kan give dig en rolle – log derefter ind igen."
     },
     "update": {
       "available": "Ny version tilgængelig",
@@ -4492,13 +4492,13 @@
       "loadError": "Armbåndet kunne ikke indlæses.",
       "loadErrorTitle": "Armbånd ikke indlæst",
       "otherEvent": {
-        "title": "Forkert stævne",
-        "message": "Dette armbånd hører til et andet stævne{{name}}."
+        "title": "Forkert arrangement",
+        "message": "Dette armbånd hører til et andet arrangement{{name}}."
       },
       "unknown": {
         "cardTitle": "Dette armbånd tilhører endnu ingen",
         "title": "Ukendt armbånd",
-        "message": "Derfor kan intet krydses af her. Send personen til armbåndsudleveringen i stævnekontoret – der bliver armbåndet tildelt."
+        "message": "Derfor kan intet krydses af her. Send personen til armbåndsudleveringen i regattakontoret – der bliver armbåndet tildelt."
       }
     },
     "stations": {
@@ -4519,7 +4519,7 @@
       "title": "Hvad vil du gøre?"
     },
     "scan": {
-      "notABand": "Dette er ikke et armbånd fra dette stævne. Hold armbåndets QR-kode foran kameraet.",
+      "notABand": "Dette er ikke et armbånd fra dette arrangement. Hold armbåndets QR-kode foran kameraet.",
       "title": "Scan",
       "modeChip": "Opgave: {{mode}}",
       "modeUnset": "Opgave: spørges ved første scanning",
@@ -4533,7 +4533,7 @@
       }
     },
     "event": {
-      "title": "Vælg stævne",
+      "title": "Vælg arrangement",
       "noDays": "Ingen arrangementsdage angivet"
     },
     "settings": {
@@ -4545,8 +4545,8 @@
       },
       "title": "Indstillinger",
       "event": {
-        "title": "Stævne",
-        "switch": "Skift stævne"
+        "title": "Arrangement",
+        "switch": "Skift arrangement"
       },
       "mode": {
         "title": "Opgave ved scanning",
@@ -4566,7 +4566,7 @@
         "nextLater": "Næste vagt: {{title}} – {{at}}",
         "none": "Der er ingen vagt registreret til dig lige nu."
       },
-      "otherEvents": "Andre stævner",
+      "otherEvents": "Andre arrangementer",
       "title": "Mine opgaver",
       "entry": "Vagter og opgaver, du er sat på",
       "now": "Nu",
@@ -4610,8 +4610,8 @@
       },
       "linkedStation": {
         "label": "Tilknyttet startpost",
-        "all": "Alle stævnets startsekvenser",
-        "hint": "Skærmen spejler denne startposts startsekvenser (nedtælling, hvem der er på, hvem der følger). Uden tilknytning viser den stævnets senest aktive startsekvens."
+        "all": "Alle arrangementets startsekvenser",
+        "hint": "Skærmen spejler denne startposts startsekvenser (nedtælling, hvem der er på, hvem der følger). Uden tilknytning viser den arrangementets senest aktive startsekvens."
       },
       "captureMode": {
         "label": "Registreringstilstand",
@@ -4713,7 +4713,7 @@
       "falseStartDone": "Tyvstart udløst — løbet er kaldt tilbage",
       "falseStartConfirm": {
         "title": "Udløs tyvstart?",
-        "content": "{{match}} kaldes tilbage: Den kørende startsekvens afbrydes, hele forsøget trækkes tilbage (startmærker OG allerede registrerede måltider), og atletdisplayene blinker rødt med „Fehlstart“. Der gives ingen strafttid — det afgør dommeren.",
+        "content": "{{match}} kaldes tilbage: Den kørende startsekvens afbrydes, hele forsøget trækkes tilbage (startmærker OG allerede registrerede måltider), og atletdisplayene blinker rødt med „Fehlstart“. Der gives ingen tidsstraf — det afgør dommeren.",
         "ok": "Udløs tyvstart",
         "keep": "Lad det køre videre"
       }
@@ -4809,7 +4809,7 @@
         "description": "Disse tider blev afvist af serveren. Du kan overføre dem igen eller forkaste dem endeligt.",
         "item": "Post {{station}} · status {{status}}",
         "reason": {
-          "noCredential": "Ingen adgang til dette stævne på denne enhed – log ind og prøv igen."
+          "noCredential": "Ingen adgang til dette arrangement på denne enhed – log ind og prøv igen."
         },
         "requeue": "Prøv igen",
         "discard": "Forkast endeligt",
@@ -4972,13 +4972,13 @@
           "overrideSeconds": "Override (sekunder)",
           "overrideHelp": "Lad feltet være tomt for at bruge den beregnede tid",
           "penaltySeconds": "Straftid (sekunder)",
-          "penaltyHelp": "Lægges til tiden; tomt betyder ingen straftid",
+          "penaltyHelp": "Lægges til tiden; tomt betyder ingen tidsstraf",
           "status": "Status",
           "statusHelp": "DNS/DNF/DSQ erstatter tiden i resultatet",
           "invalidSeconds": "Indtast et antal sekunder",
           "error": "Kunne ikke gemmes",
           "success": "Tid gemt",
-          "penaltyNote": "Årsag til straftid",
+          "penaltyNote": "Årsag til tidsstraf",
           "penaltyNoteHelp": "Fritekst; vises sammen med straffen på løbet"
         },
         "group": {
@@ -5347,7 +5347,7 @@
     "matchResults": {
       "matchResults": "Resultater",
       "noResults": "Der findes endnu ingen resultater for denne konkurrence.",
-      "noResultsEvent": "Der er endnu ingen resultater for dette stævne.",
+      "noResultsEvent": "Der er endnu ingen resultater for dette arrangement.",
       "latestSection": "Senest afsluttet",
       "byCompetitionSection": "Efter konkurrence"
     },
@@ -5384,7 +5384,7 @@
     "noEvents": "Ingen arrangementer tilgængelige",
     "program": {
       "loadFailed": "Tidsplanen kunne ikke indlæses. Siden prøver selv igen – tjek din forbindelse.",
-      "empty": "Der er ikke oprettet en tidsplan for dette stævne.",
+      "empty": "Der er ikke oprettet en tidsplan for dette arrangement.",
       "running": "I gang",
       "finished": "Afsluttet",
       "upcoming": "Kommende"
@@ -5508,9 +5508,9 @@
     },
     "emailTemplates": {
       "placeholders": {
-        "recipient": "Max Mustermann",
-        "sender": "Erika Mustermann",
-        "link": "ready2race.info/beispiel-link",
+        "recipient": "Jens Jensen",
+        "sender": "Mette Hansen",
+        "link": "ready2race.info/eksempel-link",
         "event": "Eksempel-arrangement",
         "club": "Eksempel-klub e.V.",
         "participants": "",
@@ -5655,8 +5655,8 @@
         "missingTemplateLink": "Gå til konfiguration",
         "unreadableTemplate": "Den tilknyttede skabelon til sejrsdiplomer kan ikke læses. Kontrollér PDF-filen, og upload den igen.",
         "noResults": "Der er endnu ingen placeringer at udskrive.",
-        "competitionNotInEvent": "Denne konkurrence hører ikke til dette stævne. Genindlæs siden.",
-        "isChallengeEvent": "Et challenge-stævne har ingen sejrsdiplomer — der afvikles ingen løb, og der gives ingen placeringer. Deltagerdiplomer kan hentes fra deltagerlisten.",
+        "competitionNotInEvent": "Denne konkurrence hører ikke til dette arrangement. Genindlæs siden.",
+        "isChallengeEvent": "Et challenge-arrangement har ingen sejrsdiplomer — der afvikles ingen løb, og der gives ingen placeringer. Deltagerdiplomer kan hentes fra deltagerlisten.",
         "unexpected": "Diplomerne kunne ikke oprettes. Genindlæs siden, og prøv igen."
       },
       "ratingCategory": {
@@ -5679,9 +5679,9 @@
       "empty": "Der er endnu ingen overrækkelser — placeringerne mangler.",
       "error": {
         "noResults": "Der er ingen placeringer til de valgte overrækkelser.",
-        "competitionNotInEvent": "Denne konkurrence hører ikke til dette stævne. Genindlæs siden.",
+        "competitionNotInEvent": "Denne konkurrence hører ikke til dette arrangement. Genindlæs siden.",
         "unknownRatingCategory": "En af de valgte overrækkelser kan ikke vælges — bedømmelseskategorien er væk, eller konkurrencen har endnu ingen placeringer. Genindlæs siden.",
-        "isChallengeEvent": "Et challenge-stævne har ingen præmieoverrækkelsesark — der afvikles ingen løb, og der gives ingen placeringer.",
+        "isChallengeEvent": "Et challenge-arrangement har ingen præmieoverrækkelsesark — der afvikles ingen løb, og der gives ingen placeringer.",
         "unexpected": "Præmieoverrækkelsesarket kunne ikke oprettes. Genindlæs siden, og prøv igen."
       }
     }
@@ -5706,8 +5706,8 @@
       },
       "error": {
         "noResults": "Der er endnu ingen bekræftede placeringer til denne resultatliste.",
-        "competitionNotInEvent": "Denne konkurrence hører ikke til dette stævne. Genindlæs siden.",
-        "isChallengeEvent": "Et challenge-stævne har ingen resultatlister — der afvikles ingen løb, og der gives ingen placeringer.",
+        "competitionNotInEvent": "Denne konkurrence hører ikke til dette arrangement. Genindlæs siden.",
+        "isChallengeEvent": "Et challenge-arrangement har ingen resultatlister — der afvikles ingen løb, og der gives ingen placeringer.",
         "unexpected": "Resultatlisten kunne ikke oprettes. Genindlæs siden, og prøv igen."
       }
     }
@@ -5719,10 +5719,10 @@
     "changedStart": "{{name}} starter nu kl. {{after}} i stedet for kl. {{before}}.",
     "dismissChanges": "Skjul ændringer",
     "simultaneous": "Samme starttid som {{name}}. Tjek din tidsplan.",
-    "tab": "Min begivenhed",
+    "tab": "Mit event",
     "emptyTitle": "Din personlige tidsplan",
     "emptyHint": "Scan QR-koden på dit deltagerarmbånd med mobilkameraet. Dine løb, starttider og resultater vises derefter automatisk her.",
-    "notFound": "Der findes ingen deltagelse med denne kode ved dette stævne.",
+    "notFound": "Der findes ingen deltagelse med denne kode ved dette arrangement.",
     "next": "Dit næste løb",
     "running": "I gang nu",
     "matches": "Mine løb",
@@ -5731,7 +5731,7 @@
     "requirements": "Mine betingelser",
     "requirementsOpen": "Der mangler noget",
     "requirementsAllDone": "Alt er klaret",
-    "requirementsOfficeHint": "Ordn det venligst i sekretariatet inden dit første løb.",
+    "requirementsOfficeHint": "Ordn det venligst i regattakontoret inden dit første løb.",
     "requirementFulfilled": "klaret",
     "requirementOpen": "mangler",
     "requirementOptional": "frivillig",
@@ -5778,7 +5778,7 @@
     },
     "title": "Speaker-board",
     "subtitle": "Interaktivt board til regatta-speakere",
-    "selectEvent": "Vælg et stævne",
+    "selectEvent": "Vælg et arrangement",
     "liveCount": "{{count}} live",
     "openBoard": "Åbn speaker-board",
     "error": {
@@ -5885,7 +5885,7 @@
       "live": "Live forbundet",
       "connecting": "Opretter forbindelse …",
       "unauthorized": "Ingen adgang til tidtagningen — log ind med en konto med læseadgang.",
-      "noStations": "Dette stævne bruger ikke intern tidtagning.",
+      "noStations": "Dette arrangement bruger ikke intern tidtagning.",
       "sequences": "Startsekvenser",
       "noSequence": "Ingen aktiv startsekvens.",
       "sequenceArmed": "Klar",
@@ -5968,7 +5968,7 @@
     },
     "admin": {
       "title": "Udbydere og materieltyper",
-      "subtitle": "Stamdata for udlejning: hvem udlejer, og hvilke materialetyper der findes."
+      "subtitle": "Stamdata for udlejning: hvem udlejer, og hvilke materieltyper der findes."
     },
     "events": {
       "none": "Udbyderen er ikke inviteret til noget arrangement.",
@@ -5989,10 +5989,10 @@
         "requests": "Forespørgsler",
         "assignment": "Tildeling"
       },
-      "chooseProvider": "Vælg først en udlejer.",
+      "chooseProvider": "Vælg først en udbyder.",
       "subtitle": "Forespørgsler, tildeling og skader for dette arrangement",
-      "providerShown": "Udlejer: {{name}}",
-      "switchProvider": "Skift udlejer"
+      "providerShown": "Udbyder: {{name}}",
+      "switchProvider": "Skift udbyder"
     },
     "offer": {
       "offer": "Tilbud",
@@ -6041,29 +6041,29 @@
       "error": "Materielvalget for {{competition}} kunne ikke gemmes - tilmeldingen blev alligevel gemt.",
       "closedExisting": "Tildeling lukket: Den eksisterende forespørgsel kan ikke længere ændres eller trækkes tilbage. Kontakt udbyderen direkte.",
       "decisionNote": "Udbyderens note: {{note}}",
-      "errorAfterSave": "Tilmeldingen er gemt, men materialevalget blev ikke gemt for: {{competitions}}. Åbn \"Se og rediger\" og indsend igen.",
-      "errorSummary_one": "Materialevalget for {{count}} konkurrence blev ikke gemt.",
-      "errorSummary_other": "Materialevalget for {{count}} konkurrencer blev ikke gemt.",
-      "legend": "Indikator: grøn = ledig, gul = knap (forespørgslen kan havne på ventelisten). Efter indsendelse afgør udbyderen; status kan ses her og i \"Mit arrangement\".",
+      "errorAfterSave": "Tilmeldingen er gemt, men materielvalget blev ikke gemt for: {{competitions}}. Åbn \"Se og rediger\" og indsend igen.",
+      "errorSummary_one": "Materielvalget for {{count}} konkurrence blev ikke gemt.",
+      "errorSummary_other": "Materielvalget for {{count}} konkurrencer blev ikke gemt.",
+      "legend": "Indikator: grøn = ledig, gul = knap (forespørgslen kan havne på ventelisten). Efter indsendelse afgør udbyderen; status kan ses her og i \"Mit event\".",
       "offerClosed": "{{provider}} · tildeling lukket",
       "review": {
-        "afterSubmit": "Nye materialeforespørgsler sendes til udbyderen efter indsendelse. Udbyderen bekræfter, sætter på venteliste eller afviser; status kan ses ved din tilmelding og i \"Mit arrangement\".",
+        "afterSubmit": "Nye materielforespørgsler sendes til udbyderen efter indsendelse. Udbyderen bekræfter, sætter på venteliste eller afviser; status kan ses ved din tilmelding og i \"Mit event\".",
         "new": "ny forespørgsel",
         "withdraw": "forespørgsel hos {{provider}} trækkes tilbage"
       },
       "willWithdraw": "Forespørgslen hos {{provider}} trækkes tilbage ved indsendelse.",
       "withdrawHowSelect": "For at trække tilbage, vælg \"egen båd\" eller \"eget materiel\" og indsend tilmeldingen.",
       "withdrawHowSwitch": "For at trække tilbage, slå kontakten fra og indsend tilmeldingen.",
-      "lockedProviders": "Udlejere: {{providers}}",
-      "lockedHint": "Denne tilmelding er låst; materielvalget kan ikke længere ændres her. „Mit arrangement“ viser forespørgslens status; ændringer kun direkte via udlejeren.",
+      "lockedProviders": "Udbydere: {{providers}}",
+      "lockedHint": "Denne tilmelding er låst; materielvalget kan ikke længere ændres her. „Mit event“ viser forespørgslens status; ændringer kun direkte via udbyderen.",
       "declinedBy": "Afvist af {{provider}}",
-      "requestAgain": "Ved indsendelse sendes en ny forespørgsel til {{provider}}; udlejeren afgør igen.",
+      "requestAgain": "Ved indsendelse sendes en ny forespørgsel til {{provider}}; udbyderen afgør igen.",
       "removal": {
         "title": "Fjernede tilmeldinger med materielforespørgsel – ved indsendelse:",
-        "confirmed": "{{entry}}: Bookingen hos {{provider}} trækkes tilbage, og udlejeren får besked.",
+        "confirmed": "{{entry}}: Bookingen hos {{provider}} trækkes tilbage, og udbyderen får besked.",
         "open": "{{entry}}: Forespørgslen hos {{provider}} trækkes tilbage.",
-        "blocked": "Tilmeldingen kan ikke indsendes sådan: Disse tilmeldinger har en materielforespørgsel, og udlejeren har lukket for tildelingen.",
-        "blockedLine": "{{entry}} ({{provider}}) – tilføj igen eller afklar direkte med udlejeren"
+        "blocked": "Tilmeldingen kan ikke indsendes sådan: Disse tilmeldinger har en materielforespørgsel, og udbyderen har lukket for tildelingen.",
+        "blockedLine": "{{entry}} ({{provider}}) – tilføj igen eller afklar direkte med udbyderen"
       }
     },
     "requests": {
@@ -6073,7 +6073,7 @@
       "filterAll": "Alle",
       "filterType": "Materieltype",
       "none": "Ingen forespørgsler med dette valg.",
-      "noOffers": "Der findes endnu ingen tilbud til denne begivenhed.",
+      "noOffers": "Der findes endnu ingen tilbud til dette arrangement.",
       "confirmAllSuccess_one": "{{count}} forespørgsel bekræftet",
       "confirmAllSuccess_other": "{{count}} forespørgsler bekræftet",
       "confirmAllError_one": "{{count}} forespørgsel kunne ikke bekræftes",
@@ -6163,8 +6163,8 @@
       "withoutNumberMatchHint": "Intet aktivt stykke i egen flåde bærer dette holds tilmeldingsnummer. Tildel et stykke med et andet nummer – visningerne markerer det så som afvigende.",
       "withoutNumberMatchSummary_one": "{{count}} hold uden nummerlighed: Intet aktivt stykke i flåden bærer dets tilmeldingsnummer.",
       "withoutNumberMatchSummary_other": "{{count}} hold uden nummerlighed: Intet aktivt stykke i flåden bærer deres tilmeldingsnummer.",
-      "deviatingMatches_one": "startnummer afviger i {{count}} heat",
-      "deviatingMatches_other": "startnummer afviger i {{count}} heats",
+      "deviatingMatches_one": "startnummer afviger i {{count}} løb",
+      "deviatingMatches_other": "startnummer afviger i {{count}} løb",
       "deviatingMatchesHint": "I disse løb bærer båden ikke det startnummer, holdet starter med der. Boards, dommer-dashboard og løbskort viser „afviger“. Færdiggør regattakontoret med „Tildel tilmeldingsnumre efter bådnumre“, er startnummeret tilmeldingsnummeret; så er der kun en afvigelse, hvor et stykke med et andet nummer bruges."
     },
     "conflict": {
@@ -6221,7 +6221,7 @@
       "outOfServiceHint": "Udfald: Så længe enheden mangler, foreslår systemet erstatning for berørte løb. Lad \"til\" stå tomt, hvis åbent.",
       "outOfServiceOpen": "ude af drift fra {{from}}",
       "outOfServiceRange": "ude af drift {{from}} – {{until}}",
-      "scopeHint": "Her vises alle åbne skader på udlejerens stykker samt udbedrede, der er meldt i arrangementets dage, hvis udfald faldt i disse dage, eller som er tilknyttet en tilmelding til dette arrangement.",
+      "scopeHint": "Her vises alle åbne skader på udbyderens stykker samt udbedrede, der er meldt i arrangementets dage, hvis udfald faldt i disse dage, eller som er tilknyttet en tilmelding til dette arrangement.",
       "photoInvalidType": "Kun billeder (fx JPEG, PNG) kan uploades som foto.",
       "photoProgress": "Billeder formindskes: {{done}} af {{total}}",
       "photosRejected": "Ikke uploadet: {{list}}",
@@ -6245,22 +6245,22 @@
     },
     "error": {
       "requestsClosed": "Udbyderen modtager ikke længere nye forespørgsler til dette arrangement. Eksisterende forespørgsler bevares; kontakt venligst udbyderen direkte.",
-      "typeNotDemanded": "Denne materialetype er ikke en del af konkurrencens behov. Genindlæs siden og kontrollér dit valg.",
+      "typeNotDemanded": "Denne materieltype er ikke en del af konkurrencens behov. Genindlæs siden og kontrollér dit valg.",
       "providerInUse": "Udbyderen har stadig materiel eller er inviteret til arrangementer. Fjern først materiellet og træk invitationerne tilbage.",
-      "typeInUse": "Materialetypen er stadig i brug (materiel, en konkurrences behov eller tilbud) og kan ikke slettes.",
+      "typeInUse": "Materieltypen er stadig i brug (materiel, en konkurrences behov eller tilbud) og kan ikke slettes.",
       "itemInUse": "Materiellet er stadig tildelt og kan ikke slettes. Udfas det i stedet, eller fjern først tildelingen.",
       "offerInUse": "Der er allerede forespørgsler på dette tilbud, så det kan ikke længere slettes. Luk i stedet for forespørgsler.",
       "notInvited": "Udbyderen er ikke (længere) inviteret til dette arrangement. Tilbud kræver en invitation.",
       "requestNotConfirmed": "Forespørgslen er ikke (længere) bekræftet – kun bekræftede forespørgsler kan tildeles. Oversigten er genindlæst.",
-      "matchNotOfRegistration": "Holdet starter ikke (længere) i dette heat; runden er sandsynligvis sat igen. Oversigten er genindlæst.",
+      "matchNotOfRegistration": "Holdet starter ikke (længere) i dette løb; runden er sandsynligvis sat igen. Oversigten er genindlæst.",
       "invalidOutageWindow": "Afslutningen af udfaldet ligger før starten.",
-      "removalClosed": "Tilmeldingen har en materielforespørgsel, og udlejeren har lukket for tildelingen. Den kan derfor ikke fjernes – kontakt udlejeren direkte.",
-      "removalRequestsClosed": "Ikke gemt: En tilmelding med materielforespørgsel blev fjernet, men udlejeren har lukket for tildelingen ({{entries}}). Tilføj holdet eller konkurrencen igen og indsend på ny, eller afklar det først med udlejeren. Alle øvrige indtastninger bevares.",
+      "removalClosed": "Tilmeldingen har en materielforespørgsel, og udbyderen har lukket for tildelingen. Den kan derfor ikke fjernes – kontakt udbyderen direkte.",
+      "removalRequestsClosed": "Ikke gemt: En tilmelding med materielforespørgsel blev fjernet, men udbyderen har lukket for tildelingen ({{entries}}). Tilføj holdet eller konkurrencen igen og indsend på ny, eller afklar det først med udbyderen. Alle øvrige indtastninger bevares.",
       "offerTypeLocked": "Der er allerede forespørgsler på dette tilbud; materieltypen ligger derfor fast. Pris, planlagt antal og skiftetid kan stadig ændres.",
       "itemTypeLocked": "Stykket er tildelt; dets materieltype ligger derfor fast. Fjern først tildelingerne.",
       "itemHasDamages": "Der findes en skadesjournal for dette stykke; det kan ikke slettes. Rediger det i stedet og slå „udrangeret“ til.",
       "itemRetired": "Stykket er udrangeret og kan ikke tildeles på ny. Oversigten er genindlæst.",
-      "duplicateAssignment": "Dette stykke er allerede tildelt til dette heat. Oversigten er genindlæst."
+      "duplicateAssignment": "Dette stykke er allerede tildelt til dette løb. Oversigten er genindlæst."
     },
     "number": {
       "team": "Tilmeldingsnr. {{number}}",
@@ -6422,7 +6422,7 @@
       "advanced": "Avanceret",
       "readOnlyBy": {
         "competition": "Kun læsning – ændres af den, der står for planlægningen (konkurrenceledelse).",
-        "registration": "Kun læsning – ændres af tilmeldingskontoret.",
+        "registration": "Kun læsning – ændres af regattakontoret.",
         "execution": "Kun læsning – ændres af den, der står for løbsdagen (konkurrenceledelse).",
         "result": "Kun læsning – ændres af den, der står for resultaterne.",
         "invoice": "Kun læsning – ændres af kassen.",
@@ -6541,7 +6541,7 @@
       "resultsRelease": {
         "label": "Frigiv resultater",
         "effect": "Resultater bliver først offentlige, når de er frigivet under gennemførelsen.",
-        "more": "Frigivelsen foretages af den, der står for resultaterne. Indtil da står løbet på resultatsiden og i „Min begivenhed“ som „resultat følger“ uden placeringer og tider; skærme og stream-grafik viser det ikke som resultat, placeringer og resultat-PDF udelader konkurrencen. Arbejdspladser med læseadgang til resultater (gennemførelse, speaker) ser alt. Løb, der allerede er afsluttet, når indstillingen slås til, forbliver offentlige. Enhver rettelse efter frigivelsen tilbagekalder den. Næste runde venter ikke på frigivelsen."
+        "more": "Frigivelsen foretages af den, der står for resultaterne. Indtil da står løbet på resultatsiden og i „Mit event“ som „resultat følger“ uden placeringer og tider; skærme og stream-grafik viser det ikke som resultat, placeringer og resultat-PDF udelader konkurrencen. Arbejdspladser med læseadgang til resultater (gennemførelse, speaker) ser alt. Løb, der allerede er afsluttet, når indstillingen slås til, forbliver offentlige. Enhver rettelse efter frigivelsen tilbagekalder den. Næste runde venter ikke på frigivelsen."
       },
       "publicResults": {
         "label": "Vis resultater offentligt fra",
@@ -7172,7 +7172,7 @@
     "club": {
       "menu": "Forbindelse til konto",
       "title": "Forbindelse til en konto – {{name}}",
-      "effect": "Med en forbindelse kan en konto åbne „Min begivenhed“ for denne person uden adgangskode. Kun personen selv kan forbinde: vedkommende får et link til den e-mailadresse, der er angivet her, og bekræfter som logget ind. Intet ændres ved tilmeldinger eller klubben; I ser aldrig, hvilken konto det er.",
+      "effect": "Med en forbindelse kan en konto åbne „Mit event“ for denne person uden adgangskode. Kun personen selv kan forbinde: vedkommende får et link til den e-mailadresse, der er angivet her, og bekræfter som logget ind. Intet ændres ved tilmeldinger eller klubben; I ser aldrig, hvilken konto det er.",
       "state": {
         "NONE": "Ikke forbundet.",
         "INVITED": "Inviteret den {{date}} på {{email}}; linket gælder til {{expires}}.",
@@ -7186,7 +7186,7 @@
       "withdraw": "Træk invitationen tilbage",
       "invited": "Invitation sendt til {{email}}.",
       "releaseTitle": "Ophæv forbindelsen?",
-      "releaseConfirm": "Kontoen mister straks adgangen til „Min begivenhed“ for {{name}}. Personposten bevares.",
+      "releaseConfirm": "Kontoen mister straks adgangen til „Mit event“ for {{name}}. Personposten bevares.",
       "releaseDone": "Forbindelsen er ophævet.",
       "withdrawTitle": "Træk invitationen tilbage?",
       "withdrawConfirm": "Linket til {{name}} bliver ugyldigt.",
@@ -7202,13 +7202,13 @@
     },
     "own": {
       "title": "Mine personer",
-      "description": "Personposter fra klubber, som du har forbundet med din konto. Med dem åbner du „Min begivenhed“ for personen uden adgangskode.",
+      "description": "Personposter fra klubber, som du har forbundet med din konto. Med dem åbner du „Mit event“ for personen uden adgangskode.",
       "empty": "Endnu ingen forbindelse. En klub kan invitere dig til at forbinde din post med din konto.",
       "noEvents": "Lige nu ikke tilmeldt noget offentliggjort arrangement.",
-      "myEvent": "Min begivenhed: {{event}}",
+      "myEvent": "Mit event: {{event}}",
       "release": "Ophæv forbindelsen",
       "releaseTitle": "Ophæv forbindelsen?",
-      "releaseConfirm": "Din konto mister straks adgangen til „Min begivenhed“ for {{name}} ({{club}}). Posten hos klubben bevares.",
+      "releaseConfirm": "Din konto mister straks adgangen til „Mit event“ for {{name}} ({{club}}). Posten hos klubben bevares.",
       "released": "Forbindelsen er ophævet.",
       "error": {
         "load": "Dine forbindelser kunne ikke indlæses.",
@@ -7221,10 +7221,10 @@
       "login": "Log ind",
       "register": "Opret konto",
       "registerHint": "Når du har oprettet og bekræftet din konto, så åbn linket fra e-mailen igen.",
-      "effect": "Med denne forbindelse åbner din konto „Min begivenhed“ for {{name}} uden adgangskode. Intet ændres ved tilmeldinger eller klubben.",
+      "effect": "Med denne forbindelse åbner din konto „Mit event“ for {{name}} uden adgangskode. Intet ændres ved tilmeldinger eller klubben.",
       "release": "Du kan til enhver tid ophæve forbindelsen under „Mine personer“ på din konto.",
       "submit": "Forbind",
-      "linked": "Forbundet: din konto åbner nu „Min begivenhed“ for {{name}}.",
+      "linked": "Forbundet: din konto åbner nu „Mit event“ for {{name}}.",
       "toMyPersons": "Til mine personer",
       "loadError": "Invitationen kunne ikke indlæses.",
       "outcome": {
@@ -7236,7 +7236,7 @@
     },
     "myEvent": {
       "notLinked": "Din konto er ikke (længere) forbundet med denne person.",
-      "loginHint": "Log ind for at se „Min begivenhed“ for din forbundne person.",
+      "loginHint": "Log ind for at se „Mit event“ for din forbundne person.",
       "login": "Log ind"
     }
   },
@@ -7278,7 +7278,7 @@
       "first": "Opret første runde",
       "blocked": "Før denne runde kan oprettes",
       "fix": "Afslut tilmeldingen for at give hvert hold et nummer.",
-      "ask": "Bed tilmeldingskontoret om at afslutte tilmeldingen.",
+      "ask": "Bed regattakontoret om at afslutte tilmeldingen.",
       "timing": "Vælg tidtagningssystem"
     }
   },
@@ -7393,13 +7393,13 @@
     "test": "Indstil og test tidtagning",
     "internal": "Egen tidtagning",
     "manual": "Tider og placeringer er først offentlige efter frigivelse. Frigiv igen efter rettelser.",
-    "automatic": "Tider og placeringer er offentlige så snart heatet slutter. Særskilt frigivelse er ikke nødvendig.",
+    "automatic": "Tider og placeringer er offentlige så snart løbet slutter. Særskilt frigivelse er ikke nødvendig.",
     "check": "Tjek og afslut tilmeldinger"
   },
   "appReview": {
-    "raceError": "Aktuel heatstatus er ikke tilgængelig.",
+    "raceError": "Aktuel løbsstatus er ikke tilgængelig.",
     "entriesError": "Din klubs tilmelding kunne ikke kontrolleres.",
-    "planError": "Rundeplanen kunne ikke indlæses. Gemte heat er uændrede.",
+    "planError": "Rundeplanen kunne ikke indlæses. Gemte løb er uændrede.",
     "providers": "Platformens administratorer opretter udbydere. Derefter kan arrangøren invitere dem.",
     "zoomIn": "Zoom ind på tidslinjen",
     "zoomOut": "Zoom ud på tidslinjen",
@@ -7431,7 +7431,7 @@
     "missing": "Planlæg løb uden starttid",
     "parallel": "Kontrollér samtidige starter",
     "overlap": "Frivillige har overlappende vagter",
-    "short": "Disse vagter mangler frivillige",
+    "short": "Disse vagter mangler hjælpere",
     "summary": "{{finished}} af {{total}} planlagte løb afsluttet · {{open}} uden starttid",
     "more": "Vis flere ({{count}})",
     "cockpit": "Arrangementstjek",

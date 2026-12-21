@@ -226,7 +226,7 @@ export const guides: HelpContent['guides'] = {
         ],
         notes: [
             'Rundeplanlægningen er kun planen. Løbene med deres hold opstår først, når du opretter runden i fanen ”[[event.competition.page.tabs.execution]]”.',
-            'En frirunde er et løb uden modstander: Holdet går videre uden at ro.',
+            'En oversidder er et løb uden modstander: Holdet går videre uden at ro.',
             'Vil du ikke bygge det forfra hver gang, opretter du forløb som skabelon hos arrangøren.',
         ],
         keywords:
@@ -550,7 +550,7 @@ export const guides: HelpContent['guides'] = {
             'Åbn appen ”[[apps.ids.timing.name]]”. Arbejdspladsen åbner i sit eget vindue.',
             'Fanen ”[[timing.leitstand.tab.overview]]” viser posterne, og om deres enheder er forbundet.',
             'Under ”[[timing.leitstand.tab.times]]” løber de tagne tider ind. Knyt tider uden båd til den rigtige båd.',
-            'Under ”[[timing.leitstand.tab.results]]” kontrollerer du tiderne for hvert løb og indtaster straftider.',
+            'Under ”[[timing.leitstand.tab.results]]” kontrollerer du tiderne for hvert løb og indtaster tidsstraffe.',
             'Under ”[[timing.leitstand.tab.devices]]” åbner og deler du poster.',
         ],
         notes: [
@@ -626,7 +626,7 @@ export const guides: HelpContent['guides'] = {
         ],
         notes: [
             'Med ”[[settings.raceOffice.followingRounds.label]]” under [[apps.frame.settings]] › [[settings.sections.raceDay]] opretter appen selv næste runde, så snart resultaterne er fuldstændige.',
-            'En afmeldt båd efterlader en tom plads. Dens modstander får en frirunde.',
+            'En afmeldt båd efterlader en tom plads. Dens modstander bliver oversidder.',
             'Efter en rettelse i den foregående runde: Slet den efterfølgende runde, så længe den ikke har resultater, og opret den igen.',
         ],
         keywords:
@@ -743,12 +743,12 @@ export const guides: HelpContent['guides'] = {
             'tilskuer tilskuere live resultater tidsplan offentlig følge med publikum forældre',
     },
     'my-event': {
-        title: 'Min begivenhed: din egen tidsplan',
+        title: 'Mit event: din egen tidsplan',
         summary: 'For atleter: dine egne løb, starttidspunkter og resultater.',
         steps: [
             'Scan koden på dit deltagerarmbånd med kameraet på din telefon.',
             '”[[myEvent.tab]]” åbner med dit næste løb, alle dine øvrige løb og dine resultater.',
-            'Under ”[[myEvent.requirements]]” ser du, om der stadig mangler dokumentation. Få det afklaret i tilmeldingskontoret før dit første løb.',
+            'Under ”[[myEvent.requirements]]” ser du, om der stadig mangler dokumentation. Få det afklaret i regattakontoret før dit første løb.',
             'Lad siden stå åben, eller gem den som bogmærke. Ændrer et starttidspunkt sig, viser siden det.',
         ],
         notes: [

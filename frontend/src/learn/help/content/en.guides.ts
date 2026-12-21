@@ -16,8 +16,8 @@ export const groups: HelpContent['groups'] = {
         lead: 'Competitions, rounds, schedule, timing, displays, helpers.',
     },
     entries: {
-        title: 'Registrations and finance',
-        lead: 'From the registration period through finalizing to the invoice.',
+        title: 'Entries and finance',
+        lead: 'From the entry period through finalizing to the invoice.',
     },
     raceDay: {
         title: 'On race day',
@@ -112,12 +112,12 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Open the list of events.',
             'In the row of the event that serves as the model, choose “[[duplicateEvent.action]]”.',
-            'Give the copy a name and enter the new date under “[[duplicateEvent.firstDay]]”. All dates move along: days, registration period, payment terms, schedule, shifts.',
+            'Give the copy a name and enter the new date under “[[duplicateEvent.firstDay]]”. All dates move along: days, entry period, payment terms, schedule, shifts.',
             'If the copy is only for practising, choose “[[duplicateEvent.asTest]]”. For the real next edition, leave the box empty.',
             'Choose “[[duplicateEvent.submit]]”. You land on the start page of the copy. Check years in the name and description and put the team together again.',
         ],
         notes: [
-            'Not copied: races and results, invoices, team assignments, device links, equipment requests and documents. Registrations only come along into a test event.',
+            'Not copied: races and results, invoices, team assignments, device links, equipment requests and documents. Entries only come along into a test event.',
             'The copy belongs to the same organizer and is not published until you switch that on yourself.',
         ],
         keywords: 'copy clone template last year previous year reuse duplicate carry over',
@@ -126,10 +126,10 @@ export const guides: HelpContent['guides'] = {
         title: 'Trying things out safely: the test event',
         summary: 'Practise procedures without clubs getting mails or anything becoming public.',
         steps: [
-            'Duplicate an event and choose “[[duplicateEvent.asTest]]”; with “[[duplicateEvent.withRegistrations]]” the registrations come along. Or create a new event and choose “[[testEvent.createLabel]]”.',
-            'Work in the test event as in a real one: register, finalize, create rounds, call races, take times. It carries the mark “[[testEvent.chip]]” everywhere.',
+            'Duplicate an event and choose “[[duplicateEvent.asTest]]”; with “[[duplicateEvent.withRegistrations]]” the entries come along. Or create a new event and choose “[[testEvent.createLabel]]”.',
+            'Work in the test event as in a real one: enter, finalize, create rounds, call races, take times. It carries the mark “[[testEvent.chip]]” everywhere.',
             'Check devices, boards and roles with your team in the test event.',
-            'Delete the test event when you are done. It can be deleted with all its data, including registrations.',
+            'Delete the test event when you are done. It can be deleted with all its data, including entries.',
         ],
         notes: [
             'A test event never becomes public, produces no invoices and sends no mails. It never turns into a real one: for the real regatta, duplicate without “[[duplicateEvent.asTest]]”.',
@@ -155,17 +155,17 @@ export const guides: HelpContent['guides'] = {
         keywords: 'modules activate deactivate enable disable areas features',
     },
     'publish-period': {
-        title: 'Publishing and setting the registration period',
-        summary: 'Two separate switches: who sees the event, and when clubs may register.',
+        title: 'Publishing and setting the entry period',
+        summary: 'Two separate switches: who sees the event, and when clubs may enter.',
         steps: [
             'Open [[apps.frame.settings]] › [[settings.sections.publication]] and switch on “[[settings.setup.published.label]]” as soon as clubs and the public should see the event.',
-            'Open [[apps.frame.settings]] › [[settings.sections.registrations]] and enter the start and the registration deadline under “[[settings.raceOffice.registrationPeriod.label]]”.',
-            'Enter “[[settings.raceOffice.registrationPeriod.lateTo]]” if you allow late registrations. Which competitions accept late registrations is set on the competition.',
+            'Open [[apps.frame.settings]] › [[settings.sections.registrations]] and enter the start and the entry deadline under “[[settings.raceOffice.registrationPeriod.label]]”.',
+            'Enter “[[settings.raceOffice.registrationPeriod.lateTo]]” if you allow late entries. Which competitions accept late entries is set on the competition.',
             'Check the line below the fields: it sums up in one sentence what applies now.',
             'Open the public page with “[[settings.setup.published.link]]” and look at it through the eyes of a club.',
         ],
         notes: [
-            'Without a start of the registration period, registration stays closed, even if the event is published.',
+            'Without a start of the entry period, entries stay closed, even if the event is published.',
             'Unpublished, the event is seen only by signed-in accounts with a role at it.',
             'Under “[[settings.raceOffice.requirements.label]]” you set which requirements participants must meet.',
         ],
@@ -180,7 +180,7 @@ export const guides: HelpContent['guides'] = {
             'For all events of the organizer: open “[[organizer.area.members]]” in the area “[[organizer.area.title]]”.',
             'Choose “[[team.add]]”. Search for the account and choose the role, for example “[[job.TIMEKEEPER.name]]” or “[[job.JUDGE.name]]”.',
             'If the person has no account yet, choose “[[team.invite]]” and enter their email address. They get a link.',
-            'Ask the person to log in once before race day and open their workplace.',
+            'Ask the person to sign in once before race day and open their workplace.',
         ],
         notes: [
             'A role at the event applies only there. A role at the organizer applies in all its events.',
@@ -198,7 +198,7 @@ export const guides: HelpContent['guides'] = {
             'Create a competition. The wizard “[[event.competition.setup.wizard.title]]” leads through [[event.competition.setup.wizard.basics]], [[event.competition.setup.wizard.crew]], [[event.competition.setup.wizard.options]] and [[event.competition.setup.wizard.format]].',
             'Assign the identifier: that is the race number of the notice of race. The name is what clubs read.',
             'Set the crew: how many people of which role start in a team.',
-            'Check the fees and whether late registrations are allowed (“[[event.competition.lateRegistrationAllowed]]”).',
+            'Check the fees and whether late entries are allowed (“[[event.competition.lateRegistrationAllowed]]”).',
             'Finally check the summary and create the competition.',
         ],
         notes: [
@@ -334,13 +334,13 @@ export const guides: HelpContent['guides'] = {
     'material-event': {
         title: 'Equipment rental at the event',
         summary:
-            'Invite providers so that clubs can request boats and accessories when they register.',
+            'Invite providers so that clubs can request boats and accessories when they enter.',
         steps: [
             'Switch on the app “[[apps.ids.material.name]]” under [[apps.frame.settings]] › [[settings.sections.apps]].',
             'Open [[apps.frame.settings]] › [[settings.sections.providers]] and invite the provider.',
             'The provider then creates its offers itself: equipment type, price, planned quantity.',
-            'As soon as there are offers, clubs can request equipment when they register.',
-            'Finalize registrations only once the provider has decided the requests.',
+            'As soon as there are offers, clubs can request equipment when they enter.',
+            'Finalize entries only once the provider has decided the requests.',
         ],
         notes: [
             'Providers are created by the operator of the platform. The event only invites them.',
@@ -352,13 +352,13 @@ export const guides: HelpContent['guides'] = {
     },
     'club-account': {
         title: 'Creating an account as a club',
-        summary: 'The first step for every club that wants to register.',
+        summary: 'The first step for every club that wants to enter crews.',
         steps: [
             'Open the start page and choose “[[user.login.login]]”, then “[[user.login.signUp.link]]”.',
             'Choose “[[user.registration.asClubRepresentative]]” and enter your name, your email address and your club.',
             'Confirm the link in the email you receive.',
             'A new club is checked first. You get an email as soon as it is approved.',
-            'Log in. You now see the published events and your club.',
+            'Sign in. You now see the published events and your club.',
         ],
         notes: [
             'Does your club already have an account? Then the person who runs it can invite you.',
@@ -368,7 +368,7 @@ export const guides: HelpContent['guides'] = {
     },
     'club-people': {
         title: 'Maintaining the people of the club',
-        summary: 'Create athletes once and reuse them in every registration.',
+        summary: 'Create athletes once and reuse them in every entry.',
         steps: [
             'Open “[[navigation.titles.myClub]]”.',
             'Create people one by one or use “[[club.participant.import]]” for a list as a CSV file.',
@@ -376,60 +376,60 @@ export const guides: HelpContent['guides'] = {
             'Enter an email address if the person should see their own schedule in their account.',
         ],
         notes: [
-            'People belong to your club, not to an event. They are ready again for the next registration.',
+            'People belong to your club, not to an event. They are ready again for the next entry.',
             'During the import, the dialog asks for the names of your columns and the separator of the file.',
         ],
         keywords: 'members athletes rowers participants import csv list roster master data',
     },
     'club-entry': {
-        title: 'Registering as a club',
-        summary: 'Register your athletes for the competitions of an event.',
+        title: 'Entering as a club',
+        summary: 'Enter your athletes for the competitions of an event.',
         steps: [
-            'Open the event. “[[apps.areas.clubRegistration]]” shows in one sentence where your registration stands and until when you can change it.',
+            'Open the event. “[[apps.areas.clubRegistration]]” shows in one sentence where your entry stands and until when you can change it.',
             'Choose “[[event.registration.club.action.start]]”.',
             'Step 1 lists the people of your club. Check their details; add missing people there with “[[event.registration.addParticipant]]”.',
             'Step 2: for each person, tick the individual competitions they start in.',
             'Step 3: add a team to each team competition and choose its crew. The field says how many people belong in the boat.',
             'If the event offers rental equipment, request it per team.',
-            'In the last step, check the summary with the entry fees and choose “[[event.registration.finish]]”. Only then is the registration saved.',
+            'In the last step, check the summary with the entry fees and choose “[[event.registration.finish]]”. Only then is the entry saved.',
         ],
         notes: [
-            'Until the registration deadline you can change your registration as you like with “[[event.registration.club.action.edit]]”. What is entered is listed under “[[event.registration.entries.title]]” on the same card.',
+            'Until the entry deadline you can change your entry as you like with “[[event.registration.club.action.edit]]”. What is entered is listed under “[[event.registration.entries.title]]” on the same card.',
             'If you leave the wizard before submitting, this device keeps your input for two weeks. The next time you open it, the app offers “[[event.registration.draft.resume]]”.',
-            'After the registration deadline, registered teams are binding. Further teams cost the late fee, and not every competition accepts late registrations.',
+            'After the entry deadline, entered teams are binding. Further teams cost the late fee, and not every competition accepts late entries.',
             'The invoice comes by email to the accounts of your club as soon as the event produces it. In the event you find it under “[[invoice.invoices]]”: “[[invoice.download]]” opens it, next to it you read “[[invoice.payment.paid]]” or “[[invoice.payment.open]]”.',
             'Shortly before and during the event, the same card shows under “[[event.registration.raceDay.title]]” when your boats start, with which start number, and afterwards their results.',
-            'The registering club appears on no list. The clubs of the people in the boat are shown.',
+            'The entering club appears on no list. The clubs of the people in the boat are shown.',
         ],
         keywords: 'enter entry entries sign up register registration boat team crew entry form',
     },
     'late-change': {
-        title: 'Late registration, substitution, deregistration',
-        summary: 'What is still possible after the registration deadline – and who may do it.',
+        title: 'Late entry, substitution, withdrawal',
+        summary: 'What is still possible after the entry deadline – and who may do it.',
         steps: [
-            'Late registration: as long as “[[settings.raceOffice.registrationPeriod.lateTo]]” has not been reached, the club registers late itself. That only works in competitions that allow late registrations.',
+            'Late entry: as long as “[[settings.raceOffice.registrationPeriod.lateTo]]” has not been reached, the club enters late itself. That only works in competitions that allow late entries.',
             'A substitution means: replacing a person in the boat. Open the competition, tab “[[event.competition.page.tabs.execution]]”, and choose “[[event.competition.execution.substitution.add.add]]”.',
             'Choose who gets out and who gets in. The substitution applies from the round you enter it for.',
-            'Deregistration: open the competition, tab “[[event.competition.page.tabs.registrations]]”, and choose “[[event.competition.registration.deregister.deregister]]” on the team. Enter the reason.',
+            'Withdrawal: open the competition, tab “[[event.competition.page.tabs.registrations]]”, and choose “[[event.competition.registration.deregister.deregister]]” on the team. Enter the reason.',
             'Then check the start list of the race concerned.',
         ],
         notes: [
-            'As long as a registration can still be changed, it is deleted instead of deregistered. Deregistration only comes after that.',
-            'A deregistered boat stays in the lists, without a place and at the end. It does not start. Only the administration sees the reason.',
-            'Fees remain in place after a deregistration.',
-            'You revert a deregistration with “[[event.competition.registration.deregister.revertDeregistration.revertDeregistration]]” as long as the round has not moved on.',
+            'As long as an entry can still be changed, it is deleted instead of withdrawn. Withdrawal only comes after that.',
+            'A withdrawn boat stays in the lists, without a place and at the end. It does not start. Only the administration sees the reason.',
+            'Fees remain in place after a withdrawal.',
+            'You revert a withdrawal with “[[event.competition.registration.deregister.revertDeregistration.revertDeregistration]]” as long as the round has not moved on.',
         ],
         keywords:
             'late entry substitution substitute replacement swap change scratch withdraw withdrawal drop out sick injured dns',
     },
     'check-entries': {
-        title: 'Checking registrations and requirements',
+        title: 'Checking entries and requirements',
         summary: 'Before finalizing: are the teams complete, have the requirements been met?',
         steps: [
-            'Open [[apps.ids.raceOffice.name]] › [[apps.areas.registrations]]. The view “[[apps.views.registrations]]” shows the registrations per club.',
+            'Open [[apps.ids.raceOffice.name]] › [[apps.areas.registrations]]. The view “[[apps.views.registrations]]” shows the entries per club.',
             'Open a competition and there the tab “[[event.competition.page.tabs.teams]]”: for each team you see the crew and open requirements.',
             'Switch to the view “[[apps.views.participants]]” to tick off requirements per person.',
-            'Clear up gaps with the registering club. Its contact details are on the registration.',
+            'Clear up gaps with the entering club. Its contact details are on the entry.',
         ],
         notes: [
             'Which requirements are demanded is set under [[apps.frame.settings]] › [[settings.sections.registrations]] › “[[settings.raceOffice.requirements.label]]”.',
@@ -440,17 +440,17 @@ export const guides: HelpContent['guides'] = {
             'check control conditions of entry requirements licence license medical certificate proof lineup crew',
     },
     finalize: {
-        title: 'Finalizing registrations and assigning entry numbers',
-        summary: 'The step after the registration deadline: every team gets its fixed number.',
+        title: 'Finalizing entries and assigning entry numbers',
+        summary: 'The step after the entry deadline: every team gets its fixed number.',
         steps: [
             'Open [[apps.ids.raceOffice.name]] › [[apps.areas.registrations]].',
             'Check the rule the app shows: either the start number equals the entry number, or the start number follows the seeding position in each race.',
             'Choose “[[prepCheck.check]]”: the first step shows which competitions are affected, the second finalises with “[[event.action.finalizeRegistrations.confirm.ok]]”.',
-            'If late registrations come in afterwards, the app shows a notice. Choose “[[event.action.finalizeRegistrations.refinalize]]” and leave “[[event.action.finalizeRegistrations.keepTeamNumbers.keep]]” ticked.',
+            'If late entries come in afterwards, the app shows a notice. Choose “[[event.action.finalizeRegistrations.refinalize]]” and leave “[[event.action.finalizeRegistrations.keepTeamNumbers.keep]]” ticked.',
         ],
         notes: [
             'Rounds can only be created after finalizing.',
-            'Newly registered teams do not start before you have finalized again.',
+            'Newly entered teams do not start before you have finalized again.',
             'Teams that are already in races always keep their number.',
             'With rental equipment: let the provider decide all requests first. Otherwise boat number and entry number only match by chance.',
         ],
@@ -459,10 +459,10 @@ export const guides: HelpContent['guides'] = {
     },
     invoices: {
         title: 'Producing invoices and recording payments',
-        summary: 'Bill registration fees – separately for registrations and late registrations.',
+        summary: 'Bill entry fees – separately for entries and late entries.',
         steps: [
             'Check under [[apps.frame.settings]] › [[settings.sections.cash]]: [[settings.raceOffice.bankAccount.label]], [[settings.raceOffice.contact.label]], [[settings.raceOffice.invoicePrefix.label]] and payment terms.',
-            'After the registration deadline, open [[apps.ids.raceOffice.name]] › [[apps.areas.cash]].',
+            'After the entry deadline, open [[apps.ids.raceOffice.name]] › [[apps.areas.cash]].',
             'Choose “[[event.action.produceInvoices]]” and then what for: “[[invoice.produce.type.REGULAR]]” or “[[invoice.produce.type.LATE]]”.',
             'The invoices are produced and sent by email to the accounts of the clubs. That can take a few minutes.',
             'When a payment arrives, choose “[[invoice.action.setPaid]]” on the invoice.',
@@ -608,11 +608,11 @@ export const guides: HelpContent['guides'] = {
             'Open the competition and there the tab “[[event.competition.page.tabs.execution]]”.',
             'When all races of the round are finished and have places, choose “[[event.competition.execution.nextRound.create]]”.',
             'Check the start list of the new round: who has advanced, and who is in which place?',
-            'If it does not work, the app states the reason: usually missing places, a race under review or registrations that are not finalized.',
+            'If it does not work, the app states the reason: usually missing places, a race under review or entries that are not finalized.',
         ],
         notes: [
             'With “[[settings.raceOffice.followingRounds.label]]” under [[apps.frame.settings]] › [[settings.sections.raceDay]], the app creates the next round itself as soon as the results are complete.',
-            'A deregistered boat leaves an empty place. Its opponent gets a bye.',
+            'A withdrawn boat leaves an empty place. Its opponent gets a bye.',
             'After a correction in the previous round: delete the following round as long as it has no results, and create it again.',
         ],
         keywords: 'next round final semi-final advance qualified progression fill automatically',
@@ -656,7 +656,7 @@ export const guides: HelpContent['guides'] = {
         title: 'The helper app: scanning and ticking off',
         summary: 'Check-in, requirements and handing out with a phone.',
         steps: [
-            'Open the helper app: in the event via [[apps.ids.helpers.name]] › [[apps.areas.helperApp]], or directly at the address you were given. Log in.',
+            'Open the helper app: in the event via [[apps.ids.helpers.name]] › [[apps.areas.helperApp]], or directly at the address you were given. Sign in.',
             'The app picks the running event itself. With a single task you land directly on “[[app.scan.title]]”; otherwise choose “[[app.world.SCAN]]” on the start page.',
             'Allow access to the camera and hold the QR code of the wristband in the picture. The scan triggers by itself.',
             'Your task is shown above the camera, for example “[[app.mode.APP_COMPETITION_CHECK]]”. With several tasks the app asks at the first scan; tap this line later to change it.',
@@ -732,7 +732,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Scan the code on your wristband with the camera of your phone.',
             '“[[myEvent.tab]]” opens with your next race, all further races and your results.',
-            'Under “[[myEvent.requirements]]” you see whether a requirement is still open. Sort that out at the registration office before your first race.',
+            'Under “[[myEvent.requirements]]” you see whether a requirement is still open. Sort that out at the race office before your first race.',
             'Leave the page open or save it as a bookmark. If a start time changes, the page shows it.',
         ],
         notes: [
@@ -751,10 +751,10 @@ export const guides: HelpContent['guides'] = {
             '“[[user.settings.profile]]” opens your account: name, email address, password and your linked people.',
             'Below it you choose the appearance: “[[displayMode.light]]”, “[[displayMode.dark]]” or “[[displayMode.system]]”. The choice applies in this browser.',
             'You change the language with the language icon in the header: German, English or Danish.',
-            'Forgot your password? On the login page, choose “[[user.login.forgotPassword]]” and enter your email address. You get a link.',
+            'Forgot your password? On the sign-in page, choose “[[user.login.forgotPassword]]” and enter your email address. You get a link.',
         ],
         notes: [
-            'After six hours without activity the login ends. Log in again; your saved data is not lost.',
+            'After six hours without activity the session ends. Sign in again; your saved data is not lost.',
             'Workplaces on the pontoon and at the stations are always drawn light so that they stay readable in the sun.',
             'With “[[user.settings.logout]]” you log out. Do that on devices that others share.',
         ],
@@ -767,7 +767,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'As a club: open “[[navigation.titles.myClub]]” and, on the person, the menu “[[personLink.club.menu]]”.',
             'Choose “[[personLink.club.invite]]”. The person gets an email at the address entered for them. If the address is missing, “[[personLink.club.addEmail]]” takes you straight to entering it.',
-            'As the invited person: open the link, log in or create an account, and confirm.',
+            'As the invited person: open the link, sign in or create an account, and confirm.',
             'Under “[[user.settings.profile]]” › “[[personLink.own.title]]” your entry now appears with the way to “[[myEvent.tab]]”.',
         ],
         notes: [

@@ -267,7 +267,7 @@ export const checklists: HelpContent['checklists'] = {
     },
     'desk-office': {
         title: 'Arbejdsplads regattakontor',
-        intro: 'For tilmeldingskontor og konkurrenceledelse på regattadagen.',
+        intro: 'For regattakontor og konkurrenceledelse på regattadagen.',
         items: [
             'Computeren har strøm, printeren virker.',
             'Åbnet: [[apps.ids.raceOffice.name]] › [[apps.areas.raceDay]].',
@@ -348,7 +348,7 @@ export const checklists: HelpContent['checklists'] = {
             'Kameraet er tilladt, et prøvescan er lykkedes.',
             'Linjen ”Opgave: …” over kameraet stemmer.',
             'Det er kendt, hvordan man indtaster en kode manuelt, og hvor hjælpen er (spørgsmålstegnet øverst til højre).',
-            'Det er kendt, hvor uklare tilfælde skal hen: til tilmeldingskontoret.',
+            'Det er kendt, hvor uklare tilfælde skal hen: til regattakontoret.',
         ],
     },
 }
@@ -370,7 +370,7 @@ export const concepts: HelpContent['concepts'] = {
                 list: [
                     'Konti. En person har én konto, uanset hvor mange arrangører eller klubber personen arbejder for.',
                     'Klubber og deres personer. En klub vedligeholder sine atleter én gang og tilmelder dem hos enhver arrangør.',
-                    'Materieludlejere og deres flåder. Ethvert arrangement kan invitere en udbyder.',
+                    'Materieludbydere og deres flåder. Ethvert arrangement kan invitere en udbyder.',
                     'De faste roller som ”[[job.COMPETITION_MANAGEMENT.name]]” eller ”[[job.TIMEKEEPER.name]]”. De hedder det samme overalt og betyder det samme overalt.',
                     'Platformens udseende og mailserveren.',
                 ],
@@ -453,7 +453,7 @@ export const concepts: HelpContent['concepts'] = {
                         ],
                         ['oprette en ny arrangør', 'Platform', '[[platform.organizers.title]]'],
                         [
-                            'optage en ny bådudlejer',
+                            'optage en ny bådudbyder',
                             'Platform',
                             '[[navigation.titles.materialAdmin]]',
                         ],
@@ -655,7 +655,7 @@ export const concepts: HelpContent['concepts'] = {
             {
                 heading: 'Tre særlige tilfælde',
                 list: [
-                    'Frirunde: et løb uden modstander. Ingen selvstændig tilstand – holdet går videre uden at ro.',
+                    'Oversidder: et løb uden modstander. Ingen selvstændig tilstand – holdet går videre uden at ro.',
                     'Afmeldt: Båden står på listen, uden placering og nederst. Den starter ikke.',
                     'Frigivet: ikke en tilstand for løbet, men for resultatet. Et afsluttet løb kan offentligt stadig vise ”[[results.resultPending]]”.',
                 ],
@@ -842,11 +842,6 @@ export const glossary: HelpContent['glossary'] = [
         text: 'At gøre et resultat offentligt. Kun nødvendigt, hvis arrangementet er indstillet sådan. Hver rettelse trækker den tilbage.',
     },
     {
-        term: 'Frirunde',
-        also: ['oversidder', 'bye', 'uden modstander'],
-        text: 'Et løb uden modstander. Holdet går videre uden at ro.',
-    },
-    {
         term: 'Færdiggørelse',
         also: ['fastlåsning', 'afslutte tilmeldinger'],
         text: 'Trinnet efter tilmeldingsfristen, som giver hvert hold dets tilmeldingsnummer. Forudsætning for at oprette runder.',
@@ -917,7 +912,7 @@ export const glossary: HelpContent['glossary'] = [
         text: 'En tid på en post mellem start og mål.',
     },
     {
-        term: 'Min begivenhed',
+        term: 'Mit event',
         also: ['personlig tidsplan'],
         text: 'En atlets personlige side: egne løb, starttidspunkter, resultater, manglende dokumentation.',
     },
@@ -935,6 +930,11 @@ export const glossary: HelpContent['glossary'] = [
         term: 'Opsætning',
         also: ['setup', 'konfiguration'],
         text: 'Den tilstand på en arbejdsplads, hvor man indstiller den: på kontrolpulten banen, i regien scenen.',
+    },
+    {
+        term: 'Oversidder',
+        also: ['frirunde', 'bye', 'uden modstander'],
+        text: 'Et løb uden modstander. Holdet går videre uden at ro.',
     },
     {
         term: 'Platform',
@@ -1043,11 +1043,11 @@ export const faq: HelpContent['faq'] = {
     },
     'organizer-vs-platform': {
         question: 'Hvad gælder for alle arrangører, og hvad kun for os?',
-        answer: 'Konti, klubber, personer og materieludlejere deler alle. Arrangementer, kataloger, skabeloner, egne roller og fakturaer tilhører hver sin arrangør.',
+        answer: 'Konti, klubber, personer og materieludbydere deler alle. Arrangementer, kataloger, skabeloner, egne roller og fakturaer tilhører hver sin arrangør.',
     },
     'change-after-close': {
         question: 'Tilmeldingsfristen er forbi. Hvad kan stadig lade sig gøre?',
-        answer: 'Eftertilmelding, så længe eftertilmeldingen er åben, og konkurrencen tillader den. Derefter registrerer tilmeldingskontoret ombytninger og afmeldinger.',
+        answer: 'Eftertilmelding, så længe eftertilmeldingen er åben, og konkurrencen tillader den. Derefter registrerer regattakontoret ombytninger og afmeldinger.',
     },
     'two-numbers': {
         question: 'Hvorfor har en båd to numre?',
@@ -1092,7 +1092,7 @@ export const diagrams: HelpContent['diagrams'] = {
         caption: 'Hvert niveau indeholder det næste. Det, der står længere ude, gælder for mere.',
         platform: {
             name: 'Platform',
-            items: ['Konti', 'Klubber og personer', 'Materieludlejere', 'faste roller'],
+            items: ['Konti', 'Klubber og personer', 'Materieludbydere', 'faste roller'],
             who: 'vedligeholdes af operatøren',
         },
         organizer: {

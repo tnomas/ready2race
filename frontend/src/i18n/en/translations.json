@@ -21,8 +21,8 @@
     "pastDay": "This day is in the past: the entry period and schedule of the copy would already be over. Choose the new date for the next edition; for pure practice it may stay as it is.",
     "success": "“{{name}}” has been created. Please check the dates and the entry period.",
     "excludedWithRegistrations": "Races and results, invoices, the event's team, device links, equipment requests and documents.",
-    "includedWithRegistrations": "Settings and apps, days, competitions with fees and round structure, all entries, schedule, timing, boards, live stream scenes, tasks, shifts and equipment offers.",
-    "included": "Settings and apps, days, competitions with fees and round structure, schedule, timing, boards, live stream scenes, tasks, shifts and equipment offers.",
+    "includedWithRegistrations": "Settings and apps, days, competitions with fees and round structure, all entries, schedule, timing, boards, livestream scenes, tasks, shifts and equipment offers.",
+    "included": "Settings and apps, days, competitions with fees and round structure, schedule, timing, boards, livestream scenes, tasks, shifts and equipment offers.",
     "excludedTitle": "Stays with the source",
     "includedTitle": "Copied",
     "action": "Duplicate",
@@ -61,7 +61,7 @@
     "control": "Race control",
     "start": "Start",
     "finish": "Finish",
-    "hint": "Pass the device on. Check the heat and its status before taking over.",
+    "hint": "Pass the device on. Check the race and its status before taking over.",
     "accept": "Take over"
   },
   "liveFavourites": {
@@ -74,7 +74,7 @@
     "star": "{{name}} as a favourite on this device",
     "empty": "None of your favourites are in the live list right now.",
     "storage": "Favourites will be lost when you leave this view.",
-    "reset": "Show all heats",
+    "reset": "Show all races",
     "hint": "Tap a star to keep a competition under “Favourites only”."
   },
   "personalChecks": {
@@ -83,12 +83,12 @@
     "title": "My checklist · {{done}} of {{total}} done",
     "hint": "Suggestions for your role. Check marks only apply to your account in this browser and do not affect the event.",
     "failed": "Browser storage unavailable. Your latest change will be lost when you leave this page.",
-    "planning": "Check rounds and heat assignments",
+    "planning": "Check rounds and race assignments",
     "registrations": "Check entries for completeness",
     "raceDay": "Check start times and breaks",
     "results": "Check results and publication status",
     "cash": "Review outstanding invoices",
-    "dashboard": "Confirm heat status with race control",
+    "dashboard": "Confirm race status with race control",
     "leitstand": "Check timing system and course",
     "stations": "Check timing station connections",
     "boards": "Check on-site displays",
@@ -338,8 +338,8 @@
       "templates": "Document templates",
       "type": {
         "INVOICE": "Invoice",
-        "REGISTRATION_REPORT": "Event registration result",
-        "START_LIST": "Match start list"
+        "REGISTRATION_REPORT": "Event entry result",
+        "START_LIST": "Start list"
       },
       "none": "No template",
       "name": "Filename",
@@ -579,7 +579,7 @@
       "empty": "No upcoming events"
     },
     "registrations": {
-      "empty": "No recent registrations"
+      "empty": "No recent entries"
     },
     "shifts": {
       "empty": "No upcoming shifts"
@@ -589,8 +589,8 @@
     },
     "personal": {
       "title": "Welcome to Ready2Race",
-      "body": "You are signed in. With this account you can open “My event” for the persons a club has linked to you, and see your shifts as a volunteer. Results, live status and schedule of every event are open to everyone.",
-      "missing": "Are you supposed to enter crews for a club or work in the regatta office? Then access is still missing: clubs register as club administration, and for working on an event the organiser sends an invitation.",
+      "body": "You are signed in. With this account you can open “My event” for the persons a club has linked to you, and see your shifts as a helper. Results, live status and schedule of every event are open to everyone.",
+      "missing": "Are you supposed to enter crews for a club or work in the race office? Then access is still missing: clubs register as club administration, and for working on an event the organizer sends an invitation.",
       "help": "Open help"
     },
     "myPersons": {
@@ -790,7 +790,7 @@
       "additionalClubs": {
         "manage": "Manage additional clubs",
         "title": "Additional clubs of {{name}}",
-        "hint": "A person stays one record. Additional clubs may register them as well — only the home club may edit or delete them.",
+        "hint": "A person stays one record. Additional clubs may enter them as well — only the home club may edit or delete them.",
         "homeClub": "Home club",
         "current": "Additional clubs",
         "none": "No additional clubs yet.",
@@ -800,7 +800,7 @@
         "removeSuccess": "Club removed",
         "removeError": "The club could not be removed"
       },
-      "usedInRegistration": "In Registration",
+      "usedInRegistration": "In an entry",
       "qrCodeId": "Qr Code Value",
       "qrCodeEdit": "Edit QR Code value",
       "qrCodeDelete": "Delete QR Code value",
@@ -905,10 +905,10 @@
     "events": "Events",
     "name": "Name",
     "description": "Description",
-    "registerNow": "To Registration",
-    "registerEdit": "View and change registration",
+    "registerNow": "Go to entry",
+    "registerEdit": "View and change entry",
     "registerHere": {
-      "1": " You can register for the whole event ",
+      "1": " You can enter the whole event ",
       "2": "here",
       "3": "."
     },
@@ -923,7 +923,7 @@
       "compact": "Compact view"
     },
     "invoice": {
-      "paymentDueBy": "Registration payment due by",
+      "paymentDueBy": "Entry fees due by",
       "latePaymentDueBy": "Late fees payment due by"
     },
     "invoices": {
@@ -937,8 +937,8 @@
     "upcoming": "Upcoming events",
     "toResults": "Go to result view",
     "registrationAvailable": {
-      "timespan": "Registration period",
-      "lateTimespan": "Late registration period",
+      "timespan": "Entry period",
+      "lateTimespan": "Late entry period",
       "from": "from",
       "to": "until",
       "unknown": "Not announced yet"
@@ -964,7 +964,7 @@
       "stand": {
         "rounds": {
           "action": "Go to execution",
-          "next": "The field is set: boats are now withdrawn or substituted instead of deleted. Heats and results are in the execution.",
+          "next": "The field is set: boats are now withdrawn or substituted instead of deleted. Races and results are in the execution.",
           "state": "Rounds have been created"
         },
         "noRounds": {
@@ -981,7 +981,7 @@
         },
         "noRegistrations": {
           "action": "Open entries",
-          "next": "Clubs enter via the event; the regatta office can add boats itself under “Entries”.",
+          "next": "Clubs enter via the event; the race office can add boats itself under “Entries”.",
           "state": "No entries yet"
         },
         "noDay": {
@@ -1012,7 +1012,7 @@
       "page": {
         "tabs": {
           "general": "General",
-          "registrations": "Registrations",
+          "registrations": "Entries",
           "teams": "Lineups & checks",
           "setup": "Round planning",
           "timing": "Timing",
@@ -1029,12 +1029,12 @@
       "identifier": "Identifier",
       "name": "Name",
       "description": "Description",
-      "lateRegistrationAllowed": "Late registration allowed",
+      "lateRegistrationAllowed": "Late entry allowed",
       "ratingCategoryRequired": "Rating category required",
       "distanceMeters": "Total distance in metres",
       "paceReference": "Pace reference",
       "paceHint": "Both are only needed for the pace display between two timing stations. Split times work without them.",
-      "registrationCount": "Registrations",
+      "registrationCount": "Entries",
       "shortName": "Short name",
       "checkInOutRequired": "Requires check-in/out for the arena",
       "challenge": {
@@ -1054,7 +1054,7 @@
           "part2Link": "templates",
           "part3": "; “Add competition” then offers them for selection."
         },
-        "registration": "You can register Teams for the individual competitions."
+        "registration": "You can enter teams for the individual competitions."
       },
       "category": {
         "category": "Category",
@@ -1100,7 +1100,7 @@
         "name": "Name",
         "description": "Description",
         "amount": "Amount",
-        "lateAmount": "Different amount for late registration",
+        "lateAmount": "Different amount for late entry",
         "add": "Add fee",
         "type": "Fee type",
         "tableHint": "Defines possible fees for a competition.",
@@ -1108,8 +1108,8 @@
           "notRequired": "Fee is optional",
           "required": "Fee is mandatory"
         },
-        "asRegular": "registered in time: {{amount}}",
-        "asLate": "registered late: {{amount}}",
+        "asRegular": "entered in time: {{amount}}",
+        "asLate": "entered late: {{amount}}",
         "error": {
           "duplicates": {
             "one": "The fee type {{label}} is used several times.",
@@ -1137,15 +1137,15 @@
         "challenge": {
           "includeResult": "Include result directly"
         },
-        "noEventRegistration": "No registration from your club has been made for this event yet.",
+        "noEventRegistration": "No entry from your club has been made for this event yet.",
         "dialog": {
           "registrationType": {
             "label": "Add as",
-            "REGULAR": "Registration",
-            "LATE": "Late registration"
+            "REGULAR": "Entry",
+            "LATE": "Late entry"
           }
         },
-        "isLate": "registered late",
+        "isLate": "entered late",
         "ratingCategory": "Rating category",
         "crossClub": {
           "label": "Search a participant of another club",
@@ -1160,35 +1160,35 @@
           }
         },
         "deregister": {
-          "deregister": "Deregister",
+          "deregister": "Withdraw",
           "error": {
-            "unexpected": "An error has occurred on deregistration",
-            "DEREGISTRATION_ALREADY_EXISTS": "This registration has already been deregistered.",
-            "DEREGISTRATION_RESULTS_ALREADY_EXIST": "The match is already being scored. The deregistration has to be entered in the results directly.",
+            "unexpected": "An error occurred during the withdrawal.",
+            "DEREGISTRATION_ALREADY_EXISTS": "This entry has already been withdrawn.",
+            "DEREGISTRATION_RESULTS_ALREADY_EXIST": "The race is already being scored. The withdrawal has to be entered in the results directly.",
             "DEREGISTRATION_NOT_IN_CURRENT_ROUND": "The team is not part of the current round - it has already dropped out or never took part.",
-            "DEREGISTRATION_REGISTRATION_STILL_OPEN": "This registration can still be changed (registration or late registration is open). Delete it instead of deregistering."
+            "DEREGISTRATION_REGISTRATION_STILL_OPEN": "This entry can still be changed (entry or late entry is open). Delete it instead of withdrawing."
           },
-          "success": "Deregistration successful",
+          "success": "Withdrawal successful",
           "revertDeregistration": {
-            "revertDeregistration": "Revert deregistration",
+            "revertDeregistration": "Revert withdrawal",
             "revert": "Revert",
-            "confirmation": "Are you sure you want to revert this deregistration?",
+            "confirmation": "Are you sure you want to revert this withdrawal?",
             "error": {
-              "locked": "The deregistration was created before the current round and is therefore locked",
-              "unexpected": "An error has occurred when reverting the deregistration"
+              "locked": "The withdrawal was created before the current round and is therefore locked",
+              "unexpected": "An error has occurred when reverting the withdrawal"
             },
-            "success": "Deregistration successfully reverted"
+            "success": "Withdrawal successfully reverted"
           },
-          "deregistered": "Deregistered",
+          "deregistered": "Withdrawn",
           "reason": "Reason"
         },
         "teamNumber": {
           "label": "Entry no. {{number}}",
-          "hint": "Entry number within the competition, assigned when the registrations are finalized. It orders the seeding of the first round. When finalized with “Assign entry numbers based on boat numbers”, it is also the start number in every race; otherwise round creation assigns start numbers per race."
+          "hint": "Entry number within the competition, assigned when the entries are finalized. It orders the seeding of the first round. When finalized with “Assign entry numbers based on boat numbers”, it is also the start number in every race; otherwise round creation assigns start numbers per race."
         },
         "error": {
           "crewIncomplete": "Please fill all seats ({{count}}).",
-          "closed": "Registration is closed – this entry can no longer be created or changed.",
+          "closed": "Entries are closed – this entry can no longer be created or changed.",
           "invalid": "The entry does not match the competition – check club, roles and crew (number, gender, people).",
           "duplicateParticipant": "A person is already entered in this competition.",
           "ratingCategoryMissing": "This competition requires a rating category.",
@@ -1207,8 +1207,8 @@
         "round": {
           "round": "Round",
           "name": "Round name",
-          "useDefaultSeeding": "Assign teams to heats automatically",
-          "required": "Run heats even with only one team",
+          "useDefaultSeeding": "Assign teams to races automatically",
+          "required": "Hold races even with only one team",
           "lockedInfo": "This round has already been created for racing. Only later rounds that have not yet been created can be edited.",
           "isQualification": "Treat as a qualifying round",
           "isQualificationHint": "Qualification precedes the knockout rounds.",
@@ -1242,23 +1242,23 @@
           "order": "Order"
         },
         "match": {
-          "match": "Heat",
+          "match": "Race",
           "participants": "Seeds from the previous round",
-          "name": "Heat name",
+          "name": "Race name",
           "executionOrder": "Start order",
           "teams": {
-            "teams": "Teams in heat",
+            "teams": "Teams in race",
             "unlimited": "Leave blank for no limit"
           },
           "outcome": {
             "outcome": "Seed",
             "outcomes": "Seedings",
-            "tooltip": "Resulting seedings of this match",
+            "tooltip": "Resulting seedings of this race",
             "result": "Result"
           },
-          "remove": "Remove heat",
+          "remove": "Remove race",
           "info": {
-            "roundOneFillMatches": "Teams are drawn at random and distributed evenly across the heats."
+            "roundOneFillMatches": "Teams are drawn at random and distributed evenly across the races."
           }
         },
         "place": {
@@ -1268,7 +1268,7 @@
             "equal": "Same place for all",
             "ascending": "By seed",
             "custom": "Assign places manually",
-            "perMatch": "Rank each heat separately"
+            "perMatch": "Rank each race separately"
           }
         },
         "tournamentTree": {
@@ -1295,7 +1295,7 @@
         },
         "startTimeOffset": {
           "startTimeOffset": "Interval between starts",
-          "enable": "Stagger team starts within each heat"
+          "enable": "Stagger team starts within each race"
         },
         "validation": {
           "duplicateParticipants": {
@@ -1311,12 +1311,12 @@
         },
         "tableHint": "Enable the quick creation of setups for different competitions.",
         "plan": {
-          "intro": "Each round contains one or more heats. Select a round to review its heats and see who advances.",
-          "empty": "Start with a round, then add its heats. For head-to-head races you can plan all knockout rounds at once.",
+          "intro": "Each round contains one or more races. Select a round to review its races and see who advances.",
+          "empty": "Start with a round, then add its races. For head-to-head races you can plan all knockout rounds at once.",
           "overview": "Round overview",
           "untitled": "Untitled",
-          "matches_one": "{{count}} heat",
-          "matches_other": "{{count}} heats",
+          "matches_one": "{{count}} race",
+          "matches_other": "{{count}} races",
           "slots_one": "{{count}} starting slot",
           "slots_other": "{{count}} starting slots",
           "clearTitle": "Remove all rounds from the plan?",
@@ -1325,18 +1325,18 @@
           "after": "Insert a round after round {{number}}",
           "roundNumber": "Round {{number}}",
           "automatic": "Seeds from the previous round are distributed automatically. Turn this off to assign them yourself.",
-          "manual": "Enter the seeds from the previous round in each heat. Use each seed only once.",
-          "delay": "Set the interval between consecutive starts for each heat below.",
+          "manual": "Enter the seeds from the previous round in each race. Use each seed only once.",
+          "delay": "Set the interval between consecutive starts for each race below.",
           "eliminated": "How are teams that do not advance ranked?",
           "last": "How are teams ranked in the last round?",
-          "ASCENDING": "The seed earned at the finish becomes the overall place. Heat winners take the top places.",
-          "PER_MATCH": "Each heat has its own winner, for example in finals A and B.",
+          "ASCENDING": "The seed earned at the finish becomes the overall place. Race winners take the top places.",
+          "PER_MATCH": "Each race has its own winner, for example in finals A and B.",
           "EQUAL": "Everyone receives place {{place}} regardless of finish order.",
           "CUSTOM": "Enter the overall place for each seed.",
-          "heats": "Heats and progression",
-          "noMatches": "Add the first heat and set how many teams can start in it.",
-          "seedHint": "Finish order determines the seed (#) used by the next round. The preview assumes full heats.",
-          "heatNumber": "Heat {{number}}",
+          "heats": "Races and progression",
+          "noMatches": "Add the first race and set how many teams can start in it.",
+          "seedHint": "Finish order determines the seed (#) used by the next round. The preview assumes full races.",
+          "heatNumber": "Race {{number}}",
           "out": "Eliminated",
           "ranking": "Ranking",
           "duplicate": "Assigned twice",
@@ -1347,7 +1347,7 @@
           "byes_one": "One team advances without an opponent in the first round (bye).",
           "byes_other": "{{count}} teams advance without an opponent in the first round (byes).",
           "replace": "Applying this plan discards unsaved changes to the current plan.",
-          "bye": "Bye – the team takes first place in this heat without racing.",
+          "bye": "Bye – the team takes first place in this race without racing.",
           "finalHint": "Finish order determines the seed (#) in this round. The ranking rule above determines the final place."
         },
         "wizard": {
@@ -1370,7 +1370,7 @@
           "formatTitle": "How is the winner decided?",
           "formatHint": "You can adjust the plan later in round planning.",
           "final": "Straight final",
-          "finalHint": "All teams race in one heat. Finish order determines the result.",
+          "finalHint": "All teams race in one race. Finish order determines the result.",
           "qualifying": "Qualifying and final",
           "qualifier": "Qualifying",
           "qualifyingHint": "All teams enter one qualifying heat. The top teams advance to the final.",
@@ -1413,14 +1413,14 @@
           "resultsRaceClockerFile": "Import results from RaceClocker file",
           "startListPdf": "Download start list (PDF)",
           "startListCsv": "Download start list (CSV)",
-          "setClarification": "Put match under review"
+          "setClarification": "Put race under review"
         },
         "noRounds": {
           "title": "No round created yet",
-          "description": "Create the first round to assign teams to heats."
+          "description": "Create the first round to assign teams to races."
         },
         "progress": {
-          "error": "The matches of the competition could not be loaded."
+          "error": "The races of the competition could not be loaded."
         },
         "autoRefresh": {
           "lastUpdated": "Data from {{time}}",
@@ -1430,22 +1430,22 @@
           "create": "Create next round",
           "unnumbered": {
             "title": "Entries without an entry number",
-            "content_one": "One entry of this competition has no entry number yet and would not be placed in any heat: {{names}}. Finalize the entries again in the race office to include it.",
-            "content_other": "{{count}} entries of this competition have no entry number yet and would not be placed in any heat: {{names}}. Finalize the entries again in the race office to include them.",
+            "content_one": "One entry of this competition has no entry number yet and would not be placed in any race: {{names}}. Finalize the entries again in the race office to include it.",
+            "content_other": "{{count}} entries of this competition have no entry number yet and would not be placed in any race: {{names}}. Finalize the entries again in the race office to include them.",
             "confirm": "Create anyway"
           },
           "error": "Next round could not be created.",
           "success": "Next round created",
           "reasons": {
-            "noRoundsInSetup": "Plan your first round with at least one heat.",
-            "noSetupMatches": "Add a heat to the next round.",
-            "noRegistrations": "There are no registrations for this competition.",
+            "noRoundsInSetup": "Plan your first round with at least one race.",
+            "noSetupMatches": "Add a race to the next round.",
+            "noRegistrations": "There are no entries for this competition.",
             "registrationsNotFinalized": {
-              "textStart": "The registrations for this event are not finalized. The registrations can be finalized ",
+              "textStart": "The entries for this event are not finalized. The entries can be finalized ",
               "link": "here",
               "textEnd": "."
             },
-            "notEnoughTeamSpace": "More teams entered than there are places. Add places or heats in round one.",
+            "notEnoughTeamSpace": "More teams entered than there are places. Add places or races in round one.",
             "notAllPlacesSet": "Enter the missing places before creating the next round."
           }
         },
@@ -1471,21 +1471,21 @@
           "revokedSuccess": "Release withdrawn – the result is no longer public",
           "error": "The release could not be changed",
           "all": {
-            "title_one": "One finished match is waiting for release",
-            "title_other": "{{count}} finished matches are waiting for release",
+            "title_one": "One finished race is waiting for release",
+            "title_other": "{{count}} finished races are waiting for release",
             "text": "Until the release, the public pages, the displays and the livestream show “Result to follow” there.",
             "split": "{{here}} of them in this competition, {{elsewhere}} in others.",
-            "showList": "Show matches",
-            "hideList": "Hide matches",
+            "showList": "Show races",
+            "hideList": "Hide races",
             "action_one": "Release result",
             "action_other": "Release all {{count}}",
             "confirmTitle": "Release results?",
-            "confirmText_one": "The result of the one finished match becomes public immediately: in the result list, on the displays and in the livestream. The release can be taken back per match in the execution view.",
-            "confirmText_other": "The results of all {{count}} finished matches become public immediately: in the result list, on the displays and in the livestream. The release can be taken back per match in the execution view.",
+            "confirmText_one": "The result of the one finished race becomes public immediately: in the result list, on the displays and in the livestream. The release can be taken back per race in the execution view.",
+            "confirmText_other": "The results of all {{count}} finished races become public immediately: in the result list, on the displays and in the livestream. The release can be taken back per race in the execution view.",
             "done_one": "One result released – it is public now",
             "done_other": "{{count}} results released – they are public now",
             "error": "The results could not be released",
-            "noRight": "Results can be released by whoever may edit results (regatta office, race management)."
+            "noRight": "Results can be released by whoever may edit results (race office, race management)."
           }
         },
         "resetMatch": {
@@ -1504,13 +1504,13 @@
         "cancelRound": {
           "action": "Cancel round",
           "confirmation": {
-            "content": "The round \"{{round}}\" is cancelled entirely? There are no runs to race in this round (every boat has a bye). The corresponding slots in the schedule will be marked as cancelled and passed over by the chain.",
+            "content": "The round \"{{round}}\" is cancelled entirely? There are no races to be held in this round (every boat has a bye). The corresponding slots in the schedule will be marked as cancelled and passed over by the chain.",
             "ok": "Cancel round"
           },
           "error": {
-            "notMaterialized": "This round has not been created yet — there are no runs that could be cancelled. Create the round first, or cancel the individual slots in the schedule.",
-            "hasRunsToRace_one": "This round still has {{count}} run with at least two boats. It has to be raced so that the next round can be drawn properly.",
-            "hasRunsToRace_other": "This round still has {{count}} runs with at least two boats. They have to be raced so that the next round can be drawn properly.",
+            "notMaterialized": "This round has not been created yet — there are no races that could be cancelled. Create the round first, or cancel the individual slots in the schedule.",
+            "hasRunsToRace_one": "This round still has {{count}} race with at least two boats. It has to be raced so that the next round can be drawn properly.",
+            "hasRunsToRace_other": "This round still has {{count}} races with at least two boats. They have to be raced so that the next round can be drawn properly.",
             "unexpected": "An error has occurred when cancelling the round. Please reload the view and try again."
           },
           "success": "Round marked as cancelled"
@@ -1534,7 +1534,7 @@
           "time": "Time",
           "placeAndTime": "Place/Time/Penalty",
           "running": "Running",
-          "roundAndMatch": "Round {{round}}, Match {{match}}",
+          "roundAndMatch": "Round {{round}}, Race {{match}}",
           "control": {
             "markStarted": "Record start",
             "finish": "Finish race",
@@ -1546,7 +1546,7 @@
         },
         "running": {
           "error": {
-            "alreadyFinished": "The match is already finished. Use “Undo finish” or “Reset race” to reopen it.",
+            "alreadyFinished": "The race is already finished. Use “Undo finish” or “Reset race” to reopen it.",
             "hasPlaces": "A race with results cannot be called to start.",
             "update": "Failed to update running state"
           },
@@ -1556,7 +1556,7 @@
           "enter": "Enter results",
           "title": {
             "named": "Results for {{matchName}}",
-            "unnamed": "Match results"
+            "unnamed": "Race results"
           },
           "failed": "Eliminated",
           "failedReason": "Reason for elimination",
@@ -1575,9 +1575,9 @@
             "duplicates": {
               "single": "The place: {{places}} is used several times.",
               "multiple": "The places: {{places}} are used several times.",
-              "message": "Please select each place only once per match."
+              "message": "Please select each place only once per race."
             },
-            "noResultsEntered": "Please enter at least all places or all times for the teams in this match.",
+            "noResultsEntered": "Please enter at least all places or all times for the teams in this race.",
             "partialHint": "Partial results are allowed: rows without a place and without a time stay open and can be completed later.",
             "penaltyHint": "Time penalties are recorded for information only and are not applied to the time — the entered time counts as recorded (penalty included)."
           },
@@ -1593,7 +1593,7 @@
               "choose": "Choose .xls file"
             }
           },
-          "upload": "Upload match results",
+          "upload": "Upload race results",
           "error": {
             "notConfigured": "No result import preset is configured for this competition. Please set one up in the \"Timing\" tab.",
             "WRONG_TEAM_COUNT": "The team count is different from expected - actual: {{actual}}, expected: {{expected}}",
@@ -1616,7 +1616,7 @@
               "corruptedSetup": "The competition setup is corrupted and does not behave as expected. Please contact an administrator — this cannot be fixed from here.",
               "resultAlreadySubmitted": "A result has already been submitted for this boat. The existing result has to be deleted first.",
               "noResultSubmitted": "There is no result for this boat yet.",
-              "selfSubmissionNotAllowed": "Results cannot be submitted by participants for this event. Please report the result to the regatta office.",
+              "selfSubmissionNotAllowed": "Results cannot be submitted by participants for this event. Please report the result to the race office.",
               "unexpected": "An error has occurred when saving the result. Please reload the view and try again."
             },
             "success": "The challenge result was transmitted successfully.",
@@ -1650,7 +1650,7 @@
           },
           "document": {
             "download": {
-              "error": "An error has occurred when downloading the result document"
+              "error": "An error occurred while downloading the result document."
             }
           },
           "raceclocker": {
@@ -1659,10 +1659,10 @@
               "urlMissing": "No RaceClocker race is selected for this competition.",
               "urlInvalid": "The configured RaceClocker URL is invalid. An address on raceclocker.com is expected.",
               "unreachable": "The results could not be loaded from RaceClocker. Please check the URL and the connection.",
-              "matchNotInFeed": "The heat does not appear in {{races}}. Has the start list been imported there?",
+              "matchNotInFeed": "The race does not appear in {{races}}. Has the start list been imported there?",
               "duplicateTeams": "RaceClocker contains duplicate crews ({{teams}}). Please clean them up there and pull again.",
-              "noResults": "There are no times for this heat in RaceClocker yet.",
-              "matchIsBye": "This heat is a bye: the team moves on without racing, so there are no results to pull."
+              "noResults": "There are no times for this race in RaceClocker yet.",
+              "matchIsBye": "This race is a bye: the team moves on without racing, so there are no results to pull."
             },
             "poll": {
               "lastPolled": "Pulled automatically: {{time}}",
@@ -1673,13 +1673,13 @@
               "duplicateTeams": "RaceClocker has duplicate crews. Pulling with the button shows which ones."
             },
             "file": {
-              "notInFile": "The file has no boats of this heat — was the start list exported to RaceClocker with the R2R id mapped?",
+              "notInFile": "The file has no boats of this race — was the start list exported to RaceClocker with the R2R id mapped?",
               "imported": "Results imported from the RaceClocker file."
             }
           },
           "conflict": {
             "title": "Changed in the meantime",
-            "text": "Someone else saved this result while this dialog was open. Your input is unchanged below. The match now says:",
+            "text": "Someone else saved this result while this dialog was open. Your input is unchanged below. The race now says:",
             "row": "Start no. {{startNumber}}: {{result}}",
             "place": "place {{place}}",
             "open": "still open",
@@ -1688,31 +1688,31 @@
           }
         },
         "matchData": {
-          "edit": "Edit match",
+          "edit": "Edit race",
           "title": {
-            "named": "Match data for {{matchName}}",
-            "unnamed": "Match data"
+            "named": "Race data for {{matchName}}",
+            "unnamed": "Race data"
           },
           "randomizeStartNumbers": "Randomize start numbers",
           "validation": {
             "duplicates": {
               "single": "The start number: {{startNumbers}} is used several times.",
               "multiple": "The start numbers: {{startNumbers}} are used several times.",
-              "message": "Please select each number only once per match."
+              "message": "Please select each number only once per race."
             }
           },
           "submit": {
-            "error": "An error has occurred when editing the match data",
-            "success": "Match data successfully updated"
+            "error": "An error has occurred when editing the race data",
+            "success": "Race data successfully updated"
           }
         },
         "startList": {
           "error": {
-            "missingStartTime": "The start time for this match is not set.",
+            "missingStartTime": "The start time for this race is not set.",
             "notConfigured": "No start list preset is configured for this competition. Please set one up in the \"Timing\" tab."
           },
           "downloadRound": "Download round start list (CSV)",
-          "showMaterial": "Start list download (PDF/CSV per match): always show boat"
+          "showMaterial": "Start list download (PDF/CSV per race): always show boat"
         },
         "substitution": {
           "substitutions": "Substitutions",
@@ -1749,25 +1749,25 @@
           }
         },
         "error": {
-          "matchResultsLocked": "Only the results of the current round can be edited. For a run from an earlier round the newer round has to be withdrawn first.",
-          "matchIsBye": "This run is a bye: the boat moves on without racing, there is no result to record.",
+          "matchResultsLocked": "Only the results of the current round can be edited. For a race from an earlier round the newer round has to be withdrawn first.",
+          "matchIsBye": "This race is a bye: the boat moves on without racing, there is no result to record.",
           "placesNotContinuous": "Places have to start at 1 without gaps. Place {{expected}} was expected, place {{actual}} was entered.",
-          "startTimeManagedBySchedule": "The start time of this run is managed by the event schedule and cannot be changed here. Please adjust the slot in the schedule tab.",
+          "startTimeManagedBySchedule": "The start time of this race is managed by the event schedule and cannot be changed here. Please adjust the slot in the schedule tab.",
           "resetBlockedByNextRound": "This race can no longer be reset: the next round has already been created from its results. Delete the newer round first, then reset the race.",
-          "teamsNotMatching": "The submitted boats do not match the boats of this run — the line-up has probably changed in the meantime (substitution or deregistration). Please reload the view and save again."
+          "teamsNotMatching": "The submitted boats do not match the boats of this race — the line-up has probably changed in the meantime (substitution or withdrawal). Please reload the view and save again."
         },
         "soloMatches": {
-          "hint_one": "Only one boat starts in one match ({{matches}}). Place 1 is missing there as well.",
-          "hint_other": "Only one boat starts in {{count}} matches ({{matches}}). Place 1 is missing there as well.",
-          "action_one": "Enter place 1 and finish the match",
-          "action_other": "Enter place 1 and finish {{count}} matches",
-          "confirmTitle": "Score single-boat matches?",
-          "confirmText_one": "In {{matches}} the one boat gets place 1 and the match is finished. It does not have to be raced for that. If the boat should race after all, enter the result at the match instead.",
-          "confirmText_other": "In {{matches}} the one boat each gets place 1 and the {{count}} matches are finished. They do not have to be raced for that. If a boat should race after all, enter the result at the match instead.",
-          "done_one": "Place 1 entered, match finished",
-          "done_other": "Place 1 entered, {{count}} matches finished",
-          "error": "Not every single-boat match could be scored. Please check the matches below.",
-          "name": "Enter place 1 and finish the match"
+          "hint_one": "Only one boat starts in one race ({{matches}}). Place 1 is missing there as well.",
+          "hint_other": "Only one boat starts in {{count}} races ({{matches}}). Place 1 is missing there as well.",
+          "action_one": "Enter place 1 and finish the race",
+          "action_other": "Enter place 1 and finish {{count}} races",
+          "confirmTitle": "Score single-boat races?",
+          "confirmText_one": "In {{matches}} the one boat gets place 1 and the race is finished. It does not have to be raced for that. If the boat should race after all, enter the result at the race instead.",
+          "confirmText_other": "In {{matches}} the one boat each gets place 1 and the {{count}} races are finished. They do not have to be raced for that. If a boat should race after all, enter the result at the race instead.",
+          "done_one": "Place 1 entered, race finished",
+          "done_other": "Place 1 entered, {{count}} races finished",
+          "error": "Not every single-boat race could be scored. Please check the races below.",
+          "name": "Enter place 1 and finish the race"
         }
       },
       "timing": {
@@ -1826,7 +1826,7 @@
       "approve": "Approve",
       "checkedNote": "remark",
       "confirmDelete": {
-        "content": "Do you really want to cancel the confirmation of the verified participation condition?",
+        "content": "Do you really want to cancel the confirmation of the verified requirement?",
         "ok": "Yes",
         "cancel": "No"
       },
@@ -1840,7 +1840,7 @@
       "openExportAction": "Export open requirements",
       "openExport": {
         "title": "Export open requirements",
-        "description": "Creates a spreadsheet of every registered participant still missing a requirement, sorted by club so the clubs concerned can be notified. Participants with nothing open are left out.",
+        "description": "Creates a spreadsheet of every entered participant still missing a requirement, sorted by club so the clubs concerned can be notified. Participants with nothing open are left out.",
         "requirement": "Requirement",
         "allRequirements": "All active requirements",
         "submit": "Export",
@@ -1881,37 +1881,37 @@
       "sendCertificates": "Send certificates of participation",
       "sendCertificatesSucceeded": "Sending of Certificates of participation successfully engaged",
       "registrationsReport": {
-        "download": "Download registrations result"
+        "download": "Download entry result"
       },
       "produceInvoices": "Produce invoices",
       "finalizeRegistrations": {
-        "finalize": "Finalize registrations",
+        "finalize": "Finalize entries",
         "newRegistrations": {
-          "altertTitle": "There are new registrations",
-          "hint": "Since the last finalization, new registrations were made. These new registrations will not participate in the competitions until the registrations are refinalized."
+          "altertTitle": "There are new entries",
+          "hint": "Since the last finalization, new entries were made. These new entries will not participate in the competitions until the entries are refinalized."
         },
         "refinalize": "Refinalize",
-        "refinalizeRegistrations": "Refinalize Registrations",
+        "refinalizeRegistrations": "Refinalize entries",
         "keepTeamNumbers": {
           "keep": "Keep assigned entry numbers",
-          "hint": "Keep: only newly registered teams get a number. Otherwise numbers are reassigned, except for teams in races."
+          "hint": "Keep: only newly entered teams get a number. Otherwise numbers are reassigned, except for teams in races."
         },
         "reshuffle": "All teams have a number; refinalizing reassigns them, except for teams in races.",
-        "success": "Registrations finalized: every team has an entry number.",
+        "success": "Entries finalized: every team has an entry number.",
         "material": {
           "openRequestsHint_one": "{{count}} material request is not decided yet. Decide first, then finalize, otherwise matching numbers only happen by chance.",
           "openRequestsHint_other": "{{count}} material requests are not decided yet. Decide first, then finalize, otherwise matching numbers only happen by chance.",
           "existingMatches": "Existing races keep their start numbers. To align: delete a round without results and create it again."
         },
-        "whereNumbers": "Entry numbers were assigned per competition. They are shown in each competition’s “Registrations” tab (“Entry no. n” next to the team) and in the registration result (PDF, button above), and they order the seeding of the first round.",
+        "whereNumbers": "Entry numbers were assigned per competition. They are shown in each competition’s “Entries” tab (“Entry no. n” next to the team) and in the entry result (PDF, button above), and they order the seeding of the first round.",
         "rule": {
           "on": "Rule: start number = entry number. Rental boats get their boat number as entry number; new rounds use it as start number.",
           "off": "Rule: start number per race by seeding position. Entry numbers are assigned consecutively.",
           "change": "Change rule"
         },
         "confirm": {
-          "title": "Finalize registrations now?",
-          "content": "Every entry gets its entry number per competition, and the registration result becomes available for download. Later entries get their number only at the next finalization.",
+          "title": "Finalize entries now?",
+          "content": "Every entry gets its entry number per competition, and the entry result becomes available for download. Later entries get their number only at the next finalization.",
           "ok": "Finalize"
         }
       }
@@ -1975,26 +1975,26 @@
         "dialogHint": "The entry form opens for the selected club – with its people and all competitions, just as the club sees it.",
         "club": "Club",
         "open": "Open entry form",
-        "closedHint": "The entry period is over, the entry form no longer accepts anything. The regatta office adds single boats in the competition: Competitions › competition › Entries › “Add entry”.",
+        "closedHint": "The entry period is over, the entry form no longer accepts anything. The race office adds single boats in the competition: Competitions › competition › Entries › “Add entry”.",
         "toCompetitions": "Open competitions",
         "forClub": "for {{club}}",
-        "forClubHint": "The regatta office enters here for {{club}}. The confirmation mail goes to you, not to the club; the event documents do not count as confirmed by the club.",
+        "forClubHint": "The race office enters here for {{club}}. The confirmation mail goes to you, not to the club; the event documents do not count as confirmed by the club.",
         "backToList": "Back to entries",
         "edit": "Edit entry",
         "editClosedTitle": "The entry period is over",
-        "editClosedOffice": "The entry can no longer be edited as a whole. The regatta office changes single boats in the competition under “Entries”; a boat that drops out is withdrawn there, a changed crew is substituted on race day.",
-        "editClosedClub": "The entry can no longer be changed. If a boat drops out or the crew changes, the regatta office helps: withdraw or substitute."
+        "editClosedOffice": "The entry can no longer be edited as a whole. The race office changes single boats in the competition under “Entries”; a boat that drops out is withdrawn there, a changed crew is substituted on race day.",
+        "editClosedClub": "The entry can no longer be changed. If a boat drops out or the crew changes, the race office helps: withdraw or substitute."
       },
       "initialize": {
-        "header": "Initialize registration",
-        "submit": "Initialize registration",
+        "header": "Initialize entry",
+        "submit": "Initialize entry",
         "info": {
-          "1": "To register teams for competitions, registration must be initialized once per event.",
+          "1": "To enter teams for competitions, the entry must be initialized once per event.",
           "2": "The following documents were made available for this event."
         }
       },
-      "registration": "Registration",
-      "registrations": "Registrations",
+      "registration": "Entry",
+      "registrations": "Entries",
       "addParticipant": "Add new person",
       "singleCompetition": "Single Competition",
       "teamCompetition": "Team Competition",
@@ -2006,7 +2006,7 @@
       "schedule": "Schedule",
       "message": "Message",
       "fees": {
-        "total": "Registration fees",
+        "total": "Entry fees",
         "split": "{{regular}} regular + {{late}} late"
       },
       "optionalFee": "Optional",
@@ -2016,22 +2016,22 @@
       "infoDocuments": "Additional info",
       "club": {
         "title": {
-          "notRegistered": "Your club has not registered yet",
-          "registered": "Your club is registered",
-          "missed": "Your club is not registered"
+          "notRegistered": "Your club has not entered yet",
+          "registered": "Your club has entered",
+          "missed": "Your club has not entered"
         },
         "phase": {
-          "unscheduled": "The registration period has not been set yet.",
-          "upcoming": "Registration opens on {{date}}.",
-          "open": "Registration closes on {{date}} ({{remaining}}).",
-          "openRegistered": "You can change your registration until {{date}} ({{remaining}}).",
-          "openNoDeadline": "Registration is open.",
-          "openNoDeadlineRegistered": "You can still change your registration.",
-          "lateFollows": "After that, late registration is possible until {{date}}.",
-          "late": "The deadline has passed and late registration applies: you can still register until {{date}} ({{remaining}}). Not every competition accepts late registrations.",
-          "lateRegistered": "The deadline has passed and late registration applies: you can still register until {{date}} ({{remaining}}). What is already registered remains binding.",
-          "closed": "Registration closed on {{date}}.",
-          "closedRegistered": "Registration closed on {{date}}. Your registration can no longer be changed."
+          "unscheduled": "The entry period has not been set yet.",
+          "upcoming": "Entries open on {{date}}.",
+          "open": "Entries close on {{date}} ({{remaining}}).",
+          "openRegistered": "You can change your entry until {{date}} ({{remaining}}).",
+          "openNoDeadline": "Entries are open.",
+          "openNoDeadlineRegistered": "You can still change your entry.",
+          "lateFollows": "After that, late entry is possible until {{date}}.",
+          "late": "The deadline has passed and late entry applies: you can still enter until {{date}} ({{remaining}}). Not every competition accepts late entries.",
+          "lateRegistered": "The deadline has passed and late entry applies: you can still enter until {{date}} ({{remaining}}). What is already entered remains binding.",
+          "closed": "Entries closed on {{date}}.",
+          "closedRegistered": "Entries closed on {{date}}. Your entry can no longer be changed."
         },
         "remaining": {
           "today": "ends today",
@@ -2040,27 +2040,27 @@
           "days_other": "{{count}} days left"
         },
         "action": {
-          "start": "Start registration",
-          "edit": "Edit registration"
+          "start": "Start entry",
+          "edit": "Edit entry"
         },
         "details": "Invoice and details",
-        "delete": "Delete registration",
+        "delete": "Delete entry",
         "yourMessage": "Your message to the organizer"
       },
       "competitionList": {
-        "count_one": "{{registered}} of {{count}} competition registered",
-        "count_other": "{{registered}} of {{count}} competitions registered",
+        "count_one": "{{registered}} of {{count}} competition entered",
+        "count_other": "{{registered}} of {{count}} competitions entered",
         "search": "Search competition (number, name)",
-        "onlyRegistered": "Registered only",
+        "onlyRegistered": "Entered only",
         "noMatch": "No competition matches the search and filter.",
         "reset": "Reset filters"
       },
-      "finish": "Submit registration",
+      "finish": "Submit entry",
       "success": {
-        "title": "Registration submitted",
+        "title": "Entry submitted",
         "subtitle": "You will receive a confirmation by e-mail.",
         "toEvent": "Back to the event",
-        "editRegistration": "View and edit registration",
+        "editRegistration": "View and edit entry",
         "entries_one": "{{count}} entry has been received.",
         "entries_other": "{{count}} entries have been received.",
         "amount": "Entry fees for this submission: {{amount}}.",
@@ -2069,13 +2069,13 @@
           "title": "What happens next",
           "mail": "You will receive a confirmation by email.",
           "changeable": "Until the deadline you can change everything: under “My entry”, choose “Edit entry”.",
-          "binding": "Late entries are binding. If one drops out, the regatta office withdraws it.",
+          "binding": "Late entries are binding. If one drops out, the race office withdraws it.",
           "invoice": "The invoice for the entry fees arrives by email after the deadline and is then listed under “Invoices”.",
           "material": "The provider decides on the equipment you requested and settles the rental with you directly. You can follow the status under “My entry”."
         }
       },
       "error": {
-        "closed": "Registration closed: entries for this event are no longer possible.",
+        "closed": "Entries closed: entries for this event are no longer possible.",
         "participantUpsertNotFound": "One of the people no longer exists. Please reload the page and check your people in the first step.",
         "teamParticipantNotFound": "A team contains a person who no longer exists. Please reload the page and fill the team again.",
         "competitionNotFound": "One of the chosen competitions no longer exists. Please reload the page; you will need to enter your choices again.",
@@ -2085,9 +2085,9 @@
         "ratingCategoryMissing": "At least one boat has no ranking category. Please choose it at the competition.",
         "ageRequirementNotMet": "At least one person’s year of birth does not fit the chosen ranking category. Please check year of birth and category.",
         "participantDuplicateInCompetition": "One person is entered twice in a competition. Each person can only sit in one boat per competition.",
-        "callbackUrlNotAllowed": "This page was opened under an address that is not approved for registrations ({{origin}}). Please open the page via the event’s official address and submit again; your entries are kept."
+        "callbackUrlNotAllowed": "This page was opened under an address that is not approved for entries ({{origin}}). Please open the page via the event’s official address and submit again; your entries are kept."
       },
-      "mostRecent": "Latest registrations",
+      "mostRecent": "Latest entries",
       "teams": "Teams",
       "teamMembers": "Team members",
       "mail": {
@@ -2115,23 +2115,23 @@
         }
       },
       "page": {
-        "title": "Registration"
+        "title": "Entry"
       },
       "messageHint": "A note to the organizer, e.g. about boats or substitutes.",
-      "lockedHint": "Already registered bindingly – cannot be changed after the deadline.",
+      "lockedHint": "Already entered and binding – cannot be changed after the deadline.",
       "noLateRegistration": "Late entries are not possible for this competition.",
       "selectedCount_one": "{{count}} competition",
       "selectedCount_other": "{{count}} competitions",
       "selectAllSingles": "All persons to all competitions",
       "deselectAllSingles": "Remove all single entries",
       "teamNumber": "Team {{number}}",
-      "noTeamYet": "No team registered yet.",
-      "addTeam": "Register team",
+      "noTeamYet": "No team entered yet.",
+      "addTeam": "Enter team",
       "steps": {
         "participants": {
           "label": "Participants",
           "hint": "All persons of your club. Check their details and add missing persons. You choose who starts where in the next steps.",
-          "empty": "Your club has no participants yet. Add the persons you want to register."
+          "empty": "Your club has no participants yet. Add the persons you want to enter."
         },
         "single": {
           "label": "Single competitions",
@@ -2140,24 +2140,24 @@
         },
         "team": {
           "label": "Team competitions",
-          "hint": "Register one or more teams per competition and choose the crew. Each person can only be registered once per competition."
+          "hint": "Enter one or more teams per competition and choose the crew. Each person can only be entered once per competition."
         },
         "summary": {
           "label": "Review & submit",
-          "hint": "Check who is registered where and what it costs. Nothing is saved until you press \"Submit registration\"."
+          "hint": "Check who is entered where and what it costs. Nothing is saved until you press \"Submit entry\"."
         },
         "progress": "Step {{current}} of {{total}}: {{label}}",
         "next": "Next: {{step}}"
       },
       "search": {
         "placeholder": "Search person (name, year)",
-        "onlyRegistered": "Registered only",
+        "onlyRegistered": "Entered only",
         "count": "{{shown}} of {{total}} persons",
         "noMatch": "No person matches the search."
       },
       "phase": {
-        "late": "Late registration: new entries cost the late fee; existing entries are locked, and not every competition accepts late entries.",
-        "closed": "Registration closed: entries for this event can no longer be added or changed."
+        "late": "Late entry: new entries cost the late fee; existing entries are locked, and not every competition accepts late entries.",
+        "closed": "Entries closed: entries for this event can no longer be added or changed."
       },
       "errorSummary": {
         "title_one": "Please check {{count}} entry",
@@ -2170,7 +2170,7 @@
         "more_other": "… and {{count}} more"
       },
       "review": {
-        "nothingSelected": "You have not registered anyone for a competition yet. You can still submit to save newly added persons.",
+        "nothingSelected": "You have not entered anyone for a competition yet. You can still submit to save newly added persons.",
         "entriesSingle_one": "{{count}} person",
         "entriesSingle_other": "{{count}} persons",
         "entriesTeam_one": "{{count}} team",
@@ -2185,7 +2185,7 @@
         "changedParticipants_other": "{{count}} persons will be changed"
       },
       "leave": {
-        "content": "Your registration has not been submitted yet. If you leave the page now, your input will be lost.",
+        "content": "Your entry has not been submitted yet. If you leave the page now, your input will be lost.",
         "ok": "Leave",
         "titleDraft": "Continue later?",
         "contentDraft": "Your entry has not been submitted yet. This device keeps your input for two weeks; you can continue the next time you open the entry."
@@ -2265,7 +2265,7 @@
     "participants": "Participants",
     "tabs": {
       "general": "General",
-      "registrations": "Registrations",
+      "registrations": "Entries",
       "settings": "Settings",
       "organisation": "Team & Helpers",
       "invoices": "Invoices",
@@ -2296,12 +2296,12 @@
         "webscorer": "Webscorer",
         "intern": "Internal timing"
       },
-      "raceclockerHint": "RaceClocker races belong to the event, not to the competition. Create each race once (e.g. “Long distance” and “Short distance”); which competition, round or match runs in which race is set under “Profiles”.",
+      "raceclockerHint": "RaceClocker races belong to the event, not to the competition. Create each race once (e.g. “Long distance” and “Short distance”); which competition, round or single race is timed in which RaceClocker race is set under “Profiles”.",
       "autoPull": {
         "enabled": "Pull results automatically",
-        "hint": "While a match is running, the server pulls its results at the fast interval. Upcoming matches are watched at the slow interval to detect their start; finished matches are not polled at all.",
-        "intervalActive": "Interval while a match is running (seconds)",
-        "intervalUpcoming": "Interval while a match is upcoming (seconds)",
+        "hint": "While a race is running, the server pulls its results at the fast interval. Upcoming races are watched at the slow interval to detect their start; finished races are not polled at all.",
+        "intervalActive": "Interval while a race is running (seconds)",
+        "intervalUpcoming": "Interval while a race is upcoming (seconds)",
         "watchBefore": "Start watching (minutes before the planned start)",
         "watchAfter": "Stop watching (minutes after the planned start)"
       },
@@ -2483,7 +2483,7 @@
       "profiles": {
         "title": "Timing profiles",
         "hint": "The event sets the default. Override it per competition, round or race. Changes apply immediately.",
-        "matchLevelExportHint": "The bulk start list export groups by competition. A match with a race of its own appears there under its competition's race — its start list has to be exported on its own.",
+        "matchLevelExportHint": "The bulk start list export groups by competition. A single race with a RaceClocker race of its own appears there under its competition's RaceClocker race — its start list has to be exported on its own.",
         "noSystem": "No profiles for this system. Check the system in Basics.",
         "noOptions": "No flow yet. Create one under Flows.",
         "hintIntern": "Which flow applies to which competition. The event sets the default; competition, round and race can differ. Changes apply immediately.",
@@ -2500,9 +2500,9 @@
         "deviations_one": "{{count}} own profile below",
         "deviations_other": "{{count}} own profiles below",
         "resetAll": "Reset everything below to inherit",
-        "resetCompetition": "Reset the rounds and matches of this competition to inherit",
-        "resetConfirmEvent": "All assignments of the whole event will be removed. Afterwards every competition, round and match inherits from above again. Continue?",
-        "resetConfirmCompetition": "All assignments of the rounds and matches of {{identifier}} {{name}} will be removed. Afterwards they inherit from the competition again. Continue?",
+        "resetCompetition": "Reset the rounds and races of this competition to inherit",
+        "resetConfirmEvent": "All assignments of the whole event will be removed. Afterwards every competition, round and race inherits from above again. Continue?",
+        "resetConfirmCompetition": "All assignments of the rounds and races of {{identifier}} {{name}} will be removed. Afterwards they inherit from the competition again. Continue?",
         "reset": "Assignments removed",
         "noRaces": "Add a RaceClocker race in Basics first."
       },
@@ -2629,16 +2629,16 @@
       "title": "Referee dashboard",
       "tabs": {
         "live": "Live",
-        "matches": "Matches"
+        "matches": "Races"
       },
       "lastUpdated": "Updated: {{time}}",
       "staleWarning": "Connection lost — data may be outdated.",
       "staleSince": "As of {{time}} — no actions are possible while offline.",
       "loadError": "Could not load data.",
-      "noRunning": "No match is currently running.",
+      "noRunning": "No race is currently running.",
       "nextUp": "Up next",
       "unscheduled": "Without start time",
-      "noMatches": "No matches available.",
+      "noMatches": "No races available.",
       "noStartTime": "No start time scheduled",
       "plannedAt": "planned {{time}}",
       "startedAtLabel": "started {{time}}",
@@ -2710,12 +2710,12 @@
         },
         "error": "The race could not be changed.",
         "errorReason": {
-          "finishReservedForOffice": "For this event the regatta office finishes runs via the schedule. The run stays active — please tell the regatta office that it has finished."
+          "finishReservedForOffice": "For this event the race office finishes races via the schedule. The race stays active — please tell the race office that it has finished."
         },
         "moreActions": "More actions",
         "confirmFinish": {
-          "title": "Finish match?",
-          "consequences": "This fixes the result, the match leaves this view and the next matches are called. Once every match of the round is finished and automatic round progression is on, the next round is created from it.",
+          "title": "Finish race?",
+          "consequences": "This fixes the result, the race leaves this view and the next races are called. Once every race of the round is finished and automatic round progression is on, the next round is created from it.",
           "wayBack": "Finished by mistake? “Reopen” appears at the top afterwards – it works as long as the next round has not been created.",
           "withStatus": "Finish, open boats: {{status}} – {{label}}",
           "keepOpen": "Finish, leave boats open"
@@ -2723,16 +2723,16 @@
         "reopen": {
           "action": "Reopen",
           "offer": "{{match}} was finished at {{time}}. By mistake?",
-          "done": "The match is open again and listed under “Running”.",
-          "blockedNextRound": "{{match}} can no longer be reopened here: the next round has already been created from it. Please call the regatta office – in the execution view they first delete the next round, then choose “Undo finish”.",
-          "blockedOffice": "{{match}}: at this event only the regatta office finishes and reopens matches (schedule › “Undo finish”)."
+          "done": "The race is open again and listed under “Running”.",
+          "blockedNextRound": "{{match}} can no longer be reopened here: the next round has already been created from it. Please call the race office – in the execution view they first delete the next round, then choose “Undo finish”.",
+          "blockedOffice": "{{match}}: at this event only the race office finishes and reopens races (schedule › “Undo finish”)."
         }
       },
       "clarification": {
         "sectionTitle": "Under review ({{n}})",
         "set": "Mark under review",
         "resolve": "Resolve",
-        "dialogTitle": "Put match under review",
+        "dialogTitle": "Put race under review",
         "reasonLabel": "Reason",
         "reasonPlaceholder": "Objection, lane contact",
         "submit": "Mark under review",
@@ -2754,7 +2754,7 @@
       },
       "team": {
         "place": "Place {{place}}",
-        "deregistered": "Deregistered",
+        "deregistered": "Withdrawn",
         "failed": "Did not finish",
         "failedShort": "DNF",
         "inArenaAt": "in arena {{time}}",
@@ -2762,7 +2762,7 @@
         "clubs": "Clubs",
         "crew": "Crew",
         "startedAt": "started {{time}}",
-        "startNumberLabel": "Bib {{number}}"
+        "startNumberLabel": "Start number {{number}}"
       },
       "requirement": {
         "checkedAt": "Fulfilled at {{time}}",
@@ -2792,7 +2792,7 @@
         "NOT_CHECKED": "Pending",
         "beforeStart": "{{delta}} before start",
         "afterStart": "{{delta}} after start",
-        "frameReference": "relative to the first match of this competition on this day ({{time}})"
+        "frameReference": "relative to the first race of this competition on this day ({{time}})"
       },
       "checkSeverity": {
         "title": "Severity of checks",
@@ -2860,7 +2860,7 @@
         },
         "skipByes": {
           "label": "Skip byes",
-          "hint": "Matches flagged “Must be raced” are always exported – even with this box checked."
+          "hint": "Races flagged “Must be raced” are always exported – even with this box checked."
         },
         "race": {
           "label": "RaceClocker race",
@@ -2868,21 +2868,21 @@
           "hint": "Exports only the competitions whose assigned RaceClocker race is the selected one – for importing race by race."
         },
         "onlyMissing": {
-          "label": "Only matches missing in RaceClocker",
-          "hint": "Fetches each competition's assigned race and exports only matches whose teams do not appear there yet."
+          "label": "Only races missing in RaceClocker",
+          "hint": "Fetches each competition's assigned RaceClocker race and exports only races whose teams do not appear there yet."
         },
         "preview": {
           "loading": "Loading preview …",
           "selectedCount": "{{selected}} of {{total}} selected",
           "toggleAll": "Select or deselect all",
-          "empty": "Nothing to export – all matches are already in RaceClocker.",
+          "empty": "Nothing to export – all races are already in RaceClocker.",
           "noStartTime": "No planned start time – excluded from the export:"
         },
         "download": "Download",
         "error": {
           "unreachable": "A RaceClocker race was unreachable – nothing was exported.",
-          "noStartTime_one": "{{count}} match without a planned start time blocks the export:",
-          "noStartTime_other": "{{count}} matches without a planned start time block the export:"
+          "noStartTime_one": "{{count}} race without a planned start time blocks the export:",
+          "noStartTime_other": "{{count}} races without a planned start time block the export:"
         }
       },
       "slotType": "Type",
@@ -2903,14 +2903,14 @@
         "SKIPPED": "Cancelled",
         "finished": "Finished"
       },
-      "skip": "Cancel only this run",
+      "skip": "Cancel only this race",
       "skipFree": "Cancel this programme item",
-      "skipOk": "Only this run",
+      "skipOk": "Only this race",
       "skipOkFree": "Cancel",
       "unskip": "Undo cancellation",
-      "skipConfirm_one": "Only this single run is cancelled: \"{{label}}\" at {{time}}. The other run of round \"{{round}}\" stays unchanged.",
-      "skipConfirm_other": "Only this single run is cancelled: \"{{label}}\" at {{time}}. The other {{count}} runs of round \"{{round}}\" stay unchanged.",
-      "skipConfirmOnly": "The run \"{{label}}\" at {{time}} is cancelled and will be passed over by the chain.",
+      "skipConfirm_one": "Only this single race is cancelled: \"{{label}}\" at {{time}}. The other race of round \"{{round}}\" stays unchanged.",
+      "skipConfirm_other": "Only this single race is cancelled: \"{{label}}\" at {{time}}. The other {{count}} races of round \"{{round}}\" stay unchanged.",
+      "skipConfirmOnly": "The race \"{{label}}\" at {{time}} is cancelled and will be passed over by the chain.",
       "skipConfirmFree": "The programme item \"{{label}}\" at {{time}} is cancelled.",
       "advance": {
         "title": "Move schedule up",
@@ -2962,14 +2962,14 @@
         "summary_other": "{{count}} rows in the file: {{linked}} linked, {{free}} planned as a free slot.",
         "unmatchedWarning_one": "{{count}} row could not be matched to a race",
         "unmatchedWarning_other": "{{count}} rows could not be matched to a race",
-        "unmatchedHint": "These rows are created as free slots — the race in question stays under \"Unplanned races\" afterwards and is missing from the schedule. Usually the race is named differently in the file than in the competition setup, because a round shrinks when there are fewer registrations. Please check the status column of the highlighted rows.",
+        "unmatchedHint": "These rows are created as free slots — the race in question stays under \"Unplanned races\" afterwards and is missing from the schedule. Usually the race is named differently in the file than in the competition setup, because a round shrinks when there are fewer entries. Please check the status column of the highlighted rows.",
         "unmatchedConfirm": "I have checked the unmatched rows",
         "onlyNoteworthy_one": "Show only issues ({{count}} row)",
         "onlyNoteworthy_other": "Show only issues ({{count}} rows)",
         "apply": "Import",
         "error": {
-          "duplicateRows_one": "Row {{rows}} points to the same run as another row. Please remove the duplicate row from the file or assign it to a different run, then import again.",
-          "duplicateRows_other": "Rows {{rows}} point to the same run more than once. Please remove the duplicate rows from the file or assign them to different runs, then import again.",
+          "duplicateRows_one": "Row {{rows}} points to the same race as another row. Please remove the duplicate row from the file or assign it to a different race, then import again.",
+          "duplicateRows_other": "Rows {{rows}} point to the same race more than once. Please remove the duplicate rows from the file or assign them to different races, then import again.",
           "unexpected": "The file could not be imported. Please check its structure and contents and try again."
         }
       },
@@ -2997,7 +2997,7 @@
           "leavesRaceDay": "The shift would move \"{{slot}}\" to {{time}} and thus past the end of the race day. Please shift by less; the next day's schedule is adjusted separately.",
           "leavesRaceDayNoSlot": "The shift would move a slot to {{time}} and thus past the end of the race day. Please shift by less; the next day's schedule is adjusted separately.",
           "leavesRaceDayPlain": "The shift would move at least one slot past the end of the race day. Please shift by less; the next day's schedule is adjusted separately.",
-          "overtakesPredecessor": "Cannot move that far ahead: the preceding slot starts at {{earliest}} and would be overtaken. Move up by at most {{max}} minutes — no shifted run may start before {{earliest}}.",
+          "overtakesPredecessor": "Cannot move that far ahead: the preceding slot starts at {{earliest}} and would be overtaken. Move up by at most {{max}} minutes — no shifted race may start before {{earliest}}.",
           "overtakesPredecessorPlain": "Cannot move that far ahead: the shifted block would overtake the preceding slot. Please move up by less.",
           "overtakesFollower": "Cannot delay that far: the next slot after the range starts at {{latest}} and would be caught up. Delay by at most {{max}} minutes — or choose a later 'up to' slot.",
           "overtakesFollowerPlain": "Cannot delay that far: the shifted range would catch up with the first slot after it. Please delay by less or choose a later 'up to' slot.",
@@ -3049,9 +3049,9 @@
       "error": {
         "matchAlreadyStarted": "The race has already been called or already has an actual start. Withdraw the call first, then the action will work again.",
         "matchAlreadyFinished": "The race is already finished and cannot be called again.",
-        "slotNotSkippable": "This slot is obsolete — its run no longer exists in the competition setup. There is nothing left to cancel; you can delete the slot instead.",
+        "slotNotSkippable": "This slot is obsolete — its race no longer exists in the competition setup. There is nothing left to cancel; you can delete the slot instead.",
         "slotNotLinked": "There is no race for this slot yet. Create the round under Competition → Execution first, then the race can be called and finished.",
-        "setupMatchAlreadyPlanned": "This run is already planned in another slot. Please reload the schedule and pick a run that has not been planned yet.",
+        "setupMatchAlreadyPlanned": "This race is already planned in another slot. Please reload the schedule and pick a race that has not been planned yet.",
         "unexpected": "The action could not be carried out. Please reload the schedule and try again."
       },
       "markStarted": "Record start (actual start)",
@@ -3062,7 +3062,7 @@
     },
     "results": {
       "download": "Download previous results",
-      "downloadError": "Die datei konnte nicht heruntergeladen werden.",
+      "downloadError": "The file could not be downloaded.",
       "public": {
         "title": "Public results",
         "description": "The results page for participants and spectators, available without signing in."
@@ -3080,9 +3080,9 @@
       "loadError": "The event could not be loaded.",
       "notFound": "This event does not exist or is not visible to you.",
       "registration": {
-        "open": "Registration open",
-        "late": "Late registration",
-        "closed": "Registration closed"
+        "open": "Entries open",
+        "late": "Late entries",
+        "closed": "Entries closed"
       }
     },
     "ratingCategory": {
@@ -3198,9 +3198,9 @@
         "offsetBefore_one": "Latest result (1 before)",
         "type": {
           "label": "Element type",
-          "match": "Match",
+          "match": "Race",
           "matchDetail": "Announcer tile (full screen)",
-          "matchList": "Match list",
+          "matchList": "Race list",
           "clock": "Clock",
           "delay": "Delay",
           "text": "Notice",
@@ -3208,7 +3208,7 @@
           "stream": "Livestream overlay"
         },
         "offset": "Position",
-        "offsetCurrent": "Current match",
+        "offsetCurrent": "Current race",
         "offsetBefore": "{{count}} before",
         "offsetAfter": "{{count}} after",
         "showCrew": "Show crew",
@@ -3221,7 +3221,7 @@
         "limit": "Number of rows",
         "listMode": {
           "label": "Content",
-          "upcoming": "Upcoming matches",
+          "upcoming": "Upcoming races",
           "results": "Latest results",
           "running": "Preparing and running",
           "schedule": "Day program"
@@ -3233,10 +3233,10 @@
         },
         "titleCurrent": "Racing now",
         "titleNext": "Up next",
-        "titleUpcoming": "In {{count}} matches",
+        "titleUpcoming": "In {{count}} races",
         "titleLastResult": "Latest result",
-        "titlePast": "{{count}} matches back",
-        "emptyCurrent": "No match racing",
+        "titlePast": "{{count}} races back",
+        "emptyCurrent": "No race under way",
         "emptyUpcoming": "No further match scheduled",
         "emptyPast": "No result yet",
         "textRequired": "Text must not be empty",
@@ -3250,7 +3250,7 @@
         "showCrewDetails": "Crew in detail (one line each)",
         "showBirthYears": "Show birth years",
         "showAdvancement": "Show advancement rule",
-        "showRegisteringClub": "Show registering club",
+        "showRegisteringClub": "Show entering club",
         "backgroundColor": "Tile color",
         "borderColor": "Border color",
         "colorRemove": "Remove color",
@@ -3269,11 +3269,11 @@
         "mode": {
           "label": "Content",
           "auto": "Automatic (running, else latest result)",
-          "running": "Running match only",
+          "running": "Running race only",
           "results": "Latest result only",
-          "upcoming": "Next upcoming match",
+          "upcoming": "Next upcoming race",
           "laps": "Lap display",
-          "upcomingList": "Upcoming matches",
+          "upcomingList": "Upcoming races",
           "clock": "Clock only"
         },
         "crew": {
@@ -3285,18 +3285,18 @@
         "shortCompetitionNames": "Competition abbreviation instead of full name",
         "shortClubNames": "Club short form instead of the full club chain",
         "showCountdown": "Clock/countdown",
-        "upcomingListTitle": "Upcoming matches",
+        "upcomingListTitle": "Upcoming races",
         "inMinutes": "in {{time}}"
       },
       "share": {
         "steps": {
           "browser": "Open a browser on the screen (TV, laptop, tablet).",
-          "open": "Open this link there: scan the QR code with the device, or copy the link and send it over. The screen needs no login.",
+          "open": "Open this link there: scan the QR code with the device, or copy the link and send it over. The screen needs no sign-in.",
           "fullscreen": "Switch to full screen – the button appears at the top right as soon as you move the mouse. The board then keeps itself up to date."
         },
         "action": "Share link",
         "title": "Put “{{name}}” on a screen",
-        "description": "The link carries this board’s device access: the screen (wall-mounted display, OBS browser source, phone) needs no login. The same board always returns the same link — until it is withdrawn here.",
+        "description": "The link carries this board’s device access: the screen (wall-mounted display, OBS browser source, phone) needs no sign-in. The same board always returns the same link — until it is withdrawn here.",
         "copy": "Copy link",
         "copied": "Link copied",
         "revokeHint": "The link stays available here at any time and is valid for this board only: a second board needs its own link. It also works as a browser source in OBS.",
@@ -3319,7 +3319,7 @@
           "hint": "This screen comes back on its own as soon as the app is switched on again in the event. Nobody has to reload it."
         },
         "unauthorized": {
-          "appOff": "If the screen was already showing something, the link was revoked or the login has expired. Reload this page with the new link or after logging in.",
+          "appOff": "If the screen was already showing something, the link was revoked or the session has expired. Reload this page with the new link or after signing in.",
           "reload": "Reload page",
           "title": "This display is not shared",
           "hint": "This screen needs the link of the board. You get it in the event under Displays › Boards with “Put on a screen”."
@@ -3368,7 +3368,7 @@
         },
         "share": {
           "title": "Share scene “{{name}}”",
-          "description": "The link carries this scene's device access: a Wirecast/OBS source needs no login. The same scene always returns the same link — until it is revoked here.",
+          "description": "The link carries this scene's device access: a Wirecast/OBS source needs no sign-in. The same scene always returns the same link — until it is revoked here.",
           "copy": "Copy link",
           "copied": "Link copied",
           "revokeHint": "The link stays available here at any time. It only applies to this one scene — a second scene needs its own link.",
@@ -3426,7 +3426,7 @@
         }
       },
       "director": {
-        "shareLinkHint": "Add as a browser source in Wirecast or OBS. The link needs no login.",
+        "shareLinkHint": "Add as a browser source in Wirecast or OBS. The link needs no sign-in.",
         "title": "Director",
         "program": "Program",
         "programHint": "What the stage is sending right now",
@@ -3449,14 +3449,14 @@
           "noFeed": "No content"
         },
         "reason": {
-          "noPreparing": "No match being prepared.",
-          "noRunning": "No match on the water.",
+          "noPreparing": "No race being prepared.",
+          "noRunning": "No race on the water.",
           "noSplit": "No split time yet.",
           "noResult": "No finished match with a result yet.",
           "noFinish": "No boat has finished yet.",
           "noSchedule": "No upcoming matches in the schedule.",
           "noImage": "No course image configured.",
-          "unresolved": "The chosen match has no content here."
+          "unresolved": "The chosen race has no content here."
         },
         "trial": {
           "title": "Trial mode",
@@ -3499,7 +3499,7 @@
               "hint": "Schedule and course image only"
             }
           },
-          "confirmOn": "Switch on trial mode? This scene’s stage then shows a demo race instead of real data – including in the live stream.",
+          "confirmOn": "Switch on trial mode? This scene’s stage then shows a demo race instead of real data – including in the livestream.",
           "confirmOk": "Switch on trial mode"
         }
       },
@@ -3529,7 +3529,7 @@
           "FORCED_OFF": "Off"
         },
         "matchPicker": {
-          "label": "Match",
+          "label": "Race",
           "current": "Current content"
         },
         "duration": {
@@ -3564,7 +3564,7 @@
       "none": "No provider invited.",
       "inviteNeedsMaterialRead": "Inviting requires the right to read providers.",
       "counts": "Undecided requests: {{requests}} · open damages: {{damages}}",
-      "description": "Invited providers create offers; clubs request equipment when registering. The provider decides on requests in their dashboard.",
+      "description": "Invited providers create offers; clubs request equipment when entering. The provider decides on requests in their dashboard.",
       "uninviteNamed": "Uninvite {{name}}",
       "uninviteTitle": "Uninvite {{name}}?",
       "uninviteInUse": "{{name}} already has requests from clubs and therefore cannot be uninvited. To stop new requests, the provider closes requests in its dashboard.",
@@ -3701,7 +3701,7 @@
         "statement": "The email address you entered is already in use.",
         "callToAction": {
           "invitation": "Please verify the current use of the email address or select a different one.",
-          "registration": "Please use a different email address or log in with the existing one."
+          "registration": "Please use a different email address or sign in with the existing one."
         }
       }
     },
@@ -3710,20 +3710,20 @@
     "birthYear": "Birth Year",
     "password": {
       "password": "Password",
-      "confirm": "Passwort bestätigen",
+      "confirm": "Confirm password",
       "minLength": "{{min}} or more characters",
       "notMatching": "The two passwords you entered do not match. Please ensure that they are identical.",
       "tooShort": "Please enter a password with at least {{min}} characters"
     },
     "login": {
-      "login": "Login",
+      "login": "Sign in",
       "password": "Password",
       "forgotPassword": "Forgot password?",
       "signUp": {
         "message": "Don't have an account?",
         "link": "Register here"
       },
-      "submit": "Login",
+      "submit": "Sign in",
       "error": {
         "credentials": "E-mail address or password is incorrect. A new account must first be activated via the link in the confirmation e-mail.",
         "tooManyRequests": "Too many sign-in attempts. Please wait a few minutes and try again."
@@ -3735,7 +3735,7 @@
     "settings": {
       "menu": "User settings",
       "profile": "Profile",
-      "logout": "Logout"
+      "logout": "Sign out"
     },
     "page": {
       "error": {
@@ -3760,8 +3760,8 @@
       "hint": "You have been invited. Choose a password – this creates your account, and from then on you sign in with your email address and this password.",
       "submitPassword": "Accept invitation",
       "userCreated": {
-        "text": "Your account has been successfully created and you can log in now.",
-        "toLogin": "Go to Login"
+        "text": "Your account has been successfully created and you can sign in now.",
+        "toLogin": "Go to sign-in"
       },
       "error": {
         "header": "This invitation is no longer valid",
@@ -3784,7 +3784,7 @@
       "register": "Register",
       "pendingRegistrations": "Pending registrations",
       "asParticipant": "As Participant",
-      "asClubRepresentative": "As Challenge Manager",
+      "asClubRepresentative": "As club administration",
       "participateSelf": "I want to participate myself as well",
       "haveAccount": "Already have an account?",
       "step": {
@@ -3792,24 +3792,24 @@
       },
       "teamCompetitionsOmitted": "You can only register for individual competitions using this form. To participate in team competitions, please contact your club administration.",
       "error": {
-        "generic": "Beim Registrieren ist ein Fehler aufgetreten",
+        "generic": "An error occurred during registration",
         "selectType": "Please select a registration type",
-        "selectAtLeastOneCompetition": "Bitte wählen Sie mindestens einen Wettkampf aus"
+        "selectAtLeastOneCompetition": "Please select at least one competition"
       },
       "requested": {
         "emailSent": {
           "header": "Please verify your email",
           "message": {
             "part1": "We've sent you an email to verify your email adress and activate your account.",
-            "part2": "Click on the link in that email to complete your signup. If you don't see it, you may need to check your spam folder."
+            "part2": "Click on the link in that email to complete your registration. If you don't see it, you may need to check your spam folder."
           }
         },
         "participating": {
           "header": "Successfully registered",
           "message": {
-            "part1": "You have successfully registered for the event {{eventName}}",
+            "part1": "You have successfully entered the event {{eventName}}.",
             "part2Email": "If you have provided an email address, you will shortly receive an email with a link that will redirect you to the results portal.",
-            "part3ClubRep": "Otherwise, your club representative is responsible for entering the results."
+            "part3ClubRep": "Otherwise, your club administration is responsible for entering the results."
           }
         },
         "verified": {
@@ -3941,23 +3941,23 @@
     },
     "CLUB_REPRESENTATIVE": {
       "name": "Club representative",
-      "description": "Own club, own registrations, invoices and results."
+      "description": "Own club, own entries, invoices and results."
     },
     "COMPETITION_MANAGEMENT": {
       "name": "Competition management",
       "description": "Event, competitions, execution and day-of team."
     },
     "REGISTRATION_OFFICE": {
-      "name": "Registration office",
-      "description": "Review registrations and rebook."
+      "name": "Race office",
+      "description": "Review entries and rebook."
     },
     "FINANCE": {
       "name": "Finance",
       "description": "Invoices and bank accounts."
     },
     "JUDGE": {
-      "name": "Judge",
-      "description": "Penalties, clarification, judge dashboard."
+      "name": "Referee",
+      "description": "Penalties, clarification, referee dashboard."
     },
     "TIMEKEEPER": {
       "name": "Timekeeper",
@@ -4020,7 +4020,7 @@
       "USER": "Accounts",
       "EVENT": "Events",
       "CLUB": "Clubs",
-      "REGISTRATION": "Registrations",
+      "REGISTRATION": "Entries",
       "INVOICE": "Invoices",
       "SUBSTITUTION": "Rebookings",
       "APP_EVENT_REQUIREMENT": "App: requirements",
@@ -4030,7 +4030,7 @@
       "APP_TIMING": "App: timing",
       "WEB_DAV": "WebDAV",
       "RESULT": "Results",
-      "LIVE_DASHBOARD": "Judge dashboard",
+      "LIVE_DASHBOARD": "Referee dashboard",
       "BOARD": "Boards",
       "STREAM": "Livestream",
       "ADMINISTRATION": "Platform: organizers and mail server",
@@ -4088,9 +4088,9 @@
     },
     "import": {
       "matchResult": {
-        "config": "Match result import configuration",
-        "configs": "Match result import configurations",
-        "tableHint": "Define the columns for the XLS import of match results when conducting competitions.",
+        "config": "Race result import configuration",
+        "configs": "Race result import configurations",
+        "tableHint": "Define the columns for the XLS import of race results when conducting competitions.",
         "name": "Name",
         "col": {
           "team": {
@@ -4130,7 +4130,7 @@
             "fullname": "First and last name"
           },
           "club": {
-            "heading": "Registering club",
+            "heading": "Entering club",
             "name": "Name"
           },
           "team": {
@@ -4138,14 +4138,14 @@
             "name": "Name",
             "startNumber": "Start number",
             "registrationId": "Internal team identifier (across rounds)",
-            "matchId": "Internal heat identifier (per round)",
+            "matchId": "Internal race identifier (per round)",
             "ratingCategory": "Rating category",
             "club": "Club (summarized)",
-            "deregistered": "Deregistered",
-            "deregisteredValue": "Deregistered Value"
+            "deregistered": "Withdrawn",
+            "deregisteredValue": "Withdrawn value"
           },
           "match": {
-            "heading": "Match",
+            "heading": "Race",
             "name": "Name",
             "startTime": "Start time"
           },
@@ -4233,8 +4233,8 @@
       },
       "for": "for {{type}}",
       "type": {
-        "REGULAR": "Registrations",
-        "LATE": "Late registrations"
+        "REGULAR": "Entries",
+        "LATE": "Late entries"
       },
       "info": {
         "paymentDueBy": {
@@ -4248,8 +4248,8 @@
         "NO_ASSIGNED_PAYEE_INFORMATION": "The bank details are missing. Choose them under Settings › Finance, or set a default with the organizer.",
         "NO_ASSIGNED_CONTACT_INFORMATION": "The contact (sender of the invoice) is missing. Choose one under Settings › Finance, or set a default with the organizer.",
         "INVOICES_ALREADY_PRODUCED": "These invoices have already been produced. There is only one run per type.",
-        "EVENT_REGISTRATION_ONGOING": "Invoices can only be created after registration closes.",
-        "NO_LATE_REGISTRATIONS": "There are no late registrations available.",
+        "EVENT_REGISTRATION_ONGOING": "Invoices can only be created after entries close.",
+        "NO_LATE_REGISTRATIONS": "There are no late entries available.",
         "MISSING_DEADLINE": "First set the corresponding entry deadline under Settings › Entries."
       }
     },
@@ -4328,7 +4328,7 @@
     "cameraError": "Error accessing camera",
     "unlinked": {
       "title": "This wristband isn't linked yet",
-      "intro": "Just drop by the registration desk and have it linked to your name — then your whole event lives right here:",
+      "intro": "Just drop by the race office and have it linked to your name — then your whole event lives right here:",
       "benefitMatches": "Your races with start times at a glance",
       "benefitCountdown": "A countdown to your next start",
       "benefitResults": "Your times and places right after the finish",
@@ -4338,7 +4338,7 @@
     },
     "failed": {
       "title": "This code cannot be opened",
-      "message": "The code is unknown or the connection just dropped. Scan the wristband again – if that does not help, the regatta office knows why."
+      "message": "The code is unknown or the connection just dropped. Scan the wristband again – if that does not help, the race office knows why."
     }
   },
   "qrAppuser": {
@@ -4359,7 +4359,7 @@
     "assignmentInfo": "Assignment information",
     "competitionLabel": "Competition",
     "competitionHelp": "Applies to all approvals until another one is chosen.",
-    "noCompetitions": "This person is not registered for any competition - competition-based requirements cannot be approved.",
+    "noCompetitions": "This person is not entered in any competition - competition-based requirements cannot be approved.",
     "noEventDayToday": "Today cannot be matched to an event day - day-based requirements do not apply.",
     "chooseCompetitionFirst": "Choose a competition first",
     "revoke": "Revoke confirmation",
@@ -4537,11 +4537,11 @@
       "noDays": "No event days set"
     },
     "settings": {
-      "logoutConfirm": "Log out? To continue working you will need your e-mail and password again.",
+      "logoutConfirm": "Sign out? To continue working you will need your e-mail and password again.",
       "trouble": {
         "title": "If something is stuck",
         "help": "Steps, common cases and what to do then",
-        "hint": "If the app shows old content or does not load properly, resetting helps. You stay logged in."
+        "hint": "If the app shows old content or does not load properly, resetting helps. You stay signed in."
       },
       "title": "Settings",
       "event": {
@@ -4594,7 +4594,7 @@
     "selectStation": "Select station",
     "sections": {
       "timing": "Timing",
-      "other": "Other posts"
+      "other": "Other stations"
     },
     "referee": {
       "title": "Referee"
@@ -4630,7 +4630,7 @@
       "share": {
         "action": "Share to device",
         "title": "Share station \"{{station}}\" to a device",
-        "description": "The link carries this station’s device access: the device (shared phone, display screen) needs no login. The same station always returns the same link — until the access is revoked in the control desk under \"Devices\".",
+        "description": "The link carries this station’s device access: the device (shared phone, display screen) needs no sign-in. The same station always returns the same link — until the access is revoked in the control desk under \"Devices\".",
         "copied": "Link copied",
         "copy": "Copy link",
         "revokeHint": "The link stays retrievable here at any time. Revoke in the control desk, \"Devices\" tab (entry \"Link\") — a revoked access makes the link unusable immediately, and the next click on \"Share\" creates a new one.",
@@ -4664,7 +4664,7 @@
       "noneExpected": "No race is on the water right now.",
       "focused": "Focused",
       "startMissing": "Start missing — the result follows once the start is set",
-      "focusHint": "Keys only act on the focused match — switch focus with Tab or a click."
+      "focusHint": "Keys only act on the focused race — switch focus with Tab or a click."
     },
     "matches": {
       "title": "Start list",
@@ -4697,17 +4697,17 @@
         "FINISHED": "finished"
       },
       "menu": {
-        "open": "Match actions"
+        "open": "Race actions"
       },
       "abortSequence": "Abort sequence",
       "restart": "Retract start and restart",
       "restartConfirm": {
         "title": "Discard attempt?",
-        "content": "The whole attempt of {{match}} will be retracted — start marks AND any finish times already captured; the match returns to open in the start list. A running sequence is aborted first. To correct a single start time instead, retract that mark in the time list — the finish times are kept there.",
+        "content": "The whole attempt of {{match}} will be retracted — start marks AND any finish times already captured; the race returns to open in the start list. A running sequence is aborted first. To correct a single start time instead, retract that mark in the time list — the finish times are kept there.",
         "ok": "Discard attempt",
         "keep": "Keep as is"
       },
-      "restartDone": "Attempt retracted — the match can be started again",
+      "restartDone": "Attempt retracted — the race can be started again",
       "startFocused": "Start: {{match}}",
       "falseStart": "False start — recall race",
       "falseStartDone": "False start triggered — the race has been recalled",
@@ -4794,7 +4794,7 @@
       },
       "banner": {
         "reconnecting": "Reconnecting…",
-        "unauthorized": "Session expired, please log in again",
+        "unauthorized": "Session expired, please sign in again",
         "appInactive": "Timing is switched off for this event. This device reconnects on its own as soon as it is switched on again.",
         "clockDegraded": "Clock sync degraded – times may be inaccurate",
         "queuedMarks_one": "{{count}} time not yet submitted",
@@ -4809,7 +4809,7 @@
         "description": "These times were rejected by the server. You can submit them again or discard them permanently.",
         "item": "Station {{station}} · status {{status}}",
         "reason": {
-          "noCredential": "No credential for this event on this device – log in and try again."
+          "noCredential": "No credential for this event on this device – sign in and try again."
         },
         "requeue": "Try again",
         "discard": "Discard permanently",
@@ -4853,7 +4853,7 @@
         "phase": {
           "ACTIVE": "Expected now",
           "OPEN": "Still ahead",
-          "DONE": "Match finished"
+          "DONE": "Race finished"
         }
       }
     },
@@ -4923,7 +4923,7 @@
         "pushableCount_other": "{{count}} rows ready to push",
         "penaltyValue": "+{{seconds}} s",
         "dirty": "Outdated",
-        "dirtyHint": "The result on the match does not reflect the current timing state – frozen, changed elsewhere, or write-back disabled",
+        "dirtyHint": "The result on the race does not reflect the current timing state – frozen, changed elsewhere, or write-back disabled",
         "notPushed": "not pushed",
         "column": {
           "team": "Start no. / team",
@@ -4979,18 +4979,18 @@
           "error": "Saving failed",
           "success": "Time saved",
           "penaltyNote": "Penalty reason",
-          "penaltyNoteHelp": "Free text; shown with the penalty on the match"
+          "penaltyNoteHelp": "Free text; shown with the penalty on the race"
         },
         "group": {
-          "noMatch": "Without a match"
+          "noMatch": "Without a race"
         },
         "manualStart": {
           "action": "Record start",
           "missing_one": "{{count}} boat finished without a start time",
           "missing_other": "{{count}} boats finished without a start time",
           "title": "Record start afterwards",
-          "intro_one": "The start of this match was not measured. The time applies to the one boat without a start time; a captured finish time computes right away.",
-          "intro_other": "The start of this match was not measured. The time applies to all {{count}} boats without a start time; captured finish times compute right away.",
+          "intro_one": "The start of this race was not measured. The time applies to the one boat without a start time; a captured finish time computes right away.",
+          "intro_other": "The start of this race was not measured. The time applies to all {{count}} boats without a start time; captured finish times compute right away.",
           "time": "Start time (time of day)",
           "timeHelp": "Hour:minute:second, followed by tenths or hundredths – for example 14:03:27.45.",
           "timeHelpJetty": "Suggestion: start as recorded at the jetty ({{time}}). Enter it more precisely if the time is known.",
@@ -5005,7 +5005,7 @@
             "AFTER_FINISH": "The start must lie before the first finish time ({{finish}})."
           },
           "server": {
-            "TIMING_MANUAL_START_NOT_NEEDED": "Every boat of this match has a start time by now. To replace a measured start time, retract it under “Times” first.",
+            "TIMING_MANUAL_START_NOT_NEEDED": "Every boat of this race has a start time by now. To replace a measured start time, retract it under “Times” first.",
             "TIMING_MANUAL_START_NO_STATION": "The course has no start station. Create one under “Set up › Course”, then the start can be recorded.",
             "TIMING_MANUAL_START_IN_FUTURE": "According to the server clock this time lies in the future."
           }
@@ -5050,8 +5050,8 @@
       "overview": {
         "autoApply": {
           "label": "Automatic write-back",
-          "hintOn": "Assigned times appear on the match immediately",
-          "hintOff": "Times keep accumulating but are not written to the matches",
+          "hintOn": "Assigned times appear on the race immediately",
+          "hintOff": "Times keep accumulating but are not written to the races",
           "enabled": "Automatic write-back enabled – pending results were applied",
           "disabled": "Automatic write-back disabled",
           "error": "The switch could not be saved",
@@ -5120,7 +5120,7 @@
       }
     },
     "marks": {
-      "noMatchGroup": "No match",
+      "noMatchGroup": "No race",
       "startNumber": "No. {{number}}"
     },
     "setup": {
@@ -5269,7 +5269,7 @@
       "recent": "Recently"
     },
     "actions": {
-      "login": "Log in",
+      "login": "Sign in",
       "results": "Results & live",
       "details": "Details",
       "register": "Enter"
@@ -5345,7 +5345,7 @@
       "schedule": "Schedule"
     },
     "matchResults": {
-      "matchResults": "Match Results",
+      "matchResults": "Race results",
       "noResults": "There are no results for this competition yet.",
       "noResultsEvent": "There are no results for this event yet.",
       "latestSection": "Recently finished",
@@ -5410,7 +5410,7 @@
       "data": "Data to export",
       "applicationData": "Application data and settings",
       "types": {
-        "registrationResults": "Registration Results",
+        "registrationResults": "Entry results",
         "invoices": "Invoices",
         "documents": "Event documents",
         "results": "Results",
@@ -5421,7 +5421,7 @@
         "contactInformation": "Contact Information",
         "emailIndividualTemplates": "Individual Email Templates",
         "eventDocumentTypes": "Event Document Types",
-        "matchResultImportConfigs": "Match Result Import Configurations",
+        "matchResultImportConfigs": "Race result import configurations",
         "startlistExportConfigs": "Startlist Export Configurations",
         "workTypes": "Work Types",
         "participantRequirements": "Participant Requirements",
@@ -5521,12 +5521,12 @@
         "USER_REGISTRATION": "User Registration",
         "USER_INVITATION": "User Invitation",
         "USER_RESET_PASSWORD": "Password Reset",
-        "EVENT_REGISTRATION_CONFIRMATION": "Event Registration Confirmation",
-        "EVENT_REGISTRATION_INVOICE": "Event Registration Invoice",
+        "EVENT_REGISTRATION_CONFIRMATION": "Event entry confirmation",
+        "EVENT_REGISTRATION_INVOICE": "Event entry invoice",
         "PARTICIPANT_CHALLENGE_REGISTERED": "Challenge Registration Confirmed",
         "CERTIFICATE_OF_PARTICIPATION_PARTICIPANT": "Certificate of Participation",
         "CLUB_REPRESENTATIVE_APPROVAL_REQUESTED": "Club Manager Request",
-        "COMPETITION_REGISTRATION_EDITED": "Registration Edited",
+        "COMPETITION_REGISTRATION_EDITED": "Entry edited",
         "MATERIAL_REQUEST_WITHDRAWN": "Material Request Withdrawn",
         "PARTICIPANT_ACCOUNT_LINK": "Person–account link"
       },
@@ -5656,7 +5656,7 @@
         "unreadableTemplate": "The template configured for award certificates cannot be read. Please check the PDF file and upload it again.",
         "noResults": "There are no placements to print yet.",
         "competitionNotInEvent": "This competition does not belong to this event. Please reload the page.",
-        "isChallengeEvent": "A challenge event has no award certificates — there are no runs and no placements. Certificates of participation can be downloaded from the participant list.",
+        "isChallengeEvent": "A challenge event has no award certificates — there are no races and no placements. Certificates of participation can be downloaded from the participant list.",
         "unexpected": "The certificates could not be created. Please reload the page and try again."
       },
       "ratingCategory": {
@@ -5681,7 +5681,7 @@
         "noResults": "There are no placements for the selected ceremonies.",
         "competitionNotInEvent": "This competition does not belong to this event. Please reload the page.",
         "unknownRatingCategory": "One of the selected ceremonies is not available — the rating category is gone, or the competition has no placements yet. Please reload the page.",
-        "isChallengeEvent": "A challenge event has no award ceremony sheets — there are no runs and no placements.",
+        "isChallengeEvent": "A challenge event has no award ceremony sheets — there are no races and no placements.",
         "unexpected": "The award ceremony sheet could not be created. Please reload the page and try again."
       }
     }
@@ -5707,7 +5707,7 @@
       "error": {
         "noResults": "There are no confirmed placements for this result list yet.",
         "competitionNotInEvent": "This competition does not belong to this event. Please reload the page.",
-        "isChallengeEvent": "A challenge event has no result lists — there are no runs and no placements.",
+        "isChallengeEvent": "A challenge event has no result lists — there are no races and no placements.",
         "unexpected": "The result list could not be created. Please reload the page and try again."
       }
     }
@@ -5731,7 +5731,7 @@
     "requirements": "My requirements",
     "requirementsOpen": "Something is still missing",
     "requirementsAllDone": "All done",
-    "requirementsOfficeHint": "Please sort this out at the registration desk before your first race.",
+    "requirementsOfficeHint": "Please sort this out at the race office before your first race.",
     "requirementFulfilled": "done",
     "requirementOpen": "open",
     "requirementOptional": "optional",
@@ -5754,7 +5754,7 @@
       "deviates": "deviating",
       "lineProvider": "{{type}} · {{provider}}"
     },
-    "emptyWhere": "You get the wristband at check-in at the regatta office.",
+    "emptyWhere": "You get the wristband at check-in at the race office.",
     "withoutBand": {
       "title": "Without a wristband",
       "login": "Has your club linked your entry to your account? Then sign in and open “My event” without a code.",
@@ -5776,11 +5776,11 @@
       "hideTimeline": "Hide timeline",
       "reload": "Reload all data"
     },
-    "title": "Speaker Board",
+    "title": "Announcer board",
     "subtitle": "Interactive board for regatta announcers",
     "selectEvent": "Select an event",
     "liveCount": "{{count}} live",
-    "openBoard": "Open speaker board",
+    "openBoard": "Open announcer board",
     "error": {
       "feed_one": "One of the three lists (program, current races, results) could not be loaded – the board is incomplete. It keeps retrying.",
       "feed_other": "{{count}} of the three lists (program, current races, results) could not be loaded – the board is incomplete. It keeps retrying."
@@ -6018,7 +6018,7 @@
       "requestsClosed": "Requests closed",
       "requestsClosedHint": "While requests are closed, no new requests can be made.",
       "closedNow": "Clubs currently cannot make new requests or withdraw existing ones.",
-      "openNow": "Clubs can request equipment when registering and withdraw requests."
+      "openNow": "Clubs can request equipment when entering and withdraw requests."
     },
     "registration": {
       "ownMaterial": "Own equipment",
@@ -6038,22 +6038,22 @@
         "DECLINED": "Declined",
         "WITHDRAWN": "Withdrawn"
       },
-      "error": "Equipment selection for {{competition}} could not be saved - the registration was saved anyway.",
+      "error": "Equipment selection for {{competition}} could not be saved - the entry was saved anyway.",
       "closedExisting": "Requests closed: the existing request can no longer be changed or withdrawn. Please contact the provider directly.",
       "decisionNote": "Provider's note: {{note}}",
-      "errorAfterSave": "The registration is saved, but the equipment choice was not saved for: {{competitions}}. Please open \"View and edit\" and submit again.",
+      "errorAfterSave": "The entry is saved, but the equipment choice was not saved for: {{competitions}}. Please open \"View and edit\" and submit again.",
       "errorSummary_one": "The equipment choice for {{count}} competition was not saved.",
       "errorSummary_other": "The equipment choice for {{count}} competitions was not saved.",
       "legend": "Indicator: green = available, yellow = scarce (the request may end up on the waiting list). After submitting, the provider decides; you can see the status here and in \"My event\".",
       "offerClosed": "{{provider}} · requests closed",
       "review": {
-        "afterSubmit": "New equipment requests are sent to the provider after submitting. They confirm, waitlist or decline; you can see the status in your registration and in \"My event\".",
+        "afterSubmit": "New equipment requests are sent to the provider after submitting. They confirm, waitlist or decline; you can see the status in your entry and in \"My event\".",
         "new": "new request",
         "withdraw": "request with {{provider}} will be withdrawn"
       },
       "willWithdraw": "The request with {{provider}} will be withdrawn on submit.",
-      "withdrawHowSelect": "To withdraw, choose \"own boat\" or \"own equipment\" and submit the registration.",
-      "withdrawHowSwitch": "To withdraw, switch it off and submit the registration.",
+      "withdrawHowSelect": "To withdraw, choose \"own boat\" or \"own equipment\" and submit the entry.",
+      "withdrawHowSwitch": "To withdraw, switch it off and submit the entry.",
       "lockedProviders": "Providers: {{providers}}",
       "lockedHint": "This entry is fixed; the equipment choice can no longer be changed here. “My event” shows the status of the request; changes only directly via the provider.",
       "declinedBy": "Declined by {{provider}}",
@@ -6062,7 +6062,7 @@
         "title": "Removed entries with an equipment request – on submit:",
         "confirmed": "{{entry}}: the booking with {{provider}} is withdrawn and the provider is notified.",
         "open": "{{entry}}: the request with {{provider}} is withdrawn.",
-        "blocked": "The registration cannot be submitted like this: these entries have an equipment request and the provider has closed requests.",
+        "blocked": "The entry cannot be submitted like this: these entries have an equipment request and the provider has closed requests.",
         "blockedLine": "{{entry}} ({{provider}}) – add it again or settle it directly with the provider"
       }
     },
@@ -6114,8 +6114,8 @@
       "success": "Decision saved",
       "error": "Decision could not be saved",
       "hint": {
-        "WAITLISTED": "The request goes onto the waiting list. When a place becomes free, the oldest one is shown first. The club sees the note in its registration.",
-        "DECLINED": "The request is declined. The club sees the note in its registration."
+        "WAITLISTED": "The request goes onto the waiting list. When a place becomes free, the oldest one is shown first. The club sees the note in its entry.",
+        "DECLINED": "The request is declined. The club sees the note in its entry."
       },
       "removesAssignments_one": "The request has {{count}} assignment. It will be deleted; a later confirmation starts without an item.",
       "removesAssignments_other": "The request has {{count}} assignments. They will be deleted; a later confirmation starts without an item."
@@ -6221,7 +6221,7 @@
       "outOfServiceHint": "Outage: while the item is missing, the system suggests replacements for affected races. Leave \"until\" empty if open-ended.",
       "outOfServiceOpen": "out of service from {{from}}",
       "outOfServiceRange": "out of service {{from}} – {{until}}",
-      "scopeHint": "Shown are all open damages of the provider's items, plus repaired ones reported during the event days, whose outage fell on these days or that are attributed to a registration of this event.",
+      "scopeHint": "Shown are all open damages of the provider's items, plus repaired ones reported during the event days, whose outage fell on these days or that are attributed to an entry of this event.",
       "photoInvalidType": "Only images (e.g. JPEG, PNG) can be uploaded as photos.",
       "photoProgress": "Resizing photos: {{done}} of {{total}}",
       "photosRejected": "Not uploaded: {{list}}",
@@ -6252,7 +6252,7 @@
       "offerInUse": "This offer already has requests and can no longer be deleted. Close requests instead.",
       "notInvited": "The provider is not (or no longer) invited to this event. Offers require an invitation.",
       "requestNotConfirmed": "The request is not (or no longer) confirmed – only confirmed requests can be assigned. The overview has been reloaded.",
-      "matchNotOfRegistration": "The team no longer races in this match; the round was probably set again. The overview has been reloaded.",
+      "matchNotOfRegistration": "The team no longer races in this race; the round was probably set again. The overview has been reloaded.",
       "invalidOutageWindow": "The end of the outage lies before its start.",
       "removalClosed": "The entry has an equipment request and the provider has closed requests. It therefore cannot be removed – please contact the provider directly.",
       "removalRequestsClosed": "Not saved: an entry with an equipment request was removed, but its provider has closed requests ({{entries}}). Add the team or competition again and submit once more, or settle it with the provider first. All other inputs are kept.",
@@ -6271,7 +6271,7 @@
     "ids": {
       "raceOffice": {
         "name": "Race office",
-        "description": "Plan competitions, check registrations, run race day from the schedule, results and finance."
+        "description": "Plan competitions, check entries, run race day from the schedule, results and finance."
       },
       "referee": {
         "name": "Referee",
@@ -6303,12 +6303,12 @@
       },
       "club": {
         "name": "Club",
-        "description": "Your club's registration, your participants, invoices and results."
+        "description": "Your club's entry, your participants, invoices and results."
       }
     },
     "areas": {
       "planning": "Competitions",
-      "registrations": "Registrations",
+      "registrations": "Entries",
       "raceDay": "Race day",
       "results": "Results",
       "cash": "Finance",
@@ -6324,14 +6324,14 @@
       "assignment": "Assignment",
       "damages": "Damage",
       "fleet": "Fleet",
-      "clubRegistration": "My registration",
+      "clubRegistration": "My entry",
       "clubParticipants": "Participants",
       "clubCompetitions": "Competitions",
       "clubInvoices": "Invoices",
       "clubResults": "Results"
     },
     "views": {
-      "registrations": "Registrations",
+      "registrations": "Entries",
       "participants": "Participants"
     },
     "frame": {
@@ -6389,8 +6389,8 @@
         "closed": "Allocation closed"
       },
       "club": {
-        "registered": "Registration submitted",
-        "notRegistered": "No registration yet"
+        "registered": "Entry submitted",
+        "notRegistered": "No entry yet"
       }
     },
     "inactive": {
@@ -6403,7 +6403,7 @@
   "settings": {
     "sections": {
       "planning": "Planning",
-      "registrations": "Registrations",
+      "registrations": "Entries",
       "raceDay": "Race day",
       "results": "Results",
       "cash": "Finance",
@@ -6422,11 +6422,11 @@
       "advanced": "Advanced",
       "readOnlyBy": {
         "competition": "Read only – changed by whoever runs planning (competition management).",
-        "registration": "Read only – changed by the registration office.",
+        "registration": "Read only – changed by the race office.",
         "execution": "Read only – changed by whoever runs race day (competition management).",
         "result": "Read only – changed by whoever runs results.",
         "invoice": "Read only – changed by the cash desk.",
-        "liveDashboard": "Read only – changed by the judges.",
+        "liveDashboard": "Read only – changed by the referees.",
         "board": "Read only – changed by whoever runs the displays.",
         "provider": "Read only – changed by the provider.",
         "event": "Read only – changed by whoever sets up the event.",
@@ -6461,7 +6461,7 @@
       "execution": "Execution",
       "publicResults": "Results page",
       "athleteBoard": "Athlete display",
-      "registrationForm": "Registration form",
+      "registrationForm": "Entry form",
       "invoices": "Invoices",
       "competitionPage": "Competition page",
       "certificates": "Certificates and lists",
@@ -6472,7 +6472,7 @@
       "participants": "Participants",
       "publicPage": "Public page",
       "eventList": "Event list",
-      "finalize": "Finalizing registrations"
+      "finalize": "Finalizing entries"
     },
     "raceOffice": {
       "eventDays": {
@@ -6494,14 +6494,14 @@
         "effect": "Participants can register themselves without their club entering them."
       },
       "crossClub": {
-        "label": "Register people of other clubs",
+        "label": "Enter people of other clubs",
         "effect": "Registrants can also find and enter people from other clubs.",
         "more": "The search starts at two characters. Master data stays with the home club; the entry is still made for your own club."
       },
       "teamNumbers": {
         "label": "Start number = entry number",
         "effect": "New rounds use the entry number as start number, for rental boats the boat number.",
-        "more": "Finalizing registrations gives rental boats their boat number as entry number. Takes effect at the next finalization of registrations and when new rounds are created. Existing races keep their start numbers; to align them, delete a round without results and create it again."
+        "more": "Finalizing entries gives rental boats their boat number as entry number. Takes effect at the next finalization of entries and when new rounds are created. Existing races keep their start numbers; to align them, delete a round without results and create it again."
       },
       "requirements": {
         "label": "Participant requirements",
@@ -6561,7 +6561,7 @@
           "AWARD_CERTIFICATE": "Award certificate",
           "CERTIFICATE_OF_PARTICIPATION": "Participation certificate",
           "START_LIST": "Start list",
-          "REGISTRATION_REPORT": "Registration result",
+          "REGISTRATION_REPORT": "Entry result",
           "INVOICE": "Invoice"
         }
       },
@@ -6594,33 +6594,33 @@
       },
       "globalLink": "Go to the organizer defaults",
       "registrationPeriod": {
-        "label": "Registration period",
-        "effect": "When clubs can register regularly and when late.",
-        "more": "Without “Registration from” registration stays closed. Late registration only works in competitions that allow it; the late fee applies.",
-        "from": "Registration from",
-        "to": "Registration deadline",
-        "lateTo": "Late registration until",
+        "label": "Entry period",
+        "effect": "When clubs can enter regularly and when late.",
+        "more": "Without “Entries from”, entries stay closed. Late entry only works in competitions that allow it; the late fee applies.",
+        "from": "Entries from",
+        "to": "Entry deadline",
+        "lateTo": "Late entry until",
         "fromEmpty": "not set",
         "toEmpty": "no deadline",
-        "lateToEmpty": "no late registration",
+        "lateToEmpty": "no late entry",
         "summary": {
-          "notOpened": "Registration closed until “Registration from” is set.",
-          "toBeforeFrom": "The deadline is before “Registration from”: registration never opens.",
-          "lateBeforeTo": "“Late registration until” is before the deadline: no late registration.",
+          "notOpened": "Entries closed until “Entries from” is set.",
+          "toBeforeFrom": "The deadline is before “Entries from”: entries never open.",
+          "lateBeforeTo": "“Late entry until” is before the deadline: no late entry.",
           "beforeWithLate": "From {{from}}, regular until {{to}}, late until {{lateTo}}.",
-          "before": "Registration from {{from}}, regular until {{to}}, closed afterwards.",
-          "beforeOpenEnd": "Registration from {{from}}, no deadline.",
+          "before": "Entries from {{from}}, regular until {{to}}, closed afterwards.",
+          "beforeOpenEnd": "Entries from {{from}}, no deadline.",
           "regularWithLate": "Regular until {{to}}, then with late fee until {{lateTo}}.",
-          "regular": "Regular until {{to}}, then registration closed.",
-          "regularOpenEnd": "Registration open, no deadline.",
-          "late": "Late registration with late fee until {{lateTo}}.",
-          "closed": "Registration closed."
+          "regular": "Regular until {{to}}, then entries closed.",
+          "regularOpenEnd": "Entries open, no deadline.",
+          "late": "Late entry with late fee until {{lateTo}}.",
+          "closed": "Entries closed."
         }
       },
       "paymentDue": {
         "label": "Payment terms",
-        "effect": "When invoices for registration and late fees are due.",
-        "regular": "Registration fees",
+        "effect": "When invoices for entry and late fees are due.",
+        "regular": "Entry fees",
         "late": "Late fees",
         "regularEmpty": "14 days after invoicing"
       }
@@ -6707,14 +6707,14 @@
       },
       "apps": {
         "effect": "Which apps this event uses. Switched-off apps disappear for everyone; their data stays.",
-        "raceOffice": "Planning, registrations, race day, results and finance. Always on.",
+        "raceOffice": "Planning, entries, race day, results and finance. Always on.",
         "referee": "The referee dashboard on the pontoon. Off: the dashboard and its settings disappear.",
         "timing": "Control desk, stations and mobile capture. Off: hidden, station links suspended.",
         "boards": "Boards for screens on site. Off: hidden, shared board links suspended.",
         "speaker": "The announcer board. Off: it disappears from the app switcher and start page.",
         "livestream": "Director with scenes and graphics for the stream. Off: hidden, scene links suspended.",
         "helpers": "Team overview and access to the helper app. Off: the helper app stays reachable.",
-        "material": "Rental equipment from providers. Off: the registration wizard offers none.",
+        "material": "Rental equipment from providers. Off: the entry wizard offers none.",
         "confirmOff": {
           "title": "Switch off {{app}}?",
           "content_one": "{{count}} valid device link currently depends on it, {{connected}} of them connected right now. Switching off disconnects it immediately and rejects it until {{app}} is on again.",
@@ -6727,7 +6727,7 @@
           "boards": "Shared board links are rejected until the app is switched on again; the boards are kept.",
           "livestream": "Scene links for Wirecast or OBS are rejected until the app is switched on again; scenes and graphics stay.",
           "helpers": "Switched off, the app disappears from the administration; the helper app on the phone stays reachable.",
-          "material": "Switched off, the app and “Providers of the event” disappear and the registration wizard offers no rental equipment; existing requests are kept."
+          "material": "Switched off, the app and “Providers of the event” disappear and the entry wizard offers no rental equipment; existing requests are kept."
         }
       }
     },
@@ -6736,8 +6736,8 @@
       "appNote": {
         "material": "Clubs rent boats from providers",
         "helpers": "Tasks, shift plan and helper app",
-        "livestream": "Overlay graphics for the live stream",
-        "speaker": "One screen for the commentator",
+        "livestream": "Overlay graphics for the livestream",
+        "speaker": "One screen for the announcer",
         "boards": "On-site screens with races and results",
         "timing": "Take times yourself or connect a timing service",
         "referee": "Dashboard at the pontoon: call, start and finish races"
@@ -6965,7 +6965,7 @@
         "entryPage": "Entry page",
         "eventPages": "Pages of the events",
         "helperApp": "Helper app of an event",
-        "mails": "Registration confirmation, invoice, team invitation, certificates, material"
+        "mails": "Entry confirmation, invoice, team invitation, certificates, material"
       },
       "appearance": {
         "label": "Appearance",
@@ -7172,7 +7172,7 @@
     "club": {
       "menu": "Link to account",
       "title": "Link to an account – {{name}}",
-      "effect": "With a link, an account can open this person’s “My Event” without an access code. Only the person can link: they receive a link at the email address entered here and confirm while signed in. Nothing changes about registrations or the club; you never see which account it is.",
+      "effect": "With a link, an account can open this person’s “My Event” without an access code. Only the person can link: they receive a link at the email address entered here and confirm while signed in. Nothing changes about entries or the club; you never see which account it is.",
       "state": {
         "NONE": "Not linked.",
         "INVITED": "Invited on {{date}} at {{email}}; the link is valid until {{expires}}.",
@@ -7204,7 +7204,7 @@
       "title": "My people",
       "description": "Person entries of clubs that you have linked to your account. With them you open that person’s “My Event” without an access code.",
       "empty": "No link yet. A club can invite you to link your entry to your account.",
-      "noEvents": "Currently not registered to any published event.",
+      "noEvents": "Currently not entered in any published event.",
       "myEvent": "My Event: {{event}}",
       "release": "Release link",
       "releaseTitle": "Release link?",
@@ -7221,7 +7221,7 @@
       "login": "Sign in",
       "register": "Create account",
       "registerHint": "After creating and confirming your account, open the link from the email again.",
-      "effect": "With this link, your account opens the “My Event” of {{name}} without an access code. Nothing changes about registrations or the club.",
+      "effect": "With this link, your account opens the “My Event” of {{name}} without an access code. Nothing changes about entries or the club.",
       "release": "You can release the link at any time under “My people” in your account.",
       "submit": "Link",
       "linked": "Linked: your account now opens the “My Event” of {{name}}.",
@@ -7262,13 +7262,13 @@
       "show": "Show event check",
       "days": "Add event days",
       "races": "Create the first competition",
-      "rounds": "Plan a heat for each competition",
-      "missing_one": "One competition still needs a heat",
-      "missing_other": "{{count}} competitions still need heats",
+      "rounds": "Plan a race for each competition",
+      "missing_one": "One competition still needs a race",
+      "missing_other": "{{count}} competitions still need races",
       "period": "Set the entry window",
       "publish": "Publish the event",
       "numbers": "Review entries and assign numbers",
-      "schedule": "Schedule all heats",
+      "schedule": "Schedule all races",
       "retry": "Retry",
       "unknown": "Could not load preparation status.",
       "progress": "{{done}} of {{total}} steps complete",
@@ -7292,7 +7292,7 @@
     "center": "Help center",
     "lead": "Guides for every role, help for race day and everything to look up.",
     "find": "Search help",
-    "findPlaceholder": "For example “start number”, “registration deadline” or “password”",
+    "findPlaceholder": "For example “start number”, “entry deadline” or “password”",
     "empty": "No match. Try a single word – or look it up in the glossary.",
     "resultCount_one": "{{count}} match",
     "resultCount_other": "{{count}} matches",
@@ -7393,25 +7393,25 @@
     "test": "Set up and test timing",
     "internal": "Internal timing",
     "manual": "Times and places are public only after release. Release again after corrections.",
-    "automatic": "Times and places are public as soon as a heat ends. No separate release is needed.",
+    "automatic": "Times and places are public as soon as a race ends. No separate release is needed.",
     "check": "Review and finalise entries"
   },
   "appReview": {
-    "raceError": "Current heat status unavailable.",
+    "raceError": "Current race status unavailable.",
     "entriesError": "Your club’s entry could not be checked.",
-    "planError": "Could not load the round plan. Saved heats are unchanged.",
-    "providers": "Platform administrators create providers. Event organizers can then invite them.",
+    "planError": "Could not load the round plan. Saved races are unchanged.",
+    "providers": "Platform operators create providers. The event management can then invite them.",
     "zoomIn": "Zoom in on timeline",
     "zoomOut": "Zoom out on timeline",
     "stationError": "Timing stations or assignments could not be loaded. Reload both lists before making changes.",
-    "registrationError": "Club registration could not be loaded. Check your connection and try again.",
+    "registrationError": "Club entry could not be loaded. Check your connection and try again.",
     "pastStart": "Scheduled start has passed ({{time}})",
     "noShifts": "No shifts have been scheduled for this event yet."
   },
   "operations": {
     "try": "Rehearse schedule",
     "sheet": "Download backup schedule",
-    "paper": "Contingency schedule excluding cancelled heats. All details reflect the time of retrieval. Note later changes by hand and reconcile them before entering them.",
+    "paper": "Contingency schedule excluding cancelled races. All details reflect the time of retrieval. Note later changes by hand and reconcile them before entering them.",
     "asOf": "Data as of {{date}}",
     "isolated": "Practice with a copy of the schedule. Calls, starts and delays stay in this window. Closing it ends the exercise.",
     "run": "Choose race",
@@ -7431,7 +7431,7 @@
     "missing": "Schedule races without start times",
     "parallel": "Review simultaneous starts",
     "overlap": "Volunteers assigned to overlapping shifts",
-    "short": "These shifts need more volunteers",
+    "short": "These shifts need more helpers",
     "summary": "{{finished}} of {{total}} scheduled races finished · {{open}} unscheduled",
     "more": "Show more ({{count}})",
     "cockpit": "Event check",
@@ -7446,7 +7446,7 @@
     "results": "Review results",
     "preparation": "View preparation",
     "checkStarts": "Check start intervals",
-    "checkHint": "The check uses the recorded heat start when available and the scheduled start otherwise. Individual starts use the planned offset. Gaps are measured from start to start. 15 minutes is an example. Possible qualifications are excluded.",
+    "checkHint": "The check uses the recorded race start when available and the scheduled start otherwise. Individual starts use the planned offset. Gaps are measured from start to start. 15 minutes is an example. Possible qualifications are excluded.",
     "minimum": "Minimum interval in minutes",
     "limit": "Enter whole minutes from 0 to 1440.",
     "coverage": "Races checked with a lineup and start time: {{total}}. Unable to check: {{unknown}}.",
@@ -7464,15 +7464,15 @@
     "discard": "Only the displayed times for this event will be permanently deleted. Count: {{total}}.",
     "scheduleAsOf": "Schedule as of {{date}}",
     "lastKnown": "Connection lost. The check shows the last schedule loaded.",
-    "executionStale": "Sync failed. The heats shown are from {{time}}. Refresh before making changes.",
-    "runGone": "This heat is no longer in the current schedule. Check the latest plan.",
+    "executionStale": "Sync failed. The races shown are from {{time}}. Refresh before making changes.",
+    "runGone": "This race is no longer in the current schedule. Check the latest plan.",
     "exactGap": "Gap of {{minutes}} min {{seconds}} sec",
-    "partialTeams": "Some lineups are missing in {{total}} heats. Only known participants were checked.",
+    "partialTeams": "Some lineups are missing in {{total}} races. Only known participants were checked.",
     "slotOverlap": "The first slot runs until {{time}}.",
-    "noDuration": "Heats without a duration ({{total}}) · Overlaps can only be checked in part.",
+    "noDuration": "Races without a duration ({{total}}) · Overlaps can only be checked in part.",
     "outsideSlot": "Start number {{number}} starts outside the time slot",
     "offsetHint": "Start after {{minutes}} min {{seconds}} sec in a {{duration}} min slot. Check the duration and start interval.",
-    "programTitle": "Heats and programme items overlap. Is this intentional?",
+    "programTitle": "Races and programme items overlap. Is this intentional?",
     "programComparison": "Overlaps before {{before}}, after {{after}}. New overlaps {{added}}.",
     "changedRisk": "{{total}} previously flagged pairs now have a shorter start gap or newly overlapping time slots.",
     "newCollision": "The time slots now overlap.",
@@ -7498,21 +7498,21 @@
     "releaseAction": "Pending releases – {{total}}. Open the competition and review the result in the race menu.",
     "releaseClear": "All checked results have been released.",
     "releaseEmpty": "No races have finished yet.",
-    "recordedProgram": "Completed heats overlap with scheduled programme items",
+    "recordedProgram": "Completed races overlap with scheduled programme items",
     "recordedHint": "The interval from recorded start to race closure is compared with the current schedule. The race may have been closed after the last finish.",
-    "invalidInterval": "Cannot compare times · Check the start and closure of these heats",
-    "startDeviations": "Open heats starting at least a minute early or late",
+    "invalidInterval": "Cannot compare times · Check the start and closure of these races",
+    "startDeviations": "Open races starting at least a minute early or late",
     "startLate": "{{minutes}} min late",
     "startEarly": "{{minutes}} min early",
     "planStamp": "Planned for {{time}}",
     "actualStamp": "Started at {{time}}",
     "estimatedEnd": "Recorded start · End estimated from planned duration",
     "startOnly": "Only the recorded start is known",
-    "closedStamp": "Heat closed at {{time}}",
+    "closedStamp": "Race closed at {{time}}",
     "plannedStart": "Planned start",
-    "recordedStart": "Recorded heat start",
-    "offsetStart": "Recorded heat start plus planned offset",
-    "changedStarts": "The schedule and execution data disagree for these heats. Reopen the check.",
+    "recordedStart": "Recorded race start",
+    "offsetStart": "Recorded race start plus planned offset",
+    "changedStarts": "The schedule and execution data disagree for these races. Reopen the check.",
     "estimatedOverlap": "The first slot is estimated to end at {{time}}.",
     "priorGap": "Previously {{gap}}",
     "resolvedPairs": "Conflicts resolved by rescheduling ({{total}})",
@@ -7526,9 +7526,9 @@
     "missingGroup": "No matching group rank",
     "groupHint": "Groups use the rank in the group standings. Arrows show planned seeds at full capacity.",
     "filter": "Show paths",
-    "all": "All source heats",
+    "all": "All source races",
     "issuesOnly": "Only duplicate or unreachable seeds",
-    "noPath": "No path to the next round has been assigned to this heat yet.",
+    "noPath": "No path to the next round has been assigned to this race yet.",
     "title": "Who advances to which race?",
     "transition": "Compare rounds",
     "group": "Group standings determine advancement. Check scoring in the relevant round.",
@@ -7546,10 +7546,10 @@
     "discardHint": "All practice times and delays will be lost. The real schedule stays unchanged.",
     "resume": "Continue practice",
     "end": "End practice",
-    "fixedHeats": "New overlaps with called or running heats ({{total}})",
-    "fixedHint": "These heats keep their start times. Check whether parallel starts are possible.",
+    "fixedHeats": "New overlaps with called or running races ({{total}})",
+    "fixedHint": "These races keep their start times. Check whether parallel starts are possible.",
     "forecast": "Possible overlaps with the programme · {{total}}",
-    "count": "{{done}} of {{total}} heats completed",
+    "count": "{{done}} of {{total}} races completed",
     "restarts": "False starts {{total}}",
     "finished": "Finished",
     "pending": "Finish time awaiting sync",
@@ -7560,11 +7560,11 @@
     "falseStart": "Simulate a false start",
     "interrupt": "Simulate connection loss",
     "disconnected": "Simulated outage. Advance the practice clock and record the finish.",
-    "buffer": "This finish is held only in this exercise. Restore the simulated connection to complete the heat.",
+    "buffer": "This finish is held only in this exercise. Restore the simulated connection to complete the race.",
     "restore": "Restore simulated connection",
     "clock": "Practice clock · min and sec",
-    "summary": "Completed practice heats · Duration in min and sec",
-    "next": "Next open heat · {{time}} · {{name}}",
+    "summary": "Completed practice races · Duration in min and sec",
+    "next": "Next open race · {{time}} · {{name}}",
     "overlap": "Practice time overlaps with the programme",
     "fixedProgram": "Compare the start and practice clock with the programme. Breaks and other programme items stay at their original times when races are delayed.",
     "loseReply": "Simulate reconnection without confirmation",
@@ -7589,8 +7589,8 @@
     "activeRules": "Active participant requirements · {{total}}",
     "exportHint": "Use “{{action}}” under participants to see who still needs to submit evidence.",
     "cash": "Invoice setup",
-    "setDeadline": "Set registration deadline",
-    "askRegistration": "Ask the registration team to set the missing deadline.",
+    "setDeadline": "Set entry deadline",
+    "askRegistration": "Ask the race office to set the missing deadline.",
     "editCash": "Configure billing",
     "openCash": "Open invoices",
     "noBank": "Bank details missing.",
@@ -7605,6 +7605,6 @@
     "templates": "Document templates",
     "editResults": "Review result templates",
     "outstanding": "Outstanding requirements · {{total}}. People affected · {{people}}.",
-    "fulfilled": "No outstanding requirements for registered participants."
+    "fulfilled": "No outstanding requirements for entered participants."
   }
 }
