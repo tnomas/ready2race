@@ -1,6 +1,7 @@
 export const topics = [
     'start',
     'event',
+    'reuse',
     'races',
     'rounds',
     'entries',

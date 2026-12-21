@@ -4,6 +4,7 @@
     "schedule": "Schedule tools"
   },
   "reuseEvent": {
+    "years": "Check the years in the description ({{years}}).",
     "action": "Use as template",
     "choose": "What would you like to reuse from “{{name}}”?",
     "excluded": "The race office stays active. Dates, competitions, entries, results and invoices are excluded.",
@@ -6610,7 +6611,11 @@
     },
     "event": {
       "title": "Prepare an event",
-      "body": "Check the venue and days in basic settings. Enable the apps you need.\nSet the opening and closing dates for entries. Check the competitions and eligibility rules.\nReview what clubs should see before publishing. Publication and the entry window are separate settings.\nChoose “Use as template” in the event list. Select the location, apps and description separately. Next opens a draft. Check dates and links before creating the event. Set new event days and registration deadlines afterwards."
+      "body": "Check the venue and days in basic settings. Enable the apps you need.\nSet the opening and closing dates for entries. Check the competitions and eligibility rules.\nReview what clubs should see before publishing. Publication and the entry window are separate settings."
+    },
+    "reuse": {
+      "title": "Start a new season from an event template",
+      "body": "In the event list, select “Use as template” for the previous event.\nChoose whether to reuse the location and description. Select all apps together or pick individual apps. The race office stays active.\nNext opens a draft. Give it a new name and review years and links in the description. Saving creates the event.\nSet new event days and registration deadlines. You can use competition templates for races. Entries, results and invoices stay with the original event."
     },
     "races": {
       "title": "Create a race",

@@ -1,5 +1,10 @@
 import {describe, expect, it} from 'vitest'
-import {createEventRequest, eventDraft, hasDraftFields} from './eventCreateRequest.ts'
+import {
+    descriptionYears,
+    createEventRequest,
+    eventDraft,
+    hasDraftFields,
+} from './eventCreateRequest.ts'
 
 const form = {
     name: 'Förde-Sprint',
@@ -86,4 +91,18 @@ it('bietet die Vorlage nur bei übernehmbaren Angaben an', () => {
     expect(hasDraftFields({apps: ['raceOffice'], description: ' ', location: ''})).toBe(false)
     expect(hasDraftFields({apps: [], description: 'Beschreibung'})).toBe(true)
     expect(hasDraftFields({apps: ['timing']})).toBe(true)
+})
+
+it('übernimmt nur ausgewählte Apps der Vorlage und ergänzt das Regattabüro genau einmal', () => {
+    const draft = eventDraft(form, {
+        apps: ['material', 'material', 'boards'],
+        location: false,
+        description: false,
+    })
+    expect(createEventRequest(draft).apps).toEqual(['raceOffice', 'material'])
+    expect(eventDraft(form, {apps: [], location: false, description: false}).apps).toEqual([])
+})
+it('nennt Jahreszahlen einmal und ignoriert längere Nummern', () => {
+    expect(descriptionYears('14.06.2026 bis 2027, Stand 2026, 420260')).toEqual(['2026', '2027'])
+    expect(descriptionYears('')).toEqual([])
 })

@@ -4,6 +4,7 @@
     "schedule": "Zeitplanwerkzeuge"
   },
   "reuseEvent": {
+    "years": "Prüfe die Jahreszahlen in der Beschreibung ({{years}}).",
     "action": "Als Vorlage verwenden",
     "choose": "Was möchtest du aus „{{name}}“ übernehmen?",
     "excluded": "Das Regattabüro bleibt aktiv. Termine, Wettkämpfe, Meldungen, Ergebnisse und Rechnungen werden nicht übernommen.",
@@ -6609,7 +6610,11 @@
     },
     "event": {
       "title": "Veranstaltung vorbereiten",
-      "body": "Prüfe in den Stammdaten Ort und Veranstaltungstage. Aktiviere unter Apps die benötigten Bereiche.\nLege in den Einstellungen für Meldungen Beginn und Ende fest. Prüfe die Wettkämpfe und ihre Teilnahmebedingungen.\nPrüfe vor der Veröffentlichung, was Vereine sehen sollen. Die Veröffentlichung und der Meldezeitraum sind getrennte Einstellungen.\nWähle in der Veranstaltungsliste „Als Vorlage verwenden“. Du kannst Ort, Apps und Beschreibung einzeln übernehmen. „Weiter“ öffnet den Entwurf. Prüfe alte Datumsangaben und Links, bevor du die Veranstaltung anlegst. Lege danach Veranstaltungstage und Meldefristen neu fest."
+      "body": "Prüfe in den Stammdaten Ort und Veranstaltungstage. Aktiviere unter Apps die benötigten Bereiche.\nLege in den Einstellungen für Meldungen Beginn und Ende fest. Prüfe die Wettkämpfe und ihre Teilnahmebedingungen.\nPrüfe vor der Veröffentlichung, was Vereine sehen sollen. Die Veröffentlichung und der Meldezeitraum sind getrennte Einstellungen."
+    },
+    "reuse": {
+      "title": "Jahresübernahme mit einer Vorlage",
+      "body": "Öffne in der Veranstaltungsliste bei der bisherigen Regatta „Als Vorlage verwenden“.\nWähle Ort und Beschreibung nach Bedarf. Unter Apps kannst du alle gemeinsam oder einzelne Apps übernehmen. Das Regattabüro bleibt aktiv.\n„Weiter“ öffnet einen Entwurf. Vergib einen neuen Namen und prüfe Jahreszahlen und Links in der Beschreibung. Erst beim Speichern entsteht die Veranstaltung.\nLege Veranstaltungstage und Meldefristen neu fest. Für Rennen kannst du Wettkampfvorlagen nutzen. Meldungen, Ergebnisse und Rechnungen bleiben bei der alten Veranstaltung."
     },
     "races": {
       "title": "Ein Rennen anlegen",

@@ -4,6 +4,7 @@
     "schedule": "Tidsplanværktøjer"
   },
   "reuseEvent": {
+    "years": "Tjek årstallene i beskrivelsen ({{years}}).",
     "action": "Brug som skabelon",
     "choose": "Hvad vil du genbruge fra “{{name}}”?",
     "excluded": "Regattakontoret forbliver aktivt. Datoer, konkurrencer, tilmeldinger, resultater og fakturaer overføres ikke.",
@@ -6610,7 +6611,11 @@
     },
     "event": {
       "title": "Forbered stævnet",
-      "body": "Tjek sted og dage under grundoplysninger. Aktivér de nødvendige apps.\nAngiv start og slut for tilmelding. Tjek konkurrencer og krav til deltagelse.\nGennemgå hvad klubber må se før offentliggørelse. Offentliggørelse og tilmeldingsperiode er separate indstillinger.\nVælg “Brug som skabelon” i arrangementslisten. Vælg sted, apps og beskrivelse hver for sig. Næste åbner et udkast. Tjek datoer og links, før du opretter arrangementet. Angiv derefter nye dage og tilmeldingsfrister."
+      "body": "Tjek sted og dage under grundoplysninger. Aktivér de nødvendige apps.\nAngiv start og slut for tilmelding. Tjek konkurrencer og krav til deltagelse.\nGennemgå hvad klubber må se før offentliggørelse. Offentliggørelse og tilmeldingsperiode er separate indstillinger."
+    },
+    "reuse": {
+      "title": "Start en ny sæson med en skabelon",
+      "body": "Vælg “Brug som skabelon” ved det tidligere arrangement på listen.\nVælg sted og beskrivelse efter behov. Vælg alle apps på én gang eller enkelte apps. Regattakontoret forbliver aktivt.\nNæste åbner et udkast. Giv det et nyt navn, og tjek årstal og links i beskrivelsen. Arrangementet oprettes først, når du gemmer.\nAngiv nye dage og tilmeldingsfrister. Du kan bruge konkurrenceskabeloner til løbene. Tilmeldinger, resultater og fakturaer bliver ved det gamle arrangement."
     },
     "races": {
       "title": "Opret et løb",

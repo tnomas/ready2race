@@ -1,3 +1,4 @@
+import BaseDialog from '@components/BaseDialog.tsx'
 import {BaseEntityDialogProps} from '@utils/types.ts'
 import {useTranslation} from 'react-i18next'
 import EntityDialog from '@components/EntityDialog.tsx'
@@ -6,7 +7,6 @@ import {
     Box,
     Stack,
     Typography,
-    Dialog,
     DialogTitle,
     DialogContent,
     DialogActions,
@@ -23,7 +23,7 @@ import {ToggleButtonGroup, ToggleButton} from '@mui/material'
 import {useCallback, useState} from 'react'
 import {EventDto} from '@api/types.gen.ts'
 import {
-    type DraftSelection,
+    descriptionYears,
     eventDraft,
     createEventRequest,
     EventCreateForm,
@@ -76,6 +76,8 @@ const CreateDialog = (props: BaseEntityDialogProps<EventDto> & {draft?: EventCre
         formContext.reset(draft ?? defaultValues)
     }, [formContext, props.entity, draft])
 
+    const description = formContext.watch('description')
+    const years = draft?.description ? descriptionYears(description ?? '') : []
     const challengeEventWatch = formContext.watch('challengeEvent')
     const challengeResultTypes = [{id: 'DISTANCE', label: t('settings.create.distance')}]
     const appOptions = ACTIVATABLE_APPS.filter(id => id !== 'raceOffice').map(id => ({
@@ -90,7 +92,7 @@ const CreateDialog = (props: BaseEntityDialogProps<EventDto> & {draft?: EventCre
             formContext={formContext}
             onOpen={onOpen}
             addAction={addAndOpen}>
-            <Stack spacing={4}>
+            <Stack spacing={{xs: 2, sm: 3}}>
                 {props.entity && (
                     <Alert severity="info">{t('reuseEvent.hint', {name: props.entity.name})}</Alert>
                 )}
@@ -131,7 +133,14 @@ const CreateDialog = (props: BaseEntityDialogProps<EventDto> & {draft?: EventCre
                     </Typography>
                 </Stack>
                 <FormInputText name={'name'} label={t('event.name')} required />
-                <FormInputText name={'description'} label={t('event.description')} />
+                <Stack spacing={1}>
+                    <FormInputText name={'description'} label={t('event.description')} />
+                    {years.length > 0 && (
+                        <Typography variant="body2" color="text.secondary" role="status">
+                            {t('reuseEvent.years', {years: years.join(', ')})}
+                        </Typography>
+                    )}
+                </Stack>
                 <FormInputText name={'location'} label={t('event.location')} />
                 <CheckboxButtonGroup
                     name={'apps'}
@@ -140,7 +149,12 @@ const CreateDialog = (props: BaseEntityDialogProps<EventDto> & {draft?: EventCre
                     options={appOptions}
                     row
                 />
-                <Box sx={{display: 'flex', justifyContent: 'space-between', gap: 4}}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: {xs: 'column', sm: 'row'},
+                        gap: {xs: 1, sm: 3},
+                    }}>
                     <FormInputCheckbox
                         name={`challengeEvent`}
                         label={t('event.challengeEvent.challengeEvent')}
@@ -179,16 +193,14 @@ function ReuseDialog(props: BaseEntityDialogProps<EventDto> & {entity: EventDto}
     const {t} = useTranslation()
     const source = props.entity
     const [draft, setDraft] = useState<EventCreateForm | null>(null)
-    const [selection, setSelection] = useState<DraftSelection>({
+    const available = eventDraft(source).apps
+    const [selection, setSelection] = useState({
         location: !!source.location?.trim(),
         description: false,
-        apps: true,
+        apps: available,
     })
     if (draft) return <CreateDialog {...props} draft={draft} />
-    const appNames = eventDraft(source)
-        .apps.map(id => t(`apps.ids.${id}.name`))
-        .join(', ')
-    const choice = (key: keyof DraftSelection, label: string, value?: string) =>
+    const choice = (key: 'location' | 'description', label: string, value?: string) =>
         value?.trim() ? (
             <Box>
                 <FormControlLabel
@@ -212,7 +224,7 @@ function ReuseDialog(props: BaseEntityDialogProps<EventDto> & {entity: EventDto}
             </Box>
         ) : null
     return (
-        <Dialog
+        <BaseDialog
             open
             fullWidth
             maxWidth="sm"
@@ -225,7 +237,56 @@ function ReuseDialog(props: BaseEntityDialogProps<EventDto> & {entity: EventDto}
                         {t('reuseEvent.choose', {name: source.name})}
                     </Typography>
                     {choice('location', t('event.location'), source.location)}
-                    {choice('apps', t('settings.create.apps'), appNames)}
+                    {available.length > 0 && (
+                        <Box>
+                            <FormControlLabel
+                                sx={{m: 0, minHeight: 44}}
+                                label={t('settings.create.apps')}
+                                control={
+                                    <Checkbox
+                                        checked={selection.apps.length === available.length}
+                                        indeterminate={
+                                            selection.apps.length > 0 &&
+                                            selection.apps.length < available.length
+                                        }
+                                        onChange={(_, checked) =>
+                                            setSelection(old => ({
+                                                ...old,
+                                                apps: checked ? available : [],
+                                            }))
+                                        }
+                                    />
+                                }
+                            />
+                            <Box
+                                sx={{
+                                    pl: 2,
+                                    display: 'grid',
+                                    gridTemplateColumns: {xs: '1fr', sm: 'repeat(2,minmax(0,1fr))'},
+                                }}>
+                                {available.map(id => (
+                                    <FormControlLabel
+                                        key={id}
+                                        sx={{m: 0, minHeight: 44, overflowWrap: 'anywhere'}}
+                                        label={t(`apps.ids.${id}.name`)}
+                                        control={
+                                            <Checkbox
+                                                checked={selection.apps.includes(id)}
+                                                onChange={(_, checked) =>
+                                                    setSelection(old => ({
+                                                        ...old,
+                                                        apps: checked
+                                                            ? [...old.apps, id]
+                                                            : old.apps.filter(app => app !== id),
+                                                    }))
+                                                }
+                                            />
+                                        }
+                                    />
+                                ))}
+                            </Box>
+                        </Box>
+                    )}
                     {choice('description', t('event.description'), source.description)}
                     <Typography variant="body2" color="text.secondary">
                         {t('reuseEvent.excluded')}
@@ -238,7 +299,7 @@ function ReuseDialog(props: BaseEntityDialogProps<EventDto> & {entity: EventDto}
                     {t('common.next')}
                 </Button>
             </DialogActions>
-        </Dialog>
+        </BaseDialog>
     )
 }
 export default function EventDialog(props: BaseEntityDialogProps<EventDto>) {

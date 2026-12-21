@@ -38,7 +38,7 @@ it('öffnet nach der Auswahl nur einen Entwurf und verwirft die Auswahl beim Sch
         name: 'Regatta',
         description: 'Vorjahr',
         location: 'Kiel',
-        apps: ['timing'],
+        apps: ['timing', 'material'],
     } as EventDto
     const dialog = (open: boolean) =>
         createElement(EventDialog, {
@@ -64,6 +64,11 @@ it('öffnet nach der Auswahl nur einen Entwurf und verwirft die Auswahl beim Sch
         view.rerender(dialog(true))
         expect(toggle('event.description').checked).toBe(false)
         expect(toggle('event.location').checked).toBe(true)
+        fireEvent.click(toggle('apps.ids.timing.name'))
+        expect(toggle('apps.ids.material.name').checked).toBe(true)
+        fireEvent.click(view.getByRole('button', {name: 'common.next'}))
+        expect(showDraft).toHaveBeenLastCalledWith(expect.objectContaining({apps: ['material']}))
+        expect(save).not.toHaveBeenCalled()
     } finally {
         view.unmount()
     }

@@ -60,3 +60,12 @@ it.each([
 ])('führt aus %s zur aufgabenbezogenen Hilfe', (path, tab, topic) =>
     expect(contextTopic(path!, tab)).toBe(topic),
 )
+
+it('findet die Jahresübernahme über die Suche nach Vorlagen', () => {
+    expect(
+        matches(
+            topics.map(topic => ({topic, ...de.help[topic]})),
+            'Jahresübernahme Vorlage',
+        )[0].topic,
+    ).toBe('reuse')
+})

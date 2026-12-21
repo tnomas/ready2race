@@ -262,3 +262,9 @@ Schließen und Neustart fragen bei Fortschritt nach, auch bei ausstehender Zielb
 „Runden 10“ oder „Runden JM4x“ öffnet aus dem Schnellsprung direkt die Rundenplanung. Der Befehl nutzt das Planungsrecht der Wettkampfseite und die bereits geladene Veranstaltung. Bei Challenges, unbekanntem Veranstaltungstyp und reinem Lesezugriff bleibt er aus.
 
 3084 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Migration. Eine Geräteprüfung und der Vergleich über mehr als zwei Runden bleiben offen. Weiter mit Jahresübernahme und Vorlagen (12), anschließend Hilfe und Onboarding (13).
+
+### 21.12.2026 · Jahresübernahme und Hilfe (12, 13)
+
+Die Vorlage bietet alle bisherigen Apps einzeln und zusammen an. Die Auswahl öffnet auf dem Handy im Vollbild. Im Entwurf werden Jahreszahlen der übernommenen Beschreibung zum Prüfen angezeigt. Der Text bleibt unverändert. Ein eigener durchsuchbarer Hilfeartikel erklärt die Jahresübernahme und die anschließende Einrichtung in drei Sprachen.
+
+3087 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Dialogprüfung öffnete nur einen Entwurf. Keine Migration und keine Übernahme echter Daten. Die direkte Übernahme ausgewählter Wettkämpfe und Runden aus der Vorveranstaltung bleibt offen. Weiter in der bestätigten Reihenfolge mit dem Cockpit (1) und der mobilen Prüfung der Seitenköpfe (2).
