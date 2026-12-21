@@ -34,7 +34,8 @@ export const competitionRegistrationActions = (p: {
         create: mayWrite && !p.roundsExisting,
         update: mayWrite,
         delete: mayWrite && !p.roundsExisting,
-        notice: mayWrite && p.roundsExisting ? 'event.competition.registration.locked.rounds' : null,
+        notice:
+            mayWrite && p.roundsExisting ? 'event.competition.registration.locked.rounds' : null,
     }
 }
 
@@ -63,3 +64,31 @@ export const crewComplete = (
     seats: {countMales: number; countFemales: number; countNonBinary: number; countMixed: number},
 ): boolean =>
     selected === seats.countMales + seats.countFemales + seats.countNonBinary + seats.countMixed
+
+type CrewSeats = {
+    countMales: number
+    countFemales: number
+    countNonBinary: number
+    countMixed: number
+}
+
+export type CrewRequirement = {
+    total: number
+    females: number
+    males: number
+    nonBinary: number
+    /** Plätze ohne Vorgabe. */
+    mixed: number
+    /** Die Rolle gibt mindestens einen Platz nach Geschlecht vor; nur dann lohnt die Aufteilung. */
+    fixed: boolean
+}
+
+/** Was eine Rolle im Boot verlangt – Grundlage für den Satz über dem Auswahlfeld. */
+export const crewRequirement = (seats: CrewSeats): CrewRequirement => ({
+    total: seats.countMales + seats.countFemales + seats.countNonBinary + seats.countMixed,
+    females: seats.countFemales,
+    males: seats.countMales,
+    nonBinary: seats.countNonBinary,
+    mixed: seats.countMixed,
+    fixed: seats.countMales + seats.countFemales + seats.countNonBinary > 0,
+})

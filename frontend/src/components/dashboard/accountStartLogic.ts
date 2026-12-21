@@ -11,7 +11,16 @@ export type AccountFacts = {
     hasClub: boolean
     /** Das Konto gehört zu einem Materialanbieter. */
     hasMaterialProvider: boolean
+    /** Leserecht auf alle Veranstaltungen (Regattabüro, Leitung) statt nur für den eigenen Verein. */
+    readsAllEvents?: boolean
 }
+
+/**
+ * Konto, das nur für seinen Verein arbeitet (meldet ein- bis zweimal im Jahr): Es sieht keine
+ * Veranstaltung von innen außer der eigenen Meldung.
+ */
+export const isClubAccount = (facts: AccountFacts): boolean =>
+    facts.hasClub && !facts.hasMaterialProvider && !facts.readsAllEvents
 
 /**
  * - `working`: hat eine Aufgabe in der Verwaltung (Regattabüro, Verein, Anbieter …).
@@ -24,11 +33,14 @@ export const accountKind = (facts: AccountFacts): AccountKind =>
 
 /**
  * Wohin die Startadresse `/` ein angemeldetes Konto führt: mit Aufgabe in die zuletzt geöffnete
- * Veranstaltung bzw. die Liste (ADR-0112), ohne Aufgabe auf die Übersicht.
+ * Veranstaltung bzw. die Liste (ADR-0112), ohne Aufgabe und als Verein auf die Übersicht.
  */
 export type StartTarget = {to: 'dashboard'} | {to: 'event'; eventId: string} | {to: 'events'}
 
 export const startTarget = (facts: AccountFacts, lastEventId: string | null): StartTarget => {
     if (accountKind(facts) === 'personal') return {to: 'dashboard'}
+    // Vereine landen auf ihrer Übersicht: Dort steht, wo sie gemeldet sind und was offen ist. Die
+    // alphabetische Veranstaltungsliste der Verwaltung sagt ihnen das nicht.
+    if (isClubAccount(facts)) return {to: 'dashboard'}
     return lastEventId !== null ? {to: 'event', eventId: lastEventId} : {to: 'events'}
 }

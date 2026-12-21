@@ -13,6 +13,7 @@ import {ButtonLink, ErrorState, LoadingState, PageHeader} from '@components/ui'
 import {buildEventTrail} from '@utils/navigation/breadcrumbs.ts'
 import {useEventAreaCrumb} from '../event/useEventPlace.ts'
 import InvoiceTable from '@components/invoice/InvoiceTable.tsx'
+import ClubRegistrationEntries from '@components/eventRegistration/ClubRegistrationEntries.tsx'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {InvoiceDto} from '@api/types.gen.ts'
 
@@ -63,9 +64,7 @@ const EventRegistrationPage = () => {
           ? 'OWN'
           : undefined
     const editWay =
-        data && registrationState
-            ? registrationEditWay({scope, ownClub, registrationState})
-            : null
+        data && registrationState ? registrationEditWay({scope, ownClub, registrationState}) : null
     const closedHint =
         data && registrationState === 'CLOSED' && (scope === 'GLOBAL' || ownClub)
             ? scope === 'GLOBAL'
@@ -113,7 +112,9 @@ const EventRegistrationPage = () => {
                                     </ButtonLink>
                                 ) : undefined
                             }>
-                            <AlertTitle>{t('event.registration.office.editClosedTitle')}</AlertTitle>
+                            <AlertTitle>
+                                {t('event.registration.office.editClosedTitle')}
+                            </AlertTitle>
                             {t(closedHint)}
                         </Alert>
                     )}
@@ -145,10 +146,24 @@ const EventRegistrationPage = () => {
                             </Typography>
                         )}
                     </Paper>
+                    {(ownClub || scope === 'GLOBAL') && (
+                        <Paper variant="outlined" sx={{p: 2}}>
+                            <ClubRegistrationEntries
+                                eventId={path.eventId}
+                                clubId={ownClub ? undefined : data.clubId}
+                                version={data.updatedAt}
+                            />
+                        </Paper>
+                    )}
                     {canReadInvoices && (
                         <InvoiceTable
                             key={data.id}
-                            emptyState={{title: t('invoice.noneForEntry')}}
+                            emptyState={{
+                                title: t('invoice.noneForEntry'),
+                                description: ownClub
+                                    ? t('invoice.club.empty.description')
+                                    : undefined,
+                            }}
                             {...invoiceAdministrationProps.table}
                             title={t('invoice.invoices')}
                             dataRequest={(signal: AbortSignal, params: PaginationParameters) =>

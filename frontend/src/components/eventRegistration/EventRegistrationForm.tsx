@@ -20,7 +20,7 @@ import {
     useFormState,
     useWatch,
 } from 'react-hook-form-mui'
-import {ArrowBack, ArrowForward, PersonAdd, Send} from '@mui/icons-material'
+import {ArrowBack, ArrowForward, InfoOutlined, PersonAdd, Send} from '@mui/icons-material'
 import {EventRegistrationParticipantForm} from './EventRegistrationParticipantForm.tsx'
 import {useTranslation} from 'react-i18next'
 import {v4 as uuid} from 'uuid'
@@ -400,6 +400,22 @@ const EventRegistrationForm = ({
                         <EventRegistrationFeeDisplay />
                     </Stack>
 
+                    {/* Von Anfang an sagen, wann gespeichert wird – nicht erst im letzten Schritt. */}
+                    {!adminEdit && !isLast && phase !== 'closed' && (
+                        <Typography
+                            variant={'body2'}
+                            color={'text.secondary'}
+                            sx={{display: 'flex', gap: 1, alignItems: 'flex-start'}}>
+                            <InfoOutlined fontSize={'small'} sx={{mt: '1px', flexShrink: 0}} />
+                            <span>
+                                {t(
+                                    phase === 'late'
+                                        ? 'event.registration.saveNotice.late'
+                                        : 'event.registration.saveNotice.regular',
+                                )}
+                            </span>
+                        </Typography>
+                    )}
                     {phase === 'late' && (
                         <Alert severity={'warning'}>{t('event.registration.phase.late')}</Alert>
                     )}
@@ -418,7 +434,10 @@ const EventRegistrationForm = ({
                                 {errorList.slice(0, 8).map(e => {
                                     const index = stepIndexOf(e.step)
                                     const text = [
-                                        e.subject,
+                                        e.subject ??
+                                            (e.newParticipant
+                                                ? t('event.registration.newParticipant')
+                                                : undefined),
                                         e.fieldLabelKey ? t(e.fieldLabelKey) : undefined,
                                     ]
                                         .filter(Boolean)

@@ -472,10 +472,13 @@ export const EventRegistrationSingleCompetitionForm = () => {
 
         return (
             <Button
-                variant="outlined"
+                variant="text"
+                color="inherit"
                 startIcon={icon}
                 onClick={handleSelectAll}
-                sx={{cursor: 'pointer', minHeight: '44px', width: {xs: '100%', sm: 'auto'}}}>
+                // Leise: „alle zu allen“ ist bei einer Regatta selten gemeint und soll nicht wie
+                // der nächste Schritt aussehen.
+                sx={{cursor: 'pointer', minHeight: '44px', color: 'text.secondary'}}>
                 {label}
             </Button>
         )
@@ -534,7 +537,18 @@ export const EventRegistrationSingleCompetitionForm = () => {
                                     {`${participant.firstname} ${participant.lastname}`}
                                 </Typography>
                                 <Typography variant={'body2'} color={'text.secondary'}>
-                                    {participant.gender} · {participant.year}
+                                    {[
+                                        participant.gender
+                                            ? t(`entity.genderValue.${participant.gender}`)
+                                            : undefined,
+                                        participant.year
+                                            ? t('club.participant.yearShort', {
+                                                  year: participant.year,
+                                              })
+                                            : undefined,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(', ')}
                                 </Typography>
                                 {(participant.competitionsSingle?.length ?? 0) > 0 && (
                                     <Chip

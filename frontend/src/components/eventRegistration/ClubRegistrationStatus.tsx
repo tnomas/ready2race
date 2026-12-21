@@ -28,6 +28,7 @@ import {useFeedback} from '@utils/hooks.ts'
 import {useFormatMoney} from '@utils/money.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {statusTextColor} from '../../theme/themeColors.ts'
+import ClubRegistrationEntries from './ClubRegistrationEntries.tsx'
 import {
     clubRegistrationStatus,
     RegistrationPeriod,
@@ -302,6 +303,12 @@ const ClubRegistrationStatus = ({event, registration, onChanged}: Props) => {
                     </Box>
                 ))}
             </Stack>
+            <Box sx={{mt: 2, pt: 2, borderTop: 1, borderColor: 'divider'}}>
+                <ClubRegistrationEntries
+                    eventId={registration.eventId}
+                    version={registration.updatedAt}
+                />
+            </Box>
             {registration.message && (
                 <Box sx={{mt: 2, pt: 2, borderTop: 1, borderColor: 'divider'}}>
                     <Typography variant={'body2'} color={'text.secondary'}>

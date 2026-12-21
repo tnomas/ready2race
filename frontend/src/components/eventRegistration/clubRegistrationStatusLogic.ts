@@ -1,5 +1,6 @@
 import {differenceInCalendarDays} from 'date-fns'
-import type {OpenForRegistrationType} from '@api/types.gen.ts'
+import type {MaterialRequestStatus, OpenForRegistrationType} from '@api/types.gen.ts'
+import type {RegistrationSummary} from './eventRegistrationLogic.ts'
 
 /**
  * Wo ein Verein mit seiner Meldung steht (Reiter „Meine Meldung“): Phase des Meldezeitraums,
@@ -103,3 +104,98 @@ export const remainingKind = (daysLeft: number): RemainingKind =>
 /** Summe aus regulärem und Nachmeldegeld; die API liefert beide als Text. */
 export const totalFees = (registration: {regularFees: string; lateFees: string}): number =>
     Number(registration.regularFees) + Number(registration.lateFees)
+
+// ---------------------------------------------------------------------------------------------
+// „Gemeldet sind“: die Boote der Meldung zum Nachlesen
+
+export type ClubEntryMaterial = {
+    typeName: string
+    providerName?: string
+    status: MaterialRequestStatus
+}
+
+export type ClubEntryRow = {
+    key: string
+    names: string[]
+    /** Eintrag der Nachmeldung. */
+    late: boolean
+    amount: number
+    /** Laufende Materialanfragen dieses Boots mit ihrem Stand. */
+    material: ClubEntryMaterial[]
+}
+
+export type ClubEntryGroup = {
+    competitionId: string
+    /** „7 · Männer-Einer“ */
+    label: string
+    kind: 'single' | 'team'
+    rows: ClubEntryRow[]
+}
+
+/**
+ * Die gespeicherte Meldung als Liste zum Lesen: je Wettkampf die Boote mit Besetzung, Meldegeld
+ * und dem Stand ihrer Materialanfragen. Anders als die Prüfseite des Formulars zeigt sie keinen
+ * Unterschied zwischen änderbar und verbindlich – das sagt der Satz über der Liste.
+ */
+export const clubEntryGroups = (
+    summary: Pick<RegistrationSummary, 'competitions'>,
+): ClubEntryGroup[] =>
+    summary.competitions.map(({competition, kind, entries}) => ({
+        competitionId: competition.id,
+        label: `${competition.identifier} · ${competition.name}`,
+        kind,
+        rows: entries.map(entry => ({
+            key: entry.key,
+            names: entry.names,
+            late: entry.late,
+            amount: entry.amount,
+            material: entry.material.flatMap(line =>
+                line.change === 'keep' && line.status
+                    ? [
+                          {
+                              typeName: line.typeName,
+                              providerName: line.providerName,
+                              status: line.status,
+                          },
+                      ]
+                    : [],
+            ),
+        })),
+    }))
+
+// ---------------------------------------------------------------------------------------------
+// Übersicht des Vereins: je Veranstaltung ein Satz
+
+export type ClubEventLine =
+    | {kind: 'registeredChangeable'; until: string | null}
+    | {kind: 'registeredLate'; until: string}
+    | {kind: 'registered'}
+    | {kind: 'open'; until: string | null; daysLeft: number | null}
+    | {kind: 'late'; until: string; daysLeft: number}
+    | {kind: 'upcoming'; from: string}
+    | {kind: 'closed'}
+    | {kind: 'unscheduled'}
+
+/**
+ * Wo der Verein bei einer Veranstaltung steht, als ein Satz für die Übersicht: gemeldet (und bis
+ * wann änderbar), Meldung offen, Nachmeldung, noch nicht offen oder vorbei.
+ */
+export const clubEventLine = (status: ClubRegistrationStatus): ClubEventLine => {
+    const {phase, registered} = status
+    switch (phase.kind) {
+        case 'open':
+            return registered
+                ? {kind: 'registeredChangeable', until: phase.deadline}
+                : {kind: 'open', until: phase.deadline, daysLeft: phase.daysLeft}
+        case 'late':
+            return registered
+                ? {kind: 'registeredLate', until: phase.deadline}
+                : {kind: 'late', until: phase.deadline, daysLeft: phase.daysLeft}
+        case 'upcoming':
+            return registered ? {kind: 'registered'} : {kind: 'upcoming', from: phase.opensAt}
+        case 'closed':
+            return registered ? {kind: 'registered'} : {kind: 'closed'}
+        case 'unscheduled':
+            return registered ? {kind: 'registered'} : {kind: 'unscheduled'}
+    }
+}

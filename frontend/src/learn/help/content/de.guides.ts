@@ -381,7 +381,7 @@ export const guides: HelpContent['guides'] = {
             'Personen gehören Ihrem Verein, nicht einer Veranstaltung. Sie stehen bei der nächsten Meldung wieder bereit.',
             'Beim Import fragt der Dialog nach den Namen Ihrer Spalten und dem Trennzeichen der Datei.',
         ],
-        keywords: 'mitglieder athleten sportler teilnehmer importieren csv liste stammdaten',
+        keywords: 'mitglieder personen athleten sportler teilnehmer importieren csv liste stammdaten',
     },
     'club-entry': {
         title: 'Als Verein melden',
@@ -389,13 +389,15 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Öffnen Sie die Veranstaltung. „[[apps.areas.clubRegistration]]“ zeigt in einem Satz, wo Ihre Meldung steht und bis wann Sie ändern können.',
             'Wählen Sie „[[event.registration.club.action.start]]“.',
-            'Wählen Sie die Personen, die teilnehmen. Fehlende Personen legen Sie gleich im Assistenten an.',
-            'Stellen Sie je Wettkampf die Teams zusammen. Die App zeigt, wer in welchem Wettkampf starten darf.',
+            'Schritt 1 zeigt die Personen Ihres Vereins. Prüfen Sie die Angaben; fehlende Personen legen Sie dort mit „[[event.registration.addParticipant]]“ an.',
+            'Schritt 2: Haken Sie je Person die Einzelwettkämpfe an, in denen sie startet.',
+            'Schritt 3: Fügen Sie je Mannschaftswettkampf ein Team hinzu und wählen Sie die Besetzung. Das Feld nennt, wie viele Personen ins Boot gehören.',
             'Bietet die Veranstaltung Leihmaterial an, fragen Sie es je Team an.',
-            'Prüfen Sie die Zusammenfassung mit den Gebühren und senden Sie die Meldung ab.',
+            'Prüfen Sie im letzten Schritt die Zusammenfassung mit dem Meldegeld und wählen Sie „[[event.registration.finish]]“. Erst dann ist die Meldung gespeichert.',
         ],
         notes: [
-            'Bis zum Meldeschluss ändern Sie Ihre Meldung beliebig mit „[[event.registration.club.action.edit]]“.',
+            'Bis zum Meldeschluss ändern Sie Ihre Meldung beliebig mit „[[event.registration.club.action.edit]]“. Was gemeldet ist, steht unter „[[event.registration.entries.title]]“ auf derselben Karte.',
+            'Verlassen Sie den Assistenten vor dem Absenden, gehen die Eingaben verloren; die App fragt vorher nach.',
             'Nach dem Meldeschluss sind gemeldete Teams verbindlich. Weitere Teams kosten das Nachmeldegeld, und nicht jeder Wettkampf nimmt Nachmeldungen an.',
             'Die Rechnung kommt per E-Mail an die Konten Ihres Vereins, sobald die Veranstaltung sie erstellt.',
             'Der meldende Verein erscheint nirgends auf Listen. Gezeigt werden die Vereine der Personen im Boot.',

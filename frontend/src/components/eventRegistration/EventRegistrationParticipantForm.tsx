@@ -5,11 +5,10 @@ import {useTranslation} from 'react-i18next'
 import {FormInputText} from '../form/input/FormInputText.tsx'
 import {AutocompleteClub} from '../club/AutocompleteClub.tsx'
 import FormInputNumber from '../form/input/FormInputNumber.tsx'
-import {useEffect, useMemo, useState} from 'react'
+import {useEffect, useMemo, useRef, useState} from 'react'
 import {FormInputRadioButtonGroup} from '@components/form/input/FormInputRadioButtonGroup.tsx'
 import {FormInputCheckbox} from '@components/form/input/FormInputCheckbox.tsx'
 import {Edit, HelpOutline} from '@mui/icons-material'
-import {grey} from '@mui/material/colors'
 import {
     EventRegistrationFormData,
     EventRegistrationParticipantFormData,
@@ -31,6 +30,8 @@ export const EventRegistrationParticipantForm = (props: {
     >(undefined)
 
     const formContext = useFormContext<EventRegistrationFormData>()
+    const cardRef = useRef<HTMLDivElement>(null)
+    const [focusNew, setFocusNew] = useState(false)
 
     const currentYear = useMemo(() => new Date().getFullYear(), [])
 
@@ -57,8 +58,21 @@ export const EventRegistrationParticipantForm = (props: {
             }
         } else {
             setIsEditable(true)
+            // Eine gerade angelegte, noch leere Person steht am Ende der Liste: hinrollen und den
+            // Vornamen anwählen, sonst passiert nach dem Klick auf dem Telefon scheinbar nichts.
+            if (!formContext.getValues(`participants.${props.index}.firstname`)) {
+                setFocusNew(true)
+            }
         }
     }, [])
+
+    // Erst nach dem Rendern der Felder: beim Anlegen gibt es das Eingabefeld noch nicht.
+    useEffect(() => {
+        if (!focusNew) return
+        cardRef.current?.scrollIntoView({block: 'start'})
+        cardRef.current?.querySelector('input')?.focus({preventScroll: true})
+        setFocusNew(false)
+    }, [focusNew])
 
     useEffect(() => {
         if (!isExternal) {
@@ -67,11 +81,23 @@ export const EventRegistrationParticipantForm = (props: {
     }, [isExternal])
 
     return (
-        <Paper sx={{p: {xs: 0.5, sm: 1}, pl: {xs: 1, sm: 2}, pr: {xs: 1, sm: 2}}}>
-            <Stack direction={'row'} alignItems={'center'} spacing={1}>
+        <Paper
+            ref={cardRef}
+            sx={{
+                p: {xs: 0.5, sm: 1},
+                pl: {xs: 1.5, sm: 2},
+                pr: {xs: 1, sm: 2},
+                scrollMarginTop: 96,
+            }}>
+            <Stack direction={'row'} alignItems={isEditable ? 'flex-start' : 'center'} spacing={1}>
                 {isEditable ? (
                     <>
-                        <Stack spacing={1} flex={1}>
+                        <Stack spacing={1} flex={1} sx={{minWidth: 0, py: 0.5}}>
+                            {isNew && (
+                                <Typography variant={'subtitle2'} component={'h3'}>
+                                    {t('event.registration.newParticipant')}
+                                </Typography>
+                            )}
                             <Stack
                                 direction={{xs: 'column', sm: 'row'}}
                                 spacing={2}
@@ -101,20 +127,10 @@ export const EventRegistrationParticipantForm = (props: {
                                         )
                                     }}
                                     row
-                                    options={[
-                                        {
-                                            id: 'F',
-                                            label: 'F',
-                                        },
-                                        {
-                                            id: 'M',
-                                            label: 'M',
-                                        },
-                                        {
-                                            id: 'D',
-                                            label: 'D',
-                                        },
-                                    ]}
+                                    options={(['F', 'M', 'D'] as const).map(id => ({
+                                        id,
+                                        label: t(`entity.genderValue.${id}`),
+                                    }))}
                                     required
                                 />
                                 <FormInputNumber
@@ -143,11 +159,13 @@ export const EventRegistrationParticipantForm = (props: {
                                 <FormInputCheckbox
                                     name={`participants.${props.index}.external`}
                                     label={
-                                        <Stack direction={'row'}>
-                                            {t('club.participant.external')}
-                                            <Tooltip title={t('club.participant.externalHint')}>
-                                                <HelpOutline fontSize={'small'} color={'info'} />
-                                            </Tooltip>
+                                        <Stack>
+                                            {t('event.registration.otherClub.label')}
+                                            <Typography
+                                                variant={'caption'}
+                                                color={'text.secondary'}>
+                                                {t('event.registration.otherClub.hint')}
+                                            </Typography>
                                         </Stack>
                                     }
                                     onChange={handleChange}
@@ -166,59 +184,66 @@ export const EventRegistrationParticipantForm = (props: {
                             </Stack>
                         </Stack>
                         {isNew && (
-                            <IconButton
-                                onClick={props.removeParticipant}
-                                aria-label={t('common.remove')}
-                                sx={{cursor: 'pointer'}}>
-                                <DeleteIcon />
-                            </IconButton>
+                            <Tooltip title={t('event.registration.removeNewParticipant')}>
+                                <IconButton
+                                    onClick={props.removeParticipant}
+                                    aria-label={t('event.registration.removeNewParticipant')}
+                                    sx={{cursor: 'pointer', minWidth: 44, minHeight: 44}}>
+                                    <DeleteIcon />
+                                </IconButton>
+                            </Tooltip>
                         )}
                     </>
                 ) : (
-                    <Stack flex={1} direction={'row'} alignItems={'center'} flexWrap={'wrap'}>
-                        <Stack
-                            direction={'row'}
-                            flex={1}
-                            spacing={1}
-                            flexWrap={'wrap'}
-                            sx={{minWidth: {xs: '100%', sm: 'auto'}}}>
-                            <Typography>
+                    <Stack
+                        flex={1}
+                        direction={'row'}
+                        alignItems={'center'}
+                        spacing={1}
+                        sx={{minWidth: 0}}>
+                        {/* Name und Angaben in einer Zeile, der Stift daneben: auf dem Telefon
+                            bleibt jede Person eine Zeile hoch. */}
+                        <Box sx={{flex: 1, minWidth: 0}}>
+                            <Typography sx={{overflowWrap: 'anywhere'}}>
                                 {existingParticipantValues?.firstname}{' '}
                                 {existingParticipantValues?.lastname}
                             </Typography>
-                            <Typography color={grey[600]}>
-                                {existingParticipantValues?.gender}
+                            <Typography variant={'body2'} color={'text.secondary'}>
+                                {[
+                                    existingParticipantValues?.gender
+                                        ? t(
+                                              `entity.genderValue.${existingParticipantValues.gender}`,
+                                          )
+                                        : undefined,
+                                    existingParticipantValues?.year
+                                        ? t('club.participant.yearShort', {
+                                              year: existingParticipantValues.year,
+                                          })
+                                        : undefined,
+                                    existingParticipantValues?.foreignClubName ??
+                                        existingParticipantValues?.externalClubName,
+                                ]
+                                    .filter(Boolean)
+                                    .join(', ')}
                             </Typography>
-                            <Typography color={grey[600]}>
-                                {existingParticipantValues?.year}
-                            </Typography>
-                            <Typography color={grey[600]} fontStyle={'italic'}>
-                                {existingParticipantValues?.foreignClubName ??
-                                    existingParticipantValues?.externalClubName}
-                            </Typography>
-                        </Stack>
+                        </Box>
                         {/* Personen anderer Vereine (vereinsgemischtes Boot) pflegt ihr Stammverein. */}
                         {existingParticipantValues?.foreignClubName ? (
                             <Tooltip title={t('event.registration.foreignParticipantHint')}>
                                 <HelpOutline fontSize={'small'} color={'info'} />
                             </Tooltip>
                         ) : (
-                            <IconButton
-                                onClick={() => setIsEditable(true)}
-                                aria-label={t('common.edit')}
-                                sx={{cursor: 'pointer'}}>
-                                <Edit />
-                            </IconButton>
+                            <Tooltip title={t('event.registration.editParticipant')}>
+                                <IconButton
+                                    onClick={() => setIsEditable(true)}
+                                    aria-label={t('event.registration.editParticipant')}
+                                    sx={{cursor: 'pointer', minWidth: 44, minHeight: 44}}>
+                                    <Edit />
+                                </IconButton>
+                            </Tooltip>
                         )}
                     </Stack>
                 )}
-                <Typography
-                    alignSelf={'end'}
-                    variant={'overline'}
-                    color={'grey'}
-                    sx={{display: {xs: 'none', sm: 'block'}}}>
-                    #{props.index + 1}
-                </Typography>
             </Stack>
         </Paper>
     )

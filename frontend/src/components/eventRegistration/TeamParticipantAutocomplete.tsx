@@ -148,9 +148,18 @@ export const TeamParticipantAutocomplete = (props: {
         ],
     )
 
+    const seats = props.countMales + props.countFemales + props.countNonBinary + props.countMixed
+    const chosen = value?.participantIds?.length ?? 0
+
     return (
         <AutocompleteElement
             name={props.name}
+            // Ohne Beschriftung war das leere Feld ein Rahmen ohne Aussage: Es sagt jetzt, was
+            // hinein soll und wie viele Plätze noch frei sind.
+            textFieldProps={{
+                placeholder: chosen < seats ? t('event.registration.crew.placeholder') : undefined,
+                helperText: t('event.registration.crew.chosen', {chosen, count: seats}),
+            }}
             transform={props.transform}
             matchId
             required={props.required}
@@ -192,6 +201,7 @@ export const TeamParticipantAutocomplete = (props: {
                         },
                     },
                 },
+                noOptionsText: t('event.registration.crew.noOptions'),
                 groupBy: option => option.externalClubName || '',
                 getOptionLabel: option => `${option.firstname} ${option.lastname}`,
             }}

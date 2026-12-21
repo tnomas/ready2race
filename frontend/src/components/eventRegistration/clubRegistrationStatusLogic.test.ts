@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {getRegistrationState} from '@utils/helpers.ts'
 import {
+    clubEntryGroups,
     clubRegistrationPhase,
     clubRegistrationStatus,
     daysUntil,
@@ -177,5 +178,85 @@ describe('totalFees', () => {
     it('addiert reguläres und Nachmeldegeld', () => {
         expect(totalFees({regularFees: '40.00', lateFees: '15.50'})).toBe(55.5)
         expect(totalFees({regularFees: '0', lateFees: '0'})).toBe(0)
+    })
+})
+
+describe('clubEntryGroups', () => {
+    const competition = {
+        id: 'c1',
+        identifier: '7',
+        name: 'Männer-Einer',
+        days: [],
+        lateRegistrationAllowed: true,
+        ratingCategoryRequired: false,
+        materialDemands: [],
+    }
+    const entry = {
+        key: 'e1',
+        names: ['Broder Matthiesen'],
+        late: false,
+        locked: false,
+        amount: 25,
+        optionalFeeLabels: [],
+        ratingCategoryId: null,
+        material: [],
+    }
+
+    it('nennt je Wettkampf Kennung, Name und die Boote mit Meldegeld', () => {
+        expect(
+            clubEntryGroups({competitions: [{competition, kind: 'single', entries: [entry]}]}),
+        ).toEqual([
+            {
+                competitionId: 'c1',
+                label: '7 · Männer-Einer',
+                kind: 'single',
+                rows: [
+                    {
+                        key: 'e1',
+                        names: ['Broder Matthiesen'],
+                        late: false,
+                        amount: 25,
+                        material: [],
+                    },
+                ],
+            },
+        ])
+    })
+
+    it('zeigt nur laufende Materialanfragen mit ihrem Stand', () => {
+        const groups = clubEntryGroups({
+            competitions: [
+                {
+                    competition,
+                    kind: 'team',
+                    entries: [
+                        {
+                            ...entry,
+                            material: [
+                                {
+                                    materialType: 'm1',
+                                    typeName: 'C2x',
+                                    category: 'BOAT',
+                                    count: 1,
+                                    providerName: 'Bootshaus Nord',
+                                    change: 'keep',
+                                    status: 'WAITLISTED',
+                                },
+                                {
+                                    materialType: 'm2',
+                                    typeName: 'Skulls',
+                                    category: 'OTHER',
+                                    count: 2,
+                                    change: 'none',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        })
+        expect(groups[0].rows[0].material).toEqual([
+            {typeName: 'C2x', providerName: 'Bootshaus Nord', status: 'WAITLISTED'},
+        ])
     })
 })

@@ -514,7 +514,12 @@
     "gender": "Køn",
     "phone": "Telefon",
     "remark": "Bemærkning",
-    "color": "Farve"
+    "color": "Farve",
+    "genderValue": {
+      "F": "kvinde",
+      "M": "mand",
+      "D": "andet"
+    }
   },
   "nav": {
     "mainLabel": "Hovednavigation"
@@ -575,6 +580,28 @@
       "empty": "Endnu ikke knyttet til en person",
       "emptyHint": "Din klub kan invitere dig til at knytte din tilmelding til denne konto. Derefter står dine løb, starttider og resultater her. På løbsdagen virker det også uden konto: med QR-koden på deltagerarmbåndet.",
       "manage": "Administrer mine personer"
+    },
+    "club": {
+      "titleFallback": "Din klub",
+      "body": "Her tilmelder du din klub til arrangementer, følger dine tilmeldinger og vedligeholder dine personer.",
+      "events": "Kommende arrangementer",
+      "registeredChip": "tilmeldt",
+      "toEntry": "Se tilmelding",
+      "people": "Klubbens personer",
+      "help": "Sådan fungerer tilmeldingen",
+      "line": {
+        "unknown": "Status for din tilmelding kunne ikke indlæses.",
+        "registeredChangeable": "Din tilmelding er modtaget. Kan ændres indtil {{date}}.",
+        "registeredChangeableNoDeadline": "Din tilmelding er modtaget og kan stadig ændres.",
+        "registeredLate": "Din tilmelding er modtaget. Eftertilmelding er mulig indtil {{date}}.",
+        "registered": "Din tilmelding er modtaget.",
+        "open": "Endnu ikke tilmeldt. Frist {{date}} ({{remaining}}).",
+        "openNoDeadline": "Endnu ikke tilmeldt. Tilmeldingen er åben.",
+        "late": "Endnu ikke tilmeldt. Eftertilmelding indtil {{date}} ({{remaining}}).",
+        "upcoming": "Tilmeldingen åbner {{date}}.",
+        "closed": "Ikke tilmeldt. Fristen er udløbet.",
+        "unscheduled": "Tilmeldingsperioden er endnu ikke fastlagt."
+      }
     }
   },
   "quickJump": {
@@ -670,7 +697,7 @@
         "submit": "Importer klubber"
       }
     },
-    "participants": "Medlemmer",
+    "participants": "Personer",
     "representative": {
       "representatives": "Administration",
       "noRepresentatives": "Ingen er endnu registreret for denne klub.",
@@ -699,7 +726,7 @@
       }
     },
     "participant": {
-      "import": "Importer medlemmer",
+      "import": "Importer personer",
       "upload": {
         "dialog": {
           "error": {
@@ -728,10 +755,10 @@
             "change": "Skift .csv-fil",
             "choose": "Vælg .csv-fil"
           },
-          "submit": "Importer medlemmer"
+          "submit": "Importer personer"
         }
       },
-      "title": "Medlem",
+      "title": "Person",
       "name": "Navn",
       "yearOfBirth": "Fødselsår",
       "gender": "Køn",
@@ -740,7 +767,7 @@
       "yearShort": "årg. {{year}}",
       "external": "Ekstern",
       "externalClub": "Ekstern klub",
-      "externalHint": "Vælg denne mulighed, hvis du vil tilmelde et medlem af en anden klub.",
+      "externalHint": "Vælg denne mulighed, hvis personen stiller op for en anden klub.",
       "clubs": "Klubber",
       "additionalClubs": {
         "manage": "Administrer yderligere klubber",
@@ -1907,7 +1934,7 @@
           "start": "Start tilmelding",
           "edit": "Redigér tilmelding"
         },
-        "details": "Se detaljer",
+        "details": "Faktura og detaljer",
         "delete": "Slet tilmelding",
         "yourMessage": "Din besked til arrangøren"
       },
@@ -1927,19 +1954,28 @@
         "editRegistration": "Se og redigér tilmelding",
         "entries_one": "{{count}} tilmelding er modtaget.",
         "entries_other": "{{count}} tilmeldinger er modtaget.",
-        "amount": "Tilmeldingsgebyr for denne indsendelse: {{amount}}."
+        "amount": "Startgebyr for denne tilmelding: {{amount}}.",
+        "toMyEntry": "Til „Min tilmelding“",
+        "next": {
+          "title": "Sådan går det videre",
+          "mail": "Du får en bekræftelse pr. e-mail.",
+          "changeable": "Indtil fristen kan du ændre alt: under „Min tilmelding“ med „Rediger tilmelding“.",
+          "binding": "Eftertilmeldte både er bindende. Falder én fra, framelder regattakontoret den.",
+          "invoice": "Fakturaen for startgebyret kommer pr. e-mail efter fristen og står derefter under „Fakturaer“.",
+          "material": "Udbyderen afgør det materiel, du har anmodet om. Status ser du under „Min tilmelding“."
+        }
       },
       "error": {
         "closed": "Tilmeldingsfristen er udløbet: der kan ikke længere tilmeldes til denne begivenhed.",
-        "participantUpsertNotFound": "Deltager ikke fundet i deltagerlisten",
-        "teamParticipantNotFound": "Hold-deltager kunne ikke findes",
-        "competitionNotFound": "Konkurrence ikke fundet",
-        "namedParticipantNotFound": "Deltagertype ikke fundet",
-        "feeNotFound": "Gebyr ikke fundet",
-        "ratingCategoryNotFound": "Rangeringskategori ikke fundet",
-        "ratingCategoryMissing": "Rangeringskategori mangler for hold, hvor den er påkrævet",
-        "ageRequirementNotMet": "Alderskrav for en rangeringskategori er ikke opfyldt af en deltager",
-        "participantDuplicateInCompetition": "Deltager er tilmeldt flere gange i samme konkurrence",
+        "participantUpsertNotFound": "En af personerne findes ikke længere. Genindlæs siden, og tjek dine personer i første trin.",
+        "teamParticipantNotFound": "Et hold indeholder en person, der ikke længere findes. Genindlæs siden, og besæt holdet igen.",
+        "competitionNotFound": "En af de valgte konkurrencer findes ikke længere. Genindlæs siden; du skal derefter indtaste dine valg igen.",
+        "namedParticipantNotFound": "Arrangementet har ændret besætningen i en konkurrence. Genindlæs siden, og besæt holdene igen.",
+        "feeNotFound": "Arrangementet har ændret sine gebyrer. Genindlæs siden, og tjek dit valg.",
+        "ratingCategoryNotFound": "En valgt klassement-kategori findes ikke længere. Genindlæs siden, og vælg den igen.",
+        "ratingCategoryMissing": "Mindst én båd mangler en klassement-kategori. Vælg den ved konkurrencen.",
+        "ageRequirementNotMet": "Mindst én persons årgang passer ikke til den valgte klassement-kategori. Tjek fødselsår og kategori.",
+        "participantDuplicateInCompetition": "En person er tilmeldt to gange i en konkurrence. Hver person kan kun sidde i én båd pr. konkurrence.",
         "callbackUrlNotAllowed": "Denne side blev åbnet under en adresse, der ikke er godkendt til tilmeldinger ({{origin}}). Åbn venligst siden via arrangementets officielle adresse og send igen; dine indtastninger bevares."
       },
       "mostRecent": "Nyeste tilmeldinger",
@@ -1990,7 +2026,7 @@
         },
         "single": {
           "label": "Enkeltkonkurrencer",
-          "hint": "Sæt flueben ved de konkurrencer, hver person skal starte i. Tilvalg og vurderingskategori vises efter afkrydsning.",
+          "hint": "Sæt flueben ved de konkurrencer, hver person skal starte i. Startgebyret og flere oplysninger vises efter afkrydsning.",
           "empty": "Der er endnu ingen deltagere. Opret personer i første trin."
         },
         "team": {
@@ -2043,7 +2079,44 @@
         "content": "Din tilmelding er endnu ikke sendt. Hvis du forlader siden nu, går dine indtastninger tabt.",
         "ok": "Forlad"
       },
-      "foreignParticipantHint": "Person fra en anden klub – personens egen klub vedligeholder stamdata."
+      "foreignParticipantHint": "Person fra en anden klub – personens egen klub vedligeholder stamdata.",
+      "newParticipant": "Ny person",
+      "editParticipant": "Ret personens oplysninger",
+      "removeNewParticipant": "Fjern den nye person igen",
+      "otherClub": {
+        "label": "Stiller op for en anden klub",
+        "hint": "Til både med personer fra flere klubber. På lister står så denne persons klub."
+      },
+      "crew": {
+        "need_one": "{{count}} person",
+        "need_other": "{{count}} personer",
+        "females_one": "{{count}} kvinde",
+        "females_other": "{{count}} kvinder",
+        "males_one": "{{count}} mand",
+        "males_other": "{{count}} mænd",
+        "nonBinary_one": "{{count}} ikke-binær person",
+        "nonBinary_other": "{{count}} ikke-binære personer",
+        "any_one": "{{count}} valgfri",
+        "any_other": "{{count}} valgfri",
+        "placeholder": "Vælg en person",
+        "chosen_one": "{{chosen}} af {{count}} plads besat",
+        "chosen_other": "{{chosen}} af {{count}} pladser besat",
+        "noOptions": "Ingen passende person. Manglende personer opretter du i første trin."
+      },
+      "saveNotice": {
+        "regular": "Der gemmes først i sidste trin med „Send tilmelding“. Derefter kan du ændre tilmeldingen når som helst indtil fristen.",
+        "late": "Der gemmes først i sidste trin med „Send tilmelding“. Eftertilmeldinger er derefter bindende."
+      },
+      "submitFailed": {
+        "title": "Tilmeldingen blev ikke gemt",
+        "kept": "Det, du har indtastet, står stadig på siden."
+      },
+      "entries": {
+        "title": "Tilmeldt er",
+        "none": "Endnu ingen båd tilmeldt. Tilmeldingen indeholder indtil videre kun personer.",
+        "error": "De tilmeldte både kunne ikke indlæses.",
+        "material": "{{type}} fra {{provider}}: {{status}}"
+      }
     },
     "participants": "Deltagere",
     "tabs": {
@@ -3966,7 +4039,13 @@
         "4": " kan tildelingerne foretages."
       }
     },
-    "noneForEntry": "Der er endnu ingen fakturaer for denne tilmelding."
+    "noneForEntry": "Der er endnu ingen fakturaer for denne tilmelding.",
+    "club": {
+      "empty": {
+        "title": "Endnu ingen faktura",
+        "description": "Arrangementet udsteder fakturaen for startgebyret efter fristen. Den sendes pr. e-mail til din klubs konti og kan derefter hentes her."
+      }
+    }
   },
   "captcha": {
     "instruction": {

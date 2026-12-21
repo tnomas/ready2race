@@ -294,6 +294,7 @@ export const indexRoute = createRoute({
                     readsEvents: context.getPrivilegeScope('READ', 'EVENT') !== undefined,
                     hasClub: context.clubId !== undefined,
                     hasMaterialProvider: context.materialProviderId !== undefined,
+                    readsAllEvents: context.getPrivilegeScope('READ', 'EVENT') === 'GLOBAL',
                 },
                 readLastEvent(browserStore()),
             )

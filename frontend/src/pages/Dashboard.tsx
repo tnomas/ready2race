@@ -13,30 +13,43 @@ import {CurrentEventsWidget} from '@components/dashboard/CurrentEventsWidget.tsx
 import PendingClubRepresentativeAlert from '@components/user/PendingClubRepresentativeAlert.tsx'
 import {MyPersonsWidget} from '@components/dashboard/MyPersonsWidget.tsx'
 import {PersonalStartCard} from '@components/dashboard/PersonalStartCard.tsx'
-import {accountKind} from '@components/dashboard/accountStartLogic.ts'
+import {accountKind, isClubAccount} from '@components/dashboard/accountStartLogic.ts'
+import {ClubStartCard} from '@components/dashboard/ClubStartCard.tsx'
 
 const Dashboard = () => {
     const {t} = useTranslation()
     const user = useUser()
 
-    const {userId, clubId, registrationReadPrivilege, eventReadAny, personal} = useMemo(() => {
-        return {
-            // Konto ohne Verwaltungsaufgabe (Athletin, Elternteil, frisch registriert): bekommt
-            // statt leerer Kacheln gesagt, was es hier tun kann.
-            personal:
-                user.loggedIn &&
-                accountKind({
-                    readsEvents: user.getPrivilegeScope('READ', 'EVENT') !== undefined,
-                    hasClub: user.clubId !== undefined,
-                    hasMaterialProvider: user.materialProviderId !== undefined,
-                }) === 'personal',
-            userId: user.loggedIn && user.id,
-            // Irgendein Leserecht auf Veranstaltungen (auch OWN, etwa Vereinsvertretungen)
-            eventReadAny: user.loggedIn && user.getPrivilegeScope('READ', 'EVENT') !== undefined,
-            clubId: user.loggedIn && user.clubId,
-            registrationReadPrivilege: user.checkPrivilege(readRegistrationGlobal),
-        }
-    }, [user])
+    const {userId, clubId, registrationReadPrivilege, eventReadAny, personal, clubOnly} =
+        useMemo(() => {
+            return {
+                // Konto, das nur für seinen Verein arbeitet: bekommt seine Übersicht mit dem Stand je
+                // Veranstaltung statt der allgemeinen Kacheln.
+                clubOnly:
+                    user.loggedIn &&
+                    isClubAccount({
+                        readsEvents: user.getPrivilegeScope('READ', 'EVENT') !== undefined,
+                        hasClub: user.clubId !== undefined,
+                        hasMaterialProvider: user.materialProviderId !== undefined,
+                        readsAllEvents: user.getPrivilegeScope('READ', 'EVENT') === 'GLOBAL',
+                    }),
+                // Konto ohne Verwaltungsaufgabe (Athletin, Elternteil, frisch registriert): bekommt
+                // statt leerer Kacheln gesagt, was es hier tun kann.
+                personal:
+                    user.loggedIn &&
+                    accountKind({
+                        readsEvents: user.getPrivilegeScope('READ', 'EVENT') !== undefined,
+                        hasClub: user.clubId !== undefined,
+                        hasMaterialProvider: user.materialProviderId !== undefined,
+                    }) === 'personal',
+                userId: user.loggedIn && user.id,
+                // Irgendein Leserecht auf Veranstaltungen (auch OWN, etwa Vereinsvertretungen)
+                eventReadAny:
+                    user.loggedIn && user.getPrivilegeScope('READ', 'EVENT') !== undefined,
+                clubId: user.loggedIn && user.clubId,
+                registrationReadPrivilege: user.checkPrivilege(readRegistrationGlobal),
+            }
+        }, [user])
 
     return (
         <Box>
@@ -54,8 +67,9 @@ const Dashboard = () => {
                 {/* Reihenfolge: erst der Einstieg in die Veranstaltungen, dann was die Person
                     selbst zu tun hat (Aufgaben, Schichten), dann Neues (Anmeldungen); Vereine
                     sehen gleich danach die offenen Meldestrecken. */}
-                {eventReadAny && <CurrentEventsWidget />}
-                {clubId && <UpcomingEventsWidget />}
+                {clubOnly && clubId && <ClubStartCard clubId={clubId} />}
+                {eventReadAny && !clubOnly && <CurrentEventsWidget />}
+                {clubId && !clubOnly && <UpcomingEventsWidget />}
                 {/* Die eigenen Aufgaben und Schichten liefert der Server jedem Konto (OwnAccess,
                     d69a42da) – auch dem eingeteilten Helfer ohne READ EVENT (Befund R-43). */}
                 {userId && (

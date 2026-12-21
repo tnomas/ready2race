@@ -514,7 +514,12 @@
     "gender": "Gender",
     "phone": "Phone",
     "remark": "Remark",
-    "color": "Color"
+    "color": "Color",
+    "genderValue": {
+      "F": "female",
+      "M": "male",
+      "D": "non-binary"
+    }
   },
   "nav": {
     "mainLabel": "Main navigation"
@@ -575,6 +580,28 @@
       "empty": "Not linked to a person yet",
       "emptyHint": "Your club can invite you to link your entry to this account. After that your races, start times and results appear here. On race day it also works without an account: with the QR code on the wristband.",
       "manage": "Manage my persons"
+    },
+    "club": {
+      "titleFallback": "Your club",
+      "body": "This is where you enter your club for events, follow your entries and keep your people up to date.",
+      "events": "Upcoming events",
+      "registeredChip": "entered",
+      "toEntry": "View entry",
+      "people": "People of the club",
+      "help": "How entering works",
+      "line": {
+        "unknown": "The status of your entry could not be loaded.",
+        "registeredChangeable": "Your entry has been received. You can change it until {{date}}.",
+        "registeredChangeableNoDeadline": "Your entry has been received and can still be changed.",
+        "registeredLate": "Your entry has been received. Late entries are possible until {{date}}.",
+        "registered": "Your entry has been received.",
+        "open": "Not entered yet. Deadline {{date}} ({{remaining}}).",
+        "openNoDeadline": "Not entered yet. Entries are open.",
+        "late": "Not entered yet. Late entries until {{date}} ({{remaining}}).",
+        "upcoming": "Entries open on {{date}}.",
+        "closed": "Not entered. The deadline has passed.",
+        "unscheduled": "The entry period has not been set yet."
+      }
     }
   },
   "quickJump": {
@@ -670,7 +697,7 @@
         "submit": "Import clubs"
       }
     },
-    "participants": "Members",
+    "participants": "People",
     "representative": {
       "representatives": "Representatives",
       "noRepresentatives": "Nobody is registered for this club yet.",
@@ -699,7 +726,7 @@
       }
     },
     "participant": {
-      "import": "Import members",
+      "import": "Import people",
       "upload": {
         "dialog": {
           "error": {
@@ -728,10 +755,10 @@
             "change": "Change .csv file",
             "choose": "Choose .csv file"
           },
-          "submit": "Import members"
+          "submit": "Import people"
         }
       },
-      "title": "Member",
+      "title": "Person",
       "name": "Name",
       "yearOfBirth": "Year of birth",
       "gender": "Gender",
@@ -740,7 +767,7 @@
       "yearShort": "b. {{year}}",
       "external": "External",
       "externalClub": "External club",
-      "externalHint": "Select this option if you want to register a member of another club.",
+      "externalHint": "Select this option if the person competes for another club.",
       "clubs": "Clubs",
       "additionalClubs": {
         "manage": "Manage additional clubs",
@@ -1907,7 +1934,7 @@
           "start": "Start registration",
           "edit": "Edit registration"
         },
-        "details": "View details",
+        "details": "Invoice and details",
         "delete": "Delete registration",
         "yourMessage": "Your message to the organizer"
       },
@@ -1927,19 +1954,28 @@
         "editRegistration": "View and edit registration",
         "entries_one": "{{count}} entry has been received.",
         "entries_other": "{{count}} entries have been received.",
-        "amount": "Entry fees of this submission: {{amount}}."
+        "amount": "Entry fees for this submission: {{amount}}.",
+        "toMyEntry": "Go to “My entry”",
+        "next": {
+          "title": "What happens next",
+          "mail": "You will receive a confirmation by email.",
+          "changeable": "Until the deadline you can change everything: under “My entry”, choose “Edit entry”.",
+          "binding": "Late entries are binding. If one drops out, the regatta office withdraws it.",
+          "invoice": "The invoice for the entry fees arrives by email after the deadline and is then listed under “Invoices”.",
+          "material": "The provider decides on the equipment you requested. You can follow the status under “My entry”."
+        }
       },
       "error": {
         "closed": "Registration closed: entries for this event are no longer possible.",
-        "participantUpsertNotFound": "Participant from participant list not found",
-        "teamParticipantNotFound": "Team participant could not be found",
-        "competitionNotFound": "Competition not found",
-        "namedParticipantNotFound": "Named participant not found",
-        "feeNotFound": "Fee not found",
-        "ratingCategoryNotFound": "Rating category not found",
-        "ratingCategoryMissing": "Rating category not specified for team where it is required",
-        "ageRequirementNotMet": "Age requirement of a rating category not met by a participant",
-        "participantDuplicateInCompetition": "Participant is registered multiple times in a competition",
+        "participantUpsertNotFound": "One of the people no longer exists. Please reload the page and check your people in the first step.",
+        "teamParticipantNotFound": "A team contains a person who no longer exists. Please reload the page and fill the team again.",
+        "competitionNotFound": "One of the chosen competitions no longer exists. Please reload the page; you will need to enter your choices again.",
+        "namedParticipantNotFound": "The event has changed the crew of a competition. Please reload the page and fill the teams again.",
+        "feeNotFound": "The event has changed its fees. Please reload the page and check your selection.",
+        "ratingCategoryNotFound": "A chosen ranking category no longer exists. Please reload the page and choose it again.",
+        "ratingCategoryMissing": "At least one boat has no ranking category. Please choose it at the competition.",
+        "ageRequirementNotMet": "At least one person’s year of birth does not fit the chosen ranking category. Please check year of birth and category.",
+        "participantDuplicateInCompetition": "One person is entered twice in a competition. Each person can only sit in one boat per competition.",
         "callbackUrlNotAllowed": "This page was opened under an address that is not approved for registrations ({{origin}}). Please open the page via the event’s official address and submit again; your entries are kept."
       },
       "mostRecent": "Latest registrations",
@@ -1990,7 +2026,7 @@
         },
         "single": {
           "label": "Single competitions",
-          "hint": "Tick the competitions each person should start in. Extras and rating category appear once ticked.",
+          "hint": "Tick the competitions each person should start in. The entry fee and further details appear once ticked.",
           "empty": "There are no participants yet. Add persons in the first step."
         },
         "team": {
@@ -2043,7 +2079,44 @@
         "content": "Your registration has not been submitted yet. If you leave the page now, your input will be lost.",
         "ok": "Leave"
       },
-      "foreignParticipantHint": "Person from another club – their own club maintains their details."
+      "foreignParticipantHint": "Person from another club – their own club maintains their details.",
+      "newParticipant": "New person",
+      "editParticipant": "Edit this person’s details",
+      "removeNewParticipant": "Remove the new person",
+      "otherClub": {
+        "label": "Competes for another club",
+        "hint": "For crews with people from several clubs. Lists then show this person’s club."
+      },
+      "crew": {
+        "need_one": "{{count}} person",
+        "need_other": "{{count}} people",
+        "females_one": "{{count}} woman",
+        "females_other": "{{count}} women",
+        "males_one": "{{count}} man",
+        "males_other": "{{count}} men",
+        "nonBinary_one": "{{count}} non-binary person",
+        "nonBinary_other": "{{count}} non-binary people",
+        "any_one": "{{count}} of any gender",
+        "any_other": "{{count}} of any gender",
+        "placeholder": "Choose a person",
+        "chosen_one": "{{chosen}} of {{count}} seat filled",
+        "chosen_other": "{{chosen}} of {{count}} seats filled",
+        "noOptions": "No matching person. Add missing people in the first step."
+      },
+      "saveNotice": {
+        "regular": "Nothing is saved until you choose “Submit entry” in the last step. After that you can change the entry at any time until the deadline.",
+        "late": "Nothing is saved until you choose “Submit entry” in the last step. Late entries are binding once submitted."
+      },
+      "submitFailed": {
+        "title": "The entry was not saved",
+        "kept": "Your input is still on this page."
+      },
+      "entries": {
+        "title": "Entered",
+        "none": "No boat entered yet. So far the entry only contains people.",
+        "error": "The entered boats could not be loaded.",
+        "material": "{{type}} from {{provider}}: {{status}}"
+      }
     },
     "participants": "Participants",
     "tabs": {
@@ -3966,7 +4039,13 @@
         "4": "."
       }
     },
-    "noneForEntry": "No invoices for this entry yet."
+    "noneForEntry": "No invoices for this entry yet.",
+    "club": {
+      "empty": {
+        "title": "No invoice yet",
+        "description": "The event issues the invoice for the entry fees after the deadline. It is emailed to the accounts of your club and can then be downloaded here."
+      }
+    }
   },
   "captcha": {
     "instruction": {

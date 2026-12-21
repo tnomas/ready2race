@@ -194,6 +194,15 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                 // In der Vereinssicht heißt die Seite schon „Rechnungen“.
                 title={user.checkPrivilege(readInvoiceGlobal) ? t('invoice.invoices') : undefined}
                 listName={t('invoice.invoices')}
+                // Der Verein soll wissen, wann eine Rechnung kommt, statt „keine Einträge“ zu lesen.
+                emptyState={
+                    user.checkPrivilege(readInvoiceGlobal)
+                        ? undefined
+                        : {
+                              title: t('invoice.club.empty.title'),
+                              description: t('invoice.club.empty.description'),
+                          }
+                }
                 hints={
                     checkPrivilege(createInvoiceGlobal)
                         ? [

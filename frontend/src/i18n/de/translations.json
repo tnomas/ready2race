@@ -514,7 +514,12 @@
     "gender": "Geschlecht",
     "phone": "Telefon",
     "remark": "Anmerkung",
-    "color": "Farbe"
+    "color": "Farbe",
+    "genderValue": {
+      "F": "weiblich",
+      "M": "männlich",
+      "D": "divers"
+    }
   },
   "nav": {
     "mainLabel": "Hauptnavigation"
@@ -575,6 +580,28 @@
       "empty": "Noch mit keiner Person verbunden",
       "emptyHint": "Ihr Verein kann Sie einladen, Ihren Eintrag mit diesem Konto zu verbinden. Danach stehen hier Ihre Läufe, Startzeiten und Ergebnisse. Am Wettkampftag geht es auch ohne Konto: mit dem QR-Code auf dem Teilnehmerband.",
       "manage": "Meine Personen verwalten"
+    },
+    "club": {
+      "titleFallback": "Ihr Verein",
+      "body": "Hier melden Sie Ihren Verein zu Veranstaltungen, sehen den Stand Ihrer Meldungen und pflegen Ihre Personen.",
+      "events": "Anstehende Veranstaltungen",
+      "registeredChip": "gemeldet",
+      "toEntry": "Meldung ansehen",
+      "people": "Personen des Vereins",
+      "help": "So funktioniert die Meldung",
+      "line": {
+        "unknown": "Der Stand Ihrer Meldung konnte nicht geladen werden.",
+        "registeredChangeable": "Ihre Meldung ist eingegangen. Änderbar bis {{date}}.",
+        "registeredChangeableNoDeadline": "Ihre Meldung ist eingegangen und noch änderbar.",
+        "registeredLate": "Ihre Meldung ist eingegangen. Nachmeldungen sind bis {{date}} möglich.",
+        "registered": "Ihre Meldung ist eingegangen.",
+        "open": "Noch nicht gemeldet. Meldeschluss {{date}} ({{remaining}}).",
+        "openNoDeadline": "Noch nicht gemeldet. Die Meldung ist offen.",
+        "late": "Noch nicht gemeldet. Nachmeldung bis {{date}} ({{remaining}}).",
+        "upcoming": "Die Meldung öffnet am {{date}}.",
+        "closed": "Nicht gemeldet. Der Meldeschluss ist vorbei.",
+        "unscheduled": "Der Meldezeitraum steht noch nicht fest."
+      }
     }
   },
   "quickJump": {
@@ -670,7 +697,7 @@
         "submit": "Vereine importieren"
       }
     },
-    "participants": "Mitglieder",
+    "participants": "Personen",
     "representative": {
       "representatives": "Verwaltung",
       "noRepresentatives": "Noch niemand für diesen Verein hinterlegt.",
@@ -699,7 +726,7 @@
       }
     },
     "participant": {
-      "import": "Mitglieder importieren",
+      "import": "Personen importieren",
       "upload": {
         "dialog": {
           "error": {
@@ -728,10 +755,10 @@
             "change": ".csv Datei ändern",
             "choose": ".csv Datei auswählen"
           },
-          "submit": "Mitglieder importieren"
+          "submit": "Personen importieren"
         }
       },
-      "title": "Mitglied",
+      "title": "Person",
       "name": "Name",
       "yearOfBirth": "Geburtsjahr",
       "gender": "Geschlecht",
@@ -740,7 +767,7 @@
       "yearShort": "Jg. {{year}}",
       "external": "Extern",
       "externalClub": "Externer Verein",
-      "externalHint": "Wählen Sie diese Option, wenn Sie ein Mitglied eines anderen Vereins melden wollen.",
+      "externalHint": "Wählen Sie diese Option, wenn die Person für einen anderen Verein startet.",
       "clubs": "Vereine",
       "additionalClubs": {
         "manage": "Weitere Vereine verwalten",
@@ -1907,7 +1934,7 @@
           "start": "Meldung starten",
           "edit": "Meldung bearbeiten"
         },
-        "details": "Details ansehen",
+        "details": "Rechnung und Details",
         "delete": "Meldung löschen",
         "yourMessage": "Ihre Nachricht an die Veranstaltung"
       },
@@ -1927,19 +1954,28 @@
         "editRegistration": "Meldung ansehen und bearbeiten",
         "entries_one": "{{count}} Meldung ist eingegangen.",
         "entries_other": "{{count}} Meldungen sind eingegangen.",
-        "amount": "Meldegeld dieser Übertragung: {{amount}}."
+        "amount": "Meldegeld dieser Meldung: {{amount}}.",
+        "toMyEntry": "Zu „Meine Meldung“",
+        "next": {
+          "title": "So geht es weiter",
+          "mail": "Sie bekommen eine Bestätigung per E-Mail.",
+          "changeable": "Bis zum Meldeschluss können Sie alles ändern: unter „Meine Meldung“ mit „Meldung bearbeiten“.",
+          "binding": "Nachgemeldete Boote sind verbindlich. Fällt eines aus, meldet das Regattabüro es ab.",
+          "invoice": "Die Rechnung über das Meldegeld kommt nach dem Meldeschluss per E-Mail und steht dann unter „Rechnungen“.",
+          "material": "Über angefragtes Leihmaterial entscheidet der Anbieter. Den Stand sehen Sie unter „Meine Meldung“."
+        }
       },
       "error": {
         "closed": "Meldeschluss: Für diese Veranstaltung kann nicht mehr gemeldet werden.",
-        "participantUpsertNotFound": "Teilnehmer aus der Teilnehmerliste nicht gefunden",
-        "teamParticipantNotFound": "Team-Teilnehmer konnte nicht gefunden werden",
-        "competitionNotFound": "Wettkampf nicht gefunden",
-        "namedParticipantNotFound": "Teilnehmertyp nicht gefunden",
-        "feeNotFound": "Gebühr nicht gefunden",
-        "ratingCategoryNotFound": "Wertungskategorie nicht gefunden",
-        "ratingCategoryMissing": "Wertungskategorie bei Team nicht angegeben, wo sie erforderlich ist",
-        "ageRequirementNotMet": "Altersanforderung einer Wertungskategorie von einem Teilnehmer nicht erfüllt",
-        "participantDuplicateInCompetition": "Teilnehmer ist in einem Wettkampf mehrfach gemeldet",
+        "participantUpsertNotFound": "Eine der Personen gibt es nicht mehr. Bitte laden Sie die Seite neu und prüfen Sie Ihre Personen im ersten Schritt.",
+        "teamParticipantNotFound": "In einem Team steht eine Person, die es nicht mehr gibt. Bitte laden Sie die Seite neu und besetzen Sie das Team erneut.",
+        "competitionNotFound": "Einen der gewählten Wettkämpfe gibt es nicht mehr. Bitte laden Sie die Seite neu; Ihre Eingaben müssen Sie danach erneut machen.",
+        "namedParticipantNotFound": "Die Veranstaltung hat die Besetzung eines Wettkampfs geändert. Bitte laden Sie die Seite neu und besetzen Sie die Teams erneut.",
+        "feeNotFound": "Die Veranstaltung hat ihre Gebühren geändert. Bitte laden Sie die Seite neu und prüfen Sie Ihre Auswahl.",
+        "ratingCategoryNotFound": "Eine gewählte Wertung gibt es nicht mehr. Bitte laden Sie die Seite neu und wählen Sie sie erneut.",
+        "ratingCategoryMissing": "Bei mindestens einem Boot fehlt die Wertung. Bitte wählen Sie sie beim Wettkampf aus.",
+        "ageRequirementNotMet": "Mindestens eine Person passt vom Jahrgang nicht in die gewählte Wertung. Bitte prüfen Sie Geburtsjahr und Wertung.",
+        "participantDuplicateInCompetition": "Eine Person ist in einem Wettkampf zweimal gemeldet. Jede Person kann je Wettkampf nur in einem Boot sitzen.",
         "callbackUrlNotAllowed": "Diese Seite wurde unter einer Adresse aufgerufen, die für Anmeldungen nicht freigegeben ist ({{origin}}). Bitte die Seite über die offizielle Adresse der Veranstaltung öffnen und erneut absenden; die Eingaben bleiben stehen."
       },
       "mostRecent": "Neuste Anmeldungen",
@@ -1990,7 +2026,7 @@
         },
         "single": {
           "label": "Einzelwettkämpfe",
-          "hint": "Haken Sie je Person die Wettkämpfe an, in denen sie starten soll. Zusatzleistungen und Wertungskategorie erscheinen nach dem Anhaken.",
+          "hint": "Haken Sie je Person die Wettkämpfe an, in denen sie starten soll. Das Meldegeld und weitere Angaben erscheinen nach dem Anhaken.",
           "empty": "Es gibt noch keine Teilnehmenden. Legen Sie im ersten Schritt Personen an."
         },
         "team": {
@@ -2043,7 +2079,44 @@
         "content": "Ihre Meldung ist noch nicht abgesendet. Wenn Sie die Seite jetzt verlassen, gehen die Eingaben verloren.",
         "ok": "Verlassen"
       },
-      "foreignParticipantHint": "Person eines anderen Vereins – ihre Stammdaten pflegt ihr Verein."
+      "foreignParticipantHint": "Person eines anderen Vereins – ihre Stammdaten pflegt ihr Verein.",
+      "newParticipant": "Neue Person",
+      "editParticipant": "Angaben der Person ändern",
+      "removeNewParticipant": "Neue Person wieder entfernen",
+      "otherClub": {
+        "label": "Startet für einen anderen Verein",
+        "hint": "Für Boote mit Personen aus mehreren Vereinen. Auf Listen steht dann der Verein dieser Person."
+      },
+      "crew": {
+        "need_one": "{{count}} Person",
+        "need_other": "{{count}} Personen",
+        "females_one": "{{count}} Frau",
+        "females_other": "{{count}} Frauen",
+        "males_one": "{{count}} Mann",
+        "males_other": "{{count}} Männer",
+        "nonBinary_one": "{{count}} nicht-binäre Person",
+        "nonBinary_other": "{{count}} nicht-binäre Personen",
+        "any_one": "{{count}} beliebig",
+        "any_other": "{{count}} beliebig",
+        "placeholder": "Person auswählen",
+        "chosen_one": "{{chosen}} von {{count}} Platz besetzt",
+        "chosen_other": "{{chosen}} von {{count}} Plätzen besetzt",
+        "noOptions": "Keine passende Person. Fehlende Personen legen Sie im ersten Schritt an."
+      },
+      "saveNotice": {
+        "regular": "Gespeichert wird erst im letzten Schritt mit „Meldung absenden“. Danach können Sie die Meldung bis zum Meldeschluss jederzeit ändern.",
+        "late": "Gespeichert wird erst im letzten Schritt mit „Meldung absenden“. Nachmeldungen sind danach verbindlich."
+      },
+      "submitFailed": {
+        "title": "Die Meldung wurde nicht gespeichert",
+        "kept": "Ihre Eingaben stehen noch auf dieser Seite."
+      },
+      "entries": {
+        "title": "Gemeldet sind",
+        "none": "Noch kein Boot gemeldet. Die Meldung enthält bisher nur Personen.",
+        "error": "Die gemeldeten Boote konnten nicht geladen werden.",
+        "material": "{{type}} von {{provider}}: {{status}}"
+      }
     },
     "participants": "Teilnehmende",
     "tabs": {
@@ -3966,7 +4039,13 @@
         "4": " können die Zuweisungen vorgenommen werden."
       }
     },
-    "noneForEntry": "Für diese Meldung liegen noch keine Rechnungen vor."
+    "noneForEntry": "Für diese Meldung liegen noch keine Rechnungen vor.",
+    "club": {
+      "empty": {
+        "title": "Noch keine Rechnung",
+        "description": "Die Veranstaltung erstellt die Rechnung über das Meldegeld nach dem Meldeschluss. Sie kommt per E-Mail an die Konten Ihres Vereins und steht dann hier zum Herunterladen."
+      }
+    }
   },
   "captcha": {
     "instruction": {

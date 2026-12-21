@@ -5,6 +5,7 @@ import type {
     EventRegistrationParticipantFormData,
 } from '../../pages/eventRegistration/EventRegistrationCreatePage.tsx'
 import {
+    afterSubmitSteps,
     buildRegistrationSummary,
     competitionEntryAmount,
     competitionMapOf,
@@ -326,6 +327,49 @@ describe('Fehlerübersicht', () => {
             ['single', 'Ben B · Einer', 'event.competition.registration.ratingCategory'],
             ['team', 'Doppelzweier · Team 1', 'event.registration.errorSummary.teamMembers'],
             ['summary', undefined, 'event.registration.errorSummary.confirmation'],
+        ])
+    })
+})
+
+describe('describeFieldError: neue Person ohne Namen', () => {
+    it('meldet sie als neue Person statt mit einer Listennummer', () => {
+        const described = describeFieldError(
+            {path: 'participants.0.firstname', type: 'required'},
+            {
+                participants: [{id: 'p', firstname: '', lastname: '', gender: 'F', isNew: true}],
+                competitionRegistrations: [],
+            },
+            null,
+        )
+        expect(described.subject).toBeUndefined()
+        expect(described.newParticipant).toBe(true)
+        expect(described.fieldLabelKey).toBe('entity.firstname')
+    })
+})
+
+describe('afterSubmitSteps', () => {
+    const fees = (regular: number, late = 0) => ({regular, late})
+
+    it('nennt ohne Gebühren und Material nur Bestätigung und Änderbarkeit', () => {
+        expect(afterSubmitSteps({competitions: [], fees: fees(0)}, 'REGULAR')).toEqual([
+            'mail',
+            'changeable',
+        ])
+    })
+
+    it('kündigt die Rechnung an, sobald Meldegeld anfällt', () => {
+        expect(afterSubmitSteps({competitions: [], fees: fees(90)}, 'REGULAR')).toEqual([
+            'mail',
+            'changeable',
+            'invoice',
+        ])
+    })
+
+    it('sagt in der Nachmeldung, dass die Boote verbindlich sind', () => {
+        expect(afterSubmitSteps({competitions: [], fees: fees(0, 35)}, 'LATE')).toEqual([
+            'mail',
+            'binding',
+            'invoice',
         ])
     })
 })

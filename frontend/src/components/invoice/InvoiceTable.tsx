@@ -29,7 +29,7 @@ type Props = BaseEntityTableProps<InvoiceDto> & {
         paginationParameters: PaginationParameters,
     ) => RequestResult<PageResponse<InvoiceDto>, GetRegistrationInvoicesError, false>
     customTableActions?: ReactNode
-    emptyState?: {title: string}
+    emptyState?: {title: string; description?: string}
 }
 
 const InvoiceTable = (props: Props) => {

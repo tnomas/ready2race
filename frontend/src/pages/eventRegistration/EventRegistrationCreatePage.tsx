@@ -21,16 +21,18 @@ import {useEventAreaCrumb} from '../event/useEventPlace.ts'
 import EventRegistrationForm from '../../components/eventRegistration/EventRegistrationForm.tsx'
 import EventRegistrationProvider from '@contexts/eventRegistration/EventRegistrationProvider.tsx'
 import {useBlocker} from '@tanstack/react-router'
-import {Alert, Box, Button, Stack} from '@mui/material'
+import {Alert, AlertTitle, Box, Button, Stack, Typography} from '@mui/material'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {MaterialErrorKey, materialErrorKey} from '@components/material/materialErrors.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {shouldConfirmDiscard, shouldConfirmLeaving} from '@utils/entityDialog.ts'
 import {readSessionToken} from '@contexts/user/sessionToken.ts'
 import {
+    afterSubmitSteps,
     buildRegistrationSummary,
     RegistrationSummary,
     submitErrorKey,
+    templateToFormData,
 } from '@components/eventRegistration/eventRegistrationLogic.ts'
 import {
     activeMaterialOfferIds,
@@ -127,6 +129,7 @@ const EventRegistrationCreatePage = () => {
     const [submitting, setSubmitting] = useState(false)
     const submittingRef = useRef(false)
     const [submitError, setSubmitError] = useState<string | null>(null)
+    const submitErrorRef = useRef<HTMLDivElement>(null)
     const [submittedSummary, setSubmittedSummary] = useState<RegistrationSummary | null>(null)
     // Wettkämpfe, deren Materialwahl nach dem Speichern der Meldung nicht übernommen wurde.
     const [materialFailures, setMaterialFailures] = useState<MaterialSyncFailure[]>([])
@@ -194,8 +197,10 @@ const EventRegistrationCreatePage = () => {
                                       .join(', ') || '–',
                           })
                         : t(key)
-            feedback.error(message)
+            // Ein bleibender Hinweis über dem Formular statt einer Einblendung, die verschwindet
+            // und auf dem Telefon den Knopf verdeckt.
             setSubmitError(message)
+            requestAnimationFrame(() => submitErrorRef.current?.scrollIntoView({block: 'center'}))
         } else {
             // Die Anmeldung ist gespeichert; die Material-Anfragen hängen an ihren Meldungs-IDs
             // und werden erst danach geschrieben (Fehler melden sich je Meldung einzeln).
@@ -330,83 +335,7 @@ const EventRegistrationCreatePage = () => {
 
     const {reset} = formContext
     useEffect(() => {
-        if (data) {
-            const registrationInfo = data.info
-            const formData: EventRegistrationFormData = {
-                participants: data.upsertableRegistration.participants.map(p => ({
-                    ...p,
-                    competitionsSingle: [
-                        ...(p.competitionsSingle?.map(s => ({
-                            ...s,
-                            locked: false,
-                            isLate: registrationInfo?.state === 'LATE',
-                            materialOfferIds: activeMaterialOfferIds(s.materialRequests),
-                            ratingCategory:
-                                s.ratingCategory ??
-                                (registrationInfo?.competitionsSingle.find(
-                                    foo => foo.id === s.competitionId,
-                                )?.ratingCategoryRequired
-                                    ? ''
-                                    : 'none'),
-                        })) ?? []),
-                        ...(data.lockedRegistration.participants
-                            .find(lp => lp.id === p.id)
-                            ?.competitionsSingle.map(s => ({
-                                ...s,
-                                locked: true,
-                                // Gesperrte Meldungen laufen nicht in den Upsert mit ein, die
-                                // Auswahl wird nur der Vollständigkeit halber gesetzt.
-                                materialOfferIds: [],
-                                ratingCategory:
-                                    s.ratingCategory ??
-                                    (registrationInfo?.competitionsSingle.find(
-                                        foo => foo.id === s.competitionId,
-                                    )?.ratingCategoryRequired
-                                        ? ''
-                                        : 'none'),
-                            })) ?? []),
-                    ],
-                })),
-                competitionRegistrations: data.upsertableRegistration.competitionRegistrations.map(
-                    r => ({
-                        ...r,
-                        teams: [
-                            ...(r.teams?.map(t => ({
-                                ...t,
-                                locked: false,
-                                isLate: registrationInfo?.state === 'LATE',
-                                materialOfferIds: activeMaterialOfferIds(t.materialRequests),
-                                ratingCategory:
-                                    t.ratingCategory ??
-                                    (registrationInfo?.competitionsSingle.find(
-                                        foo => foo.id === r.competitionId,
-                                    )?.ratingCategoryRequired
-                                        ? ''
-                                        : 'none'),
-                            })) ?? []),
-                            ...(data.lockedRegistration.competitionRegistrations
-                                .find(cr => cr.competitionId === r.competitionId)
-                                ?.teams.map(t => ({
-                                    ...t,
-                                    locked: true,
-                                    // Gesperrte Meldungen laufen nicht in den Upsert mit ein, die
-                                    // Auswahl wird nur der Vollständigkeit halber gesetzt.
-                                    materialOfferIds: [],
-                                    ratingCategory:
-                                        t.ratingCategory ??
-                                        (registrationInfo?.competitionsSingle.find(
-                                            foo => foo.id === r.competitionId,
-                                        )?.ratingCategoryRequired
-                                            ? ''
-                                            : 'none'),
-                                })) ?? []),
-                        ],
-                    }),
-                ),
-                message: data.upsertableRegistration.message,
-            }
-            reset(formData)
-        }
+        if (data) reset(templateToFormData(data))
     }, [data, reset])
 
     if (templatePending) return <LoadingState />
@@ -423,7 +352,8 @@ const EventRegistrationCreatePage = () => {
                             ? t('event.registration.office.forClub', {
                                   club: forClub?.name ?? '…',
                               })
-                            : registrationInfo?.name
+                            : // Der Name der Veranstaltung steht schon in Kopfleiste und Pfad.
+                              undefined
                     }
                     breadcrumbs={buildEventTrail({
                         eventId,
@@ -450,12 +380,40 @@ const EventRegistrationCreatePage = () => {
                                         submittedSummary.fees.regular + submittedSummary.fees.late,
                                     ),
                                 }),
-                            t('event.registration.success.subtitle'),
                         ]
                             .filter(Boolean)
                             .join(' ')}
                         extra={
                             <Stack spacing={2} alignItems={'center'}>
+                                {/* Was jetzt passiert: Der Verein soll nicht raten müssen, ob
+                                    noch etwas zu tun ist. */}
+                                {submittedSummary && !forClubId && (
+                                    <Box sx={{textAlign: 'left', maxWidth: 480}}>
+                                        <Typography variant={'subtitle2'} component={'h3'}>
+                                            {t('event.registration.success.next.title')}
+                                        </Typography>
+                                        <Box
+                                            component={'ul'}
+                                            sx={{m: 0, mt: 0.5, pl: 2.5, color: 'text.secondary'}}>
+                                            {afterSubmitSteps(
+                                                submittedSummary,
+                                                registrationInfo?.state,
+                                            ).map(step => (
+                                                <Typography
+                                                    component={'li'}
+                                                    variant={'body2'}
+                                                    key={step}>
+                                                    {t(`event.registration.success.next.${step}`)}
+                                                </Typography>
+                                            ))}
+                                        </Box>
+                                    </Box>
+                                )}
+                                {forClubId && (
+                                    <Typography variant={'body2'} color={'text.secondary'}>
+                                        {t('event.registration.success.subtitle')}
+                                    </Typography>
+                                )}
                                 {materialFailures.length > 0 && (
                                     <Alert severity={'warning'} sx={{textAlign: 'left'}}>
                                         {t('material.registration.errorAfterSave', {
@@ -499,8 +457,9 @@ const EventRegistrationCreatePage = () => {
                                         <ButtonLink
                                             to={'/event/$eventId'}
                                             params={{eventId}}
+                                            search={{tab: 'registrations'}}
                                             variant={'contained'}>
-                                            {t('event.registration.success.toEvent')}
+                                            {t('event.registration.success.toMyEntry')}
                                         </ButtonLink>
                                     )}
                                     <Button
@@ -528,8 +487,16 @@ const EventRegistrationCreatePage = () => {
                             </Alert>
                         )}
                         {submitError && (
-                            <Alert severity={'error'} onClose={() => setSubmitError(null)}>
-                                {submitError}
+                            <Alert
+                                ref={submitErrorRef}
+                                severity={'error'}
+                                role={'alert'}
+                                onClose={() => setSubmitError(null)}
+                                sx={{scrollMarginTop: 96}}>
+                                <AlertTitle>
+                                    {t('event.registration.submitFailed.title')}
+                                </AlertTitle>
+                                {submitError} {t('event.registration.submitFailed.kept')}
                             </Alert>
                         )}
                         <EventRegistrationForm

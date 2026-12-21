@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest'
 import {
     competitionRegistrationActions,
     crewComplete,
+    crewRequirement,
     registrationEditWay,
 } from './registrationOfficeLogic.ts'
 
@@ -73,9 +74,9 @@ describe('registrationEditWay', () => {
     })
 
     it('gibt Vereinen nur die eigene Meldung und nur im offenen Zeitraum', () => {
-        expect(
-            registrationEditWay({scope: 'OWN', ownClub: true, registrationState: 'LATE'}),
-        ).toBe('FORM')
+        expect(registrationEditWay({scope: 'OWN', ownClub: true, registrationState: 'LATE'})).toBe(
+            'FORM',
+        )
         expect(
             registrationEditWay({scope: 'OWN', ownClub: false, registrationState: 'REGULAR'}),
         ).toBeNull()
@@ -95,5 +96,24 @@ describe('crewComplete', () => {
         expect(crewComplete(0, seats)).toBe(false)
         expect(crewComplete(3, seats)).toBe(false)
         expect(crewComplete(5, seats)).toBe(false)
+    })
+})
+
+describe('crewRequirement', () => {
+    it('zählt alle Plätze und merkt, ob ein Geschlecht vorgegeben ist', () => {
+        expect(
+            crewRequirement({countMales: 2, countFemales: 2, countNonBinary: 0, countMixed: 1}),
+        ).toEqual({total: 5, females: 2, males: 2, nonBinary: 0, mixed: 1, fixed: true})
+    })
+
+    it('nennt ohne Vorgabe nur die Zahl der Plätze', () => {
+        const need = crewRequirement({
+            countMales: 0,
+            countFemales: 0,
+            countNonBinary: 0,
+            countMixed: 4,
+        })
+        expect(need.total).toBe(4)
+        expect(need.fixed).toBe(false)
     })
 })

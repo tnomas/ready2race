@@ -1,6 +1,7 @@
 import type {
     EventRegistrationCompetitionDto,
     EventRegistrationInfoDto,
+    EventRegistrationTemplateDto,
     OpenForRegistrationType,
 } from '@api/types.gen.ts'
 import type {
@@ -9,6 +10,7 @@ import type {
     EventRegistrationParticipantFormData,
 } from '../../pages/eventRegistration/EventRegistrationCreatePage.tsx'
 import {materialSummaryLines, MaterialSummaryLine} from './materialChoice.ts'
+import {activeMaterialOfferIds} from './materialRegistrationLogic.ts'
 import {sortCompetitions} from './competitionListLogic.ts'
 
 /**
@@ -354,6 +356,8 @@ export type DescribedFieldError = {
     step: RegistrationStepKey
     /** Wen oder was der Fehler betrifft (Person, Wettkampf); fehlt, wenn unbekannt. */
     subject?: string
+    /** Der Fehler steht an einer neu angelegten Person, die noch keinen Namen hat. */
+    newParticipant?: boolean
     fieldLabelKey?: ErrorFieldLabelKey
     message?: string
 }
@@ -373,6 +377,7 @@ export const describeFieldError = (
     const fieldKey = [...parts].reverse().find(p => FIELD_LABELS[p] !== undefined)
     const fieldLabelKey = fieldKey ? FIELD_LABELS[fieldKey] : undefined
     let subject: string | undefined
+    let newParticipant = false
 
     if (parts[0] === 'participants') {
         const p = data.participants?.[Number(parts[1])]
@@ -382,7 +387,9 @@ export const describeFieldError = (
             const competition = single ? competitions.get(single.competitionId) : undefined
             subject = [name, competition?.name].filter(Boolean).join(' · ') || undefined
         } else {
-            subject = name || `#${Number(parts[1]) + 1}`
+            // Ohne Namen sagt die Oberfläche „Neue Person“ statt einer Listennummer.
+            subject = name || undefined
+            newParticipant = name === ''
         }
     } else if (parts[0] === 'competitionRegistrations') {
         const registration = data.competitionRegistrations?.[Number(parts[1])]
@@ -398,6 +405,7 @@ export const describeFieldError = (
         path: error.path,
         step,
         subject,
+        ...(newParticipant ? {newParticipant} : {}),
         fieldLabelKey:
             fieldLabelKey ??
             (step === 'summary' && parts[0] !== 'message'
@@ -471,3 +479,113 @@ export type RegistrationPhaseNotice = 'late' | 'closed' | null
 export const registrationPhaseNotice = (
     state: OpenForRegistrationType | undefined,
 ): RegistrationPhaseNotice => (state === 'LATE' ? 'late' : state === 'CLOSED' ? 'closed' : null)
+
+// ---------------------------------------------------------------------------------------------
+// Nach dem Absenden
+
+export type AfterSubmitStep = 'mail' | 'changeable' | 'binding' | 'invoice' | 'material'
+
+/**
+ * Was nach dem Absenden passiert, in der Reihenfolge, in der es den Verein betrifft: Bestätigung,
+ * bis wann er noch ändern kann (bzw. dass Nachmeldungen verbindlich sind), wann die Rechnung
+ * kommt und wer über angefragtes Leihmaterial entscheidet. Nur was zutrifft.
+ */
+export const afterSubmitSteps = (
+    summary: Pick<RegistrationSummary, 'competitions' | 'fees'>,
+    state: OpenForRegistrationType | undefined,
+): AfterSubmitStep[] => {
+    const requestsMaterial = summary.competitions.some(c =>
+        c.entries.some(e => e.material.some(m => m.change === 'new' || m.change === 'keep')),
+    )
+    return [
+        'mail',
+        state === 'LATE' ? 'binding' : 'changeable',
+        ...(summary.fees.regular + summary.fees.late > 0 ? (['invoice'] as const) : []),
+        ...(requestsMaterial ? (['material'] as const) : []),
+    ]
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ausgangsstand
+
+/**
+ * Der Stand des Servers als Formularwerte: änderbare und gesperrte (verbindliche) Einträge in
+ * einer Liste, gesperrte gekennzeichnet. Grundlage des Meldeformulars und der Liste „Ihre
+ * Meldungen“ auf der Zustandskarte.
+ */
+export const templateToFormData = (
+    data: EventRegistrationTemplateDto,
+): EventRegistrationFormData => {
+    const registrationInfo = data.info
+    return {
+        participants: data.upsertableRegistration.participants.map(p => ({
+            ...p,
+            competitionsSingle: [
+                ...(p.competitionsSingle?.map(s => ({
+                    ...s,
+                    locked: false,
+                    isLate: registrationInfo?.state === 'LATE',
+                    materialOfferIds: activeMaterialOfferIds(s.materialRequests),
+                    ratingCategory:
+                        s.ratingCategory ??
+                        (registrationInfo?.competitionsSingle.find(
+                            foo => foo.id === s.competitionId,
+                        )?.ratingCategoryRequired
+                            ? ''
+                            : 'none'),
+                })) ?? []),
+                ...(data.lockedRegistration.participants
+                    .find(lp => lp.id === p.id)
+                    ?.competitionsSingle.map(s => ({
+                        ...s,
+                        locked: true,
+                        // Gesperrte Meldungen laufen nicht in den Upsert mit ein, die
+                        // Auswahl wird nur der Vollständigkeit halber gesetzt.
+                        materialOfferIds: [],
+                        ratingCategory:
+                            s.ratingCategory ??
+                            (registrationInfo?.competitionsSingle.find(
+                                foo => foo.id === s.competitionId,
+                            )?.ratingCategoryRequired
+                                ? ''
+                                : 'none'),
+                    })) ?? []),
+            ],
+        })),
+        competitionRegistrations: data.upsertableRegistration.competitionRegistrations.map(r => ({
+            ...r,
+            teams: [
+                ...(r.teams?.map(t => ({
+                    ...t,
+                    locked: false,
+                    isLate: registrationInfo?.state === 'LATE',
+                    materialOfferIds: activeMaterialOfferIds(t.materialRequests),
+                    ratingCategory:
+                        t.ratingCategory ??
+                        (registrationInfo?.competitionsSingle.find(
+                            foo => foo.id === r.competitionId,
+                        )?.ratingCategoryRequired
+                            ? ''
+                            : 'none'),
+                })) ?? []),
+                ...(data.lockedRegistration.competitionRegistrations
+                    .find(cr => cr.competitionId === r.competitionId)
+                    ?.teams.map(t => ({
+                        ...t,
+                        locked: true,
+                        // Gesperrte Meldungen laufen nicht in den Upsert mit ein, die
+                        // Auswahl wird nur der Vollständigkeit halber gesetzt.
+                        materialOfferIds: [],
+                        ratingCategory:
+                            t.ratingCategory ??
+                            (registrationInfo?.competitionsSingle.find(
+                                foo => foo.id === r.competitionId,
+                            )?.ratingCategoryRequired
+                                ? ''
+                                : 'none'),
+                    })) ?? []),
+            ],
+        })),
+        message: data.upsertableRegistration.message,
+    }
+}

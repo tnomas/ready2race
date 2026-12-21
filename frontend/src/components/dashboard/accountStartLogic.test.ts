@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {accountKind, startTarget} from './accountStartLogic'
+import {accountKind, isClubAccount, startTarget} from './accountStartLogic'
 
 const none = {readsEvents: false, hasClub: false, hasMaterialProvider: false}
 
@@ -25,6 +25,25 @@ describe('startTarget', () => {
         })
     })
     it('führt ohne gemerkte Veranstaltung in die Liste', () => {
-        expect(startTarget({...none, hasClub: true}, null)).toEqual({to: 'events'})
+        expect(startTarget({...none, readsEvents: true}, null)).toEqual({to: 'events'})
+    })
+})
+
+describe('Vereinskonto', () => {
+    const club = {readsEvents: true, hasClub: true, hasMaterialProvider: false}
+
+    it('landet auf der Übersicht, auch mit gemerkter Veranstaltung', () => {
+        expect(isClubAccount(club)).toBe(true)
+        expect(startTarget(club, 'e1')).toEqual({to: 'dashboard'})
+        expect(startTarget(club, null)).toEqual({to: 'dashboard'})
+    })
+
+    it('gilt nicht für Konten mit Blick auf alle Veranstaltungen oder mit Anbieter', () => {
+        expect(isClubAccount({...club, readsAllEvents: true})).toBe(false)
+        expect(isClubAccount({...club, hasMaterialProvider: true})).toBe(false)
+        expect(startTarget({...club, readsAllEvents: true}, 'e1')).toEqual({
+            to: 'event',
+            eventId: 'e1',
+        })
     })
 })
