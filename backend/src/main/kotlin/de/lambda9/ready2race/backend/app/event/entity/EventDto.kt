@@ -88,4 +88,9 @@ data class EventDto(
      * in dieser Veranstaltung nirgends.
      */
     val apps: List<EventAppKey>,
+    /**
+     * Testveranstaltung (ADR-0135): nie öffentlich, keine Rechnungen, keine Mails, samt allen Daten
+     * löschbar. Steht beim Anlegen fest und ändert sich danach nicht.
+     */
+    val test: Boolean = false,
 )

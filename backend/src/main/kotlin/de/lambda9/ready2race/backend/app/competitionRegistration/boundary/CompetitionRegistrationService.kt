@@ -464,7 +464,8 @@ object CompetitionRegistrationService {
                     )
                 }
 
-                EmailService.enqueue(
+                EmailService.enqueueForEvent(
+                    eventId = event.id,
                     recipient = recipient.email,
                     content = content,
                 )
@@ -726,7 +727,8 @@ object CompetitionRegistrationService {
                 )
             }
 
-            !EmailService.enqueue(
+            !EmailService.enqueueForEvent(
+                eventId = event.id,
                 recipient = participantEmail,
                 content = content,
             )

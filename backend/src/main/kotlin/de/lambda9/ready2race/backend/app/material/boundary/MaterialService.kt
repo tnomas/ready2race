@@ -683,7 +683,7 @@ object MaterialService {
                     )
                 }
 
-                EmailService.enqueue(recipient = email, content = content).map { }
+                EmailService.enqueueForEvent(eventId = eventId, recipient = email, content = content).map { }
             }
         }
     }

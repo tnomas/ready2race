@@ -67,6 +67,9 @@ object EventSettingsService {
         check = { record ->
             if (request.challengeResultType != null && record.challengeEvent != true) {
                 KIO.fail(EventError.ChallengeResultTypeNotAllowed)
+            } else if (request.published == true && record.test == true) {
+                // Die Sperre liegt auch als Bedingung an der Tabelle; hier bekommt sie ihre Antwort.
+                KIO.fail(EventError.TestEvent)
             } else {
                 KIO.unit
             }

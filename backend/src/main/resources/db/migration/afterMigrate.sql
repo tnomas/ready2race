@@ -718,6 +718,8 @@ select e.id,
        e.show_breaks_on_public_boards,
        e.public_results_visibility,
        e.results_require_release,
+       -- Testveranstaltung (V202612212300, ADR-0135): nie öffentlich, keine Rechnungen, keine Mails.
+       e.test,
        e.execution_auto_refresh,
        e.execution_auto_refresh_seconds,
        e.cross_club_registration,

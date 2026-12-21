@@ -35,6 +35,7 @@ fun CreateEventRequest.toRecord(userId: UUID, organizer: UUID): App<Nothing, Eve
                 lateRegistrationAvailableTo = lateRegistrationAvailableTo,
                 invoicePrefix = invoicePrefix,
                 published = published,
+                test = test,
                 paymentDueBy = paymentDueBy,
                 latePaymentDueBy = latePaymentDueBy,
                 mixedTeamTerm = mixedTeamTerm,
@@ -111,6 +112,7 @@ fun EventViewRecord.eventDto(scope: Privilege.Scope?, userClubId: UUID?, invoice
         lastEventDay = lastEventDay,
         organizerId = organizer!!,
         apps = EventAppKey.fromColumn(apps),
+        test = test ?: false,
     )
 )
 

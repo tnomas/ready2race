@@ -7,6 +7,8 @@ import {
     formDataBodySerializer,
 } from '@hey-api/client-fetch'
 import type {
+    GetInstanceError,
+    GetInstanceResponse,
     UserLoginData,
     UserLoginError,
     UserLoginResponse,
@@ -181,6 +183,9 @@ import type {
     DeleteEventData,
     DeleteEventError,
     DeleteEventResponse,
+    DuplicateEventData,
+    DuplicateEventError,
+    DuplicateEventResponse,
     UpdateEventSetupData,
     UpdateEventSetupError,
     UpdateEventSetupResponse,
@@ -1482,6 +1487,18 @@ import type {
 
 export const client = createClient(createConfig())
 
+/**
+ * Kennzeichnung der Installation (ADR-0135), ohne Anmeldung.
+ */
+export const getInstance = <ThrowOnError extends boolean = false>(
+    options?: OptionsLegacyParser<unknown, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<GetInstanceResponse, GetInstanceError, ThrowOnError>({
+        ...options,
+        url: '/instance',
+    })
+}
+
 export const userLogin = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<UserLoginData, ThrowOnError>,
 ) => {
@@ -2292,12 +2309,31 @@ export const getEvent = <ThrowOnError extends boolean = false>(
     })
 }
 
+/**
+ * Löscht die Veranstaltung mit allem, was an ihr hängt (ADR-0135). Eine Testveranstaltung immer, auch mit Meldungen, Läufen und Ergebnissen; eine echte nur ohne Meldungen (sonst 409 EVENT_HAS_REGISTRATIONS).
+ */
 export const deleteEvent = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DeleteEventData, ThrowOnError>,
 ) => {
     return (options?.client ?? client).delete<DeleteEventResponse, DeleteEventError, ThrowOnError>({
         ...options,
         url: '/event/{eventId}',
+    })
+}
+
+/**
+ * Dupliziert die Veranstaltung beim selben Ausrichter (ADR-0135), Recht CREATE EVENT beim Ausrichter. Kopiert wird der Aufbau: Stammdaten und Einstellungen, Tage, Wettkämpfe mit Gebühren, Besetzung und Rundenaufbau, Wertungskategorien, Bedingungen, Zeitnahme (Ton-Sätze, Zeitnahmetypen, Posten, Profile), Boards und Stream-Szenen, Zeitplan, Aufgaben, Schichten, Materialangebote. Nicht kopiert: Läufe und Ergebnisse, Rechnungen, Team, Geräte-Links, Materialanfragen, Dokumente; Meldungen nur mit `withRegistrations` in eine Testveranstaltung. Die Kopie ist unveröffentlicht.
+ */
+export const duplicateEvent = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<DuplicateEventData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        DuplicateEventResponse,
+        DuplicateEventError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/duplicate',
     })
 }
 

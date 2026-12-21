@@ -127,16 +127,53 @@ object EventService {
         noData
     }
 
+    /**
+     * Löscht die Veranstaltung mit allem, was an ihr hängt (ADR-0135). Eine Testveranstaltung immer; eine
+     * echte nur, solange sie keine Meldungen hat – Meldungen, Läufe und Ergebnisse einer echten
+     * Veranstaltung gehen nicht mit einem Klick verloren.
+     */
     fun deleteEvent(
         id: UUID,
     ): App<EventError, ApiResponse.NoData> = KIO.comprehension {
-        val deleted = !EventRepo.delete(id).orDie()
-
-        if (deleted < 1) {
-            KIO.fail(EventError.NotFound)
-        } else {
-            noData
+        val event = !EventRepo.get(id).orDie().onNullFail { EventError.NotFound }
+        if (event.test != true) {
+            val registered = !EventRepo.hasRegistrations(id).orDie()
+            !KIO.failOn(registered) { EventError.HasRegistrations }
         }
+        !EventPurgeRepo.purge(id).orDie()
+        noData
+    }
+
+    /**
+     * Dupliziert eine Veranstaltung beim selben Ausrichter (ADR-0135). Was kopiert wird, steht an einer
+     * Stelle: [EventCopyRepo]. Die Kopie ist unveröffentlicht; alle Termine wandern um den Abstand
+     * zwischen dem bisherigen und dem neuen ersten Veranstaltungstag.
+     */
+    fun duplicateEvent(
+        sourceId: UUID,
+        request: DuplicateEventRequest,
+        userId: UUID,
+    ): App<EventError, ApiResponse.Created> = KIO.comprehension {
+        !EventRepo.exists(sourceId).orDie().onFalseFail { EventError.NotFound }
+        !KIO.failOn(request.withRegistrations && !request.test) { EventError.RegistrationsOnlyIntoTestEvent }
+
+        val sourceFirstDay = !EventRepo.firstDay(sourceId).orDie()
+        val offsetDays = EventCopyLogic.offsetDays(sourceFirstDay, request.firstDay)
+
+        val newId = UUID.randomUUID()
+        !EventCopyRepo.copy(
+            sourceId,
+            EventCopyRepo.Plan(
+                newId = newId,
+                name = request.name,
+                test = request.test,
+                offsetDays = offsetDays,
+                withRegistrations = request.withRegistrations,
+                userId = userId,
+                now = LocalDateTime.now(),
+            ),
+        ).orDie()
+        KIO.ok(ApiResponse.Created(newId))
     }
 
     fun checkEventExisting(

@@ -93,7 +93,8 @@ object EventParticipantService {
             )
         }
 
-        !EmailService.enqueue(
+        !EmailService.enqueueForEvent(
+            eventId = eventId,
             recipient = participant.email!!,
             content = content,
         )

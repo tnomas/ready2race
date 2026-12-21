@@ -39,6 +39,11 @@ In der `.env` mindestens ausfüllen:
   zeigen. Ohne den Schlüssel gilt der `Host`-Kopf der Anfrage, den ein Client
   frei wählen kann; in Produktion also immer setzen.
 
+Für ein **Testsystem** zusätzlich `INSTANCE_LABEL=Testsystem` in die `.env`
+schreiben: Dann steht auf jeder Seite ein schmales Band „Testsystem – Daten
+können jederzeit gelöscht werden“, das sich nicht wegklicken lässt. Auf dem
+Echtsystem fehlt der Schlüssel oder bleibt leer.
+
 Dann bauen und starten:
 
 ```bash

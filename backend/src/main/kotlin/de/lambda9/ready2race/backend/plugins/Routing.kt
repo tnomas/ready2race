@@ -45,6 +45,7 @@ import de.lambda9.ready2race.backend.app.workType.boundary.workType
 import de.lambda9.ready2race.backend.config.Config
 import de.lambda9.ready2race.backend.dev.devRoutes
 import de.lambda9.ready2race.backend.health.health
+import de.lambda9.ready2race.backend.health.instance
 import io.ktor.server.application.*
 import io.ktor.server.plugins.swagger.*
 import io.ktor.server.routing.*
@@ -55,6 +56,7 @@ fun Application.configureRouting(config: Config, env: JEnv) {
             swaggerUI(path = "documentation")
             devRoutes(config)
             health()
+            instance(config)
             auth()
             user()
             staff()

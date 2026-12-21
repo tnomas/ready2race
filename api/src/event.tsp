@@ -23,6 +23,9 @@ model EventDto {
   // Aktivierte Apps (ADR-0125), Regattabüro immer dabei; immer gesendet, optional nur für den Stand vor C1
   // (dann gelten alle als aktiviert).
   apps?: EventAppKey[];
+  // Testveranstaltung (ADR-0135): nie öffentlich, keine Rechnungen, keine Mails, samt allen Daten löschbar.
+  // Steht beim Anlegen bzw. Duplizieren fest und ändert sich nicht.
+  test?: boolean;
 }
 
 // Wählbare Apps einer Veranstaltung: die Kennungen des App-Verzeichnisses (ADR-0125). Aktivierung ist
@@ -38,7 +41,25 @@ model CreateEventRequest {
   challengeEvent: boolean;
   // Ohne Angabe nur das Regattabüro (Design 8); das Regattabüro ist immer dabei.
   apps?: EventAppKey[];
+  // Als Testveranstaltung anlegen (ADR-0135); zusammen mit published 422.
+  test?: boolean;
   // weitere Felder optional, siehe documentation.yaml
+}
+
+// Duplizieren (ADR-0135): Die Kopie trägt den Aufbau der Quelle und ist unveröffentlicht. firstDay verschiebt
+// alle Termine um den Abstand zum bisherigen ersten Veranstaltungstag. Meldungen reisen nur mit
+// withRegistrations in eine Testveranstaltung (sonst 400); Läufe, Ergebnisse, Rechnungen, Team, Geräte-Links,
+// Materialanfragen und Dokumente nie.
+model DuplicateEventRequest {
+  name: string;
+  firstDay?: plainDate;
+  test?: boolean;
+  withRegistrations?: boolean;
+}
+
+// GET /instance, ohne Anmeldung: Kennzeichnung der Installation (INSTANCE_LABEL), etwa „Testsystem“.
+model InstanceDto {
+  label?: string;
 }
 
 // Abschnitte der Veranstaltung (ADR-0119). Teil-Update: fehlend oder null = unverändert; nullbare Felder leert
@@ -145,12 +166,16 @@ interface EventRoutes {
   @put @route("/{eventId}/settings/cash") updateEventCashSettings(@path eventId: string, @body request: EventCashSettingsRequest): void;
   @put @route("/{eventId}/settings/displays") updateEventDisplaysSettings(@path eventId: string, @body request: EventDisplaysSettingsRequest): void;
 
-  // Delete event
+  // Delete event. Eine Testveranstaltung immer und mit allem (Meldungen, Läufe, Ergebnisse); eine echte nur
+  // ohne Meldungen, sonst 409 EVENT_HAS_REGISTRATIONS (ADR-0135).
   @delete
   @route("/{eventId}")
   deleteEvent(
     @path eventId: string, // UUID
   ): void;
+
+  // Duplizieren beim selben Ausrichter, Recht CREATE EVENT beim Ausrichter (ADR-0135). Antwort: Kennung der Kopie.
+  @post @route("/{eventId}/duplicate") duplicateEvent(@path eventId: string, @body request: DuplicateEventRequest): string;
 
   // Fixiert die Meldungen: vergibt je Wettkampf die Meldungsnummern (team_number), aus denen die
   // erste Runde ihre Setzliste ordnet. keepNumbers behält vergebene Nummern; Meldungen, die schon

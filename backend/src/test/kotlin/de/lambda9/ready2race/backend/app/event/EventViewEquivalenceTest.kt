@@ -50,6 +50,7 @@ class EventViewEquivalenceTest {
                    e.show_breaks_on_public_boards,
                    e.public_results_visibility,
                    e.results_require_release,
+                   e.test,
                    e.execution_auto_refresh,
                    e.execution_auto_refresh_seconds,
                    e.cross_club_registration,

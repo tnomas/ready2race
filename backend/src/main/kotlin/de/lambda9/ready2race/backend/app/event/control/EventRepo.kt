@@ -98,6 +98,19 @@ object EventRepo {
 
     fun getPublished(id: UUID) = EVENT.selectOne({ PUBLISHED }) { ID.eq(id) }
 
+    /** Testveranstaltung (ADR-0135)? Eine unbekannte Veranstaltung ist keine. */
+    fun isTest(id: UUID): JIO<Boolean> = Jooq.query {
+        select(EVENT.TEST).from(EVENT).where(EVENT.ID.eq(id)).fetchOne(EVENT.TEST) ?: false
+    }
+
+    fun firstDay(id: UUID): JIO<java.time.LocalDate?> = Jooq.query {
+        select(DSL.min(EVENT_DAY.DATE)).from(EVENT_DAY).where(EVENT_DAY.EVENT.eq(id)).fetchOne()?.value1()
+    }
+
+    fun hasRegistrations(id: UUID): JIO<Boolean> = Jooq.query {
+        fetchExists(EVENT_REGISTRATION, EVENT_REGISTRATION.EVENT.eq(id))
+    }
+
     fun update(record: EventRecord, f: EventRecord.() -> Unit) = EVENT.update(record, f)
 
     fun delete(id: UUID) = EVENT.delete { ID.eq(id) }

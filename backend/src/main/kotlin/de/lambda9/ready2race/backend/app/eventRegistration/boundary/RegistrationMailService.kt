@@ -74,8 +74,11 @@ object RegistrationMailService {
 
         !KIO.failOn(selected.isEmpty() && extraAddresses.isEmpty()) { EventRegistrationError.MailWithoutRecipients }
 
+        // Gezählt wird, was wirklich eingereiht wurde: In einer Testveranstaltung ist das nichts (ADR-0135).
+        var enqueued = 0
         selected.forEach { recipient ->
-            !enqueue(
+            if (!enqueue(
+                eventId = eventId,
                 address = recipient.email!!,
                 request = request,
                 eventName = event.name!!,
@@ -83,11 +86,12 @@ object RegistrationMailService {
                 clubName = recipient.clubName,
                 attachments = attachments,
                 userId = userId,
-            )
+            ) != null) enqueued++
         }
 
         extraAddresses.forEach { address ->
-            !enqueue(
+            if (!enqueue(
+                eventId = eventId,
                 address = address,
                 request = request,
                 eventName = event.name!!,
@@ -95,13 +99,14 @@ object RegistrationMailService {
                 clubName = "",
                 attachments = attachments,
                 userId = userId,
-            )
+            ) != null) enqueued++
         }
 
-        KIO.ok(ApiResponse.Dto(RegistrationMailResultDto(enqueued = selected.size + extraAddresses.size)))
+        KIO.ok(ApiResponse.Dto(RegistrationMailResultDto(enqueued = enqueued)))
     }
 
     private fun enqueue(
+        eventId: UUID,
         address: String,
         request: RegistrationMailRequest,
         eventName: String,
@@ -109,14 +114,15 @@ object RegistrationMailService {
         clubName: String,
         attachments: List<EmailAttachment>,
         userId: UUID,
-    ): App<Nothing, UUID> {
+    ): App<Nothing, UUID?> {
 
         fun fill(text: String) = text
             .replace(EmailTemplatePlaceholder.RECIPIENT.key, recipientName)
             .replace(EmailTemplatePlaceholder.CLUB.key, clubName)
             .replace(EmailTemplatePlaceholder.EVENT.key, eventName)
 
-        return EmailService.enqueue(
+        return EmailService.enqueueForEvent(
+            eventId = eventId,
             recipient = address,
             content = EmailContent(
                 subject = fill(request.subject),

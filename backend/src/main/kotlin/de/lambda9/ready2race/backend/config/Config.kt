@@ -57,6 +57,11 @@ data class Config(
      * `X-Forwarded-For` wird ignoriert. Siehe [de.lambda9.ready2race.backend.plugins.clientAddress].
      */
     val trustedProxyHops: Int = 0,
+    /**
+     * Kennzeichnung der Installation (`INSTANCE_LABEL`), etwa „Testsystem“. Gesetzt zeigt die Oberfläche
+     * auf jeder Seite ein Band, dass hier nichts von Dauer ist (ADR-0135). `null` heißt: kein Band.
+     */
+    val instanceLabel: String? = null,
 ) {
 
     enum class Mode {
@@ -379,6 +384,8 @@ data class Config(
                 !KIO.fail(ParseEnvError.UnparsableValue("TRUSTED_PROXY_HOPS", trustedProxyHops.toString(), Int::class))
             }
 
+            val instanceLabel = (!optional("INSTANCE_LABEL") { it.trim() })?.takeIf { it.isNotEmpty() }
+
             val config = Config(
                 mode = mode,
                 http = http,
@@ -392,6 +399,7 @@ data class Config(
                 frontendOrigins = frontendOrigins,
                 timezone = timezone,
                 trustedProxyHops = trustedProxyHops,
+                instanceLabel = instanceLabel,
             )
 
             if (frontendOrigins == null && (mode == Mode.PROD || mode == Mode.STAGING)) {

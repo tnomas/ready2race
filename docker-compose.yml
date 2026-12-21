@@ -47,6 +47,8 @@ services:
       # nginx im Dienst web hängt die Client-Adresse an X-Forwarded-For an. Steht ein weiterer
       # Reverse-Proxy (Caddy, Traefik, nginx des Hosters) davor, in .env auf 2 setzen.
       TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      # Kennzeichnung eines Testsystems; leer = kein Band in der Oberfläche.
+      INSTANCE_LABEL: ${INSTANCE_LABEL:-}
     volumes:
       - static-data:/data/static
     depends_on:

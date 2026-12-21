@@ -1551,6 +1551,10 @@ export type ContactInformationRequest = {
  * Pflicht sind nur `name` und `challengeEvent` (bei Challenge zusätzlich `challengeResultType`); alle Schalter haben Vorgaben (aus bzw. FINISHED_ONLY), ADR-0119.
  */
 export type CreateEventRequest = {
+    /**
+     * Als Testveranstaltung anlegen (ADR-0135); zusammen mit `published` 422. Vorgabe aus.
+     */
+    test?: boolean
     name: string
     description?: string
     location?: string
@@ -1663,6 +1667,22 @@ export type DocumentTypeDto = {
 export type Duplicate = {
     value: unknown
     count: number
+}
+
+export type DuplicateEventRequest = {
+    name: string
+    /**
+     * Neuer erster Veranstaltungstag. Alle Termine (Tage, Betrieb ab, Meldezeitraum, Zahlungsziele, Zeitplan, Schichten, Aufgaben) wandern um den Abstand zum bisherigen ersten Tag. Ohne Angabe oder ohne Tage an der Quelle bleiben sie stehen.
+     */
+    firstDay?: string
+    /**
+     * Die Kopie ist eine Testveranstaltung (ADR-0135). Vorgabe aus.
+     */
+    test?: boolean
+    /**
+     * Meldungen mitkopieren; nur zusammen mit `test` (sonst 400). Vorgabe aus.
+     */
+    withRegistrations?: boolean
 }
 
 /**
@@ -1846,6 +1866,8 @@ export type ErrorCode =
     | 'COMPETITION_REGISTRATION_RATING_CATEGORY_MISSING'
     | 'COMPETITION_REGISTRATION_AGE_RESTRICTION'
     | 'COMPETITION_REGISTRATION_ROUND_EXISTING'
+    | 'EVENT_IS_TEST'
+    | 'EVENT_HAS_REGISTRATIONS'
     | 'EXPORT_BUNDLE_DUPLICATE_DOCUMENT'
     | 'EXPORT_BUNDLE_PLACEHOLDER_NOT_REMOVABLE'
     | 'EXPORT_BUNDLE_ORDER_MISMATCH'
@@ -1972,6 +1994,10 @@ export type EventDocumentTypeRequest = {
 }
 
 export type EventDto = {
+    /**
+     * Testveranstaltung (ADR-0135): nie öffentlich (lässt sich nicht veröffentlichen), erzeugt keine Rechnungen, reiht keine Mails ein und lässt sich samt allen Daten löschen. Steht beim Anlegen bzw. Duplizieren fest und ändert sich nicht.
+     */
+    test?: boolean
     id: string
     name: string
     description?: string
@@ -2658,6 +2684,13 @@ export type ImportRowStatus =
     | 'MATCH_NOT_FOUND'
     | 'AMBIGUOUS'
     | 'DUPLICATE'
+
+export type InstanceDto = {
+    /**
+     * Kennzeichnung der Installation (`INSTANCE_LABEL`), etwa „Testsystem“; fehlt auf einem Echtsystem.
+     */
+    label?: string | null
+}
 
 export type Invalid =
     | string
@@ -6451,6 +6484,10 @@ export type WorkTypeUpsertDto = {
     maxUser?: number
 }
 
+export type GetInstanceResponse = InstanceDto
+
+export type GetInstanceError = ApiError
+
 export type UserLoginData = {
     body: LoginRequest
 }
@@ -7197,6 +7234,17 @@ export type DeleteEventData = {
 export type DeleteEventResponse = void
 
 export type DeleteEventError = BadRequestError | ApiError
+
+export type DuplicateEventData = {
+    body: DuplicateEventRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type DuplicateEventResponse = string
+
+export type DuplicateEventError = BadRequestError | ApiError | UnprocessableEntityError
 
 export type UpdateEventSetupData = {
     body: EventSetupRequest

@@ -102,6 +102,7 @@ class OrganizerListSeparationTest {
         "GET /documentation" to Kind.PUBLIC,
         "GET /documentation/documentation.yaml" to Kind.PUBLIC,
         "GET /health" to Kind.PUBLIC,
+        "GET /instance" to Kind.PUBLIC,
         "GET /event/public" to Kind.PUBLIC,
         // Ausrichter mit veröffentlichter Veranstaltung (Wurzel `/`, ADR-0127).
         "GET /organizer/public" to Kind.PUBLIC,

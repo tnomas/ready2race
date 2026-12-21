@@ -205,6 +205,8 @@ object InvoiceService {
     ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
 
         val event = !EventRepo.get(eventId).orDie().onNullFail { EventError.NotFound }
+        // Die eine Stelle, an der Rechnungen entstehen: Eine Testveranstaltung erzeugt keine (ADR-0135).
+        !KIO.failOn(event.test == true) { EventError.TestEvent }
         val type = request.type
 
         !KIO.failOn(
@@ -416,7 +418,8 @@ object InvoiceService {
                                 )
                             }
 
-                            EmailService.enqueue(
+                            EmailService.enqueueForEvent(
+                                eventId = event.id,
                                 recipient = recipient.email,
                                 content = content,
                                 attachments = listOf(

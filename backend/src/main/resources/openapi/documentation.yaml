@@ -13,6 +13,20 @@ info:
   version: 0.0.1
 
 paths:
+  /instance:
+    get:
+      operationId: getInstance
+      description: Kennzeichnung der Installation (ADR-0135), ohne Anmeldung.
+      security: []
+      responses:
+        200:
+          description: Instance information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceDto'
+        500:
+          $ref: '#/components/responses/500'
   /login:
     post:
       operationId: userLogin
@@ -1510,6 +1524,10 @@ paths:
           $ref: '#/components/responses/500'
     delete:
       operationId: deleteEvent
+      description: >-
+        Löscht die Veranstaltung mit allem, was an ihr hängt (ADR-0135). Eine Testveranstaltung immer, auch
+        mit Meldungen, Läufen und Ergebnissen; eine echte nur ohne Meldungen (sonst 409
+        EVENT_HAS_REGISTRATIONS).
       responses:
         204:
           description: Event successfully deleted
@@ -1521,6 +1539,41 @@ paths:
           $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/duplicate:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    post:
+      operationId: duplicateEvent
+      description: >-
+        Dupliziert die Veranstaltung beim selben Ausrichter (ADR-0135), Recht CREATE EVENT beim Ausrichter.
+        Kopiert wird der Aufbau: Stammdaten und Einstellungen, Tage, Wettkämpfe mit Gebühren, Besetzung und
+        Rundenaufbau, Wertungskategorien, Bedingungen, Zeitnahme (Ton-Sätze, Zeitnahmetypen, Posten,
+        Profile), Boards und Stream-Szenen, Zeitplan, Aufgaben, Schichten, Materialangebote. Nicht kopiert:
+        Läufe und Ergebnisse, Rechnungen, Team, Geräte-Links, Materialanfragen, Dokumente; Meldungen nur
+        mit `withRegistrations` in eine Testveranstaltung. Die Kopie ist unveröffentlicht.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicateEventRequest'
+      responses:
+        201:
+          $ref: '#/components/responses/201'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        422:
+          $ref: '#/components/responses/422'
         500:
           $ref: '#/components/responses/500'
   /event/{eventId}/setup:
@@ -14699,6 +14752,8 @@ components:
         - COMPETITION_REGISTRATION_RATING_CATEGORY_MISSING
         - COMPETITION_REGISTRATION_AGE_RESTRICTION
         - COMPETITION_REGISTRATION_ROUND_EXISTING
+        - EVENT_IS_TEST
+        - EVENT_HAS_REGISTRATIONS
         - EXPORT_BUNDLE_DUPLICATE_DOCUMENT
         - EXPORT_BUNDLE_PLACEHOLDER_NOT_REMOVABLE
         - EXPORT_BUNDLE_ORDER_MISMATCH
@@ -15627,6 +15682,12 @@ components:
         - executionAutoRefresh
         - executionAutoRefreshSeconds
       properties:
+        test:
+          type: boolean
+          description: >-
+            Testveranstaltung (ADR-0135): nie öffentlich (lässt sich nicht veröffentlichen), erzeugt keine
+            Rechnungen, reiht keine Mails ein und lässt sich samt allen Daten löschen. Steht beim Anlegen
+            bzw. Duplizieren fest und ändert sich nicht.
         id:
           type: string
           format: uuid
@@ -15942,6 +16003,33 @@ components:
         enqueued:
           type: number
 
+    DuplicateEventRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        firstDay:
+          type: string
+          format: date
+          description: >-
+            Neuer erster Veranstaltungstag. Alle Termine (Tage, Betrieb ab, Meldezeitraum, Zahlungsziele,
+            Zeitplan, Schichten, Aufgaben) wandern um den Abstand zum bisherigen ersten Tag. Ohne Angabe
+            oder ohne Tage an der Quelle bleiben sie stehen.
+        test:
+          type: boolean
+          description: Die Kopie ist eine Testveranstaltung (ADR-0135). Vorgabe aus.
+        withRegistrations:
+          type: boolean
+          description: Meldungen mitkopieren; nur zusammen mit `test` (sonst 400). Vorgabe aus.
+    InstanceDto:
+      type: object
+      properties:
+        label:
+          type: string
+          nullable: true
+          description: Kennzeichnung der Installation (`INSTANCE_LABEL`), etwa „Testsystem“; fehlt auf einem Echtsystem.
     CreateEventRequest:
       type: object
       description: >-
@@ -15951,6 +16039,9 @@ components:
         - name
         - challengeEvent
       properties:
+        test:
+          type: boolean
+          description: Als Testveranstaltung anlegen (ADR-0135); zusammen mit `published` 422. Vorgabe aus.
         name:
           type: string
         description:

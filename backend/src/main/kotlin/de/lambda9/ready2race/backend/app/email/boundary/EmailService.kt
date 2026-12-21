@@ -35,6 +35,7 @@ import de.lambda9.tailwind.core.extensions.kio.onNullFail
 import de.lambda9.tailwind.core.extensions.kio.orDie
 import de.lambda9.tailwind.core.extensions.kio.recoverDefault
 import de.lambda9.tailwind.jooq.transact
+import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.activation.MimetypesFileTypeMap
 import jakarta.mail.util.ByteArrayDataSource
@@ -139,6 +140,39 @@ object EmailService {
         ).orDie()
 
         KIO.ok(id)
+    }
+
+    /**
+     * Jede Mail, die wegen einer Veranstaltung entsteht (Bestätigung, Rundmail, Rechnung, Urkunde,
+     * Zugangslink, Materialrückzug), geht durch diese Stelle – und genau hier bleibt sie liegen, wenn die
+     * Veranstaltung eine Testveranstaltung ist (ADR-0135). `null` heißt: nicht eingereiht.
+     *
+     * Wer [enqueue] unmittelbar ruft, steht in der Liste des `EventMailGateTest`; dort stehen nur
+     * Konto-Mails, die keiner Veranstaltung gehören.
+     */
+    fun enqueueForEvent(
+        eventId: UUID,
+        recipient: String,
+        content: EmailContent,
+        attachments: List<EmailAttachment> = emptyList(),
+        keepAfterSending: Duration = Duration.ZERO,
+        appUserId: UUID = SYSTEM_USER,
+        sender: MailSender = MailSender.OfRequest,
+    ): App<Nothing, UUID?> = App.comprehension {
+        val test = !EventRepo.isTest(eventId).orDie()
+        if (test) {
+            logger.info { "Mail not enqueued: event $eventId is a test event (subject: ${content.subject})" }
+            KIO.ok(null)
+        } else {
+            enqueue(
+                recipient = recipient,
+                content = content,
+                attachments = attachments,
+                keepAfterSending = keepAfterSending,
+                appUserId = appUserId,
+                sender = sender,
+            )
+        }
     }
 
     /**

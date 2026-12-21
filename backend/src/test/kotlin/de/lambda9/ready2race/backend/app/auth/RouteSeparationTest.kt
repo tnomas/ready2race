@@ -62,6 +62,7 @@ class RouteSeparationTest {
     private val exceptions: Map<String, String> = linkedMapOf(
         // Öffentlich oder für jedes Konto
         "GET /health" to "öffentlich: Healthcheck",
+        "GET /instance" to "öffentlich: Kennzeichnung der Installation (ADR-0135)",
         "GET /documentation" to "öffentlich: Swagger-UI",
         "GET /documentation/documentation.yaml" to "öffentlich: API-Beschreibung",
         "GET /login" to "eigene Sitzung",

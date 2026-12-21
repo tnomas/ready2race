@@ -338,7 +338,8 @@ object CertificateService {
             )
         }
 
-        !EmailService.enqueue(
+        !EmailService.enqueueForEvent(
+            eventId = event.id,
             recipient = participant.email!!,
             content = content,
             attachments = listOf(

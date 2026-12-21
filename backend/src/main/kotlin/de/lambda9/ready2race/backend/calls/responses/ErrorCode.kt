@@ -164,6 +164,11 @@ enum class ErrorCode {
     COMPETITION_REGISTRATION_AGE_RESTRICTION,
     COMPETITION_REGISTRATION_ROUND_EXISTING,
 
+    /** Die Veranstaltung ist eine Testveranstaltung: nicht veröffentlichen, keine Rechnungen (ADR-0135). */
+    EVENT_IS_TEST,
+    /** Eine echte Veranstaltung mit Meldungen wird nicht gelöscht (ADR-0135). */
+    EVENT_HAS_REGISTRATIONS,
+
     EXPORT_BUNDLE_DUPLICATE_DOCUMENT,
     EXPORT_BUNDLE_PLACEHOLDER_NOT_REMOVABLE,
     EXPORT_BUNDLE_ORDER_MISMATCH,

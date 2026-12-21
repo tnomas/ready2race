@@ -58,6 +58,7 @@ object RouteRights {
         Entry("DELETE /contact/{contactId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         Entry("DELETE /documentTemplate/{documentTemplateId}", listOf(UpdateEventGlobal), listOf(UpdateTemplateGlobal)),
         Entry("DELETE /event/{eventId}", listOf(DeleteEventGlobal), listOf(DeleteEventGlobal)),
+        Entry("POST /event/{eventId}/duplicate", listOf(CreateEventGlobal), listOf(CreateEventGlobal)),
         Entry("DELETE /event/{eventId}/boards/{boardId}", listOf(UpdateBoardGlobal, UpdateEventGlobal), listOf(UpdateBoardGlobal)),
         Entry("DELETE /event/{eventId}/competition/{competitionId}", listOf(UpdateEventGlobal), listOf(UpdateCompetitionGlobal)),
         Entry("DELETE /event/{eventId}/competition/{competitionId}/competitionExecution", listOf(UpdateEventGlobal), listOf(UpdateExecutionGlobal)),

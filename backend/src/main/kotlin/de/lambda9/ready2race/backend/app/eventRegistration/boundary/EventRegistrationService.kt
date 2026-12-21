@@ -470,7 +470,8 @@ object EventRegistrationService {
             }
         }
 
-        !EmailService.enqueue(
+        !EmailService.enqueueForEvent(
+            eventId = eventId,
             recipient = user.email!!,
             content = content,
             attachments = attachments

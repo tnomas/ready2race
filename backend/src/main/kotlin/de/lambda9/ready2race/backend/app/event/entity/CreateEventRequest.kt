@@ -50,6 +50,11 @@ data class CreateEventRequest(
      * Regattabüro ist immer dabei.
      */
     val apps: List<EventAppKey>? = null,
+    /**
+     * Als Testveranstaltung anlegen (ADR-0135): nie öffentlich, keine Rechnungen, keine Mails. Lässt sich
+     * später nicht mehr ändern; zusammen mit `published` 422.
+     */
+    val test: Boolean = false,
 
     // chainProgressionMode, autoCreateFollowingRounds, executionAutoRefresh und
     // executionAutoRefreshSeconds fehlen bewusst: Sie leben erst im Einstellungen-Tab einer
@@ -63,6 +68,7 @@ data class CreateEventRequest(
             this::location validate notBlank,
             this::invoicePrefix validate notBlank,
             this::mixedTeamTerm validate notBlank,
+            if (test && published) ValidationResult.Invalid.Message { "A test event cannot be published" } else ValidationResult.Valid,
             ValidationResult.oneOf(
                 ValidationResult.allOf(
                     this::challengeEvent validate isValue(true),
