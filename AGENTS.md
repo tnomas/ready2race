@@ -232,6 +232,14 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Verein sieht nur den Zustand; der Einladungsweg fragt nie nach Konten. Wie weit ein Konto in den Personenbestand
   eines Vereins sieht, entscheidet `OwnAccess.seesWholeClub` (sonst `PersonReach.RegisteredAt`: nur Personen mit
   Meldung zu Veranstaltungen des Ausrichters der Anfrage); neue Personen-Routen unter `/club/{clubId}` nutzen das.
+- **Duplizieren und Testveranstaltung (ADR-0135):** `POST /event/{id}/duplicate` kopiert den Aufbau einer Veranstaltung
+  serverseitig; was kopiert wird, steht nur in `EventCopyRepo` (eine neue Tabelle des Aufbaus dort eintragen, hängt sie
+  ohne Kaskade an der Veranstaltung, auch in `EventPurgeRepo`). `event.test` steht nach dem Anlegen fest: nie
+  veröffentlicht (Bedingung an der Tabelle, 409 `EVENT_IS_TEST`), kein Rechnungslauf, mit allen Daten löschbar; eine
+  echte Veranstaltung mit Meldungen löscht niemand (409 `EVENT_HAS_REGISTRATIONS`). **Mails einer Veranstaltung** reiht
+  nur `EmailService.enqueueForEvent` ein (dort bleibt die Mail einer Testveranstaltung liegen); `EmailService.enqueue`
+  unmittelbar rufen nur Konto-Mails (`EventMailGateTest`). `INSTANCE_LABEL` kennzeichnet ein Testsystem
+  (`GET /instance`, Band `InstanceBand`).
 - **Hintergrundjobs:** DB-Tabellen als Warteschlangen, Scheduler in `Application.kt`
   (E-Mail, Rechnungen, Urkunden, WebDAV, Startsequenzen, RaceClocker-Poll, Aufräumen).
 - **Auftritt und Absender (ADR-0126, ADR-0128):** `app/organizer/boundary/organizer.kt` (READ/UPDATE TEMPLATE beim
@@ -592,6 +600,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 |---|---|
 | Ausrichter (`organizer`) | Mandant: richtet Veranstaltungen aus und besitzt Kataloge, Vorlagen, Standards, eigene Rollen, Mailvorlagen, Rechnungen und den Rechnungszähler; Konten, Vereine, Personen und Materialanbieter gehören keinem Ausrichter. Der Bestand ist der erste Ausrichter (`FIRST_ORGANIZER`, ADR-0113) |
 | Veranstaltung (`event`) | Regatta/Wettkampftage mit Wettkämpfen, Meldungen, Dokumenten, Boards |
+| Testveranstaltung | Veranstaltung mit `event.test`: zum Proben, nie öffentlich, ohne Rechnungen und Mails, mit allem löschbar; entsteht beim Anlegen oder Duplizieren und wird nie zur echten; Kennzeichnung `TestEventChip` (ADR-0135) |
+| Duplizieren | Kopie des Aufbaus einer Veranstaltung beim selben Ausrichter mit verschobenen Terminen; Meldungen reisen nur in eine Testveranstaltung (ADR-0135) |
 | App | Arbeitsplatz in der Veranstaltung (Regattabüro, Zeitnahme, Schiedsrichter …); App-Verzeichnis `pages/event/eventApps.ts` (ADR-0112); je Veranstaltung aktiviert (`event.apps`, ADR-0125): eine abgeschaltete App erscheint nirgends, ihre Geräte-Links ruhen, ihre Daten bleiben |
 | Startseite der Veranstaltung | Einstieg in eine Veranstaltung mit Zustand je App (`EventStartPage`); „Betrieb“ gibt es nur noch als „Betrieb ab“ je Tag |
 | Zuweisung / Geltungsbereich | Konto + Rolle, plattformweit, beim Ausrichter oder an einer Veranstaltung; wirksamer Bereich = Minimum aus Privileg und Kontext: eigener (OWN) · Veranstaltung · Ausrichter · Plattform (ADR-0115) |
