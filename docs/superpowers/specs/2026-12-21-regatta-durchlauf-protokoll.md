@@ -170,3 +170,117 @@ frieren dann ein, Bildschirmfotos von Dialogen taugen nichts; geprüft wurde in 
 - „Zeitplan proben“ · Aufruf üben → Start simulieren → Zieleinlauf simulieren → „1 von 15 Läufen geübt“, es gibt
   „Fehlstart simulieren“, „Funkloch simulieren“, Verzögerung für den Rest des Tages · „Schließen“ fragt „Übung
   beenden?“ · der echte Zeitplan blieb unverändert · ok.
+
+## Etappe 4 – Renntag
+
+### 8. Schiedsrichter-Dashboard (a1-schiri)
+
+- „Aufrufen“ · Meldung „… aufgerufen – In Vorbereitung“, Karte wechselt · ok. Doppelklick sendet zwei Anfragen,
+  beide 204, ein Zustand · ok.
+- „Aufruf zurücknehmen“ fragt nach, Lauf wieder „Anstehend“ · ok.
+- Boot-Dialog (Rechnung offen, Nachweise, „Notiz hinzufügen“) · ok. Der M1x verlangt Check-in, Jasper Clausen hat
+  keinen Nachweis: Aufrufen warnt nicht, die Karte zeigt die Zeichen „Teilnahmebedingung offen“ und „Rechnung oder
+  Arena kritisch“ · ok (so gewollt: Hinweis, keine Sperre).
+- „In Klärung“ mit Grund, „Klärung aufheben“ · ok. Beobachtung: keine Erfolgsmeldung, der Grund steht nicht auf
+  der Karte.
+- „Start erfassen“ · setzt den Ist-Start des Laufs · ok, siehe aber N-9.
+- **N-14 (falsch, offen, Backend B-4):** „Lauf beenden“ im Dashboard beendet ohne Rückfrage (in der Durchführung
+  fragt derselbe Handgriff nach). Der Schiedsrichter kann das nicht zurücknehmen: „Beenden zurücknehmen“ gibt es nur
+  im Regattabüro und verlangt UPDATE EXECUTION (403 für den Job Schiedsrichter). Vorschlag: Rückfrage auch im
+  Dashboard, und Zurücknehmen mit dem Recht, das beenden darf.
+- **N-13 (hinderlich, offen):** Der Zeitstrahl nennt verknüpfte Läufe „Verknüpft“ und lässt den Wettkampf weg
+  („Finale, 23:34, Verknüpft“); die Karten zeigen Verein und „#3“, aber keine Namen. Vorschlag: „Anstehend“ wie
+  überall, Wettkampf-Kürzel in die Beschriftung.
+- Hinweis für alle erscheint als Banner · ok.
+
+### 9. Leitstand und Posten (a1-zeitnahme; Posten über Geräte-Link in zweitem Tab)
+
+- Leitstand › Geräte: Link je Posten teilen · ok. Posten-Seite öffnet ohne Anmeldung, das Gerät bleibt nach
+  Neuladen angemeldet · ok.
+- Start-Posten: große Taste „Start: 23:10 · …“ startet die Sequenz (201/204), Lauf „läuft“, Startmarken da · ok.
+- Ziel-Posten: Boot antippen nimmt Zeit und ordnet zu · ok. „Zuordnung bearbeiten“ › „Zuordnung lösen“ · ok;
+  anderes Boot wählen: die Liste nennt alle Boote aller Läufe (der laufende zuerst), ein Klick ordnet sofort um,
+  ohne Rückfrage · ok, aber leicht daneben getippt.
+- **N-15 (falsch, behoben in ff3b11736):** „Rückgängig machen“ stand auch am Geräte-Link, der Server lehnt es dort
+  ab (401) – der Knopf tat nichts. Er steht jetzt nur noch mit Anmeldung da. Am Geräte-Link gesehen.
+- **N-11 (hinderlich, behoben in f02d7c20e):** Lauftitel „Vorlauf Vorlauf 1“, „Finale Finale“ am Posten,
+  „Finale · Finale“ im Sprecher. Jetzt „Vorlauf 1“, „Finale“. An Ziel-Posten und Sprecher gesehen.
+- **N-16 (falsch, behoben in 76d970119):** Eine unzugeordnete Zeit aus dem W1x-Vorlauf (23:12) „wartete“ noch im
+  Finale (Start 23:30): Der erste Boots-Druck hätte ihr dieses Boot gegeben statt den Zieleinlauf zu nehmen. Als
+  wartend gilt jetzt nur eine Zeit ab dem Start der laufenden Läufe. Am Ziel-Posten gesehen.
+- **N-12 (hinderlich, offen):** Die Zeitenliste schreibt „#12“ für die laufende Nummer der Zeit und „#3“ für die
+  Startnummer des Boots nebeneinander; die laufenden Nummern ändern sich nach dem Neuladen. Vorschlag: Startnummer
+  als „Nr. 3“, laufende Nummer weglassen oder fest machen.
+- Leitstand › Zeiten: Marken vom Geräte-Link tragen die Quelle „Hardware“ · Beobachtung (gemeint ist „Gerät“).
+- Leitstand › Ergebnisse › „Zeit bearbeiten“: DNF mit Grund; Zeitstrafe 5 s „Bojenberührung“ → „4:10.3 inkl. 5 s“,
+  Platz bleibt nach Zeit · ok.
+- **N-10 (hinderlich, offen):** Die Ergebnistabelle des Leitstands sortiert nach Startnummer über alle Läufe und
+  gruppiert nicht nach Lauf; bei 15 Läufen sucht man. Vorschlag: nach Lauf gruppieren, laufender Lauf oben.
+- **Per API mit Geräte-Token:** dieselbe Marke zweimal gesendet → eine Marke (idempotent) · ok. Ziel-Token schreibt
+  am Start-Posten → 401 · ok. Fehlstart mit Geräte-Token → 401 · ok; mit Anmeldung → Startmarken zurückgezogen,
+  Lauf wieder offen, Neustart · ok. Zwei Zielzeiten für ein Boot → die erste nach dem Start zählt, kein Hinweis.
+  Zielzeit für ein Boot eines nicht gestarteten Laufs wird angenommen (Boot gilt als „im Ziel“).
+- **N-8 (hinderlich, offen, Backend B-5):** Zwei Boote 50 ms auseinander (4:05.350 / 4:05.300) stehen bei
+  Genauigkeit Zehntel beide mit 4:05.3 auf Platz 1, obwohl die Reihenfolge gemessen ist. Vorschlag: bei gleicher
+  angezeigter Zeit nach der gemessenen ordnen oder den Lauf als „zeitgleich, bitte prüfen“ kennzeichnen.
+- **N-9 (hinderlich, offen, Backend B-6):** Start vergessen (W2x Finale): Zielzeiten ohne Start ergeben keine Zeit,
+  der Leitstand zeigt „kein Start“. „Start erfassen“ im Dashboard setzt nur den Ist-Start des Laufs, keinen Start
+  der Zeitnahme. Einziger gefundener Ausweg: je Boot die Zeit von Hand überschreiben. Vorschlag: im Leitstand
+  „Startzeit nachtragen“ (Uhrzeit), die Zeiten rechnen sich daraus.
+
+### 10. Ergebnisse, Freigabe, Folgerunden (a1-leitung)
+
+- Folgerunden automatisch (Einstellungen › Renntag): Nach M2x Vorlauf 1 und 2 entstand die Hoffnungslauf-Runde von
+  selbst (zwei Läufe „Direkt“ mit je einem Boot, ein Hoffnungslauf mit drei) · ok. Nach der M1x-Qualifikation
+  entstand das Finale mit den ersten vier · ok.
+- **N-21 (hinderlich, offen):** Die beiden „Direkt“-Läufe (ein Boot, Freilos) brauchen ein Ergebnis von Hand, sonst
+  entsteht das Finale nicht. Die Durchführung sagt nur „Tragen Sie die fehlenden Platzierungen ein“ – nicht, dass
+  es die Ein-Boot-Läufe sind. Vorschlag: Läufe nennen, oder Ein-Boot-Läufe ohne Pflicht zum Rennen von selbst
+  werten.
+- „Ergebnis eintragen“ (Dialog) › „Speichern“ › „Lauf beenden“ fragt nach · ok.
+- Ergebnis freigeben (⋮ am Lauf) · „Ergebnis freigegeben – es ist jetzt öffentlich“ · ok. Korrektur danach nimmt
+  die Freigabe zurück (per API geprüft: `resultReleasedAt` fehlt wieder) · ok. Öffentlich stehen nicht freigegebene
+  Läufe als „Ergebnis folgt“ ohne Zeiten · ok.
+- **N-22 (hinderlich, offen):** Freigeben geht nur je Lauf im ⋮-Menü der Durchführung des einzelnen Wettkampfs.
+  Neun Läufe = neun Wettkampfseiten. Vorschlag: im Renntag am beendeten Lauf „Ergebnis freigeben“ als Handgriff
+  und eine Liste „wartet auf Freigabe“.
+- Die übrigen Läufe (M2x, M1x, Mix2x, W1x-Finale): Aufruf, Sequenz, Zeiten, Beenden **per API**.
+
+### 11. Hinweis für alle, Sprecher, öffentliche Seite
+
+- Renntag › „Hinweis schalten“ (Gelb) · Banner im Renntag, auf der öffentlichen Seite, im Dashboard · ok.
+- **N-17 (hinderlich, behoben in e39353249):** Im Sprecher-Arbeitsplatz fehlte der Hinweis, obwohl man ihn dort
+  schalten kann. Er steht jetzt unter dem Kopf. Im Browser gesehen.
+- Sprecher (a1-sprecher): Programm mit Ausstehend/Live/Beendet, Lauf mit Namen und Jahrgang, Zieleinlauf-Ticker,
+  „Als Nächstes“ · ok. Sieht Ergebnisse vor der Freigabe · ok (so gewollt).
+- Öffentliche Seite (ohne Anmeldung): Ergebnisse, Live, Zeitplan, Mein Event; „Als Nächstes“ mit Vereinsketten
+  · ok.
+
+## Etappe 5 – Störfälle am Renntag
+
+| Störfall | Was passiert | Was die Person sieht | Kommt sie allein weiter? |
+|---|---|---|---|
+| Doppelklick „Aufrufen“ | zwei Anfragen, ein Zustand | eine Meldung | ja |
+| Lauf zweimal beenden | 204, 204 | – | ja |
+| Zwei Fenster am selben Ergebnis | das spätere Speichern überschreibt das frühere | „Ergebnis gespeichert“, kein Hinweis | **nein**, N-18 |
+| Netz weg am Posten, Zeit genommen | Zeit bleibt am Gerät | „1 Zeit noch nicht übertragen“, an der Zeit „fehlgeschlagen“ | ja: nach 5 s Netz von selbst gesendet |
+| Gerät sendet Zeiten später | rückdatierte Marken werden angenommen | – | ja |
+| Zeit am falschen Lauf/Boot | wird angenommen | Boot „im Ziel“ | ja: „Zuordnung bearbeiten“ |
+| Liegengebliebene Zeit | hing am nächsten Boot | Banner „Zeit … wartet“ | behoben, N-16 |
+| Lauf versehentlich beendet | Schiedsrichter kann nicht zurück | – | **nein** ohne Regattabüro, N-14 |
+| Beenden zurücknehmen (Leitung) | einmal 500, Wiederholung 204 | Fehlermeldung | ja, Backend B-3 |
+| Start vergessen | keine Zeiten | „kein Start“ | nur mit Handzeiten, N-9 |
+| Fehlstart | Marken zurückgezogen, Lauf offen | – | ja (nur mit Anmeldung) |
+| Sitzung läuft ab | nächste Handlung führt zur Anmeldung, die Handlung geht verloren | Anmeldeseite, Rückweg zur Seite steht in der Adresse | ja, N-20 |
+| Konto ohne Recht öffnet tiefe Adresse | Umleitung zur Übersicht | keine Erklärung | ja, N-19 |
+| App Zeitnahme abgeschaltet | Rückfrage „3 gültige Geräte-Links, davon 1 jetzt verbunden“; Geräte 403 | am Posten „Abgeschaltet – verbindet sich von selbst wieder“, Zeit bleibt am Gerät | ja: nach dem Einschalten in 18 s verbunden, Zeit nachgesendet |
+
+- **N-18 (hinderlich, offen, Backend B-7):** Ergebnisdialog offen, ein zweites Fenster speichert 3:30.0, das erste
+  speichert danach 3:45.0: gespeichert ist 3:45.0, niemand erfährt es. Vorschlag: Stand des Laufs beim Speichern
+  mitsenden, bei Abweichung 409 und im Dialog „Inzwischen geändert – neu laden“.
+- **N-19 (hinderlich, offen):** verein-kiel auf `/timing/leitstand`, `/liveDashboard`, `/streamPanel`,
+  `/speaker/…`, `/platform/organizers`, `/organizer/members` landet ohne Wort auf der Übersicht;
+  `/settings/setup` auf „Meine Meldung“. Vorschlag: eine Zeile „Für diese Seite fehlt Ihrem Konto das Recht“.
+- **N-20 (hinderlich, offen):** Nach abgelaufener Sitzung zeigte das Dashboard noch über eine Minute alte Daten und
+  „Live verbunden“ (im Browser-Pane, Timer dort womöglich gedrosselt – nicht belegt); der nächste Klick führte zur
+  Anmeldung, einen Satz „Sitzung abgelaufen“ habe ich dort nicht gesehen.
