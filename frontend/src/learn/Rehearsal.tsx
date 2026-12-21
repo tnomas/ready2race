@@ -1,4 +1,8 @@
+import BaseDialog from '@components/BaseDialog.tsx'
+import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {
+    hasPracticeProgress,
+    practiceHeatConflicts,
     beginTeam,
     teamExercise,
     practiceRole,
@@ -14,7 +18,6 @@ import {
     Button,
     FormControlLabel,
     Switch,
-    Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
@@ -104,6 +107,19 @@ export function PlanTools({
 function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
     const {t} = useTranslation()
     const [{session: state, team, handover}, dispatch] = useReducer(teamExercise, runs, beginTeam)
+    const {confirmAction} = useConfirmation()
+    const leave = (restart: boolean) => {
+        const action = restart ? () => dispatch({type: 'restart'}) : close
+        if (!hasPracticeProgress(state)) return action()
+        confirmAction(action, {
+            title: t(restart ? 'drill.resetTitle' : 'drill.endTitle'),
+            content: t('drill.discardHint'),
+            cancelText: t('drill.resume'),
+            okText: t(restart ? 'operations.restart' : 'drill.end'),
+            destructive: true,
+        })
+    }
+    const conflicts = useMemo(() => practiceHeatConflicts(state), [state])
     const role = practiceRole(state)
     const {index, offline} = state
     const current = state.runs[index]
@@ -121,7 +137,11 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
         String(seconds % 60).padStart(2, '0')
     const count = t('drill.count', {done: finished.length, total: runs.length})
     return (
-        <Dialog open fullWidth maxWidth="sm" onClose={close} aria-labelledby="exercise-title">
+        <BaseDialog
+            open
+            maxWidth="sm"
+            onClose={() => leave(false)}
+            aria-labelledby="exercise-title">
             <DialogTitle id="exercise-title">{t('operations.try')}</DialogTitle>
             <DialogContent>
                 <Stack spacing={2} sx={{pt: 1}}>
@@ -276,31 +296,56 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                                     )}
                                 </Box>
                             )}
-                            {forecast.length > 0 && (
-                                <Alert severity="warning" sx={{overflowWrap: 'anywhere'}}>
-                                    <Box
-                                        component="details"
-                                        sx={{'& summary': {cursor: 'pointer', fontWeight: 600}}}>
-                                        <summary>
-                                            {t('drill.forecast', {total: forecast.length})}
-                                        </summary>
-                                        <Typography variant="body2">
-                                            {t('drill.fixedProgram')}
-                                        </Typography>
-                                        {forecast.map(({run, item, start}) => (
-                                            <Box key={run.id + ':' + item.id} sx={{mt: 1}}>
-                                                <Typography variant="body2" fontWeight={600}>
-                                                    {format(start, t('format.datetime'))} ·{' '}
-                                                    {run.label}
-                                                </Typography>
-                                                <Typography variant="body2">
-                                                    {format(item.start, t('format.datetime'))} ·{' '}
-                                                    {item.label}
-                                                </Typography>
+                            {[
+                                {
+                                    rows: conflicts,
+                                    title: t('drill.fixedHeats', {total: conflicts.length}),
+                                    hint: t('drill.fixedHint'),
+                                    id: 'heats',
+                                },
+                                {
+                                    rows: forecast,
+                                    title: t('drill.forecast', {total: forecast.length}),
+                                    hint: t('drill.fixedProgram'),
+                                    id: 'program',
+                                },
+                            ].map(
+                                ({rows, title, hint, id}) =>
+                                    rows.length > 0 && (
+                                        <Alert
+                                            key={id}
+                                            severity="warning"
+                                            sx={{overflowWrap: 'anywhere'}}>
+                                            <Box
+                                                component="details"
+                                                sx={{
+                                                    '& summary': {
+                                                        cursor: 'pointer',
+                                                        fontWeight: 600,
+                                                    },
+                                                }}>
+                                                <summary>{title}</summary>
+                                                <Typography variant="body2">{hint}</Typography>
+                                                {rows.map(({run, item, start}) => (
+                                                    <Box key={run.id + ':' + item.id} sx={{mt: 1}}>
+                                                        <Typography
+                                                            variant="body2"
+                                                            fontWeight={600}>
+                                                            {format(start, t('format.datetime'))} ·{' '}
+                                                            {run.label}
+                                                        </Typography>
+                                                        <Typography variant="body2">
+                                                            {format(
+                                                                item.start,
+                                                                t('format.datetime'),
+                                                            )}{' '}
+                                                            · {item.label}
+                                                        </Typography>
+                                                    </Box>
+                                                ))}
                                             </Box>
-                                        ))}
-                                    </Box>
-                                </Alert>
+                                        </Alert>
+                                    ),
                             )}
                             {overlaps.length > 0 && (
                                 <Alert severity="warning" sx={{overflowWrap: 'anywhere'}}>
@@ -427,12 +472,12 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                     )}
                 </Stack>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={() => dispatch({type: 'restart'})}>
-                    {t('operations.restart')}
-                </Button>
-                <Button onClick={close}>{t('common.close')}</Button>
+            <DialogActions
+                disableSpacing
+                sx={{flexWrap: 'wrap', gap: 1, '& button': {minHeight: 44}}}>
+                <Button onClick={() => leave(true)}>{t('operations.restart')}</Button>
+                <Button onClick={() => leave(false)}>{t('common.close')}</Button>
             </DialogActions>
-        </Dialog>
+        </BaseDialog>
     )
 }

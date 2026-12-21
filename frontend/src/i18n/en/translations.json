@@ -6855,6 +6855,13 @@
     "open": "Go to {{round}}"
   },
   "drill": {
+    "endTitle": "End practice?",
+    "resetTitle": "Restart practice?",
+    "discardHint": "All practice times and delays will be lost. The real schedule stays unchanged.",
+    "resume": "Continue practice",
+    "end": "End practice",
+    "fixedHeats": "New overlaps with called or running heats ({{total}})",
+    "fixedHint": "These heats keep their start times. Check whether parallel starts are possible.",
     "forecast": "Possible overlaps with the programme · {{total}}",
     "count": "{{done}} of {{total}} heats completed",
     "restarts": "False starts {{total}}",

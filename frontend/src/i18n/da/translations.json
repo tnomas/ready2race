@@ -6855,6 +6855,13 @@
     "open": "Gå til {{round}}"
   },
   "drill": {
+    "endTitle": "Afslut øvelsen?",
+    "resetTitle": "Start øvelsen forfra?",
+    "discardHint": "Alle øvelsestider og forskydninger går tabt. Den rigtige tidsplan ændres ikke.",
+    "resume": "Fortsæt øvelsen",
+    "end": "Afslut øvelsen",
+    "fixedHeats": "Nye overlap med kaldte eller igangværende løb ({{total}})",
+    "fixedHint": "Disse løb beholder deres starttid. Tjek, om parallelle starter er mulige.",
     "forecast": "Mulige overlap med programmet · {{total}}",
     "count": "{{done}} af {{total}} løb gennemført",
     "restarts": "Tyvstarter {{total}}",

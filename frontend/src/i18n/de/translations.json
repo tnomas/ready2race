@@ -6854,6 +6854,13 @@
     "open": "Zu {{round}}"
   },
   "drill": {
+    "endTitle": "Übung beenden?",
+    "resetTitle": "Übung neu starten?",
+    "discardHint": "Alle Übungszeiten und Verschiebungen gehen verloren. Der echte Zeitplan bleibt unverändert.",
+    "resume": "Übung fortsetzen",
+    "end": "Übung beenden",
+    "fixedHeats": "Neue Überschneidungen mit aufgerufenen oder laufenden Läufen ({{total}})",
+    "fixedHint": "Diese Läufe behalten ihre Startzeit. Prüfe, ob parallele Starts möglich sind.",
     "forecast": "Mögliche Überschneidungen mit dem Programm · {{total}}",
     "count": "{{done}} von {{total}} Läufen geübt",
     "restarts": "Fehlstarts {{total}}",

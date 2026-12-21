@@ -2,6 +2,8 @@ import type {EventScheduleDto} from '@api/types.gen'
 import {it, expect} from 'vitest'
 import {
     beginTeam,
+    hasPracticeProgress,
+    practiceHeatConflicts,
     teamExercise,
     practiceRole,
     begin,
@@ -153,5 +155,35 @@ it('prüft vor dem Aufruf auch spätere Läufe desselben Tages samt geplanter Da
         practiceForecast(state, [
             {...program[0], start: Date.parse(runs[2].time), end: Date.parse(runs[2].time)},
         ]),
+    ).toEqual([])
+})
+
+it('schützt Verschiebungen, laufende und abgeschlossene Übungen, aber keine reine Auswahl', () => {
+    const selected = exercise(begin(runs), {type: 'select', index: 1})
+    expect(hasPracticeProgress(selected)).toBe(false)
+    expect(hasPracticeProgress(exercise(selected, {type: 'delay', minutes: 5}))).toBe(true)
+    const pending = exercise(exercise(start(), {type: 'network'}), {type: 'finish'})
+    expect(hasPracticeProgress(pending)).toBe(true)
+    expect(hasPracticeProgress(exercise(start(), {type: 'finish'}))).toBe(true)
+    expect(hasPracticeProgress(exercise(pending, {type: 'restart'}))).toBe(false)
+})
+
+it('meldet nur neu entstandene Überschneidungen mit festen Läufen, ohne den Start zu sperren', () => {
+    const called = exercise(exercise(begin(runs), {type: 'select', index: 1}), {type: 'call'})
+    const first = exercise(called, {type: 'select', index: 0})
+    const delayed = exercise(first, {type: 'delay', minutes: 5})
+    expect(practiceHeatConflicts(delayed)).toMatchObject([{run: {id: '0'}, item: {id: '1'}}])
+    expect(exercise(delayed, {type: 'call'}).runs[0].phase).toBe('called')
+    expect(practiceHeatConflicts(exercise(first, {type: 'delay', minutes: 6}))).toEqual([])
+    const running = exercise(exercise(called, {type: 'start'}), {type: 'tick', seconds: 300})
+    const shift = (minutes: number) =>
+        exercise(exercise(running, {type: 'select', index: 0}), {type: 'delay', minutes})
+    expect(practiceHeatConflicts(shift(9))).toHaveLength(1)
+    expect(practiceHeatConflicts(shift(10))).toEqual([])
+    expect(
+        practiceHeatConflicts({
+            ...delayed,
+            runs: delayed.runs.map(r => ({...r, durationMinutes: 6})),
+        }),
     ).toEqual([])
 })

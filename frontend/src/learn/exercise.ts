@@ -214,3 +214,42 @@ export function teamExercise(
                 session.index !== state.session.index),
     }
 }
+
+export function hasPracticeProgress(state: Exercise) {
+    return (
+        state.offline ||
+        state.runs.some(run => run.phase !== 'waiting' || run.delay !== 0 || run.restarts > 0)
+    )
+}
+
+/** Bereits aufgerufene Läufe verschieben sich nicht mit. Nur neue Überschneidungen melden. */
+export function practiceHeatConflicts(state: Exercise) {
+    const current = state.runs[state.index]
+    if (current?.phase !== 'waiting') return []
+    const fixed = state.runs.flatMap(run => {
+        if (run.phase !== 'called' && run.phase !== 'running') return []
+        const start = Date.parse(run.time) + run.delay * 60000
+        return [
+            {
+                id: run.id,
+                label: run.label,
+                start,
+                end: start + Math.max(run.elapsed * 1000, (run.durationMinutes ?? 0) * 60000),
+            },
+        ]
+    })
+    if (!fixed.length) return []
+    return state.runs.slice(state.index).flatMap(run => {
+        if (!run.delay || !affectedByDelay(run, current)) return []
+        const original = Date.parse(run.time)
+        const start = original + run.delay * 60000
+        const duration = Math.max(0, run.durationMinutes ?? 0) * 60000
+        return fixed
+            .filter(
+                item =>
+                    intersects({start, end: start + duration}, item) &&
+                    !intersects({start: original, end: original + duration}, item),
+            )
+            .map(item => ({run, item, start}))
+    })
+}

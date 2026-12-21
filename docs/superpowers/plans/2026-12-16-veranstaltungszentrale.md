@@ -246,3 +246,11 @@ Die persönliche Checkliste lässt sich auf offene Aufgaben beschränken. Beim A
 Das öffentliche Programm durchsucht Namen, Kurzbezeichnungen, Runden, Läufe und Pausen mit denselben Schreibvarianten wie der Schnellsprung. Die Suche lässt sich mit Favoriten kombinieren und ändert weder ihre Auswahl noch die Programmreihenfolge.
 
 3079 Frontendtests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Backendänderung oder Migration. Keine Abnahme auf physischen Geräten. Geräteübergreifende Aufgaben, persönliche Urkunden, teilbare Ansichten und der Ticker bleiben offen. Weiter mit Generalprobe (4), Konfliktplanung (3) und Ausfallsicherheit (5).
+
+### 21.12.2026 · Generalprobe, Konfliktplanung und Ausfallsicherheit (4, 3, 5)
+
+Die Übung öffnet auf dem Handy im Vollbild mit umbrechenden Aktionen. Beim Verschieben zeigt sie neue Überschneidungen mit schon aufgerufenen und laufenden Läufen. Bereits geplante Parallelstarts lösen keinen zusätzlichen Hinweis aus. Die Warnung sperrt keine Aktion.
+
+Schließen und Neustart fragen bei Fortschritt nach, auch bei ausstehender Zielbestätigung. Der Stand ist lokal im Dialog und übersteht keinen Seitenneustart. Keine Änderung an der echten Zeitnahme oder Datenbank.
+
+3081 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Prüfung auf echten Geräten, stabile Bootskennungen und konkurrierende Schreibvorgänge bleiben offen. Weiter mit Rundenplanung (6), Suche (8) und Schnellaktionen (9).
