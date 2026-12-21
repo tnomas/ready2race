@@ -13,7 +13,9 @@ data class CompetitionTeamPlaceDto(
     val namedParticipants: List<CompetitionTeamNamedParticipantDto>,
     /**
      * Der wettkampfweite Platz aus der Rundenlogik. Er trägt weiterhin die Urkunde. `null` für ein
-     * abgemeldetes Boot: es steht mit, aber ohne Platzzahl am Ende.
+     * Boot ohne Wertung ([excluded]: abgemeldet, ausgeschieden mit DNF/DSQ/DNS): es steht mit, aber
+     * ohne Platzzahl am Ende. Bis zum 22.12.2026 kam ein DNF/DSQ-Boot hier mit dem rechnerischen
+     * Platz zurück - zwei davon teilten sich „Platz 5“ (Befund N-25).
      */
     val place: Int?,
     /** Die Wertungskategorie der Mannschaft, `null` ohne Zuordnung. */
@@ -32,4 +34,8 @@ data class CompetitionTeamPlaceDto(
     val deregistered: Boolean,
     val deregistrationReason: String?,
     val excluded: Boolean,
+    /** Ohne Wertung gefahren: DNF, DSQ, DNS … */
+    val failed: Boolean = false,
+    /** Der Grund dazu, wie er am Lauf steht („DNF“, „DSQ“, Freitext); `null` ohne Angabe. */
+    val failedReason: String? = null,
 )

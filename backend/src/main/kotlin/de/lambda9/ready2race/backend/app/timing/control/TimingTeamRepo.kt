@@ -23,6 +23,8 @@ object TimingTeamRepo {
             COMPETITION_SETUP_MATCH.NAME.`as`("match_name"),
             COMPETITION_MATCH.ACTIVATED_AT,
             COMPETITION_MATCH.FINISHED_AT,
+            COMPETITION_MATCH.STARTED_AT,
+            COMPETITION_MATCH_TEAM.COMPETITION_MATCH,
             // Die Crew-Spalten, aus denen MatchLineup die startende Aufstellung und die
             // Vereinskette ableitet (Befund R-27: die Posten zeigten nur „#1 #3“).
             COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION,

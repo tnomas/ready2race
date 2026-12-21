@@ -87,22 +87,98 @@ class TimingPrecisionApplyTest {
         assertNotNull(official.appliedFingerprint)
     }
 
-    // Zwei Boote 40 ms auseinander sind bei ZEHNTEL zeitgleich - exakt derselbe Wert am Lauf.
+    // ---------------------------------------------------------------- Enge Zieleinläufe
+
+    private fun teamPlace(teamId: UUID): App<Any?, Int?> =
+        CompetitionMatchTeamRepo.getById(teamId).map { it?.place }
+
+    // Zwei Boote 40 ms auseinander fallen bei ZEHNTEL auf dieselbe Anzeige. Der Rang folgt der
+    // Messung: verschiedene Plätze, und genau diese beiden zeigen die Hundertstel (Befund N-8).
     @Test
-    fun closeFinishTiesHonestlyOnTenths() = testComprehension {
+    fun closeFinishRanksByMeasurementAndShowsTheDifference() = testComprehension {
+        val (eventId, userId) = !createTestEventWithAdmin()
+        val startStation = !addTestStation(eventId, userId, TimingStationType.START)
+        val finishStation = !addTestStation(eventId, userId, TimingStationType.FINISH)
+        val teams = !createTestMatchTeams(eventId, 3)
+        teams.forEach { !addAssignedMark(eventId, userId, startStation, it, startMillis) }
+        // Reihenfolge der Ankunft absichtlich "falsch herum": das spätere Boot zuerst erfasst.
+        !addAssignedMark(eventId, userId, finishStation, teams[1], startMillis + 91_550L)
+        !addAssignedMark(eventId, userId, finishStation, teams[0], startMillis + 91_510L)
+        !addAssignedMark(eventId, userId, finishStation, teams[2], startMillis + 95_230L)
+
+        val first = (!teamTimecode(teams[0]))!!
+        val second = (!teamTimecode(teams[1]))!!
+        val third = (!teamTimecode(teams[2]))!!
+        assertEquals(91_510L, first.time)
+        assertEquals(91_550L, second.time)
+        assertEquals("TWO", first.millisecondPrecision)
+        assertEquals("TWO", second.millisecondPrecision)
+        // Das Boot ohne Nachbarn bleibt auf der eingestellten Stufe.
+        assertEquals(95_200L, third.time)
+        assertEquals("ONE", third.millisecondPrecision)
+
+        assertEquals(1, !teamPlace(teams[0]))
+        assertEquals(2, !teamPlace(teams[1]))
+        assertEquals(3, !teamPlace(teams[2]))
+
+        // Kein Boot gilt deshalb als fremd überschrieben.
+        teams.forEach { assertFalse((!TimingOfficialTimeRepo.getByTeam(it))!!.dirty!!) }
+    }
+
+    // Erst die Hundertstel reichen nicht immer: 2 ms Abstand zeigt erst die Millisekunde.
+    @Test
+    fun aGapBelowHundredthsShowsMilliseconds() = testComprehension {
         val (eventId, userId) = !createTestEventWithAdmin()
         val startStation = !addTestStation(eventId, userId, TimingStationType.START)
         val finishStation = !addTestStation(eventId, userId, TimingStationType.FINISH)
         val teams = !createTestMatchTeams(eventId, 2)
-        !addAssignedMark(eventId, userId, startStation, teams[0], startMillis)
-        !addAssignedMark(eventId, userId, startStation, teams[1], startMillis)
-        !addAssignedMark(eventId, userId, finishStation, teams[0], startMillis + 91_510L)
+        teams.forEach { !addAssignedMark(eventId, userId, startStation, it, startMillis) }
+        !addAssignedMark(eventId, userId, finishStation, teams[0], startMillis + 91_552L)
         !addAssignedMark(eventId, userId, finishStation, teams[1], startMillis + 91_550L)
 
-        val first = !teamTimecode(teams[0])
-        val second = !teamTimecode(teams[1])
-        assertEquals(91_500L, first!!.time)
-        assertEquals(91_500L, second!!.time)
+        assertEquals(91_552L, (!teamTimecode(teams[0]))!!.time)
+        assertEquals("THREE", (!teamTimecode(teams[1]))!!.millisecondPrecision)
+        assertEquals(2, !teamPlace(teams[0]))
+        assertEquals(1, !teamPlace(teams[1]))
+    }
+
+    // Dieselbe Messung auf die Millisekunde ist ein echter Gleichstand - und bleibt einer.
+    @Test
+    fun anExactTieStaysATie() = testComprehension {
+        val (eventId, userId) = !createTestEventWithAdmin()
+        val startStation = !addTestStation(eventId, userId, TimingStationType.START)
+        val finishStation = !addTestStation(eventId, userId, TimingStationType.FINISH)
+        val teams = !createTestMatchTeams(eventId, 2)
+        teams.forEach { !addAssignedMark(eventId, userId, startStation, it, startMillis) }
+        !addAssignedMark(eventId, userId, finishStation, teams[0], startMillis + 91_544L)
+        !addAssignedMark(eventId, userId, finishStation, teams[1], startMillis + 91_544L)
+
+        assertEquals(91_500L, (!teamTimecode(teams[0]))!!.time)
+        assertEquals(91_500L, (!teamTimecode(teams[1]))!!.time)
+        assertEquals("ONE", (!teamTimecode(teams[0]))!!.millisecondPrecision)
+        assertEquals(1, !teamPlace(teams[0]))
+        assertEquals(1, !teamPlace(teams[1]))
+    }
+
+    // Glatter Wert neben engem Nachbarn: Die Zeit ändert sich nicht (1:31.500), nur ihre
+    // Stellenzahl - beide Zeiten stehen mit Hundertsteln nebeneinander.
+    @Test
+    fun theNeighbourOfACloseFinishGetsTheSameDigits() = testComprehension {
+        val (eventId, userId) = !createTestEventWithAdmin()
+        val startStation = !addTestStation(eventId, userId, TimingStationType.START)
+        val finishStation = !addTestStation(eventId, userId, TimingStationType.FINISH)
+        val teams = !createTestMatchTeams(eventId, 2)
+        teams.forEach { !addAssignedMark(eventId, userId, startStation, it, startMillis) }
+        !addAssignedMark(eventId, userId, finishStation, teams[0], startMillis + 91_500L)
+        assertEquals("ONE", (!teamTimecode(teams[0]))!!.millisecondPrecision)
+
+        !addAssignedMark(eventId, userId, finishStation, teams[1], startMillis + 91_550L)
+
+        assertEquals(91_500L, (!teamTimecode(teams[0]))!!.time)
+        assertEquals("TWO", (!teamTimecode(teams[0]))!!.millisecondPrecision)
+        assertEquals(91_550L, (!teamTimecode(teams[1]))!!.time)
+        assertEquals(1, !teamPlace(teams[0]))
+        assertEquals(2, !teamPlace(teams[1]))
     }
 
     // ---------------------------------------------------------------- Genauigkeit umstellen

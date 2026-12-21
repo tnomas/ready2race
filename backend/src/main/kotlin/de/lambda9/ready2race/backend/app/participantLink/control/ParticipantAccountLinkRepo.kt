@@ -1,5 +1,8 @@
 package de.lambda9.ready2race.backend.app.participantLink.control
 
+import java.time.LocalDate
+import org.jooq.impl.DSL
+import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT_DAY
 import de.lambda9.ready2race.backend.database.exists
 import de.lambda9.ready2race.backend.database.generated.tables.records.ParticipantAccountLinkRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.CLUB
@@ -96,7 +99,16 @@ object ParticipantAccountLinkRepo {
      * eingewechselt (`substitution.participant_in`); ob die Person am Ende der Ummeldungskette noch im
      * Boot sitzt, entscheidet erst „Mein Event“.
      */
-    fun publishedEventsOf(participants: List<UUID>): JIO<List<Triple<UUID, UUID, String>>> = Jooq.query {
+    data class LinkedEvent(
+        val participant: UUID,
+        val eventId: UUID,
+        val name: String,
+        /** Erster und letzter Veranstaltungstag; `null`, solange die Veranstaltung keine Tage hat. */
+        val firstDay: LocalDate?,
+        val lastDay: LocalDate?,
+    )
+
+    fun publishedEventsOf(participants: List<UUID>): JIO<List<LinkedEvent>> = Jooq.query {
         if (participants.isEmpty()) return@query emptyList()
         val registered = select(
             COMPETITION_REGISTRATION_NAMED_PARTICIPANT.PARTICIPANT.`as`("participant"),
@@ -113,13 +125,19 @@ object ParticipantAccountLinkRepo {
         val starts = registered.union(substitutedIn).asTable("starts")
         val participant = starts.field("participant", UUID::class.java)!!
         val competition = starts.field("competition", UUID::class.java)!!
-        selectDistinct(participant, EVENT.ID, EVENT.NAME)
+        val firstDay = DSL.field(
+            DSL.select(DSL.min(EVENT_DAY.DATE)).from(EVENT_DAY).where(EVENT_DAY.EVENT.eq(EVENT.ID))
+        ).`as`("first_day")
+        val lastDay = DSL.field(
+            DSL.select(DSL.max(EVENT_DAY.DATE)).from(EVENT_DAY).where(EVENT_DAY.EVENT.eq(EVENT.ID))
+        ).`as`("last_day")
+        selectDistinct(participant, EVENT.ID, EVENT.NAME, firstDay, lastDay)
             .from(starts)
             .join(COMPETITION).on(COMPETITION.ID.eq(competition))
             .join(EVENT).on(EVENT.ID.eq(COMPETITION.EVENT))
             .where(EVENT.PUBLISHED.isTrue)
             .orderBy(EVENT.NAME)
             .fetch()
-            .map { Triple(it.value1()!!, it.value2()!!, it.value3()!!) }
+            .map { LinkedEvent(it.value1()!!, it.value2()!!, it.value3()!!, it.value4(), it.value5()) }
     }
 }

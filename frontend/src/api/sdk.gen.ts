@@ -1075,6 +1075,9 @@ import type {
     FinishLiveDashboardMatchData,
     FinishLiveDashboardMatchError,
     FinishLiveDashboardMatchResponse,
+    ReopenLiveDashboardMatchData,
+    ReopenLiveDashboardMatchError,
+    ReopenLiveDashboardMatchResponse,
     StartLiveDashboardMatchData,
     StartLiveDashboardMatchError,
     StartLiveDashboardMatchResponse,
@@ -1087,6 +1090,12 @@ import type {
     ClearMatchClarificationData,
     ClearMatchClarificationError,
     ClearMatchClarificationResponse,
+    GetPendingResultReleasesData,
+    GetPendingResultReleasesError,
+    GetPendingResultReleasesResponse,
+    ReleaseAllResultsData,
+    ReleaseAllResultsError,
+    ReleaseAllResultsResponse,
     GetLiveDashboardData,
     GetLiveDashboardError,
     GetLiveDashboardResponse,
@@ -1387,6 +1396,9 @@ import type {
     RetractMatchAttemptData,
     RetractMatchAttemptError,
     RetractMatchAttemptResponse,
+    RecordManualStartData,
+    RecordManualStartError,
+    RecordManualStartResponse,
     FalseStartMatchData,
     FalseStartMatchError,
     FalseStartMatchResponse,
@@ -6428,6 +6440,22 @@ export const finishLiveDashboardMatch = <ThrowOnError extends boolean = false>(
 }
 
 /**
+ * 'Wieder öffnen' (ADR-0138): takes back finishing a match, with the same right as finishing it. The work is done by reopenCompetitionMatch, including its lock: once the next round has been created from the finished match, the call fails with 400 EXECUTION_MATCH_RESULTS_LOCKED - then only someone responsible for the execution can delete the next round first. Fails with 409 if the event's chainProgressionMode is REGATTABUERO, like finishing.
+ */
+export const reopenLiveDashboardMatch = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ReopenLiveDashboardMatchData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        ReopenLiveDashboardMatchResponse,
+        ReopenLiveDashboardMatchError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/liveDashboard/match/{matchId}/finish',
+    })
+}
+
+/**
  * Marks the real start of the match; the scheduled start time is left untouched
  */
 export const startLiveDashboardMatch = <ThrowOnError extends boolean = false>(
@@ -6488,6 +6516,38 @@ export const clearMatchClarification = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/event/{eventId}/liveDashboard/match/{matchId}/clarification',
+    })
+}
+
+/**
+ * What is waiting for release at this event (ADR-0122): the finished matches whose result is public only as 'result to follow'. Without the event setting resultsRequireRelease the list is empty. Oldest first.
+ */
+export const getPendingResultReleases = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetPendingResultReleasesData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetPendingResultReleasesResponse,
+        GetPendingResultReleasesError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/resultRelease',
+    })
+}
+
+/**
+ * Releases the results of all finished matches of the event at once - exactly the matches getPendingResultReleases lists - and answers with their number. Releasing a single match stays at the execution of its competition.
+ */
+export const releaseAllResults = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ReleaseAllResultsData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        ReleaseAllResultsResponse,
+        ReleaseAllResultsError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/resultRelease',
     })
 }
 
@@ -7998,6 +8058,22 @@ export const retractMatchAttempt = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/event/{eventId}/timing/matches/{matchId}/retractAttempt',
+    })
+}
+
+/**
+ * "Start nachtragen": the start of a match was not measured (sequence not triggered, start station forgotten), so its finish marks have no start to count from. The Leitstand records the start as a time of day. Mechanically nothing new happens: every boat of the match that has no ACTIVE start mark gets an ordinary assigned start mark on a START station - with source `MANUAL` - and the same steps run as after any assignment (official times are recomputed and applied, splits recomputed, the match's actual start is stamped). Finish times that were already captured compute immediately. A boat that already has an active start mark is left alone (retract its mark first to replace a measured start). The action is logged (who, when, which time, optional reason). Requires a user session with the Leitstand's right; device tokens cannot record a start.
+ */
+export const recordManualStart = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<RecordManualStartData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        RecordManualStartResponse,
+        RecordManualStartError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/timing/matches/{matchId}/manualStart',
     })
 }
 

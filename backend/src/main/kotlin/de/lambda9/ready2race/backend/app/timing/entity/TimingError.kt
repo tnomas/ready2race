@@ -76,6 +76,21 @@ sealed interface TimingError : ServiceError {
      */
     data object StartSequenceDisabled : TimingError
 
+    /** Der Lauf steht nicht in der Startliste der internen Zeitnahme dieser Veranstaltung. */
+    data object MatchNotFound : TimingError
+
+    /**
+     * „Start nachtragen“ an einem Lauf, dessen (gewählte) Boote alle schon eine aktive Startmarke
+     * tragen: Es fehlt nichts. Wer eine gemessene Startzeit ersetzen will, nimmt sie erst zurück.
+     */
+    data object ManualStartNotNeeded : TimingError
+
+    /** Ohne START-Posten gibt es keinen Ort für die nachgetragene Marke. */
+    data object ManualStartNoStation : TimingError
+
+    /** Die nachgetragene Startzeit liegt in der Zukunft. */
+    data object ManualStartInFuture : TimingError
+
     override fun respond(): ApiError = when (this) {
         StationNotFound -> ApiError(HttpStatusCode.NotFound, message = "Timing station not found")
         StationHasTimeMarks -> ApiError(
@@ -173,6 +188,22 @@ sealed interface TimingError : ServiceError {
         StartSequenceDisabled -> ApiError(
             HttpStatusCode.Conflict,
             message = "The timing mode of this match does not allow the app to start it"
+        )
+        MatchNotFound -> ApiError(HttpStatusCode.NotFound, message = "Match not found in the timing start list")
+        ManualStartNotNeeded -> ApiError(
+            HttpStatusCode.Conflict,
+            message = "Every boat of this match already has a start time",
+            errorCode = ErrorCode.TIMING_MANUAL_START_NOT_NEEDED,
+        )
+        ManualStartNoStation -> ApiError(
+            HttpStatusCode.Conflict,
+            message = "The event has no START station to record the start on",
+            errorCode = ErrorCode.TIMING_MANUAL_START_NO_STATION,
+        )
+        ManualStartInFuture -> ApiError(
+            HttpStatusCode.Conflict,
+            message = "The start time lies in the future",
+            errorCode = ErrorCode.TIMING_MANUAL_START_IN_FUTURE,
         )
     }
 }

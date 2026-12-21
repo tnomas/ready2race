@@ -4,6 +4,7 @@ import de.lambda9.ready2race.backend.app.App
 import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.competition.control.CompetitionRepo
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
+import de.lambda9.ready2race.backend.app.competitionExecution.control.clubChain
 import de.lambda9.ready2race.backend.app.competitionExecution.control.ResultRelease
 import de.lambda9.ready2race.backend.app.event.boundary.EventService
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
@@ -357,17 +358,19 @@ object ResultsService {
                                         .orDie()
 
 
-                                val clubs = team.participants.map { it.externalClubName }.toSet()
-                                val actualClubName = if (clubs.size == 1) {
-                                    clubs.first()
-                                } else {
-                                    event.mixedTeamTerm
-                                }
+                                // Die Vereine der Besatzung in Bootsreihenfolge (Vereinskette) - die
+                                // eine Angabe zum Verein. Der meldende Verein wird nirgends
+                                // angezeigt (Glossar; bis zum 22.12.2026 stand er hier als
+                                // „gemeldet von“, Befund B-11).
+                                val actualClubName = team.participants.clubChain()
 
                                 EventResultData.TeamResultData(
                                     place = entry.item.categoryPlace,
                                     matchName = entry.item.matchName,
                                     deregistered = team.deregistered,
+                                    noResult = if (team.failed && !team.deregistered) {
+                                        team.failedReason?.trim()?.takeIf { it.isNotEmpty() } ?: "ohne Wertung"
+                                    } else null,
                                     // Ohne Wertung keine Zeit: bei DNF/DSQ stünde sonst eine
                                     // Zeit neben dem "-", die aussieht wie ein Ergebnis.
                                     time = team.timeString.takeIf { !team.failed },
@@ -601,6 +604,14 @@ object ResultsService {
                                             centered = true,
                                         ) { "abgemeldet" }
                                     }
+                                    // DNF/DSQ/DNS: der Grund statt eines Platzes, damit der Strich
+                                    // nicht wie eine Lücke liest.
+                                    team.noResult?.let {
+                                        text(
+                                            fontSize = 9f,
+                                            centered = true,
+                                        ) { it }
+                                    }
                                     team.matchName?.let {
                                         text(
                                             fontSize = 9f,
@@ -625,24 +636,11 @@ object ResultsService {
                                     text(
                                         fontStyle = FontStyle.BOLD
                                     ) { team.participatingClubName ?: team.clubName }
-                                    block(
-                                        padding = Padding(left = 5f)
-                                    ) {
-                                        text(
-                                            fontStyle = FontStyle.BOLD,
-                                            fontSize = 8f,
+                                    team.teamName?.let {
+                                        block(
+                                            padding = Padding(left = 5f)
                                         ) {
-                                            "gemeldet von / "
-                                        }
-                                        text(
-                                            newLine = false,
-                                            fontSize = 8f,
-                                        ) { "registered by" + "   ${team.clubName}" }
-                                        team.teamName?.let {
-                                            text(
-                                                newLine = false,
-                                                fontSize = 8f,
-                                            ) { " | $it" }
+                                            text(fontSize = 8f) { it }
                                         }
                                     }
 

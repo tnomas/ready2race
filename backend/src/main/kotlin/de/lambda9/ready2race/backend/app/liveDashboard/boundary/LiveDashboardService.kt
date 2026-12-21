@@ -10,7 +10,9 @@ import de.lambda9.ready2race.backend.app.club.boundary.ClubShortNameLogic
 import de.lambda9.ready2race.backend.app.club.boundary.ClubShortNameSettings
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.AutoRoundProgressionLogic
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.AutoRoundProgressionService
+import de.lambda9.ready2race.backend.app.ServiceError
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionExecutionService
+import de.lambda9.tailwind.core.extensions.kio.onNullFail
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.CompetitionMatchGuards
 import de.lambda9.ready2race.backend.app.event.control.EventRepo
 import de.lambda9.ready2race.backend.app.event.entity.ChainProgressionMode
@@ -571,6 +573,35 @@ object LiveDashboardService {
         !finishMatchInternal(eventId, matchId, userId, openResults, mode)
 
         noData
+    }
+
+    /**
+     * „Wieder öffnen“ am Steg: Wer einen Lauf beenden darf, darf einen versehentlichen Klick auch
+     * selbst zurücknehmen (ADR-0138, Befund N-14 vom 21.12.2026) - bisher brauchte es dafür das
+     * Recht der Durchführung, das die Schiedsrichter-Rolle nicht trägt.
+     *
+     * Es gibt keinen zweiten Rücknahme-Weg: Die Arbeit macht
+     * [CompetitionExecutionService.reopenMatch], samt seiner Sperre. Ist aus dem Beenden schon die
+     * nächste Runde entstanden, antwortet es `EXECUTION_MATCH_RESULTS_LOCKED` - das ist die Grenze
+     * „solange nichts Unumkehrbares entstanden ist“; die Folgerunde löscht nur, wer die
+     * Durchführung verantwortet. Wo das Beenden dem Regattabüro vorbehalten ist
+     * (`chainProgressionMode = REGATTABUERO`), gilt das auch für die Rücknahme.
+     */
+    fun reopenMatch(
+        eventId: UUID,
+        matchId: UUID,
+        userId: UUID,
+    ): App<ServiceError, ApiResponse.NoData> = KIO.comprehension {
+        !KIO.failOn(!(!EventRepo.exists(eventId).orDie())) { LiveDashboardError.EventNotFound(eventId) }
+        !requireMatchOfEvent(eventId, matchId)
+
+        val mode = !EventRepo.getChainProgressionMode(eventId).orDie()
+        !KIO.failOn(mode == ChainProgressionMode.REGATTABUERO) { LiveDashboardError.FinishReservedForOffice }
+
+        val competitionId = !CompetitionMatchRepo.getCompetitionId(matchId).orDie()
+            .onNullFail { LiveDashboardError.MatchNotFound(matchId) }
+
+        CompetitionExecutionService.reopenMatch(eventId, competitionId, matchId, userId)
     }
 
     /**

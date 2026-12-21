@@ -20,6 +20,9 @@ sealed interface CompetitionExecutionError : ServiceError {
     data object RoundNotFound : CompetitionExecutionError
     data object MatchResultsLocked : CompetitionExecutionError
 
+    /** Am Lauf steht inzwischen ein anderes Ergebnis als das, auf dem die Eingabe beruht. */
+    data object MatchResultChanged : CompetitionExecutionError
+
     /**
      * Ein Freilos: eine einzelne Mannschaft in einer nicht verpflichtenden Runde zieht weiter, ohne
      * zu fahren - es gibt kein Ergebnis einzutragen. Lief bislang unter [MatchResultsLocked] mit,
@@ -195,6 +198,12 @@ sealed interface CompetitionExecutionError : ServiceError {
             status = HttpStatusCode.BadRequest,
             message = "Match results locked. Only results of the latest round can be edited.",
             errorCode = ErrorCode.EXECUTION_MATCH_RESULTS_LOCKED,
+        )
+
+        MatchResultChanged -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "The result of this match has been changed in the meantime. Reload and check before saving.",
+            errorCode = ErrorCode.EXECUTION_MATCH_RESULT_CHANGED,
         )
 
         MatchIsBye -> ApiError(

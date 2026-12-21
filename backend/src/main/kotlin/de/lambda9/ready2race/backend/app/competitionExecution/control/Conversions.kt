@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.competitionExecution.control
 
+import de.lambda9.ready2race.backend.app.competitionExecution.boundary.MatchResultVersion
 import de.lambda9.ready2race.backend.app.club.boundary.ClubComposition
 import de.lambda9.ready2race.backend.app.club.boundary.ClubShortNameSettings
 import de.lambda9.ready2race.backend.app.competitionExecution.boundary.AutoRoundProgressionLogic
@@ -175,6 +176,7 @@ fun CompetitionSetupRoundWithMatches.toCompetitionRoundDto(
                         raceClockerPollError = match.first.raceClockerPollError,
                         raceClockerAutoPausedAt = match.first.raceClockerAutoPausedAt,
                         resultReleasedAt = match.first.resultReleasedAt,
+                        resultVersion = MatchResultVersion.of(match.first.teams),
                         // Die Sichtbarkeitsregel steht gemeinsam mit dem Schiedsrichter-Dashboard
                         // (LiveDashboardService) in AutoRoundProgressionLogic.visibleRecalculationNotice,
                         // damit sie nicht in zwei Oberflächen auseinanderlaufen kann.
@@ -390,6 +392,8 @@ fun CompetitionMatchTeamWithRegistration.toCompetitionTeamPlaceDto(
         deregistered = deregistered,
         deregistrationReason = deregistrationReason,
         excluded = deregistered || out || failed,
+        failed = failed,
+        failedReason = failedReason?.trim()?.takeIf { it.isNotEmpty() && failed },
         actualClubName = participants.clubChain()
     )
 )

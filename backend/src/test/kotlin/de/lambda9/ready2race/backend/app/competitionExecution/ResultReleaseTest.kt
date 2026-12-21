@@ -96,4 +96,64 @@ class ResultReleaseTest {
             .rounds.flatMap { it.matches }.single()
         assertNull(match.resultReleasedAt)
     }
+
+    /**
+     * Befund N-22 vom 21.12.2026: Das Büro sieht, was auf die Freigabe wartet, und gibt alles mit
+     * einem Handgriff frei - über die ganze Veranstaltung, nicht je Lauf und Wettkampf.
+     */
+    @Test
+    fun pendingListsWhatWaitsAndReleaseAllFreesIt() = testComprehension {
+        val seeded = seedRaceDay()
+        !CompetitionExecutionService.createNewRound(seeded.eventId, seeded.competitionId, SYSTEM_USER)
+        seeded.boats.forEachIndexed { index, boat ->
+            !CompetitionMatchTeamRepo.updateByMatchAndRegistrationId(seeded.setupMatchId, boat.registrationId) {
+                place = index + 1
+            }
+        }
+
+        // Ohne Schalter wartet nichts, und es gibt nichts freizugeben.
+        !CompetitionMatchRepo.update(seeded.setupMatchId) { finishedAt = LocalDateTime.now() }
+        val off = (!ResultReleaseService.pending(seeded.eventId)).dto
+        assertEquals(false, off.requireRelease)
+        assertTrue(off.pending.isEmpty())
+        assertEquals(0, (!ResultReleaseService.releaseAll(seeded.eventId, SYSTEM_USER)).dto.released)
+
+        !EventSettingsService.updateResults(
+            seeded.eventId, SYSTEM_USER, EventResultsSettingsRequest(resultsRequireRelease = true)
+        )
+        !ResultReleaseService.revoke(seeded.eventId, seeded.competitionId, seeded.setupMatchId)
+
+        val waiting = (!ResultReleaseService.pending(seeded.eventId)).dto
+        assertTrue(waiting.requireRelease)
+        assertEquals(listOf(seeded.setupMatchId), waiting.pending.map { it.matchId })
+        assertEquals("Finale", waiting.pending.single().roundName)
+        assertEquals("M1x", waiting.pending.single().competitionShortName)
+
+        val before = EventChangeMarker.current(seeded.eventId)
+        assertEquals(1, (!ResultReleaseService.releaseAll(seeded.eventId, SYSTEM_USER)).dto.released)
+        assertTrue(EventChangeMarker.current(seeded.eventId) > before, "Sammelfreigabe bumpt")
+        assertTrue((!ResultReleaseService.pending(seeded.eventId)).dto.pending.isEmpty())
+        assertEquals(
+            1,
+            (!CompetitionMatchRepo.getMatchResults(seeded.eventId, null, 10, PublicResultsVisibility.FINISHED_ONLY)).size,
+        )
+
+        // Ein zweiter Klick gibt nichts mehr frei und meldet auch nichts.
+        val idle = EventChangeMarker.current(seeded.eventId)
+        assertEquals(0, (!ResultReleaseService.releaseAll(seeded.eventId, SYSTEM_USER)).dto.released)
+        assertEquals(idle, EventChangeMarker.current(seeded.eventId))
+    }
+
+    /** Ein nicht beendeter Lauf wartet nicht auf die Freigabe - er hat öffentlich noch kein Ergebnis. */
+    @Test
+    fun anUnfinishedMatchIsNotPending() = testComprehension {
+        val seeded = seedRaceDay()
+        !CompetitionExecutionService.createNewRound(seeded.eventId, seeded.competitionId, SYSTEM_USER)
+        !EventSettingsService.updateResults(
+            seeded.eventId, SYSTEM_USER, EventResultsSettingsRequest(resultsRequireRelease = true)
+        )
+
+        assertTrue((!ResultReleaseService.pending(seeded.eventId)).dto.pending.isEmpty())
+        assertEquals(0, (!ResultReleaseService.releaseAll(seeded.eventId, SYSTEM_USER)).dto.released)
+    }
 }

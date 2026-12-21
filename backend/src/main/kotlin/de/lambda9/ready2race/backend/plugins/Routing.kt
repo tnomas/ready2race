@@ -27,6 +27,7 @@ import de.lambda9.ready2race.backend.app.eventSchedule.boundary.eventSchedule
 import de.lambda9.ready2race.backend.app.fee.boundary.fee
 import de.lambda9.ready2race.backend.app.globalConfigurations.boundary.globalConfigurations
 import de.lambda9.ready2race.backend.app.invoice.boundary.invoice
+import de.lambda9.ready2race.backend.app.competitionExecution.boundary.resultRelease
 import de.lambda9.ready2race.backend.app.liveDashboard.boundary.liveDashboard
 import de.lambda9.ready2race.backend.app.matchResultImportConfig.boundary.matchResultImportConfig
 import de.lambda9.ready2race.backend.app.material.boundary.material
@@ -66,6 +67,7 @@ fun Application.configureRouting(config: Config, env: JEnv) {
             event()
             eventInfo()
             liveDashboard()
+            resultRelease()
             stream()
             eventSchedule()
             club()

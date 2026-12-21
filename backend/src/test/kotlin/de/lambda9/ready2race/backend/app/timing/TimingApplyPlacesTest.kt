@@ -113,10 +113,29 @@ class TimingApplyPlacesTest {
         assertEquals(2, !place(course.teamIds[0]))
     }
 
-    // Gleichstand auf der veröffentlichten Stufe: 40 ms Abstand sind bei ZEHNTEL dieselbe Zeit -
-    // beide Erste, das dritte Boot Dritter (1, 1, 3).
+    // Ein echter Gleichstand - dieselbe Messung - teilt den Platz, das dritte Boot ist Dritter
+    // (1, 1, 3).
     @Test
-    fun tiesOnThePublishedPrecisionSharePlace() = testComprehension {
+    fun anExactTieSharesThePlace() = testComprehension {
+        val (eventId, userId) = !createTestEventWithAdmin()
+        val course = !prepareCourse(eventId, userId, 3)
+        course.teamIds.forEach { teamId ->
+            !addAssignedMark(eventId, userId, course.startStation, teamId, startMillis)
+        }
+        !addAssignedMark(eventId, userId, course.finishStation, course.teamIds[0], startMillis + 91_510L)
+        !addAssignedMark(eventId, userId, course.finishStation, course.teamIds[1], startMillis + 91_510L)
+        !addAssignedMark(eventId, userId, course.finishStation, course.teamIds[2], startMillis + 93_000L)
+
+        assertEquals(1, !place(course.teamIds[0]))
+        assertEquals(1, !place(course.teamIds[1]))
+        assertEquals(3, !place(course.teamIds[2]))
+    }
+
+    // 40 ms Abstand zeigt ZEHNTEL nicht - der Rang folgt trotzdem der Messung (Befund N-8 vom
+    // 21.12.2026: bis dahin teilten sich beide den ersten Platz, und die Anzeige entschied über
+    // das Weiterkommen).
+    @Test
+    fun aDifferenceBelowThePublishedPrecisionStillRanks() = testComprehension {
         val (eventId, userId) = !createTestEventWithAdmin()
         val course = !prepareCourse(eventId, userId, 3)
         course.teamIds.forEach { teamId ->
@@ -127,14 +146,14 @@ class TimingApplyPlacesTest {
         !addAssignedMark(eventId, userId, course.finishStation, course.teamIds[2], startMillis + 93_000L)
 
         assertEquals(1, !place(course.teamIds[0]))
-        assertEquals(1, !place(course.teamIds[1]))
+        assertEquals(2, !place(course.teamIds[1]))
         assertEquals(3, !place(course.teamIds[2]))
     }
 
-    // Genauigkeit umstellen: Was auf HUNDERTSTEL getrennt war, ist es wieder - die Plätze folgen
-    // der neuen Stufe in beide Richtungen, ohne dass irgendjemand eingreift.
+    // Genauigkeit umstellen ändert die Anzeige, nicht die Reihenfolge: Die Plätze hängen an der
+    // Messung und bleiben in beide Richtungen stehen.
     @Test
-    fun changingThePrecisionMovesThePlacesWithTheNewTies() = testComprehension {
+    fun changingThePrecisionKeepsThePlaces() = testComprehension {
         val (eventId, userId) = !createTestEventWithAdmin()
         val course = !prepareCourse(eventId, userId, 2)
         course.teamIds.forEach { teamId ->
@@ -142,17 +161,16 @@ class TimingApplyPlacesTest {
         }
         !addAssignedMark(eventId, userId, course.finishStation, course.teamIds[0], startMillis + 91_510L)
         !addAssignedMark(eventId, userId, course.finishStation, course.teamIds[1], startMillis + 91_550L)
-        // ZEHNTEL (Vorgabe): zeitgleich.
         assertEquals(1, !place(course.teamIds[0]))
-        assertEquals(1, !place(course.teamIds[1]))
+        assertEquals(2, !place(course.teamIds[1]))
 
         !setPrecision(eventId, userId, TimingPrecision.HUNDERTSTEL)
         assertEquals(1, !place(course.teamIds[0]))
         assertEquals(2, !place(course.teamIds[1]))
 
-        !setPrecision(eventId, userId, TimingPrecision.ZEHNTEL)
+        !setPrecision(eventId, userId, TimingPrecision.SEKUNDE)
         assertEquals(1, !place(course.teamIds[0]))
-        assertEquals(1, !place(course.teamIds[1]))
+        assertEquals(2, !place(course.teamIds[1]))
     }
 
     // Ein DNS/DNF/DSQ-Boot hat keinen Platz - wie beim Import - und die übrigen zählen ohne Lücke.

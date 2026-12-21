@@ -13,7 +13,14 @@ import de.lambda9.ready2race.backend.validation.validators.Validator.Companion.o
 import de.lambda9.ready2race.backend.validation.validators.Validator.Companion.select
 
 data class UpdateCompetitionMatchResultRequest(
-    val teamResults: List<UpdateCompetitionMatchTeamResultRequest>
+    val teamResults: List<UpdateCompetitionMatchTeamResultRequest>,
+    /**
+     * Der Stand, auf dem diese Eingabe beruht (`CompetitionMatchDto.resultVersion` beim Öffnen des
+     * Dialogs). Steht inzwischen ein anderes Ergebnis am Lauf, antwortet der Server 409
+     * `EXECUTION_MATCH_RESULT_CHANGED` statt zu überschreiben. `null` = ohne Prüfung (ältere
+     * Aufrufer, Skripte).
+     */
+    val basedOnVersion: String? = null,
 ) : Validatable {
     override fun validate(): ValidationResult = ValidationResult.allOf(
         this::teamResults validate collection,
@@ -53,7 +60,8 @@ data class UpdateCompetitionMatchResultRequest(
     companion object {
         val example
             get() = UpdateCompetitionMatchResultRequest(
-                teamResults = listOf(UpdateCompetitionMatchTeamResultRequest.example)
+                teamResults = listOf(UpdateCompetitionMatchTeamResultRequest.example),
+                basedOnVersion = "3f2a9c0d1e4b5a6c7d8e9f00",
             )
     }
 }

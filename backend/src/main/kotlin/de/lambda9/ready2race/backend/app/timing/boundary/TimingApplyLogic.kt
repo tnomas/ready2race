@@ -160,9 +160,10 @@ object TimingApplyLogic {
      * Dieselbe Regel wie beim Ergebnis-Import (Platz = Reihenfolge der Zeiten im Lauf), aber mit
      * ehrlichen Gleichständen: Boote mit exakt derselben Zeit teilen sich den Platz, und dahinter
      * reißt die Lücke (1, 1, 3) - dieselbe Semantik, mit der `RatingCategoryRanking` und der
-     * Siegerehrungsbogen gleiche Plätze schon immer lesen. Durch die Genauigkeits-Abschneidung
-     * (TimingPrecisionLogic) sind gleiche Zeiten auf der veröffentlichten Stufe der Normalfall,
-     * nicht die Ausnahme - zwei Boote 40 ms auseinander SIND bei Zehntel-Genauigkeit zeitgleich.
+     * Siegerehrungsbogen gleiche Plätze schon immer lesen. Gleich ist nur, was gleich gemessen
+     * wurde: Boote, deren Messung sich unterhalb der veröffentlichten Stufe unterscheidet, kommen
+     * hier schon mit feiner geschnittenen Zeiten an ([TimingPrecisionLogic.refineCloseFinishes]) -
+     * zwei Boote 40 ms auseinander sind auch bei Zehntel-Genauigkeit Erster und Zweiter.
      *
      * Der Aufrufer übergibt nur die wertbaren Boote (nicht ausgefallen, mit Zeit); alle anderen
      * haben keinen Platz. Läuft ein Rennen noch, sind die Plätze bewusst vorläufig: Sie wandern,

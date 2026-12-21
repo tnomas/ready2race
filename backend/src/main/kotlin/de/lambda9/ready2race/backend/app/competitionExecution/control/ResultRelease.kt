@@ -82,10 +82,23 @@ object ResultRelease {
      * freigegeben: sie waren bis eben öffentlich, und ein Schalter, der veröffentlichte Ergebnisse
      * verschwinden lässt, überrascht den Betrieb mitten im Renntag. Neu beendete Läufe warten.
      */
-    fun releaseFinishedOfEvent(eventId: UUID, userId: UUID, at: LocalDateTime): JIO<Int> = Jooq.query {
+    fun releaseFinishedOfEvent(
+        eventId: UUID,
+        userId: UUID,
+        at: LocalDateTime,
+        /**
+         * `true` für die Sammelfreigabe von Hand: Wie bei der einzelnen Freigabe
+         * (ResultReleaseService.release) ist sie die Änderung, mit der das Ergebnis öffentlich
+         * wird - daran hängen „das jüngste Ergebnis“ und das Fenster der Stream-Grafik. Beim
+         * Einschalten des Schalters bleibt es `false`: Dort wird nichts neu öffentlich, und alte
+         * Ergebnisse dürfen nicht als frisch auf Sendung gehen.
+         */
+        becomesPublic: Boolean = false,
+    ): JIO<Int> = Jooq.query {
         update(COMPETITION_MATCH)
             .set(COMPETITION_MATCH.RESULT_RELEASED_AT, at)
             .set(COMPETITION_MATCH.RESULT_RELEASED_BY, userId)
+            .set(COMPETITION_MATCH.UPDATED_AT, if (becomesPublic) DSL.value(at) else COMPETITION_MATCH.UPDATED_AT)
             .where(COMPETITION_MATCH.FINISHED_AT.isNotNull)
             .and(COMPETITION_MATCH.RESULT_RELEASED_AT.isNull)
             .and(
@@ -101,6 +114,61 @@ object ResultRelease {
                 )
             )
             .execute()
+    }
+
+    /** Eine Zeile aus [pendingOfEvent]. */
+    data class PendingMatch(
+        val competitionId: UUID,
+        val competitionIdentifier: String,
+        val competitionName: String,
+        val competitionShortName: String?,
+        val matchId: UUID,
+        val roundName: String,
+        val matchName: String?,
+        val finishedAt: LocalDateTime,
+    )
+
+    /**
+     * Die beendeten Läufe der Veranstaltung ohne Freigabe - genau die, die [releaseFinishedOfEvent]
+     * freigäbe und die öffentlich als „Ergebnis folgt“ stehen. Ob die Freigabe überhaupt verlangt
+     * ist, fragt der Aufrufer am Schalter der Veranstaltung. Älteste zuerst: Was am längsten
+     * wartet, steht oben.
+     */
+    fun pendingOfEvent(eventId: UUID): JIO<List<PendingMatch>> = Jooq.query {
+        select(
+            COMPETITION.ID,
+            COMPETITION_PROPERTIES.IDENTIFIER,
+            COMPETITION_PROPERTIES.NAME,
+            COMPETITION_PROPERTIES.SHORT_NAME,
+            COMPETITION_SETUP_MATCH.ID,
+            COMPETITION_SETUP_ROUND.NAME,
+            DSL.coalesce(COMPETITION_MATCH.BYE_NAME, COMPETITION_SETUP_MATCH.NAME),
+            COMPETITION_MATCH.FINISHED_AT,
+        )
+            .from(COMPETITION_MATCH)
+            .join(COMPETITION_SETUP_MATCH)
+            .on(COMPETITION_MATCH.COMPETITION_SETUP_MATCH.eq(COMPETITION_SETUP_MATCH.ID))
+            .join(COMPETITION_SETUP_ROUND)
+            .on(COMPETITION_SETUP_MATCH.COMPETITION_SETUP_ROUND.eq(COMPETITION_SETUP_ROUND.ID))
+            .join(COMPETITION_PROPERTIES)
+            .on(COMPETITION_SETUP_ROUND.COMPETITION_SETUP.eq(COMPETITION_PROPERTIES.ID))
+            .join(COMPETITION).on(COMPETITION_PROPERTIES.COMPETITION.eq(COMPETITION.ID))
+            .where(COMPETITION.EVENT.eq(eventId))
+            .and(COMPETITION_MATCH.FINISHED_AT.isNotNull)
+            .and(COMPETITION_MATCH.RESULT_RELEASED_AT.isNull)
+            .orderBy(COMPETITION_MATCH.FINISHED_AT.asc())
+            .fetch { r ->
+                PendingMatch(
+                    competitionId = r.value1()!!,
+                    competitionIdentifier = r.value2()!!,
+                    competitionName = r.value3()!!,
+                    competitionShortName = r.value4(),
+                    matchId = r.value5()!!,
+                    roundName = r.value6()!!,
+                    matchName = r.value7(),
+                    finishedAt = r.value8()!!,
+                )
+            }
     }
 }
 

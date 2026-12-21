@@ -919,7 +919,12 @@ object CompetitionExecutionService {
         !CompetitionService.requireInEvent(eventId, competitionId)
         !EventService.checkIsChallengeEvent(eventId).onTrueFail { CompetitionExecutionError.IsChallengeEvent }
 
-        !checkUpdateMatchResult(competitionId, matchId)
+        val match = !checkUpdateMatchResult(competitionId, matchId)
+        // Zwei Leute am selben Ergebnis: Beruht die Eingabe auf einem Stand, der nicht mehr am
+        // Lauf steht, wird nicht überschrieben (MatchResultVersion). Vor jedem Schreiben geprüft.
+        !KIO.failOn(request.basedOnVersion != null && request.basedOnVersion != MatchResultVersion.of(match.teams)) {
+            CompetitionExecutionError.MatchResultChanged
+        }
         !pauseRaceClockerAutoPull(matchId)
 
         !prepareForNewPlaces(matchId, userId, timing = null)
@@ -2553,11 +2558,12 @@ object CompetitionExecutionService {
                 // Anzeige gruppiert die flache Liste danach wieder auf.
                 placesByRatingCategory(places)
                     .flatMap { it.entries.map { entry -> entry.item } }
-                    // Abgemeldet: keine Platzzahl (Entscheidung vom 21.11.2026). Der rechnerische
+                    // Ohne Wertung - abgemeldet (Entscheidung vom 21.11.2026) oder mit DNF/DSQ/DNS
+                    // ausgeschieden (Befund N-25 vom 21.12.2026): keine Platzzahl. Der rechnerische
                     // Platz bleibt intern für die Reihung der übrigen.
                     .traverse {
                         it.team.toCompetitionTeamPlaceDto(
-                            place = it.place.takeUnless { _ -> it.team.deregistered },
+                            place = it.place.takeUnless { _ -> it.team.deregistered || it.team.out || it.team.failed },
                             categoryPlace = it.categoryPlace,
                             matchName = it.matchName,
                         )
@@ -3510,7 +3516,9 @@ object CompetitionExecutionService {
                     column("Veranstaltungsende") { competitionData.eventDateRange.second.format(DateTimeFormatter.ISO_LOCAL_DATE) }
                 }
                 column("Wettkampf") { competitionData.competitionName }
-                column("Platz") { if (team.deregistered) "abgemeldet" else place.toString() }
+                // Ohne Wertung steht der Grund statt einer Zahl (DNF, DSQ, abgemeldet) - nie der
+                // rechnerische Platz, den sich sonst zwei solche Boote teilen.
+                column("Platz") { unrankedLabel ?: place.toString() }
                 // Die Spalte steht nur, wenn es je Lauf gewertete Plätze gibt - sonst trüge sie
                 // in jeder Zeile dasselbe Nichts.
                 if (teamsData.any { it.matchName != null }) {
@@ -3523,8 +3531,10 @@ object CompetitionExecutionService {
                     if (team.failed) ""
                     else (PenaltyText.format(team.penaltySeconds, team.penaltyNote) ?: "")
                 }
-                column("Team") { singletonOrFallback(team.participants.map { it.externalClubName }.toSet(), team.mixedTeamTerm)?: team.clubName }
-                column("Anmelder") { team.clubName + if (team.teamNumber != null) " | ${team.teamNumber}" else "" }
+                // Die Vereine der Besatzung in Bootsreihenfolge (Vereinskette); der meldende Verein
+                // wird nirgends angezeigt (Glossar). Die Meldungsnummer steht für sich.
+                column("Verein") { team.participants.clubChain() ?: team.clubName }
+                column("Meldungsnr.") { team.teamNumber?.toString() ?: "" }
                 column("Teammitglieder"){ team.participants.joinToString(", ") { "${it.firstName} ${it.lastName} [${it.namedParticipantName}] (${it.externalClubName?:team.clubName})" }}
 
             }

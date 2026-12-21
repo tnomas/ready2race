@@ -12,6 +12,7 @@ import de.lambda9.ready2race.backend.app.timing.entity.CompetitionTimingStations
 import de.lambda9.ready2race.backend.app.timing.entity.ComputeOfficialTimesRequest
 import de.lambda9.ready2race.backend.app.timing.entity.CreateSequenceRequest
 import de.lambda9.ready2race.backend.app.timing.entity.CreateTimeMarkRequest
+import de.lambda9.ready2race.backend.app.timing.entity.ManualStartRequest
 import de.lambda9.ready2race.backend.app.timing.entity.OfficialTimeOverrideRequest
 import de.lambda9.ready2race.backend.app.timing.entity.TimingAutoApplyRequest
 import de.lambda9.ready2race.backend.app.timing.entity.PushOfficialTimesRequest
@@ -123,6 +124,19 @@ fun Route.timing() {
             // Signal an die Anzeigen (TimingService.falseStart). Genau dieselben Rechte wie die
             // Versuchs-Rücknahme, weil er genau das mit tut - nur mit Nutzersitzung, nie per
             // Geräte-Token. Abgelehnt, wenn der Zeitnahmetyp der Partie den Rückruf abschaltet.
+            // „Start nachtragen“: Die Startzeit eines Laufs wurde nicht gemessen und wird als
+            // Uhrzeit nachgetragen (TimingService.recordManualStart). Nur mit dem Recht des
+            // Leitstands und nur mit Nutzersitzung - die Handlung wird protokolliert.
+            post("/{matchId}/manualStart") {
+                call.respondComprehension {
+                    val user = !authenticate(Privilege.UpdateTimingGlobal)
+                    val eventId = !pathParam("eventId", uuid)
+                    val matchId = !pathParam("matchId", uuid)
+                    val body = !receiveKIO(ManualStartRequest.example)
+                    TimingService.recordManualStart(matchId, body, eventId, user.id!!)
+                }
+            }
+
             post("/{matchId}/falseStart") {
                 call.respondComprehension {
                     val user = !authenticateAny(Privilege.UpdateAppTimingGlobal, Privilege.UpdateTimingGlobal)

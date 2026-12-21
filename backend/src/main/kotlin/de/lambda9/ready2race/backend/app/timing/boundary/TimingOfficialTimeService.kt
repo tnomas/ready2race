@@ -247,12 +247,16 @@ object TimingOfficialTimeService {
             resolveTeamState(team).map { state -> team.id!! to state }
         }.map { it.toMap() }
 
+        // Je Boot die Stufe, auf die seine Zeit geschnitten wird: die der Veranstaltung, feiner
+        // nur dort, wo sie eine verschiedene Messung verdecken würde (enge Zieleinläufe).
+        val precisions = matchPrecisions(teams, officials, settings.precision)
+
         val places = deriveMatchPlaces(teams, officials, teamStates) { team, official, teamState ->
             val ownable = official != null && fingerprintOrNull(teamState) == official.appliedFingerprint
             if (settings.autoApply && ownable) {
                 // Unser Boot: es zählt der Stand, den diese Übernahme gleich schreibt (bzw. das
                 // Abräumen, wenn die Grundlage weg ist).
-                targetState(official!!, settings.precision)
+                targetState(official!!, precisions.of(team.id!!))
                     .let { if (it.hasResult) it else TimingApplyLogic.ResultState.empty }
             } else {
                 // Fremd oder Schalter aus: es zählt, was am Boot steht.
@@ -266,9 +270,10 @@ object TimingOfficialTimeService {
                 // bleibt ein fremder Platz eines solchen Teams unangetastet.
                 val official = officials[team.id]
                     ?: return@comprehension KIO.ok(team.id!! to TeamApplyChange.NONE)
-                val base = targetState(official, settings.precision)
+                val precision = precisions.of(team.id!!)
+                val base = targetState(official, precision)
                 val target = base.copy(place = places[team.id!!], placesCalculated = base.hasResult)
-                applyToTeam(official, team, target, teamStates[team.id!!]!!, settings, userId, now)
+                applyToTeam(official, team, target, teamStates[team.id!!]!!, settings, precision, userId, now)
                     .map { change -> team.id!! to change }
             }
         }
@@ -309,6 +314,31 @@ object TimingOfficialTimeService {
         return TimingApplyLogic.derivePlaces(candidates)
     }
 
+    /** Die Stufe je Boot eines Laufs, siehe [matchPrecisions]. */
+    private class MatchPrecisions(private val byTeam: Map<UUID, TimingPrecision>, private val base: TimingPrecision) {
+        fun of(teamId: UUID): TimingPrecision = byTeam[teamId] ?: base
+    }
+
+    /**
+     * Enge Zieleinläufe ([TimingPrecisionLogic.refineCloseFinishes]): Der Rang folgt der Messung.
+     * Verglichen werden die fahrenden Boote des Laufs mit gerechneter Zeit und ohne Ausfallstatus -
+     * genau die, die [deriveMatchPlaces] wertet.
+     */
+    private fun matchPrecisions(
+        teams: List<CompetitionMatchTeamRecord>,
+        officials: Map<UUID, TimingOfficialTimeRecord>,
+        base: TimingPrecision,
+    ): MatchPrecisions {
+        val raw = teams.mapNotNull { team ->
+            val official = officials[team.id] ?: return@mapNotNull null
+            val status = OfficialTimeResultStatus.valueOf(official.resultStatus!!)
+            val millis = effectiveMillis(official)
+            if (team.out == true || status != OfficialTimeResultStatus.NONE || millis == null) null
+            else team.id!! to millis
+        }.toMap()
+        return MatchPrecisions(TimingPrecisionLogic.refineCloseFinishes(raw, base), base)
+    }
+
     /** Der Fingerabdruck eines Team-Stands, oder null für ein leeres Team - das Gegenstück zum nie geschriebenen Abdruck. */
     private fun fingerprintOrNull(state: TimingApplyLogic.ResultState): String? =
         if (state.isEmpty) null else TimingApplyLogic.fingerprint(state)
@@ -329,6 +359,7 @@ object TimingOfficialTimeService {
         target: TimingApplyLogic.ResultState,
         teamState: TimingApplyLogic.ResultState,
         settings: EventTimingSettings,
+        precision: TimingPrecision,
         userId: UUID?,
         now: LocalDateTime,
     ): App<Nothing, TeamApplyChange> = KIO.comprehension {
@@ -341,7 +372,7 @@ object TimingOfficialTimeService {
 
         when (decision) {
             TimingApplyLogic.Decision.WriteResult -> {
-                !writeResult(team, target, settings.precision, userId, now)
+                !writeResult(team, target, precision, userId, now)
                 !updateExisting(official.competitionMatchTeam, userId, now) {
                     pushedAt = now
                     dirty = false
@@ -373,12 +404,28 @@ object TimingOfficialTimeService {
                     targetFingerprint = targetFingerprint,
                     appliedFingerprint = official.appliedFingerprint,
                 )
+                // Zeit, Status und Platz stimmen - aber die Stellenzahl der Anzeige kann sich
+                // geändert haben, ohne dass sich der Wert ändert: „4:05.3“ wird „4:05.30“, sobald
+                // ein zweites Boot im selben Zehntel ankommt (und wieder zurück, wenn es
+                // verschwindet). Der Fingerabdruck trägt die Stellenzahl bewusst nicht (er ist
+                // Vertrag mit dem Bestand); nachgezogen wird sie hier.
+                val digitsChanged = decision == TimingApplyLogic.Decision.SkipUnchanged &&
+                    target.statusText == null && target.timeMillis != null &&
+                    team.timecode?.let { id -> !TimecodeRepo.get(id).orDie() }
+                        ?.let { it.millisecondPrecision != TimingPrecisionLogic.timecodePrecision(precision).name } == true
+                if (digitsChanged) {
+                    !writeResult(team, target, precision, userId, now)
+                }
                 if ((official.dirty ?: false) != newDirty) {
                     !updateExisting(official.competitionMatchTeam, userId, now) { dirty = newDirty }
-                    KIO.ok(TeamApplyChange.ROW_ONLY)
-                } else {
-                    KIO.ok(TeamApplyChange.NONE)
                 }
+                KIO.ok(
+                    when {
+                        digitsChanged -> TeamApplyChange.TEAM_WRITTEN
+                        (official.dirty ?: false) != newDirty -> TeamApplyChange.ROW_ONLY
+                        else -> TeamApplyChange.NONE
+                    }
+                )
             }
         }
     }
@@ -728,8 +775,11 @@ object TimingOfficialTimeService {
             resolveTeamState(team).map { state -> team.id!! to state }
         }.map { it.toMap() }
 
+        // Enge Zieleinläufe wie bei der Echtzeit-Übernahme: je Boot die nötige Stufe.
+        val precisions = matchPrecisions(teams, officials, precision)
+
         val places = deriveMatchPlaces(teams, officials, teamStates) { team, official, teamState ->
-            if (team.id in pushTeams) targetState(official!!, precision) else teamState
+            if (team.id in pushTeams) targetState(official!!, precisions.of(team.id!!)) else teamState
         }
 
         val changed = !teams.traverse { team ->
@@ -740,9 +790,9 @@ object TimingOfficialTimeService {
                 var changedTeam: UUID? = null
 
                 if (teamId in pushTeams) {
-                    val base = targetState(official, precision)
+                    val base = targetState(official, precisions.of(teamId))
                     val target = base.copy(place = places[teamId], placesCalculated = base.hasResult)
-                    !writeResult(team, target, precision, userId, now)
+                    !writeResult(team, target, precisions.of(teamId), userId, now)
                     !updateExisting(teamId, userId, now) {
                         pushedAt = now
                         dirty = false

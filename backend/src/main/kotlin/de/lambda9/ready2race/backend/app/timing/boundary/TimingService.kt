@@ -21,6 +21,7 @@ import de.lambda9.ready2race.backend.calls.responses.ApiResponse
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse.Companion.noData
 import de.lambda9.ready2race.backend.database.generated.tables.records.TimingAssignmentRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.TimingDeviceTokenRecord
+import de.lambda9.ready2race.backend.database.generated.tables.records.TimingManualStartRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.TimingTimeMarkRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_MATCH
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_MATCH_TEAM
@@ -632,6 +633,122 @@ object TimingService {
         noData
     }
 
+    /**
+     * „Start nachtragen“: Der Start eines Laufs wurde nicht gemessen (Sequenz nicht ausgelöst,
+     * Startposten vergessen), die Zielzeiten stehen ohne Startzeit da und ergeben keine Zeit
+     * (Befund N-9 vom 21.12.2026). Der Leitstand trägt die Startzeit als Uhrzeit nach.
+     *
+     * Mechanisch entsteht nichts Neues: je Boot eine gewöhnliche, zugeordnete Startmarke am
+     * START-Posten - nur mit der Herkunft `MANUAL` -, und danach laufen dieselben Stellen wie bei
+     * jeder Zuordnung ([assign]): Neuberechnung und Übernahme der offiziellen Zeiten, die
+     * Zwischenzeiten, der Ist-Start-Stempel des Laufs. Bereits erfasste Zielzeiten rechnen damit
+     * sofort richtig. Eine eigene Rechnung gibt es hier nicht.
+     *
+     * Bewusste Handlung, deshalb protokolliert (`timing_manual_start`: wer, wann, welche Uhrzeit,
+     * Begründung) und nur mit Nutzersitzung und dem Recht des Leitstands erreichbar.
+     *
+     * Nachgetragen wird nur, wo ein Start FEHLT: Ein Boot mit aktiver Startmarke bleibt unberührt,
+     * denn die späteste Startmarke gilt (Neustart), und eine nachgetragene frühere Zeit bliebe
+     * wirkungslos - wer eine gemessene Startzeit ersetzen will, nimmt die Marke zurück und trägt
+     * dann nach. Hat kein Boot des Laufs einen fehlenden Start, antwortet der Aufruf 409.
+     */
+    fun recordManualStart(
+        setupMatchId: UUID,
+        request: ManualStartRequest,
+        eventId: UUID,
+        userId: UUID,
+    ): App<TimingError, ApiResponse.NoData> = KIO.comprehension {
+        // Über die Startliste der Posten, wie beim Fehlstart: nur intern gezeitete, angelegte,
+        // wirklich zu fahrende Läufe haben einen Start, den man nachtragen kann.
+        val matches = !TimingMatchRepo.getMatchesByEvent(eventId).orDie()
+        !KIO.failOn(matches.none { it.setupMatchId == setupMatchId }) { TimingError.MatchNotFound }
+
+        // Eine Uhrzeit in der Zukunft ist ein Tippfehler; zwei Sekunden Spielraum für Uhren.
+        !KIO.failOn(request.timestampMillis > System.currentTimeMillis() + 2_000) {
+            TimingError.ManualStartInFuture
+        }
+
+        val startStations = (!TimingStationRepo.getByEvent(eventId).orDie())
+            .filter { it.type == TimingStationType.START.name }
+            .sortedBy { it.sorting }
+        val station = !KIO.ok(
+            if (request.station != null) startStations.firstOrNull { it.id == request.station }
+            else startStations.firstOrNull()
+        ).onNullFail { TimingError.ManualStartNoStation }
+
+        val matchTeams = (!TimingMatchRepo.getMatchTeamsByEvent(eventId).orDie())
+            .filter { it.setupMatchId == setupMatchId }
+            .map { it.teamId }
+        !KIO.failOn(request.teams != null && !matchTeams.containsAll(request.teams)) { TimingError.TeamNotFound }
+
+        val started = (!TimingOfficialTimeRepo.getAssignedActiveMarks(eventId).orDie())
+            .filter { it.stationType == TimingStationType.START }
+            .map { it.competitionMatchTeam }
+            .toSet()
+        val targets = (request.teams?.distinct() ?: matchTeams).filter { it !in started }
+        !KIO.failOn(targets.isEmpty()) { TimingError.ManualStartNotNeeded }
+
+        val now = LocalDateTime.now()
+        val marks = !targets.traverse { teamId ->
+            KIO.comprehension {
+                val mark = TimingTimeMarkRecord(
+                    id = UUID.randomUUID(),
+                    event = eventId,
+                    station = station.id,
+                    timestampMillis = request.timestampMillis,
+                    source = MANUAL_SOURCE,
+                    status = "ACTIVE",
+                    createdAt = now,
+                    createdBy = userId,
+                )
+                !TimingTimeMarkRepo.createIfAbsent(mark).orDie()
+                !TimingAssignmentRepo.create(
+                    TimingAssignmentRecord(
+                        id = UUID.randomUUID(),
+                        timeMark = mark.id,
+                        competitionMatchTeam = teamId,
+                        createdAt = now,
+                        createdBy = userId,
+                        updatedAt = now,
+                        updatedBy = userId,
+                    )
+                ).orDie()
+                KIO.ok(mark to teamId)
+            }
+        }
+
+        !TimingManualStartRepo.create(
+            TimingManualStartRecord(
+                id = UUID.randomUUID(),
+                event = eventId,
+                competitionMatch = setupMatchId,
+                station = station.id,
+                timestampMillis = request.timestampMillis,
+                teamCount = targets.size,
+                reason = request.reason?.trim()?.takeIf { it.isNotEmpty() },
+                createdAt = now,
+                createdBy = userId,
+            )
+        ).orDie()
+
+        // Ab hier dieselben Stellen wie nach jeder Zuordnung einer Startmarke (siehe assign).
+        !TimingOfficialTimeService.recomputeApplyAndBroadcast(eventId, targets, userId)
+        !TimingSplitService.recomputeEvent(eventId, userId)
+        !TimingMatchStampService.stampStartFromMarks(eventId, targets, userId)
+
+        // Der nachgetragene Start ändert in jedem Fall, was Anzeigen zeigen (Zeiten, Laufzustand).
+        EventChangeMarker.bump(eventId)
+
+        marks.forEach { (mark, teamId) ->
+            broadcastAsync(eventId, TimingWsMessage.TimeMarkCreated(timeMarkDto(mark, teamId)))
+        }
+        TimingMatchService.broadcastMatchesChanged(eventId)
+        noData
+    }
+
+    /** Herkunft einer nachgetragenen Startmarke (`timing_time_mark.source`, V202612220100). */
+    const val MANUAL_SOURCE = "MANUAL"
+
     fun assignTimeMark(
         request: AssignTimeMarkRequest,
         userId: UUID,
@@ -809,6 +926,8 @@ object TimingService {
                         activatedAt = first[COMPETITION_MATCH.ACTIVATED_AT],
                         finishedAt = first[COMPETITION_MATCH.FINISHED_AT],
                     ),
+                    competitionMatch = first[COMPETITION_MATCH_TEAM.COMPETITION_MATCH],
+                    matchStartedAt = first[COMPETITION_MATCH.STARTED_AT],
                 )
             }
 

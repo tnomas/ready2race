@@ -1127,6 +1127,10 @@ export type CompetitionMatchDto = {
      * When the result was released (ADR-0122). Only meaningful with the event setting resultsRequireRelease: without it a finished match is public as before; with it a finished match without release is public as 'finished, result to follow' and workplaces mark it 'not released'
      */
     resultReleasedAt?: string | null
+    /**
+     * Identifier of the result as it stands at the match (places, times, no-result reasons, penalties). The result dialog sends it back as basedOnVersion when saving.
+     */
+    resultVersion?: string
 }
 
 export type CompetitionMatchTeamDto = {
@@ -1492,6 +1496,14 @@ export type CompetitionTeamPlaceDto = {
     deregistered: boolean
     deregistrationReason?: string
     excluded: boolean
+    /**
+     * Raced without a result (DNF, DSQ, DNS …): no place, listed at the end
+     */
+    failed?: boolean
+    /**
+     * The reason as it stands at the match ('DNF', 'DSQ', free text)
+     */
+    failedReason?: string
 }
 
 export type CompetitionTemplateDto = {
@@ -1783,6 +1795,9 @@ export type ErrorCode =
     | 'TIMING_PROFILE_SCOPE_INVALID'
     | 'TIMING_STATION_HAS_SEQUENCES'
     | 'TIMING_TIME_MARK_ID_TAKEN'
+    | 'TIMING_MANUAL_START_NOT_NEEDED'
+    | 'TIMING_MANUAL_START_NO_STATION'
+    | 'TIMING_MANUAL_START_IN_FUTURE'
     | 'STARTLIST_CONFIG_NOT_CONFIGURED'
     | 'STARTLIST_MATCHES_WITHOUT_START_TIME'
     | 'RESULT_IMPORT_CONFIG_NOT_CONFIGURED'
@@ -1840,6 +1855,7 @@ export type ErrorCode =
     | 'CHALLENGE_SELF_SUBMISSION_NOT_ALLOWED'
     | 'EXECUTION_TEAMS_NOT_MATCHING'
     | 'EXECUTION_MATCH_RESULTS_LOCKED'
+    | 'EXECUTION_MATCH_RESULT_CHANGED'
     | 'EXECUTION_MATCH_IS_BYE'
     | 'EXECUTION_PLACES_NOT_CONTINUOUS'
     | 'EXECUTION_START_TIME_MANAGED_BY_SCHEDULE'
@@ -3107,6 +3123,25 @@ export type LoginRequest = {
     password: string
 }
 
+export type ManualStartRequest = {
+    /**
+     * The start as epoch milliseconds. Must not lie in the future.
+     */
+    timestampMillis: number
+    /**
+     * The START station that carries the marks; omitted = the first START station of the event.
+     */
+    station?: uuid
+    /**
+     * Match teams the time applies to (individual start). Omitted = every boat of the match without a start (mass start, the normal case).
+     */
+    teams?: Array<uuid>
+    /**
+     * Optional reason, kept in the log.
+     */
+    reason?: string
+}
+
 export type ManualTrackingRequest = {
     scanType: ParticipantScanType
     scannedAt: string
@@ -4044,6 +4079,11 @@ export type OwnParticipantLinkDto = {
 export type OwnParticipantLinkEventDto = {
     eventId: string
     name: string
+    /**
+     * First day of the event; absent while the event has no days
+     */
+    firstEventDay?: string
+    lastEventDay?: string
 }
 
 export type OwnPendingClubRepresentativeApprovalDto = {
@@ -4548,6 +4588,25 @@ export type PendingClubRepresentativeApprovalDto = {
     createdAt: string
 }
 
+export type PendingResultReleaseDto = {
+    /**
+     * The event setting resultsRequireRelease
+     */
+    requireRelease: boolean
+    pending: Array<PendingResultReleaseMatchDto>
+}
+
+export type PendingResultReleaseMatchDto = {
+    competitionId: string
+    competitionIdentifier: string
+    competitionName: string
+    competitionShortName?: string
+    matchId: string
+    roundName: string
+    matchName?: string
+    finishedAt: string
+}
+
 /**
  * A placeholder in the live dashboard timeline - either a waiting match slot (round not yet materialized) or a FREE slot/program item (e.g. lunch break). Deliberately without team/participant data, since neither kind has any yet. 'name' distinguishes the cases: set for program items, null for match placeholders.
  */
@@ -4759,6 +4818,10 @@ export type RegistrationMailRequest = {
 
 export type RegistrationMailResultDto = {
     enqueued: number
+}
+
+export type ReleasedResultsDto = {
+    released: number
 }
 
 export type ResendAccessTokenRequest = {
@@ -5621,6 +5684,9 @@ export type TimeMarkDto = {
     event: uuid
     station: uuid
     timestampMillis: number
+    /**
+     * APP_USER (captured in the app), HARDWARE (device) or MANUAL (start recorded afterwards, see recordManualStart)
+     */
     source: string
     status: string
     createdBy?: uuid
@@ -6043,6 +6109,14 @@ export type TimingTeamDto = {
     competitionName?: string
     matchName?: string
     matchPhase: TimingMatchPhase
+    /**
+     * The boat's match (id of the setup match). The Leitstand groups its results by it.
+     */
+    competitionMatch?: uuid
+    /**
+     * Actual start of the match as recorded at the jetty or by the timing - the suggestion when recording a start afterwards.
+     */
+    matchStartedAt?: string
 }
 
 /**
@@ -6272,6 +6346,10 @@ export type UpdateCompetitionMatchRequest = {
 
 export type UpdateCompetitionMatchResultRequest = {
     teamResults: Array<UpdateCompetitionMatchTeamResultRequest>
+    /**
+     * The resultVersion the input is based on. If a different result stands at the match by now, the server answers 409 EXECUTION_MATCH_RESULT_CHANGED instead of overwriting. Omitted = no check.
+     */
+    basedOnVersion?: string
 }
 
 export type UpdateCompetitionMatchTeamRequest = {
@@ -11446,6 +11524,17 @@ export type FinishLiveDashboardMatchResponse = void
 
 export type FinishLiveDashboardMatchError = ApiError
 
+export type ReopenLiveDashboardMatchData = {
+    path: {
+        eventId: string
+        matchId: string
+    }
+}
+
+export type ReopenLiveDashboardMatchResponse = void
+
+export type ReopenLiveDashboardMatchError = BadRequestError | ApiError
+
 export type StartLiveDashboardMatchData = {
     path: {
         eventId: string
@@ -11493,6 +11582,26 @@ export type ClearMatchClarificationData = {
 export type ClearMatchClarificationResponse = void
 
 export type ClearMatchClarificationError = ApiError
+
+export type GetPendingResultReleasesData = {
+    path: {
+        eventId: string
+    }
+}
+
+export type GetPendingResultReleasesResponse = PendingResultReleaseDto
+
+export type GetPendingResultReleasesError = ApiError
+
+export type ReleaseAllResultsData = {
+    path: {
+        eventId: string
+    }
+}
+
+export type ReleaseAllResultsResponse = ReleasedResultsDto
+
+export type ReleaseAllResultsError = ApiError
 
 export type GetLiveDashboardData = {
     path: {
@@ -12875,6 +12984,18 @@ export type RetractMatchAttemptData = {
 export type RetractMatchAttemptResponse = void
 
 export type RetractMatchAttemptError = unknown
+
+export type RecordManualStartData = {
+    body: ManualStartRequest
+    path: {
+        eventId: uuid
+        matchId: uuid
+    }
+}
+
+export type RecordManualStartResponse = void
+
+export type RecordManualStartError = unknown
 
 export type FalseStartMatchData = {
     path: {

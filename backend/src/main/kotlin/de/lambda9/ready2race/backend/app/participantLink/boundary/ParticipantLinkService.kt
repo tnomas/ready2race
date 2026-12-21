@@ -208,7 +208,8 @@ object ParticipantLinkService {
                         clubId = row[CLUB.ID]!!,
                         clubName = row[CLUB.NAME]!!,
                         linkedAt = row[PARTICIPANT_ACCOUNT_LINK.CREATED_AT]!!,
-                        events = events.filter { it.first == id }.map { OwnParticipantLinkEventDto(it.second, it.third) },
+                        events = events.filter { it.participant == id }
+                            .map { OwnParticipantLinkEventDto(it.eventId, it.name, it.firstDay, it.lastDay) },
                     )
                 }
             )

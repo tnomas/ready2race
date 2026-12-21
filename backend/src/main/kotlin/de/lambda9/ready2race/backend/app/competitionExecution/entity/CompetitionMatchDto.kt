@@ -46,4 +46,9 @@ data class CompetitionMatchDto(
      * „beendet, Ergebnis folgt“, und die Arbeitsplätze vermerken „nicht freigegeben“.
      */
     val resultReleasedAt: LocalDateTime? = null,
+    /**
+     * Kennung des Ergebnisstands ([de.lambda9.ready2race.backend.app.competitionExecution.boundary.MatchResultVersion]).
+     * Der Ergebnis-Dialog sendet sie beim Speichern als `basedOnVersion` zurück.
+     */
+    val resultVersion: String? = null,
 )

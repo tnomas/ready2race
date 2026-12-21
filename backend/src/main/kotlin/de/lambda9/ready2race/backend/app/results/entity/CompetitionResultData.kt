@@ -40,6 +40,8 @@ data class EventResultData(
         val matchName: String?,
         /** Abgemeldet: steht ohne Platz am Ende seines Abschnitts, gekennzeichnet. */
         val deregistered: Boolean = false,
+        /** Ohne Wertung gefahren: der Grund, wie er am Lauf steht („DNF“, „DSQ“ …), sonst null. */
+        val noResult: String? = null,
         /** Die gefahrene Zeit; enthält eine etwaige Zeitstrafe bereits. Null ohne Zeit oder DNF/DSQ. */
         val time: String?,
         /** „Zeitstrafe +10 s (Frühstart)" - als Hinweis neben der Zeit, null ohne Strafe. */

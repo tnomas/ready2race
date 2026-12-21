@@ -16,8 +16,14 @@ import de.lambda9.ready2race.backend.data.Timecode
  * die auf der veroeffentlichten Genauigkeit zeitgleich sind, durch verschieden fallende Reste
  * wieder auseinanderlaufen.
  *
- * Ergebnis: Gleichstaende sind auf der veroeffentlichten Genauigkeit ehrlich -- zwei Boote, deren
- * abgeschnittene Zeiten uebereinstimmen, stehen mit exakt derselben Zeit am Lauf.
+ * **Enge Zieleinläufe ([refineCloseFinishes]):** Der Rang folgt der gemessenen Zeit, nicht der
+ * angezeigten. Fallen zwei Boote eines Laufs auf der eingestellten Stufe auf dieselbe Zeit, obwohl
+ * ihre Messung verschieden ist, bekommen genau diese Boote eine feinere Stufe - gerade so fein,
+ * dass die Anzeige den Unterschied zeigt („4:05.30“ und „4:05.35“ statt zweimal „4:05.3“). Bis
+ * zum 22.12.2026 standen beide mit derselben Zeit und demselben Platz da (Befund N-8 des
+ * Regatta-Durchlaufs): Die Anzeige hat entschieden, wer weiterkommt.
+ *
+ * Ein echter Gleichstand - dieselbe Messung auf die Millisekunde - bleibt ein Gleichstand.
  */
 object TimingPrecisionLogic {
 
@@ -47,5 +53,40 @@ object TimingPrecisionLogic {
         TimingPrecision.ZEHNTEL -> Timecode.MillisecondPrecision.ONE
         TimingPrecision.HUNDERTSTEL -> Timecode.MillisecondPrecision.TWO
         TimingPrecision.MILLISEKUNDE -> Timecode.MillisecondPrecision.THREE
+    }
+
+    private val finerFirst = listOf(
+        TimingPrecision.SEKUNDE,
+        TimingPrecision.ZEHNTEL,
+        TimingPrecision.HUNDERTSTEL,
+        TimingPrecision.MILLISEKUNDE,
+    )
+
+    /**
+     * Die Stufe je Boot eines Laufs: [base], außer wo sie eine verschiedene Messung verdeckt.
+     *
+     * [rawMillis] sind die ungeschnittenen Zeiten (Strafe schon enthalten) der Boote EINES Laufs.
+     * Boote, deren Zeiten auf [base] zusammenfallen, bilden eine Gruppe; unterscheiden sich ihre
+     * Messungen, bekommt die ganze Gruppe die gröbste feinere Stufe, auf der jede verschiedene
+     * Messung auch verschieden angezeigt wird (die Gruppe als Ganzes, damit ihre Zeiten
+     * nebeneinander dieselbe Stellenzahl tragen). Gemessen wird in Millisekunden, also trennt
+     * spätestens MILLISEKUNDE. Boote ohne Eintrag in der Rückgabe gibt es nicht: jedes Boot aus
+     * [rawMillis] bekommt seine Stufe.
+     */
+    fun <K> refineCloseFinishes(rawMillis: Map<K, Long>, base: TimingPrecision): Map<K, TimingPrecision> {
+        val finer = finerFirst.dropWhile { it != base }.drop(1)
+        return rawMillis.entries
+            .groupBy { (_, millis) -> truncate(millis, base) }
+            .flatMap { (_, group) ->
+                val distinct = group.map { it.value }.distinct()
+                val precision = if (distinct.size <= 1) {
+                    base
+                } else {
+                    finer.firstOrNull { step -> distinct.map { truncate(it, step) }.distinct().size == distinct.size }
+                        ?: TimingPrecision.MILLISEKUNDE
+                }
+                group.map { it.key to precision }
+            }
+            .toMap()
     }
 }

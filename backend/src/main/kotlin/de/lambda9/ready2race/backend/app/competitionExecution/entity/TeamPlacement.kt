@@ -16,6 +16,25 @@ data class TeamPlacement(
     val matchName: String? = null,
     val matchWeighting: Int? = null,
 ) {
+    /**
+     * Ohne Wertung: abgemeldet, nicht fahrend oder mit DNF/DSQ/DNS ausgeschieden. Ein solches Boot
+     * hat zwar einen rechnerischen Platz, aber keinen, der in einer Ergebnisliste steht - dieselbe
+     * Regel wie `CompetitionExecutionService.placesByRatingCategory`.
+     */
+    val unranked: Boolean get() = team.deregistered || team.out || team.failed
+
+    /**
+     * Was statt der Platzzahl in einer Liste steht: „abgemeldet“, der Grund des Ausscheidens
+     * („DNF“, „DSQ“ …) oder, ohne Angabe, „ohne Wertung“. `null` für ein gewertetes Boot.
+     */
+    val unrankedLabel: String?
+        get() = when {
+            team.deregistered -> "abgemeldet"
+            team.failed -> team.failedReason?.trim()?.takeIf { it.isNotEmpty() } ?: "ohne Wertung"
+            team.out -> "ohne Wertung"
+            else -> null
+        }
+
     /** Die Ergebniszeit des Bootes in Millisekunden; null ohne Zeit oder bei unlesbarer Zeit. */
     val timeMillis: Long?
         get() = team.timeString?.let { runCatching { Parser.timecode.parse(it) }.getOrNull()?.millis }
@@ -34,8 +53,10 @@ data class TeamPlacement(
          */
         val ordering: Comparator<TeamPlacement> =
             compareBy(
-                // Abgemeldete ohne Platzzahl ans Ende (Entscheidung vom 21.11.2026).
+                // Abgemeldete ohne Platzzahl ans Ende (Entscheidung vom 21.11.2026), davor die
+                // Boote ohne Wertung (DNF/DSQ/DNS) - beide hinter allen gewerteten.
                 { it.team.deregistered },
+                { it.unranked },
                 { it.matchWeighting ?: Int.MAX_VALUE },
                 { it.place },
                 { it.timeMillis ?: Long.MAX_VALUE },

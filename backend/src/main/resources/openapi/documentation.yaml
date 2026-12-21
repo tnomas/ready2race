@@ -9994,6 +9994,22 @@ paths:
           $ref: '#/components/responses/409'
         500:
           $ref: '#/components/responses/500'
+    delete:
+      operationId: reopenLiveDashboardMatch
+      description: "'Wieder öffnen' (ADR-0138): takes back finishing a match, with the same right as finishing it. The work is done by reopenCompetitionMatch, including its lock: once the next round has been created from the finished match, the call fails with 400 EXECUTION_MATCH_RESULTS_LOCKED - then only someone responsible for the execution can delete the next round first. Fails with 409 if the event's chainProgressionMode is REGATTABUERO, like finishing."
+      responses:
+        204:
+          description: Match is open again; a result release is gone
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
 
   /event/{eventId}/liveDashboard/match/{matchId}/start:
     parameters:
@@ -10092,6 +10108,42 @@ paths:
           $ref: '#/components/responses/401'
         403:
           $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+
+  /event/{eventId}/resultRelease:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+    get:
+      operationId: getPendingResultReleases
+      description: "What is waiting for release at this event (ADR-0122): the finished matches whose result is public only as 'result to follow'. Without the event setting resultsRequireRelease the list is empty. Oldest first."
+      responses:
+        200:
+          description: Pending releases
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PendingResultReleaseDto'
+        401:
+          $ref: '#/components/responses/401'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+    put:
+      operationId: releaseAllResults
+      description: "Releases the results of all finished matches of the event at once - exactly the matches getPendingResultReleases lists - and answers with their number. Releasing a single match stays at the execution of its competition."
+      responses:
+        200:
+          description: Number of results released
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReleasedResultsDto'
+        401:
+          $ref: '#/components/responses/401'
         404:
           $ref: '#/components/responses/404'
         500:
@@ -13257,6 +13309,49 @@ paths:
           description: 'There is no content to send for this request, but the headers may be useful. '
       tags:
         - Timing
+  /event/{eventId}/timing/matches/{matchId}/manualStart:
+    post:
+      operationId: recordManualStart
+      description: >-
+        "Start nachtragen": the start of a match was not measured (sequence not triggered, start
+        station forgotten), so its finish marks have no start to count from. The Leitstand records
+        the start as a time of day. Mechanically nothing new happens: every boat of the match that
+        has no ACTIVE start mark gets an ordinary assigned start mark on a START station - with
+        source `MANUAL` - and the same steps run as after any assignment (official times are
+        recomputed and applied, splits recomputed, the match's actual start is stamped). Finish
+        times that were already captured compute immediately. A boat that already has an active
+        start mark is left alone (retract its mark first to replace a measured start). The action
+        is logged (who, when, which time, optional reason). Requires a user session with the
+        Leitstand's right; device tokens cannot record a start.
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/uuid'
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/uuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualStartRequest'
+      responses:
+        '204':
+          description: 'There is no content to send for this request, but the headers may be useful. '
+        '404':
+          description: The match is not in the timing start list of this event.
+        '409':
+          description: >-
+            TIMING_MANUAL_START_NOT_NEEDED (every boat already has a start time),
+            TIMING_MANUAL_START_NO_STATION (the event has no START station) or
+            TIMING_MANUAL_START_IN_FUTURE.
+      tags:
+        - Timing
   /event/{eventId}/timing/matches/{matchId}/falseStart:
     post:
       operationId: falseStartMatch
@@ -14669,6 +14764,9 @@ components:
         - TIMING_PROFILE_SCOPE_INVALID
         - TIMING_STATION_HAS_SEQUENCES
         - TIMING_TIME_MARK_ID_TAKEN
+        - TIMING_MANUAL_START_NOT_NEEDED
+        - TIMING_MANUAL_START_NO_STATION
+        - TIMING_MANUAL_START_IN_FUTURE
         - STARTLIST_CONFIG_NOT_CONFIGURED
         - STARTLIST_MATCHES_WITHOUT_START_TIME
         - RESULT_IMPORT_CONFIG_NOT_CONFIGURED
@@ -14726,6 +14824,7 @@ components:
         - CHALLENGE_SELF_SUBMISSION_NOT_ALLOWED
         - EXECUTION_TEAMS_NOT_MATCHING
         - EXECUTION_MATCH_RESULTS_LOCKED
+        - EXECUTION_MATCH_RESULT_CHANGED
         - EXECUTION_MATCH_IS_BYE
         - EXECUTION_PLACES_NOT_CONTINUOUS
         - EXECUTION_START_TIME_MANAGED_BY_SCHEDULE
@@ -17869,6 +17968,13 @@ components:
           format: uuid
         name:
           type: string
+        firstEventDay:
+          type: string
+          format: date
+          description: "First day of the event; absent while the event has no days"
+        lastEventDay:
+          type: string
+          format: date
       required:
         - eventId
         - name
@@ -19305,6 +19411,9 @@ components:
           format: date-time
           nullable: true
           description: "When the result was released (ADR-0122). Only meaningful with the event setting resultsRequireRelease: without it a finished match is public as before; with it a finished match without release is public as 'finished, result to follow' and workplaces mark it 'not released'"
+        resultVersion:
+          type: string
+          description: "Identifier of the result as it stands at the match (places, times, no-result reasons, penalties). The result dialog sends it back as basedOnVersion when saving."
 
     CompetitionMatchTeamDto:
       type: object
@@ -19546,6 +19655,59 @@ components:
         startNumber:
           type: integer
 
+    PendingResultReleaseDto:
+      type: object
+      required:
+        - requireRelease
+        - pending
+      properties:
+        requireRelease:
+          type: boolean
+          description: "The event setting resultsRequireRelease"
+        pending:
+          type: array
+          items:
+            $ref: '#/components/schemas/PendingResultReleaseMatchDto'
+
+    PendingResultReleaseMatchDto:
+      type: object
+      required:
+        - competitionId
+        - competitionIdentifier
+        - competitionName
+        - matchId
+        - roundName
+        - finishedAt
+      properties:
+        competitionId:
+          type: string
+          format: uuid
+        competitionIdentifier:
+          type: string
+        competitionName:
+          type: string
+        competitionShortName:
+          type: string
+        matchId:
+          type: string
+          format: uuid
+        roundName:
+          type: string
+        matchName:
+          type: string
+        finishedAt:
+          type: string
+          format: date-time
+
+    ReleasedResultsDto:
+      type: object
+      required:
+        - released
+      properties:
+        released:
+          type: integer
+          format: int32
+
     UpdateCompetitionMatchResultRequest:
       type: object
       required:
@@ -19555,6 +19717,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/UpdateCompetitionMatchTeamResultRequest'
+        basedOnVersion:
+          type: string
+          description: "The resultVersion the input is based on. If a different result stands at the match by now, the server answers 409 EXECUTION_MATCH_RESULT_CHANGED instead of overwriting. Omitted = no check."
 
     UpdateCompetitionMatchTeamResultRequest:
       type: object
@@ -19633,6 +19798,12 @@ components:
           type: string
         excluded:
           type: boolean
+        failed:
+          type: boolean
+          description: "Raced without a result (DNF, DSQ, DNS …): no place, listed at the end"
+        failedReason:
+          type: string
+          description: "The reason as it stands at the match ('DNF', 'DSQ', free text)"
 
     CompetitionTeamNamedParticipantDto:
       type: object
@@ -25490,6 +25661,30 @@ components:
           format: int32
           minimum: 0
 
+    ManualStartRequest:
+      type: object
+      required:
+        - timestampMillis
+      properties:
+        timestampMillis:
+          type: integer
+          format: int64
+          description: The start as epoch milliseconds. Must not lie in the future.
+        station:
+          allOf:
+            - $ref: '#/components/schemas/uuid'
+          description: The START station that carries the marks; omitted = the first START station of the event.
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/uuid'
+          description: >-
+            Match teams the time applies to (individual start). Omitted = every boat of the match
+            without a start (mass start, the normal case).
+        reason:
+          type: string
+          description: Optional reason, kept in the log.
+
     TimeMarkDto:
       type: object
       required:
@@ -25511,6 +25706,7 @@ components:
           format: int64
         source:
           type: string
+          description: "APP_USER (captured in the app), HARDWARE (device) or MANUAL (start recorded afterwards, see recordManualStart)"
         status:
           type: string
         createdBy:
@@ -25601,6 +25797,14 @@ components:
           type: string
         matchPhase:
           $ref: '#/components/schemas/TimingMatchPhase'
+        competitionMatch:
+          allOf:
+            - $ref: '#/components/schemas/uuid'
+          description: The boat's match (id of the setup match). The Leitstand groups its results by it.
+        matchStartedAt:
+          type: string
+          format: date-time
+          description: Actual start of the match as recorded at the jetty or by the timing - the suggestion when recording a start afterwards.
 
     TimingMatchPhase:
       type: string

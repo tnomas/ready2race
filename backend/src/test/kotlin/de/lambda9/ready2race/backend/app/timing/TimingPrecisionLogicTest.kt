@@ -91,4 +91,44 @@ class TimingPrecisionLogicTest {
         assertEquals(Timecode.MillisecondPrecision.TWO, TimingPrecisionLogic.timecodePrecision(TimingPrecision.HUNDERTSTEL))
         assertEquals(Timecode.MillisecondPrecision.THREE, TimingPrecisionLogic.timecodePrecision(TimingPrecision.MILLISEKUNDE))
     }
+
+    // ---------------------------------------------------------------- Enge Zieleinläufe
+
+    @Test
+    fun boatsApartOnTheBasePrecisionKeepIt() {
+        val result = TimingPrecisionLogic.refineCloseFinishes(mapOf("a" to 91_510L, "b" to 91_650L), TimingPrecision.ZEHNTEL)
+        assertEquals(mapOf("a" to TimingPrecision.ZEHNTEL, "b" to TimingPrecision.ZEHNTEL), result)
+    }
+
+    @Test
+    fun aHiddenDifferenceGetsTheCoarsestStepThatShowsIt() {
+        val result = TimingPrecisionLogic.refineCloseFinishes(
+            mapOf("a" to 91_510L, "b" to 91_550L, "c" to 95_000L),
+            TimingPrecision.ZEHNTEL,
+        )
+        assertEquals(TimingPrecision.HUNDERTSTEL, result["a"])
+        assertEquals(TimingPrecision.HUNDERTSTEL, result["b"])
+        assertEquals(TimingPrecision.ZEHNTEL, result["c"])
+    }
+
+    @Test
+    fun theWholeGroupGoesAsFineAsItsClosestPairNeeds() {
+        val result = TimingPrecisionLogic.refineCloseFinishes(
+            mapOf("a" to 91_510L, "b" to 91_550L, "c" to 91_552L),
+            TimingPrecision.ZEHNTEL,
+        )
+        assertEquals(setOf(TimingPrecision.MILLISEKUNDE), result.values.toSet())
+    }
+
+    @Test
+    fun anExactTieStaysOnTheBasePrecision() {
+        val result = TimingPrecisionLogic.refineCloseFinishes(mapOf("a" to 91_544L, "b" to 91_544L), TimingPrecision.SEKUNDE)
+        assertEquals(setOf(TimingPrecision.SEKUNDE), result.values.toSet())
+    }
+
+    @Test
+    fun onSecondsATenthCanBeEnough() {
+        val result = TimingPrecisionLogic.refineCloseFinishes(mapOf("a" to 91_100L, "b" to 91_900L), TimingPrecision.SEKUNDE)
+        assertEquals(setOf(TimingPrecision.ZEHNTEL), result.values.toSet())
+    }
 }

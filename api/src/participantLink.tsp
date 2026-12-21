@@ -43,6 +43,10 @@ model ParticipantLinkInvitationDto {
 model OwnParticipantLinkEventDto {
   eventId: string;
   name: string;
+  // First and last day of the event, so "Mein Event" can put the running one first; absent while
+  // the event has no days.
+  firstEventDay?: plainDate;
+  lastEventDay?: plainDate;
 }
 
 model OwnParticipantLinkDto {

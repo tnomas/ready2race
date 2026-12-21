@@ -35,6 +35,10 @@ model CompetitionMatchDto {
   currentlyRunning: boolean;
   // When the result was released (ADR-0122); null without release.
   resultReleasedAt?: utcDateTime | null;
+  // Identifier of the result as it stands at the match (places, times, no-result reasons,
+  // penalties), derived from the data - every writer counts, none can forget to bump it. The
+  // result dialog sends it back as `basedOnVersion`.
+  resultVersion?: string;
 }
 
 model CompetitionMatchTeamDto {
@@ -54,12 +58,19 @@ model CompetitionTeamPlaceDto {
   clubId: string; // UUID
   clubName: string;
   namedParticipants: CompetitionTeamNamedParticipantDto[];
-  /** Competition-wide place. Null for a deregistered team: listed, marked as deregistered, without a place, at the end. */
+  /**
+   * Competition-wide place. Null for a team without a result - deregistered, or out with
+   * DNF/DSQ/DNS (finding N-25 of 21.12.2026: two such boats used to share "place 5"): listed,
+   * marked, without a place, at the end.
+   */
   place: int32 | null;
   /** Name of the match the place was scored in. Only set when the round scores places separately per match. */
   matchName?: string;
   deregistered: boolean;
   deregistrationReason?: string;
+  // Raced without a result (DNF, DSQ, DNS …) and the reason as it stands at the match.
+  failed?: boolean;
+  failedReason?: string;
 }
 
 model CompetitionTeamNamedParticipantDto {
@@ -78,6 +89,46 @@ model UpdateCompetitionMatchTeamRequest {
 
 model UpdateCompetitionMatchResultRequest {
   teamResults: UpdateCompetitionMatchTeamResultRequest[];
+  // The `resultVersion` the input is based on (finding N-18 of 21.12.2026: two people at the same
+  // result overwrote each other silently). If a different result stands at the match by now the
+  // server answers 409 EXECUTION_MATCH_RESULT_CHANGED instead of overwriting. Omitted = no check.
+  basedOnVersion?: string;
+}
+
+// What is waiting for release at an event (ADR-0122): finished matches whose result is public
+// only as "result to follow". Empty without the event setting resultsRequireRelease.
+model PendingResultReleaseDto {
+  requireRelease: boolean;
+  pending: PendingResultReleaseMatchDto[];
+}
+
+model PendingResultReleaseMatchDto {
+  competitionId: string; // UUID
+  competitionIdentifier: string;
+  competitionName: string;
+  competitionShortName?: string;
+  matchId: string; // UUID of the setup match
+  roundName: string;
+  matchName?: string;
+  finishedAt: utcDateTime;
+}
+
+model ReleasedResultsDto {
+  released: int32;
+}
+
+// Release across the whole event (finding N-22 of 21.12.2026). GET: READ RESULT, oldest first.
+// PUT: UPDATE RESULT, releases exactly what GET lists, stamps updated_at like the single release
+// and answers with the number released (0 without the setting).
+@route("/event/{eventId}/resultRelease")
+interface ResultReleaseRoutes {
+  @get
+  @operationId("getPendingResultReleases")
+  getPendingResultReleases(@path eventId: string): PendingResultReleaseDto;
+
+  @put
+  @operationId("releaseAllResults")
+  releaseAllResults(@path eventId: string): ReleasedResultsDto;
 }
 
 model UpdateCompetitionMatchTeamResultRequest {

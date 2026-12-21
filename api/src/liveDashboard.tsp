@@ -31,6 +31,10 @@ model MatchClarificationRequest {
 // Routes
 // ==========================================================================
 // PUT/DELETE .../clarification: require UpdateEventGlobal
+// DELETE /event/{eventId}/liveDashboard/match/{matchId}/finish ("Wieder öffnen", ADR-0138): takes
+// back finishing with the same right as finishing (UPDATE LIVE_DASHBOARD). Delegates to
+// reopenCompetitionMatch including its lock - 400 EXECUTION_MATCH_RESULTS_LOCKED once the next
+// round exists; 409 where finishing is reserved for the office (chainProgressionMode REGATTABUERO).
 
 @route("/event/{eventId}/liveDashboard/match/{matchId}/clarification")
 @tag("LiveDashboard")

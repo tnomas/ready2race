@@ -117,7 +117,7 @@ model TimeMarkDto {
   event: uuid;
   station: uuid;
   timestampMillis: int64;
-  source: string; // "APP_USER" | "HARDWARE"
+  source: string; // "APP_USER" | "HARDWARE" | "MANUAL" (start recorded afterwards, see recordManualStart)
   status: string; // "ACTIVE" | "RETRACTED" - retracted marks stay in the state, never deleted
   createdBy?: uuid;
   assignedTeam?: uuid; // competition_match_team, if this mark has been assigned to a team
@@ -153,6 +153,21 @@ model TimingTeamDto {
   participantNames: string[];
   competitionName?: string;
   matchName?: string;
+  // The boat's match (id of the setup match). The Leitstand groups its results by it and records a
+  // forgotten start at the match - never match by name.
+  competitionMatch?: uuid;
+  // Actual start of the match as recorded at the jetty or by the timing; the suggestion when a
+  // start is recorded afterwards.
+  matchStartedAt?: utcDateTime;
+}
+
+// "Start nachtragen": the start of a match was not measured. `teams` omitted = every boat of the
+// match without an active start mark (mass start); `station` omitted = the first START station.
+model ManualStartRequest {
+  timestampMillis: int64; // epoch millis, must not lie in the future
+  station?: uuid;
+  teams?: uuid[];
+  reason?: string; // optional, kept in the log (timing_manual_start)
 }
 
 enum SequenceMode {
@@ -722,6 +737,7 @@ model CompetitionTimingStationsRequest {
 // POST /stations/{id}/share-link: require UpdateEventGlobal
 // GET /matches: like GET /state (session or device token)
 // POST /matches/{id}/retractAttempt, POST /matches/{id}/falseStart: require UpdateAppTimingGlobal OR UpdateEventGlobal
+// POST /matches/{id}/manualStart: requires UpdateTimingGlobal (session only)
 // PUT /timeMarks/{id}/reactivate: require UpdateAppTimingGlobal OR UpdateEventGlobal (session only, no device token)
 // GET /settings: like GET /officialTimes (session or device token); PUT /autoApply: require UpdateEventGlobal
 // GET /modes, GET /tone-sets: require ReadEventGlobal; POST/PUT/DELETE of both: require UpdateEventGlobal
@@ -818,6 +834,22 @@ interface TimingRoutes {
   retractMatchAttempt(
     @path eventId: uuid,
     @path matchId: uuid,
+  ): void;
+
+  // "Start nachtragen" (finding N-9 of 21.12.2026): the start was not measured, so finish marks
+  // have nothing to count from. Every boat of the match without an ACTIVE start mark gets an
+  // ordinary assigned start mark (source MANUAL) at the given time; afterwards the same steps run
+  // as after any assignment, so finish times already captured compute immediately. A boat with a
+  // measured start is never overwritten (retract its mark first). Logged with user, time and
+  // optional reason. Session with UpdateTimingGlobal only - no device token.
+  // 409 TIMING_MANUAL_START_NOT_NEEDED | TIMING_MANUAL_START_NO_STATION | TIMING_MANUAL_START_IN_FUTURE.
+  @post
+  @route("/matches/{matchId}/manualStart")
+  @operationId("recordManualStart")
+  recordManualStart(
+    @path eventId: uuid,
+    @path matchId: uuid,
+    @body request: ManualStartRequest,
   ): void;
 
   // The explicit false start ("recall") of a match, triggered from the start station's capture

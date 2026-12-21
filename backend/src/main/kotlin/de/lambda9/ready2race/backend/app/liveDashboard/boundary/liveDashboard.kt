@@ -97,6 +97,18 @@ fun Route.liveDashboard() {
             }
         }
 
+        // „Wieder öffnen“: das Beenden zurücknehmen, mit demselben Recht wie das Beenden selbst
+        // (ADR-0138). Gesperrt, sobald aus dem Beenden die nächste Runde entstanden ist.
+        delete("/match/{matchId}/finish") {
+            call.respondComprehension {
+                val user = !authenticate(Privilege.UpdateLiveDashboardGlobal)
+                val eventId = !pathParam("eventId", uuid)
+                val matchId = !pathParam("matchId", uuid)
+
+                LiveDashboardService.reopenMatch(eventId, matchId, user.id!!)
+            }
+        }
+
         // Markiert den echten Start des Laufs; die geplante Startzeit bleibt unangetastet.
         put("/match/{matchId}/start") {
             call.respondComprehension {

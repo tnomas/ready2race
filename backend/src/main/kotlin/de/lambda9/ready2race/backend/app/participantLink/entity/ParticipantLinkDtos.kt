@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.app.participantLink.entity
 import de.lambda9.ready2race.backend.app.email.entity.EmailLanguage
 import de.lambda9.ready2race.backend.validation.Validatable
 import de.lambda9.ready2race.backend.validation.ValidationResult
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -46,6 +47,12 @@ data class ParticipantLinkInvitationDto(
 data class OwnParticipantLinkEventDto(
     val eventId: UUID,
     val name: String,
+    /**
+     * Erster und letzter Veranstaltungstag, damit „Mein Event“ die laufende Veranstaltung nach oben
+     * stellen und vergangene zurücknehmen kann; `null`, solange die Veranstaltung keine Tage hat.
+     */
+    val firstEventDay: LocalDate? = null,
+    val lastEventDay: LocalDate? = null,
 )
 
 /** Eine Verbindung des eigenen Kontos: Person, Verein und wo „Mein Event“ etwas zeigt. */
