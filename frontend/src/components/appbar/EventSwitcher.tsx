@@ -229,7 +229,11 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                     <ListItemIcon>
                         <AdminPanelSettingsOutlined fontSize={'small'} />
                     </ListItemIcon>
-                    <ListItemText primary={t('apps.frame.management')} />
+                    <ListItemText
+                        primary={t('apps.frame.management')}
+                        secondary={t('apps.frame.managementHint')}
+                        sx={{whiteSpace: 'normal'}}
+                    />
                 </MenuItem>
             </Menu>
         </>

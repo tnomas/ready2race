@@ -1,10 +1,11 @@
-import {Stack, Typography} from '@mui/material'
+import {Box, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {updateTemplateGlobal} from '@authorization/privileges.ts'
 import type {OfficeTab} from '../../pages/organizer/organizerTemplatesLogic.ts'
 import {EmptyState} from './EmptyState.tsx'
 import {ButtonLink} from './links.tsx'
+import {LevelMark} from './LevelMark.tsx'
 
 /** Kataloge des Ausrichters, die Apps einer Veranstaltung zur Auswahl anbieten. */
 export type OrganizerCatalog =
@@ -68,10 +69,17 @@ export const OrganizerCatalogNotice = ({catalog, empty}: OrganizerCatalogNoticeP
         )
     }
     return (
-        <Stack direction={'row'} spacing={1} alignItems={'center'} flexWrap={'wrap'}>
-            <Typography variant={'body2'} color={'text.secondary'}>
-                {who}
-            </Typography>
+        <Stack direction={'row'} gap={1} alignItems={'center'} flexWrap={'wrap'}>
+            {/* Marke der Ebene „Ausrichter“ (ADR-0137): die Auswahl stammt von dort und gilt für alle seine
+                Veranstaltungen. */}
+            <Stack direction={'row'} gap={0.75} alignItems={'flex-start'} sx={{minWidth: 0}}>
+                <Box sx={{color: 'primary.main', pt: '3px', flexShrink: 0}}>
+                    <LevelMark level={'organizer'} />
+                </Box>
+                <Typography variant={'body2'} color={'text.secondary'}>
+                    {who} {t('scope.fromOrganizer')}
+                </Typography>
+            </Stack>
             {action}
         </Stack>
     )

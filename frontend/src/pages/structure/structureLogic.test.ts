@@ -13,7 +13,7 @@ import {
     updateTemplateGlobal,
 } from '@authorization/privileges.ts'
 import {DATA_LEVELS} from '@components/ui/scopeLogic.ts'
-import {structureRows} from './structureLogic.ts'
+import {questionTarget, structureRows} from './structureLogic.ts'
 
 const holding =
     (...held: Privilege[]) =>
@@ -90,5 +90,24 @@ describe('Die drei Ebenen', () => {
         const all = DATA_LEVELS.flatMap(level => structureRows(level, everything, true))
         expect(new Set(all.map(r => r.id)).size).toBe(all.length)
         expect(all.length).toBe(21)
+    })
+})
+
+describe('questionTarget', () => {
+    test('die Bankverbindung führt mit Vorlagen-Recht in Finanzen & Kontakte', () => {
+        expect(questionTarget('bank', everything)).toEqual({
+            to: '/organizer/templates',
+            search: {tab: 'finance'},
+        })
+        expect(questionTarget('bank', holding())).toBeUndefined()
+    })
+
+    test('ein Vereinskonto landet bei der Vereinsfrage im eigenen Verein', () => {
+        expect(questionTarget('clubs', holding(), 'c1')).toEqual({
+            to: '/club/$clubId',
+            params: {clubId: 'c1'},
+        })
+        expect(questionTarget('clubs', everything, 'c1')).toEqual({to: '/club'})
+        expect(questionTarget('clubs', holding())).toBeUndefined()
     })
 })

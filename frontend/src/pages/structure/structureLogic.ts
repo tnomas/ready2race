@@ -11,6 +11,7 @@ import type {OfficeTab} from '../organizer/organizerTemplatesLogic.ts'
 export type StructureTarget =
     | {to: '/user'}
     | {to: '/club'}
+    | {to: '/club/$clubId'; params: {clubId: string}}
     | {to: '/material/admin'}
     | {to: '/platform/organizers'}
     | {to: '/administration'}
@@ -119,3 +120,32 @@ export const structureRows = (
         const allowed = row.entry !== undefined && open && ENTRY_RIGHTS[row.entry].some(check)
         return {id: row.id, target: allowed ? row.target : undefined}
     })
+
+export const STRUCTURE_QUESTIONS = ['bank', 'accounts', 'roles', 'clubs'] as const
+export type StructureQuestion = (typeof STRUCTURE_QUESTIONS)[number]
+
+const QUESTION_PLACE: Record<StructureQuestion, {entry: ManagementEntry; target: StructureTarget}> =
+    {
+        bank: {
+            entry: 'templatesOffice',
+            target: {to: '/organizer/templates', search: {tab: 'finance'}},
+        },
+        accounts: {entry: 'organizerMembers', target: {to: '/organizer/members'}},
+        roles: {entry: 'organizerMembers', target: {to: '/organizer/members'}},
+        clubs: {entry: 'clubs', target: {to: '/club'}},
+    }
+
+/**
+ * Wohin eine der häufigen Fragen führt – nur mit dem Recht der Stelle. Ein Vereinskonto landet bei „Vereine“
+ * in seinem eigenen Verein: Die Liste aller Vereine öffnet es nicht.
+ */
+export const questionTarget = (
+    question: StructureQuestion,
+    check: (privilege: Privilege) => boolean,
+    ownClubId?: string,
+): StructureTarget | undefined => {
+    const place = QUESTION_PLACE[question]
+    if (ENTRY_RIGHTS[place.entry].some(check)) return place.target
+    if (question === 'clubs' && ownClubId) return {to: '/club/$clubId', params: {clubId: ownClubId}}
+    return undefined
+}

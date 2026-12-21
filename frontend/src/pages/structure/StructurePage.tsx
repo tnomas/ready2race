@@ -11,7 +11,7 @@ import {
     useSpeakableOrganizerName,
 } from '@components/ui'
 import type {DataLevel} from '@components/ui'
-import {structureRows} from './structureLogic.ts'
+import {questionTarget, STRUCTURE_QUESTIONS, structureRows} from './structureLogic.ts'
 
 /**
  * „Die drei Ebenen“ (ADR-0137): ein Schaubild, das zeigt, was der Plattform, einem Ausrichter und einer
@@ -78,20 +78,35 @@ const StructurePage = () => {
             <Box component={'section'} sx={{mt: 5, maxWidth: '76ch'}}>
                 <Typography variant={'h2'}>{t('levels.questions.title')}</Typography>
                 <Stack component={'dl'} spacing={2.5} sx={{mt: 2, mb: 0}}>
-                    {(['bank', 'accounts', 'roles', 'clubs'] as const).map(id => (
-                        <Box key={id}>
-                            <Typography component={'dt'} variant={'subtitle1'} fontWeight={600}>
-                                {t(`levels.questions.${id}.q`)}
-                            </Typography>
-                            <Typography
-                                component={'dd'}
-                                variant={'body2'}
-                                color={'text.secondary'}
-                                sx={{m: 0, mt: 0.5}}>
-                                {t(`levels.questions.${id}.a`)}
-                            </Typography>
-                        </Box>
-                    ))}
+                    {STRUCTURE_QUESTIONS.map(id => {
+                        const target = questionTarget(
+                            id,
+                            user.checkPrivilege,
+                            user.loggedIn ? user.clubId : undefined,
+                        )
+                        return (
+                            <Box key={id}>
+                                <Typography component={'dt'} variant={'subtitle1'} fontWeight={600}>
+                                    {t(`levels.questions.${id}.q`)}
+                                </Typography>
+                                <Typography
+                                    component={'dd'}
+                                    variant={'body2'}
+                                    color={'text.secondary'}
+                                    sx={{m: 0, mt: 0.5}}>
+                                    {t(`levels.questions.${id}.a`)}
+                                    {target && (
+                                        <>
+                                            {' '}
+                                            <TextLink {...target}>
+                                                {t(`levels.questions.${id}.open`)}
+                                            </TextLink>
+                                        </>
+                                    )}
+                                </Typography>
+                            </Box>
+                        )
+                    })}
                 </Stack>
                 <TextLink
                     to={'/help/$topic'}

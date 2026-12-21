@@ -39,3 +39,4 @@ export {
 
 export {CheckPanel, type CheckItem} from './CheckPanel'
 export {DisclosurePanel} from './DisclosurePanel'
+export {assignmentsByLevel} from './scopeLogic.ts'

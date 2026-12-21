@@ -3331,11 +3331,11 @@
     "activate": "Assign to event (all participant types)",
     "remove": "Remove from event",
     "confirmRemove": "Do you want to remove the requirement \"{{requirement}}\" from the event? This affects all assigned participants and removes all successful verifications.",
-    "confirmRemoveGlobal": "Do you want to remove the global assignment of the requirement \"{{requirement}}\"? The requirement will remain for individually assigned participants.",
+    "confirmRemoveGlobal": "Do you want to stop requiring \"{{requirement}}\" from all participants? It remains for individually assigned participants.",
     "tableHint": "Can be enabled for events.",
     "namedParticipantAssignments": "Assignments",
     "qrCodeRequirement": "QR Code",
-    "global": "Global",
+    "global": "For all",
     "qrCodeRequired": "QR code required",
     "toggleQrCode": "Toggle QR code requirement",
     "assignTo": "Assign to {{name}}",
@@ -3350,11 +3350,11 @@
     "removeFrom": "Remove from {{name}}",
     "removedFromNamedParticipant": "Requirement removed from participant type",
     "toggleQrCodeFor": "Toggle QR code for {{name}}",
-    "toggleQrCodeForGlobal": "Toggle QR code for global assignment",
-    "assignGlobal": "Assign globally",
-    "assignGlobalWithQr": "Assign globally (with QR code)",
-    "removeGlobal": "Remove global assignment",
-    "removedGlobal": "Global assignment removed",
+    "toggleQrCodeForGlobal": "Toggle QR code for the assignment to all",
+    "assignGlobal": "Assign to all",
+    "assignGlobalWithQr": "Assign to all (with QR code)",
+    "removeGlobal": "Remove assignment to all",
+    "removedGlobal": "Assignment to all removed",
     "checkRequirements": "Check requirements",
     "checkInApp": "Checkable in app",
     "publiclyVisible": "Visible to participants (My Event)",
@@ -3583,7 +3583,7 @@
       "CLUB": "Club",
       "EVENT": "Event",
       "ORGANIZER": "Organizer",
-      "GLOBAL": "Global"
+      "GLOBAL": "Platform"
     },
     "deviation": {
       "added": "Added compared to the job",
@@ -5848,6 +5848,7 @@
       "publicPage": "Public page",
       "details": "About the event"
     },
+      "managementHint": "What applies beyond a single event",
     "status": {
       "raceOffice": {
         "called_one": "{{count}} race in preparation or running",
@@ -6520,7 +6521,7 @@
     },
     "assignments": {
       "title": "Platform-wide assignments",
-      "effect": "Whoever is listed here works at every organizer. Demoting binds the assignment to one organizer.",
+      "effect": "Whoever is listed here holds their role on the whole platform and works at every organizer. An operator is someone whose role carries platform rights: accounts, clubs, creating organizers. Demoting ties the assignment to one organizer.",
       "operator": "Operator",
       "error": {
         "load": "Assignments could not be loaded.",
@@ -6586,15 +6587,14 @@
       "system": "Mail server and appearance apply wherever an organizer has not set its own",
       "organizers": "Each organizer has its own events, templates, members and entry page; none sees another's data",
       "invoices": "Invoices of all events; the organizer counts invoice numbers consecutively",
-      "roles": "Predefined roles exist at every organizer; custom roles belong to this one and can only be assigned here",
-      "eventSettings": "Pick lists such as fees, templates and bank accounts come from the organizer",
-      "eventTeam": "Roles here apply at this event only; whoever holds a role at the organizer works at every event anyway"
+      "eventSettings": "Pick lists such as fees, templates and bank accounts come from the organizer"
     },
-    "fromOrganizer": "Comes from the organizer: a change there affects all of its events.",
+    "fromOrganizer": "What is kept there applies to all of its events.",
     "assignment": {
-      "platform": "Whole platform",
-      "organizer": "All events of the organizer",
-      "event": "This event only"
+      "platform": "On the whole platform",
+      "title": "Where this account holds roles",
+      "organizer": "At the organizer, at all of its events",
+      "event": "Only at single events"
     }
   },
   "levels": {
@@ -6644,19 +6644,23 @@
       "title": "Frequent questions",
       "bank": {
         "q": "Where do I set the bank account?",
-        "a": "The organizer creates bank accounts under Templates: race office › Finance & contacts. One of them is its default (tab “Organizer defaults”) and applies to every event that does not pick its own. A single event picks its own under Settings › Finance."
+        "a": "The organizer creates bank accounts under Templates: race office › Finance & contacts. One of them is its default (tab “Organizer defaults”) and applies to every event that does not pick its own. A single event picks its own under Settings › Finance.",
+        "open": "Open bank accounts"
       },
       "accounts": {
         "q": "Who creates accounts?",
-        "a": "An account comes into being when someone accepts an invitation or registers. Whoever maintains a team can invite: at the organizer for all of its events, in an event's team for that event only. Only operators change other people's account data."
+        "a": "An account comes into being when someone accepts an invitation or registers. Whoever maintains a team can invite: at the organizer for all of its events, in an event's team for that event only. Only operators change other people's account data.",
+        "open": "Open the organizer's team"
       },
       "roles": {
         "q": "Does a role apply to all my events?",
-        "a": "A role under Organizer › Members & roles applies at every event of that organizer. A role under Settings › Team of an event applies only there. Operators hold their role on the whole platform and work at every organizer."
+        "a": "A role under Organizer › Members & roles applies at every event of that organizer. A role under Settings › Team of an event applies only there. Operators hold their role on the whole platform and work at every organizer.",
+        "open": "Open members & roles"
       },
       "clubs": {
         "q": "Who do clubs belong to?",
-        "a": "To no organizer. A club uses the same account and the same people to enter events of any organizer; it sees published events and its own entries."
+        "a": "To no organizer. A club uses the same account and the same people to enter events of any organizer; it sees published events and its own entries.",
+        "open": "Open club"
       }
     },
     "help": "In detail in the help"

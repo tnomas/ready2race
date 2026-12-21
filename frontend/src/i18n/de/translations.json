@@ -3331,17 +3331,17 @@
     "activate": "Der Veranstaltung zuweisen (alle Teilnehmertypen)",
     "remove": "Von der Veranstaltung entfernen",
     "confirmRemove": "Möchten Sie die Bedingung \"{{requirement}}\" von der Veranstaltung entfernen? Dies betrifft alle zugewiesenen Teilnehmer und entfernt alle erfolgreichen Überprüfungen.",
-    "confirmRemoveGlobal": "Möchten Sie die globale Zuweisung der Bedingung \"{{requirement}}\" entfernen? Die Bedingung bleibt für individuell zugewiesene Teilnehmer bestehen.",
+    "confirmRemoveGlobal": "Möchten Sie die Bedingung \"{{requirement}}\" nicht mehr von allen Teilnehmenden verlangen? Für einzeln zugewiesene Teilnehmende bleibt sie bestehen.",
     "tableHint": "Können bei Veranstaltungen aktiviert werden.",
     "namedParticipantAssignments": "Zuordnungen",
     "qrCodeRequirement": "QR-Code",
-    "global": "Global",
+    "global": "Für alle",
     "qrCodeRequired": "QR-Code erforderlich",
     "toggleQrCode": "QR-Code-Pflicht umschalten",
     "assignTo": "Zu {{name}} zuweisen",
     "assignToWithQr": "Zu {{name}} zuweisen (mit QR-Code)",
     "toggleQrCodeFor": "QR-Code für {{name}} umschalten",
-    "toggleQrCodeForGlobal": "QR-Code für globale Zuordnung umschalten",
+    "toggleQrCodeForGlobal": "QR-Code für die Zuweisung an alle umschalten",
     "assignedToNamedParticipant": "Bedingung dem Teilnehmertyp zugewiesen",
     "assignToParticipant": "Teilnehmertyp zuweisen",
     "manageParticipants": "Teilnehmertypen verwalten",
@@ -3351,10 +3351,10 @@
     "allParticipantsAssigned": "Alle Teilnehmertypen sind bereits zugewiesen",
     "removeFrom": "Von {{name}} entfernen",
     "removedFromNamedParticipant": "Bedingung vom Teilnehmertyp entfernt",
-    "assignGlobal": "Global zuweisen",
-    "assignGlobalWithQr": "Global zuweisen (mit QR-Code)",
-    "removeGlobal": "Globale Zuordnung entfernen",
-    "removedGlobal": "Globale Zuordnung entfernt",
+    "assignGlobal": "Allen zuweisen",
+    "assignGlobalWithQr": "Allen zuweisen (mit QR-Code)",
+    "removeGlobal": "Zuweisung an alle entfernen",
+    "removedGlobal": "Zuweisung an alle entfernt",
     "checkRequirements": "Bedingungen prüfen",
     "checkInApp": "Per App prüfbar",
     "publiclyVisible": "Für Teilnehmende sichtbar (Mein Event)",
@@ -3583,7 +3583,7 @@
       "CLUB": "Verein",
       "EVENT": "Veranstaltung",
       "ORGANIZER": "Ausrichter",
-      "GLOBAL": "Gesamt"
+      "GLOBAL": "Plattform"
     },
     "deviation": {
       "added": "Zusätzlich zum Job",
@@ -5847,6 +5847,7 @@
       "publicPage": "Öffentliche Seite",
       "details": "Über die Veranstaltung"
     },
+      "managementHint": "Was über eine einzelne Veranstaltung hinaus gilt",
     "status": {
       "raceOffice": {
         "called_one": "{{count}} Lauf in Vorbereitung oder laufend",
@@ -6519,7 +6520,7 @@
     },
     "assignments": {
       "title": "Plattformweite Zuweisungen",
-      "effect": "Wer hier steht, arbeitet bei jedem Ausrichter. Herabstufen bindet die Zuweisung an einen Ausrichter.",
+      "effect": "Wer hier steht, hat seine Rolle auf der ganzen Plattform und arbeitet bei jedem Ausrichter. Betreiber ist, wessen Rolle Rechte der Plattform trägt: Konten, Vereine, Ausrichter anlegen. Herabstufen bindet die Zuweisung an einen Ausrichter.",
       "operator": "Betreiber",
       "error": {
         "load": "Zuweisungen konnten nicht geladen werden.",
@@ -6585,15 +6586,14 @@
       "system": "Mailserver und Erscheinungsbild gelten überall, wo ein Ausrichter nichts Eigenes festlegt",
       "organizers": "Jeder Ausrichter hat eigene Veranstaltungen, Vorlagen, Mitglieder und eine Einstiegsseite; keiner sieht die Daten eines anderen",
       "invoices": "Rechnungen aller Veranstaltungen; die Rechnungsnummern zählt der Ausrichter fortlaufend",
-      "roles": "Vordefinierte Rollen gibt es bei jedem Ausrichter; eigene Rollen gehören diesem und sind nur bei ihm vergebbar",
-      "eventSettings": "Auswahllisten wie Gebühren, Vorlagen und Bankverbindungen stammen vom Ausrichter",
-      "eventTeam": "Rollen hier gelten nur an dieser Veranstaltung; wer beim Ausrichter eine Rolle hat, arbeitet ohnehin an jeder"
+      "eventSettings": "Auswahllisten wie Gebühren, Vorlagen und Bankverbindungen stammen vom Ausrichter"
     },
-    "fromOrganizer": "Stammt vom Ausrichter: Eine Änderung dort wirkt auf alle seine Veranstaltungen.",
+    "fromOrganizer": "Was dort steht, gilt für alle seine Veranstaltungen.",
     "assignment": {
-      "platform": "Ganze Plattform",
-      "organizer": "Alle Veranstaltungen des Ausrichters",
-      "event": "Nur diese Veranstaltung"
+      "platform": "Auf der ganzen Plattform",
+      "title": "Wo dieses Konto Rollen hat",
+      "organizer": "Beim Ausrichter, an allen seinen Veranstaltungen",
+      "event": "Nur an einzelnen Veranstaltungen"
     }
   },
   "levels": {
@@ -6643,19 +6643,23 @@
       "title": "Häufige Fragen",
       "bank": {
         "q": "Wo stelle ich die Bankverbindung ein?",
-        "a": "Bankverbindungen legt der Ausrichter unter Vorlagen: Regattabüro › Finanzen & Kontakte an. Eine davon ist seine Vorgabe (Reiter „Vorgaben des Ausrichters“) und gilt für jede Veranstaltung, die keine eigene wählt. Eine einzelne Veranstaltung wählt ihre eigene unter Einstellungen › Kasse."
+        "a": "Bankverbindungen legt der Ausrichter unter Vorlagen: Regattabüro › Finanzen & Kontakte an. Eine davon ist seine Vorgabe (Reiter „Vorgaben des Ausrichters“) und gilt für jede Veranstaltung, die keine eigene wählt. Eine einzelne Veranstaltung wählt ihre eigene unter Einstellungen › Kasse.",
+        "open": "Zu den Bankverbindungen"
       },
       "accounts": {
         "q": "Wer legt Konten an?",
-        "a": "Ein Konto entsteht, wenn jemand eine Einladung annimmt oder sich selbst registriert. Einladen kann, wer ein Team pflegt: beim Ausrichter für alle seine Veranstaltungen, im Team einer Veranstaltung nur für diese. Kontodaten anderer ändern nur die Betreiber."
+        "a": "Ein Konto entsteht, wenn jemand eine Einladung annimmt oder sich selbst registriert. Einladen kann, wer ein Team pflegt: beim Ausrichter für alle seine Veranstaltungen, im Team einer Veranstaltung nur für diese. Kontodaten anderer ändern nur die Betreiber.",
+        "open": "Zum Team des Ausrichters"
       },
       "roles": {
         "q": "Gilt eine Rolle für alle meine Veranstaltungen?",
-        "a": "Eine Rolle unter Ausrichter › Mitglieder & Rollen gilt an jeder Veranstaltung dieses Ausrichters. Eine Rolle unter Einstellungen › Team einer Veranstaltung gilt nur dort. Betreiber haben ihre Rolle auf der ganzen Plattform und arbeiten bei jedem Ausrichter."
+        "a": "Eine Rolle unter Ausrichter › Mitglieder & Rollen gilt an jeder Veranstaltung dieses Ausrichters. Eine Rolle unter Einstellungen › Team einer Veranstaltung gilt nur dort. Betreiber haben ihre Rolle auf der ganzen Plattform und arbeiten bei jedem Ausrichter.",
+        "open": "Zu Mitglieder & Rollen"
       },
       "clubs": {
         "q": "Zu wem gehören Vereine?",
-        "a": "Zu keinem Ausrichter. Ein Verein meldet mit demselben Konto und denselben Personen zu Veranstaltungen jedes Ausrichters; er sieht veröffentlichte Veranstaltungen und seine eigenen Meldungen."
+        "a": "Zu keinem Ausrichter. Ein Verein meldet mit demselben Konto und denselben Personen zu Veranstaltungen jedes Ausrichters; er sieht veröffentlichte Veranstaltungen und seine eigenen Meldungen.",
+        "open": "Zum Verein"
       }
     },
     "help": "Ausführlich in der Hilfe"

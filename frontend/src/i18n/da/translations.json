@@ -3331,17 +3331,17 @@
     "activate": "Tildel til arrangement (alle deltagertyper)",
     "remove": "Fjern fra arrangement",
     "confirmRemove": "Vil du fjerne betingelsen \"{{requirement}}\" fra arrangementet? Dette påvirker alle tildelte deltagere og fjerner alle succesfulde kontroller.",
-    "confirmRemoveGlobal": "Vil du fjerne den globale tildeling af betingelsen \"{{requirement}}\"? Betingelsen forbliver for individuelt tildelte deltagere.",
+    "confirmRemoveGlobal": "Vil du ikke længere kræve betingelsen \"{{requirement}}\" af alle deltagere? For individuelt tildelte deltagere forbliver den.",
     "tableHint": "Kan aktiveres ved arrangementer.",
     "namedParticipantAssignments": "Tildelinger",
     "qrCodeRequirement": "QR-kode",
-    "global": "Global",
+    "global": "For alle",
     "qrCodeRequired": "QR-kode påkrævet",
     "toggleQrCode": "Slå QR-kode-krav til/fra",
     "assignTo": "Tildel til {{name}}",
     "assignToWithQr": "Tildel til {{name}} (med QR-kode)",
     "toggleQrCodeFor": "Slå QR-kode til/fra for {{name}}",
-    "toggleQrCodeForGlobal": "Slå QR-kode til/fra for global tildeling",
+    "toggleQrCodeForGlobal": "Slå QR-kode til/fra for tildelingen til alle",
     "assignedToNamedParticipant": "Betingelse tildelt deltagertype",
     "assignToParticipant": "Tildel deltagertype",
     "manageParticipants": "Administrer deltagertyper",
@@ -3351,10 +3351,10 @@
     "allParticipantsAssigned": "Alle deltagertyper er allerede tildelt",
     "removeFrom": "Fjern fra {{name}}",
     "removedFromNamedParticipant": "Betingelse fjernet fra deltagertype",
-    "assignGlobal": "Tildel globalt",
-    "assignGlobalWithQr": "Tildel globalt (med QR-kode)",
-    "removeGlobal": "Fjern global tildeling",
-    "removedGlobal": "Global tildeling fjernet",
+    "assignGlobal": "Tildel til alle",
+    "assignGlobalWithQr": "Tildel til alle (med QR-kode)",
+    "removeGlobal": "Fjern tildeling til alle",
+    "removedGlobal": "Tildeling til alle fjernet",
     "checkRequirements": "Kontrollér betingelser",
     "checkInApp": "Kan kontrolleres i app",
     "publiclyVisible": "Synlig for deltagere (Min begivenhed)",
@@ -3583,7 +3583,7 @@
       "CLUB": "Klub",
       "EVENT": "Arrangement",
       "ORGANIZER": "Arrangør",
-      "GLOBAL": "Alle"
+      "GLOBAL": "Platform"
     },
     "deviation": {
       "added": "Tilføjet i forhold til jobbet",
@@ -5848,6 +5848,7 @@
       "publicPage": "Offentlig side",
       "details": "Om arrangementet"
     },
+      "managementHint": "Det, der gælder ud over et enkelt arrangement",
     "status": {
       "raceOffice": {
         "called_one": "{{count}} løb under forberedelse eller i gang",
@@ -6520,7 +6521,7 @@
     },
     "assignments": {
       "title": "Platformsdækkende tildelinger",
-      "effect": "Den, der står her, arbejder hos alle arrangører. Nedgradering binder tildelingen til én arrangør.",
+      "effect": "Den, der står her, har sin rolle på hele platformen og arbejder hos alle arrangører. Operatør er den, hvis rolle har platformens rettigheder: konti, klubber, oprettelse af arrangører. Nedgradering binder tildelingen til én arrangør.",
       "operator": "Operatør",
       "error": {
         "load": "Tildelinger kunne ikke indlæses.",
@@ -6586,15 +6587,14 @@
       "system": "Mailserver og udseende gælder overalt, hvor en arrangør ikke har fastlagt sit eget",
       "organizers": "Hver arrangør har egne arrangementer, skabeloner, medlemmer og en startside; ingen ser en andens data",
       "invoices": "Fakturaer for alle arrangementer; arrangøren tæller fakturanumrene fortløbende",
-      "roles": "Foruddefinerede roller findes hos alle arrangører; egne roller tilhører denne og kan kun tildeles her",
-      "eventSettings": "Valglister som gebyrer, skabeloner og bankforbindelser kommer fra arrangøren",
-      "eventTeam": "Roller her gælder kun ved dette arrangement; den, der har en rolle hos arrangøren, arbejder alligevel ved alle"
+      "eventSettings": "Valglister som gebyrer, skabeloner og bankforbindelser kommer fra arrangøren"
     },
-    "fromOrganizer": "Kommer fra arrangøren: En ændring dér virker på alle dens arrangementer.",
+    "fromOrganizer": "Det, der står dér, gælder for alle dens arrangementer.",
     "assignment": {
-      "platform": "Hele platformen",
-      "organizer": "Alle arrangørens arrangementer",
-      "event": "Kun dette arrangement"
+      "platform": "På hele platformen",
+      "title": "Hvor denne konto har roller",
+      "organizer": "Hos arrangøren, ved alle dens arrangementer",
+      "event": "Kun ved enkelte arrangementer"
     }
   },
   "levels": {
@@ -6644,19 +6644,23 @@
       "title": "Hyppige spørgsmål",
       "bank": {
         "q": "Hvor indstiller jeg bankforbindelsen?",
-        "a": "Arrangøren opretter bankforbindelser under Skabeloner: regattakontor › Økonomi & kontakter. Én af dem er dens standard (fanen „Arrangørens standarder“) og gælder for hvert arrangement, der ikke vælger sin egen. Et enkelt arrangement vælger sin egen under Indstillinger › Kasse."
+        "a": "Arrangøren opretter bankforbindelser under Skabeloner: regattakontor › Økonomi & kontakter. Én af dem er dens standard (fanen „Arrangørens standarder“) og gælder for hvert arrangement, der ikke vælger sin egen. Et enkelt arrangement vælger sin egen under Indstillinger › Kasse.",
+        "open": "Til bankforbindelserne"
       },
       "accounts": {
         "q": "Hvem opretter konti?",
-        "a": "En konto opstår, når nogen accepterer en invitation eller selv registrerer sig. Den, der vedligeholder et team, kan invitere: hos arrangøren for alle dens arrangementer, i et arrangements team kun for dette. Kun operatørerne ændrer andres kontodata."
+        "a": "En konto opstår, når nogen accepterer en invitation eller selv registrerer sig. Den, der vedligeholder et team, kan invitere: hos arrangøren for alle dens arrangementer, i et arrangements team kun for dette. Kun operatørerne ændrer andres kontodata.",
+        "open": "Til arrangørens team"
       },
       "roles": {
         "q": "Gælder en rolle for alle mine arrangementer?",
-        "a": "En rolle under Arrangør › Medlemmer & roller gælder ved hvert af denne arrangørs arrangementer. En rolle i et arrangements team (Indstillinger › Team) gælder kun dér. Operatører har deres rolle på hele platformen og arbejder hos alle arrangører."
+        "a": "En rolle under Arrangør › Medlemmer & roller gælder ved hvert af denne arrangørs arrangementer. En rolle i et arrangements team (Indstillinger › Team) gælder kun dér. Operatører har deres rolle på hele platformen og arbejder hos alle arrangører.",
+        "open": "Til medlemmer & roller"
       },
       "clubs": {
         "q": "Hvem tilhører klubberne?",
-        "a": "Ingen arrangør. En klub tilmelder med samme konto og samme personer til arrangementer hos enhver arrangør; den ser offentliggjorte arrangementer og sine egne tilmeldinger."
+        "a": "Ingen arrangør. En klub tilmelder med samme konto og samme personer til arrangementer hos enhver arrangør; den ser offentliggjorte arrangementer og sine egne tilmeldinger.",
+        "open": "Til klubben"
       }
     },
     "help": "Udførligt i hjælpen"

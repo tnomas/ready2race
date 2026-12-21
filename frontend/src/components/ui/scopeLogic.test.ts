@@ -1,5 +1,6 @@
 import {describe, expect, test} from 'vitest'
 import {
+    assignmentsByLevel,
     assignmentLevel,
     scopeSentence,
     settingsSectionScope,
@@ -77,5 +78,26 @@ describe('settingsSectionScope', () => {
         expect(settingsSectionScope('device')).toBe('device')
         expect(settingsSectionScope('cash')).toBe('event')
         expect(settingsSectionScope(null)).toBe('event')
+    })
+})
+
+describe('assignmentsByLevel', () => {
+    test('ordnet von der Plattform zur Veranstaltung und nennt jede Rolle je Ebene einmal', () => {
+        expect(
+            assignmentsByLevel([
+                {roleId: 'r1', eventId: 'e1', organizerId: 'o1'},
+                {roleId: 'r1', eventId: 'e2', organizerId: 'o1'},
+                {roleId: 'r2', organizerId: 'o1'},
+                {roleId: 'r3'},
+            ]),
+        ).toEqual([
+            {level: 'platform', roleIds: ['r3']},
+            {level: 'organizer', roleIds: ['r2']},
+            {level: 'event', roleIds: ['r1']},
+        ])
+    })
+
+    test('ohne Zuweisungen bleibt nichts übrig', () => {
+        expect(assignmentsByLevel([])).toEqual([])
     })
 })

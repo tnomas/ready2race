@@ -66,6 +66,20 @@ export const assignmentLevel = (assignment: {
     eventId?: string | null
 }): DataLevel => (assignment.eventId ? 'event' : assignment.organizerId ? 'organizer' : 'platform')
 
+/**
+ * Die Zuweisungen eines Kontos nach Ebene, von der weitesten zur engsten; je Ebene jede Rolle einmal. Ebenen
+ * ohne Zuweisung fehlen. Speist „Wo dieses Konto Rollen hat“ auf der Kontoseite.
+ */
+export const assignmentsByLevel = (
+    assignments: readonly {roleId: string; organizerId?: string | null; eventId?: string | null}[],
+): {level: DataLevel; roleIds: string[]}[] =>
+    DATA_LEVELS.map(level => ({
+        level,
+        roleIds: [
+            ...new Set(assignments.filter(a => assignmentLevel(a) === level).map(a => a.roleId)),
+        ],
+    })).filter(group => group.roleIds.length > 0)
+
 /** Abschnitte der Einstellungsseite, die nicht die Veranstaltung selbst einstellen. */
 export const settingsSectionScope = (sectionId: string | null | undefined): ScopeLevel =>
     sectionId === 'device' ? 'device' : 'event'

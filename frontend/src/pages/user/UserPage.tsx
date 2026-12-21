@@ -20,7 +20,7 @@ import {
 } from '@mui/material'
 import {FormContainer, useForm} from 'react-hook-form-mui'
 import {useRef, useState} from 'react'
-import {ErrorState, LoadingState, PageHeader} from '@components/ui'
+import {assignmentsByLevel, ErrorState, LevelMark, LoadingState, PageHeader} from '@components/ui'
 import {buildUserTrail} from '@utils/navigation/breadcrumbs.ts'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import {SubmitButton} from '@components/form/SubmitButton.tsx'
@@ -288,6 +288,47 @@ const UserPage = () => {
                                               </Typography>
                                           </Box>
                                       )}
+                                {userData.assignments.length > 0 && (
+                                    <Box>
+                                        {/* Wo die Rollen gelten (ADR-0137): je Ebene eine Zeile mit ihrer Marke. */}
+                                        <Typography variant={'subtitle2'} color={'text.secondary'}>
+                                            {t('scope.assignment.title')}
+                                        </Typography>
+                                        <Stack spacing={0.5} sx={{mt: 0.75}}>
+                                            {assignmentsByLevel(userData.assignments).map(group => (
+                                                <Stack
+                                                    key={group.level}
+                                                    direction={'row'}
+                                                    gap={1}
+                                                    alignItems={'flex-start'}>
+                                                    <Box
+                                                        sx={{
+                                                            color: 'primary.main',
+                                                            pt: '3px',
+                                                            flexShrink: 0,
+                                                        }}>
+                                                        <LevelMark level={group.level} />
+                                                    </Box>
+                                                    <Typography variant={'body2'}>
+                                                        <Box component={'span'} fontWeight={600}>
+                                                            {t(`scope.assignment.${group.level}`)}
+                                                        </Box>
+                                                        {': '}
+                                                        {group.roleIds
+                                                            .map(id =>
+                                                                userData.roles.find(
+                                                                    r => r.id === id,
+                                                                ),
+                                                            )
+                                                            .filter(r => r !== undefined)
+                                                            .map(r => roleLabel(r, t))
+                                                            .join(', ') || '–'}
+                                                    </Typography>
+                                                </Stack>
+                                            ))}
+                                        </Stack>
+                                    </Box>
+                                )}
                                 {mayAssignProvider && (
                                     <Stack spacing={1}>
                                         <FormControl fullWidth disabled={providerBlock !== null}>
