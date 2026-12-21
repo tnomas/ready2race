@@ -21,7 +21,11 @@ import {
 import {useFeedback} from '@utils/hooks.ts'
 import {BoardMark} from '@components/timing/useTimingBoardState.ts'
 import {assignCapturedMark, CaptureFn} from '@components/timing/useCaptureFlow.ts'
-import {expectedFinishMatches, pendingAssignmentMark} from '@utils/timing/matchBoard.ts'
+import {
+    earliestRunningStart,
+    expectedFinishMatches,
+    pendingAssignmentMark,
+} from '@utils/timing/matchBoard.ts'
 import {
     boatKeyHint,
     boatKeyLayout,
@@ -139,15 +143,15 @@ const MatchCaptureView = ({
 
     /** Bewusst vertagte Zeiten (unbekanntes Boot) — sie drängen sich nicht mehr als Banner auf. */
     const [skippedMarks, setSkippedMarks] = useState<Set<string>>(new Set())
-    const pending = pendingAssignmentMark(marks, skippedMarks)
+    // Die fokussierte Partie erscheint auch ohne Start in der Fläche (Zielzeiten ohne Start).
+    const {current, upcoming} = expectedFinishMatches(matches, focusedId)
+    // Eine liegengebliebene Zeit von vor dem Start der laufenden Läufe drängt sich nicht auf.
+    const pending = pendingAssignmentMark(marks, skippedMarks, earliestRunningStart(current))
     // Entschärft sind die Boots-Knöpfe tot — außer es wartet eine gebankte Zeit auf ihr Boot: Dann
     // sind sie Zuordnungs-Ziele und keine Erfassungsknöpfe (siehe `handleBoat`). Achtung: Das gilt
     // NUR für den Klick. Die Tasten bleiben in beiden Fällen gesperrt, deshalb hängen ihre Hinweise
     // unten an `allowed` und nicht an dieser Flagge.
     const blocked = !allowed && pending === undefined
-
-    // Die fokussierte Partie erscheint auch ohne Start in der Fläche (Zielzeiten ohne Start).
-    const {current, upcoming} = expectedFinishMatches(matches, focusedId)
 
     const handleBoat = useCallback(
         (team: BoatTarget) => {

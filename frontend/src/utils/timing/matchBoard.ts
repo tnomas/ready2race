@@ -152,10 +152,16 @@ export function expectedFinishMatches(
  *
  * Noch nicht gespeicherte (`pending`) oder fehlgeschlagene (`failed`) Marken zählen nicht:
  * eine Zuordnung auf eine Marke, die der Server nicht kennt, kann nur fehlschlagen.
+ *
+ * `notBefore` (siehe `earliestRunningStart`): Eine Zeit von vor dem Start der laufenden Läufe kann
+ * keinem ihrer Boote gehören. Sie bleibt in der Liste, wartet aber nicht mehr auf den nächsten
+ * Boots-Druck – sonst hinge eine liegengebliebene Zeit eines früheren Laufs am ersten Boot, das
+ * im nächsten angetippt wird.
  */
 export function pendingAssignmentMark(
     marks: BoardMark[],
     skipped: Set<string>,
+    notBefore?: number,
 ): BoardMark | undefined {
     return marks
         .filter(
@@ -164,9 +170,26 @@ export function pendingAssignmentMark(
                 mark.assignedTeam == null &&
                 !mark.pending &&
                 !mark.failed &&
-                !skipped.has(mark.id),
+                !skipped.has(mark.id) &&
+                (notBefore === undefined || mark.timestampMillis >= notBefore),
         )
         .sort((a, b) => a.timestampMillis - b.timestampMillis)[0]
+}
+
+/**
+ * Der früheste Ist-Start unter den Läufen, die am Posten gerade erwartet werden, als Epoch-Millis;
+ * `undefined`, wenn keiner von ihnen einen Ist-Start trägt (dann gibt es keine Grenze).
+ */
+export function earliestRunningStart(
+    matches: Pick<TimingMatchDto, 'startedAt'>[],
+    zoneOffsetMs: number | null = serverZoneOffsetMs(),
+): number | undefined {
+    const starts = matches
+        .map(match =>
+            match.startedAt ? parseServerLocalDateTime(match.startedAt, zoneOffsetMs) : NaN,
+        )
+        .filter(start => !Number.isNaN(start))
+    return starts.length > 0 ? Math.min(...starts) : undefined
 }
 
 export type DayScheduleStatus = {

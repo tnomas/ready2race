@@ -10,6 +10,7 @@ import {
     expectedFinishMatches,
     modeChipParts,
     pendingAssignmentMark,
+    earliestRunningStart,
     resolveStartSelection,
     sequenceMatchDiffersFromFocus,
     sequenceRequestFromMode,
@@ -369,6 +370,36 @@ describe('pendingAssignmentMark', () => {
 
     it('liefert undefined, wenn nichts zuzuordnen ist', () => {
         expect(pendingAssignmentMark([], new Set())).toBeUndefined()
+    })
+
+    it('übergeht Zeiten von vor dem Start der laufenden Läufe', () => {
+        // Eine liegengebliebene Zeit eines früheren Laufs darf nicht am ersten Boot des nächsten
+        // hängen bleiben; ohne Grenze (kein Ist-Start bekannt) bleibt alles wie bisher.
+        const marks = [mark('alt', 1000), mark('neu', 5000)]
+
+        expect(pendingAssignmentMark(marks, new Set(), 4000)?.id).toBe('neu')
+        expect(pendingAssignmentMark([mark('alt', 1000)], new Set(), 4000)).toBeUndefined()
+        expect(pendingAssignmentMark(marks, new Set(), undefined)?.id).toBe('alt')
+    })
+})
+
+describe('earliestRunningStart', () => {
+    it('nimmt den frühesten Ist-Start und übergeht Läufe ohne Start', () => {
+        const result = earliestRunningStart(
+            [
+                {startedAt: '2026-08-14T10:05:00.000'},
+                {startedAt: null},
+                {startedAt: '2026-08-14T10:02:30.500'},
+            ],
+            0,
+        )
+
+        expect(result).toBe(Date.UTC(2026, 7, 14, 10, 2, 30, 500))
+    })
+
+    it('liefert undefined, wenn kein Lauf gestartet ist', () => {
+        expect(earliestRunningStart([{startedAt: null}, {}], 0)).toBeUndefined()
+        expect(earliestRunningStart([], 0)).toBeUndefined()
     })
 })
 
