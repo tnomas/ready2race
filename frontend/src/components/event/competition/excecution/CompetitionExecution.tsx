@@ -1,6 +1,7 @@
 import {useEventRefresh} from '@utils/eventChange/useEventRefresh'
 import {
     createNextCompetitionRound,
+    getRegistrationsWithoutTeamNumber,
     downloadRoundStartList,
     downloadStartList,
     getEventTimingConfig,
@@ -42,6 +43,8 @@ import LoadingButton from '@components/form/LoadingButton.tsx'
 import {Controller, FormContainer, useFieldArray, useForm} from 'react-hook-form-mui'
 import {EmptyState, ErrorState, LoadingState} from '@components/ui'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
+import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
+import {unnumberedRegistrationsOf} from './unnumberedRegistrations.ts'
 import {runDownload} from '@utils/download.ts'
 import FormInputNumber from '@components/form/input/FormInputNumber.tsx'
 import {groupBy, shuffle, teamDetailLine} from '@utils/helpers.ts'
@@ -157,6 +160,7 @@ const CompetitionExecution = ({
 }: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
+    const {confirmAction} = useConfirmation()
     const theme = useTheme()
 
     const smallScreenLayout = useMediaQuery(`(max-width:${theme.breakpoints.values.md}px)`)
@@ -405,7 +409,33 @@ const CompetitionExecution = ({
         .sort((a, b) => b.roundIndex - a.roundIndex)
         .map(r => r.round)
 
+    /**
+     * Die erste Runde übergeht Meldungen ohne Meldungsnummer (Nachmeldungen nach dem Fixieren).
+     * Vor dem Anlegen fragen wir deshalb nach und nennen die Boote. Lässt sich die Liste nicht
+     * lesen (fehlendes Recht, Netz), legt der Knopf wie bisher an.
+     */
     const handleCreateNextRound = async () => {
+        if ((progressDto?.rounds.length ?? 0) > 0) {
+            await createNextRound()
+            return
+        }
+        const {data: missing} = await getRegistrationsWithoutTeamNumber({path: {eventId}})
+        const unnumbered = unnumberedRegistrationsOf(missing, competitionId)
+        if (unnumbered.length === 0) {
+            await createNextRound()
+            return
+        }
+        confirmAction(() => void createNextRound(), {
+            title: t('event.competition.execution.nextRound.unnumbered.title'),
+            content: t('event.competition.execution.nextRound.unnumbered.content', {
+                count: unnumbered.length,
+                names: unnumbered.join(', '),
+            }),
+            okText: t('event.competition.execution.nextRound.unnumbered.confirm'),
+        })
+    }
+
+    const createNextRound = async () => {
         const {error} = await runRequest(setSubmitting, () =>
             createNextCompetitionRound({
                 path: {
