@@ -71,7 +71,7 @@ const LiveList = ({eventId, onShowResults, onShowSchedule}: Props) => {
     const input = useRef<HTMLInputElement>(null)
     const all = data?.matches ?? []
     const matches = all.filter(match => matchesLiveQuery(match, query))
-    const {controls, star, only, selected, reset} = useFavourites(eventId, matches)
+    const {controls, hint, star, only, selected, reset} = useFavourites(eventId, matches)
     const [dialogOpen, setDialogOpen] = useState(false)
     const [matchSelected, setMatchSelected] = useState<LiveMatchInfo | null>(null)
     const onClickMatch = (match: LiveMatchInfo) => {
@@ -200,6 +200,7 @@ const LiveList = ({eventId, onShowResults, onShowSchedule}: Props) => {
                                 </Box>
                             </Stack>
                         )}
+                        {hint}
                         {all.length === 0 ? (
                             <Card>
                                 <EmptyState

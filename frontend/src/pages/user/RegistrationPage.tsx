@@ -46,6 +46,13 @@ import {CheckCircleOutline} from '@mui/icons-material'
 import {getRegistrationState} from '@utils/helpers.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 
+const STEP_NAME_KEYS = {
+    [RegistrationStep.REGISTRATION_TYPE]: 'user.registration.stepName.type',
+    [RegistrationStep.BASIC_INFORMATION]: 'user.registration.stepName.basic',
+    [RegistrationStep.COMPETITIONS]: 'user.registration.stepName.competitions',
+    [RegistrationStep.CONFIRMATION]: 'user.registration.stepName.confirmation',
+} as const satisfies Record<RegistrationStep, string>
+
 const stepIcons: Record<RegistrationStep, JSX.Element> = {
     [RegistrationStep.REGISTRATION_TYPE]: <HowToRegIcon />,
     [RegistrationStep.BASIC_INFORMATION]: <InfoIcon />,
@@ -535,11 +542,20 @@ const RegistrationPage = () => {
             maxWidth={600}
             below={
                 !requested && (
-                    <AccountHint message={t('user.registration.haveAccount')}>
-                        <TextLink to="/login" variant={'body2'}>
-                            {t('user.login.login')}
-                        </TextLink>
-                    </AccountHint>
+                    <Stack spacing={0.5}>
+                        <AccountHint message={t('user.registration.haveAccount')}>
+                            <TextLink to="/login" variant={'body2'}>
+                                {t('user.login.login')}
+                            </TextLink>
+                        </AccountHint>
+                        {/* Wer nur zuschauen oder die eigenen Läufe sehen will, braucht kein
+                            Konto – das soll niemand erst nach dem Formular erfahren. */}
+                        <AccountHint message={t('user.registration.noAccountNeeded')}>
+                            <TextLink to="/results" variant={'body2'}>
+                                {t('landing.liveEventsLink')}
+                            </TextLink>
+                        </AccountHint>
+                    </Stack>
                 )
             }>
             {!requested ? (
@@ -550,7 +566,7 @@ const RegistrationPage = () => {
                         </Typography>
                     </Box>
 
-                    <Stepper activeStep={activeStep} alternativeLabel sx={{mb: 4}}>
+                    <Stepper activeStep={activeStep} alternativeLabel sx={{mb: 1.5}} aria-hidden>
                         {steps.map(step => (
                             <Step key={step}>
                                 <StepLabel
@@ -563,6 +579,20 @@ const RegistrationPage = () => {
                             </Step>
                         ))}
                     </Stepper>
+                    {/* Die Symbole allein sagen nicht, wo man ist: eine Zeile nennt Schritt und
+                        Zahl, auch für Vorleseprogramme. */}
+                    <Typography
+                        variant={'body2'}
+                        color={'text.secondary'}
+                        textAlign={'center'}
+                        aria-live={'polite'}
+                        sx={{mb: 3}}>
+                        {t('user.registration.stepOf', {
+                            current: Math.min(activeStep, steps.length - 1) + 1,
+                            total: steps.length,
+                            name: t(STEP_NAME_KEYS[currentStep]),
+                        })}
+                    </Typography>
 
                     <FormContainer formContext={formContext} onSuccess={handleSubmit}>
                         <Stack spacing={{xs: 2, sm: 3}}>

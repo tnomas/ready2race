@@ -4901,7 +4901,7 @@
       "noMatchesHint": "Sobald ein Lauf aufgerufen wird, erscheint er hier – die Seite aktualisiert sich von selbst.",
       "toResults": "Ergebnisse ansehen",
       "toSchedule": "Zeitplan ansehen",
-      "search": "Verein, Name oder Wettkampf suchen",
+      "search": "Verein, Name oder Wettkampf",
       "searchEmpty": "Kein Lauf passt zu „{{query}}“.",
       "searchEmptyHint": "Hier stehen nur laufende und anstehende Läufe. Schon gefahrene Läufe finden Sie unter „Ergebnisse“.",
       "searchReset": "Suche löschen",

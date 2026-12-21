@@ -20,13 +20,21 @@ import {
 } from '@mui/material'
 import {FormContainer, useForm} from 'react-hook-form-mui'
 import {useRef, useState} from 'react'
-import {assignmentsByLevel, ErrorState, LevelMark, LoadingState, PageHeader} from '@components/ui'
+import {
+    assignmentsByLevel,
+    ButtonLink,
+    ErrorState,
+    LevelMark,
+    LoadingState,
+    PageHeader,
+} from '@components/ui'
 import {buildUserTrail} from '@utils/navigation/breadcrumbs.ts'
 import {FormInputText} from '@components/form/input/FormInputText.tsx'
 import {SubmitButton} from '@components/form/SubmitButton.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {
     readMaterialGlobal,
+    readUserGlobal,
     updateMaterialOwn,
     updateStaffGlobal,
     updateSystemGlobal,
@@ -220,11 +228,17 @@ const UserPage = () => {
             <PageHeader
                 title={fullName || t('user.user')}
                 subtitle={userData?.email}
-                breadcrumbs={buildUserTrail({
-                    usersLabel: t('navigation.titles.users'),
-                    userId,
-                    userName: fullName,
-                })}
+                // Die Kontenliste gibt es nur mit dem Recht dazu; wer nur das eigene Konto sieht,
+                // bekäme sonst einen Weg nach oben, der auf „kein Zugriff“ endet.
+                breadcrumbs={
+                    user.checkPrivilege(readUserGlobal)
+                        ? buildUserTrail({
+                              usersLabel: t('navigation.titles.users'),
+                              userId,
+                              userName: fullName,
+                          })
+                        : undefined
+                }
             />
             <Stack spacing={2} sx={{maxWidth: 600}}>
                 {user.loggedIn && user.id === userId && <PendingClubRepresentativeAlert />}
@@ -386,6 +400,21 @@ const UserPage = () => {
                     <ErrorState message={t('user.page.error.load')} onRetry={reloadUser} />
                 ) : (
                     <LoadingState />
+                )}
+                {/* Das Passwort ändert man über den Link per E-Mail; ohne diesen Hinweis sucht
+                    man es hier vergeblich. */}
+                {userData && user.loggedIn && user.id === userId && (
+                    <Paper sx={{p: {xs: 2, sm: 3}}}>
+                        <Stack spacing={1} alignItems={'flex-start'}>
+                            <Typography variant={'h2'}>{t('user.ownAccount.signIn')}</Typography>
+                            <Typography variant={'body2'} color={'text.secondary'}>
+                                {t('user.ownAccount.passwordHint', {email: userData.email})}
+                            </Typography>
+                            <ButtonLink to={'/resetPassword'} variant={'outlined'}>
+                                {t('user.ownAccount.changePassword')}
+                            </ButtonLink>
+                        </Stack>
+                    </Paper>
                 )}
                 {/* Verbindungen des eigenen Kontos mit Personen-Einträgen (ADR-0129). */}
                 {user.loggedIn && user.id === userId && <MyPersonsSection />}

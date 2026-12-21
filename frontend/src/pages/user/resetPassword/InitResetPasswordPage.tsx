@@ -1,5 +1,5 @@
 import {FormContainer, useForm} from 'react-hook-form-mui'
-import {Alert, Divider, Stack, Typography} from '@mui/material'
+import {Alert, Box, Divider, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {useEffect, useState} from 'react'
 import {SubmitButton} from '@components/form/SubmitButton.tsx'
@@ -12,6 +12,8 @@ import {i18nLanguage, languageMapping} from '@utils/helpers.ts'
 import {CaptchaDto, TooManyRequestsError} from '@api/types.gen.ts'
 import FormInputEmail from '@components/form/input/FormInputEmail.tsx'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
+import AccountHint from '@components/user/AccountHint.tsx'
+import {ButtonLink, TextLink} from '@components/ui'
 
 type Form = {
     email: string
@@ -27,11 +29,11 @@ const InitResetPasswordPage = () => {
 
     const [tooManyRequestsTimer, setTooManyRequestsTimer] = useState(0)
 
+    // Zählt die Sperre herunter: ein Timer je Sekunde, nur solange sie läuft.
     useEffect(() => {
-        const interval = setInterval(() => {
-            if (tooManyRequestsTimer > 0) setTooManyRequestsTimer(prevTime => prevTime - 1)
-        }, 1000)
-        return () => clearInterval(interval)
+        if (tooManyRequestsTimer <= 0) return
+        const timeout = setTimeout(() => setTooManyRequestsTimer(prevTime => prevTime - 1), 1000)
+        return () => clearTimeout(timeout)
     }, [tooManyRequestsTimer])
 
     const defaultValues: Form = {
@@ -95,7 +97,17 @@ const InitResetPasswordPage = () => {
     }
 
     return (
-        <SimpleFormLayout maxWidth={450}>
+        <SimpleFormLayout
+            maxWidth={450}
+            below={
+                !requested && (
+                    <AccountHint message={t('user.resetPassword.init.remembered')}>
+                        <TextLink to="/login" variant={'body2'}>
+                            {t('user.login.login')}
+                        </TextLink>
+                    </AccountHint>
+                )
+            }>
             {!requested ? (
                 <>
                     <Typography variant="h1" textAlign="center">
@@ -131,6 +143,11 @@ const InitResetPasswordPage = () => {
                     <Typography textAlign="center">
                         {t('user.resetPassword.emailSent.message.part2')}
                     </Typography>
+                    <Box sx={{display: 'flex', justifyContent: 'center', pt: 1}}>
+                        <ButtonLink to={'/login'} variant={'outlined'}>
+                            {t('user.resetPassword.emailSent.toLogin')}
+                        </ButtonLink>
+                    </Box>
                 </ConfirmationMailSent>
             )}
         </SimpleFormLayout>

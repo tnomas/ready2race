@@ -4902,7 +4902,7 @@
       "noMatchesHint": "As soon as a race is called it appears here – the page updates on its own.",
       "toResults": "View results",
       "toSchedule": "View schedule",
-      "search": "Search club, name or event",
+      "search": "Club, name or competition",
       "searchEmpty": "No race matches “{{query}}”.",
       "searchEmptyHint": "Only current and upcoming races are listed here. Races already finished are under “Results”.",
       "searchReset": "Clear search",

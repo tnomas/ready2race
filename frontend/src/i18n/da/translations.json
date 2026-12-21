@@ -4902,7 +4902,7 @@
       "noMatchesHint": "Så snart et løb kaldes frem, vises det her – siden opdaterer sig selv.",
       "toResults": "Se resultater",
       "toSchedule": "Se tidsplan",
-      "search": "Søg klub, navn eller løb",
+      "search": "Klub, navn eller løb",
       "searchEmpty": "Intet løb passer til “{{query}}”.",
       "searchEmptyHint": "Her står kun igangværende og kommende løb. Afsluttede løb findes under “Resultater”.",
       "searchReset": "Ryd søgning",

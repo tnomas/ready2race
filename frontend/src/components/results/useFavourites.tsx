@@ -1,4 +1,4 @@
-import {Alert, Button, IconButton} from '@mui/material'
+import {Alert, Button, IconButton, Typography} from '@mui/material'
 import Star from '@mui/icons-material/Star'
 import StarBorder from '@mui/icons-material/StarBorder'
 import {useTranslation} from 'react-i18next'
@@ -52,5 +52,18 @@ export function useFavourites<T extends Entry>(eventId: string, matches: T[]) {
                 {ids.has(match.competitionId) ? <Star /> : <StarBorder />}
             </IconButton>
         ) : null
-    return {controls, star, only, selected, reset: () => setOnly(false)}
+    // Solange noch nichts gemerkt ist, sagt eine Zeile, wozu der Stern da ist – danach erklärt
+    // der Knopf „Nur Favoriten“ sich selbst.
+    const starrable = matches.some(match => match.competitionId && match.name == null)
+    const hint =
+        ids.size === 0 && starrable ? (
+            <Typography
+                variant={'body2'}
+                color={'text.secondary'}
+                sx={{display: 'flex', alignItems: 'center', gap: 0.5}}>
+                <StarBorder fontSize={'small'} aria-hidden />
+                {t('liveFavourites.hint')}
+            </Typography>
+        ) : null
+    return {controls, hint, star, only, selected, reset: () => setOnly(false)}
 }

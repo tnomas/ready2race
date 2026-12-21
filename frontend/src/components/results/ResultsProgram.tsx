@@ -71,7 +71,7 @@ const ResultsProgram = ({eventId}: Props) => {
                   ]) !== null,
           )
         : entries
-    const {controls, star, only, selected} = useFavourites(eventId, found)
+    const {controls, hint, star, only, selected} = useFavourites(eventId, found)
     if (initialLoad) {
         return <LoadingState variant={'section'} />
     }
@@ -154,6 +154,7 @@ const ResultsProgram = ({eventId}: Props) => {
                     {controls}
                 </Box>
             </Stack>
+            {hint}
             {!found.length ? (
                 <Alert severity="info" role="status">
                     {t('liveFavourites.noMatches')}

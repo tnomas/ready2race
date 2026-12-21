@@ -1,3 +1,4 @@
+import {accountKind} from '@components/dashboard/accountStartLogic.ts'
 import {AppBar, Box, Chip, Toolbar, Typography, useTheme} from '@mui/material'
 import type {SxProps, Theme} from '@mui/material/styles'
 import {Login} from '@mui/icons-material'
@@ -96,6 +97,14 @@ const PublicAppBar = ({
     const languageSet = Boolean(document.getElementById('ready2race-root')?.dataset.lng)
     const showLanguage = languageChoice === 'always' || !languageSet
     const showNav = !user.loggedIn
+    // Ein Konto ohne Verwaltungsaufgabe hat keine „Verwaltung“: sein Weg zurück ist die Übersicht.
+    const personal =
+        user.loggedIn &&
+        accountKind({
+            readsEvents: user.getPrivilegeScope('READ', 'EVENT') !== undefined,
+            hasClub: user.clubId !== undefined,
+            hasMaterialProvider: user.materialProviderId !== undefined,
+        }) === 'personal'
     const showModeChip = Config.mode === 'development' || Config.mode === 'test'
 
     return (
@@ -196,7 +205,7 @@ const PublicAppBar = ({
                             to={'/'}
                             variant={'outlined'}
                             sx={{flexShrink: 0, whiteSpace: 'nowrap'}}>
-                            {t('landing.toManagement')}
+                            {personal ? t('landing.toOverview') : t('landing.toManagement')}
                         </ButtonLink>
                     ) : (
                         !onLogin && (
