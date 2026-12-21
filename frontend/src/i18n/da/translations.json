@@ -2193,7 +2193,8 @@
         "resume": "Fortsæt",
         "discard": "Kassér",
         "resumed": "Det, du indtastede, er tilbage. Tilmeldingen er først sendt med „Send tilmelding“ i sidste trin."
-      }
+      },
+      "helpLink": "Forklaret trin for trin"
     },
     "participants": "Deltagere",
     "tabs": {

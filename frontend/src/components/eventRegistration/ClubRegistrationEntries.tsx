@@ -1,12 +1,16 @@
 import {useMemo} from 'react'
 import {Box, Chip, Divider, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
-import {getEventRegistrationTemplate} from '@api/sdk.gen.ts'
+import {getEventRegistrationTemplate, getParticipantsForEvent} from '@api/sdk.gen.ts'
 import {ErrorState, LoadingState} from '@components/ui'
 import {useFetch} from '@utils/hooks.ts'
 import {useFormatMoney} from '@utils/money.ts'
 import {clubEntryGroups} from './clubRegistrationStatusLogic.ts'
-import {buildRegistrationSummary, templateToFormData} from './eventRegistrationLogic.ts'
+import {
+    buildRegistrationSummary,
+    needsKnownPeople,
+    templateForReading,
+} from './eventRegistrationLogic.ts'
 
 type Props = {
     eventId: string
@@ -35,17 +39,27 @@ const ClubRegistrationEntries = ({eventId, clubId, version}: Props) => {
         {deps: [eventId, clubId, version]},
     )
 
+    // Nach dem letzten Meldeschluss nennt die Vorlage nur noch Kennungen; die Namen stehen in der
+    // Teilnehmerliste der Veranstaltung.
+    const namesNeeded = data !== undefined && data !== null && needsKnownPeople(data)
+    const {data: known, error: knownError} = useFetch(
+        signal => getParticipantsForEvent({signal, path: {eventId}, query: {limit: 1000}}),
+        {preCondition: () => namesNeeded, deps: [eventId, namesNeeded, version]},
+    )
+
     const groups = useMemo(
         () =>
             data
-                ? clubEntryGroups(buildRegistrationSummary(templateToFormData(data), data.info))
+                ? clubEntryGroups(
+                      buildRegistrationSummary(templateForReading(data, known?.data), data.info),
+                  )
                 : [],
-        [data],
+        [data, known],
     )
     const showFees = groups.some(g => g.rows.some(r => r.amount > 0))
 
-    if (pending && !data) return <LoadingState />
-    if (error || !data)
+    if ((pending && !data) || (namesNeeded && !known && !knownError)) return <LoadingState />
+    if (error || knownError || !data)
         return <ErrorState dense onRetry={reload} message={t('event.registration.entries.error')} />
 
     return (

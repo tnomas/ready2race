@@ -94,10 +94,10 @@ export const guides: HelpContent['guides'] = {
         summary: 'A new regatta with a name, a location and the apps it needs.',
         steps: [
             'Open the list of events and choose to create an event.',
-            'Enter name and location. Under “[[settings.create.apps]]”, choose only the apps you really use. The [[apps.ids.raceOffice.name]] is always included.',
-            'Save. The event now exists, but it is not published yet.',
-            'Open [[apps.frame.settings]] › [[settings.sections.planning]] and create the [[settings.raceOffice.eventDays.label]].',
-            'Follow the guide “[[learning.guide.title]]” on the start page of the event: it shows which steps are still open.',
+            'Enter name and location, plus “[[settings.create.firstDay]]” and “[[settings.create.lastDay]]”: the event days are created along with it.',
+            'Under “[[settings.create.apps]]”, choose only the apps you really use. The [[apps.ids.raceOffice.name]] is always included.',
+            'Choose “[[settings.create.submit]]”. The event now exists, but it is not published yet; you land on its start page.',
+            'Follow the card “[[prepPath.title]]” there: it names the next step and takes you to it with one click – from the first competition to the schedule.',
         ],
         notes: [
             'Only someone with the right to do so at the organizer can create events, for example the “[[job.ORGANIZER_MANAGEMENT.name]]”. A role at a single event is not enough.',
@@ -114,7 +114,7 @@ export const guides: HelpContent['guides'] = {
             'In the row of the event that serves as the model, choose “[[duplicateEvent.action]]”.',
             'Give the copy a name and enter the new date under “[[duplicateEvent.firstDay]]”. All dates move along: days, registration period, payment terms, schedule, shifts.',
             'If the copy is only for practising, choose “[[duplicateEvent.asTest]]”. For the real next edition, leave the box empty.',
-            'Choose “[[duplicateEvent.submit]]”. Then check years in the name and description and put the team together again.',
+            'Choose “[[duplicateEvent.submit]]”. You land on the start page of the copy. Check years in the name and description and put the team together again.',
         ],
         notes: [
             'Not copied: races and results, invoices, team assignments, device links, equipment requests and documents. Registrations only come along into a test event.',
@@ -395,7 +395,7 @@ export const guides: HelpContent['guides'] = {
         ],
         notes: [
             'Until the registration deadline you can change your registration as you like with “[[event.registration.club.action.edit]]”. What is entered is listed under “[[event.registration.entries.title]]” on the same card.',
-            'If you leave the wizard before submitting, your input is lost; the app asks first.',
+            'If you leave the wizard before submitting, this device keeps your input for two weeks. The next time you open it, the app offers “[[event.registration.draft.resume]]”.',
             'After the registration deadline, registered teams are binding. Further teams cost the late fee, and not every competition accepts late registrations.',
             'The invoice comes by email to the accounts of your club as soon as the event produces it.',
             'The registering club appears on no list. The clubs of the people in the boat are shown.',
@@ -444,7 +444,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Open [[apps.ids.raceOffice.name]] › [[apps.areas.registrations]].',
             'Check the rule the app shows: either the start number equals the entry number, or the start number follows the seeding position in each race.',
-            'Choose “[[event.action.finalizeRegistrations.finalize]]” and confirm.',
+            'Choose “[[prepCheck.check]]”: the first step shows which competitions are affected, the second finalises with “[[event.action.finalizeRegistrations.confirm.ok]]”.',
             'If late registrations come in afterwards, the app shows a notice. Choose “[[event.action.finalizeRegistrations.refinalize]]” and leave “[[event.action.finalizeRegistrations.keepTeamNumbers.keep]]” ticked.',
         ],
         notes: [
@@ -655,13 +655,16 @@ export const guides: HelpContent['guides'] = {
         summary: 'Check-in, requirements and handing out with a phone.',
         steps: [
             'Open the helper app: in the event via [[apps.ids.helpers.name]] › [[apps.areas.helperApp]], or directly at the address you were given. Log in.',
-            'Choose the event and then “[[app.world.SCAN]]”.',
-            'Allow access to the camera and point it at the code on the wristband.',
-            'At the first scan the app asks what you are doing: checking in, checking out, checking requirements or handing out. It remembers the choice.',
-            'If a code cannot be read, choose “[[app.scan.manual.open]]” and type in the identifier from the wristband.',
+            'The app picks the running event itself. With a single task you land directly on “[[app.scan.title]]”; otherwise choose “[[app.world.SCAN]]” on the start page.',
+            'Allow access to the camera and hold the QR code of the wristband in the picture. The scan triggers by itself.',
+            'Your task is shown above the camera, for example “[[app.mode.APP_COMPETITION_CHECK]]”. With several tasks the app asks at the first scan; tap this line later to change it.',
+            'The app shows the name and the state in words, for example “[[app.checkin.stateIn]]”. Confirm with the large button, or move on with “[[app.result.next]]”.',
+            'If a code cannot be read, choose “[[app.scan.manual.open]]” and type in the long ID from the wristband.',
         ],
         notes: [
             'You only see what belongs to your role.',
+            'The question mark at the top right opens the help directly in the app.',
+            'Without a network the app shows “[[app.offline.title]]”. Scans only work again with a connection.',
             'Your shifts and tasks are under “[[app.assignments.title]]”.',
             'The app can be added to the home screen of the phone and then opens like any other app.',
         ],

@@ -2193,7 +2193,8 @@
         "resume": "Weitermachen",
         "discard": "Verwerfen",
         "resumed": "Ihre Eingaben sind wieder da. Abgesendet ist die Meldung erst mit „Meldung absenden“ im letzten Schritt."
-      }
+      },
+      "helpLink": "Schritt für Schritt erklärt"
     },
     "participants": "Teilnehmende",
     "tabs": {

@@ -97,10 +97,10 @@ export const guides: HelpContent['guides'] = {
         summary: 'En ny regatta med navn, sted og de apps, den har brug for.',
         steps: [
             'Åbn listen over arrangementer, og vælg ”Opret arrangement”.',
-            'Skriv navn og sted. Vælg under ”[[settings.create.apps]]” kun de apps, du faktisk bruger. [[apps.ids.raceOffice.name]] er altid med.',
-            'Gem. Arrangementet er nu oprettet, men endnu ikke offentliggjort.',
-            'Åbn [[apps.frame.settings]] › [[settings.sections.planning]], og opret [[settings.raceOffice.eventDays.label]].',
-            'Følg guiden ”[[learning.guide.title]]” på arrangementets startside: Den viser, hvilke trin der mangler.',
+            'Skriv navn og sted samt ”[[settings.create.firstDay]]” og ”[[settings.create.lastDay]]”: Arrangementsdagene oprettes med det samme.',
+            'Vælg under ”[[settings.create.apps]]” kun de apps, du faktisk bruger. [[apps.ids.raceOffice.name]] er altid med.',
+            'Vælg ”[[settings.create.submit]]”. Arrangementet er nu oprettet, men endnu ikke offentliggjort; du lander på dets startside.',
+            'Følg dér kortet ”[[prepPath.title]]”: Det nævner det næste trin og fører dig dertil med ét klik – fra den første konkurrence til tidsplanen.',
         ],
         notes: [
             'Kun den, der har retten til det hos arrangøren, kan oprette, for eksempel ”[[job.ORGANIZER_MANAGEMENT.name]]”. En rolle på et enkelt arrangement er ikke nok.',
@@ -117,7 +117,7 @@ export const guides: HelpContent['guides'] = {
             'Vælg ”[[duplicateEvent.action]]” i rækken for det arrangement, der skal være forbillede.',
             'Giv kopien et navn, og angiv den nye dato under ”[[duplicateEvent.firstDay]]”. Alle datoer flytter med: dage, tilmeldingsperiode, betalingsfrister, tidsplan, vagter.',
             'Skal kopien kun bruges til at øve, så vælg ”[[duplicateEvent.asTest]]”. Til den rigtige næste udgave lader du feltet stå tomt.',
-            'Vælg ”[[duplicateEvent.submit]]”. Tjek derefter årstal i navn og beskrivelse, og sammensæt teamet på ny.',
+            'Vælg ”[[duplicateEvent.submit]]”. Du lander på kopiens startside. Tjek dér årstal i navn og beskrivelse, og sammensæt teamet på ny.',
         ],
         notes: [
             'Ikke kopieret bliver løb og resultater, fakturaer, teamtildelinger, enhedslinks, materielanmodninger og dokumenter. Tilmeldinger kommer kun med til et testarrangement.',
@@ -405,7 +405,7 @@ export const guides: HelpContent['guides'] = {
         ],
         notes: [
             'Indtil tilmeldingsfristen ændrer du din tilmelding, så meget du vil, med ”[[event.registration.club.action.edit]]”. Hvad der er tilmeldt, står under ”[[event.registration.entries.title]]” på samme kort.',
-            'Forlader du guiden, før du sender, går det indtastede tabt; appen spørger først.',
+            'Forlader du guiden, før du sender, gemmer denne enhed det indtastede i to uger. Næste gang du åbner den, tilbyder appen ”[[event.registration.draft.resume]]”.',
             'Efter tilmeldingsfristen er tilmeldte hold bindende. Flere hold koster gebyret for eftertilmelding, og ikke alle konkurrencer tager imod eftertilmeldinger.',
             'Fakturaen kommer pr. e-mail til din klubs konti, så snart arrangementet opretter den.',
             'Den tilmeldende klub står ikke på nogen lister. Der vises klubberne for personerne i båden.',
@@ -455,7 +455,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Åbn [[apps.ids.raceOffice.name]] › [[apps.areas.registrations]].',
             'Tjek den regel, appen viser: Enten er startnummeret lig med tilmeldingsnummeret, eller også følger startnummeret seedningen i hvert løb.',
-            'Vælg ”[[event.action.finalizeRegistrations.finalize]]”, og bekræft.',
+            'Vælg ”[[prepCheck.check]]”: Første trin viser, hvilke konkurrencer der er berørt, andet trin afslutter med ”[[event.action.finalizeRegistrations.confirm.ok]]”.',
             'Kommer der eftertilmeldinger bagefter, viser appen en besked. Vælg ”[[event.action.finalizeRegistrations.refinalize]]”, og lad ”[[event.action.finalizeRegistrations.keepTeamNumbers.keep]]” være markeret.',
         ],
         notes: [
@@ -670,13 +670,16 @@ export const guides: HelpContent['guides'] = {
         summary: 'Check-in, dokumentation og udlevering med telefonen.',
         steps: [
             'Åbn hjælper-appen: i arrangementet via [[apps.ids.helpers.name]] › [[apps.areas.helperApp]] eller direkte på den adresse, du har fået. Log ind.',
-            'Vælg arrangementet og derefter ”[[app.world.SCAN]]”.',
-            'Giv adgang til kameraet, og hold det mod koden på deltagerarmbåndet.',
-            'Ved det første scan spørger appen, hvad du laver: check-in, check-out, kontrol af dokumentation eller udlevering. Den husker valget.',
-            'Kan en kode ikke læses, vælger du ”[[app.scan.manual.open]]” og skriver koden fra armbåndet af.',
+            'Appen vælger selv det igangværende arrangement. Med kun én opgave står du straks på ”[[app.scan.title]]”, ellers vælger du ”[[app.world.SCAN]]” på startsiden.',
+            'Giv adgang til kameraet, og hold armbåndets QR-kode i billedet. Scanningen udløses af sig selv.',
+            'Over kameraet står din opgave, for eksempel ”[[app.mode.APP_COMPETITION_CHECK]]”. Har du flere opgaver, spørger appen ved det første scan; tryk senere på denne linje for at skifte.',
+            'Appen viser navnet og tilstanden i ord, for eksempel ”[[app.checkin.stateIn]]”. Bekræft med den store knap, eller gå videre med ”[[app.result.next]]”.',
+            'Kan en kode ikke læses, vælger du ”[[app.scan.manual.open]]” og skriver det lange id fra armbåndet af.',
         ],
         notes: [
             'Du ser kun det, der hører til din rolle.',
+            'Spørgsmålstegnet øverst til højre åbner hjælpen direkte i appen.',
+            'Uden net viser appen ”[[app.offline.title]]”. Scanninger virker først igen med forbindelse.',
             'Under ”[[app.assignments.title]]” står dine vagter og opgaver.',
             'Appen kan lægges på telefonens startskærm og åbner derefter som enhver anden app.',
         ],

@@ -1,6 +1,7 @@
 import type {
     EventRegistrationCompetitionDto,
     EventRegistrationInfoDto,
+    EventRegistrationParticipantUpsertDto,
     EventRegistrationTemplateDto,
     OpenForRegistrationType,
 } from '@api/types.gen.ts'
@@ -588,4 +589,68 @@ export const templateToFormData = (
         })),
         message: data.upsertableRegistration.message,
     }
+}
+
+/** Person, wie die Teilnehmerliste der Veranstaltung sie nennt (für Namen gesperrter Einträge). */
+export type KnownPerson = {
+    id: string
+    firstname: string
+    lastname: string
+    gender: EventRegistrationParticipantUpsertDto['gender']
+    year?: number | null
+}
+
+/** Ob die Vorlage Personen nennt, deren Namen sie nicht mitliefert (nur noch verbindlich gemeldet). */
+export const needsKnownPeople = (data: EventRegistrationTemplateDto): boolean =>
+    data.lockedRegistration.participants.some(
+        lp => !data.upsertableRegistration.participants.some(p => p.id === lp.id),
+    )
+
+/**
+ * Der Stand des Servers zum Lesen: wie `templateToFormData`, aber auch mit Personen und
+ * Wettkämpfen, die nur noch verbindlich (gesperrt) gemeldet sind. Nach dem letzten Meldeschluss
+ * liefert der Server nichts Änderbares mehr – und von den Personen nur die Kennung; ihre Namen
+ * kommen dann aus der Teilnehmerliste der Veranstaltung (`known`).
+ */
+export const templateForReading = (
+    data: EventRegistrationTemplateDto,
+    known: readonly KnownPerson[] = [],
+): EventRegistrationFormData => {
+    const open = data.upsertableRegistration
+    const locked = data.lockedRegistration
+    return templateToFormData({
+        ...data,
+        upsertableRegistration: {
+            ...open,
+            participants: [
+                ...open.participants,
+                ...locked.participants
+                    .filter(lp => !open.participants.some(p => p.id === lp.id))
+                    .flatMap(lp => {
+                        const person = known.find(k => k.id === lp.id)
+                        return person
+                            ? [
+                                  {
+                                      id: person.id,
+                                      firstname: person.firstname,
+                                      lastname: person.lastname,
+                                      gender: person.gender,
+                                      year: person.year,
+                                      competitionsSingle: [],
+                                  },
+                              ]
+                            : []
+                    }),
+            ],
+            competitionRegistrations: [
+                ...open.competitionRegistrations,
+                ...locked.competitionRegistrations.flatMap(lr =>
+                    lr.competitionId !== undefined &&
+                    !open.competitionRegistrations.some(r => r.competitionId === lr.competitionId)
+                        ? [{competitionId: lr.competitionId, teams: []}]
+                        : [],
+                ),
+            ],
+        },
+    })
 }

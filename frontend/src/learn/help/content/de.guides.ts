@@ -95,10 +95,10 @@ export const guides: HelpContent['guides'] = {
         summary: 'Eine neue Regatta mit Namen, Ort und den Apps, die sie braucht.',
         steps: [
             'Öffnen Sie die Liste der Veranstaltungen und wählen Sie „Veranstaltung anlegen“.',
-            'Tragen Sie Namen und Ort ein. Wählen Sie unter „[[settings.create.apps]]“ nur die Apps, die Sie wirklich nutzen. Das [[apps.ids.raceOffice.name]] ist immer dabei.',
-            'Speichern Sie. Die Veranstaltung ist jetzt angelegt, aber noch nicht veröffentlicht.',
-            'Öffnen Sie [[apps.frame.settings]] › [[settings.sections.planning]] und legen Sie die [[settings.raceOffice.eventDays.label]] an.',
-            'Folgen Sie dem Leitfaden „[[learning.guide.title]]“ auf der Startseite der Veranstaltung: Er zeigt, welche Schritte noch offen sind.',
+            'Tragen Sie Namen und Ort ein, dazu „[[settings.create.firstDay]]“ und „[[settings.create.lastDay]]“: Die Veranstaltungstage werden gleich mit angelegt.',
+            'Wählen Sie unter „[[settings.create.apps]]“ nur die Apps, die Sie wirklich nutzen. Das [[apps.ids.raceOffice.name]] ist immer dabei.',
+            'Wählen Sie „[[settings.create.submit]]“. Die Veranstaltung ist jetzt angelegt, aber noch nicht veröffentlicht; Sie landen auf ihrer Startseite.',
+            'Folgen Sie dort der Karte „[[prepPath.title]]“: Sie nennt den nächsten Schritt und führt mit einem Klick dorthin – vom ersten Wettkampf bis zum Zeitplan.',
         ],
         notes: [
             'Anlegen kann nur, wer beim Ausrichter das Recht dazu hat, zum Beispiel die „[[job.ORGANIZER_MANAGEMENT.name]]“. Eine Rolle an einer einzelnen Veranstaltung reicht nicht.',
@@ -115,7 +115,7 @@ export const guides: HelpContent['guides'] = {
             'Wählen Sie in der Zeile der Veranstaltung, die als Vorbild dient, „[[duplicateEvent.action]]“.',
             'Geben Sie der Kopie einen Namen und unter „[[duplicateEvent.firstDay]]“ das neue Datum. Alle Termine wandern mit: Tage, Meldezeitraum, Zahlungsziele, Zeitplan, Schichten.',
             'Soll die Kopie nur zum Üben dienen, wählen Sie „[[duplicateEvent.asTest]]“. Für die echte nächste Ausgabe lassen Sie das Feld leer.',
-            'Wählen Sie „[[duplicateEvent.submit]]“. Prüfen Sie danach Jahreszahlen in Name und Beschreibung und stellen Sie das Team neu zusammen.',
+            'Wählen Sie „[[duplicateEvent.submit]]“. Sie landen auf der Startseite der Kopie. Prüfen Sie dort Jahreszahlen in Name und Beschreibung und stellen Sie das Team neu zusammen.',
         ],
         notes: [
             'Nicht kopiert werden Läufe und Ergebnisse, Rechnungen, Team-Zuweisungen, Geräte-Links, Materialanfragen und Dokumente. Meldungen kommen nur in eine Testveranstaltung mit.',
@@ -397,7 +397,7 @@ export const guides: HelpContent['guides'] = {
         ],
         notes: [
             'Bis zum Meldeschluss ändern Sie Ihre Meldung beliebig mit „[[event.registration.club.action.edit]]“. Was gemeldet ist, steht unter „[[event.registration.entries.title]]“ auf derselben Karte.',
-            'Verlassen Sie den Assistenten vor dem Absenden, gehen die Eingaben verloren; die App fragt vorher nach.',
+            'Verlassen Sie den Assistenten vor dem Absenden, bewahrt dieses Gerät Ihre Eingaben zwei Wochen auf. Beim nächsten Öffnen bietet die App „[[event.registration.draft.resume]]“ an.',
             'Nach dem Meldeschluss sind gemeldete Teams verbindlich. Weitere Teams kosten das Nachmeldegeld, und nicht jeder Wettkampf nimmt Nachmeldungen an.',
             'Die Rechnung kommt per E-Mail an die Konten Ihres Vereins, sobald die Veranstaltung sie erstellt.',
             'Der meldende Verein erscheint nirgends auf Listen. Gezeigt werden die Vereine der Personen im Boot.',
@@ -447,7 +447,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Öffnen Sie [[apps.ids.raceOffice.name]] › [[apps.areas.registrations]].',
             'Prüfen Sie die Regel, die die App anzeigt: Entweder ist die Startnummer gleich der Meldungsnummer, oder die Startnummer richtet sich je Lauf nach der Setzposition.',
-            'Wählen Sie „[[event.action.finalizeRegistrations.finalize]]“ und bestätigen Sie.',
+            'Wählen Sie „[[prepCheck.check]]“: Der erste Schritt zeigt, welche Wettkämpfe betroffen sind, der zweite fixiert mit „[[event.action.finalizeRegistrations.confirm.ok]]“.',
             'Kommen danach noch Nachmeldungen, zeigt die App einen Hinweis. Wählen Sie „[[event.action.finalizeRegistrations.refinalize]]“ und lassen Sie „[[event.action.finalizeRegistrations.keepTeamNumbers.keep]]“ angehakt.',
         ],
         notes: [
@@ -659,13 +659,16 @@ export const guides: HelpContent['guides'] = {
         summary: 'Check-in, Nachweise und Ausgabe mit dem Handy.',
         steps: [
             'Öffnen Sie die Helfer-App: in der Veranstaltung über [[apps.ids.helpers.name]] › [[apps.areas.helperApp]] oder direkt unter der Adresse, die Sie bekommen haben. Melden Sie sich an.',
-            'Wählen Sie die Veranstaltung und dann „[[app.world.SCAN]]“.',
-            'Erlauben Sie den Zugriff auf die Kamera und halten Sie sie auf den Code am Teilnehmerband.',
-            'Beim ersten Scan fragt die App, was Sie tun: einchecken, auschecken, Nachweise prüfen oder ausgeben. Sie merkt sich die Wahl.',
-            'Lässt sich ein Code nicht lesen, wählen Sie „[[app.scan.manual.open]]“ und tippen Sie die Kennung vom Band ab.',
+            'Die App wählt die laufende Veranstaltung selbst. Mit nur einer Aufgabe stehen Sie sofort auf „[[app.scan.title]]“, sonst wählen Sie auf der Startseite „[[app.world.SCAN]]“.',
+            'Erlauben Sie den Zugriff auf die Kamera und halten Sie den QR-Code des Bands ins Bild. Der Scan löst von selbst aus.',
+            'Über der Kamera steht Ihre Aufgabe, etwa „[[app.mode.APP_COMPETITION_CHECK]]“. Wer mehrere Aufgaben hat, wird beim ersten Scan gefragt und wechselt später mit einem Tipp auf diese Zeile.',
+            'Die App zeigt den Namen und den Zustand in Worten, etwa „[[app.checkin.stateIn]]“. Bestätigen Sie mit dem großen Knopf, oder gehen Sie mit „[[app.result.next]]“ weiter.',
+            'Lässt sich ein Code nicht lesen, wählen Sie „[[app.scan.manual.open]]“ und tippen Sie die lange Kennung vom Band ab.',
         ],
         notes: [
             'Sie sehen nur, was zu Ihrer Rolle gehört.',
+            'Das Fragezeichen oben rechts öffnet die Hilfe direkt in der App.',
+            'Ohne Netz meldet die App „[[app.offline.title]]“. Scans gehen erst wieder mit Verbindung.',
             'Unter „[[app.assignments.title]]“ stehen Ihre Schichten und Aufgaben.',
             'Die App lässt sich auf dem Startbildschirm des Handys ablegen und öffnet dann wie jede andere App.',
         ],

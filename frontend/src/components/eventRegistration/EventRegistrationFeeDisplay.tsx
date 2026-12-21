@@ -1,4 +1,4 @@
-import {Paper, Stack, Typography} from '@mui/material'
+import {Box, Paper, Stack, Typography} from '@mui/material'
 import {useMemo} from 'react'
 import {useFormContext, useWatch} from 'react-hook-form-mui'
 import {useTranslation} from 'react-i18next'
@@ -11,9 +11,8 @@ import {useFormatMoney} from '@utils/money.ts'
  * Laufende Summe des Meldegelds für das, was mit diesem Absenden übertragen wird. Bleibt beim
  * Durchblättern der Schritte sichtbar; in der Nachmeldephase getrennt nach regulär und Nachmeldung.
  */
-export const EventRegistrationFeeDisplay = () => {
-    const {t} = useTranslation()
-    const formatMoney = useFormatMoney()
+/** Die laufende Summe und ob die Veranstaltung überhaupt Meldegeld kennt. */
+const useRegistrationFees = () => {
     const formContext = useFormContext<EventRegistrationFormData>()
     const {info} = useEventRegistration()
 
@@ -29,13 +28,44 @@ export const EventRegistrationFeeDisplay = () => {
         () => registrationFees(participants, competitionRegistrations, competitionMap),
         [participants, competitionRegistrations, competitionMap],
     )
+    return {fees, info, hasFees: hasAnyFees(competitionMap)}
+}
 
-    if (!hasAnyFees(competitionMap)) return null
+/**
+ * Die Summe als eine Zeile für die Leiste am unteren Rand (Telefon): Dort bleibt sie beim Rollen
+ * durch lange Wettkampflisten sichtbar, die Kachel oben nicht.
+ */
+export const EventRegistrationFeeLine = () => {
+    const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
+    const {fees, info, hasFees} = useRegistrationFees()
+    if (!hasFees) return null
+    return (
+        <Typography
+            variant={'body2'}
+            aria-hidden
+            sx={{display: 'flex', justifyContent: 'space-between', gap: 2}}>
+            <span>{t('event.registration.totalFees')}</span>
+            <Box component={'span'} sx={{fontWeight: 600, fontVariantNumeric: 'tabular-nums'}}>
+                {formatMoney(fees.regular + (info?.state !== 'REGULAR' ? fees.late : 0))}
+            </Box>
+        </Typography>
+    )
+}
+
+export const EventRegistrationFeeDisplay = () => {
+    const {t} = useTranslation()
+    const formatMoney = useFormatMoney()
+    const {fees, info, hasFees} = useRegistrationFees()
+
+    if (!hasFees) return null
 
     return (
         <Paper
             variant={'outlined'}
             sx={{
+                // Auf dem Telefon steht die Summe in der Leiste am unteren Rand.
+                display: {xs: 'none', sm: 'block'},
                 width: {xs: '100%', md: '240px'},
                 flexShrink: 0,
             }}>

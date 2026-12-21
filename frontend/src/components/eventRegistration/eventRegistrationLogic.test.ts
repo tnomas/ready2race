@@ -5,6 +5,8 @@ import type {
     EventRegistrationParticipantFormData,
 } from '../../pages/eventRegistration/EventRegistrationCreatePage.tsx'
 import {
+    needsKnownPeople,
+    templateForReading,
     afterSubmitSteps,
     buildRegistrationSummary,
     competitionEntryAmount,
@@ -432,5 +434,43 @@ describe('buildRegistrationSummary: Wertungskategorie (R-12)', () => {
             null,
             null,
         ])
+    })
+})
+
+describe('templateForReading', () => {
+    // Stand nach dem letzten Meldeschluss: nichts Änderbares, Gesperrtes nur mit Kennungen.
+    const closed = {
+        info: {
+            state: 'CLOSED' as const,
+            name: 'Regatta',
+            competitionsSingle: [competition('c1', 'Einer')],
+            competitionsTeam: [competition('c2', 'Doppelzweier')],
+            days: [],
+            documentTypes: [],
+        },
+        upsertableRegistration: {participants: [], competitionRegistrations: []},
+        lockedRegistration: {
+            participants: [{id: 'p1', competitionsSingle: [{competitionId: 'c1', isLate: false}]}],
+            competitionRegistrations: [{competitionId: 'c2', teams: []}],
+        },
+    }
+
+    it('erkennt, dass Namen fehlen', () => {
+        expect(needsKnownPeople(closed as never)).toBe(true)
+    })
+
+    it('nimmt gesperrte Personen mit Namen aus der Teilnehmerliste auf', () => {
+        const form = templateForReading(closed as never, [
+            {id: 'p1', firstname: 'Ida', lastname: 'Sörensen', gender: 'F', year: 1992},
+        ])
+        expect(form.participants.map(p => [p.firstname, p.competitionsSingle?.length])).toEqual([
+            ['Ida', 1],
+        ])
+        expect(form.participants[0].competitionsSingle?.[0].locked).toBe(true)
+        expect(form.competitionRegistrations.map(r => r.competitionId)).toEqual(['c2'])
+    })
+
+    it('lässt Personen ohne bekannten Namen weg, statt eine Kennung zu zeigen', () => {
+        expect(templateForReading(closed as never).participants).toEqual([])
     })
 })

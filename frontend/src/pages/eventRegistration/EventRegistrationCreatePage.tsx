@@ -21,6 +21,8 @@ import {useEventAreaCrumb} from '../event/useEventPlace.ts'
 import EventRegistrationForm from '../../components/eventRegistration/EventRegistrationForm.tsx'
 import EventRegistrationProvider from '@contexts/eventRegistration/EventRegistrationProvider.tsx'
 import {useBlocker} from '@tanstack/react-router'
+import {useUser} from '@contexts/user/UserContext.ts'
+import {format} from 'date-fns'
 import {Alert, AlertTitle, Box, Button, Stack, Typography} from '@mui/material'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {MaterialErrorKey, materialErrorKey} from '@components/material/materialErrors.ts'
@@ -42,6 +44,38 @@ import {
     removedMaterialRequests,
 } from '@components/eventRegistration/materialRegistrationLogic.ts'
 import {useFormatMoney} from '@utils/money.ts'
+import {
+    draftDiffers,
+    draftFitsTemplate,
+    draftKey,
+    parseDraft,
+    RegistrationDraft,
+    serializeDraft,
+} from '@components/eventRegistration/registrationDraft.ts'
+
+// Der Speicher des Browsers kann fehlen oder voll sein (privater Modus): Der Entwurf ist eine
+// Hilfe, kein Muss – ohne Speicher arbeitet der Assistent wie bisher.
+const readStored = (key: string): string | null => {
+    try {
+        return window.localStorage.getItem(key)
+    } catch {
+        return null
+    }
+}
+const writeStored = (key: string, value: string) => {
+    try {
+        window.localStorage.setItem(key, value)
+    } catch {
+        // siehe oben
+    }
+}
+const removeStored = (key: string) => {
+    try {
+        window.localStorage.removeItem(key)
+    } catch {
+        // siehe oben
+    }
+}
 
 export type CompetitionRegistrationSingleFormData = CompetitionRegistrationSingleUpsertDto & {
     locked: boolean
@@ -123,7 +157,7 @@ const EventRegistrationCreatePage = () => {
     const formatMoney = useFormatMoney()
     const areaCrumb = useEventAreaCrumb()
 
-    // const user = useUser() // TODO use later for explicit clubId
+    const user = useUser()
     const feedback = useFeedback()
     const [registrationWasSuccessful, setRegistrationWasSuccessful] = useState<boolean>(false)
     const [submitting, setSubmitting] = useState(false)
@@ -138,6 +172,14 @@ const EventRegistrationCreatePage = () => {
     // Das Regattabüro meldet für einen Verein (`?club=`); ohne Angabe gilt der eigene Verein.
     const {club: forClubId} = eventRegisterIndexRoute.useSearch()
     const clubQuery = forClubId ? {clubId: forClubId} : undefined
+    // Entwurf auf diesem Gerät: nur für die Meldung des eigenen Vereins, nicht im Regattabüro.
+    const draftStorageKey =
+        !forClubId && user.loggedIn && user.clubId ? draftKey(eventId, user.clubId) : null
+    const draftCleared = useRef(false)
+    const clearDraft = () => {
+        draftCleared.current = true
+        if (draftStorageKey) removeStored(draftStorageKey)
+    }
     const {data: forClub} = useFetch(signal => getClub({signal, path: {clubId: forClubId!}}), {
         preCondition: () => forClubId !== undefined,
         deps: [forClubId],
@@ -219,6 +261,7 @@ const EventRegistrationCreatePage = () => {
                 )
             }
             setSubmittedSummary(buildRegistrationSummary(values, data?.info ?? null))
+            clearDraft()
             setRegistrationWasSuccessful(true)
         }
     }
@@ -321,11 +364,17 @@ const EventRegistrationCreatePage = () => {
             })
                 ? new Promise<boolean>(resolve =>
                       confirmation.confirmAction(() => resolve(false), {
-                          title: t('entity.discard.title'),
-                          content: t('event.registration.leave.content'),
+                          title: draftStorageKey
+                              ? t('event.registration.leave.titleDraft')
+                              : t('entity.discard.title'),
+                          content: t(
+                              draftStorageKey
+                                  ? 'event.registration.leave.contentDraft'
+                                  : 'event.registration.leave.content',
+                          ),
                           okText: t('event.registration.leave.ok'),
                           cancelText: t('entity.discard.keep'),
-                          destructive: true,
+                          destructive: !draftStorageKey,
                           cancelAction: () => resolve(true),
                       }),
                   )
@@ -334,9 +383,67 @@ const EventRegistrationCreatePage = () => {
     })
 
     const {reset} = formContext
+    // Stand des Servers als Formularwerte; Vergleichsgröße für den Entwurf.
+    const freshRef = useRef<EventRegistrationFormData | null>(null)
+    const [offeredDraft, setOfferedDraft] = useState<RegistrationDraft | null>(null)
+    const [draftResumed, setDraftResumed] = useState(false)
+    // Ein angebotener Entwurf bleibt liegen, bis er fortgesetzt, verworfen oder überschrieben ist.
+    const offeredRef = useRef(false)
     useEffect(() => {
-        if (data) reset(templateToFormData(data))
-    }, [data, reset])
+        if (!data) return
+        const fresh = templateToFormData(data)
+        freshRef.current = fresh
+        reset(fresh)
+        if (!draftStorageKey) return
+        const draft = parseDraft(readStored(draftStorageKey), new Date())
+        if (draft && draftFitsTemplate(draft.data, fresh) && draftDiffers(draft.data, fresh)) {
+            offeredRef.current = true
+            setOfferedDraft(draft)
+        } else {
+            removeStored(draftStorageKey)
+        }
+    }, [data, reset, draftStorageKey])
+
+    // Entwurf mitschreiben: jede Änderung, kurz verzögert. Ein angebotener, noch nicht
+    // fortgesetzter Entwurf wird erst überschrieben, wenn wirklich neu eingegeben wird.
+    const {watch} = formContext
+    useEffect(() => {
+        if (!draftStorageKey) return
+        let timer: ReturnType<typeof setTimeout> | undefined
+        const subscription = watch(() => {
+            clearTimeout(timer)
+            timer = setTimeout(() => {
+                const fresh = freshRef.current
+                if (!fresh || draftCleared.current) return
+                const values = formContext.getValues()
+                if (draftDiffers(values, fresh)) {
+                    writeStored(draftStorageKey, serializeDraft(values, new Date()))
+                    offeredRef.current = false
+                    setOfferedDraft(null)
+                } else if (!offeredRef.current) {
+                    removeStored(draftStorageKey)
+                }
+            }, 600)
+        })
+        return () => {
+            clearTimeout(timer)
+            subscription.unsubscribe()
+        }
+    }, [watch, draftStorageKey, formContext])
+
+    const resumeDraft = () => {
+        if (!offeredDraft) return
+        // Die Vorgabewerte bleiben der Serverstand: Das Formular gilt danach als geändert.
+        reset(offeredDraft.data, {keepDefaultValues: true})
+        offeredRef.current = false
+        setOfferedDraft(null)
+        setDraftResumed(true)
+    }
+    const discardDraft = () => {
+        if (draftStorageKey) removeStored(draftStorageKey)
+        offeredRef.current = false
+        setOfferedDraft(null)
+    }
 
     if (templatePending) return <LoadingState />
     if (templateOffline || templateError || !data)
@@ -486,6 +593,38 @@ const EventRegistrationCreatePage = () => {
                                 })}
                             </Alert>
                         )}
+                        {offeredDraft && (
+                            <Alert severity={'info'}>
+                                <AlertTitle>{t('event.registration.draft.title')}</AlertTitle>
+                                {t('event.registration.draft.offer', {
+                                    date: format(
+                                        new Date(offeredDraft.savedAt),
+                                        t('format.datetime'),
+                                    ),
+                                })}
+                                <Stack direction={'row'} gap={1} flexWrap={'wrap'} sx={{mt: 1}}>
+                                    <Button
+                                        size={'small'}
+                                        variant={'contained'}
+                                        onClick={resumeDraft}
+                                        sx={{cursor: 'pointer'}}>
+                                        {t('event.registration.draft.resume')}
+                                    </Button>
+                                    <Button
+                                        color={'inherit'}
+                                        size={'small'}
+                                        onClick={discardDraft}
+                                        sx={{cursor: 'pointer'}}>
+                                        {t('event.registration.draft.discard')}
+                                    </Button>
+                                </Stack>
+                            </Alert>
+                        )}
+                        {draftResumed && !offeredDraft && !submitError && (
+                            <Alert severity={'success'} onClose={() => setDraftResumed(false)}>
+                                {t('event.registration.draft.resumed')}
+                            </Alert>
+                        )}
                         {submitError && (
                             <Alert
                                 ref={submitErrorRef}
@@ -504,6 +643,7 @@ const EventRegistrationCreatePage = () => {
                             formContext={formContext}
                             submitting={submitting}
                             initialMaterial={initialMaterial}
+                            draftKept={draftStorageKey !== null}
                         />
                     </Stack>
                 )}

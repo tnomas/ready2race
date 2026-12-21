@@ -2193,7 +2193,8 @@
         "resume": "Continue",
         "discard": "Discard",
         "resumed": "Your input is back. The entry is only submitted with “Submit entry” in the last step."
-      }
+      },
+      "helpLink": "Explained step by step"
     },
     "participants": "Participants",
     "tabs": {

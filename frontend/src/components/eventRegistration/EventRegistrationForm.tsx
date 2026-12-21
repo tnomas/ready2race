@@ -23,12 +23,16 @@ import {
 import {ArrowBack, ArrowForward, InfoOutlined, PersonAdd, Send} from '@mui/icons-material'
 import {EventRegistrationParticipantForm} from './EventRegistrationParticipantForm.tsx'
 import {useTranslation} from 'react-i18next'
+import {TextLink} from '@components/ui'
 import {v4 as uuid} from 'uuid'
 import {format, parseISO} from 'date-fns'
 import {FormInputText} from '../form/input/FormInputText.tsx'
 import {EventRegistrationSingleCompetitionForm} from './EventRegistrationSingleCompetitionForm.tsx'
 import EventRegistrationTeamCompetitionForm from './EventRegistrationTeamCompetitionForm.tsx'
-import {EventRegistrationFeeDisplay} from '@components/eventRegistration/EventRegistrationFeeDisplay.tsx'
+import {
+    EventRegistrationFeeDisplay,
+    EventRegistrationFeeLine,
+} from '@components/eventRegistration/EventRegistrationFeeDisplay.tsx'
 import {EventRegistrationConfirmDocumentsForm} from '@components/eventRegistration/EventRegistrationConfirmDocumentsForm.tsx'
 import {EventRegistrationSummary} from '@components/eventRegistration/EventRegistrationSummary.tsx'
 import {
@@ -89,6 +93,7 @@ const EventRegistrationForm = ({
     adminEdit,
     submitting = false,
     initialMaterial,
+    draftKept = false,
 }: {
     stepsBefore?: EventRegistrationStep[]
     onSubmit: (data: Partial<EventRegistrationFormData>) => void
@@ -97,6 +102,8 @@ const EventRegistrationForm = ({
     submitting?: boolean
     /** Meldungen des Ausgangsstands mit aktiver Materialanfrage – für „wird zurückgezogen". */
     initialMaterial?: InitialMaterialEntry[]
+    /** Dieses Gerät bewahrt unabgesendete Eingaben auf (Meldung des eigenen Vereins). */
+    draftKept?: boolean
 }) => {
     const {t} = useTranslation()
     const [activeStep, setActiveStep] = React.useState(0)
@@ -334,7 +341,8 @@ const EventRegistrationForm = ({
 
     const navButtonSx = {
         minHeight: '44px',
-        width: {xs: '100%', sm: 'auto'},
+        flex: {xs: '1 1 0', sm: '0 0 auto'},
+        minWidth: 0,
         cursor: 'pointer',
     }
 
@@ -410,9 +418,20 @@ const EventRegistrationForm = ({
                             <span>
                                 {t(
                                     phase === 'late'
-                                        ? 'event.registration.saveNotice.late'
-                                        : 'event.registration.saveNotice.regular',
-                                )}
+                                        ? draftKept
+                                            ? 'event.registration.saveNotice.lateDraft'
+                                            : 'event.registration.saveNotice.late'
+                                        : draftKept
+                                          ? 'event.registration.saveNotice.regularDraft'
+                                          : 'event.registration.saveNotice.regular',
+                                )}{' '}
+                                <TextLink
+                                    to={'/help/$topic'}
+                                    params={{topic: 'club-entry'}}
+                                    target={'_blank'}
+                                    rel={'noopener'}>
+                                    {t('event.registration.helpLink')}
+                                </TextLink>
                             </span>
                         </Typography>
                     )}
@@ -490,21 +509,33 @@ const EventRegistrationForm = ({
 
                     <Box>{current?.content}</Box>
 
+                    {/* Auf dem Telefon bleibt die Leiste am unteren Rand stehen: Summe und der
+                        nächste Schritt sind auch in langen Wettkampflisten zu sehen. */}
                     <Box
                         sx={{
                             display: 'flex',
-                            flexDirection: {xs: 'column', sm: 'row'},
+                            flexWrap: 'wrap',
                             gap: 1,
                             pt: 1,
                             borderTop: 1,
                             borderColor: 'divider',
+                            position: {xs: 'sticky', sm: 'static'},
+                            bottom: 0,
+                            zIndex: 2,
+                            bgcolor: {xs: 'background.default', sm: 'transparent'},
+                            pb: {xs: 'calc(8px + env(safe-area-inset-bottom))', sm: 0},
+                            mx: {xs: -2, sm: 0},
+                            px: {xs: 2, sm: 0},
                         }}>
+                        <Box sx={{display: {xs: 'block', sm: 'none'}, flexBasis: '100%'}}>
+                            <EventRegistrationFeeLine />
+                        </Box>
                         <Button
                             color="inherit"
                             disabled={activeStep === 0 || submitting}
                             onClick={handleBack}
                             startIcon={<ArrowBack />}
-                            sx={{...navButtonSx, order: {xs: 2, sm: 1}}}>
+                            sx={{minHeight: '44px', cursor: 'pointer', flexShrink: 0}}>
                             {t('common.back')}
                         </Button>
                         <Box sx={{flex: '1 1 auto', display: {xs: 'none', sm: 'block'}}} />
@@ -514,7 +545,7 @@ const EventRegistrationForm = ({
                                 submitting={submitting}
                                 disabled={phase === 'closed'}
                                 startIcon={adminEdit ? undefined : <Send />}
-                                sx={{...navButtonSx, order: {xs: 1, sm: 2}}}>
+                                sx={navButtonSx}>
                                 {adminEdit ? t('common.save') : t('event.registration.finish')}
                             </SubmitButton>
                         ) : (
@@ -522,7 +553,7 @@ const EventRegistrationForm = ({
                                 variant={'contained'}
                                 onClick={() => handleNext()}
                                 endIcon={<ArrowForward />}
-                                sx={{...navButtonSx, order: {xs: 1, sm: 2}}}>
+                                sx={navButtonSx}>
                                 {t('event.registration.steps.next', {
                                     step: steps[activeStep + 1]?.label,
                                 })}
