@@ -69,8 +69,10 @@ const AcceptInvitationPage = () => {
         }
     }
 
-    const loginAndReturn = (
-        <ButtonLink to="/login" search={{redirect: location.href}} variant="contained">
+    // Im Formular ist „Einladung annehmen“ die eine gefüllte Aktion; der Weg über ein
+    // vorhandenes Konto steht umrandet daneben.
+    const loginAndReturn = (variant: 'contained' | 'outlined') => (
+        <ButtonLink to="/login" search={{redirect: location.href}} variant={variant}>
             {t('user.invitation.existingAccount.login')}
         </ButtonLink>
     )
@@ -108,7 +110,7 @@ const AcceptInvitationPage = () => {
                     <Typography variant="body2" color="text.secondary" sx={{mt: 3}}>
                         {t('user.invitation.existingAccount.alreadyHint')}
                     </Typography>
-                    <Box sx={{mt: 1}}>{loginAndReturn}</Box>
+                    <Box sx={{mt: 1}}>{loginAndReturn('outlined')}</Box>
                 </>
             ) : requestResult === 'Success' ? (
                 <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
@@ -133,7 +135,7 @@ const AcceptInvitationPage = () => {
                     <Typography textAlign="center">
                         {t('user.invitation.existingAccount.text')}
                     </Typography>
-                    {loginAndReturn}
+                    {loginAndReturn('contained')}
                 </Box>
             ) : (
                 <RequestStatusResponse

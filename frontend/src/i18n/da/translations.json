@@ -3449,16 +3449,16 @@
       "resend": "Send invitation igen",
       "resendConfirm": "Send invitationen til {{email}} igen? Personen får et nyt link med syv dages frist, og linket fra den første mail bliver ugyldigt.",
       "resendSuccess": "Invitation sendt igen",
-      "hint": "Angiv venligst en adgangskode for den konto, der skal oprettes.",
+      "hint": "Du er blevet inviteret. Vælg en adgangskode – så oprettes din konto, og fremover logger du ind med din e-mailadresse og denne adgangskode.",
       "submitPassword": "Accepter invitation",
       "userCreated": {
         "text": "Din konto blev oprettet, og du kan nu logge ind.",
         "toLogin": "Til login"
       },
       "error": {
-        "header": "Der opstod en fejl",
+        "header": "Denne invitation gælder ikke længere",
         "message": {
-          "notFound": "Der findes ingen åben invitation for dette link. Kontrollér venligst, om linket er korrekt.",
+          "notFound": "Linket er allerede brugt, trukket tilbage eller udløbet (en invitation gælder i syv dage). Bed den person, der inviterede dig, om en ny invitation.",
           "unexpected": "Din konto kunne ikke oprettes. Prøv venligst igen senere."
         }
       },
@@ -3466,7 +3466,7 @@
         "text": "Der findes allerede en konto til denne adresse. Log ind med den; derefter bekræfter du invitationen her.",
         "login": "Log ind og accepter",
         "alreadyHint": "Har du allerede en konto med denne adresse?",
-        "confirmHint": "Du er logget ind. Invitationen giver denne konto de roller, du er inviteret til.",
+        "confirmHint": "Du er logget ind. Invitationen giver denne konto de roller, du blev inviteret til.",
         "confirm": "Accepter invitation",
         "confirmed": "Invitationen er accepteret; rollerne gælder med det samme.",
         "toStart": "Til startsiden"
@@ -4804,7 +4804,8 @@
   "landing": {
     "hero": {
       "title": "Fra tilmelding til mål",
-      "subtitle": "Arrangér regattaer, tilmeld hold og følg løbene live. Alle bruger samme tidsplan."
+      "subtitle": "Arrangér regattaer, tilmeld hold og følg løbene live. Alle bruger samme tidsplan.",
+      "followLive": "Følg {{name}} live"
     },
     "sections": {
       "running": "I gang nu",

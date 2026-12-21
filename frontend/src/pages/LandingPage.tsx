@@ -17,7 +17,7 @@ import AccountHint from '@components/user/AccountHint.tsx'
 import LandingEventCard from './LandingEventCard.tsx'
 import {LandingAudiences, LandingHero} from './LandingHero.tsx'
 import {groupEventsByPhase, todayIso} from './results/publicEventsLogic.ts'
-import {landingView, primaryEventId, recentPastEvents} from './landingLogic.ts'
+import {heroAction, landingView, primaryEventId, recentPastEvents} from './landingLogic.ts'
 import {groupByOrganizer} from '@utils/organizerGrouping.ts'
 import {getRegistrationState} from '@utils/helpers.ts'
 
@@ -123,7 +123,7 @@ const LandingPage = () => {
     return (
         <Box sx={{pb: 2}}>
             <Stack spacing={{xs: 3, md: 4}}>
-                <LandingHero />
+                <LandingHero action={heroAction(groups.running)} />
                 {view === 'loading' ? (
                     <LoadingState variant={'section'} />
                 ) : view === 'error' ? (

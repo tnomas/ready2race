@@ -3449,24 +3449,24 @@
       "resend": "Einladung erneut verschicken",
       "resendConfirm": "Die Einladung erneut an {{email}} verschicken? Sie erhält einen neuen Link mit sieben Tagen Frist, der Link aus der ersten Mail wird ungültig.",
       "resendSuccess": "Einladung erneut verschickt",
-      "hint": "Bitte vergeben Sie noch ein Passwort für das zu erstellende Benutzerkonto.",
+      "hint": "Sie wurden eingeladen. Vergeben Sie ein Passwort – damit entsteht Ihr Konto, und Sie melden sich künftig mit Ihrer E-Mail-Adresse und diesem Passwort an.",
       "submitPassword": "Einladung annehmen",
       "userCreated": {
         "text": "Ihr Konto wurde erfolgreich erstellt und Sie können sich ab sofort anmelden.",
         "toLogin": "Zum Login"
       },
       "error": {
-        "header": "Es ist ein Fehler aufgetreten",
+        "header": "Diese Einladung gilt nicht mehr",
         "message": {
-          "notFound": "Für diesen Link gibt es keine offene Einladung. Bitte überprüfen Sie, ob der Link korrekt ist.",
+          "notFound": "Der Link wurde schon benutzt, zurückgezogen oder ist abgelaufen (eine Einladung gilt sieben Tage). Bitten Sie die Person, die Sie eingeladen hat, um eine neue Einladung.",
           "unexpected": "Ihr Konto konnte nicht angelegt werden. Bitte versuchen Sie es später erneut."
         }
       },
       "existingAccount": {
-        "text": "Für diese Adresse gibt es schon ein Konto. Melde dich damit an; danach bestätigst du die Einladung hier.",
+        "text": "Für diese Adresse gibt es schon ein Konto. Melden Sie sich damit an; danach bestätigen Sie die Einladung hier.",
         "login": "Anmelden und annehmen",
-        "alreadyHint": "Du hast schon ein Konto mit dieser Adresse?",
-        "confirmHint": "Du bist angemeldet. Die Einladung gibt diesem Konto die Rollen, zu denen du eingeladen wurdest.",
+        "alreadyHint": "Sie haben schon ein Konto mit dieser Adresse?",
+        "confirmHint": "Sie sind angemeldet. Die Einladung gibt diesem Konto die Rollen, zu denen Sie eingeladen wurden.",
         "confirm": "Einladung annehmen",
         "confirmed": "Die Einladung ist angenommen; die Rollen gelten ab sofort.",
         "toStart": "Zur Startseite"
@@ -4803,7 +4803,8 @@
   "landing": {
     "hero": {
       "title": "Von der Meldung bis ins Ziel",
-      "subtitle": "Regatten organisieren, Teams melden und Rennen live verfolgen. Alle arbeiten mit demselben Zeitplan."
+      "subtitle": "Regatten organisieren, Teams melden und Rennen live verfolgen. Alle arbeiten mit demselben Zeitplan.",
+      "followLive": "{{name}} live verfolgen"
     },
     "sections": {
       "running": "Läuft gerade",

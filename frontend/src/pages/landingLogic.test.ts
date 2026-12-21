@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {landingView, primaryEventId, recentPastEvents} from './landingLogic.ts'
+import {heroAction, landingView, primaryEventId, recentPastEvents} from './landingLogic.ts'
 
 type E = {id: string; name: string; from?: string; to?: string}
 
@@ -123,5 +123,26 @@ describe('primaryEventId', () => {
                 () => true,
             ),
         ).toBeNull()
+    })
+})
+
+describe('heroAction', () => {
+    it('bleibt ohne laufende Veranstaltung bei der Anmeldung', () => {
+        expect(heroAction([])).toEqual({kind: 'login'})
+    })
+    it('führt bei genau einer laufenden Veranstaltung in ihren Live-Stand', () => {
+        expect(heroAction([{id: 'e1', name: 'Förde-Regatta'}])).toEqual({
+            kind: 'live',
+            eventId: 'e1',
+            name: 'Förde-Regatta',
+        })
+    })
+    it('führt bei mehreren laufenden zur Auswahl', () => {
+        expect(
+            heroAction([
+                {id: 'e1', name: 'A'},
+                {id: 'e2', name: 'B'},
+            ]),
+        ).toEqual({kind: 'results'})
     })
 })

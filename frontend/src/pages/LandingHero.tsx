@@ -1,14 +1,33 @@
 import {Box, Grid2, Stack, Typography} from '@mui/material'
-import {CampaignOutlined, GroupsOutlined, Login, TimerOutlined} from '@mui/icons-material'
+import {
+    CampaignOutlined,
+    CellTowerOutlined,
+    GroupsOutlined,
+    Login,
+    TimerOutlined,
+} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {ButtonLink} from '@components/ui'
+import type {HeroAction} from './landingLogic.ts'
+
+const filledSx = {
+    bgcolor: '#b0f3dc',
+    color: '#07364b',
+    '&:hover': {bgcolor: '#e4fff5'},
+} as const
+const outlinedSx = {
+    color: 'white',
+    borderColor: '#a5d5da',
+    '&:hover': {bgcolor: '#ffffff20', borderColor: 'white'},
+} as const
 
 /**
  * Der Kopf der Startseite: Name, ein Satz und die zwei Wege für Besucher (anmelden, Ergebnisse
- * ansehen) vor zwei Booten auf dem Wasser. Trägt das einzige `h1` der Seite. Die Farben gehören der
+ * ansehen) vor zwei Booten auf dem Wasser. Läuft gerade eine Veranstaltung, ist ihr Live-Stand
+ * die gefüllte Aktion und „Anmelden“ die zweite (`heroAction`). Trägt das einzige `h1` der Seite. Die Farben gehören der
  * Zeichnung und sind deshalb fest, in Hell und Dunkel gleich.
  */
-export const LandingHero = () => {
+export const LandingHero = ({action}: {action: HeroAction}) => {
     const {t} = useTranslation()
     return (
         <Box
@@ -129,29 +148,44 @@ export const LandingHero = () => {
                     {t('landing.hero.subtitle')}
                 </Typography>
                 <Stack direction={'row'} sx={{gap: 1.5, flexWrap: 'wrap', pt: 1}}>
+                    {action.kind === 'live' && (
+                        <ButtonLink
+                            to={'/results/event/$eventId'}
+                            params={{eventId: action.eventId}}
+                            variant={'contained'}
+                            size={'large'}
+                            startIcon={<CellTowerOutlined />}
+                            sx={[filledSx, {textAlign: 'left', overflowWrap: 'anywhere'}]}>
+                            {t('landing.hero.followLive', {name: action.name})}
+                        </ButtonLink>
+                    )}
+                    {action.kind === 'results' && (
+                        <ButtonLink
+                            to={'/results'}
+                            variant={'contained'}
+                            size={'large'}
+                            startIcon={<CellTowerOutlined />}
+                            sx={filledSx}>
+                            {t('landing.actions.results')}
+                        </ButtonLink>
+                    )}
                     <ButtonLink
                         to={'/login'}
-                        variant={'contained'}
+                        variant={action.kind === 'login' ? 'contained' : 'outlined'}
                         size={'large'}
                         startIcon={<Login />}
-                        sx={{
-                            bgcolor: '#b0f3dc',
-                            color: '#07364b',
-                            '&:hover': {bgcolor: '#e4fff5'},
-                        }}>
+                        sx={action.kind === 'login' ? filledSx : outlinedSx}>
                         {t('landing.actions.login')}
                     </ButtonLink>
-                    <ButtonLink
-                        to={'/results'}
-                        variant={'outlined'}
-                        size={'large'}
-                        sx={{
-                            color: 'white',
-                            borderColor: '#a5d5da',
-                            '&:hover': {bgcolor: '#ffffff20', borderColor: 'white'},
-                        }}>
-                        {t('landing.actions.results')}
-                    </ButtonLink>
+                    {action.kind === 'login' && (
+                        <ButtonLink
+                            to={'/results'}
+                            variant={'outlined'}
+                            size={'large'}
+                            sx={outlinedSx}>
+                            {t('landing.actions.results')}
+                        </ButtonLink>
+                    )}
                 </Stack>
             </Stack>
         </Box>

@@ -55,3 +55,18 @@ export const primaryEventId = <T extends {id: string}>(
     isLive: (event: T) => boolean,
     registrationOpen: (event: T) => boolean,
 ): string | null => (ordered.find(isLive) ?? ordered.find(registrationOpen))?.id ?? null
+
+/**
+ * Die gefüllte Aktion im Kopf der Startseite. Läuft gerade genau eine Veranstaltung, will fast
+ * jeder Besucher dorthin (Publikum am Steg mit dem Telefon): Der Kopf führt direkt in ihren
+ * Live-Stand. Laufen mehrere, führt er zur Auswahl; läuft keine, bleibt es bei „Anmelden“.
+ */
+export type HeroAction =
+    | {kind: 'live'; eventId: string; name: string}
+    | {kind: 'results'}
+    | {kind: 'login'}
+
+export const heroAction = (running: readonly {id: string; name: string}[]): HeroAction => {
+    if (running.length === 1) return {kind: 'live', eventId: running[0].id, name: running[0].name}
+    return running.length > 1 ? {kind: 'results'} : {kind: 'login'}
+}

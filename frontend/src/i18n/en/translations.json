@@ -3449,21 +3449,21 @@
       "resend": "Resend invitation",
       "resendConfirm": "Send the invitation to {{email}} again? They will receive a new link valid for seven days, and the link from the first mail will stop working.",
       "resendSuccess": "Invitation sent again",
-      "hint": "Please enter a password for the user account that will be created.",
+      "hint": "You have been invited. Choose a password – this creates your account, and from then on you sign in with your email address and this password.",
       "submitPassword": "Accept invitation",
       "userCreated": {
         "text": "Your account has been successfully created and you can log in now.",
         "toLogin": "Go to Login"
       },
       "error": {
-        "header": "An error has occurred",
+        "header": "This invitation is no longer valid",
         "message": {
-          "notFound": "There is no open invitation for this link. Please check that the link is correct.",
+          "notFound": "The link has already been used, was withdrawn or has expired (an invitation is valid for seven days). Ask the person who invited you for a new invitation.",
           "unexpected": "Your could not be created. Please try again later."
         }
       },
       "existingAccount": {
-        "text": "An account already exists for this address. Sign in with it; afterwards you confirm the invitation here.",
+        "text": "There is already an account for this address. Sign in with it; afterwards you confirm the invitation here.",
         "login": "Sign in and accept",
         "alreadyHint": "Already have an account with this address?",
         "confirmHint": "You are signed in. The invitation gives this account the roles you were invited to.",
@@ -4804,7 +4804,8 @@
   "landing": {
     "hero": {
       "title": "From entry to finish line",
-      "subtitle": "Organise regattas, enter teams and follow races live. Everyone shares the same schedule."
+      "subtitle": "Organise regattas, enter teams and follow races live. Everyone shares the same schedule.",
+      "followLive": "Follow {{name}} live"
     },
     "sections": {
       "running": "Happening now",
