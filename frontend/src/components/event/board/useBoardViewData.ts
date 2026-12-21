@@ -108,6 +108,7 @@ export const useBoardViewData = (eventId: string, boardId: string): BoardViewSta
         // dafür kein Gegenstück — eine abgewiesene Verbindung schließt der Server schlicht, und
         // was das für die Anzeige heißt, sagt ihr der (angehaltene) Takt.
         unauthorized: polled.unauthorized,
+        appInactive: polled.appInactive,
         // „Nie geladen" endet mit der ersten Nutzlast, egal aus welcher Quelle sie kam.
         initialLoad: polled.initialLoad && pushed === null,
         // Ein stehender Kanal, der zuletzt einen frischeren Stand geliefert hat als der letzte

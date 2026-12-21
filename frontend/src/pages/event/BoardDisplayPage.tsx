@@ -28,7 +28,7 @@ const BoardDisplayPage = () => {
     const {t} = useTranslation()
     const {eventId, boardId} = boardDisplayRoute.useParams()
 
-    const {data, notFound, unauthorized, initialLoad, loadFailed, stale} = useBoardViewData(
+    const {data, notFound, unauthorized, appInactive, initialLoad, loadFailed, stale} = useBoardViewData(
         eventId,
         boardId,
     )
@@ -88,24 +88,41 @@ const BoardDisplayPage = () => {
                     p: 3,
                 }}>
                 <Stack spacing={1} alignItems="center" sx={{maxWidth: 700, textAlign: 'center'}}>
-                    <Typography variant="h5" color="text.secondary">
-                        {t('event.boards.display.unauthorized.title')}
-                    </Typography>
-                    <Typography variant="body1" color="text.secondary">
-                        {t('event.boards.display.unauthorized.hint')}
-                    </Typography>
-                    {/* Der Abruf hält nach einer Ablehnung an. Wer die Ursache behoben hat (neuer
-                        Link, App wieder eingeschaltet), braucht am Gerät einen Weg zurück. */}
-                    <Typography variant="body1" color="text.secondary">
-                        {t('event.boards.display.unauthorized.appOff')}
-                    </Typography>
-                    <Button
-                        variant="outlined"
-                        size="large"
-                        onClick={() => window.location.reload()}
-                        sx={{mt: 1, cursor: 'pointer'}}>
-                        {t('event.boards.display.unauthorized.reload')}
-                    </Button>
+                    {appInactive ? (
+                        // Die App ist abgeschaltet, das Gerät selbst ist in Ordnung: Der Abruf
+                        // probiert langsam weiter (`polledRejection.ts`), der Bildschirm kommt
+                        // ohne Neuladen zurück. Einen Knopf braucht es hier nicht.
+                        <>
+                            <Typography variant="h5" color="text.secondary">
+                                {t('event.boards.display.appInactive.title')}
+                            </Typography>
+                            <Typography variant="body1" color="text.secondary">
+                                {t('event.boards.display.appInactive.hint')}
+                            </Typography>
+                        </>
+                    ) : (
+                        <>
+                            <Typography variant="h5" color="text.secondary">
+                                {t('event.boards.display.unauthorized.title')}
+                            </Typography>
+                            <Typography variant="body1" color="text.secondary">
+                                {t('event.boards.display.unauthorized.hint')}
+                            </Typography>
+                            {/* Der Wiederholversuch läuft hier nur sehr selten. Wer die Ursache
+                                behoben hat (neuer Link, neu angemeldet), braucht am Gerät einen
+                                Weg, der sofort wirkt. */}
+                            <Typography variant="body1" color="text.secondary">
+                                {t('event.boards.display.unauthorized.appOff')}
+                            </Typography>
+                            <Button
+                                variant="outlined"
+                                size="large"
+                                onClick={() => window.location.reload()}
+                                sx={{mt: 1, cursor: 'pointer'}}>
+                                {t('event.boards.display.unauthorized.reload')}
+                            </Button>
+                        </>
+                    )}
                 </Stack>
             </Box>
         )

@@ -2,6 +2,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {createStaleWatch} from '@utils/staleWatch.ts'
 import {stretchedPollMs} from '@utils/eventChange/eventChangePush.ts'
 import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket.ts'
+import {classifyRejection} from '@utils/polledRejection.ts'
 
 const FALLBACK_INTERVAL_SECONDS = 15
 // Erst nach mehreren verpassten Takten wird aus einem alternden Stand eine Warnung — ein
@@ -25,13 +26,18 @@ export interface PolledState<T> {
      * true, wenn der Server den Abruf mit 401/403 abgelehnt hat (fehlende Sitzung, fehlendes,
      * fremdes oder widerrufenes Geräte-Token).
      *
-     * Bewusst getrennt von `loadFailed`: Ein fehlendes Recht ist kein Netzproblem und heilt auch
-     * nicht von selbst — die Anzeige braucht dafür einen anderen Satz („nicht freigegeben") als
-     * für „Backend antwortet nicht". Wie beim 404 hält der Takt danach an: gegen eine Ablehnung
-     * weiterzutakten ändert nichts und hämmert nur den Server; die Meldung bleibt stehen, bis
-     * jemand die Seite mit gültigem Link neu lädt.
+     * Bewusst getrennt von `loadFailed`: Ein fehlendes Recht ist kein Netzproblem — die Anzeige
+     * braucht dafür einen anderen Satz („nicht freigegeben") als für „Backend antwortet nicht".
+     * Der Arbeitstakt hält danach an, ein langsamer Wiederholversuch läuft weiter (siehe
+     * `polledRejection.ts`): Sobald ein Abruf wieder gelingt, fällt das Flag von selbst.
      */
     unauthorized: boolean
+    /**
+     * true, wenn die Ablehnung nur daran liegt, dass die App der Veranstaltung abgeschaltet ist
+     * (403 `EVENT_APP_INACTIVE`). Immer zusammen mit `unauthorized`; die Anzeige kann damit
+     * sagen, dass sie von selbst zurückkommt, sobald die App wieder eingeschaltet ist.
+     */
+    appInactive: boolean
     /**
      * true, sobald der letzte gute Stand drei Takte alt ist UND ein Abruf fehlgeschlagen ist.
      *
@@ -87,7 +93,7 @@ export type PolledEndpointOptions = {
  * kann das hier nicht prüfen, weil die Abhängigkeiten erst der Aufrufer kennt.
  */
 export const usePolledEndpoint = <T>(
-    load: (signal: AbortSignal) => Promise<{data?: T; response: Response}>,
+    load: (signal: AbortSignal) => Promise<{data?: T; error?: unknown; response: Response}>,
     intervalOf: (data: T) => number,
     deps: unknown[],
     options: PolledEndpointOptions = {},
@@ -98,6 +104,7 @@ export const usePolledEndpoint = <T>(
     const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
     const [notFound, setNotFound] = useState(false)
     const [unauthorized, setUnauthorized] = useState(false)
+    const [appInactive, setAppInactive] = useState(false)
     const [initialLoad, setInitialLoad] = useState(true)
     const [loadFailed, setLoadFailed] = useState(false)
     const [stale, setStale] = useState(false)
@@ -112,6 +119,10 @@ export const usePolledEndpoint = <T>(
     // Nach einem 404 hält der Takt dauerhaft an — auch die Umstell-Effekte unten dürfen dann
     // keinen neuen Wecker stellen.
     const stopPollingRef = useRef(false)
+    // Nach einer Ablehnung (401/403) gilt statt des Arbeitstakts der langsame Wiederholtakt aus
+    // `polledRejection.ts`, bis ein Abruf wieder gelingt. Als Ref, weil auch der Umstell-Effekt
+    // unten einen schon gestellten Wecker nicht auf den Arbeitstakt zurückdrehen darf.
+    const rejectedRetryMsRef = useRef<number | null>(null)
 
     // Die Wache wird unten im selben Effekt angelegt wie der Takt und dort auch wieder
     // angehalten: Ihr Zeitgeber läuft zwischen den Abrufen weiter und ist gerade dann das
@@ -147,6 +158,9 @@ export const usePolledEndpoint = <T>(
     const effectiveIntervalMs = () =>
         stretchedPollMs(intervalRef.current * 1000, pushConnectedRef.current)
 
+    /** Wann der nächste Abruf fällig ist: nach einer Ablehnung der langsame Wiederholtakt. */
+    const nextDelayMs = () => rejectedRetryMsRef.current ?? effectiveIntervalMs()
+
     const runLoad = useCallback(async () => {
         abortRef.current?.abort()
         const controller = new AbortController()
@@ -162,20 +176,24 @@ export const usePolledEndpoint = <T>(
             // Ziel (anderes Board, andere Veranstaltung) und darf den Nachfolger nicht
             // überschreiben. Timer und Zustand gehören dann dem neueren Aufruf (siehe finally).
             if (!mountedRef.current || abortRef.current !== controller) return
-            if (result.response.status === 404) {
+            const rejection = classifyRejection(result.response.status, result.error)
+            if (rejection?.kind === 'notFound') {
                 setNotFound(true)
                 setLoadFailed(false)
                 stopPolling = true
                 stopPollingRef.current = true
-            } else if (result.response.status === 401 || result.response.status === 403) {
-                // Siehe `unauthorized` oben: eigene Meldung, und der Takt hält an.
+            } else if (rejection) {
+                // Siehe `unauthorized` oben: eigene Meldung, und statt des Arbeitstakts läuft der
+                // langsame Wiederholversuch.
                 setUnauthorized(true)
+                setAppInactive(rejection.kind === 'appInactive')
                 setLoadFailed(false)
-                stopPolling = true
-                stopPollingRef.current = true
+                rejectedRetryMsRef.current = rejection.retryAfterMs
             } else if (result.data) {
+                rejectedRetryMsRef.current = null
                 setNotFound(false)
                 setUnauthorized(false)
+                setAppInactive(false)
                 setLoadFailed(false)
                 setData(result.data)
                 setLastUpdated(new Date())
@@ -209,7 +227,7 @@ export const usePolledEndpoint = <T>(
                 if (!stopPolling && !document.hidden) {
                     timerRef.current = window.setTimeout(() => {
                         void runLoad()
-                    }, effectiveIntervalMs())
+                    }, nextDelayMs())
                 }
             }
         }
@@ -239,7 +257,7 @@ export const usePolledEndpoint = <T>(
             clearTimer()
             timerRef.current = window.setTimeout(() => {
                 void runLoadRef.current()
-            }, effectiveIntervalMs())
+            }, nextDelayMs())
         }
     }, [anyPushConnected])
 
@@ -252,6 +270,8 @@ export const usePolledEndpoint = <T>(
         // ein 404 von A nicht bis zum ersten Erfolg von B stehen bleiben.
         setStale(false)
         setUnauthorized(false)
+        setAppInactive(false)
+        rejectedRetryMsRef.current = null
         setData(null)
         setNotFound(false)
         setLoadFailed(false)
@@ -284,5 +304,5 @@ export const usePolledEndpoint = <T>(
         }
     }, [runLoad])
 
-    return {data, lastUpdated, notFound, unauthorized, initialLoad, loadFailed, stale}
+    return {data, lastUpdated, notFound, unauthorized, appInactive, initialLoad, loadFailed, stale}
 }
