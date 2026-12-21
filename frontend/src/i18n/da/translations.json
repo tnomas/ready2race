@@ -1,4 +1,33 @@
 {
+  "instance": {
+    "band": "{{label}} – data kan slettes når som helst"
+  },
+  "duplicateEvent": {
+    "action": "Dupliker",
+    "title": "Dupliker arrangement",
+    "intro": "Kopi af „{{name}}“ hos samme arrangør. Den er først ikke offentliggjort.",
+    "name": "Kopiens navn",
+    "firstDay": "Ny første arrangementsdag",
+    "firstDayHint": "Hidtil {{date}}. Alle datoer flytter med: dage, tilmeldingsperiode, betalingsfrister, tidsplan, vagter.",
+    "firstDayNone": "Kilden har endnu ingen arrangementsdage; datoerne forbliver, som de er.",
+    "asTest": "Som testarrangement",
+    "withRegistrations": "Kopier tilmeldinger med",
+    "withRegistrationsHint": "Kun til et testarrangement. Klubber og deltagere får ingen mail om det.",
+    "excluded": "Kopieres ikke: løb og resultater, fakturaer, teamtildelinger, enhedslinks, materialeforespørgsler og dokumenter – og tilmeldinger kun til et testarrangement.",
+    "submit": "Dupliker",
+    "error": "Arrangementet kunne ikke dupliceres.",
+    "copyName": "{{name}} (kopi)",
+    "testName": "{{name}} (test)"
+  },
+  "testEvent": {
+    "chip": "Testarrangement",
+    "createLabel": "Opret som testarrangement",
+    "createHint": "Til øvelse og prøver: vises aldrig offentligt, opretter ingen fakturaer og sender ingen mails. Et testarrangement bliver aldrig til et rigtigt.",
+    "publishBlocked": "Et testarrangement kan ikke offentliggøres. Dupliker arrangementet uden „Som testarrangement“ til den rigtige regatta.",
+    "noInvoices": "Testarrangement: Her oprettes ingen fakturaer, og der sendes ingen mails til klubber eller deltagere.",
+    "startHint": "Testarrangement: aldrig offentligt, ingen fakturaer, ingen mails. Det kan slettes med alle data.",
+    "deleteHasRegistrations": "Dette arrangement har tilmeldinger og slettes derfor ikke. Kun et testarrangement kan slettes med tilmeldinger."
+  },
   "layoutTools": {
     "tools": "Flere værktøjer",
     "schedule": "Tidsplanværktøjer"

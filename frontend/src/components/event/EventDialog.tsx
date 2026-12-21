@@ -43,6 +43,7 @@ const defaultValues: EventCreateForm = {
     challengeResultType: 'DISTANCE',
     // ADR-0125: Apps werden je Veranstaltung gewählt; vorgewählt ist nichts außer dem Regattabüro.
     apps: [],
+    test: false,
 }
 
 const addAction = (formData: EventCreateForm) => addEvent({body: createEventRequest(formData)})
@@ -167,6 +168,12 @@ const CreateDialog = (props: BaseEntityDialogProps<EventDto> & {draft?: EventCre
                         </Typography>
                     </Alert>
                 )}
+                <Box>
+                    <FormInputCheckbox name={'test'} label={t('testEvent.createLabel')} />
+                    <Typography variant={'body2'} color={'text.secondary'}>
+                        {t('testEvent.createHint')}
+                    </Typography>
+                </Box>
                 <Typography variant={'body2'} color={'text.secondary'}>
                     {t('settings.create.hint')}
                 </Typography>

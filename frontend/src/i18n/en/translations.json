@@ -1,4 +1,33 @@
 {
+  "instance": {
+    "band": "{{label}} – data may be deleted at any time"
+  },
+  "duplicateEvent": {
+    "action": "Duplicate",
+    "title": "Duplicate event",
+    "intro": "Copy of “{{name}}” for the same organizer. It starts unpublished.",
+    "name": "Name of the copy",
+    "firstDay": "New first event day",
+    "firstDayHint": "Currently {{date}}. All dates move along: days, entry period, payment terms, schedule, shifts.",
+    "firstDayNone": "The source has no event days yet; dates stay as they are.",
+    "asTest": "As test event",
+    "withRegistrations": "Copy entries as well",
+    "withRegistrationsHint": "Only into a test event. Clubs and participants get no e-mail about it.",
+    "excluded": "Not copied: races and results, invoices, team assignments, device links, equipment requests and documents – and entries only into a test event.",
+    "submit": "Duplicate",
+    "error": "The event could not be duplicated.",
+    "copyName": "{{name}} (copy)",
+    "testName": "{{name}} (test)"
+  },
+  "testEvent": {
+    "chip": "Test event",
+    "createLabel": "Create as test event",
+    "createHint": "For practice and rehearsals: never public, produces no invoices and sends no e-mails. A test event never becomes a real one.",
+    "publishBlocked": "A test event cannot be published. For the real regatta, duplicate the event without “As test event”.",
+    "noInvoices": "Test event: no invoices are produced here, and no e-mails go to clubs or participants.",
+    "startHint": "Test event: never public, no invoices, no e-mails. It can be deleted with all its data.",
+    "deleteHasRegistrations": "This event has entries and is therefore not deleted. Only a test event can be deleted with entries."
+  },
   "layoutTools": {
     "tools": "More tools",
     "schedule": "Schedule tools"

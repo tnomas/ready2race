@@ -157,6 +157,7 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
     }, [data?.producing, totalsPending, reloadInvoicingInfo])
     return (
         <Stack spacing={{xs: 2, sm: 3}}>
+            {event.test && <Alert severity={'warning'}>{t('testEvent.noInvoices')}</Alert>}
             {totalsError && totalsError.status !== 404 && (
                 <ErrorState dense onRetry={reloadInvoicingInfo} />
             )}
@@ -232,7 +233,7 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                 customTableActions={
                     checkPrivilege(createInvoiceGlobal) ? (
                         <SelectionMenu
-                            disabled={producing || data?.producing}
+                            disabled={event.test || producing || data?.producing}
                             anchor={{
                                 button: {
                                     vertical: 'bottom',

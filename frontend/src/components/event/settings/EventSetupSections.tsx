@@ -1,3 +1,4 @@
+import {Alert} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {SettingRow, SettingSection, TextLink} from '@components/ui'
 import InlineLink from '@components/InlineLink.tsx'
@@ -55,8 +56,10 @@ export const PublicationSection = (ro: ReadOnly) => {
     const editable = useSettingsEditable()
     return (
         <SettingSection title={t('settings.sections.publication')} {...ro}>
+            {event.test && <Alert severity={'warning'}>{t('testEvent.publishBlocked')}</Alert>}
             <EventSwitchSetting
                 field={'published'}
+                disabled={event.test}
                 {...text('publication.published')}
                 affects={[t('settings.affects.publicPage'), t('settings.affects.eventList')]}
                 more={

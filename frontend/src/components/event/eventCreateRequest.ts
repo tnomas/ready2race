@@ -12,6 +12,8 @@ export type EventCreateForm = {
     challengeResultType: MatchResultType
     /** Die gewählten Apps (ADR-0125); das Regattabüro ist immer dabei. */
     apps: EventAppKey[]
+    /** Als Testveranstaltung anlegen (ADR-0135); steht danach fest. */
+    test?: boolean
 }
 
 /**
@@ -26,6 +28,8 @@ export const createEventRequest = (form: EventCreateForm): CreateEventRequest =>
     challengeEvent: form.challengeEvent,
     challengeResultType: form.challengeEvent ? form.challengeResultType : undefined,
     apps: nextApps(form.apps, 'raceOffice', true),
+    // Nur gesetzt, wenn gewählt: Der Server legt sonst eine echte Veranstaltung an.
+    ...(form.test ? {test: true} : {}),
 })
 
 // Nur die hier genannten Stammdaten dürfen in den neuen Entwurf gelangen.

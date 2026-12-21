@@ -1,3 +1,4 @@
+import {InstanceBand} from '@components/InstanceBand.tsx'
 import {OuterThemeContext} from '../theme/outerThemeContext'
 import {HelpButton} from '../learn/Help'
 import {Outlet, useLocation, useMatchRoute} from '@tanstack/react-router'
@@ -166,6 +167,7 @@ const RootLayoutFrame = () => {
                     color: frameCovered ? undefined : 'text.primary',
                     colorScheme: theme => (frameCovered ? 'light' : theme.palette.mode),
                 }}>
+                <InstanceBand />
                 {publicFrame && <PublicAppBar maxWidth={PUBLIC_CONTENT_MAX_WIDTH} />}
                 {!frameCovered && !publicFrame && (
                     <AppBar

@@ -1,3 +1,4 @@
+import {TestEventChip} from '@components/event/TestEventChip.tsx'
 import {EventChecks} from './EventChecks'
 import {useGuideSource} from '../../learn/useGuideSource'
 import {useRefreshAfterChange} from '@utils/eventChange/useRefreshAfterChange'
@@ -8,6 +9,7 @@ import {EventGuide} from '../../learn/EventGuide'
 import {ReactNode, useState, useEffect} from 'react'
 import {
     Box,
+    Alert,
     Card,
     Chip,
     List,
@@ -155,6 +157,7 @@ const EventStartPage = ({
 
     const meta = (
         <>
+            {event.test && <TestEventChip />}
             {user.checkPrivilege(readEventGlobal) && (
                 <Chip
                     size={'small'}
@@ -192,6 +195,7 @@ const EventStartPage = ({
                 actions={actions}
             />
             <Stack useFlexGap gap={{xs: 2, sm: 2.5}}>
+                {event.test && <Alert severity={'warning'}>{t('testEvent.startHint')}</Alert>}
                 <EventChecks event={event} apps={apps}>{guide}</EventChecks>
                 {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />

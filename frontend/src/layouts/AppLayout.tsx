@@ -1,3 +1,4 @@
+import {InstanceBand} from '@components/InstanceBand.tsx'
 import {PropsWithChildren, useEffect} from 'react'
 import {Outlet} from '@tanstack/react-router'
 import {Container, Box, Button} from '@mui/material'
@@ -31,6 +32,7 @@ const AppLayout = () => {
     return (
         <TouchThemeScope>
             <AppSurface>
+                <InstanceBand />
                 <AppSessionProvider>
                     <Outlet />
                 </AppSessionProvider>

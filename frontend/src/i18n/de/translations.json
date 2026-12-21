@@ -1,4 +1,33 @@
 {
+  "instance": {
+    "band": "{{label}} – Daten können jederzeit gelöscht werden"
+  },
+  "duplicateEvent": {
+    "action": "Duplizieren",
+    "title": "Veranstaltung duplizieren",
+    "intro": "Kopie von „{{name}}“ beim selben Ausrichter. Sie ist zunächst unveröffentlicht.",
+    "name": "Name der Kopie",
+    "firstDay": "Neuer erster Veranstaltungstag",
+    "firstDayHint": "Bisher {{date}}. Alle Termine wandern mit: Tage, Meldezeitraum, Zahlungsziele, Zeitplan, Schichten.",
+    "firstDayNone": "Die Quelle hat noch keine Veranstaltungstage; die Termine bleiben, wie sie sind.",
+    "asTest": "Als Testveranstaltung",
+    "withRegistrations": "Meldungen mitkopieren",
+    "withRegistrationsHint": "Nur in eine Testveranstaltung. Vereine und Teilnehmende bekommen davon keine Mail.",
+    "excluded": "Nicht kopiert werden Läufe und Ergebnisse, Rechnungen, Team-Zuweisungen, Geräte-Links, Materialanfragen und Dokumente – und Meldungen nur in eine Testveranstaltung.",
+    "submit": "Duplizieren",
+    "error": "Die Veranstaltung ließ sich nicht duplizieren.",
+    "copyName": "{{name}} (Kopie)",
+    "testName": "{{name}} (Test)"
+  },
+  "testEvent": {
+    "chip": "Testveranstaltung",
+    "createLabel": "Als Testveranstaltung anlegen",
+    "createHint": "Zum Üben und Proben: erscheint nie öffentlich, erzeugt keine Rechnungen und verschickt keine Mails. Aus einer Testveranstaltung wird später keine echte.",
+    "publishBlocked": "Eine Testveranstaltung lässt sich nicht veröffentlichen. Für die echte Regatta die Veranstaltung duplizieren, ohne „Als Testveranstaltung“.",
+    "noInvoices": "Testveranstaltung: Hier entstehen keine Rechnungen, und es gehen keine Mails an Vereine oder Teilnehmende.",
+    "startHint": "Testveranstaltung: nie öffentlich, keine Rechnungen, keine Mails. Sie lässt sich mit allen Daten löschen.",
+    "deleteHasRegistrations": "Diese Veranstaltung hat Meldungen und wird deshalb nicht gelöscht. Mit Meldungen lässt sich nur eine Testveranstaltung löschen."
+  },
   "layoutTools": {
     "tools": "Weitere Werkzeuge",
     "schedule": "Zeitplanwerkzeuge"

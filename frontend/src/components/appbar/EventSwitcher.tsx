@@ -1,3 +1,4 @@
+import {TestEventChip} from '@components/event/TestEventChip.tsx'
 import {useEffect, useId, useMemo, useState} from 'react'
 import {
     Box,
@@ -157,6 +158,9 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                     {label}
                 </Box>
             </Button>
+            {eventId !== null && current?.id === eventId && current.test && (
+                <TestEventChip sx={{flexShrink: 0}} />
+            )}
             <Menu
                 id={menuId}
                 anchorEl={anchor}
@@ -188,6 +192,7 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                                     primary={event.name}
                                     slotProps={{primary: {noWrap: true}}}
                                 />
+                                {event.test && <TestEventChip sx={{ml: 1}} />}
                                 {event.id === remembered && (
                                     <Chip
                                         size={'small'}

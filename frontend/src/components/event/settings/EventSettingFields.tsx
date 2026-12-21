@@ -138,7 +138,11 @@ type RowText = {
     inherited?: ReactNode
 }
 
-export const EventSwitchSetting = ({field, ...text}: RowText & {field: BooleanField}) => {
+export const EventSwitchSetting = ({
+    field,
+    disabled,
+    ...text
+}: RowText & {field: BooleanField; disabled?: boolean}) => {
     const {t} = useTranslation()
     const {event, save, statusOf, errorOf} = useEventSettings()
     const editable = useSettingsEditable()
@@ -153,7 +157,7 @@ export const EventSwitchSetting = ({field, ...text}: RowText & {field: BooleanFi
                 editable ? (
                     <Switch
                         checked={value}
-                        disabled={statusOf(field) === 'saving'}
+                        disabled={disabled || statusOf(field) === 'saving'}
                         onChange={(_, checked) => void save(field, {[field]: checked})}
                         inputProps={{'aria-label': text.label}}
                     />

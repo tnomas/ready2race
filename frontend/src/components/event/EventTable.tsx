@@ -1,4 +1,7 @@
-import {hasDraftFields} from './eventCreateRequest'
+import {useState} from 'react'
+import {DuplicateEventDialog} from './DuplicateEventDialog.tsx'
+import {TestEventChip} from './TestEventChip.tsx'
+import {useFeedback} from '@utils/hooks.ts'
 import {useUser} from '@contexts/user/UserContext'
 import {GridActionsCellItem, GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
 import {BaseEntityTableProps} from '@utils/types.ts'
@@ -35,18 +38,23 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
     const {t, i18n} = useTranslation()
 
     const user = useUser()
+    const feedback = useFeedback()
+    const [duplicating, setDuplicating] = useState<EventDto | null>(null)
     const columns: ExtendedGridColDef<EventDto>[] = [
         {
             field: 'name',
             headerName: t('event.name'),
             minWidth: 150,
             renderCell: ({row}) => (
-                <TextLink
-                    to="/event/$eventId"
-                    params={{eventId: row.id}}
-                    onClick={e => e.stopPropagation()}>
-                    {row.name}
-                </TextLink>
+                <>
+                    <TextLink
+                        to="/event/$eventId"
+                        params={{eventId: row.id}}
+                        onClick={e => e.stopPropagation()}>
+                        {row.name}
+                    </TextLink>
+                    {row.test && <TestEventChip sx={{ml: 1}} />}
+                </>
             ),
             flex: 1,
         },
@@ -111,36 +119,49 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
     ]
 
     return (
-        <EntityTable
-            {...props}
-            resource={'EVENT'}
-            publicRead={true}
-            initialPagination={initialPagination}
-            pageSizeOptions={pageSizeOptions}
-            initialSort={initialSort}
-            columns={columns}
-            dataRequest={dataRequest}
-            linkColumn={entity => ({
-                to: '/event/$eventId',
-                params: {eventId: entity.id},
-            })}
-            customEntityActions={(event, can) => [
-                user.loggedIn &&
-                    !!user.organizerId &&
-                    event.organizerId === user.organizerId &&
-                    can(createEventGlobal) &&
-                    can(readEventGlobal) &&
-                    hasDraftFields(event) && (
-                        <GridActionsCellItem
-                            key="reuse"
-                            icon={<ContentCopy />}
-                            label={t('reuseEvent.action')}
-                            onClick={() => props.openDialog(event)}
-                        />
-                    ),
-            ]}
-            deleteRequest={deleteRequest}
-        />
+        <>
+            {duplicating && (
+                <DuplicateEventDialog source={duplicating} onClose={() => setDuplicating(null)} />
+            )}
+            <EntityTable
+                {...props}
+                resource={'EVENT'}
+                publicRead={true}
+                initialPagination={initialPagination}
+                pageSizeOptions={pageSizeOptions}
+                initialSort={initialSort}
+                columns={columns}
+                dataRequest={dataRequest}
+                linkColumn={entity => ({
+                    to: '/event/$eventId',
+                    params: {eventId: entity.id},
+                })}
+                customEntityActions={(event, can) => [
+                    user.loggedIn &&
+                        !!user.organizerId &&
+                        event.organizerId === user.organizerId &&
+                        can(createEventGlobal) &&
+                        can(readEventGlobal) && (
+                            <GridActionsCellItem
+                                key="duplicate"
+                                icon={<ContentCopy />}
+                                label={t('duplicateEvent.action')}
+                                onClick={() => setDuplicating(event)}
+                            />
+                        ),
+                ]}
+                deleteRequest={deleteRequest}
+                // Eine echte Veranstaltung mit Meldungen bleibt (409); gelöscht wird mit Meldungen nur
+                // eine Testveranstaltung (ADR-0135).
+                onDeleteError={error =>
+                    feedback.error(
+                        error.status.value === 409
+                            ? t('testEvent.deleteHasRegistrations')
+                            : t('entity.delete.error', {entity: t('event.event')}),
+                    )
+                }
+            />
+        </>
     )
 }
 
