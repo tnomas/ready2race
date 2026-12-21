@@ -255,11 +255,6 @@ export const mainLayoutRoute = createRoute({
     beforeLoad: ({context}) => scopeUserOutside(context.sessionUser),
 })
 
-const practiceRoute = createRoute({
-    getParentRoute: () => mainLayoutRoute,
-    path: 'help/practice',
-    component: lazyPage(() => import('./learn/Practice')),
-})
 const helpRoute = createRoute({
     getParentRoute: () => mainLayoutRoute,
     path: 'help/$topic',
@@ -1462,7 +1457,6 @@ export const streamSceneRoute = createRoute({
 const routeTree = rootRoute.addChildren([
     mainLayoutRoute.addChildren([
         helpRoute,
-        practiceRoute,
         indexRoute,
         loginRoute,
         dashboardRoute,

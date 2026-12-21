@@ -1,6 +1,5 @@
 import {describe, expect, it} from 'vitest'
 import {contextTopic, matches, topics} from './helpLogic'
-import {race, roles, training} from './practiceLogic'
 import de from '../i18n/de/translations.json'
 import en from '../i18n/en/translations.json'
 import da from '../i18n/da/translations.json'
@@ -31,25 +30,6 @@ describe('Hilfe', () => {
         expect(contextTopic('/', undefined)).toBe('start')
     })
 })
-describe('Übungsregatta', () => {
-    it('führt die beiden Sieger ins Finale und wertet die neue Zeit', () => {
-        const a = race(true, 0)[0],
-            b = race(true, 1)[0]
-        const final = race(true, 2)
-        expect(final.map(r => r.id)).toEqual([b.id, a.id])
-        expect(final[0].time).not.toBe(b.time)
-    })
-    it('setzt das direkte Finale unabhängig vom vorherigen Durchlauf zurück', () => {
-        const a = race(false, 0)
-        a.pop()
-        expect(race(false, 0).map(r => r.id)).toEqual([1, 3, 0, 2])
-    })
-    it.each(roles)('bietet für %s eine lösbare Übung mit Hilfe', role => {
-        expect(training[role].start).toBeLessThan(training[role].end)
-        expect(topics).toContain(training[role].topic)
-    })
-})
-
 it.each([
     ['/event/e/material', 'damages', 'material'],
     ['/event/e/liveDashboard', undefined, 'day'],

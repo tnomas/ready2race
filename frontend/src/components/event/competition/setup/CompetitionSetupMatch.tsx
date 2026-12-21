@@ -166,7 +166,7 @@ const CompetitionSetupMatch = ({formContext, roundIndex, fieldInfo, ...props}: P
             {paths.size > 0 && (
                 <Box component="figure" sx={{m: 0, mb: 1}}>
                     <Typography component="figcaption" variant="caption" color="text.secondary">
-                        {t('practice.path')}
+                        {t('prepCheck.path')}
                     </Typography>
                     {[...paths].map(([index, places]) => (
                         <Box

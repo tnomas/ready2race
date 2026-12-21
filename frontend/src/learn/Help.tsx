@@ -87,9 +87,6 @@ function Reader({initial, drawer}: {initial?: Topic; drawer?: boolean}) {
                 value={query}
                 onChange={e => search(e.target.value)}
             />
-            <ButtonLink variant="outlined" to="/help/practice" target="_blank">
-                {t('practice.title')}
-            </ButtonLink>
             {article ? (
                 <Stack spacing={2}>
                     <Button

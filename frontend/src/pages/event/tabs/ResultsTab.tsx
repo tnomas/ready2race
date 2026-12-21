@@ -122,7 +122,7 @@ const ResultsTab = ({event}: Props) => {
                 />
                 {event.resultsRequireRelease !== undefined && (
                     <Alert severity="info">
-                        {t(event.resultsRequireRelease ? 'practice.manual' : 'practice.automatic')}
+                        {t(event.resultsRequireRelease ? 'prepCheck.manual' : 'prepCheck.automatic')}
                     </Alert>
                 )}
                 <Box sx={buttonRowSx}>

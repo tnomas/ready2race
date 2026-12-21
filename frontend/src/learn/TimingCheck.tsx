@@ -31,7 +31,7 @@ export function TimingCheck({eventId}: {eventId: string}) {
                 p: 2,
                 '& summary': {cursor: 'pointer', fontWeight: 600},
             }}>
-            <summary>{t('practice.test')}</summary>
+            <summary>{t('prepCheck.test')}</summary>
             {open && (
                 <Stack spacing={2} sx={{mt: 2}}>
                     {config.error ? (
@@ -40,7 +40,7 @@ export function TimingCheck({eventId}: {eventId: string}) {
                         config.data && (
                             <Typography>
                                 {system === 'INTERN'
-                                    ? t('practice.internal')
+                                    ? t('prepCheck.internal')
                                     : system === 'WEBSCORER'
                                       ? 'WebScorer'
                                       : system === 'RACECLOCKER'
@@ -56,7 +56,7 @@ export function TimingCheck({eventId}: {eventId: string}) {
                                 <li key={line}>{line}</li>
                             ))}
                     </Box>
-                    <Alert severity="info">{t('practice.local')}</Alert>
+                    <Alert severity="info">{t('prepCheck.local')}</Alert>
                     <Button
                         variant="outlined"
                         onClick={() => {
@@ -68,7 +68,7 @@ export function TimingCheck({eventId}: {eventId: string}) {
                                 setStart(undefined)
                             }
                         }}>
-                        {t(start === undefined ? 'practice.start' : 'practice.stop')}
+                        {t(start === undefined ? 'prepCheck.start' : 'prepCheck.stop')}
                     </Button>
                     <Typography role="status">
                         {elapsed !== undefined &&

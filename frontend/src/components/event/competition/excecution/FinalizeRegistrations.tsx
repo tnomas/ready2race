@@ -174,7 +174,7 @@ const FinalizeRegistrations = ({
     }
     const preview =
         registrationsWithoutTeamNumber &&
-        t('practice.count', {
+        t('prepCheck.count', {
             n: registrationsWithoutTeamNumber.length,
             races: counts.size,
         })
@@ -222,7 +222,7 @@ const FinalizeRegistrations = ({
                                         setReview(false)
                                         openDialog()
                                     }}>
-                                    {t('practice.check')}
+                                    {t('prepCheck.check')}
                                 </Button>
                                 <BaseDialog
                                     open={dialogIsOpen}
@@ -234,7 +234,7 @@ const FinalizeRegistrations = ({
                                         {review
                                             ? '2 / 2 · ' +
                                               t('event.action.finalizeRegistrations.confirm.title')
-                                            : '1 / 2 · ' + t('practice.preview')}
+                                            : '1 / 2 · ' + t('prepCheck.preview')}
                                     </DialogTitle>
                                     <DialogContent>
                                         <Stack spacing={2} sx={{mt: 1}}>
@@ -249,7 +249,7 @@ const FinalizeRegistrations = ({
                                                 </>
                                             ) : (
                                                 <>
-                                                    <Box>{t('practice.review')}</Box>
+                                                    <Box>{t('prepCheck.review')}</Box>
                                                     <Box component="ul" sx={{pl: 3}}>
                                                         {[...counts].map(([id, row]) => (
                                                             <li key={id}>
