@@ -50,6 +50,12 @@ export type MarkListProps = {
      * Liste flach.
      */
     matches?: TimingMatchDto[]
+    /**
+     * Ob „Rückgängig machen“ angeboten wird. Eine Marke zurücknehmen darf nur eine Nutzersitzung;
+     * ein Gerät mit Posten-Link bekäme 401. Dort bleibt „Zuordnung bearbeiten“ (Boot umhängen oder
+     * lösen), die Rücknahme macht der Leitstand.
+     */
+    retractOffered?: boolean
 }
 
 /**
@@ -75,6 +81,7 @@ const MarkList = ({
     teams,
     teamsLoading = false,
     matches,
+    retractOffered = true,
 }: MarkListProps) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
@@ -314,7 +321,7 @@ const MarkList = ({
                             </Stack>
                         )
                     })()}
-                {canUndo && (
+                {canUndo && retractOffered && (
                     <Tooltip title={t('timing.board.mark.undo')}>
                         <IconButton
                             size="small"

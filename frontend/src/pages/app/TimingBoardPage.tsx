@@ -1496,6 +1496,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                                 teams={teams}
                                 teamsLoading={teamsPending}
                                 matches={matches}
+                                retractOffered={user.loggedIn}
                             />
                         </Box>
                     )}
@@ -1518,6 +1519,7 @@ const TimingBoardPage = ({eventId, stationId, onUnknownStation}: TimingBoardPage
                         teams={teams}
                         teamsLoading={teamsPending}
                         matches={matches}
+                        retractOffered={user.loggedIn}
                     />
                 </Box>
             )}
