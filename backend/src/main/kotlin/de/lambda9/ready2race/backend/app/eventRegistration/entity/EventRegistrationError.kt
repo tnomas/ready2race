@@ -16,6 +16,8 @@ sealed interface EventRegistrationError : ServiceError {
     data object OnlyAvailableForClubUsers : EventRegistrationError
     data object DocumentsAlreadyAccepted : EventRegistrationError
     data object MailWithoutRecipients : EventRegistrationError
+    data object RoundAlreadyExisting : EventRegistrationError
+    data object ForeignClubNotAllowed : EventRegistrationError
 
     data class MailRecipientNotFound(val registrationId: UUID) : EventRegistrationError
     data class MailRecipientWithoutUser(val registrationId: UUID) : EventRegistrationError
@@ -52,6 +54,17 @@ sealed interface EventRegistrationError : ServiceError {
         NotFound -> ApiError(status = HttpStatusCode.NotFound, message = "Registration not Found")
         is InvalidRegistration -> ApiError(status = HttpStatusCode.BadRequest, message = "Invalid registration: $msg")
         EventNotFound -> ApiError(status = HttpStatusCode.NotFound, message = "Event not found")
+
+        RoundAlreadyExisting -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "A boat of this registration is already part of a round.",
+            errorCode = ErrorCode.COMPETITION_REGISTRATION_ROUND_EXISTING,
+        )
+
+        ForeignClubNotAllowed -> ApiError(
+            status = HttpStatusCode.Forbidden,
+            message = "Registering for another club requires the right to edit all registrations.",
+        )
 
         RegistrationClosed -> ApiError(
             status = HttpStatusCode.Forbidden,

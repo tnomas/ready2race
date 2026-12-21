@@ -4132,6 +4132,9 @@ export const sendRegistrationMail = <ThrowOnError extends boolean = false>(
     })
 }
 
+/**
+ * Das Meldeformular eines Vereins: ohne `clubId` das des eigenen Vereins, mit `clubId` das eines beliebigen Vereins (verlangt UPDATE REGISTRATION im vollen Bereich, sonst 403) - damit meldet das Regattabüro für einen Verein.
+ */
 export const getEventRegistrationTemplate = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<GetEventRegistrationTemplateData, ThrowOnError>,
 ) => {
@@ -4146,7 +4149,7 @@ export const getEventRegistrationTemplate = <ThrowOnError extends boolean = fals
 }
 
 /**
- * Speichert die Anmeldung eines Vereins. Meldungen, die das Formular nicht mehr nennt (Team entfernt, Wettkampf abgewählt), verschwinden endgültig; hängt daran eine aktive Materialanfrage, gilt das als Rückzug - bei geschlossener Vergabe 409 MATERIAL_REMOVAL_REQUESTS_CLOSED, bei bestätigter Anfrage Rückzugs-Mail an den Anbieter.
+ * Speichert die Anmeldung eines Vereins. Meldungen, die das Formular nicht mehr nennt (Team entfernt, Wettkampf abgewählt), verschwinden endgültig; hängt daran eine aktive Materialanfrage, gilt das als Rückzug - bei geschlossener Vergabe 409 MATERIAL_REMOVAL_REQUESTS_CLOSED, bei bestätigter Anfrage Rückzugs-Mail an den Anbieter. Ohne `clubId` meldet das Konto für den eigenen Verein (CREATE REGISTRATION), mit `clubId` das Regattabüro für einen beliebigen Verein (UPDATE REGISTRATION im vollen Bereich, sonst 403); die Dokumente der Veranstaltung gelten dann nicht als vom Verein bestätigt.
  */
 export const addEventRegistration = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<AddEventRegistrationData, ThrowOnError>,

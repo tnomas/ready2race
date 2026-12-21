@@ -184,13 +184,20 @@ object EventRegistrationService {
         eventId: UUID,
         registrationDto: EventRegistrationUpsertDto,
         user: AppUserWithPrivilegesRecord,
+        // Der Verein, für den gemeldet wird: der eigene oder - für das Regattabüro, das die Route
+        // schon mit UPDATE REGISTRATION GLOBAL geprüft hat - ein beliebiger.
+        actingClub: UUID? = user.club,
     ): App<ServiceError, ApiResponse.Created> = KIO.comprehension {
 
         val type = !EventService.getOpenForRegistrationType(eventId).failIf({
-            it == OpenForRegistrationType.CLOSED || user.club == null
+            it == OpenForRegistrationType.CLOSED || actingClub == null
         }) { EventRegistrationError.RegistrationClosed }
 
-        val clubId: UUID = user.club!!
+        val clubId: UUID = actingClub!!
+
+        if (clubId != user.club) {
+            !ClubRepo.getName(clubId).orDie().onNullFail { EventRegistrationError.NotFound }
+        }
 
         val event = !EventRepo.get(eventId).orDie().onNullDie("Existing already checked.")
 
@@ -208,7 +215,9 @@ object EventRegistrationService {
 
         val now = LocalDateTime.now()
 
-        val documentsAccepted = user.club != null
+        // Die Dokumente bestätigt nur der Verein selbst; meldet das Regattabüro für ihn, bleibt
+        // die Bestätigung offen.
+        val documentsAccepted = user.club == clubId
 
         val (persistedRegistrationId, isUpdate) = !EventRegistrationRepo.findByEventAndClub(eventId, clubId!!)
             .map { it?.let { it.id to true } }.orDie() ?: (!EventRegistrationRepo.create(
@@ -1118,6 +1127,13 @@ object EventRegistrationService {
         // Nur mit UPDATE REGISTRATION GLOBAL erreichbar (Veranstalter/Admin): löschen bleibt
         // erlaubt, auch bei geschlossener Vergabe - aber bestätigte Anbieter erfahren es per Mail.
         val registrationIds = !CompetitionRegistrationRepo.idsForEventRegistration(id).orDie()
+
+        // Dieselbe Bedingung wie beim Löschen einer einzelnen Meldung: Steht ein Boot dieser
+        // Vereinsmeldung schon in einem Lauf, bleibt sie (früher scheiterte das Löschen dann am
+        // Fremdschlüssel mit einem 500er). Einzelne Boote werden abgemeldet.
+        val inRound = !CompetitionRegistrationRepo.anyInMatch(registrationIds).orDie()
+        !KIO.failOn(inRound) { EventRegistrationError.RoundAlreadyExisting }
+
         !MaterialService.releaseRequestsOfRemovedRegistrations(registrationIds, enforceClosed = false)
 
         val deleted = !EventRegistrationRepo.delete(id).orDie()

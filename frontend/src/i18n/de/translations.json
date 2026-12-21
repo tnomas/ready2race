@@ -996,6 +996,9 @@
         "referenced": "{{entity}} konnte aufgrund von Verweisen in Wettkämpfen und/oder Vorlagen nicht gelöscht werden"
       },
       "registration": {
+        "locked": {
+          "rounds": "Dieser Wettkampf hat schon Runden. Neue Meldungen und das Löschen sind deshalb gesperrt: Ein Boot, das wegfällt, wird abgemeldet („Abmelden“ in der Zeile), eine andere Besetzung am Renntag umgemeldet."
+        },
         "challenge": {
           "includeResult": "direkte Ergebniseingabe"
         },
@@ -1018,7 +1021,7 @@
         "infos": "Infos",
         "delete": {
           "error": {
-            "roundExisting": "Der Wettkampf hat bereits begonnen."
+            "roundExisting": "Ein Boot dieser Meldung steht schon in einem Lauf, deshalb bleibt sie. Fällt ein Boot weg, wird es im Wettkampf abgemeldet."
           }
         },
         "deregister": {
@@ -1049,6 +1052,7 @@
           "hint": "Meldungsnummer im Wettkampf, vergeben bei der Fixierung der Meldungen. Sie ordnet die Setzliste der ersten Runde. Fixiert mit „Meldungsnummern nach Bootsnummern vergeben“, ist sie in jedem Lauf auch die Startnummer; sonst vergibt die Rundenanlage die Startnummer je Lauf."
         },
         "error": {
+          "crewIncomplete": "Bitte alle Plätze besetzen ({{count}}).",
           "closed": "Die Meldung ist geschlossen – diese Meldung kann nicht mehr angelegt oder geändert werden.",
           "invalid": "Die Meldung passt nicht zum Wettkampf – Verein, Rollen und Besetzung (Anzahl, Geschlecht, Personen) prüfen.",
           "duplicateParticipant": "Eine Person ist in diesem Wettkampf schon gemeldet.",
@@ -1781,6 +1785,22 @@
       }
     },
     "registration": {
+      "office": {
+        "registerForClub": "Für einen Verein melden",
+        "dialogTitle": "Für einen Verein melden",
+        "dialogHint": "Das Meldeformular öffnet sich für den gewählten Verein – mit seinen Personen und allen Wettkämpfen, wie der Verein es selbst sieht.",
+        "club": "Verein",
+        "open": "Meldeformular öffnen",
+        "closedHint": "Der Meldezeitraum ist vorbei, das Meldeformular nimmt nichts mehr an. Einzelne Boote meldet das Regattabüro im Wettkampf nach: Wettkämpfe › Wettkampf › Meldungen › „Meldung hinzufügen“.",
+        "toCompetitions": "Wettkämpfe öffnen",
+        "forClub": "für {{club}}",
+        "forClubHint": "Das Regattabüro meldet hier für {{club}}. Die Bestätigung per Mail geht an Sie, nicht an den Verein; die Dokumente der Veranstaltung gelten damit nicht als vom Verein bestätigt.",
+        "backToList": "Zu den Meldungen",
+        "edit": "Meldung bearbeiten",
+        "editClosedTitle": "Der Meldezeitraum ist vorbei",
+        "editClosedOffice": "Die Meldung lässt sich nicht mehr als Ganzes bearbeiten. Einzelne Boote ändert das Regattabüro im Wettkampf unter „Meldungen“; fällt ein Boot weg, wird es dort abgemeldet, eine andere Besetzung wird am Renntag umgemeldet.",
+        "editClosedClub": "Die Meldung lässt sich nicht mehr ändern. Fällt ein Boot weg oder ändert sich die Besetzung, hilft das Regattabüro: abmelden oder ummelden."
+      },
       "initialize": {
         "header": "Meldung initialisieren",
         "submit": "Meldung initialisieren",

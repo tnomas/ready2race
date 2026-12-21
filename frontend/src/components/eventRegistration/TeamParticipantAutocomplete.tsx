@@ -8,6 +8,8 @@ import {
 import {SyntheticEvent, useCallback, useMemo} from 'react'
 import {AutocompleteChangeDetails, AutocompleteChangeReason} from '@mui/material'
 import {AutocompleteElement, useWatch} from 'react-hook-form-mui'
+import {useTranslation} from 'react-i18next'
+import {crewComplete} from '@components/eventRegistration/registrationOfficeLogic.ts'
 
 export const TeamParticipantAutocomplete = (props: {
     name: string
@@ -43,6 +45,7 @@ export const TeamParticipantAutocomplete = (props: {
     namedParticipantsPath?: string
     disabledParticipants?: ParticipantForEventDto[]
 }) => {
+    const {t} = useTranslation()
     const value: CompetitionRegistrationNamedParticipantUpsertDto | undefined = useWatch({
         name: props.name,
     })
@@ -153,9 +156,26 @@ export const TeamParticipantAutocomplete = (props: {
             required={props.required}
             multiple
             loading={props.loading}
-            /*rules={{
-                validate: _ => limitReached, // TODO validate selected genders? - edit: "limitReached" does not mean, the input is wrong. It just disables the options
-            }}*/
+            // Jede Rolle vollständig besetzen: `required` allein ließ eine nie berührte Rolle
+            // durch (der Wert ist dann `undefined`), so entstand die Meldung ohne Besetzung. Die
+            // Geschlechterverteilung prüft weiter der Server.
+            rules={
+                props.required
+                    ? {
+                          validate: (
+                              v: CompetitionRegistrationNamedParticipantUpsertDto | undefined,
+                          ) =>
+                              crewComplete(v?.participantIds?.length ?? 0, props) ||
+                              t('event.competition.registration.error.crewIncomplete', {
+                                  count:
+                                      props.countMales +
+                                      props.countFemales +
+                                      props.countNonBinary +
+                                      props.countMixed,
+                              }),
+                      }
+                    : undefined
+            }
             autocompleteProps={{
                 size: 'small',
                 limitTags: 5,

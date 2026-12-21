@@ -70,7 +70,8 @@ fun CompetitionViewRecord.toDto(): App<Nothing, CompetitionDto> = KIO.comprehens
                     )
                 } else null,
             ),
-            registrationCount = registrationsCount ?: 0
+            registrationCount = registrationsCount ?: 0,
+            roundsExisting = roundsExisting == true,
         )
     )
 }
@@ -127,7 +128,8 @@ fun CompetitionForClubViewRecord.toDto(): App<Nothing, CompetitionDto> = KIO.com
                     )
                 } else null,
             ),
-            registrationCount = registrationsCount ?: 0
+            registrationCount = registrationsCount ?: 0,
+            roundsExisting = roundsExisting == true,
         )
     )
 }
@@ -184,7 +186,8 @@ fun CompetitionPublicViewRecord.toDto(): App<Nothing, CompetitionDto> = KIO.comp
                     )
                 } else null,
             ),
-            registrationCount = 0
+            registrationCount = 0,
+            roundsExisting = roundsExisting == true,
         )
     )
 }

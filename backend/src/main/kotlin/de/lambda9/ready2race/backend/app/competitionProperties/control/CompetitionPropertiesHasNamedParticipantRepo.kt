@@ -29,6 +29,16 @@ object CompetitionPropertiesHasNamedParticipantRepo {
             .fetchOneInto(CompetitionPropertiesHasNamedParticipantRecord::class.java)
     }
 
+    /** Die Rollen (benannte Teilnehmende) eines Wettkampfs. */
+    fun getNamedParticipantIds(competitionId: UUID): JIO<List<UUID>> = Jooq.query {
+        select(COMPETITION_PROPERTIES_HAS_NAMED_PARTICIPANT.NAMED_PARTICIPANT)
+            .from(COMPETITION_PROPERTIES_HAS_NAMED_PARTICIPANT)
+            .join(COMPETITION_PROPERTIES)
+            .on(COMPETITION_PROPERTIES.ID.eq(COMPETITION_PROPERTIES_HAS_NAMED_PARTICIPANT.COMPETITION_PROPERTIES))
+            .where(COMPETITION_PROPERTIES.COMPETITION.eq(competitionId))
+            .fetch { it.value1()!! }
+    }
+
     // todo @style refactor?
     fun getByNamedParticipant(
         namedParticipant: UUID

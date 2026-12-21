@@ -271,7 +271,14 @@ select c.id,
        cpcc.result_confirmation_image_required                                   as challenge_result_confirmation_image_required,
        cpcc.start_at                                                             as challenge_start_at,
        cpcc.end_at                                                               as challenge_end_at,
-       cp.rating_category_required
+       cp.rating_category_required,
+       -- Ob der Wettkampf schon Runden hat: Dann steht das Feld, Meldungen werden weder angelegt
+       -- noch gelöscht (dieselbe Bedingung wie CompetitionExecutionService.getRoundExistingForCompetition).
+       exists(select 1
+              from competition_setup_round csr
+                       join competition_setup_match csm on csm.competition_setup_round = csr.id
+                       join competition_match cm on cm.competition_setup_match = csm.id
+              where csr.competition_setup = cp.id)                                   as rounds_existing
 from competition c
          left join competition_properties cp on c.id = cp.competition
          left join competition_category cc on cp.competition_category = cc.id
@@ -337,7 +344,14 @@ select c.id,
        cpcc.result_confirmation_image_required                                   as challenge_result_confirmation_image_required,
        cpcc.start_at                                                             as challenge_start_at,
        cpcc.end_at                                                               as challenge_end_at,
-       cp.rating_category_required
+       cp.rating_category_required,
+       -- Ob der Wettkampf schon Runden hat: Dann steht das Feld, Meldungen werden weder angelegt
+       -- noch gelöscht (dieselbe Bedingung wie CompetitionExecutionService.getRoundExistingForCompetition).
+       exists(select 1
+              from competition_setup_round csr
+                       join competition_setup_match csm on csm.competition_setup_round = csr.id
+                       join competition_match cm on cm.competition_setup_match = csm.id
+              where csr.competition_setup = cp.id)                                   as rounds_existing
 from competition c
          left join competition_properties cp on c.id = cp.competition
          left join competition_category cc on cp.competition_category = cc.id
@@ -370,7 +384,7 @@ group by c.id, c.event, cp.identifier, cp.name, cp.short_name, cp.check_in_out_r
          cp.late_registration_allowed, cp.distance_meters, cc.id, cc.name, cc.description,
          pr.id, pr.name, pr.mode, pr.reference_meters, nps.total_count, nps.named_participants,
          fs.fees, ms.material_demands, cb.id, cpcc.result_confirmation_image_required, cpcc.start_at,
-         cpcc.end_at, cp.rating_category_required;
+         cpcc.end_at, cp.rating_category_required, cp.id;
 
 create view competition_public_view as
 select c.id,
@@ -399,7 +413,14 @@ select c.id,
        cpcc.result_confirmation_image_required                                   as challenge_result_confirmation_image_required,
        cpcc.start_at                                                             as challenge_start_at,
        cpcc.end_at                                                               as challenge_end_at,
-       cp.rating_category_required
+       cp.rating_category_required,
+       -- Ob der Wettkampf schon Runden hat: Dann steht das Feld, Meldungen werden weder angelegt
+       -- noch gelöscht (dieselbe Bedingung wie CompetitionExecutionService.getRoundExistingForCompetition).
+       exists(select 1
+              from competition_setup_round csr
+                       join competition_setup_match csm on csm.competition_setup_round = csr.id
+                       join competition_match cm on cm.competition_setup_match = csm.id
+              where csr.competition_setup = cp.id)                                   as rounds_existing
 from competition c
          join event e on c.event = e.id
          left join competition_properties cp on c.id = cp.competition
@@ -432,7 +453,7 @@ group by c.id, c.event, cp.identifier, cp.name, cp.short_name, cp.check_in_out_r
          cp.late_registration_allowed, cp.distance_meters, cc.id, cc.name, cc.description,
          pr.id, pr.name, pr.mode, pr.reference_meters, nps.total_count, nps.named_participants,
          fs.fees, ms.material_demands, cpcc.result_confirmation_image_required, cpcc.start_at, cpcc.end_at,
-         cp.rating_category_required;
+         cp.rating_category_required, cp.id;
 
 create view competition_template_view as
 select ct.id,

@@ -222,6 +222,13 @@ object CompetitionRegistrationService {
         !KIO.failOn(request.clubId == null) { CompetitionRegistrationError.RegistrationInvalid }
         !validateScope(scope, competitionId, user, request.clubId!!)
 
+        // Dieselbe Bedingung wie beim Löschen: Sobald der Wettkampf Runden hat, steht das Feld.
+        // Eine neue Meldung käme in keinen Lauf und ließe sich nicht mehr entfernen.
+        !CompetitionExecutionService.getRoundExistingForCompetition(competitionId).orDie()
+            .onTrueFail { CompetitionRegistrationError.RoundAlreadyExisting }
+
+        !checkCrewComplete(competitionId, request)
+
         val registrationType = when (requestProperties) {
             CompetitionRegistrationRequestProperties.None ->
                 !EventService.getOpenForRegistrationType(eventId).map {
@@ -247,8 +254,30 @@ object CompetitionRegistrationService {
         val isLate = registrationType == RegistrationInvoiceType.LATE
 
 
-        val registrationId = !EventRegistrationRepo.findByEventAndClub(eventId, request.clubId).map { it?.id }.orDie()
-            .onNullFail { CompetitionRegistrationError.EventRegistrationNotFound }
+        val now = LocalDateTime.now()
+
+        // Das Regattabüro meldet auch für einen Verein, der selbst noch nichts gemeldet hat: Die
+        // Vereinsmeldung entsteht dann mit dem ersten Boot. Vereine (OWN) legen sie weiter über
+        // den Meldeassistenten an, weil dort die Dokumente bestätigt werden.
+        val existingRegistrationId =
+            !EventRegistrationRepo.findByEventAndClub(eventId, request.clubId).map { it?.id }.orDie()
+        val registrationId = when {
+            existingRegistrationId != null -> existingRegistrationId
+            scope == Privilege.Scope.GLOBAL -> !EventRegistrationRepo.create(
+                EventRegistrationRecord(
+                    id = UUID.randomUUID(),
+                    event = eventId,
+                    club = request.clubId,
+                    message = null,
+                    createdAt = now,
+                    createdBy = user.id,
+                    updatedAt = now,
+                    updatedBy = user.id,
+                )
+            ).orDie()
+
+            else -> !KIO.fail(CompetitionRegistrationError.EventRegistrationNotFound)
+        }
 
         val existingCount =
             !CompetitionRegistrationRepo.countForCompetitionAndClub(competitionId, request.clubId).orDie()
@@ -270,8 +299,6 @@ object CompetitionRegistrationService {
 
             else -> "#${existingCount + 1}"
         }
-
-        val now = LocalDateTime.now()
 
         val competitionRegistrationId = !CompetitionRegistrationRepo.create(
             CompetitionRegistrationRecord(
@@ -333,6 +360,8 @@ object CompetitionRegistrationService {
         !KIO.failOn(registration.club != request.clubId) { CompetitionRegistrationError.NotFound }
 
         !validateScope(scope, competitionId, user, registration.club)
+
+        !checkCrewComplete(competitionId, request)
 
         registration.ratingCategory = request.ratingCategory
         registration.updatedAt = LocalDateTime.now()
@@ -463,6 +492,25 @@ object CompetitionRegistrationService {
             CompetitionRegistrationError.ParticipantOutOfAgeRestriction
         }
 
+        unit
+    }
+
+    /**
+     * Eine Meldung nennt jede Rolle des Wettkampfs genau einmal. Ohne diese Prüfung entstand mit
+     * einer leeren Liste eine Meldung ohne Besetzung (die Besetzungszahlen prüft
+     * [insertNamedParticipants] nur je genannter Rolle).
+     */
+    private fun checkCrewComplete(
+        competitionId: UUID,
+        request: CompetitionRegistrationTeamUpsertDto,
+    ): App<CompetitionRegistrationError, Unit> = KIO.comprehension {
+        val required = !CompetitionPropertiesHasNamedParticipantRepo.getNamedParticipantIds(competitionId).orDie()
+        !KIO.failOn(
+            !CompetitionRegistrationLogic.namesEveryRoleOnce(
+                required = required.toSet(),
+                supplied = request.namedParticipants.map { it.namedParticipantId },
+            )
+        ) { CompetitionRegistrationError.RegistrationInvalid }
         unit
     }
 

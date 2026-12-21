@@ -996,6 +996,9 @@
         "referenced": "{{entity}} could not be deleted due to references in competitions and/or templates"
       },
       "registration": {
+        "locked": {
+          "rounds": "This competition already has rounds. New entries and deleting are therefore locked: a boat that drops out is withdrawn (“Withdraw” in its row), a changed crew is substituted on race day."
+        },
         "challenge": {
           "includeResult": "Include result directly"
         },
@@ -1018,7 +1021,7 @@
         "infos": "Infos",
         "delete": {
           "error": {
-            "roundExisting": "The competition has already started."
+            "roundExisting": "A boat of this entry is already in a race, so the entry stays. A boat that drops out is withdrawn in the competition."
           }
         },
         "deregister": {
@@ -1049,6 +1052,7 @@
           "hint": "Entry number within the competition, assigned when the registrations are finalized. It orders the seeding of the first round. When finalized with “Assign entry numbers based on boat numbers”, it is also the start number in every race; otherwise round creation assigns start numbers per race."
         },
         "error": {
+          "crewIncomplete": "Please fill all seats ({{count}}).",
           "closed": "Registration is closed – this entry can no longer be created or changed.",
           "invalid": "The entry does not match the competition – check club, roles and crew (number, gender, people).",
           "duplicateParticipant": "A person is already entered in this competition.",
@@ -1781,6 +1785,22 @@
       }
     },
     "registration": {
+      "office": {
+        "registerForClub": "Enter for a club",
+        "dialogTitle": "Enter for a club",
+        "dialogHint": "The entry form opens for the selected club – with its people and all competitions, just as the club sees it.",
+        "club": "Club",
+        "open": "Open entry form",
+        "closedHint": "The entry period is over, the entry form no longer accepts anything. The regatta office adds single boats in the competition: Competitions › competition › Entries › “Add entry”.",
+        "toCompetitions": "Open competitions",
+        "forClub": "for {{club}}",
+        "forClubHint": "The regatta office enters here for {{club}}. The confirmation mail goes to you, not to the club; the event documents do not count as confirmed by the club.",
+        "backToList": "Back to entries",
+        "edit": "Edit entry",
+        "editClosedTitle": "The entry period is over",
+        "editClosedOffice": "The entry can no longer be edited as a whole. The regatta office changes single boats in the competition under “Entries”; a boat that drops out is withdrawn there, a changed crew is substituted on race day.",
+        "editClosedClub": "The entry can no longer be changed. If a boat drops out or the crew changes, the regatta office helps: withdraw or substitute."
+      },
       "initialize": {
         "header": "Initialize registration",
         "submit": "Initialize registration",

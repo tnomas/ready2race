@@ -2,17 +2,19 @@ import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext'
 import {readInvoiceGlobal, readInvoiceOwn} from '@authorization/privileges'
 import {useFormatMoney} from '@utils/money'
-import {Box, Stack, Typography, Paper} from '@mui/material'
-import {getEventRegistration, getRegistrationInvoices} from '@api/sdk.gen.ts'
+import {Alert, AlertTitle, Box, Stack, Typography, Paper} from '@mui/material'
+import {getEvent, getEventRegistration, getRegistrationInvoices} from '@api/sdk.gen.ts'
+import {getRegistrationState} from '@utils/helpers.ts'
+import {registrationEditWay} from '@components/eventRegistration/registrationOfficeLogic.ts'
+import {updateRegistrationGlobal} from '@authorization/privileges'
 import {eventRegistrationRoute} from '@routes'
 import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
-import {ErrorState, LoadingState, PageHeader} from '@components/ui'
+import {ButtonLink, ErrorState, LoadingState, PageHeader} from '@components/ui'
 import {buildEventTrail} from '@utils/navigation/breadcrumbs.ts'
 import {useEventAreaCrumb} from '../event/useEventPlace.ts'
 import InvoiceTable from '@components/invoice/InvoiceTable.tsx'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {InvoiceDto} from '@api/types.gen.ts'
-import {useEventName} from '../event/useEventName.ts'
 
 const EventRegistrationPage = () => {
     const {t} = useTranslation()
@@ -22,7 +24,10 @@ const EventRegistrationPage = () => {
     const feedback = useFeedback()
 
     const path = eventRegistrationRoute.useParams()
-    const eventName = useEventName(path.eventId)
+    const {data: event} = useFetch(signal => getEvent({signal, path: {eventId: path.eventId}}), {
+        deps: [path.eventId],
+    })
+    const eventName = event?.name
 
     const {data, error, reload} = useFetch(signal => getEventRegistration({signal, path}), {
         onResponse: ({error}) => {
@@ -48,6 +53,26 @@ const EventRegistrationPage = () => {
             user.checkPrivilege(readInvoiceOwn))
     const title = data?.clubName ?? t('event.registration.registration')
 
+    // Der eine Weg „Bearbeiten“: im offenen Meldezeitraum das Meldeformular, danach je Boot im
+    // Wettkampf (Regattabüro) bzw. über das Regattabüro (Verein).
+    const ownClub = user.loggedIn && !!user.clubId && user.clubId === data?.clubId
+    const registrationState = event ? getRegistrationState(event) : undefined
+    const scope = user.checkPrivilege(updateRegistrationGlobal)
+        ? 'GLOBAL'
+        : user.getPrivilegeScope('UPDATE', 'REGISTRATION') !== undefined || ownClub
+          ? 'OWN'
+          : undefined
+    const editWay =
+        data && registrationState
+            ? registrationEditWay({scope, ownClub, registrationState})
+            : null
+    const closedHint =
+        data && registrationState === 'CLOSED' && (scope === 'GLOBAL' || ownClub)
+            ? scope === 'GLOBAL'
+                ? 'event.registration.office.editClosedOffice'
+                : 'event.registration.office.editClosedClub'
+            : null
+
     return (
         <Box>
             <PageHeader
@@ -59,9 +84,39 @@ const EventRegistrationPage = () => {
                     area: areaCrumb,
                     trail: [{label: title}],
                 })}
+                actions={
+                    data && editWay === 'FORM' ? (
+                        <ButtonLink
+                            to={'/event/$eventId/register'}
+                            params={{eventId: path.eventId}}
+                            search={{club: ownClub ? undefined : data.clubId}}
+                            variant={'contained'}>
+                            {t('event.registration.office.edit')}
+                        </ButtonLink>
+                    ) : undefined
+                }
             />
             {data ? (
                 <Stack spacing={3}>
+                    {closedHint && (
+                        <Alert
+                            severity={'info'}
+                            action={
+                                scope === 'GLOBAL' ? (
+                                    <ButtonLink
+                                        to={'/event/$eventId'}
+                                        params={{eventId: path.eventId}}
+                                        search={{tab: 'competitions'}}
+                                        color={'inherit'}
+                                        size={'small'}>
+                                        {t('event.registration.office.toCompetitions')}
+                                    </ButtonLink>
+                                ) : undefined
+                            }>
+                            <AlertTitle>{t('event.registration.office.editClosedTitle')}</AlertTitle>
+                            {t(closedHint)}
+                        </Alert>
+                    )}
                     <Paper variant="outlined" sx={{p: 2}}>
                         <Stack direction="row" gap={3} flexWrap="wrap">
                             {[

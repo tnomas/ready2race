@@ -102,9 +102,10 @@ const CompetitionRegistrationDialog = ({
         signal =>
             getClubNames({
                 signal,
+                // Alle Vereine, nicht nur die schon gemeldeten: Das Regattabüro meldet auch das
+                // erste Boot eines Vereins, seine Vereinsmeldung entsteht dabei.
                 query: {
                     sort: JSON.stringify([{field: 'NAME', direction: 'ASC'}]),
-                    eventId: eventData.id,
                 },
             }),
         {

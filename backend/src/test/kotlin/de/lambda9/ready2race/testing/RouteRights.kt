@@ -391,7 +391,7 @@ object RouteRights {
         Entry("POST /event/{eventId}/finalizeRegistrations", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
         Entry("POST /event/{eventId}/liveDashboard/match/{matchId}/team/{teamId}/note", listOf(UpdateLiveDashboardGlobal), listOf(UpdateLiveDashboardGlobal)),
         Entry("POST /event/{eventId}/produceInvoices", listOf(CreateInvoiceGlobal), listOf(CreateInvoiceGlobal)),
-        Entry("POST /event/{eventId}/register", listOf(CreateRegistrationGlobal), listOf(CreateRegistrationGlobal)),
+        Entry("POST /event/{eventId}/register", listOf(CreateRegistrationGlobal), listOf(CreateRegistrationGlobal, UpdateRegistrationGlobal)),
         Entry("PUT /event/{eventId}/competition/{competitionId}/competitionExecution/challenge/team-results/{competitionRegistrationId}/verify", listOf(UpdateResultGlobal), listOf(UpdateResultGlobal)),
         Entry("PUT /event/{eventId}/competition/{competitionId}/competitionRegistration/{competitionRegistrationId}", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),
         Entry("PUT /event/{eventId}/competitionRegistration/{competitionRegistrationId}/materialRequests", listOf(UpdateRegistrationGlobal), listOf(UpdateRegistrationGlobal)),

@@ -1,8 +1,10 @@
 import FinalizeRegistrations from '@components/event/competition/excecution/FinalizeRegistrations.tsx'
 import EventRegistrationTable from '@components/eventRegistration/EventRegistrationTable.tsx'
 import RegistrationMailDialog from '@components/eventRegistration/RegistrationMailDialog.tsx'
+import RegisterForClubDialog from '@components/eventRegistration/RegisterForClubDialog.tsx'
+import {getRegistrationState} from '@utils/helpers.ts'
 import {Button, Stack} from '@mui/material'
-import {Email} from '@mui/icons-material'
+import {Add, Email} from '@mui/icons-material'
 import {useState} from 'react'
 import {useEntityAdministration} from '@utils/hooks.ts'
 import {EventDto, EventRegistrationViewDto} from '@api/types.gen.ts'
@@ -32,6 +34,8 @@ const EventRegistrations = (props: Props) => {
     const canMail = canWrite
 
     const [mailDialogOpen, setMailDialogOpen] = useState(false)
+    const [forClubDialogOpen, setForClubDialogOpen] = useState(false)
+    const registrationState = getRegistrationState(props.eventDto)
 
     const eventRegistrationProps = useEntityAdministration<EventRegistrationViewDto>(
         t('event.registration.registration'),
@@ -50,15 +54,25 @@ const EventRegistrations = (props: Props) => {
             )}
             <EventRegistrationTable
                 customTableActions={
-                    canMail && (
-                        <Button
-                            variant="outlined"
-                            startIcon={<Email />}
-                            onClick={() => setMailDialogOpen(true)}>
-                            {t('event.registration.mail.open')}
-                        </Button>
+                    canWrite && (
+                        <Stack direction={'row'} spacing={1} useFlexGap flexWrap={'wrap'}>
+                            <Button
+                                variant="outlined"
+                                startIcon={<Add />}
+                                onClick={() => setForClubDialogOpen(true)}>
+                                {t('event.registration.office.registerForClub')}
+                            </Button>
+                            <Button
+                                variant="outlined"
+                                startIcon={<Email />}
+                                onClick={() => setMailDialogOpen(true)}>
+                                {t('event.registration.mail.open')}
+                            </Button>
+                        </Stack>
                     )
                 }
+                registrationState={registrationState}
+                canEdit={canWrite}
                 {...eventRegistrationProps.table}
                 // Im Regattabüro heißt die Seite schon „Meldungen“; dort keine zweite Überschrift.
                 // Wer die Fixierung nicht lesen darf, sieht die Tabelle weiter mit Überschrift.
@@ -66,6 +80,14 @@ const EventRegistrations = (props: Props) => {
                 listName={t('event.registration.registrations')}
                 eventId={eventId}
             />
+            {canWrite && (
+                <RegisterForClubDialog
+                    eventId={eventId}
+                    open={forClubDialogOpen}
+                    onClose={() => setForClubDialogOpen(false)}
+                    registrationState={registrationState}
+                />
+            )}
             {canMail && (
                 <RegistrationMailDialog
                     open={mailDialogOpen}

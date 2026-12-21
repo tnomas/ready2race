@@ -996,6 +996,9 @@
         "referenced": "{{entity}} kunne ikke slettes på grund af referencer i konkurrencer og/eller skabeloner"
       },
       "registration": {
+        "locked": {
+          "rounds": "Denne konkurrence har allerede runder. Nye tilmeldinger og sletning er derfor spærret: En båd, der udgår, afmeldes („Afmeld“ i rækken), en ændret besætning ommeldes på løbsdagen."
+        },
         "challenge": {
           "includeResult": "direkte resultatinastning"
         },
@@ -1018,7 +1021,7 @@
         "infos": "Info",
         "delete": {
           "error": {
-            "roundExisting": "Konkurrencen er allerede startet."
+            "roundExisting": "En båd i denne tilmelding står allerede i et løb, derfor bliver den. Udgår en båd, afmeldes den i konkurrencen."
           }
         },
         "deregister": {
@@ -1049,6 +1052,7 @@
           "hint": "Tilmeldingsnummer i konkurrencen, tildelt ved færdiggørelsen af tilmeldingerne. Den ordner seedningen i første runde. Er der færdiggjort med „Tildel tilmeldingsnumre efter bådnumre“, er det også startnummeret i hvert heat; ellers tildeler runde-oprettelsen startnumre pr. heat."
         },
         "error": {
+          "crewIncomplete": "Udfyld venligst alle pladser ({{count}}).",
           "closed": "Tilmeldingen er lukket – denne tilmelding kan ikke længere oprettes eller ændres.",
           "invalid": "Tilmeldingen passer ikke til konkurrencen – kontroller klub, roller og besætning (antal, køn, personer).",
           "duplicateParticipant": "En person er allerede tilmeldt denne konkurrence.",
@@ -1781,6 +1785,22 @@
       }
     },
     "registration": {
+      "office": {
+        "registerForClub": "Tilmeld for en klub",
+        "dialogTitle": "Tilmeld for en klub",
+        "dialogHint": "Tilmeldingsformularen åbner for den valgte klub – med dens personer og alle konkurrencer, sådan som klubben selv ser den.",
+        "club": "Klub",
+        "open": "Åbn tilmeldingsformular",
+        "closedHint": "Tilmeldingsperioden er slut, formularen modtager ikke mere. Regattakontoret eftertilmelder enkelte både i konkurrencen: Konkurrencer › konkurrence › Tilmeldinger › „Tilføj tilmelding“.",
+        "toCompetitions": "Åbn konkurrencer",
+        "forClub": "for {{club}}",
+        "forClubHint": "Regattakontoret tilmelder her for {{club}}. Bekræftelsen pr. mail går til dig, ikke til klubben; arrangementets dokumenter gælder dermed ikke som bekræftet af klubben.",
+        "backToList": "Til tilmeldingerne",
+        "edit": "Rediger tilmelding",
+        "editClosedTitle": "Tilmeldingsperioden er slut",
+        "editClosedOffice": "Tilmeldingen kan ikke længere redigeres som helhed. Regattakontoret ændrer enkelte både i konkurrencen under „Tilmeldinger“; udgår en båd, afmeldes den dér, en ændret besætning ommeldes på løbsdagen.",
+        "editClosedClub": "Tilmeldingen kan ikke længere ændres. Udgår en båd, eller ændres besætningen, hjælper regattakontoret: afmelde eller ommelde."
+      },
       "initialize": {
         "header": "Initialiser tilmelding",
         "submit": "Initialiser tilmelding",

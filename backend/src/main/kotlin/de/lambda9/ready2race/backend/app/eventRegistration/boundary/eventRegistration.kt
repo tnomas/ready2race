@@ -140,20 +140,40 @@ fun Route.eventRegistration() {
         call.respondComprehension {
             val user = !authenticate()
             val eventId = !pathParam("eventId", uuid)
-            // Konten ohne Verein (z.B. Admin) bekommen einen sprechenden Fehler statt 500.
-            val clubId = !KIO.failOnNull(user.club) { EventRegistrationError.OnlyAvailableForClubUsers }
+            // Das Regattabüro öffnet das Meldeformular für einen Verein (`?clubId=`); Konten ohne
+            // Verein und ohne diese Angabe bekommen einen sprechenden Fehler statt 500.
+            val forClub = !optionalQueryParam("clubId", uuid)
+            !KIO.failOn(forClub != null && forClub != user.club && !user.hasPrivilege(Privilege.UpdateRegistrationGlobal)) {
+                EventRegistrationError.ForeignClubNotAllowed
+            }
+            val clubId = !KIO.failOnNull(forClub ?: user.club) { EventRegistrationError.OnlyAvailableForClubUsers }
             EventRegistrationService.getEventRegistrationTemplate(eventId, clubId)
         }
     }
 
     post("/register") {
         call.respondComprehension {
-            val user = !authenticate(Privilege.CreateRegistrationOwn)
+            // Vereine melden für sich (CREATE REGISTRATION), das Regattabüro mit `?clubId=` für
+            // einen beliebigen Verein (UPDATE REGISTRATION GLOBAL) - dasselbe Formular, derselbe Weg.
+            val user = !authenticateAny(Privilege.CreateRegistrationOwn, Privilege.UpdateRegistrationGlobal)
             val eventId = !pathParam("eventId", uuid)
+            val forClub = !optionalQueryParam("clubId", uuid)
             val payload = !receiveKIO(EventRegistrationUpsertDto.example)
             !checkCallbackUrl(payload.callbackUrl)
 
-            EventRegistrationService.upsertRegistrationForEvent(eventId, payload, user)
+            val actingClub = if (forClub != null && forClub != user.club) {
+                !KIO.failOn(!user.hasPrivilege(Privilege.UpdateRegistrationGlobal)) {
+                    EventRegistrationError.ForeignClubNotAllowed
+                }
+                forClub
+            } else {
+                !KIO.failOn(!user.hasPrivilege(Privilege.CreateRegistrationOwn)) {
+                    EventRegistrationError.ForeignClubNotAllowed
+                }
+                user.club
+            }
+
+            EventRegistrationService.upsertRegistrationForEvent(eventId, payload, user, actingClub)
         }
     }
 

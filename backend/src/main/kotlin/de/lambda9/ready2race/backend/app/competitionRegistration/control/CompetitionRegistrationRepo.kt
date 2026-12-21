@@ -104,6 +104,14 @@ object CompetitionRegistrationRepo {
             .fetch { it.value1()!! }
     }
 
+    /** Ob eine der Meldungen schon in einem Lauf steht (auch als abgemeldeter Platzhalter). */
+    fun anyInMatch(registrationIds: Collection<UUID>): JIO<Boolean> = Jooq.query {
+        registrationIds.isNotEmpty() && fetchExists(
+            COMPETITION_MATCH_TEAM,
+            COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION.`in`(registrationIds),
+        )
+    }
+
     fun getByCompetitionAndClub(competitionId: UUID, clubId: UUID) =
         COMPETITION_REGISTRATION.select { COMPETITION.eq(competitionId).and(CLUB.eq(clubId)) }
 

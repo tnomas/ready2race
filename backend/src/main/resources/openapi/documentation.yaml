@@ -5260,6 +5260,17 @@ paths:
       - $ref: '#/components/parameters/eventId'
     get:
       operationId: getEventRegistrationTemplate
+      description: >-
+        Das Meldeformular eines Vereins: ohne `clubId` das des eigenen Vereins, mit `clubId` das
+        eines beliebigen Vereins (verlangt UPDATE REGISTRATION im vollen Bereich, sonst 403) -
+        damit meldet das Regattabüro für einen Verein.
+      parameters:
+        - in: query
+          name: clubId
+          required: false
+          schema:
+            type: string
+            format: uuid
       responses:
         200:
           description: EventRegistrationTemplate successfully retrieved
@@ -5286,6 +5297,16 @@ paths:
         entfernt, Wettkampf abgewählt), verschwinden endgültig; hängt daran eine aktive
         Materialanfrage, gilt das als Rückzug - bei geschlossener Vergabe 409
         MATERIAL_REMOVAL_REQUESTS_CLOSED, bei bestätigter Anfrage Rückzugs-Mail an den Anbieter.
+        Ohne `clubId` meldet das Konto für den eigenen Verein (CREATE REGISTRATION), mit `clubId`
+        das Regattabüro für einen beliebigen Verein (UPDATE REGISTRATION im vollen Bereich, sonst
+        403); die Dokumente der Veranstaltung gelten dann nicht als vom Verein bestätigt.
+      parameters:
+        - in: query
+          name: clubId
+          required: false
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
@@ -16412,6 +16433,12 @@ components:
           format: uuid
         registrationCount:
           type: number
+        roundsExisting:
+          type: boolean
+          description: >-
+            Der Wettkampf hat schon Runden. Dann steht das Feld: Meldungen werden weder angelegt
+            noch gelöscht (409 COMPETITION_REGISTRATION_ROUND_EXISTING), Boote werden abgemeldet
+            oder umgemeldet.
 
 
 

@@ -8,4 +8,6 @@ data class CompetitionDto(
     val event: UUID,
     val properties: CompetitionPropertiesDto,
     val registrationCount: Long,
+    /** Der Wettkampf hat schon Runden: Meldungen werden weder angelegt noch gelöscht. */
+    val roundsExisting: Boolean,
 )

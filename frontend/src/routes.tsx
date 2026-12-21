@@ -32,6 +32,7 @@ import {
     readStreamGlobal,
     readStaffGlobal,
     readWebDavGlobal,
+    updateRegistrationGlobal,
 } from './authorization/privileges.ts'
 import {
     deviceSessionForEvent,
@@ -643,9 +644,19 @@ export const eventRegisterIndexRoute = createRoute({
     getParentRoute: () => eventRegisterRoute,
     path: '/',
     component: EventRegistrationCreatePage,
-    beforeLoad: ({context, location}) => {
+    // `?club=`: Das Regattabüro öffnet das Meldeformular für einen Verein.
+    // `tab` reichen ältere Links mit (Challenge-Veranstaltungen) und bleibt deshalb erlaubt.
+    validateSearch: ({
+        club,
+        tab,
+    }: {club?: string; tab?: string} & SearchSchemaInput): {club?: string; tab?: string} => ({
+        club: typeof club === 'string' && club !== '' ? club : undefined,
+        tab: typeof tab === 'string' ? tab : undefined,
+    }),
+    beforeLoad: ({context, location, search}) => {
         checkAuth(context, location)
-        if (!canRegisterClub(context)) {
+        const forClub = search.club !== undefined && context.checkPrivilege(updateRegistrationGlobal)
+        if (!forClub && !canRegisterClub(context)) {
             throw redirect({to: '..'})
         }
     },

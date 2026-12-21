@@ -1049,6 +1049,10 @@ export type CompetitionDto = {
     properties: CompetitionPropertiesDto
     template?: string
     registrationCount?: number
+    /**
+     * Der Wettkampf hat schon Runden. Dann steht das Feld: Meldungen werden weder angelegt noch gelöscht (409 COMPETITION_REGISTRATION_ROUND_EXISTING), Boote werden abgemeldet oder umgemeldet.
+     */
+    roundsExisting?: boolean
 }
 
 export type CompetitionExecutionCanNotCreateRoundReason =
@@ -9071,6 +9075,9 @@ export type GetEventRegistrationTemplateData = {
     path: {
         eventId: string
     }
+    query?: {
+        clubId?: string
+    }
 }
 
 export type GetEventRegistrationTemplateResponse = EventRegistrationTemplateDto
@@ -9081,6 +9088,9 @@ export type AddEventRegistrationData = {
     body: EventRegistrationUpsertDto
     path: {
         eventId: string
+    }
+    query?: {
+        clubId?: string
     }
 }
 

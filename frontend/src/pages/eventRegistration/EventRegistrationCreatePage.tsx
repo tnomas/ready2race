@@ -7,12 +7,13 @@ import {
     CompetitionRegistrationUpsertDto,
     EventRegistrationParticipantUpsertDto,
     EventRegistrationUpsertDto,
+    getClub,
     getEventRegistrationTemplate,
     setMaterialRequests,
 } from '../../api'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useTranslation} from 'react-i18next'
-import {eventRegisterRoute} from '@routes'
+import {eventRegisterIndexRoute, eventRegisterRoute} from '@routes'
 import {Result} from '@components/Result.tsx'
 import {ButtonLink, PageHeader, ErrorState, LoadingState} from '@components/ui'
 import {buildEventTrail} from '@utils/navigation/breadcrumbs.ts'
@@ -131,6 +132,13 @@ const EventRegistrationCreatePage = () => {
     const [materialFailures, setMaterialFailures] = useState<MaterialSyncFailure[]>([])
     const confirmation = useConfirmation()
     const {eventId} = eventRegisterRoute.useParams()
+    // Das Regattabüro meldet für einen Verein (`?club=`); ohne Angabe gilt der eigene Verein.
+    const {club: forClubId} = eventRegisterIndexRoute.useSearch()
+    const clubQuery = forClubId ? {clubId: forClubId} : undefined
+    const {data: forClub} = useFetch(signal => getClub({signal, path: {clubId: forClubId!}}), {
+        preCondition: () => forClubId !== undefined,
+        deps: [forClubId],
+    })
 
     const [templateOffline, setTemplateOffline] = useState(false)
     const {
@@ -138,11 +146,14 @@ const EventRegistrationCreatePage = () => {
         reload,
         error: templateError,
         pending: templatePending,
-    } = useFetch(signal => getEventRegistrationTemplate({signal, path: {eventId}}), {
-        onPanic: () => setTemplateOffline(true),
-        onResponse: () => setTemplateOffline(false),
-        deps: [eventId],
-    })
+    } = useFetch(
+        signal => getEventRegistrationTemplate({signal, path: {eventId}, query: clubQuery}),
+        {
+            onPanic: () => setTemplateOffline(true),
+            onResponse: () => setTemplateOffline(false),
+            deps: [eventId, forClubId],
+        },
+    )
 
     const onSubmit = async () => {
         // Sperre gegen Doppelklick, bevor der nächste Render den Knopf deaktiviert.
@@ -153,6 +164,7 @@ const EventRegistrationCreatePage = () => {
         const {error} = await runRequest(setSubmitting, () =>
             addEventRegistration({
                 path: {eventId: eventId},
+                query: clubQuery,
                 body: formDataToRequest(values),
             }),
         )
@@ -406,7 +418,13 @@ const EventRegistrationCreatePage = () => {
             <Box>
                 <PageHeader
                     title={t('event.registration.page.title')}
-                    subtitle={registrationInfo?.name}
+                    subtitle={
+                        forClubId
+                            ? t('event.registration.office.forClub', {
+                                  club: forClub?.name ?? '…',
+                              })
+                            : registrationInfo?.name
+                    }
                     breadcrumbs={buildEventTrail({
                         eventId,
                         eventName: registrationInfo?.name,
@@ -469,12 +487,22 @@ const EventRegistrationCreatePage = () => {
                                     spacing={1}
                                     sx={{mt: 1}}
                                     justifyContent={'center'}>
-                                    <ButtonLink
-                                        to={'/event/$eventId'}
-                                        params={{eventId}}
-                                        variant={'contained'}>
-                                        {t('event.registration.success.toEvent')}
-                                    </ButtonLink>
+                                    {forClubId ? (
+                                        <ButtonLink
+                                            to={'/event/$eventId'}
+                                            params={{eventId}}
+                                            search={{tab: 'registrations'}}
+                                            variant={'contained'}>
+                                            {t('event.registration.office.backToList')}
+                                        </ButtonLink>
+                                    ) : (
+                                        <ButtonLink
+                                            to={'/event/$eventId'}
+                                            params={{eventId}}
+                                            variant={'contained'}>
+                                            {t('event.registration.success.toEvent')}
+                                        </ButtonLink>
+                                    )}
                                     <Button
                                         variant={'outlined'}
                                         sx={{cursor: 'pointer'}}
@@ -492,6 +520,13 @@ const EventRegistrationCreatePage = () => {
                     />
                 ) : (
                     <Stack spacing={2}>
+                        {forClubId && (
+                            <Alert severity={'info'}>
+                                {t('event.registration.office.forClubHint', {
+                                    club: forClub?.name ?? '…',
+                                })}
+                            </Alert>
+                        )}
                         {submitError && (
                             <Alert severity={'error'} onClose={() => setSubmitError(null)}>
                                 {submitError}

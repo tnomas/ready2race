@@ -1,4 +1,5 @@
 import {canRegisterClub} from '@contexts/user/scopeUser.ts'
+import {competitionRegistrationActions} from '@components/eventRegistration/registrationOfficeLogic.ts'
 import {readRegistrationOwn} from '@authorization/privileges.ts'
 import CompetitionRegistrationDialog from '@components/event/competition/registration/CompetitionRegistrationDialog.tsx'
 import CompetitionRegistrationTable from '@components/event/competition/registration/CompetitionRegistrationTable.tsx'
@@ -35,16 +36,20 @@ const CompetitionRegistrations = ({eventData, competitionData, reloadEvent}: Pro
 
     const registrationPossible = registrationState !== 'CLOSED'
 
-    const registrationScope = user.getPrivilegeScope('UPDATE', 'REGISTRATION')
-    const actionsAllowed =
-        registrationScope === 'GLOBAL' || (registrationScope === 'OWN' && registrationPossible)
+    // Eine Stelle für Anlegen, Ändern, Löschen (dieselben Bedingungen wie der Server): Hat der
+    // Wettkampf Runden, kommt keine Meldung dazu und keine verschwindet.
+    const actions = competitionRegistrationActions({
+        scope: user.getPrivilegeScope('UPDATE', 'REGISTRATION'),
+        registrationState,
+        roundsExisting: competitionData.roundsExisting === true,
+    })
 
     const competitionRegistrationProps = useEntityAdministration<CompetitionRegistrationDto>(
         t('event.registration.registration'),
         {
-            entityCreate: actionsAllowed,
-            entityUpdate: actionsAllowed,
-            entityDelete: actionsAllowed,
+            entityCreate: actions.create,
+            entityUpdate: actions.update,
+            entityDelete: actions.delete,
         },
     )
 
@@ -81,6 +86,7 @@ const CompetitionRegistrations = ({eventData, competitionData, reloadEvent}: Pro
                         </Typography>
                     </Alert>
                 )}
+            {actions.notice && <Alert severity={'info'}>{t(actions.notice)}</Alert>}
             <CompetitionRegistrationDialog
                 {...competitionRegistrationProps.dialog}
                 openResultDialog={reg => setLastChallengeRegistration(reg)}

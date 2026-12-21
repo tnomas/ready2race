@@ -15,6 +15,9 @@ model CompetitionDto {
   event: string; // UUID
   properties: CompetitionPropertiesDto; // Reference to competitionProperties module
   registrationCount: int64;
+  // Der Wettkampf hat schon Runden: Meldungen werden weder angelegt noch gelöscht
+  // (409 COMPETITION_REGISTRATION_ROUND_EXISTING); Boote werden abgemeldet oder umgemeldet.
+  roundsExisting?: boolean;
 }
 
 model CompetitionForExportDto {

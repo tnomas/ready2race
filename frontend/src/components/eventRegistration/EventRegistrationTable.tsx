@@ -1,14 +1,17 @@
 import EntityTable, {ExtendedGridColDef} from '@components/EntityTable.tsx'
 import {BaseEntityTableProps} from '@utils/types.ts'
-import {EventRegistrationViewDto} from '@api/types.gen.ts'
-import {GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
+import {EventRegistrationViewDto, OpenForRegistrationType} from '@api/types.gen.ts'
+import {GridActionsCellItem, GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
+import {useNavigate} from '@tanstack/react-router'
+import {useFeedback} from '@utils/hooks.ts'
+import {registrationEditWay} from '@components/eventRegistration/registrationOfficeLogic.ts'
 import {useTranslation} from 'react-i18next'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {deleteEventRegistration, getRegistrationsForEvent} from '@api/sdk.gen.ts'
 import {format} from 'date-fns'
 import {MouseEvent, ReactNode, useState} from 'react'
 import {IconButton, Stack, Typography} from '@mui/material'
-import {Message} from '@mui/icons-material'
+import {Edit, Message} from '@mui/icons-material'
 import {HtmlTooltip} from '@components/HtmlTooltip.tsx'
 import {EventRegistrationMessageDialog} from '@components/dashboard/EventRegistrationMessageDialog.tsx'
 import {useFormatMoney} from '@utils/money.ts'
@@ -29,7 +32,18 @@ const EventRegistrationTable = ({
 }: BaseEntityTableProps<EventRegistrationViewDto> & {
     eventId: string
     customTableActions?: ReactNode
+    /** Meldezustand der Veranstaltung: entscheidet, wohin „Meldung bearbeiten“ führt. */
+    registrationState?: OpenForRegistrationType
+    /** Das Regattabüro (Meldungen bearbeiten im vollen Bereich). */
+    canEdit?: boolean
 }) => {
+    const navigate = useNavigate()
+    const feedback = useFeedback()
+    const {registrationState, canEdit, ...tableProps} = props
+    const editWay =
+        canEdit && registrationState
+            ? registrationEditWay({scope: 'GLOBAL', ownClub: false, registrationState})
+            : null
     const dataRequest = (signal: AbortSignal, paginationParameters: PaginationParameters) =>
         getRegistrationsForEvent({
             signal,
@@ -114,8 +128,42 @@ const EventRegistrationTable = ({
     return (
         <>
             <EntityTable
-                {...props}
+                {...tableProps}
                 resource={'REGISTRATION'}
+                onDeleteError={error => {
+                    feedback.error(
+                        error.status.value === 409
+                            ? t('event.competition.registration.delete.error.roundExisting')
+                            : t('entity.delete.error', {entity: props.entityName}),
+                    )
+                }}
+                customEntityActions={entity =>
+                    editWay === null
+                        ? []
+                        : [
+                              <GridActionsCellItem
+                                  icon={<Edit />}
+                                  label={t('event.registration.office.edit')}
+                                  onClick={() =>
+                                      // Offen: das Meldeformular des Vereins. Danach: die Seite der
+                                      // Meldung, die den Weg je Boot nennt.
+                                      editWay === 'FORM'
+                                          ? navigate({
+                                                to: '/event/$eventId/register',
+                                                params: {eventId: entity.eventId},
+                                                search: {club: entity.clubId},
+                                            })
+                                          : navigate({
+                                                to: '/event/$eventId/registration/$eventRegistrationId',
+                                                params: {
+                                                    eventId: entity.eventId,
+                                                    eventRegistrationId: entity.id,
+                                                },
+                                            })
+                                  }
+                              />,
+                          ]
+                }
                 initialPagination={initialPagination}
                 pageSizeOptions={pageSizeOptions}
                 initialSort={initialSort}
