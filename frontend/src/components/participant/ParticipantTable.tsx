@@ -5,8 +5,8 @@ import {deleteClubParticipant, getClubParticipants, ParticipantDto} from '../../
 import {BaseEntityTableProps} from '@utils/types.ts'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import EntityTable from '../EntityTable.tsx'
-import {Check, Groups, Link as LinkIcon, Upload} from '@mui/icons-material'
-import {Button} from '@mui/material'
+import {Groups, Link as LinkIcon, Upload} from '@mui/icons-material'
+import {Button, useMediaQuery, useTheme} from '@mui/material'
 import ParticipantImportDialog from '@components/participant/ParticipantImportDialog.tsx'
 import ParticipantClubsDialog from '@components/participant/ParticipantClubsDialog.tsx'
 import {useState} from 'react'
@@ -22,6 +22,7 @@ const initialSort: GridSortModel = [{field: 'firstname', sort: 'asc'}]
 
 const ParticipantTable = (props: BaseEntityTableProps<ParticipantDto>) => {
     const {t} = useTranslation()
+    const theme = useTheme()
     const [showImportDialog, setShowImportDialog] = useState(false)
     const [clubsDialogFor, setClubsDialogFor] = useState<ParticipantDto | null>(null)
     const [linkDialogFor, setLinkDialogFor] = useState<ParticipantDto | null>(null)
@@ -50,24 +51,43 @@ const ParticipantTable = (props: BaseEntityTableProps<ParticipantDto>) => {
         return deleteClubParticipant({path: {clubId, participantId: dto.id}})
     }
 
+    // Auf dem Telefon ist jede Spalte eine Zeile der Karte: Vor- und Nachname getrennt machten aus
+    // acht Personen sechzig Zeilen. Dort steht der Name als eine Zeile, am Schreibtisch bleiben
+    // beide Spalten einzeln sortierbar.
+    const narrow = useMediaQuery(theme.breakpoints.down('md'))
+    const nameColumns: GridColDef<ParticipantDto>[] = narrow
+        ? [
+              {
+                  field: 'firstname',
+                  headerName: t('entity.name'),
+                  minWidth: 150,
+                  flex: 1,
+                  valueGetter: (_, row) => `${row.firstname} ${row.lastname}`,
+              },
+          ]
+        : [
+              {
+                  field: 'firstname',
+                  headerName: t('entity.firstname'),
+                  minWidth: 150,
+                  flex: 1,
+              },
+              {
+                  field: 'lastname',
+                  headerName: t('entity.lastname'),
+                  minWidth: 150,
+                  flex: 1,
+              },
+          ]
+
     const columns: GridColDef<ParticipantDto>[] = [
-        {
-            field: 'firstname',
-            headerName: t('entity.firstname'),
-            minWidth: 150,
-            flex: 1,
-        },
-        {
-            field: 'lastname',
-            headerName: t('entity.lastname'),
-            minWidth: 150,
-            flex: 1,
-        },
+        ...nameColumns,
         {
             field: 'gender',
             headerName: t('entity.gender'),
             minWidth: 100,
             flex: 1,
+            valueFormatter: (value: ParticipantDto['gender']) => t(`entity.genderValue.${value}`),
         },
         {
             field: 'year',
@@ -80,6 +100,7 @@ const ParticipantTable = (props: BaseEntityTableProps<ParticipantDto>) => {
             headerName: t('club.participant.externalClub'),
             minWidth: 150,
             flex: 1,
+            valueFormatter: (value?: string) => value || '–',
         },
         {
             // Stammverein zuerst, dann die weiteren Vereine. In der eigenen Liste steht damit
@@ -96,7 +117,9 @@ const ParticipantTable = (props: BaseEntityTableProps<ParticipantDto>) => {
         {
             field: 'usedInRegistration',
             headerName: t('club.participant.usedInRegistration'),
-            renderCell: ({value}) => (value ? <Check /> : <></>),
+            minWidth: 110,
+            valueFormatter: (value?: boolean) =>
+                value ? t('club.participant.usedInRegistrationYes') : '–',
         },
     ]
 
@@ -156,6 +179,11 @@ const ParticipantTable = (props: BaseEntityTableProps<ParticipantDto>) => {
                 onClose={() => setLinkDialogFor(null)}
                 clubId={clubId}
                 participant={linkDialogFor}
+                onEditPerson={() => {
+                    const person = linkDialogFor
+                    setLinkDialogFor(null)
+                    if (person) props.openDialog(person)
+                }}
             />
             <ParticipantClubsDialog
                 open={clubsDialogFor !== null}

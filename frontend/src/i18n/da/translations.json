@@ -717,7 +717,7 @@
     },
     "participants": "Personer",
     "representative": {
-      "representatives": "Administration",
+      "representatives": "Hvem administrerer klubben",
       "noRepresentatives": "Ingen er endnu registreret for denne klub.",
       "pendingApprovals": "Afventer godkendelser",
       "approve": {
@@ -783,8 +783,8 @@
       "role": "Rolle",
       "year": "Fødselsår",
       "yearShort": "årg. {{year}}",
-      "external": "Ekstern",
-      "externalClub": "Ekstern klub",
+      "external": "Starter for en anden klub",
+      "externalClub": "Starter for",
       "externalHint": "Vælg denne mulighed, hvis personen stiller op for en anden klub.",
       "clubs": "Klubber",
       "additionalClubs": {
@@ -890,7 +890,8 @@
       },
       "importError": {
         "unknownGenderValue": "Værdien „{{value}}“ i kolonnen for køn er ukendt. Angiv en af de tilknyttede værdier i filen, eller justér tilknytningen i importguiden."
-      }
+      },
+      "usedInRegistrationYes": "Ja"
     }
   },
   "event": {
@@ -4146,7 +4147,7 @@
     },
     "invoice": "Faktura",
     "invoices": "Fakturaer",
-    "download": "Download",
+    "download": "Hent faktura (PDF)",
     "downloadError": "Der opstod en fejl under forsøget på at downloade fakturaen.",
     "invoiceNumber": "Fakturanummer",
     "billedTo": "Faktura til",
@@ -4212,6 +4213,11 @@
         "title": "Endnu ingen faktura",
         "description": "Arrangementet udsteder fakturaen for startgebyret efter fristen. Den sendes pr. e-mail til din klubs konti og kan derefter hentes her."
       }
+    },
+    "payment": {
+      "header": "Betaling",
+      "paid": "Betalt",
+      "open": "Mangler endnu"
     }
   },
   "captcha": {
@@ -7077,7 +7083,7 @@
         "LINKED": "Forbundet siden {{date}}.",
         "RELEASED": "Forbindelsen ophævet den {{date}}."
       },
-      "noEmail": "Uden e-mailadresse på personen kan der ikke sendes en invitation. Angiv den under „Rediger“.",
+      "noEmail": "Der er ikke gemt nogen e-mailadresse på denne person. Uden den kan der ikke sendes en invitation.",
       "invite": "Inviter",
       "resend": "Send igen",
       "release": "Ophæv",
@@ -7095,7 +7101,8 @@
         "alreadyLinked": "Personen er allerede forbundet med en konto.",
         "invite": "Invitationen kunne ikke sendes.",
         "release": "Forbindelsen kunne ikke ophæves."
-      }
+      },
+      "addEmail": "Tilføj e-mailadresse"
     },
     "own": {
       "title": "Mine personer",

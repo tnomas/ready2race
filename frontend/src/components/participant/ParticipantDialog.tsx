@@ -92,15 +92,15 @@ const ParticipantDialog = (props: BaseEntityDialogProps<ParticipantDto>) => {
                     options={[
                         {
                             id: 'F',
-                            label: 'F',
+                            label: t('entity.genderValue.F'),
                         },
                         {
                             id: 'M',
-                            label: 'M',
+                            label: t('entity.genderValue.M'),
                         },
                         {
                             id: 'D',
-                            label: 'D',
+                            label: t('entity.genderValue.D'),
                         },
                     ]}
                 />

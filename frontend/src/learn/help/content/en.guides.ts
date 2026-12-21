@@ -397,7 +397,8 @@ export const guides: HelpContent['guides'] = {
             'Until the registration deadline you can change your registration as you like with “[[event.registration.club.action.edit]]”. What is entered is listed under “[[event.registration.entries.title]]” on the same card.',
             'If you leave the wizard before submitting, this device keeps your input for two weeks. The next time you open it, the app offers “[[event.registration.draft.resume]]”.',
             'After the registration deadline, registered teams are binding. Further teams cost the late fee, and not every competition accepts late registrations.',
-            'The invoice comes by email to the accounts of your club as soon as the event produces it.',
+            'The invoice comes by email to the accounts of your club as soon as the event produces it. In the event you find it under “[[invoice.invoices]]”: “[[invoice.download]]” opens it, next to it you read “[[invoice.payment.paid]]” or “[[invoice.payment.open]]”.',
+            'Shortly before and during the event, the same card shows under “[[event.registration.raceDay.title]]” when your boats start, with which start number, and afterwards their results.',
             'The registering club appears on no list. The clubs of the people in the boat are shown.',
         ],
         keywords: 'enter entry entries sign up register registration boat team crew entry form',
@@ -765,7 +766,7 @@ export const guides: HelpContent['guides'] = {
         summary: 'So that athletes see their schedule in their own account.',
         steps: [
             'As a club: open “[[navigation.titles.myClub]]” and, on the person, the menu “[[personLink.club.menu]]”.',
-            'Choose “[[personLink.club.invite]]”. The person gets an email at the address entered for them.',
+            'Choose “[[personLink.club.invite]]”. The person gets an email at the address entered for them. If the address is missing, “[[personLink.club.addEmail]]” takes you straight to entering it.',
             'As the invited person: open the link, log in or create an account, and confirm.',
             'Under “[[user.settings.profile]]” › “[[personLink.own.title]]” your entry now appears with the way to “[[myEvent.tab]]”.',
         ],

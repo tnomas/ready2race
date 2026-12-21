@@ -1,5 +1,6 @@
 import {
     Alert,
+    Box,
     Button,
     Dialog,
     DialogActions,
@@ -36,6 +37,8 @@ const ParticipantAccountLinkDialog = (props: {
     open: boolean
     onClose: () => void
     clubId: string
+    /** Öffnet das Bearbeiten der Person; ohne E-Mail-Adresse der einzige nächste Schritt. */
+    onEditPerson?: () => void
     participant: ParticipantDto | null
 }) => {
     const {t} = useTranslation()
@@ -142,9 +145,21 @@ const ParticipantAccountLinkDialog = (props: {
                         </Alert>
                     )}
                     {data && !hasEmail && data.state !== 'LINKED' && (
-                        <Typography variant={'body2'} color={'text.secondary'}>
-                            {t('personLink.club.noEmail')}
-                        </Typography>
+                        <Box>
+                            <Typography variant={'body2'} color={'text.secondary'}>
+                                {t('personLink.club.noEmail')}
+                            </Typography>
+                            {props.onEditPerson && (
+                                <Button
+                                    variant={'outlined'}
+                                    size={'small'}
+                                    onClick={props.onEditPerson}
+                                    sx={{mt: 1}}
+                                    className={'cursor-pointer'}>
+                                    {t('personLink.club.addEmail')}
+                                </Button>
+                            )}
+                        </Box>
                     )}
                 </Stack>
             </DialogContent>

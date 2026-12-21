@@ -717,7 +717,7 @@
     },
     "participants": "Personen",
     "representative": {
-      "representatives": "Verwaltung",
+      "representatives": "Wer diesen Verein verwaltet",
       "noRepresentatives": "Noch niemand für diesen Verein hinterlegt.",
       "pendingApprovals": "Ausstehende Genehmigungen",
       "approve": {
@@ -783,8 +783,8 @@
       "role": "Rolle",
       "year": "Geburtsjahr",
       "yearShort": "Jg. {{year}}",
-      "external": "Extern",
-      "externalClub": "Externer Verein",
+      "external": "Startet für einen anderen Verein",
+      "externalClub": "Startet für",
       "externalHint": "Wählen Sie diese Option, wenn die Person für einen anderen Verein startet.",
       "clubs": "Vereine",
       "additionalClubs": {
@@ -890,7 +890,8 @@
       },
       "importError": {
         "unknownGenderValue": "Der Wert „{{value}}“ in der Spalte für das Geschlecht ist unbekannt. Bitte in der Datei einen der zugeordneten Werte eintragen oder die Zuordnung im Import-Assistenten anpassen."
-      }
+      },
+      "usedInRegistrationYes": "Ja"
     }
   },
   "event": {
@@ -4146,7 +4147,7 @@
     },
     "invoice": "Rechnung",
     "invoices": "Rechnungen",
-    "download": "Herunterladen",
+    "download": "Rechnung herunterladen (PDF)",
     "downloadError": "Beim Versuch, die Rechnung herunterzuladen, ist ein Fehler aufgetreten.",
     "invoiceNumber": "Rechnungsnummer",
     "billedTo": "Rechnung an",
@@ -4212,6 +4213,11 @@
         "title": "Noch keine Rechnung",
         "description": "Die Veranstaltung erstellt die Rechnung über das Meldegeld nach dem Meldeschluss. Sie kommt per E-Mail an die Konten Ihres Vereins und steht dann hier zum Herunterladen."
       }
+    },
+    "payment": {
+      "header": "Zahlung",
+      "paid": "Bezahlt",
+      "open": "Noch offen"
     }
   },
   "captcha": {
@@ -7076,7 +7082,7 @@
         "LINKED": "Verbunden seit {{date}}.",
         "RELEASED": "Verbindung gelöst am {{date}}."
       },
-      "noEmail": "Ohne E-Mail-Adresse an der Person lässt sich keine Einladung senden; die Adresse lässt sich unter „Bearbeiten“ eintragen.",
+      "noEmail": "An dieser Person ist keine E-Mail-Adresse hinterlegt. Ohne sie lässt sich keine Einladung senden.",
       "invite": "Einladen",
       "resend": "Erneut senden",
       "release": "Lösen",
@@ -7094,7 +7100,8 @@
         "alreadyLinked": "Die Person ist schon mit einem Konto verbunden.",
         "invite": "Die Einladung konnte nicht gesendet werden.",
         "release": "Die Verbindung konnte nicht gelöst werden."
-      }
+      },
+      "addEmail": "E-Mail-Adresse eintragen"
     },
     "own": {
       "title": "Meine Personen",

@@ -5,10 +5,10 @@ import {type GetRegistrationInvoicesError, InvoiceDto, Privilege} from '@api/typ
 import {useTranslation} from 'react-i18next'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {RequestResult} from '@hey-api/client-fetch'
-import {Check, Close, CreditCardOff, Download, Payment} from '@mui/icons-material'
+import {CreditCardOff, Download, Payment} from '@mui/icons-material'
 import {downloadInvoice, setInvoicePaid} from '@api/sdk.gen.ts'
 import {ReactNode} from 'react'
-import {Box, Link, Stack, Tooltip, Typography} from '@mui/material'
+import {Box, Link, Stack, Typography} from '@mui/material'
 import {useFeedback} from '@utils/hooks.ts'
 import {format} from 'date-fns'
 import {updateInvoiceGlobal} from '@authorization/privileges.ts'
@@ -37,12 +37,41 @@ const InvoiceTable = (props: Props) => {
     const formatMoney = useFormatMoney()
     const feedback = useFeedback()
 
+    const handleDownload = async (invoiceId: string) => {
+        const {downloaded, error} = await runDownload(
+            undefined,
+            () => downloadInvoice({path: {invoiceId}}),
+            'invoice.pdf',
+        )
+
+        if (isRequestNetworkError(error)) {
+            feedback.error(t('common.error.network'))
+        } else if (error || !downloaded) {
+            feedback.error(t('invoice.downloadError'))
+        }
+    }
+
     const columns: ExtendedGridColDef<InvoiceDto>[] = [
         {
             field: 'invoiceNumber',
             headerName: t('invoice.invoiceNumber'),
-            minWidth: 150,
+            minWidth: 220,
             flex: 1,
+            // Das PDF hängt sichtbar an der Nummer: Im Menü der Zeile hat es ein Verein, der einmal
+            // im Jahr hier ist, nicht gefunden.
+            renderCell: ({row}) => (
+                <Stack sx={{py: 0.5}} alignItems={'flex-start'}>
+                    <Typography>{row.invoiceNumber}</Typography>
+                    <Link
+                        component={'button'}
+                        type={'button'}
+                        variant={'body2'}
+                        onClick={() => handleDownload(row.id)}
+                        sx={{cursor: 'pointer', textAlign: 'left'}}>
+                        {t('invoice.download')}
+                    </Link>
+                </Stack>
+            ),
         },
         {
             field: 'billedToOrganization',
@@ -102,30 +131,24 @@ const InvoiceTable = (props: Props) => {
         },
         {
             field: 'paidAt',
-            headerName: t('invoice.paid'),
+            headerName: t('invoice.payment.header'),
+            minWidth: 170,
             flex: 0,
-            renderCell: ({value}) => (
-                <Tooltip
-                    title={value ? format(new Date(value), t('format.datetime')) : t('common.no')}>
-                    {value === undefined ? <Close /> : <Check />}
-                </Tooltip>
+            // In Worten statt Haken und Kreuz: Ein Verein liest hier, ob er noch überweisen muss.
+            renderCell: ({row}) => (
+                <Stack sx={{py: 0.5}}>
+                    <Typography sx={{fontWeight: row.paidAt ? 400 : 600}}>
+                        {row.paidAt ? t('invoice.payment.paid') : t('invoice.payment.open')}
+                    </Typography>
+                    {row.paidAt && (
+                        <Typography variant={'body2'} color={'text.secondary'}>
+                            {format(new Date(row.paidAt), t('format.datetime'))}
+                        </Typography>
+                    )}
+                </Stack>
             ),
         },
     ]
-
-    const handleDownload = async (invoiceId: string) => {
-        const {downloaded, error} = await runDownload(
-            undefined,
-            () => downloadInvoice({path: {invoiceId}}),
-            'invoice.pdf',
-        )
-
-        if (isRequestNetworkError(error)) {
-            feedback.error(t('common.error.network'))
-        } else if (error || !downloaded) {
-            feedback.error(t('invoice.downloadError'))
-        }
-    }
 
     const handlePaid = async (invoiceId: string, paid: boolean) => {
         const {error} = await setInvoicePaid({path: {invoiceId}, body: {paid}})

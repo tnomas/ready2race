@@ -17,18 +17,20 @@ import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import MoreVert from '@mui/icons-material/MoreVert'
 import {format} from 'date-fns'
 import {useTranslation} from 'react-i18next'
-import {deleteEventRegistration} from '@api/sdk.gen.ts'
+import {deleteEventRegistration, getEventDays} from '@api/sdk.gen.ts'
 import {EventRegistrationViewDto} from '@api/types.gen.ts'
 import {deleteRegistrationOwn} from '@authorization/privileges.ts'
 import {ButtonLink, EmptyState, LoadingState, SectionHeader} from '@components/ui'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {canRegisterClub} from '@contexts/user/scopeUser.ts'
-import {useFeedback} from '@utils/hooks.ts'
+import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {useFormatMoney} from '@utils/money.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {statusTextColor} from '../../theme/themeColors.ts'
 import ClubRegistrationEntries from './ClubRegistrationEntries.tsx'
+import ClubRaceDay from './ClubRaceDay.tsx'
+import {raceDayStage} from './clubRaceDayLogic.ts'
 import {
     clubRegistrationStatus,
     RegistrationPeriod,
@@ -60,6 +62,15 @@ const ClubRegistrationStatus = ({event, registration, onChanged}: Props) => {
     const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
     const [deleting, setDeleting] = useState(false)
     const deletingRef = useRef(false)
+
+    // Kurz vor, während und nach der Veranstaltung zählt der Renntag mehr als die Meldung. Die
+    // Tage der Veranstaltung stehen nicht an ihr selbst, sondern in ihrer Tagesliste.
+    const {data: days} = useFetch(
+        signal => getEventDays({signal, path: {eventId: event.id}, query: {limit: 100}}),
+        {deps: [event.id]},
+    )
+    const dates = (days?.data ?? []).map(day => day.date).sort()
+    const stage = raceDayStage(dates[0], dates[dates.length - 1], new Date())
 
     if (registration === undefined) {
         return (
@@ -303,6 +314,11 @@ const ClubRegistrationStatus = ({event, registration, onChanged}: Props) => {
                     </Box>
                 ))}
             </Stack>
+            {stage !== 'far' && (
+                <Box sx={{mt: 2, pt: 2, borderTop: 1, borderColor: 'divider'}}>
+                    <ClubRaceDay eventId={registration.eventId} stage={stage} />
+                </Box>
+            )}
             <Box sx={{mt: 2, pt: 2, borderTop: 1, borderColor: 'divider'}}>
                 <ClubRegistrationEntries
                     eventId={registration.eventId}

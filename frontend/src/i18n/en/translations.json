@@ -717,7 +717,7 @@
     },
     "participants": "People",
     "representative": {
-      "representatives": "Representatives",
+      "representatives": "Who manages this club",
       "noRepresentatives": "Nobody is registered for this club yet.",
       "pendingApprovals": "Pending Approvals",
       "approve": {
@@ -783,8 +783,8 @@
       "role": "Role",
       "year": "Year of birth",
       "yearShort": "b. {{year}}",
-      "external": "External",
-      "externalClub": "External club",
+      "external": "Competes for another club",
+      "externalClub": "Competes for",
       "externalHint": "Select this option if the person competes for another club.",
       "clubs": "Clubs",
       "additionalClubs": {
@@ -890,7 +890,8 @@
       },
       "importError": {
         "unknownGenderValue": "The value “{{value}}” in the gender column is unknown. Please use one of the mapped values in the file, or adjust the mapping in the import wizard."
-      }
+      },
+      "usedInRegistrationYes": "Yes"
     }
   },
   "event": {
@@ -4146,7 +4147,7 @@
     },
     "invoice": "Invoice",
     "invoices": "Invoices",
-    "download": "Download",
+    "download": "Download invoice (PDF)",
     "downloadError": "An error occurred trying to download the invoice.",
     "invoiceNumber": "Invoice number",
     "billedTo": "Billed to",
@@ -4212,6 +4213,11 @@
         "title": "No invoice yet",
         "description": "The event issues the invoice for the entry fees after the deadline. It is emailed to the accounts of your club and can then be downloaded here."
       }
+    },
+    "payment": {
+      "header": "Payment",
+      "paid": "Paid",
+      "open": "Still open"
     }
   },
   "captcha": {
@@ -7077,7 +7083,7 @@
         "LINKED": "Linked since {{date}}.",
         "RELEASED": "Link released on {{date}}."
       },
-      "noEmail": "Without an email address for the person, no invitation can be sent. Enter it under “Edit”.",
+      "noEmail": "No email address is stored for this person. Without one, no invitation can be sent.",
       "invite": "Invite",
       "resend": "Send again",
       "release": "Release",
@@ -7095,7 +7101,8 @@
         "alreadyLinked": "The person is already linked to an account.",
         "invite": "The invitation could not be sent.",
         "release": "The link could not be released."
-      }
+      },
+      "addEmail": "Add email address"
     },
     "own": {
       "title": "My people",

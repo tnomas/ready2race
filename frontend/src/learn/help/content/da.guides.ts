@@ -407,7 +407,8 @@ export const guides: HelpContent['guides'] = {
             'Indtil tilmeldingsfristen ændrer du din tilmelding, så meget du vil, med ”[[event.registration.club.action.edit]]”. Hvad der er tilmeldt, står under ”[[event.registration.entries.title]]” på samme kort.',
             'Forlader du guiden, før du sender, gemmer denne enhed det indtastede i to uger. Næste gang du åbner den, tilbyder appen ”[[event.registration.draft.resume]]”.',
             'Efter tilmeldingsfristen er tilmeldte hold bindende. Flere hold koster gebyret for eftertilmelding, og ikke alle konkurrencer tager imod eftertilmeldinger.',
-            'Fakturaen kommer pr. e-mail til din klubs konti, så snart arrangementet opretter den.',
+            'Fakturaen kommer pr. e-mail til din klubs konti, så snart arrangementet opretter den. I arrangementet står den under ”[[invoice.invoices]]”: ”[[invoice.download]]” åbner den, og ved siden af står ”[[invoice.payment.paid]]” eller ”[[invoice.payment.open]]”.',
+            'Kort før og under arrangementet viser det samme kort under ”[[event.registration.raceDay.title]]”, hvornår dine både starter, med hvilket startnummer, og bagefter deres resultater.',
             'Den tilmeldende klub står ikke på nogen lister. Der vises klubberne for personerne i båden.',
         ],
         keywords:
@@ -781,7 +782,7 @@ export const guides: HelpContent['guides'] = {
         summary: 'Så atleterne kan se deres tidsplan i deres egen konto.',
         steps: [
             'Som klub: Åbn ”[[navigation.titles.myClub]]” og menuen ”[[personLink.club.menu]]” ved personen.',
-            'Vælg ”[[personLink.club.invite]]”. Personen får en e-mail til den adresse, der er angivet ved personen.',
+            'Vælg ”[[personLink.club.invite]]”. Personen får en e-mail til den adresse, der er angivet ved personen. Mangler adressen, fører ”[[personLink.club.addEmail]]” direkte til at indtaste den.',
             'Som inviteret person: Åbn linket, log ind eller opret en konto, og bekræft.',
             'Under ”[[user.settings.profile]]” › ”[[personLink.own.title]]” står din post nu med vejen til ”[[myEvent.tab]]”.',
         ],

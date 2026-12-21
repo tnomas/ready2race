@@ -399,7 +399,8 @@ export const guides: HelpContent['guides'] = {
             'Bis zum Meldeschluss ändern Sie Ihre Meldung beliebig mit „[[event.registration.club.action.edit]]“. Was gemeldet ist, steht unter „[[event.registration.entries.title]]“ auf derselben Karte.',
             'Verlassen Sie den Assistenten vor dem Absenden, bewahrt dieses Gerät Ihre Eingaben zwei Wochen auf. Beim nächsten Öffnen bietet die App „[[event.registration.draft.resume]]“ an.',
             'Nach dem Meldeschluss sind gemeldete Teams verbindlich. Weitere Teams kosten das Nachmeldegeld, und nicht jeder Wettkampf nimmt Nachmeldungen an.',
-            'Die Rechnung kommt per E-Mail an die Konten Ihres Vereins, sobald die Veranstaltung sie erstellt.',
+            'Die Rechnung kommt per E-Mail an die Konten Ihres Vereins, sobald die Veranstaltung sie erstellt. In der Veranstaltung steht sie unter „[[invoice.invoices]]“: „[[invoice.download]]“ öffnet sie, daneben steht „[[invoice.payment.paid]]“ oder „[[invoice.payment.open]]“.',
+            'Kurz vor und während der Veranstaltung zeigt dieselbe Karte unter „[[event.registration.raceDay.title]]“, wann Ihre Boote starten, mit welcher Startnummer, und danach ihre Ergebnisse.',
             'Der meldende Verein erscheint nirgends auf Listen. Gezeigt werden die Vereine der Personen im Boot.',
         ],
         keywords:
@@ -769,7 +770,7 @@ export const guides: HelpContent['guides'] = {
         summary: 'Damit Athletinnen und Athleten ihren Zeitplan im eigenen Konto sehen.',
         steps: [
             'Als Verein: Öffnen Sie „[[navigation.titles.myClub]]“ und an der Person das Menü „[[personLink.club.menu]]“.',
-            'Wählen Sie „[[personLink.club.invite]]“. Die Person bekommt eine E-Mail an die Adresse, die an ihr eingetragen ist.',
+            'Wählen Sie „[[personLink.club.invite]]“. Die Person bekommt eine E-Mail an die Adresse, die an ihr eingetragen ist. Fehlt die Adresse, führt „[[personLink.club.addEmail]]“ direkt zum Eintragen.',
             'Als eingeladene Person: Öffnen Sie den Link, melden Sie sich an oder legen Sie ein Konto an, und bestätigen Sie.',
             'Unter „[[user.settings.profile]]“ › „[[personLink.own.title]]“ steht jetzt Ihr Eintrag mit dem Weg zu „[[myEvent.tab]]“.',
         ],
