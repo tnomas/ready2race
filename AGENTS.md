@@ -542,6 +542,12 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 - **Parallele Maven-Builds** im selben `target/` zerstören den Kotlin-Inkrementalcache. Vorher
   `pgrep -f classworlds.launcher.Launcher`. Bei `CorruptedException`/`NoClassDefFoundError` erst
   `clean`, dann Fehler suchen.
+- **Zweites Backend gegen dieselbe Datenbank:** Jeder Start führt `afterMigrate.sql` aus und baut alle Views neu.
+  Hat sich dabei eine View geändert (neue Spalte), scheitert im schon laufenden Backend je Verbindung die nächste
+  Abfrage darauf mit `cached plan must not change result type`, die Verbindung gilt als defekt, die Anfrage
+  antwortet 500 (`Connection is closed`); die Wiederholung gelingt. Das ist kein zu kleiner Pool. Ein zweites
+  Backend mit Schema- oder View-Änderung deshalb gegen eine eigene Datenbank starten oder das erste danach neu
+  starten; im Betrieb läuft genau eine Instanz je Datenbank.
 - **Nach jedem Merge Backend neu bauen und starten.** Vite serviert Quelltext live, das Jar nicht;
   fehlende DTO-Felder rendern still als Leerstring.
 - **`.env` ist für Agenten gesperrt** (Hook blockt sed/grep darauf, `cp` geht). Session für Browser-Tests
