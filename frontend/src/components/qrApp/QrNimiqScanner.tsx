@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
-import {Alert, AlertTitle, Box, Button, Stack} from '@mui/material'
+import {Alert, AlertTitle, Box, Button, Stack, Typography} from '@mui/material'
+import VideocamOffIcon from '@mui/icons-material/VideocamOff'
 import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
 import Select from '@mui/material/Select'
@@ -25,6 +26,9 @@ const QrNimiqScanner = (props: {callback: (qrCodeContent: string) => void}) => {
     // eine Meldung statt eines stillen schwarzen Bildes; der Zähler stößt über die
     // Effekt-Abhängigkeiten einen manuellen Neustart an.
     const [cameraFailed, setCameraFailed] = useState(false)
+    // Läuft das Bild? Bis dahin steht im Rahmen, dass die Kamera startet – ein leerer weißer Kasten
+    // sah aus wie ein Fehler, und niemand wusste, ob Warten hilft.
+    const [cameraRunning, setCameraRunning] = useState(false)
     const [restartCount, setRestartCount] = useState(0)
     const videoRef = useRef<HTMLVideoElement>(null)
     const scannerRef = useRef<QrScanner | null>(null)
@@ -110,6 +114,7 @@ const QrNimiqScanner = (props: {callback: (qrCodeContent: string) => void}) => {
             if (cancelled) return
             if (outcome === 'started') {
                 setCameraFailed(false)
+                setCameraRunning(true)
                 // Das Select soll die tatsächlich aktive Kamera anzeigen, auch wenn
                 // das Betriebssystem sie gewählt hat.
                 const stream = video.srcObject instanceof MediaStream ? video.srcObject : null
@@ -128,6 +133,7 @@ const QrNimiqScanner = (props: {callback: (qrCodeContent: string) => void}) => {
             // frei; die Bibliothek verwirft dadurch auch einen Stream, den ein noch
             // laufender Start erst danach erhält.
             cancelled = true
+            setCameraRunning(false)
             scannerRef.current = null
             scanner.stop()
             void runPromise.finally(() => scanner.destroy())
@@ -143,8 +149,12 @@ const QrNimiqScanner = (props: {callback: (qrCodeContent: string) => void}) => {
                 Behälter bleibt auch ohne Bild stehen: das Videoelement trägt den Scanner. */}
             <Box
                 sx={{
+                    position: 'relative',
                     width: 1,
                     maxWidth: 'min(100%, 70vh)',
+                    // Hält den Platz, solange noch kein Bild da ist: Die Knöpfe darunter springen
+                    // nicht, wenn die Kamera anläuft.
+                    minHeight: cameraRunning ? 0 : 200,
                     display: 'flex',
                     overflow: 'hidden',
                     borderRadius: 1.5,
@@ -153,7 +163,31 @@ const QrNimiqScanner = (props: {callback: (qrCodeContent: string) => void}) => {
                     bgcolor: 'background.paper',
                 }}>
                 <video ref={videoRef} style={{width: '100%', display: 'block'}} muted playsInline />
+                {!cameraRunning && (
+                    <Stack
+                        role="status"
+                        spacing={1}
+                        sx={{
+                            position: 'absolute',
+                            inset: 0,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            px: 2,
+                            textAlign: 'center',
+                            color: 'text.secondary',
+                        }}>
+                        {cameraFailed && <VideocamOffIcon aria-hidden sx={{fontSize: 40}} />}
+                        <Typography>
+                            {cameraFailed ? t('qrScanner.off') : t('qrScanner.starting')}
+                        </Typography>
+                    </Stack>
+                )}
             </Box>
+            {cameraRunning && (
+                <Typography color="text.secondary" sx={{width: 1, textAlign: 'center'}}>
+                    {t('qrScanner.hint')}
+                </Typography>
+            )}
             {cameraFailed && (
                 <Stack spacing={2} sx={{width: 1}}>
                     <Alert severity="error">

@@ -166,12 +166,13 @@ const SpeakerMatchPanel = ({
                 py: 0.25,
                 px: 1,
                 whiteSpace: 'nowrap',
+                textTransform: 'none',
                 '&.Mui-selected': {
                     color: colors.running,
                     bgcolor: `${colors.running}22`,
                 },
             }}>
-            ● {t('speaker.dashboard.followLive')}
+            ● {t(followLive ? 'speaker.dashboard.followingLive' : 'speaker.dashboard.followLive')}
         </ToggleButton>
     )
 

@@ -4420,8 +4420,9 @@
         "message": "Dette armbånd hører til et andet stævne{{name}}."
       },
       "unknown": {
+        "cardTitle": "Dette armbånd tilhører endnu ingen",
         "title": "Ukendt armbånd",
-        "message": "Dette armbånd er endnu ikke tildelt nogen. Send personen til armbåndsudleveringen i stævnekontoret."
+        "message": "Derfor kan intet krydses af her. Send personen til armbåndsudleveringen i stævnekontoret – der bliver armbåndet tildelt."
       }
     },
     "stations": {

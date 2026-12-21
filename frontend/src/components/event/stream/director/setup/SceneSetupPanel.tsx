@@ -1,5 +1,13 @@
 import {useEffect, useState} from 'react'
-import {Button, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography} from '@mui/material'
+import {
+    Box,
+    Button,
+    Stack,
+    TextField,
+    ToggleButton,
+    ToggleButtonGroup,
+    Typography,
+} from '@mui/material'
 import DeleteOutline from '@mui/icons-material/DeleteOutline'
 import LinkIcon from '@mui/icons-material/Link'
 import {useTranslation} from 'react-i18next'
@@ -89,8 +97,11 @@ const SceneSetupPanel = ({scene, busy, onSave, onShare, onDelete}: Props) => {
                     sx={{cursor: 'pointer'}}>
                     {t('event.stream.director.shareLink')}
                 </Button>
+                {/* Löschen steht abgesetzt am anderen Ende der Zeile, nicht neben der Hauptaktion. */}
+                <Box sx={{flex: 1}} />
                 <Button
                     color={'error'}
+                    size={'small'}
                     startIcon={<DeleteOutline />}
                     disabled={busy}
                     onClick={onDelete}

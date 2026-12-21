@@ -1,4 +1,4 @@
-import {Alert, Stack} from '@mui/material'
+import {Alert, Button, Stack} from '@mui/material'
 import {useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {QrCodeAppuserResponse} from '@api/types.gen.ts'
@@ -56,6 +56,15 @@ export const UserActions = ({eventId, qrCodeId, response, mode, canRemove, onDon
             )}
             {(mode === 'APP_COMPETITION_CHECK' || mode === 'APP_EVENT_REQUIREMENT') && (
                 <Alert severity="info">{t('app.result.helperBandNothingToDo')}</Alert>
+            )}
+            {mode !== 'APP_CATERER' && (
+                <Button
+                    variant={mode === 'APP_QR_MANAGEMENT' ? 'outlined' : 'contained'}
+                    size="large"
+                    fullWidth
+                    onClick={onDone}>
+                    {t('app.result.next')}
+                </Button>
             )}
             {canRemove && (
                 <RemoveBandButton

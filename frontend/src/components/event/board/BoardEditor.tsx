@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import {
+    Alert,
     Box,
     Button,
     Card,
@@ -48,6 +49,14 @@ import {
     tileColor,
 } from './boardView'
 import {useAppActive} from '../../../pages/event/useAppActive.ts'
+import {
+    BOARD_TEMPLATE_IDS,
+    boardContent,
+    boardTemplate,
+    BoardTemplateId,
+    matchElement,
+} from './boardTemplates.ts'
+import {useBoardPartLabel} from './boardPartLabel.ts'
 
 /** Grenzen wie im Backend (BoardLimits) — die Maske soll zeigen, was tatsächlich gilt. */
 const MAX_OFFSET = 6
@@ -58,15 +67,7 @@ const MAX_COLUMNS = 4
 const MAX_TILES = 16
 const MAX_ROW_SPAN = 3
 
-const defaultElement = (): BoardElement => ({
-    type: 'MATCH',
-    offset: 0,
-    showCrew: true,
-    showCountdown: true,
-    showTimes: true,
-    contrastColors: true,
-    autoFit: true,
-})
+const defaultElement = (): BoardElement => matchElement(0)
 
 const defaultTile = (): BoardTile => ({
     rotationIntervalSeconds: 10,
@@ -133,20 +134,36 @@ const BoardEditor = ({eventId, board, onSubmit, onCancel}: BoardEditorProps) => 
     const livestreamActive = useAppActive('livestream')
     const materialActive = useAppActive('material')
 
-    const [name, setName] = useState(board?.name ?? '')
+    // Ein neues Board heißt zunächst wie seine Vorlage; sobald jemand selbst tippt, bleibt der Name.
+    const [name, setNameState] = useState(board?.name ?? t('event.boards.template.dock.name'))
+    const [nameTouched, setNameTouched] = useState(board !== null)
+    const setName = (value: string) => {
+        setNameTouched(true)
+        setNameState(value)
+    }
 
     // Die wählbaren Ehrungen (je Wettkampf und Wertung eine) — nur im Editor geladen,
     // die öffentliche Anzeige bekommt die aufgelösten Podien über die Board-Antwort.
     const {data: ceremonies} = useFetch(signal => getAwardCeremonies({signal, path: {eventId}}), {
         deps: [eventId],
     })
-    const [config, setConfig] = useState<BoardConfig>(
-        board?.config ?? {
-            columns: 3,
-            refreshIntervalSeconds: 15,
-            tiles: [defaultTile(), defaultTile(), defaultTile()],
-        },
+    // Ein neues Board beginnt mit der Vorlage „Am Steg“ (drei verschiedene Plätze der
+    // Laufreihenfolge), nicht mit drei gleichen Kacheln.
+    const [template, setTemplate] = useState<BoardTemplateId | null>(board ? null : 'dock')
+    const [config, setConfigState] = useState<BoardConfig>(
+        () => board?.config ?? boardTemplate('dock'),
     )
+    // Jede Änderung von Hand löst die Vorlage: Sie ist dann nur noch der Ausgangspunkt.
+    const setConfig = (next: BoardConfig) => {
+        setTemplate(null)
+        setConfigState(next)
+    }
+    const chooseTemplate = (id: BoardTemplateId) => {
+        setTemplate(id)
+        setConfigState(boardTemplate(id))
+        if (!nameTouched) setNameState(t(`event.boards.template.${id}.name`))
+    }
+    const repeated = boardContent(config).repeated
 
     // Wirksame Spaltenzahl wie auf der Bühne (boardColumns): ein Sprecher-Board oder
     // Stream-Overlay rendert immer 1×1-vollflächig. `config.columns` bleibt dabei bewusst
@@ -222,6 +239,8 @@ const BoardEditor = ({eventId, board, onSubmit, onCancel}: BoardEditorProps) => 
             : offset > 0
               ? t('event.boards.element.offsetAfter', {count: offset})
               : t('event.boards.element.offsetBefore', {count: -offset})
+
+    const partLabel = useBoardPartLabel()
 
     const booleanOption = (
         tileIndex: number,
@@ -774,6 +793,63 @@ const BoardEditor = ({eventId, board, onSubmit, onCancel}: BoardEditorProps) => 
                         required
                         fullWidth
                     />
+
+                    {/* Nur beim Anlegen: eine fertige Anzeige als Ausgangspunkt. */}
+                    {!board && (
+                        <Box>
+                            <Typography gutterBottom>{t('event.boards.template.label')}</Typography>
+                            <Box
+                                sx={{
+                                    display: 'grid',
+                                    gap: 1,
+                                    gridTemplateColumns: {
+                                        xs: '1fr',
+                                        sm: 'repeat(2, 1fr)',
+                                        lg: 'repeat(4, 1fr)',
+                                    },
+                                }}>
+                                {BOARD_TEMPLATE_IDS.map(id => (
+                                    <Button
+                                        key={id}
+                                        variant="outlined"
+                                        color={template === id ? 'primary' : 'inherit'}
+                                        aria-pressed={template === id}
+                                        onClick={() => chooseTemplate(id)}
+                                        sx={{
+                                            display: 'block',
+                                            textAlign: 'left',
+                                            textTransform: 'none',
+                                            py: 1,
+                                            borderWidth: template === id ? 2 : 1,
+                                            borderColor:
+                                                template === id ? 'primary.main' : 'divider',
+                                            cursor: 'pointer',
+                                        }}>
+                                        <Typography
+                                            component="span"
+                                            sx={{display: 'block', fontWeight: 600}}>
+                                            {t(`event.boards.template.${id}.name`)}
+                                        </Typography>
+                                        <Typography
+                                            component="span"
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{display: 'block'}}>
+                                            {t(`event.boards.template.${id}.description`)}
+                                        </Typography>
+                                    </Button>
+                                ))}
+                            </Box>
+                        </Box>
+                    )}
+
+                    {repeated.length > 0 && (
+                        <Alert severity="warning">
+                            {t('event.boards.repeated', {
+                                what: repeated.map(partLabel).join(', '),
+                            })}
+                        </Alert>
+                    )}
 
                     <Stack direction="row" gap={4} alignItems="center" flexWrap="wrap">
                         {/* Solange die Sprecher-Kachel das Board füllt, ist die Spaltenwahl

@@ -20,3 +20,24 @@ export const parseBandCode = (content: string): string | null => {
     }
     return null
 }
+
+/** Länge der Kennung ohne Bindestriche. */
+export const BAND_CODE_LENGTH = 32
+
+export type BandInputProblem =
+    /** Zeichen, die in keiner Kennung vorkommen (etwa ein Name oder eine Startnummer mit Text). */
+    | {kind: 'chars'}
+    /** Nur erlaubte Zeichen, aber nicht die volle Länge; `count` zählt ohne Bindestriche. */
+    | {kind: 'length'; count: number}
+
+/**
+ * Warum eine Handeingabe kein Band-Code ist – damit die Meldung sagt, was erwartet wird, statt nur
+ * „ungültig“. Für leere und gültige Eingaben gibt es nichts zu sagen (null).
+ */
+export const bandInputProblem = (content: string): BandInputProblem | null => {
+    const text = content.trim()
+    if (text === '' || parseBandCode(text) !== null) return null
+    const bare = text.replace(/-/g, '')
+    if (!/^[0-9a-fA-F]+$/.test(bare)) return {kind: 'chars'}
+    return {kind: 'length', count: bare.length}
+}

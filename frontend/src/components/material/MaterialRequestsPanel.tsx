@@ -256,9 +256,14 @@ const MaterialRequestsPanel = ({eventId, providerId, overview, canWrite, reload}
                     dense
                     icon={<InboxOutlined />}
                     title={
-                        filter === 'OPEN'
-                            ? t('material.requests.noneOpen')
-                            : t('material.requests.none')
+                        requests.length === 0
+                            ? t('material.requests.noneYet')
+                            : filter === 'OPEN'
+                              ? t('material.requests.noneOpen')
+                              : t('material.requests.none')
+                    }
+                    description={
+                        requests.length === 0 ? t('material.requests.noneYetHint') : undefined
                     }
                 />
             ) : (

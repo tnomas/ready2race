@@ -119,10 +119,9 @@ const SelectMaterialEventPage = () => {
                                 <Chip
                                     size={'small'}
                                     variant={'outlined'}
-                                    color={event.requestsClosed ? 'default' : 'success'}
                                     label={
                                         event.requestsClosed
-                                            ? t('event.material.closed')
+                                            ? t('material.dashboard.closed')
                                             : t('material.events.open')
                                     }
                                 />

@@ -68,12 +68,17 @@ const TimingStationList = ({heading}: Props) => {
     const stationCard = (station: TimingStationDto) => {
         const Icon = TYPE_ICONS[station.type] ?? PlaceIcon
         const last = station.id === lastStation
+        // „Start / Start“ sagt nichts: Die Art steht nur da, wenn der Name sie nicht schon nennt.
+        const typeLabel = t(`timing.station.types.${station.type}`)
+        const description = station.name.toLocaleLowerCase().includes(typeLabel.toLocaleLowerCase())
+            ? undefined
+            : typeLabel
         return (
             <AppEntryCard
                 key={station.id}
                 icon={<Icon />}
                 title={station.name}
-                description={t(`timing.station.types.${station.type}`)}
+                description={description}
                 badge={last ? t('app.stations.lastUsed') : undefined}
                 highlighted={last}
                 onClick={() => openStation(station)}

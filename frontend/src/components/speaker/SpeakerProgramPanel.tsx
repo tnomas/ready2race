@@ -133,6 +133,8 @@ const SpeakerProgramPanel = ({
                             borderColor: colors.border,
                             py: 0.25,
                             px: 1,
+                            // Satzschreibung wie überall, keine Versalien.
+                            textTransform: 'none',
                             '&.Mui-selected': {color: colors.text, bgcolor: colors.panelHover},
                         },
                     }}>
@@ -200,7 +202,12 @@ const SpeakerProgramPanel = ({
                         spacing={0.5}
                         flexWrap={'wrap'}
                         useFlexGap
+                        alignItems={'center'}
                         sx={{mt: 1}}>
+                        {/* Die Chips sind Filter, keine Legende – das sagt erst dieses Wort. */}
+                        <Typography variant={'caption'} sx={{color: colors.textSecondary}}>
+                            {t('speaker.program.filterLabel')}
+                        </Typography>
                         {(['UPCOMING', 'RUNNING', 'FINISHED'] as const).map(status => {
                             const count = matches.filter(match => match.status === status).length
                             return (
@@ -213,6 +220,7 @@ const SpeakerProgramPanel = ({
                                             current === status ? null : status,
                                         )
                                     }
+                                    aria-pressed={statusFilter === status}
                                     variant={statusFilter === status ? 'filled' : 'outlined'}
                                     sx={{
                                         color: statusColorOf(colors, status),
@@ -227,6 +235,13 @@ const SpeakerProgramPanel = ({
                             )
                         })}
                     </Stack>
+                )}
+                {(badges.doubleStarts.size > 0 || badges.medals.size > 0) && (
+                    <Typography
+                        variant={'caption'}
+                        sx={{color: colors.textSecondary, display: 'block', mt: 0.5}}>
+                        {t('speaker.program.legend')}
+                    </Typography>
                 )}
             </Box>
             {filtered.length === 0 ? (

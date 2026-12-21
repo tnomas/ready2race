@@ -145,6 +145,11 @@ const ParticipantAssignment: React.FC<ParticipantAssignmentProps> = ({
                                         </Box>
                                     ))}
                                     disabled={participant.qrCodeValue !== undefined}
+                                    badge={
+                                        participant.qrCodeValue !== undefined
+                                            ? t('qrAssign.hasBand')
+                                            : undefined
+                                    }
                                     onClick={() =>
                                         !participant.qrCodeValue && onSelectParticipant(participant)
                                     }

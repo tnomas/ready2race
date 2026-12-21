@@ -4420,8 +4420,9 @@
         "message": "This wristband belongs to another event{{name}}."
       },
       "unknown": {
+        "cardTitle": "This wristband belongs to no one yet",
         "title": "Unknown wristband",
-        "message": "This wristband is not assigned to anyone yet. Send the person to the wristband desk at the race office."
+        "message": "So nothing can be ticked off here. Send the person to the wristband desk at the race office – the wristband is assigned there."
       }
     },
     "stations": {

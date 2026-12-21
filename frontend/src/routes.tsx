@@ -167,6 +167,7 @@ const MyAssignmentsPage = lazyPage(() => import('./pages/app/MyAssignmentsPage.t
 const ScanResultPage = lazyPage(() => import('./pages/app/ScanResultPage.tsx'))
 const SettingsPage = lazyPage(() => import('./pages/app/SettingsPage.tsx'))
 const ForbiddenPage = lazyPage(() => import('./pages/app/ForbiddenPage.tsx'))
+const AppHelpPage = lazyPage(() => import('./pages/app/AppHelpPage.tsx'))
 const AppDashboardPage = lazyPage(() => import('./pages/app/AppDashboardPage.tsx'))
 const EventRegistrationPage = lazyPage(
     () => import('./pages/eventRegistration/EventRegistrationPage.tsx'),
@@ -1116,6 +1117,14 @@ export const appForbiddenRoute = createRoute({
     component: ForbiddenPage,
 })
 
+// Die Hilfe der Helfer-App braucht weder Anmeldung noch Veranstaltung: Sie muss gerade dann
+// erreichbar sein, wenn jemand nicht weiterkommt.
+export const appHelpRoute = createRoute({
+    getParentRoute: () => appRoute,
+    path: 'hilfe',
+    component: AppHelpPage,
+})
+
 export const appEventChoiceRoute = createRoute({
     getParentRoute: () => appRoute,
     path: 'veranstaltung',
@@ -1567,6 +1576,7 @@ const routeTree = rootRoute.addChildren([
         appIndexRoute,
         appLoginRoute,
         appForbiddenRoute,
+        appHelpRoute,
         appEventChoiceRoute,
         appStartRoute,
         appScanRoute,

@@ -38,3 +38,41 @@ export const sortOpenTasks = <T extends TaskSortable>(tasks: T[]): T[] =>
         else if (b.dueDate) return 1
         return a.name.localeCompare(b.name)
     })
+
+/**
+ * Der eine Satz über den eigenen Tag: was jetzt dran ist, sonst wann es weitergeht. `sameDay` sagt, ob
+ * die Uhrzeit allein reicht („bis 14:30“) oder der Tag dazugehört.
+ */
+export type ShiftSummary<S> =
+    | {kind: 'now'; shift: S}
+    | {kind: 'next'; shift: S; sameDay: boolean}
+    | {kind: 'none'}
+
+export const summarizeShifts = <S extends ShiftTimes>(
+    groups: Record<ShiftPhase, S[]>,
+    now: Date,
+): ShiftSummary<S> => {
+    if (groups.now.length > 0) return {kind: 'now', shift: groups.now[0]}
+    if (groups.next.length > 0) {
+        const shift = groups.next[0]
+        const start = new Date(shift.timeFrom)
+        const sameDay =
+            start.getFullYear() === now.getFullYear() &&
+            start.getMonth() === now.getMonth() &&
+            start.getDate() === now.getDate()
+        return {kind: 'next', shift, sameDay}
+    }
+    return {kind: 'none'}
+}
+
+/** Trennt, was zur gewählten Veranstaltung gehört, von allem anderen; die Reihenfolge bleibt. */
+export const splitByEvent = <T extends {event: string}>(
+    items: T[],
+    eventId: string | undefined,
+): {here: T[]; elsewhere: T[]} => {
+    if (eventId === undefined) return {here: items, elsewhere: []}
+    return {
+        here: items.filter(item => item.event === eventId),
+        elsewhere: items.filter(item => item.event !== eventId),
+    }
+}

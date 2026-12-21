@@ -1,4 +1,4 @@
-import {Alert, Stack} from '@mui/material'
+import {Alert, Button, Stack} from '@mui/material'
 import {Cancel} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {QrCodeParticipantResponse} from '@api/types.gen.ts'
@@ -75,6 +75,12 @@ export const ParticipantActions = ({
             )}
             {mode === 'APP_EVENT_REQUIREMENT' && participantId && (
                 <ParticipantRequirements eventId={eventId} participantId={participantId} />
+            )}
+            {/* Beim An- und Abmelden bringt `TeamCheckInOut` seinen eigenen Weg zurück mit. */}
+            {mode !== 'APP_COMPETITION_CHECK' && (
+                <Button variant="outlined" size="large" fullWidth onClick={onDone}>
+                    {t('app.result.next')}
+                </Button>
             )}
             {canRemove && (
                 <RemoveBandButton

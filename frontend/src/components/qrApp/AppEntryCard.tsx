@@ -78,7 +78,14 @@ const AppEntryCard = ({icon, title, description, badge, highlighted, disabled, o
                     </Typography>
                 )}
             </Stack>
-            {badge && <Chip size="small" color="primary" label={badge} sx={{flexShrink: 0}} />}
+            {badge && (
+                <Chip
+                    size="small"
+                    color={disabled ? 'default' : 'primary'}
+                    label={badge}
+                    sx={{flexShrink: 0}}
+                />
+            )}
             {!disabled && <ChevronRightIcon sx={{color: 'text.secondary', flexShrink: 0}} />}
         </CardActionArea>
     </Card>

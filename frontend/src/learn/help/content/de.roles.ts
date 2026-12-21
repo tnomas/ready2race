@@ -77,13 +77,13 @@ export const roles: HelpContent['roles'] = {
         ],
         during: [
             'Kommen Sie mit geladenem Handy. Erlauben Sie den Zugriff auf die Kamera.',
-            'Scannen Sie das Band, lesen Sie, was die App anzeigt, und bestätigen Sie.',
+            'Scannen Sie das Band, lesen Sie Namen und Zustand, und bestätigen Sie mit dem großen Knopf.',
             'Unklarer Fall? Schicken Sie die Person zur Meldestelle, statt zu raten.',
         ],
         after: ['Melden Sie sich ab, wenn Sie ein geliehenes Gerät zurückgeben.'],
         pitfalls: [
-            'Die App fragt beim ersten Scan, was Sie tun. Prüfen Sie oben den Modus, wenn Sie die Aufgabe wechseln.',
-            'Ohne Netz geht der Check-in nicht. Zeitnahme-Posten sichern ihre Zeiten dagegen auf dem Gerät.',
+            'Über der Kamera steht, wofür Sie scannen („Aufgabe: …“). Prüfen Sie die Zeile, wenn Sie den Platz wechseln.',
+            'Ohne Netz geht der Check-in nicht; die App meldet „[[app.offline.title]]“. Zeitnahme-Posten sichern ihre Zeiten dagegen auf dem Gerät.',
         ],
         keywords: 'ehrenamt freiwillige volunteer checkin posten scannen',
     },

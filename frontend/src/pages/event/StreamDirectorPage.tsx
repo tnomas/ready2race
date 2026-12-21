@@ -548,27 +548,6 @@ const DirectorScene = ({
                     <Stack
                         spacing={1.5}
                         sx={{minHeight: {md: 0}, overflowY: {md: 'auto'}, pr: {md: 0.5}}}>
-                        <Section>
-                            <DirectorTrialPanel
-                                trialMode={view?.trialMode ?? scene.trialMode}
-                                trialPhase={view?.trialPhase ?? scene.trialPhase}
-                                canEdit={canEdit}
-                                busy={trialBusy}
-                                // Einschalten fragt nach: die Bühne zeigt dann einen Demo-Lauf —
-                                // auf einer Szene, die gerade gesendet wird, sähe das Publikum ihn.
-                                // Ausschalten (zurück zu echten Daten) geht ohne Rückfrage.
-                                onToggle={on =>
-                                    on
-                                        ? confirmAction(() => void toggleTrialMode(true), {
-                                              content: t('event.stream.director.trial.confirmOn'),
-                                              okText: t('event.stream.director.trial.confirmOk'),
-                                          })
-                                        : void toggleTrialMode(false)
-                                }
-                                onPhase={phase => void setTrialPhase(phase)}
-                            />
-                        </Section>
-
                         <Section title={t('event.stream.director.scene')}>
                             {setup ? (
                                 <SceneSetupPanel
@@ -588,6 +567,14 @@ const DirectorScene = ({
                                             {t('event.stream.director.shareLink')}
                                         </Button>
                                     )}
+                                    {canEdit && (
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            sx={{flexBasis: '100%'}}>
+                                            {t('event.stream.director.shareLinkHint')}
+                                        </Typography>
+                                    )}
                                     {!canEdit && (
                                         <Typography variant="caption" color="text.secondary">
                                             {scene.name}
@@ -595,6 +582,27 @@ const DirectorScene = ({
                                     )}
                                 </Stack>
                             )}
+                        </Section>
+
+                        <Section>
+                            <DirectorTrialPanel
+                                trialMode={view?.trialMode ?? scene.trialMode}
+                                trialPhase={view?.trialPhase ?? scene.trialPhase}
+                                canEdit={canEdit}
+                                busy={trialBusy}
+                                // Einschalten fragt nach: die Bühne zeigt dann einen Demo-Lauf —
+                                // auf einer Szene, die gerade gesendet wird, sähe das Publikum ihn.
+                                // Ausschalten (zurück zu echten Daten) geht ohne Rückfrage.
+                                onToggle={on =>
+                                    on
+                                        ? confirmAction(() => void toggleTrialMode(true), {
+                                              content: t('event.stream.director.trial.confirmOn'),
+                                              okText: t('event.stream.director.trial.confirmOk'),
+                                          })
+                                        : void toggleTrialMode(false)
+                                }
+                                onPhase={phase => void setTrialPhase(phase)}
+                            />
                         </Section>
                     </Stack>
                 </Stack>

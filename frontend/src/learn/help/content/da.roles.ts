@@ -76,13 +76,13 @@ export const roles: HelpContent['roles'] = {
         ],
         during: [
             'Kom med en opladet telefon. Giv adgang til kameraet.',
-            'Scan armbåndet, læs, hvad appen viser, og bekræft.',
+            'Scan armbåndet, læs navn og tilstand, og bekræft med den store knap.',
             'Uklart tilfælde? Send personen til tilmeldingskontoret i stedet for at gætte.',
         ],
         after: ['Log ud, når du afleverer en lånt enhed.'],
         pitfalls: [
-            'Appen spørger ved det første scan, hvad du laver. Tjek tilstanden øverst, når du skifter opgave.',
-            'Uden net virker check-in ikke. Tidtagningsposter gemmer derimod deres tider på enheden.',
+            'Over kameraet står, hvad du scanner for (”Opgave: …”). Tjek linjen, når du skifter plads.',
+            'Uden net virker check-in ikke; appen viser ”[[app.offline.title]]”. Tidtagningsposter gemmer derimod deres tider på enheden.',
         ],
         keywords: 'frivillig frivillige official volunteer checkin post scanne',
     },

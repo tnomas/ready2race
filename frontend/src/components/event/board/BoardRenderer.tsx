@@ -54,8 +54,10 @@ const BoardRenderer = ({view, now}: BoardRendererProps) => {
                 display: 'flex',
                 flexDirection: 'column',
             }}>
-            {/* Der veranstaltungsweite Hinweis über dem Raster, schmal — die Kacheln darunter
-                teilen sich die restliche Höhe, das immer aktive Raster bleibt gewahrt. */}
+            {/* Der veranstaltungsweite Hinweis über dem Raster — die Kacheln darunter teilen sich
+                die restliche Höhe, das immer aktive Raster bleibt gewahrt. Die Schrift wächst mit
+                dem Bildschirm: Ein Hinweis für alle (Wetter, Unterbrechung) muss am Fernseher aus
+                zehn Metern lesbar sein, die 14 px der Verwaltung sind es nicht. */}
             <EventNoticeBanner
                 notice={view.notice}
                 dense
@@ -63,6 +65,18 @@ const BoardRenderer = ({view, now}: BoardRendererProps) => {
                     mx: 'clamp(0.5rem, 1vw, 1.5rem)',
                     mt: 'clamp(0.5rem, 1vw, 1.5rem)',
                     justifyContent: 'center',
+                    fontSize: 'clamp(1rem, 1.9vw, 3rem)',
+                    fontWeight: 700,
+                    lineHeight: 1.25,
+                    color: 'text.primary',
+                    py: 'clamp(0.25rem, 0.5vw, 0.9rem)',
+                    '& .MuiAlert-icon': {
+                        fontSize: '1.3em',
+                        py: 0,
+                        mr: '0.5em',
+                        alignItems: 'center',
+                    },
+                    '& .MuiAlert-message': {py: 0, overflow: 'visible'},
                 }}
             />
             <Box

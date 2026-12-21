@@ -6,6 +6,7 @@ import {useSnackbar} from 'notistack'
 import {useTranslation} from 'react-i18next'
 import {AppSessionProvider} from '@contexts/app/AppSessionContext.tsx'
 import {useRegisterAppSW} from '@pwa/registerAppSW.ts'
+import AppOfflineBanner from '@components/qrApp/AppOfflineBanner.tsx'
 import {TouchThemeScope} from '../theme/AdminThemeScope.tsx'
 
 const AppLayout = () => {
@@ -65,6 +66,7 @@ const AppSurface = ({children}: PropsWithChildren) => (
                     display: 'flex',
                     flexDirection: 'column',
                 }}>
+                <AppOfflineBanner />
                 {children}
             </Box>
         </Container>

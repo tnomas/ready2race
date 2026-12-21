@@ -39,6 +39,7 @@ const SettingsPage = () => {
             <AppPageHeader
                 title={t('app.settings.title')}
                 onBack={() => void navigate({to: '/app'})}
+                help
             />
             <Stack spacing={1}>
                 <AppSectionHeading>{t('app.settings.event.title')}</AppSectionHeading>

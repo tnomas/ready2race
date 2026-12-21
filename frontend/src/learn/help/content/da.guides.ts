@@ -293,10 +293,10 @@ export const guides: HelpContent['guides'] = {
         summary: 'Skærme på pladsen: løb, resultater, ur og meddelelser.',
         steps: [
             'Åbn [[apps.ids.boards.name]] › [[apps.areas.boards]].',
-            'Vælg ”[[event.boards.create]]”, og giv boardet et navn, for eksempel efter dets placering.',
-            'Tilføj felter, og arrangér dem. Fastlæg kolonner og opdateringsinterval.',
-            'Åbn boardet med ”[[event.boards.open]]”, og tjek det i fuld størrelse.',
-            'Vælg ”[[event.boards.share.action]]”, og åbn linket på skærmen på stedet. Skærmen behøver ingen konto.',
+            'Vælg ”[[event.boards.create]]” og en skabelon, for eksempel ”[[event.boards.template.dock.name]]”. Giv boardet et navn efter dets placering.',
+            'Tilpas felterne: hvert felt får sin egen position i løbsrækkefølgen eller et andet indhold. Fastlæg kolonner og opdateringsinterval.',
+            'Tjek boardet i fuld størrelse med ”[[event.boards.card.preview]]”.',
+            'Vælg ”[[event.boards.card.toScreen]]”, og åbn linket på skærmen på stedet. Skærmen behøver ingen konto.',
         ],
         notes: [
             'Hvert board har sit eget link. Med ”[[event.boards.share.revoke.action]]” bliver et link ugyldigt.',
@@ -312,7 +312,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Åbn [[apps.frame.settings]] og dér ”[[settings.nav.workplaces.director]]”. [[workplace.names.director]] åbner i sit eget vindue.',
             'Opret en scene, og placér grafikken på gitteret over forhåndsvisningen.',
-            'Indsæt scenen som browserkilde i dit streamingprogram. Linket til det får du i regien.',
+            'Indsæt scenen som browserkilde i dit streamingprogram. ”[[event.stream.director.shareLink]]” til venstre i regien giver dig linket.',
             'Slå ”[[event.stream.director.trial.title]]” til, og gå faserne i et løb igennem: startliste, startsekvens, løb, målgang.',
             'Slå ”[[event.stream.director.trial.title]]” fra igen før udsendelsen.',
         ],
@@ -656,11 +656,12 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Åbn appen ”[[apps.ids.speaker.name]]”. Boardet åbner i sit eget vindue.',
             'Tjek forbindelsen øverst: ”[[speaker.connection.live]]” betyder, at tilstanden kommer uden forsinkelse.',
-            'Vælg det løb, du taler om. Du ser hold, klubber, besætning og – under løbet – mellemstillingerne.',
+            'Vælg i programmet til venstre det løb, du taler om – eller lad ”[[speaker.dashboard.followingLive]]” være slået til, så viser midten selv det aktuelle løb. Du ser hold, klubber, besætning og – under løbet – mellemstillingerne.',
             'Tilpas størrelse og farver til din skærm via tandhjulet. Valget gælder kun på denne enhed.',
         ],
         notes: [
             'Du ser resultater, så snart de er indtastet – også før frigivelsen. Sådanne resultater er markeret. Annoncér dem som foreløbige.',
+            'Øverst står det næste løb med klokkeslæt og tiden indtil da. Når dagen er slut, står der, at alle løb er afsluttet.',
             'Speaker-boardet ændrer ingenting. Du kan ikke ødelægge noget.',
         ],
         keywords: 'speaker kommentator konferencier vært annoncering mikrofon højttaler oplæser',

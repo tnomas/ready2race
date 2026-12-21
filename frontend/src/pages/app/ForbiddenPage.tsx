@@ -16,7 +16,7 @@ const ForbiddenPage = () => {
 
     return (
         <AppColumn>
-            <AppPageHeader title={t('app.forbidden.title')} />
+            <AppPageHeader title={t('app.forbidden.title')} help />
             <Paper variant="outlined" sx={{p: 2}}>
                 <Stack direction="row" spacing={2} alignItems="center">
                     <BlockIcon

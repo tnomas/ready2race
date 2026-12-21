@@ -288,10 +288,10 @@ export const guides: HelpContent['guides'] = {
         summary: 'Anzeigen am Gelände: Läufe, Ergebnisse, Uhr und Hinweise.',
         steps: [
             'Öffnen Sie [[apps.ids.boards.name]] › [[apps.areas.boards]].',
-            'Wählen Sie „[[event.boards.create]]“ und geben Sie dem Board einen Namen, zum Beispiel nach seinem Standort.',
-            'Fügen Sie Kacheln hinzu und ordnen Sie sie an. Legen Sie Spalten und Abfragetakt fest.',
-            'Öffnen Sie das Board mit „[[event.boards.open]]“ und prüfen Sie es in voller Größe.',
-            'Wählen Sie „[[event.boards.share.action]]“ und öffnen Sie den Link am Bildschirm vor Ort. Der Bildschirm braucht kein Konto.',
+            'Wählen Sie „[[event.boards.create]]“ und eine Vorlage, zum Beispiel „[[event.boards.template.dock.name]]“. Geben Sie dem Board einen Namen nach seinem Standort.',
+            'Passen Sie die Kacheln an: Jede Kachel bekommt ihre eigene Position in der Laufreihenfolge oder einen anderen Inhalt. Legen Sie Spalten und Abfragetakt fest.',
+            'Prüfen Sie das Board mit „[[event.boards.card.preview]]“ in voller Größe.',
+            'Wählen Sie „[[event.boards.card.toScreen]]“ und öffnen Sie den Link am Bildschirm vor Ort. Der Bildschirm braucht kein Konto.',
         ],
         notes: [
             'Jedes Board hat seinen eigenen Link. Mit „[[event.boards.share.revoke.action]]“ wird ein Link ungültig.',
@@ -306,7 +306,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Öffnen Sie [[apps.frame.settings]] und dort „[[settings.nav.workplaces.director]]“. Die [[workplace.names.director]] öffnet in einem eigenen Fenster.',
             'Legen Sie eine Szene an und platzieren Sie die Grafiken auf dem Raster über der Vorschau.',
-            'Binden Sie die Szene in Ihrem Streaming-Programm als Browserquelle ein. Den Link dazu gibt die Regie aus.',
+            'Binden Sie die Szene in Ihrem Streaming-Programm als Browserquelle ein. Den Link gibt „[[event.stream.director.shareLink]]“ links in der Regie aus.',
             'Schalten Sie den „[[event.stream.director.trial.title]]“ ein und gehen Sie die Phasen eines Laufs durch: Startliste, Startsequenz, Rennen, Einlauf.',
             'Schalten Sie den „[[event.stream.director.trial.title]]“ vor der Übertragung wieder aus.',
         ],
@@ -645,11 +645,12 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Öffnen Sie die App „[[apps.ids.speaker.name]]“. Das Board öffnet in einem eigenen Fenster.',
             'Prüfen Sie oben die Verbindung: „[[speaker.connection.live]]“ heißt, der Stand kommt ohne Verzögerung.',
-            'Wählen Sie den Lauf, über den Sie sprechen. Sie sehen Teams, Vereine, Besetzung und – während des Rennens – die Zwischenstände.',
+            'Wählen Sie links im Programm den Lauf, über den Sie sprechen – oder lassen Sie „[[speaker.dashboard.followingLive]]“ eingeschaltet, dann zeigt die Mitte von selbst den aktuellen Lauf. Sie sehen Teams, Vereine, Besetzung und – während des Rennens – die Zwischenstände.',
             'Passen Sie über das Zahnrad Größe und Farben an Ihren Bildschirm an. Die Wahl gilt nur auf diesem Gerät.',
         ],
         notes: [
             'Sie sehen Ergebnisse, sobald sie eingetragen sind – auch vor der Freigabe. Solche Ergebnisse sind gekennzeichnet. Sagen Sie sie als vorläufig an.',
+            'Oben steht der nächste Lauf mit Uhrzeit und der Zeit bis dahin. Ist der Tag vorbei, steht dort, dass alle Läufe beendet sind.',
             'Das Sprecher-Board ändert nichts. Sie können nichts kaputt machen.',
         ],
         keywords: 'moderation moderator ansage kommentator durchsage sprecherin',

@@ -1,5 +1,5 @@
 import {Paper, Stack, Typography} from '@mui/material'
-import {Business, EmojiEvents, Person} from '@mui/icons-material'
+import {EmojiEvents} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {StaffQrCodeResponse} from '@components/qrApp/scanDecision.ts'
 
@@ -9,51 +9,33 @@ type Props = {
     showCompetitions: boolean
 }
 
+/**
+ * Die Wettkämpfe der Person. Name, Art des Bands und Verein stehen im Seitenkopf
+ * (`ScanResultPage`); gibt es hier nichts zu zeigen, bleibt der Baustein weg.
+ */
 export const BandInfo = ({response, showCompetitions}: Props) => {
     const {t} = useTranslation()
     const competitions =
         response.type !== 'User' && 'competitions' in response ? (response.competitions ?? []) : []
 
+    if (!showCompetitions || competitions.length === 0) return null
+
     return (
         <Paper variant="outlined" sx={{p: 2, width: 1}}>
-            <Stack spacing={1.5}>
-                <Typography variant="h3" component="h2">
-                    {response.type === 'User'
-                        ? t('qrAppuser.assignmentInfo')
-                        : t('qrParticipant.assignmentInfo')}
-                </Typography>
+            <Stack spacing={1}>
                 <Stack direction="row" spacing={1} alignItems="center">
-                    <Person color="action" />
-                    <Typography sx={{overflowWrap: 'anywhere'}}>
-                        <strong>{t('common.name')}:</strong> {response.firstname}{' '}
-                        {response.lastname}
+                    <EmojiEvents color="action" />
+                    <Typography variant="subtitle2" component="h2" color="text.secondary">
+                        {t('event.competition.competitions')}
                     </Typography>
                 </Stack>
-                {response.clubName && (
-                    <Stack direction="row" spacing={1} alignItems="center">
-                        <Business color="action" />
-                        <Typography sx={{overflowWrap: 'anywhere'}}>
-                            <strong>{t('club.club')}:</strong> {response.clubName}
+                <Stack component="ul" sx={{pl: 4, m: 0, listStyle: 'none'}}>
+                    {competitions.map((comp, index) => (
+                        <Typography key={index} component="li" sx={{overflowWrap: 'anywhere'}}>
+                            {comp}
                         </Typography>
-                    </Stack>
-                )}
-                {showCompetitions && competitions.length > 0 && (
-                    <Stack spacing={1}>
-                        <Stack direction="row" spacing={1} alignItems="center">
-                            <EmojiEvents color="action" />
-                            <Typography>
-                                <strong>{t('event.competition.competitions')}:</strong>
-                            </Typography>
-                        </Stack>
-                        <Stack sx={{pl: 4}}>
-                            {competitions.map((comp, index) => (
-                                <Typography key={index} variant="body2">
-                                    • {comp}
-                                </Typography>
-                            ))}
-                        </Stack>
-                    </Stack>
-                )}
+                    ))}
+                </Stack>
             </Stack>
         </Paper>
     )

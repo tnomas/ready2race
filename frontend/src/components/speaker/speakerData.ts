@@ -225,6 +225,38 @@ export const nextUpcomingSpeakerMatch = (
     )
 
 /**
+ * Der Zustand des Tages in einem Satz für die Kopfzeile: Gibt es einen nächsten Lauf, sagt ihn der
+ * „Als Nächstes“-Knopf; diese Funktion beantwortet, was sonst gilt. Ohne sie sah eine ruhige Phase
+ * (alles beendet, nichts geplant) genauso aus wie ein Board, das nichts geladen hat.
+ */
+export type SpeakerDayState =
+    | {kind: 'empty'}
+    | {kind: 'live'; count: number}
+    | {kind: 'preparing'}
+    | {kind: 'next'; inMinutes: number}
+    | {kind: 'allFinished'; count: number}
+    | {kind: 'idle'}
+
+export const speakerDayState = (matches: SpeakerMatch[], nowMillis: number): SpeakerDayState => {
+    const real = matches.filter(match => !match.cancelled)
+    if (real.length === 0) return {kind: 'empty'}
+    const live = liveOnWaterCount(real)
+    if (live > 0) return {kind: 'live', count: live}
+    if (real.some(match => match.status === 'RUNNING' && match.preparing && !match.clarification))
+        return {kind: 'preparing'}
+    const next = nextUpcomingSpeakerMatch(real, nowMillis)
+    if (next?.startTime)
+        return {
+            kind: 'next',
+            inMinutes: Math.max(0, Math.round((next.startTime.getTime() - nowMillis) / 60_000)),
+        }
+    if (real.every(match => match.status === 'FINISHED'))
+        return {kind: 'allFinished', count: real.length}
+    // Es steht noch etwas aus, aber ohne Startzeit oder längst überfällig: keine Zeitangabe möglich.
+    return {kind: 'idle'}
+}
+
+/**
  * Fährt dieser Lauf gerade auf dem Wasser? Der Running-Feed bringt auch die nur an den Start
  * gerufenen (PREPARING) und - für das Sprecher-Board bestellt - die strittigen Läufe mit; beide
  * sind nicht „live".

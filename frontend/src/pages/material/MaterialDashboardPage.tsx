@@ -4,7 +4,7 @@ import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {eventMaterialRoute} from '@routes'
 import {useFetch} from '@utils/hooks.ts'
-import {getEvent} from '@api/sdk.gen.ts'
+import {getEvent, getMaterialProvider} from '@api/sdk.gen.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {readMaterialGlobal} from '@authorization/privileges.ts'
@@ -63,6 +63,17 @@ const MaterialDashboardPage = () => {
     const {data: event} = useFetch(signal => getEvent({signal, path: {eventId}}), {
         deps: [eventId],
     })
+    // Für das eigene Konto des Anbieters: wessen Daten das sind, steht sonst nirgends. Scheitert
+    // der Abruf, bleibt es beim allgemeinen Untertitel.
+    const {data: provider} = useFetch(
+        signal => getMaterialProvider({signal, path: {providerId: providerId ?? ''}}),
+        {
+            preCondition: () => providerId !== undefined && !switchable,
+            deps: [providerId, switchable],
+        },
+    )
+    const goToTab = (tab: 'requests' | 'assignment') =>
+        void navigate({from: eventMaterialRoute.fullPath, search: prev => ({...prev, tab})})
     const title = t(TAB_TITLE_KEYS[activeTab])
     useDocumentTitle(event?.name, title)
 
@@ -78,7 +89,11 @@ const MaterialDashboardPage = () => {
         <Box>
             <PageHeader
                 title={title}
-                subtitle={t('material.dashboard.subtitle')}
+                subtitle={
+                    provider?.name
+                        ? t('material.dashboard.subtitleProvider', {name: provider.name})
+                        : t('material.dashboard.subtitle')
+                }
                 meta={
                     (switchable || overview !== undefined) && (
                         <Stack direction={'row'} gap={1} alignItems={'center'} flexWrap={'wrap'}>
@@ -99,7 +114,11 @@ const MaterialDashboardPage = () => {
                                     size={'small'}
                                     color={'primary'}
                                     variant={'outlined'}
-                                    label={`${t('material.dashboard.tabs.requests')}: ${openRequests}`}
+                                    label={t('material.dashboard.work.requests', {
+                                        count: openRequests,
+                                    })}
+                                    onClick={() => goToTab('requests')}
+                                    sx={{cursor: 'pointer'}}
                                 />
                             )}
                             {assignmentOpen > 0 && (
@@ -107,11 +126,24 @@ const MaterialDashboardPage = () => {
                                     size={'small'}
                                     color={'primary'}
                                     variant={'outlined'}
-                                    label={`${t('material.dashboard.tabs.assignment')}: ${assignmentOpen}`}
+                                    label={t('material.dashboard.work.assignment', {
+                                        count: assignmentOpen,
+                                    })}
+                                    onClick={() => goToTab('assignment')}
+                                    sx={{cursor: 'pointer'}}
                                 />
                             )}
+                            {overview !== undefined &&
+                                openRequests === 0 &&
+                                assignmentOpen === 0 && (
+                                    <Chip
+                                        size={'small'}
+                                        variant={'outlined'}
+                                        label={t('material.dashboard.work.none')}
+                                    />
+                                )}
                             {overview?.requestsClosed && (
-                                <Chip size={'small'} label={t('event.material.closed')} />
+                                <Chip size={'small'} label={t('material.dashboard.closed')} />
                             )}
                         </Stack>
                     )

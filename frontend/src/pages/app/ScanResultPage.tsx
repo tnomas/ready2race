@@ -95,12 +95,27 @@ const ScanResultPage = () => {
 
     const decision = decideScan({band, rights: scanRights, mode: scanMode})
 
+    // Wer es ist, steht als Überschrift da – das ist die Frage, die der Blick aufs Handy beantworten
+    // soll. Die Art des Bands und der Verein stehen klein darunter.
+    const personName = response !== null ? `${response.firstname} ${response.lastname}`.trim() : ''
+    const bandLabel = t(`app.result.band.${band}`)
+    const clubName = response?.clubName ?? undefined
+
     return (
         <AppColumn>
-            <AppPageHeader title={t(`app.result.band.${band}`)} onBack={backToScanner} />
+            <AppPageHeader
+                title={personName !== '' ? personName : bandLabel}
+                subtitle={
+                    personName !== ''
+                        ? [bandLabel, clubName].filter(Boolean).join(' · ')
+                        : undefined
+                }
+                onBack={backToScanner}
+                help
+            />
             {decision.kind === 'UNKNOWN_NOT_ALLOWED' && (
                 <ScanErrorCard
-                    title={t('app.result.unknown.title')}
+                    title={t('app.result.unknown.cardTitle')}
                     message={t('app.result.unknown.message')}
                     onRescan={backToScanner}
                 />

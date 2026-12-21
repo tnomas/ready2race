@@ -1,4 +1,4 @@
-import {Box, ButtonBase, Collapse, IconButton, Typography} from '@mui/material'
+import {Box, ButtonBase, Collapse, IconButton, Tooltip, Typography} from '@mui/material'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import ViewTimelineIcon from '@mui/icons-material/ViewTimeline'
 import {
@@ -20,6 +20,7 @@ import {
     matchLabel,
     mergeSpeakerMatches,
     nextUpcomingSpeakerMatch,
+    speakerDayState,
     SpeakerMatch,
 } from '@components/speaker/speakerData.ts'
 import {summarizeFeeds} from '@components/speaker/speakerFeeds.ts'
@@ -384,6 +385,17 @@ const SpeakerBoard = ({
         [matches, now],
     )
 
+    // Der Tag in einem Satz – für die Phasen, in denen kein nächster Lauf im Kopf steht.
+    const dayState = useMemo(() => speakerDayState(matches, now.getTime()), [matches, now])
+    const dayStateText =
+        dayState.kind === 'empty'
+            ? t('speaker.day.empty')
+            : dayState.kind === 'allFinished'
+              ? t('speaker.day.allFinished', {count: dayState.count})
+              : dayState.kind === 'idle'
+                ? t('speaker.day.idle')
+                : null
+
     const selectedMatch = useMemo(
         () => matches.find(match => match.matchId === selectedMatchId) ?? null,
         [matches, selectedMatchId],
@@ -500,11 +512,29 @@ const SpeakerBoard = ({
                                 {t('speaker.nextUp')}
                                 {nextMatch.startTime &&
                                     ` · ${format(nextMatch.startTime, t('format.time'))}`}
+                                {/* In einer Pause zählt, wie lange sie noch dauert. */}
+                                {dayState.kind === 'next' &&
+                                    dayState.inMinutes > 0 &&
+                                    ` · ${t('speaker.day.inMinutes', {minutes: dayState.inMinutes})}`}
                             </Typography>
                             <Typography variant={'body2'} noWrap sx={{color: colors.text}}>
                                 {matchLabel(nextMatch)}
                             </Typography>
                         </ButtonBase>
+                    )}
+                    {!nextMatch && loaded && dayStateText && (
+                        <Typography
+                            role={'status'}
+                            variant={'body2'}
+                            sx={{
+                                color: colors.textSecondary,
+                                fontWeight: 'bold',
+                                order: {xs: 3, md: 0},
+                                flex: {xs: '1 1 100%', md: '0 1 auto'},
+                                minWidth: 0,
+                            }}>
+                            {dayStateText}
+                        </Typography>
                     )}
                     <Box sx={{flex: {xs: '1 1 auto', md: '1 1 0'}}} />
                     <Typography
@@ -513,22 +543,32 @@ const SpeakerBoard = ({
                         sx={{fontVariantNumeric: 'tabular-nums', mx: 1}}>
                         {format(now, t('format.time'))}
                     </Typography>
-                    <IconButton
-                        onClick={() => updateSettings({showTimeline: !settings.showTimeline})}
-                        title={t('speaker.tabs.timeline')}
-                        aria-label={t('speaker.tabs.timeline')}
-                        aria-pressed={settings.showTimeline}
-                        sx={{
-                            color: settings.showTimeline ? colors.upcoming : colors.textSecondary,
-                        }}>
-                        <ViewTimelineIcon />
-                    </IconButton>
-                    <IconButton
-                        onClick={reloadAll}
-                        aria-label={t('common.reload')}
-                        sx={{color: colors.textSecondary}}>
-                        <RefreshIcon />
-                    </IconButton>
+                    <Tooltip
+                        title={t(
+                            settings.showTimeline
+                                ? 'speaker.header.hideTimeline'
+                                : 'speaker.header.showTimeline',
+                        )}>
+                        <IconButton
+                            onClick={() => updateSettings({showTimeline: !settings.showTimeline})}
+                            aria-label={t('speaker.tabs.timeline')}
+                            aria-pressed={settings.showTimeline}
+                            sx={{
+                                color: settings.showTimeline
+                                    ? colors.upcoming
+                                    : colors.textSecondary,
+                            }}>
+                            <ViewTimelineIcon />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title={t('speaker.header.reload')}>
+                        <IconButton
+                            onClick={reloadAll}
+                            aria-label={t('speaker.header.reload')}
+                            sx={{color: colors.textSecondary}}>
+                            <RefreshIcon />
+                        </IconButton>
+                    </Tooltip>
                 </WorkplaceBar>
                 <EventNoticeBanner
                     notice={noticeEvent?.notice}

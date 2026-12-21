@@ -296,7 +296,7 @@ const SpeakerTimingPanel = ({timing, matchLabelOf, onSelectMatch}: Props) => {
                                     </Typography>
                                     <Typography
                                         variant={'body2'}
-                                        noWrap
+                                        noWrap={entry.ref != null}
                                         sx={{
                                             flex: 1,
                                             minWidth: 0,

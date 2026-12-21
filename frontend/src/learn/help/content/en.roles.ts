@@ -75,13 +75,13 @@ export const roles: HelpContent['roles'] = {
         ],
         during: [
             'Come with a charged phone. Allow access to the camera.',
-            'Scan the wristband, read what the app shows, and confirm.',
+            'Scan the wristband, read name and state, and confirm with the large button.',
             'Unclear case? Send the person to the registration office instead of guessing.',
         ],
         after: ['Log out when you return a borrowed device.'],
         pitfalls: [
-            'At the first scan the app asks what you are doing. Check the mode at the top when you change tasks.',
-            'Check-in does not work without a network. Timing stations, by contrast, save their times on the device.',
+            'The line above the camera says what you are scanning for (“Task: …”). Check it when you change places.',
+            'Check-in does not work without a network; the app shows “[[app.offline.title]]”. Timing stations, by contrast, save their times on the device.',
         ],
         keywords: 'volunteer volunteering marshal checkin station scan',
     },

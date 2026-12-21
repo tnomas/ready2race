@@ -71,7 +71,7 @@ const AppLoginPage = () => {
                 />
             )}
             <Paper variant="outlined" sx={{p: {xs: 2, sm: 3}, width: 1}}>
-                <AppPageHeader title={t('user.login.login')} />
+                <AppPageHeader title={t('user.login.login')} subtitle={t('app.login.lead')} help />
                 <FormContainer formContext={formContext} onSuccess={handleSubmit}>
                     <Stack spacing={2}>
                         <TextField

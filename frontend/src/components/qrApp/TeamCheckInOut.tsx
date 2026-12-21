@@ -1,4 +1,18 @@
-import {Alert, Box, Card, CardContent, Chip, Divider, Stack, Typography} from '@mui/material'
+import {
+    Alert,
+    Box,
+    Button,
+    Card,
+    CardContent,
+    Chip,
+    Divider,
+    Paper,
+    Stack,
+    Typography,
+} from '@mui/material'
+import LoginIcon from '@mui/icons-material/Login'
+import LogoutIcon from '@mui/icons-material/Logout'
+import {statusTextColor} from '../../theme/themeColors.ts'
 import {useTranslation} from 'react-i18next'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {checkInOutParticipant, getTeamsByParticipantQrCode} from '@api/sdk.gen.ts'
@@ -50,6 +64,7 @@ export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props
         .find(participant => participant.participantId === participantId)
 
     const anyTeamRequiresCheckInOut = teamsData?.some(team => team.checkInOutRequired) ?? false
+    const isIn = selectedParticipant?.currentStatus === 'ENTRY'
 
     const handleCheckInOut = async (checkIn: boolean) => {
         if (!selectedParticipant) return
@@ -102,6 +117,55 @@ export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props
             ) : (
                 <Stack spacing={2} sx={{justifyContent: 'space-between', flex: 1}}>
                     <Stack spacing={1}>
+                        {/* Der Zustand in Worten, bevor jemand den Knopf liest: „Auschecken“ steht
+                            sonst an derselben Stelle wie eben noch „Einchecken“. */}
+                        {anyTeamRequiresCheckInOut && (
+                            <Paper
+                                variant="outlined"
+                                role="status"
+                                sx={{
+                                    px: 2,
+                                    py: 1.5,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 1.5,
+                                    borderWidth: 2,
+                                    borderColor: isIn ? 'success.main' : 'divider',
+                                }}>
+                                {isIn ? (
+                                    <LoginIcon
+                                        aria-hidden
+                                        sx={{color: theme => statusTextColor(theme, 'success')}}
+                                    />
+                                ) : (
+                                    <LogoutIcon aria-hidden color="action" />
+                                )}
+                                <Box sx={{minWidth: 0}}>
+                                    <Typography variant="h6" component="p">
+                                        {isIn
+                                            ? t('app.checkin.stateIn')
+                                            : selectedParticipant.currentStatus === 'EXIT'
+                                              ? t('app.checkin.stateOut')
+                                              : t('app.checkin.stateNever')}
+                                    </Typography>
+                                    {selectedParticipant.lastScanAt && (
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{fontVariantNumeric: 'tabular-nums'}}>
+                                            {t('app.checkin.since', {
+                                                time: new Date(
+                                                    selectedParticipant.lastScanAt,
+                                                ).toLocaleTimeString(undefined, {
+                                                    hour: '2-digit',
+                                                    minute: '2-digit',
+                                                }),
+                                            })}
+                                        </Typography>
+                                    )}
+                                </Box>
+                            </Paper>
+                        )}
                         <AppSectionHeading>
                             {t('club.participant.tracking.teams')}
                         </AppSectionHeading>
@@ -210,29 +274,40 @@ export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props
                             bottom: 0,
                             width: 1,
                             display: 'flex',
-                            justifyContent: 'center',
                             pt: 1,
                             pb: 'calc(8px + env(safe-area-inset-bottom))',
                             bgcolor: 'canvas',
                         }}>
-                        {anyTeamRequiresCheckInOut ? (
-                            <LoadingButton
-                                pending={submitting || teamsPending}
-                                variant={'contained'}
+                        <Stack spacing={1} sx={{width: 1}}>
+                            {anyTeamRequiresCheckInOut ? (
+                                <LoadingButton
+                                    pending={submitting || teamsPending}
+                                    variant={'contained'}
+                                    size="large"
+                                    fullWidth
+                                    onClick={() => handleCheckInOut(!isIn)}>
+                                    {isIn
+                                        ? t('club.participant.tracking.checkOutText')
+                                        : t('club.participant.tracking.checkInText')}
+                                </LoadingButton>
+                            ) : (
+                                <Typography color="text.secondary">
+                                    {t('club.participant.tracking.noCheckInOutForAnyTeam')}
+                                </Typography>
+                            )}
+                            {/* Der Weg zurück liegt unter dem Daumen, nicht nur als Pfeil oben links:
+                                Ist nichts zu tun, ist er die Hauptaktion. */}
+                            <Button
+                                variant={anyTeamRequiresCheckInOut ? 'text' : 'contained'}
                                 size="large"
                                 fullWidth
-                                onClick={() =>
-                                    handleCheckInOut(selectedParticipant.currentStatus !== 'ENTRY')
-                                }>
-                                {selectedParticipant.currentStatus === 'ENTRY'
-                                    ? t('club.participant.tracking.checkOutText')
-                                    : t('club.participant.tracking.checkInText')}
-                            </LoadingButton>
-                        ) : (
-                            <Typography variant="body2" color="text.secondary">
-                                {t('club.participant.tracking.noCheckInOutForAnyTeam')}
-                            </Typography>
-                        )}
+                                disabled={submitting}
+                                onClick={onDone}>
+                                {anyTeamRequiresCheckInOut
+                                    ? t('app.result.nextWithoutChange')
+                                    : t('app.result.next')}
+                            </Button>
+                        </Stack>
                     </Box>
                 </Stack>
             )}

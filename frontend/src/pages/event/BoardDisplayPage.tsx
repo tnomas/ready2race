@@ -205,8 +205,15 @@ const BoardDisplayPage = () => {
                                 minute: '2-digit',
                             })}
                         </Typography>
+                        {/* Im Normalfall klein und still; veraltet wird die Zeile groß genug, dass
+                            sie am Fernseher auffällt – sonst hält man den alten Stand für wahr. */}
                         <Typography
-                            sx={{fontSize: 'clamp(0.65rem, 1vw, 0.85rem)'}}
+                            sx={{
+                                fontSize: stale
+                                    ? 'clamp(0.8rem, 1.3vw, 1.6rem)'
+                                    : 'clamp(0.65rem, 1vw, 0.85rem)',
+                                fontWeight: stale ? 700 : 400,
+                            }}
                             color={stale ? 'warning.main' : 'text.secondary'}>
                             {t('event.info.athleteBoard.asOf', {
                                 time: asOfTime.toLocaleTimeString(undefined, {

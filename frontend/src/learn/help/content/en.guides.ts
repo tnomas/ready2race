@@ -286,10 +286,10 @@ export const guides: HelpContent['guides'] = {
         summary: 'Displays on site: races, results, clock and notices.',
         steps: [
             'Open [[apps.ids.boards.name]] › [[apps.areas.boards]].',
-            'Choose “[[event.boards.create]]” and give the board a name, for example after its location.',
-            'Add tiles and arrange them. Set columns and refresh interval.',
-            'Open the board with “[[event.boards.open]]” and check it at full size.',
-            'Choose “[[event.boards.share.action]]” and open the link on the screen on site. The screen needs no account.',
+            'Choose “[[event.boards.create]]” and a template, for example “[[event.boards.template.dock.name]]”. Name the board after its location.',
+            'Adjust the tiles: each tile gets its own position in the race order or different content. Set columns and refresh interval.',
+            'Check the board at full size with “[[event.boards.card.preview]]”.',
+            'Choose “[[event.boards.card.toScreen]]” and open the link on the screen on site. The screen needs no account.',
         ],
         notes: [
             'Every board has its own link. “[[event.boards.share.revoke.action]]” makes a link invalid.',
@@ -304,7 +304,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Open [[apps.frame.settings]] and there “[[settings.nav.workplaces.director]]”. The [[workplace.names.director]] workplace opens in its own window.',
             'Create a scene and place the graphics on the grid above the preview.',
-            'Embed the scene in your streaming program as a browser source. The director workplace gives you the link for it.',
+            'Embed the scene in your streaming program as a browser source. “[[event.stream.director.shareLink]]” on the left of the director workplace gives you the link.',
             'Switch on “[[event.stream.director.trial.title]]” and go through the phases of a race: start list, start sequence, race, finish.',
             'Switch “[[event.stream.director.trial.title]]” off again before the broadcast.',
         ],
@@ -641,11 +641,12 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Open the app “[[apps.ids.speaker.name]]”. The board opens in its own window.',
             'Check the connection at the top: “[[speaker.connection.live]]” means the state arrives without delay.',
-            'Choose the race you are talking about. You see teams, clubs, crews and – during the race – the intermediate standings.',
+            'Choose the race you are talking about in the programme on the left – or leave “[[speaker.dashboard.followingLive]]” switched on, then the middle shows the current race by itself. You see teams, clubs, crews and – during the race – the intermediate standings.',
             'Use the gear to adapt size and colors to your screen. The choice applies only on this device.',
         ],
         notes: [
             'You see results as soon as they are entered – even before the release. Such results are marked. Announce them as provisional.',
+            'The next race is shown at the top with its time and the time until then. When the day is over, it says that all races are finished.',
             'The announcer board changes nothing. You cannot break anything.',
         ],
         keywords: 'commentary commentator speaker presenter host mc announcement pa',

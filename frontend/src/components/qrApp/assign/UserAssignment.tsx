@@ -51,6 +51,7 @@ const UserAssignment: React.FC<UserAssignmentProps> = ({eventId, onSelectUser}) 
                             icon={<PersonIcon />}
                             title={`${user.firstname} ${user.lastname}`}
                             disabled={user.qrCodeId !== undefined}
+                            badge={user.qrCodeId !== undefined ? t('qrAssign.hasBand') : undefined}
                             onClick={() => !user.qrCodeId && onSelectUser(user)}
                         />
                     ))

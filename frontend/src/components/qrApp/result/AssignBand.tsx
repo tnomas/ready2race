@@ -208,6 +208,7 @@ export const AssignBand = ({eventId, qrCodeId, onDone}: Props) => {
 
     return (
         <Stack spacing={2} sx={{width: 1}}>
+            <Typography>{t('app.result.assignLead')}</Typography>
             <Stack spacing={2} sx={{width: 1}}>
                 <ToggleButtonGroup
                     value={scanningSystemUser ? null : userTyp}
@@ -252,7 +253,7 @@ export const AssignBand = ({eventId, qrCodeId, onDone}: Props) => {
                 onClose={handleCloseConfirmation}
                 maxWidth="sm"
                 fullWidth>
-                <DialogTitle>{t('common.confirmation.title')}</DialogTitle>
+                <DialogTitle>{t('app.result.assignConfirmTitle')}</DialogTitle>
                 <DialogContent>
                     <Stack spacing={2}>
                         <Box sx={{display: 'flex', alignItems: 'center', gap: 2}}>
@@ -286,7 +287,7 @@ export const AssignBand = ({eventId, qrCodeId, onDone}: Props) => {
                         variant="contained"
                         color="primary"
                         disabled={submitting}>
-                        {t('common.ok')}
+                        {t('app.result.assignConfirm')}
                     </Button>
                 </DialogActions>
             </Dialog>

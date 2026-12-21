@@ -4420,8 +4420,9 @@
         "message": "Dieses Band gehört zu einer anderen Veranstaltung{{name}}."
       },
       "unknown": {
+        "cardTitle": "Dieses Band gehört noch niemandem",
         "title": "Unbekanntes Band",
-        "message": "Dieses Band ist noch niemandem zugewiesen. Schicke die Person zur Bandausgabe in der Meldestelle."
+        "message": "Hier lässt sich deshalb nichts abhaken. Schicke die Person zur Bandausgabe in der Meldestelle – dort wird das Band zugewiesen."
       }
     },
     "stations": {

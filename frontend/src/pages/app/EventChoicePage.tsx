@@ -77,6 +77,7 @@ const EventChoicePage = () => {
             <AppPageHeader
                 title={t('app.event.title')}
                 onBack={eventId ? () => void navigate({to: '/app'}) : undefined}
+                help
             />
             <Stack spacing={3} sx={{width: 1}}>
                 {/* Nur die Liste wartet, nicht die ganze Seite: Scheitert der Abruf, bleibt

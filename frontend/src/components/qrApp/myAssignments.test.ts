@@ -1,5 +1,11 @@
 import {describe, expect, it} from 'vitest'
-import {groupShifts, shiftPhase, sortOpenTasks} from './myAssignments.ts'
+import {
+    groupShifts,
+    shiftPhase,
+    sortOpenTasks,
+    splitByEvent,
+    summarizeShifts,
+} from './myAssignments.ts'
 
 const at = (time: string) => new Date(`2026-11-21T${time}:00`)
 const shift = (id: string, from: string, to: string) => ({
@@ -50,5 +56,52 @@ describe('sortOpenTasks', () => {
             {name: 'Anmeldung', dueDate: undefined},
         ])
         expect(sorted.map(t => t.name)).toEqual(['Boje', 'Steg', 'Anmeldung', 'Zelt'])
+    })
+})
+
+describe('summarizeShifts', () => {
+    it('nennt die laufende Schicht, die zuerst endet', () => {
+        const groups = groupShifts(
+            [shift('lang', '03:00', '06:00'), shift('kurz', '03:30', '04:30')],
+            at('04:00'),
+        )
+        expect(summarizeShifts(groups, at('04:00'))).toEqual({
+            kind: 'now',
+            shift: shift('kurz', '03:30', '04:30'),
+        })
+    })
+
+    it('nennt sonst die nächste Schicht und ob sie heute beginnt', () => {
+        const today = groupShifts([shift('a', '05:00', '06:00')], at('04:00'))
+        expect(summarizeShifts(today, at('04:00'))).toEqual({
+            kind: 'next',
+            shift: shift('a', '05:00', '06:00'),
+            sameDay: true,
+        })
+        const yesterday = new Date('2026-11-20T22:00:00')
+        const tomorrow = groupShifts([shift('a', '05:00', '06:00')], yesterday)
+        expect(summarizeShifts(tomorrow, yesterday)).toMatchObject({kind: 'next', sameDay: false})
+    })
+
+    it('hat ohne laufende und kommende Schicht nichts zu melden', () => {
+        const groups = groupShifts([shift('a', '01:00', '02:00')], at('04:00'))
+        expect(summarizeShifts(groups, at('04:00'))).toEqual({kind: 'none'})
+    })
+})
+
+describe('splitByEvent', () => {
+    const items = [
+        {id: '1', event: 'a'},
+        {id: '2', event: 'b'},
+        {id: '3', event: 'a'},
+    ]
+    it('trennt die gewählte Veranstaltung vom Rest und behält die Reihenfolge', () => {
+        expect(splitByEvent(items, 'a')).toEqual({
+            here: [items[0], items[2]],
+            elsewhere: [items[1]],
+        })
+    })
+    it('lässt ohne gewählte Veranstaltung alles beisammen', () => {
+        expect(splitByEvent(items, undefined)).toEqual({here: items, elsewhere: []})
     })
 })

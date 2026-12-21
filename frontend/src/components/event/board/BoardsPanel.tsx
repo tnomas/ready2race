@@ -1,11 +1,15 @@
 import {useState} from 'react'
 import {
+    Alert,
     Box,
     Button,
     Card,
     CardActions,
     CardContent,
     IconButton,
+    ListItemIcon,
+    Menu,
+    MenuItem,
     Stack,
     Tooltip,
     Typography,
@@ -16,8 +20,8 @@ import {
     ContentCopy as ContentCopyIcon,
     Delete as DeleteIcon,
     Edit as EditIcon,
+    MoreVert as MoreVertIcon,
     OpenInNew as OpenInNewIcon,
-    QrCode2 as QrCode2Icon,
 } from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {useFeedback, useFetch} from '@utils/hooks'
@@ -30,6 +34,8 @@ import {createBoard, deleteBoard, getBoards, updateBoard} from '@api/sdk.gen'
 import {BoardDto, BoardRequest} from '@api/types.gen'
 import BoardEditor from './BoardEditor'
 import BoardShareDialog from './BoardShareDialog'
+import {boardContent} from './boardTemplates.ts'
+import {useBoardPartLabel} from './boardPartLabel.ts'
 
 interface BoardsPanelProps {
     eventId: string
@@ -54,6 +60,8 @@ const BoardsPanel = ({eventId}: BoardsPanelProps) => {
     const [editorOpen, setEditorOpen] = useState(false)
     const [editingBoard, setEditingBoard] = useState<BoardDto | null>(null)
     const [sharingBoard, setSharingBoard] = useState<BoardDto | null>(null)
+    const [menu, setMenu] = useState<{anchor: HTMLElement; board: BoardDto} | null>(null)
+    const partLabel = useBoardPartLabel()
 
     const {data: boards} = useFetch(signal => getBoards({signal, path: {eventId}}), {
         deps: [eventId, reloadKey],
@@ -197,71 +205,119 @@ const BoardsPanel = ({eventId}: BoardsPanelProps) => {
                     gap: 2,
                     gridTemplateColumns: {xs: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)'},
                 }}>
-                {boards?.map(board => (
-                    <Card key={board.id} variant="outlined">
-                        <CardContent>
-                            <Typography variant="h6">{board.name}</Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                {layoutLabel(board)} ·{' '}
-                                {t('event.boards.tileCount', {count: board.config.tiles.length})}
-                            </Typography>
-                        </CardContent>
-                        <CardActions>
-                            <Tooltip title={t('event.boards.open')}>
-                                <IconButton
+                {boards?.map(board => {
+                    const content = boardContent(board.config)
+                    return (
+                        <Card key={board.id} variant="outlined">
+                            <CardContent sx={{pb: 1}}>
+                                <Stack direction="row" alignItems="flex-start" gap={1}>
+                                    <Box sx={{flex: 1, minWidth: 0}}>
+                                        <Typography variant="h6" component="h2">
+                                            {board.name}
+                                        </Typography>
+                                        {/* Was der Bildschirm zeigt, in den Worten des Bildschirms –
+                                            „3 Spalten · 3 Kacheln“ sagte das nicht. */}
+                                        <Typography variant="body2" sx={{overflowWrap: 'anywhere'}}>
+                                            {t('event.boards.card.shows', {
+                                                what: content.parts.map(partLabel).join(' · '),
+                                            })}
+                                        </Typography>
+                                        <Typography variant="body2" color="text.secondary">
+                                            {layoutLabel(board)} ·{' '}
+                                            {t('event.boards.tileCount', {
+                                                count: board.config.tiles.length,
+                                            })}
+                                        </Typography>
+                                    </Box>
+                                    {canEdit && (
+                                        <Tooltip
+                                            title={t('event.boards.card.more', {name: board.name})}>
+                                            <IconButton
+                                                aria-label={t('event.boards.card.more', {
+                                                    name: board.name,
+                                                })}
+                                                size="small"
+                                                onClick={e =>
+                                                    setMenu({anchor: e.currentTarget, board})
+                                                }>
+                                                <MoreVertIcon fontSize="small" />
+                                            </IconButton>
+                                        </Tooltip>
+                                    )}
+                                </Stack>
+                                {content.repeated.length > 0 && (
+                                    <Alert severity="warning" sx={{mt: 1, py: 0}}>
+                                        {t('event.boards.card.repeated')}
+                                    </Alert>
+                                )}
+                            </CardContent>
+                            <CardActions sx={{flexWrap: 'wrap', gap: 0.5, px: 2, pb: 2}}>
+                                {/* Der Weg für Geräte ohne Anmeldung, und damit die Hauptsache: Am
+                                    Ändern-Recht, nicht am Lese-Recht – der Endpunkt stellt ein
+                                    Geräte-Token aus und verlangt UPDATE BOARD. */}
+                                {canEdit && (
+                                    <Button
+                                        variant="contained"
+                                        size="small"
+                                        startIcon={<ConnectedTvOutlined />}
+                                        onClick={() => setSharingBoard(board)}
+                                        sx={{cursor: 'pointer'}}>
+                                        {t('event.boards.card.toScreen')}
+                                    </Button>
+                                )}
+                                <Button
                                     size="small"
                                     component="a"
                                     href={publicUrl(board)}
                                     target="_blank"
-                                    rel="noopener">
-                                    <OpenInNewIcon fontSize="small" />
-                                </IconButton>
-                            </Tooltip>
-                            <Tooltip title={t('event.boards.copyUrl')}>
-                                <IconButton
-                                    size="small"
-                                    onClick={() => {
-                                        void navigator.clipboard.writeText(publicUrl(board))
-                                        feedback.success(t('event.boards.urlCopied'))
-                                    }}>
-                                    <ContentCopyIcon fontSize="small" />
-                                </IconButton>
-                            </Tooltip>
-                            {/* Der Weg für Geräte ohne Anmeldung. Am Ändern-Recht, nicht am
-                                Lese-Recht: der Endpunkt stellt ein Geräte-Token aus und verlangt
-                                UPDATE BOARD/UPDATE EVENT — eine reine Leserolle liefe hier in den
-                                403 des Servers. */}
-                            {canEdit && (
-                                <Tooltip title={t('event.boards.share.action')}>
-                                    <IconButton size="small" onClick={() => setSharingBoard(board)}>
-                                        <QrCode2Icon fontSize="small" />
-                                    </IconButton>
-                                </Tooltip>
-                            )}
-                            <Box sx={{flex: 1}} />
-                            {canEdit && (
-                                <>
-                                    <IconButton
-                                        aria-label={t('common.edit')}
+                                    rel="noopener"
+                                    startIcon={<OpenInNewIcon />}>
+                                    {t('event.boards.card.preview')}
+                                </Button>
+                                {canEdit && (
+                                    <Button
                                         size="small"
+                                        startIcon={<EditIcon />}
                                         onClick={() => {
                                             setEditingBoard(board)
                                             setEditorOpen(true)
-                                        }}>
-                                        <EditIcon fontSize="small" />
-                                    </IconButton>
-                                    <IconButton
-                                        aria-label={t('common.delete')}
-                                        size="small"
-                                        onClick={() => handleDelete(board)}>
-                                        <DeleteIcon fontSize="small" />
-                                    </IconButton>
-                                </>
-                            )}
-                        </CardActions>
-                    </Card>
-                ))}
+                                        }}
+                                        sx={{cursor: 'pointer'}}>
+                                        {t('common.edit')}
+                                    </Button>
+                                )}
+                            </CardActions>
+                        </Card>
+                    )
+                })}
             </Box>
+
+            {/* Seltenes und Endgültiges liegt im Menü, nicht neben „Bearbeiten“. */}
+            <Menu open={menu !== null} anchorEl={menu?.anchor} onClose={() => setMenu(null)}>
+                <MenuItem
+                    onClick={() => {
+                        if (menu) {
+                            void navigator.clipboard.writeText(publicUrl(menu.board))
+                            feedback.success(t('event.boards.urlCopied'))
+                        }
+                        setMenu(null)
+                    }}>
+                    <ListItemIcon>
+                        <ContentCopyIcon fontSize="small" />
+                    </ListItemIcon>
+                    {t('event.boards.copyUrl')}
+                </MenuItem>
+                <MenuItem
+                    onClick={() => {
+                        if (menu) handleDelete(menu.board)
+                        setMenu(null)
+                    }}>
+                    <ListItemIcon>
+                        <DeleteIcon fontSize="small" />
+                    </ListItemIcon>
+                    {t('common.delete')}
+                </MenuItem>
+            </Menu>
 
             <BaseDialog
                 open={editorOpen}

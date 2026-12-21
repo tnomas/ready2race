@@ -1,5 +1,5 @@
 import {useMemo} from 'react'
-import {Card, CardContent, Chip, Stack, Typography} from '@mui/material'
+import {Card, CardContent, Chip, Paper, Stack, Typography} from '@mui/material'
 import EventAvailableIcon from '@mui/icons-material/EventAvailable'
 import {useNavigate} from '@tanstack/react-router'
 import {useTranslation} from 'react-i18next'
@@ -13,7 +13,13 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {getOpenTasksForUser, getWorkShiftsForUser} from '@api/sdk.gen.ts'
 import {TaskDto, WorkShiftWithAssignedUsersDto} from '@api/types.gen.ts'
-import {groupShifts, ShiftPhase, sortOpenTasks} from '@components/qrApp/myAssignments.ts'
+import {
+    groupShifts,
+    ShiftPhase,
+    sortOpenTasks,
+    splitByEvent,
+    summarizeShifts,
+} from '@components/qrApp/myAssignments.ts'
 
 /** Vergangene Schichten der letzten zwölf Stunden bleiben sichtbar (etwa: „war ich schon dran?“). */
 const PAST_WINDOW_MS = 12 * 60 * 60 * 1000
@@ -56,8 +62,41 @@ const MyAssignmentsPage = () => {
         {preCondition: () => userId !== '', deps: [userId]},
     )
 
-    const groups = useMemo(() => groupShifts(shifts.data?.data ?? [], now), [shifts.data, now])
-    const openTasks = useMemo(() => sortOpenTasks(tasks.data?.data ?? []), [tasks.data])
+    // Was zur gewählten Veranstaltung gehört, steht vorn; Aufgaben und Schichten anderer
+    // Veranstaltungen (oft liegen gebliebene alte) folgen getrennt am Ende.
+    const shiftsByEvent = useMemo(
+        () => splitByEvent(shifts.data?.data ?? [], event?.id),
+        [shifts.data, event?.id],
+    )
+    const tasksByEvent = useMemo(
+        () => splitByEvent(tasks.data?.data ?? [], event?.id),
+        [tasks.data, event?.id],
+    )
+    const groups = useMemo(() => groupShifts(shiftsByEvent.here, now), [shiftsByEvent, now])
+    const openTasks = useMemo(() => sortOpenTasks(tasksByEvent.here), [tasksByEvent])
+    const elsewhereShifts = useMemo(
+        () => groupShifts(shiftsByEvent.elsewhere, now),
+        [shiftsByEvent, now],
+    )
+    const elsewhereTasks = useMemo(() => sortOpenTasks(tasksByEvent.elsewhere), [tasksByEvent])
+    const summary = useMemo(() => summarizeShifts(groups, now), [groups, now])
+    const summaryText =
+        summary.kind === 'now'
+            ? t('app.assignments.summary.now', {
+                  title: summary.shift.title,
+                  until: time(summary.shift.timeTo),
+              })
+            : summary.kind === 'next'
+              ? summary.sameDay
+                  ? t('app.assignments.summary.next', {
+                        title: summary.shift.title,
+                        at: time(summary.shift.timeFrom),
+                    })
+                  : t('app.assignments.summary.nextLater', {
+                        title: summary.shift.title,
+                        at: `${day(summary.shift.timeFrom)}, ${time(summary.shift.timeFrom)}`,
+                    })
+              : t('app.assignments.summary.none')
 
     const eventLabel = (eventId: string, eventName: string) =>
         eventId === event?.id ? null : (
@@ -134,8 +173,15 @@ const MyAssignmentsPage = () => {
 
     const loading = (shifts.pending && !shifts.data) || (tasks.pending && !tasks.data)
     const failed = shifts.error !== null || tasks.error !== null
+    const elsewhereCount =
+        elsewhereShifts.now.length + elsewhereShifts.next.length + elsewhereTasks.length
     const nothing =
-        groups.now.length + groups.next.length + groups.past.length + openTasks.length === 0
+        groups.now.length +
+            groups.next.length +
+            groups.past.length +
+            openTasks.length +
+            elsewhereCount ===
+        0
 
     return (
         <AppColumn>
@@ -143,6 +189,7 @@ const MyAssignmentsPage = () => {
                 title={t('app.assignments.title')}
                 subtitle={event?.name}
                 onBack={() => void navigate({to: '/app'})}
+                help
             />
             {loading ? (
                 <LoadingState variant="section" />
@@ -162,6 +209,21 @@ const MyAssignmentsPage = () => {
                 />
             ) : (
                 <>
+                    {/* Der Zustand in einem Satz: was jetzt dran ist, sonst bis wann nichts. */}
+                    <Paper
+                        variant="outlined"
+                        role="status"
+                        sx={{
+                            px: 2,
+                            py: 1.5,
+                            ...(summary.kind === 'now'
+                                ? {borderWidth: 2, borderColor: 'primary.main'}
+                                : {}),
+                        }}>
+                        <Typography variant="h6" component="p" sx={{overflowWrap: 'anywhere'}}>
+                            {summaryText}
+                        </Typography>
+                    </Paper>
                     {groups.now.length > 0 && (
                         <Stack spacing={1}>
                             <AppSectionHeading>{t('app.assignments.now')}</AppSectionHeading>
@@ -184,6 +246,16 @@ const MyAssignmentsPage = () => {
                         <Stack spacing={1}>
                             <AppSectionHeading>{t('app.assignments.past')}</AppSectionHeading>
                             {groups.past.map(s => shiftCard(s, 'past'))}
+                        </Stack>
+                    )}
+                    {elsewhereCount > 0 && (
+                        <Stack spacing={1}>
+                            <AppSectionHeading>
+                                {t('app.assignments.otherEvents')}
+                            </AppSectionHeading>
+                            {elsewhereShifts.now.map(s => shiftCard(s, 'now'))}
+                            {elsewhereShifts.next.map(s => shiftCard(s, 'next'))}
+                            {elsewhereTasks.map(taskCard)}
                         </Stack>
                     )}
                 </>
