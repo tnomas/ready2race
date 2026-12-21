@@ -59,7 +59,12 @@ export type ConceptBlock = {
     list?: string[]
     table?: {head: string[]; rows: string[][]}
 }
-export type ConceptText = {title: string; summary: string; blocks: ConceptBlock[]; keywords?: string}
+export type ConceptText = {
+    title: string
+    summary: string
+    blocks: ConceptBlock[]
+    keywords?: string
+}
 
 export type GlossaryEntry = {
     term: string
