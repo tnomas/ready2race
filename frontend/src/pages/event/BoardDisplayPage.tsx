@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {Box, CircularProgress, Fade, IconButton, Stack, Typography} from '@mui/material'
+import {Box, Button, CircularProgress, Fade, IconButton, Stack, Typography} from '@mui/material'
 import {
     Fullscreen as FullscreenIcon,
     FullscreenExit as FullscreenExitIcon,
@@ -94,6 +94,18 @@ const BoardDisplayPage = () => {
                     <Typography variant="body1" color="text.secondary">
                         {t('event.boards.display.unauthorized.hint')}
                     </Typography>
+                    {/* Der Abruf hält nach einer Ablehnung an. Wer die Ursache behoben hat (neuer
+                        Link, App wieder eingeschaltet), braucht am Gerät einen Weg zurück. */}
+                    <Typography variant="body1" color="text.secondary">
+                        {t('event.boards.display.unauthorized.appOff')}
+                    </Typography>
+                    <Button
+                        variant="outlined"
+                        size="large"
+                        onClick={() => window.location.reload()}
+                        sx={{mt: 1, cursor: 'pointer'}}>
+                        {t('event.boards.display.unauthorized.reload')}
+                    </Button>
                 </Stack>
             </Box>
         )

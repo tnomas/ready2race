@@ -231,7 +231,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'Jedes Board braucht seinen eigenen Link.',
             'Boards zeigen nur freigegebene Ergebnisse.',
-            'Zeigt ein Bildschirm einen alten Stand, laden Sie die Seite dort neu.',
+            'Zeigt ein Bildschirm einen alten Stand oder „[[event.boards.display.unauthorized.title]]“, laden Sie die Seite dort neu. Hilft das nicht, geben Sie den Link neu aus.',
         ],
         keywords: 'bildschirme monitore infoscreen anzeigetafel technik',
     },

@@ -27,10 +27,12 @@ type Props = {
     eventId: string
     qrCodeId: string
     participantId: string
+    /** Name der Person für die Rückmeldung; ohne ihn bleibt es beim allgemeinen Satz. */
+    name?: string
     onDone: () => void
 }
 
-export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props) => {
+export const TeamCheckInOut = ({eventId, qrCodeId, participantId, name, onDone}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
 
@@ -98,10 +100,13 @@ export const TeamCheckInOut = ({eventId, qrCodeId, participantId, onDone}: Props
             // wer ihn übersieht und weiterscannt, verliert sonst den Check-in/-out kommentarlos.
             return
         }
+        // Die Rückmeldung erscheint schon über dem nächsten Scan: Der Name sagt, für wen sie gilt.
         feedback.success(
-            checkIn
-                ? t('club.participant.tracking.checkIn.success')
-                : t('club.participant.tracking.checkOut.success'),
+            name
+                ? t(checkIn ? 'app.checkin.doneIn' : 'app.checkin.doneOut', {name})
+                : checkIn
+                  ? t('club.participant.tracking.checkIn.success')
+                  : t('club.participant.tracking.checkOut.success'),
         )
         onDone()
     }

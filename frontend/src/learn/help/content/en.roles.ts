@@ -227,7 +227,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'Every board needs its own link.',
             'Boards only show released results.',
-            'If a screen shows an old state, reload the page there.',
+            'If a screen shows an old state or “[[event.boards.display.unauthorized.title]]”, reload the page there. If that does not help, hand out the link again.',
         ],
         keywords: 'screens monitors info screen scoreboard signage tech av',
     },

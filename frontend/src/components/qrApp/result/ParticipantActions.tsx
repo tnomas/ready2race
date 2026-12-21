@@ -70,6 +70,7 @@ export const ParticipantActions = ({
                     eventId={eventId}
                     qrCodeId={qrCodeId}
                     participantId={participantId}
+                    name={[response.firstname, response.lastname].filter(Boolean).join(' ')}
                     onDone={onDone}
                 />
             )}

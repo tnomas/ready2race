@@ -227,7 +227,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'Hvert board skal have sit eget link.',
             'Boards viser kun frigivne resultater.',
-            'Viser en skærm en gammel tilstand, genindlæser du siden på den.',
+            'Viser en skærm en gammel tilstand eller ”[[event.boards.display.unauthorized.title]]”, genindlæser du siden på den. Hjælper det ikke, udleverer du linket igen.',
         ],
         keywords: 'skærme monitorer infoskærm storskærm resultattavle teknik',
     },
