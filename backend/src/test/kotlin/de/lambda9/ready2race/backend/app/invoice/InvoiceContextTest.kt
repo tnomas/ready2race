@@ -81,6 +81,25 @@ class InvoiceContextTest {
         assertTrue(!list("&event=$eventA1", organizer).bodyAsText().contains(invoiceA2.toString()), "Ausrichter mit ?event=A1")
     }
 
+    /**
+     * Die Sicht der Rechnungsliste sortiert nach der Zahl am Ende der Rechnungsnummer. Eine lange
+     * Ziffernfolge (ein Datum als Rechnungskreis) sprengte `int`: jede Liste des Ausrichters 500.
+     * Aufgefallen ist es, weil dieser Test Nummern mit einer UUID am Ende sät - etwa jeder hundertste
+     * Lauf endete auf zehn Ziffern und fiel um.
+     */
+    @Test
+    fun `Rechnungsliste vertraegt eine lange Ziffernfolge am Ende der Rechnungsnummer`() = testApplicationComprehension {
+        client.get("/api/health")
+        !seed()
+        !Jooq.query { execute("update invoice set invoice_number = '2026122200001' where id = ?", invoiceA2) }
+
+        val response = client.get("/api/invoice?limit=100&offset=0") {
+            header("X-Api-Session", !session(organizer = FIRST_ORGANIZER))
+        }
+        assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
+        assertTrue(response.bodyAsText().contains("2026122200001"))
+    }
+
     private suspend fun TestApplicationComprehensionScope<*>.put(path: String, session: String): HttpResponse =
         client.put("/api$path") {
             header("X-Api-Session", session)

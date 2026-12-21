@@ -248,7 +248,7 @@ select c.id,
        cp.identifier,
        substring(cp.identifier for length(cp.identifier) -
                                    length(substring(cp.identifier from '\d*$'))) as identifier_prefix,
-       cast(nullif(substring(cp.identifier from '\d*$'), '') as int)             as identifier_suffix_no_leading_zeros,
+       cast(substring(cp.identifier from '\d{1,9}$') as int)                    as identifier_suffix_no_leading_zeros,
        cp.name,
        cp.short_name,
        cp.check_in_out_required,
@@ -321,7 +321,7 @@ select c.id,
        cp.identifier,
        substring(cp.identifier for length(cp.identifier) -
                                    length(substring(cp.identifier from '\d*$'))) as identifier_prefix,
-       cast(nullif(substring(cp.identifier from '\d*$'), '') as int)             as identifier_suffix_no_leading_zeros,
+       cast(substring(cp.identifier from '\d{1,9}$') as int)                    as identifier_suffix_no_leading_zeros,
        cp.name,
        cp.short_name,
        cp.check_in_out_required,
@@ -392,7 +392,7 @@ select c.id,
        cp.identifier,
        substring(cp.identifier for length(cp.identifier) -
                                    length(substring(cp.identifier from '\d*$'))) as identifier_prefix,
-       cast(nullif(substring(cp.identifier from '\d*$'), '') as int)             as identifier_suffix_no_leading_zeros,
+       cast(substring(cp.identifier from '\d{1,9}$') as int)                    as identifier_suffix_no_leading_zeros,
        cp.name,
        cp.short_name,
        cp.check_in_out_required,
@@ -1151,7 +1151,10 @@ create view invoice_for_event_registration as
 select i.*,
        substring(i.invoice_number for length(i.invoice_number) -
                                       length(substring(i.invoice_number from '\d*$'))) as invoice_number_prefix,
-       cast(nullif(substring(i.invoice_number from '\d*$'), '') as int)                as invoice_number_suffix,
+       -- Höchstens neun Ziffern: Eine längere Ziffernfolge am Ende (etwa ein Datum als Rechnungskreis,
+       -- „2026122200001“) sprengte `int`, und jede Rechnungsliste des Ausrichters antwortete 500.
+       -- Dieselbe Grenze gilt für `identifier_suffix_no_leading_zeros` der Wettkämpfe.
+       cast(substring(i.invoice_number from '\d{1,9}$') as int)                       as invoice_number_suffix,
        round(coalesce(sum(ip.unit_price * ip.quantity), 0), 2)                         as total_amount,
        eri.event_registration,
        er.club,
