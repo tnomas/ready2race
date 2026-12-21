@@ -6,14 +6,15 @@ import {BaseEntityTableProps} from '@utils/types.ts'
 import {eventIndexRoute} from '@routes'
 import {CompetitionDto} from '@api/types.gen.ts'
 import {deleteCompetition, getCompetitions} from '@api/sdk.gen.ts'
-import {Chip} from '@mui/material'
-import {readRegistrationOwn} from '@authorization/privileges.ts'
+import {Chip, Typography} from '@mui/material'
+import {readRegistrationGlobal, readRegistrationOwn} from '@authorization/privileges.ts'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
-    pageSize: 10,
+    pageSize: 25,
 }
-const pageSizeOptions: (number | {value: number; label: string})[] = [10]
+// Eine Ausschreibung hat schnell zwanzig Rennen: auf einer Seite statt in Zehnerschritten blättern.
+const pageSizeOptions: (number | {value: number; label: string})[] = [10, 25, 50]
 const initialSort: GridSortModel = [{field: 'identifier', sort: 'asc'}]
 
 const CompetitionTable = (props: BaseEntityTableProps<CompetitionDto>) => {
@@ -36,27 +37,27 @@ const CompetitionTable = (props: BaseEntityTableProps<CompetitionDto>) => {
         {
             field: 'identifier',
             headerName: t('event.competition.identifier'),
-            minWidth: 120,
+            width: 100,
             valueGetter: (_, e) => e.properties.identifier,
         },
         {
             field: 'shortName',
             headerName: t('event.competition.shortName'),
-            minWidth: 120,
+            width: 110,
             valueGetter: (_, e) => e.properties.shortName,
         },
         {
             field: 'name',
             headerName: t('event.competition.name'),
-            minWidth: 100,
+            minWidth: 200,
             flex: 1,
             valueGetter: (_, e) => e.properties.name,
         },
         {
             field: 'competitionCategory',
             headerName: t('event.competition.category.category'),
-            minWidth: 150,
-            valueGetter: (_, row) => row.properties.competitionCategory?.name ?? '',
+            width: 120,
+            valueGetter: (_, row) => row.properties.competitionCategory?.name ?? '–',
         },
         {
             field: 'registrationCount',
@@ -65,6 +66,23 @@ const CompetitionTable = (props: BaseEntityTableProps<CompetitionDto>) => {
             sortable: false,
             requiredPrivilege: readRegistrationOwn,
             renderCell: ({formattedValue}) => <Chip label={formattedValue} />,
+        },
+        // Der Stand der Planung je Wettkampf: Wo fehlen noch Runden? (nur für das Regattabüro)
+        {
+            field: 'roundsExisting',
+            headerName: t('event.competition.rounds.column'),
+            width: 110,
+            sortable: false,
+            requiredPrivilege: readRegistrationGlobal,
+            renderCell: ({row}) => (
+                <Typography
+                    variant={'body2'}
+                    color={row.roundsExisting ? 'text.primary' : 'text.secondary'}>
+                    {row.roundsExisting
+                        ? t('event.competition.rounds.existing')
+                        : t('event.competition.rounds.none')}
+                </Typography>
+            ),
         },
     ]
 

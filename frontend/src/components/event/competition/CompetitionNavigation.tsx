@@ -124,8 +124,12 @@ const CompetitionNavigation = ({
                         renderInput={params => (
                             <TextField
                                 {...params}
-                                label={t('event.competition.competitions')}
+                                // Ohne schwebende Beschriftung: Sie lag über dem gewählten Wert.
                                 placeholder={t('event.competition.navigation.filter')}
+                                inputProps={{
+                                    ...params.inputProps,
+                                    'aria-label': t('event.competition.competitions'),
+                                }}
                             />
                         )}
                     />

@@ -1,8 +1,29 @@
 {
+  "prepPath": {
+    "go": {
+      "timing": "Opsæt tidtagning",
+      "schedule": "Åbn tidsplan",
+      "numbers": "Tjek tilmeldinger",
+      "publish": "Til offentliggørelse",
+      "period": "Fastlæg tilmeldingsfrist",
+      "rounds": "Planlæg runder",
+      "races": "Opret konkurrence",
+      "days": "Opret dage"
+    },
+    "ready": "Alt er forberedt. På regattadagen fører tidsplanen i området Løbsdag.",
+    "next": "Næste:",
+    "title": "Frem til regattadagen"
+  },
   "instance": {
     "band": "{{label}} – data kan slettes når som helst"
   },
   "duplicateEvent": {
+    "success": "„{{name}}“ er oprettet. Tjek venligst datoer og tilmeldingsperiode.",
+    "excludedWithRegistrations": "Løb og resultater, fakturaer, arrangementets team, enhedslinks, materialeforespørgsler og dokumenter.",
+    "includedWithRegistrations": "Indstillinger og apps, dage, konkurrencer med gebyrer og rundeopbygning, alle tilmeldinger, tidsplan, tidtagning, boards, livestream-scener, opgaver, vagter og materialetilbud.",
+    "included": "Indstillinger og apps, dage, konkurrencer med gebyrer og rundeopbygning, tidsplan, tidtagning, boards, livestream-scener, opgaver, vagter og materialetilbud.",
+    "excludedTitle": "Bliver ved kilden",
+    "includedTitle": "Kopieres",
     "action": "Dupliker",
     "title": "Dupliker arrangement",
     "intro": "Kopi af „{{name}}“ hos samme arrangør. Den er først ikke offentliggjort.",
@@ -12,31 +33,27 @@
     "firstDayNone": "Kilden har endnu ingen arrangementsdage; datoerne forbliver, som de er.",
     "asTest": "Som testarrangement",
     "withRegistrations": "Kopier tilmeldinger med",
-    "withRegistrationsHint": "Kun til et testarrangement. Klubber og deltagere får ingen mail om det.",
-    "excluded": "Kopieres ikke: løb og resultater, fakturaer, teamtildelinger, enhedslinks, materialeforespørgsler og dokumenter – og tilmeldinger kun til et testarrangement.",
+    "withRegistrationsHint": "Kun muligt til et testarrangement. Klubber og deltagere får ingen mail om det.",
+    "excluded": "Tilmeldinger, løb og resultater, fakturaer, arrangementets team, enhedslinks, materialeforespørgsler og dokumenter.",
     "submit": "Dupliker",
     "error": "Arrangementet kunne ikke dupliceres.",
     "copyName": "{{name}} (kopi)",
     "testName": "{{name}} (test)"
   },
   "testEvent": {
+    "deleteConfirmReal": "„{{name}}“ slettes permanent med konkurrencer, tidsplan og indstillinger. Det kan ikke fortrydes.",
+    "deleteConfirm": "Testarrangementet „{{name}}“ slettes med alle konkurrencer, tilmeldinger, løb og resultater. Det kan ikke fortrydes.",
     "chip": "Testarrangement",
     "createLabel": "Opret som testarrangement",
     "createHint": "Til øvelse og prøver: vises aldrig offentligt, opretter ingen fakturaer og sender ingen mails. Et testarrangement bliver aldrig til et rigtigt.",
     "publishBlocked": "Et testarrangement kan ikke offentliggøres. Dupliker arrangementet uden „Som testarrangement“ til den rigtige regatta.",
     "noInvoices": "Testarrangement: Her oprettes ingen fakturaer, og der sendes ingen mails til klubber eller deltagere.",
     "startHint": "Testarrangement: aldrig offentligt, ingen fakturaer, ingen mails. Det kan slettes med alle data.",
-    "deleteHasRegistrations": "Dette arrangement har tilmeldinger og slettes derfor ikke. Kun et testarrangement kan slettes med tilmeldinger."
+    "deleteHasRegistrations": "Dette arrangement har tilmeldinger og bevares derfor. Skal det blot ikke længere være offentligt, så slå „Offentliggjort“ fra under Indstillinger › Offentliggørelse."
   },
   "layoutTools": {
     "tools": "Flere værktøjer",
     "schedule": "Tidsplanværktøjer"
-  },
-  "reuseEvent": {
-    "action": "Brug som skabelon",
-    "choose": "Hvad vil du genbruge fra “{{name}}”?",
-    "excluded": "Regattakontoret forbliver aktivt. Datoer, konkurrencer, tilmeldinger, resultater og fakturaer overføres ikke.",
-    "hint": "Udkast fra “{{name}}”. Angiv et nyt navn og tjek sidste års oplysninger, især datoer i beskrivelsen."
   },
   "handover": {
     "mode": "Øv overdragelser på én enhed",
@@ -876,6 +893,11 @@
     }
   },
   "event": {
+    "list": {
+      "entries_other": "{{count}} tilmeldinger",
+      "entries_one": "{{count}} tilmelding",
+      "state": "Status"
+    },
     "event": "Arrangement",
     "events": "Arrangementer",
     "name": "Navn",
@@ -919,6 +941,7 @@
       "unknown": "Endnu ikke offentliggjort"
     },
     "published": {
+      "draft": "Kladde",
       "published": "Udgivet",
       "not": "Ikke udgivet"
     },
@@ -935,6 +958,46 @@
       "setUpDays": "Opsæt dage"
     },
     "competition": {
+      "stand": {
+        "rounds": {
+          "action": "Til gennemførelsen",
+          "next": "Feltet står fast: både afmeldes eller ommeldes nu i stedet for at blive slettet. Løb og resultater står i gennemførelsen.",
+          "state": "Runder er oprettet"
+        },
+        "noRounds": {
+          "action": "Opret første runde",
+          "next": "Rundeplanen fastlægger, hvilke runder der findes; i gennemførelsen opretter du den første runde.",
+          "state_other": "{{count}} tilmeldinger afsluttet, ingen runde endnu",
+          "state_one": "{{count}} tilmelding afsluttet, ingen runde endnu"
+        },
+        "notFinalized": {
+          "action": "Til afslutning",
+          "next": "Runder kan først oprettes, når arrangementets tilmeldinger er afsluttet (området Tilmeldinger).",
+          "state_other": "{{count}} tilmeldinger, endnu ikke afsluttet",
+          "state_one": "{{count}} tilmelding, endnu ikke afsluttet"
+        },
+        "noRegistrations": {
+          "action": "Åbn tilmeldinger",
+          "next": "Klubber tilmelder via arrangementet; regattakontoret kan selv indtaste både under „Tilmeldinger“.",
+          "state": "Ingen tilmeldinger endnu"
+        },
+        "noDay": {
+          "action": "Tildel dag",
+          "next": "Tildel nedenfor under „Konkurrencedage“ den dag, hvor konkurrencen finder sted.",
+          "state": "Endnu ikke tildelt en arrangementsdag"
+        },
+        "noComposition": {
+          "action": "Rediger konkurrence",
+          "next": "Den siger, hvor mange personer der hører til en båd. Uden den modtager konkurrencen ingen tilmeldinger.",
+          "state": "Holdsammensætningen mangler"
+        }
+      },
+      "teamCompositionNone": "Endnu ikke fastlagt – uden den kan ingen tilmelde.",
+      "rounds": {
+        "none": "ingen endnu",
+        "existing": "oprettet",
+        "column": "Runder"
+      },
       "competition": "Konkurrence",
       "competitions": "Konkurrencer",
       "navigation": {
@@ -979,14 +1042,14 @@
       },
       "tableHint": {
         "competitionComponents": {
-          "part1": "Kategorier, deltagertyper og gebyrtyper for konkurrencer kan ",
-          "part2Link": "her",
-          "part3": " defineres."
+          "part1": "Kategorier, deltagertyper og gebyrtyper gælder for alle arrangørens arrangementer: ",
+          "part2Link": "vedligehold konkurrenceelementer",
+          "part3": "."
         },
         "templates": {
-          "part1": "Til genbrug i forskellige arrangementer kan ",
+          "part1": "Tilbagevendende konkurrencer opretter arrangøren én gang som ",
           "part2Link": "skabeloner",
-          "part3": " defineres."
+          "part3": "; „Opret konkurrence“ tilbyder dem derefter til valg."
         },
         "registration": "For de enkelte konkurrencer kan hold tilmeldes."
       },
@@ -1861,6 +1924,9 @@
     },
     "registration": {
       "office": {
+        "registeredAt": "Tilmeldt den",
+        "persons": "Personer",
+        "boats": "Både",
         "registerForClub": "Tilmeld for en klub",
         "dialogTitle": "Tilmeld for en klub",
         "dialogHint": "Tilmeldingsformularen åbner for den valgte klub – med dens personer og alle konkurrencer, sådan som klubben selv ser den.",
@@ -1962,7 +2028,7 @@
           "changeable": "Indtil fristen kan du ændre alt: under „Min tilmelding“ med „Rediger tilmelding“.",
           "binding": "Eftertilmeldte både er bindende. Falder én fra, framelder regattakontoret den.",
           "invoice": "Fakturaen for startgebyret kommer pr. e-mail efter fristen og står derefter under „Fakturaer“.",
-          "material": "Udbyderen afgør det materiel, du har anmodet om. Status ser du under „Min tilmelding“."
+          "material": "Udbyderen afgør det materiel, du har anmodet om, og afregner selv lejen med dig. Status ser du under „Min tilmelding“."
         }
       },
       "error": {
@@ -2077,7 +2143,9 @@
       },
       "leave": {
         "content": "Din tilmelding er endnu ikke sendt. Hvis du forlader siden nu, går dine indtastninger tabt.",
-        "ok": "Forlad"
+        "ok": "Forlad",
+        "titleDraft": "Fortsæt senere?",
+        "contentDraft": "Din tilmelding er endnu ikke sendt. Denne enhed gemmer det, du har indtastet, i to uger; næste gang du åbner tilmeldingen, kan du fortsætte."
       },
       "foreignParticipantHint": "Person fra en anden klub – personens egen klub vedligeholder stamdata.",
       "newParticipant": "Ny person",
@@ -2105,7 +2173,9 @@
       },
       "saveNotice": {
         "regular": "Der gemmes først i sidste trin med „Send tilmelding“. Derefter kan du ændre tilmeldingen når som helst indtil fristen.",
-        "late": "Der gemmes først i sidste trin med „Send tilmelding“. Eftertilmeldinger er derefter bindende."
+        "late": "Der gemmes først i sidste trin med „Send tilmelding“. Eftertilmeldinger er derefter bindende.",
+        "regularDraft": "Der sendes først i sidste trin med „Send tilmelding“. Indtil da husker denne enhed det, du indtaster; derefter kan du ændre tilmeldingen når som helst indtil fristen.",
+        "lateDraft": "Der sendes først i sidste trin med „Send tilmelding“. Indtil da husker denne enhed det, du indtaster. Eftertilmeldinger er bindende, når de er sendt."
       },
       "submitFailed": {
         "title": "Tilmeldingen blev ikke gemt",
@@ -2116,6 +2186,13 @@
         "none": "Endnu ingen båd tilmeldt. Tilmeldingen indeholder indtil videre kun personer.",
         "error": "De tilmeldte både kunne ikke indlæses.",
         "material": "{{type}} fra {{provider}}: {{status}}"
+      },
+      "draft": {
+        "title": "Påbegyndt tilmelding fundet",
+        "offer": "Den {{date}} indtastede du oplysninger, som endnu ikke er sendt. Denne enhed har gemt dem.",
+        "resume": "Fortsæt",
+        "discard": "Kassér",
+        "resumed": "Det, du indtastede, er tilbage. Tilmeldingen er først sendt med „Send tilmelding“ i sidste trin."
       }
     },
     "participants": "Deltagere",
@@ -4060,13 +4137,14 @@
     "loading": "Indlæser CAPTCHA..."
   },
   "qrAssign": {
+    "hasBand": "har allerede et armbånd",
     "participant": "Deltager",
     "user": "Bruger",
     "clubs": "Klubber",
     "participants": "Deltagere",
     "users": "Brugere",
     "noData": "Ingen data",
-    "scanSystemUser": "Scan bruger fra system",
+    "scanSystemUser": "Scan en kontos QR-kode",
     "scanUserQr": "Scan bruger-QR-kode",
     "invalidUserQr": "Ugyldig bruger-QR-kode",
     "invalidQrFormat": "Ugyldigt QR-kodeformat",
@@ -4140,8 +4218,11 @@
     }
   },
   "qrScanner": {
+    "starting": "Kameraet starter …",
+    "off": "Kameraet kører ikke.",
+    "hint": "Hold armbåndets QR-kode i billedet. Scanningen udløses af sig selv.",
     "cameraError": "Kameraet kunne ikke åbnes",
-    "cameraErrorHint": "Kameraet bruges muligvis af en anden app, eller adgangen blev nægtet.",
+    "cameraErrorHint": "Måske bruger en anden app kameraet, eller adgangen er ikke tilladt. Tillad den i browserens indstillinger – eller indtast koden manuelt.",
     "cameraRetry": "Genstart kameraet",
     "camera": "Kamera"
   },
@@ -4153,9 +4234,62 @@
     "all": "Alle events"
   },
   "app": {
+    "login": {
+      "lead": "Hjælper-app · Log ind med den konto, du blev inviteret til."
+    },
+    "offline": {
+      "title": "Ingen forbindelse",
+      "message": "Scanninger og ændringer kræver forbindelse. Vent lidt, eller skift til wifi eller mobildata – du kan lade siden stå åben."
+    },
+    "checkin": {
+      "stateIn": "Tjekket ind",
+      "stateOut": "Tjekket ud",
+      "stateNever": "Endnu ikke tjekket ind",
+      "since": "siden kl. {{time}}"
+    },
+    "help": {
+      "open": "Hjælp",
+      "title": "Hjælp",
+      "subtitle": "Kort forklaret, hvad du gør her",
+      "error": "Hjælpen kunne ikke indlæses.",
+      "sections": {
+        "task": "Din opgave",
+        "scan": "Sådan scanner du",
+        "timing": "Ved tidtagningsposten",
+        "trouble": "Når noget ikke virker",
+        "more": "Mere"
+      },
+      "trouble": {
+        "camera": {
+          "title": "Kameraet forbliver slukket",
+          "text": "Giv siden adgang til kameraet i browserens indstillinger, og tryk på „Genstart kameraet“. Indtil da: „Indtast kode manuelt“."
+        },
+        "unknown": {
+          "title": "„Ukendt armbånd“",
+          "text": "Armbåndet er endnu ikke tildelt nogen. Send personen til armbåndsudleveringen i stævnekontoret."
+        },
+        "otherEvent": {
+          "title": "„Forkert stævne“",
+          "text": "Armbåndet stammer fra et andet stævne. Tjek via tandhjulet, om du er i det rigtige."
+        },
+        "offline": {
+          "title": "Ingen forbindelse",
+          "text": "Scanninger kræver forbindelse. Vent lidt, eller skift net. Tidtagningsposter tager fortsat tider og sender dem senere."
+        },
+        "wrongTask": {
+          "title": "Appen gør noget andet end forventet",
+          "text": "Din opgave står øverst på scanningssiden. Tryk på den eller på tandhjulet for at skifte."
+        },
+        "unsure": {
+          "title": "Du er i tvivl",
+          "text": "Gæt ikke. Send personen til stævnekontoret, eller spørg hjælperkoordineringen."
+        }
+      },
+      "allTopics": "Åbn alle hjælpeemner"
+    },
     "forbidden": {
       "title": "Ingen adgang",
-      "message": "Du har ikke adgang til denne side."
+      "message": "Din konto har ingen opgave i hjælper-appen ved dette stævne. Hjælperkoordineringen kan give dig en rolle – log derefter ind igen."
     },
     "update": {
       "available": "Ny version tilgængelig",
@@ -4177,6 +4311,11 @@
       "APP_CATERER": "Forplejning"
     },
     "result": {
+      "next": "Scan næste armbånd",
+      "nextWithoutChange": "Ændr intet – næste armbånd",
+      "assignLead": "Dette armbånd er stadig ledigt. Vælg den person, der skal have det.",
+      "assignConfirmTitle": "Tildel armbånd?",
+      "assignConfirm": "Tildel",
       "rescan": "Scan igen",
       "removeBand": "Fjern armbånd",
       "helperBandNothingToDo": "Hjælperarmbånd – intet at gøre her.",
@@ -4197,7 +4336,7 @@
       },
       "unknown": {
         "title": "Ukendt armbånd",
-        "message": "Dette armbånd er ikke tildelt nogen. Kun armbåndsudleveringen må tildele armbånd."
+        "message": "Dette armbånd er endnu ikke tildelt nogen. Send personen til armbåndsudleveringen i stævnekontoret."
       }
     },
     "stations": {
@@ -4218,13 +4357,16 @@
       "title": "Hvad vil du gøre?"
     },
     "scan": {
+      "notABand": "Dette er ikke et armbånd fra dette stævne. Hold armbåndets QR-kode foran kameraet.",
       "title": "Scan",
-      "modeChip": "Tilstand: {{mode}}",
-      "modeUnset": "Tilstand: spørges ved første scanning",
+      "modeChip": "Opgave: {{mode}}",
+      "modeUnset": "Opgave: spørges ved første scanning",
       "manual": {
+        "problemChars": "Id’et består kun af cifre og bogstaverne a til f. Navne og startnumre virker ikke her.",
+        "problemLength": "{{length}} af {{expected}} tegn. Skriv hele id’et fra armbåndet.",
         "open": "Indtast kode manuelt",
         "label": "Båndets kode",
-        "hint": "Id'et, der står på båndet, eller teksten i QR-koden",
+        "hint": "Det lange id på armbåndet: 32 tegn med cifre og a til f, med eller uden bindestreger",
         "submit": "Videre"
       }
     },
@@ -4239,7 +4381,7 @@
         "switch": "Skift stævne"
       },
       "mode": {
-        "title": "Tilstand",
+        "title": "Opgave ved scanning",
         "hint": "Gælder for alle scanninger på denne enhed."
       },
       "language": {
@@ -4250,6 +4392,13 @@
       }
     },
     "assignments": {
+      "summary": {
+        "now": "I gang nu: {{title}} – til kl. {{until}}",
+        "next": "Intet at gøre før kl. {{at}}. Derefter: {{title}}",
+        "nextLater": "Næste vagt: {{title}} – {{at}}",
+        "none": "Der er ingen vagt registreret til dig lige nu."
+      },
+      "otherEvents": "Andre stævner",
       "title": "Mine opgaver",
       "entry": "Vagter og opgaver, du er sat på",
       "now": "Nu",
@@ -5983,6 +6132,7 @@
     },
     "status": {
       "raceOffice": {
+        "noPeriod": "tilmeldingsperiode endnu ikke fastlagt",
         "called_one": "{{count}} løb under forberedelse eller i gang",
         "called_other": "{{count}} løb under forberedelse eller i gang",
         "none": "Intet løb kaldt frem",
@@ -6212,6 +6362,7 @@
         "effect": "Fakturaernes udformning; tildeles hos arrangøren, her vises dennes standard."
       },
       "payee": {
+        "bankMissing": "Uden bankoplysninger kan der ikke oprettes fakturaer. Vælg en her, eller angiv en standard for alle arrangementer hos arrangøren.",
         "inherited": "Arvet fra arrangøren: {{value}}",
         "useDefault": "Arrangørens standard ({{value}})",
         "useDefaultPlain": "Brug arrangørens standard"
@@ -6356,14 +6507,30 @@
       }
     },
     "create": {
-      "hint": "Tilmeldingsperiode, offentliggørelse og alt andet opsættes bagefter.",
+      "fixed": "Ligger fast efter oprettelsen",
+      "appNote": {
+        "material": "Klubber lejer både hos udbydere",
+        "helpers": "Opgaver, vagtplan og hjælper-app",
+        "livestream": "Grafik til livestreamen",
+        "speaker": "Én skærm til speakeren",
+        "boards": "Skærme på stedet med løb og resultater",
+        "timing": "Tag selv tider, eller tilslut en tidtagningstjeneste",
+        "referee": "Dashboard ved broen: kald, start og afslut løb"
+      },
+      "challengeHint": "Til konkurrencer over en periode, hvor deltagerne selv indsender deres resultater. Sæt ikke kryds for en regatta.",
+      "submit": "Opret arrangement",
+      "daysFailed": "Arrangementet er oprettet, men ikke alle dets dage. Tjek venligst Indstillinger › Planlægning › Arrangementsdage.",
+      "lastBeforeFirst": "Den sidste dag ligger før den første.",
+      "daysTooMany": "De første {{count}} dage oprettes. Flere dage tilføjes under Indstillinger › Planlægning.",
+      "daysHint": "Hver dag fra den første til den sidste oprettes; for en enkelt dag lades „Sidste dag“ stå tom. Er datoen ikke fastlagt endnu, lades begge felter stå tomme.",
+      "lastDay": "Sidste dag",
+      "firstDay": "Første dag",
+      "duplicateHint": "Har arrangementet fundet sted før? Vælg så „Dupliker“ i listen: Det overtager konkurrencer, runder, tidsplan og indstillinger.",
+      "organizerHint": "Bankoplysninger, kontakt og skabeloner kommer fra arrangøren og gælder for alle dens arrangementer:",
+      "hint": "Konkurrencer, tilmeldingsperiode og alt andet opsættes bagefter; arrangementets startside viser trin for trin, hvad der mangler.",
       "distance": "Distance (m)",
       "apps": "Apps for dette arrangement",
-      "appsHint": "Regattakontoret er altid med. Vælg, hvad arrangementet ellers har brug for; det kan til enhver tid ændres under „Indstillinger › Apps“.",
-      "initial": "Første arrangement",
-      "annual": "Ny udgave",
-      "initialHint": "Angiv kontakt, bank og skabeloner hos arrangøren én gang. Vælg apps til dette arrangement her.",
-      "annualHint": "Arrangørens standarder gælder fortsat. Tjek datoer, frister og gebyrer. Skift bank og kontakt under Økonomi."
+      "appsHint": "Regattakontoret er altid med. Vælg, hvad arrangementet ellers har brug for; det kan til enhver tid ændres under „Indstillinger › Apps“."
     },
     "nav": {
       "groups": {
@@ -6873,7 +7040,7 @@
       "missing_one": "Én konkurrence mangler et løb",
       "missing_other": "{{count}} konkurrencer mangler løb",
       "period": "Angiv tilmeldingsperioden",
-      "publish": "Tjek offentliggørelse",
+      "publish": "Offentliggør arrangementet",
       "numbers": "Tjek tilmeldinger og tildel numre",
       "schedule": "Planlæg starttider for alle løb",
       "retry": "Prøv igen",
@@ -6988,12 +7155,13 @@
     }
   },
   "prepCheck": {
+    "nothingToFinalize": "Endnu ingen tilmelding, der skal have et tilmeldingsnummer. Der afsluttes, når klubberne har tilmeldt – normalt efter tilmeldingsfristen.",
     "timingSteps": "Vælg systemet i grundindstillingerne og tjek hver konkurrences profil.\nKontroller bane og poster ved intern tidtagning.\nVed ekstern tidtagning tjekkes tilknytning og startnumre før synkronisering.",
     "start": "Teststart",
     "local": "Lokal test af tidsforskellen i browseren. Enheder og tjenester påvirkes ikke.",
     "stop": "Registrér mål",
     "preview": "Før afslutning",
-    "count": "Tilmeldinger uden nummer: {{n}}, berørte konkurrencer: {{races}}",
+    "count": "Både uden tilmeldingsnummer: {{n}} (berørte konkurrencer: {{races}}). Afslutningen tildeler numrene; de ordner seedningen i første runde.",
     "review": "Tjek frist, opstilling og nummerregel. Afslutningen gælder alle konkurrencer.",
     "path": "Vejen til næste runde",
     "test": "Indstil og test tidtagning",

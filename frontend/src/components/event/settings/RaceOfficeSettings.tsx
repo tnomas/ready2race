@@ -1,6 +1,6 @@
 import {ReactNode, useState} from 'react'
 import {format, parseISO} from 'date-fns'
-import {MenuItem, Stack, Switch, TextField, Typography} from '@mui/material'
+import {Alert, MenuItem, Stack, Switch, TextField, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {
     assignBankAccount,
@@ -591,8 +591,12 @@ const PayeeSetting = ({kind}: {kind: 'bankAccount' | 'contact'}) => {
                         ))}
                     </TextField>
                 ) : undefined
-            }
-        />
+            }>
+            {/* Ohne Bankverbindung scheitert der Rechnungslauf erst am Tag, an dem man ihn braucht. */}
+            {isBank && own !== undefined && view.effective === null && options?.length !== 0 && (
+                <Alert severity={'warning'}>{t('settings.raceOffice.payee.bankMissing')}</Alert>
+            )}
+        </SettingRow>
     )
 }
 

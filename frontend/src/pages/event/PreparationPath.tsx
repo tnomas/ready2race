@@ -1,0 +1,219 @@
+import {useEffect} from 'react'
+import {Box, Card, LinearProgress, Stack, Typography} from '@mui/material'
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded'
+import {format} from 'date-fns'
+import {useTranslation} from 'react-i18next'
+import {getCompetitions, getEventSchedule, getEventTimingConfig} from '@api/sdk.gen'
+import type {EventDto} from '@api/types.gen'
+import {readEventGlobal} from '@authorization/privileges'
+import {ButtonLink, TextLink, visuallyHiddenSx} from '@components/ui'
+import {useUser} from '@contexts/user/UserContext'
+import {nextPreparationStep, planStatus, preparationSteps} from '../../learn/guide'
+import {operatingPhase} from '../../learn/operations'
+import {useGuideSource} from '../../learn/useGuideSource'
+import {usePreparationPresentation, usePreparationRights} from '../../learn/usePreparationSteps'
+import {statusTextColor} from '../../theme/themeColors'
+
+/**
+ * Der Weg bis zum Regattatag auf der Startseite der Veranstaltung: was erledigt ist, was als
+ * Nächstes ansteht, und der direkte Weg dorthin – ohne dass man erst den Veranstaltungscheck
+ * aufklappen muss. Zu sehen nur in der Vorbereitung und nur mit Schritten, die das Konto selbst
+ * erledigen kann; die Schritte kommen aus `preparationSteps`, dieselbe Liste wie im
+ * Veranstaltungscheck. Gibt `null` zurück, solange nichts zu zeigen ist.
+ */
+export function PreparationPath({
+    event,
+    days,
+    onNext,
+}: {
+    event: EventDto
+    days: string[]
+    /** Meldet, ob der Weg gerade einen nächsten Schritt als Hauptaktion zeigt. */
+    onNext?: (shown: boolean) => void
+}) {
+    const {t} = useTranslation()
+    const user = useUser()
+    const rights = usePreparationRights()
+    const id = event.id
+    const reads = user.checkPrivilege(readEventGlobal) && !event.challengeEvent
+    const loadPlan = reads && (rights.planning || rights.execution)
+    const loadTiming = reads && rights.timing
+    const list = useGuideSource(id, loadPlan, signal =>
+        getCompetitions({signal, path: {eventId: id}, query: {limit: 1}}),
+    )
+    const schedule = useGuideSource(id, loadPlan, signal =>
+        getEventSchedule({signal, path: {eventId: id}}),
+    )
+    const system = useGuideSource(id, loadTiming, signal =>
+        getEventTimingConfig({signal, path: {eventId: id}}),
+    )
+    const {present} = usePreparationPresentation(id)
+
+    const total = list.data?.pagination.total
+    const plan = total !== undefined && schedule.data ? planStatus(total, schedule.data) : null
+    const loaded = (!loadPlan || plan !== null) && (!loadTiming || system.data !== null)
+    const phase =
+        loadPlan && schedule.data
+            ? operatingPhase(schedule.data, days, format(new Date(), 'yyyy-MM-dd'))
+            : 'prepare'
+    const steps = preparationSteps(
+        {
+            days: days.length,
+            competitions: total,
+            plan,
+            registrationAvailableFrom: event.registrationAvailableFrom,
+            registrationAvailableTo: event.registrationAvailableTo,
+            published: event.published,
+            registrationsFinalized: event.registrationsFinalized,
+            test: event.test,
+            timingSystem: system.data?.timingSystem,
+        },
+        rights,
+    )
+    const next = nextPreparationStep(steps)
+    const visible = reads && loaded && phase === 'prepare' && steps.length > 0
+    const showsNext = visible && next !== null
+    useEffect(() => onNext?.(showsNext), [onNext, showsNext])
+    if (!visible) return null
+
+    const done = steps.filter(step => step.done).length
+    const nextShown = next ? present(next) : null
+    return (
+        <Card
+            component="section"
+            aria-label={t('prepPath.title')}
+            sx={{p: {xs: 1.5, sm: 2}, backgroundImage: 'none'}}>
+            <Stack
+                direction={{xs: 'column', md: 'row'}}
+                useFlexGap
+                gap={{xs: 1.5, md: 3}}
+                alignItems={{md: 'center'}}>
+                <Box sx={{flex: 1, minWidth: 0}}>
+                    <Stack direction="row" alignItems="baseline" flexWrap="wrap" columnGap={1.5}>
+                        <Typography variant="subtitle1" component="h2" sx={{fontWeight: 600}}>
+                            {t('prepPath.title')}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            {t('learning.guide.progress', {done, total: steps.length})}
+                        </Typography>
+                    </Stack>
+                    <LinearProgress
+                        variant="determinate"
+                        value={(100 * done) / steps.length}
+                        aria-label={t('prepPath.title')}
+                        sx={{my: 1, height: 6, borderRadius: 3}}
+                    />
+                    {nextShown ? (
+                        <Typography sx={{overflowWrap: 'anywhere'}}>
+                            <Box component="span" sx={{color: 'text.secondary'}}>
+                                {t('prepPath.next')}{' '}
+                            </Box>
+                            <Box component="span" sx={{fontWeight: 600}}>
+                                {nextShown.name}
+                            </Box>
+                        </Typography>
+                    ) : (
+                        <Typography>{t('prepPath.ready')}</Typography>
+                    )}
+                </Box>
+                {nextShown && (
+                    <ButtonLink
+                        {...nextShown.link}
+                        variant="contained"
+                        sx={{minHeight: 44, flexShrink: 0, width: {xs: '100%', md: 'auto'}}}>
+                        {t(`prepPath.go.${next!.id}`)}
+                    </ButtonLink>
+                )}
+            </Stack>
+            <Box
+                component="ol"
+                sx={{
+                    listStyle: 'none',
+                    p: 0,
+                    m: 0,
+                    mt: 1.5,
+                    pt: 1.5,
+                    borderTop: 1,
+                    borderColor: 'divider',
+                    display: 'grid',
+                    gridTemplateColumns: {
+                        xs: '1fr',
+                        sm: 'repeat(2, minmax(0, 1fr))',
+                        lg: 'repeat(4, minmax(0, 1fr))',
+                    },
+                    columnGap: 3,
+                    rowGap: 0.5,
+                }}>
+                {steps.map((step, index) => {
+                    const {name, link} = present(step)
+                    const current = step.id === next?.id
+                    return (
+                        <Box
+                            component="li"
+                            key={step.id}
+                            aria-current={current ? 'step' : undefined}
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: 1,
+                                minHeight: {xs: 44, sm: 36},
+                                py: 0.5,
+                                minWidth: 0,
+                            }}>
+                            {step.done ? (
+                                <CheckCircleRounded
+                                    fontSize="small"
+                                    titleAccess={t('learning.guide.done')}
+                                    sx={{
+                                        color: theme => statusTextColor(theme, 'success'),
+                                        flexShrink: 0,
+                                        mt: '2px',
+                                    }}
+                                />
+                            ) : (
+                                <Box
+                                    aria-hidden
+                                    sx={{
+                                        width: 20,
+                                        height: 20,
+                                        flexShrink: 0,
+                                        mt: '2px',
+                                        borderRadius: '50%',
+                                        border: 2,
+                                        borderColor: current ? 'primary.main' : 'divider',
+                                        color: current ? 'primaryText' : 'text.secondary',
+                                        display: 'grid',
+                                        placeItems: 'center',
+                                        fontSize: 11,
+                                        fontWeight: 700,
+                                        lineHeight: 1,
+                                        fontVariantNumeric: 'tabular-nums',
+                                    }}>
+                                    {index + 1}
+                                </Box>
+                            )}
+                            <TextLink
+                                {...link}
+                                sx={{
+                                    minWidth: 0,
+                                    overflowWrap: 'anywhere',
+                                    fontSize: 'body2.fontSize',
+                                    lineHeight: 1.4,
+                                    fontWeight: current ? 600 : 400,
+                                    color: step.done ? 'text.secondary' : undefined,
+                                }}>
+                                {name}
+                                {!step.done && (
+                                    <Box component="span" sx={visuallyHiddenSx}>
+                                        {' – '}
+                                        {t('learning.guide.open')}
+                                    </Box>
+                                )}
+                            </TextLink>
+                        </Box>
+                    )
+                })}
+            </Box>
+        </Card>
+    )
+}

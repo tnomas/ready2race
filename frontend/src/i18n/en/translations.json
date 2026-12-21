@@ -1,8 +1,29 @@
 {
+  "prepPath": {
+    "go": {
+      "timing": "Set up timing",
+      "schedule": "Open schedule",
+      "numbers": "Review entries",
+      "publish": "Go to publication",
+      "period": "Set entry period",
+      "rounds": "Plan rounds",
+      "races": "Add competition",
+      "days": "Add days"
+    },
+    "ready": "Everything is prepared. On race day the schedule in the Race day area leads the way.",
+    "next": "Next:",
+    "title": "Until race day"
+  },
   "instance": {
     "band": "{{label}} – data may be deleted at any time"
   },
   "duplicateEvent": {
+    "success": "“{{name}}” has been created. Please check the dates and the entry period.",
+    "excludedWithRegistrations": "Races and results, invoices, the event's team, device links, equipment requests and documents.",
+    "includedWithRegistrations": "Settings and apps, days, competitions with fees and round structure, all entries, schedule, timing, boards, live stream scenes, tasks, shifts and equipment offers.",
+    "included": "Settings and apps, days, competitions with fees and round structure, schedule, timing, boards, live stream scenes, tasks, shifts and equipment offers.",
+    "excludedTitle": "Stays with the source",
+    "includedTitle": "Copied",
     "action": "Duplicate",
     "title": "Duplicate event",
     "intro": "Copy of “{{name}}” for the same organizer. It starts unpublished.",
@@ -12,31 +33,27 @@
     "firstDayNone": "The source has no event days yet; dates stay as they are.",
     "asTest": "As test event",
     "withRegistrations": "Copy entries as well",
-    "withRegistrationsHint": "Only into a test event. Clubs and participants get no e-mail about it.",
-    "excluded": "Not copied: races and results, invoices, team assignments, device links, equipment requests and documents – and entries only into a test event.",
+    "withRegistrationsHint": "Only possible for a test event. Clubs and participants get no e-mail about it.",
+    "excluded": "Entries, races and results, invoices, the event's team, device links, equipment requests and documents.",
     "submit": "Duplicate",
     "error": "The event could not be duplicated.",
     "copyName": "{{name}} (copy)",
     "testName": "{{name}} (test)"
   },
   "testEvent": {
+    "deleteConfirmReal": "“{{name}}” is permanently deleted with its competitions, schedule and settings. This cannot be undone.",
+    "deleteConfirm": "The test event “{{name}}” is deleted with all its competitions, entries, races and results. This cannot be undone.",
     "chip": "Test event",
     "createLabel": "Create as test event",
     "createHint": "For practice and rehearsals: never public, produces no invoices and sends no e-mails. A test event never becomes a real one.",
     "publishBlocked": "A test event cannot be published. For the real regatta, duplicate the event without “As test event”.",
     "noInvoices": "Test event: no invoices are produced here, and no e-mails go to clubs or participants.",
     "startHint": "Test event: never public, no invoices, no e-mails. It can be deleted with all its data.",
-    "deleteHasRegistrations": "This event has entries and is therefore not deleted. Only a test event can be deleted with entries."
+    "deleteHasRegistrations": "This event has entries and is therefore kept. If it should merely no longer be public, switch off “Published” under Settings › Publication."
   },
   "layoutTools": {
     "tools": "More tools",
     "schedule": "Schedule tools"
-  },
-  "reuseEvent": {
-    "action": "Use as template",
-    "choose": "What would you like to reuse from “{{name}}”?",
-    "excluded": "The race office stays active. Dates, competitions, entries, results and invoices are excluded.",
-    "hint": "Draft based on “{{name}}”. Enter a new name and review last year’s details, especially dates in the description."
   },
   "handover": {
     "mode": "Practise handovers on one device",
@@ -876,6 +893,11 @@
     }
   },
   "event": {
+    "list": {
+      "entries_other": "{{count}} entries",
+      "entries_one": "{{count}} entry",
+      "state": "Status"
+    },
     "event": "Event",
     "events": "Events",
     "name": "Name",
@@ -919,6 +941,7 @@
       "unknown": "Not announced yet"
     },
     "published": {
+      "draft": "Draft",
       "published": "Published",
       "not": "Not published"
     },
@@ -935,6 +958,46 @@
       "setUpDays": "Set up days"
     },
     "competition": {
+      "stand": {
+        "rounds": {
+          "action": "Go to execution",
+          "next": "The field is set: boats are now withdrawn or substituted instead of deleted. Heats and results are in the execution.",
+          "state": "Rounds have been created"
+        },
+        "noRounds": {
+          "action": "Create first round",
+          "next": "The round plan defines which rounds exist; in the execution you create the first round.",
+          "state_other": "{{count}} entries finalised, no round yet",
+          "state_one": "{{count}} entry finalised, no round yet"
+        },
+        "notFinalized": {
+          "action": "Go to finalising",
+          "next": "Rounds can only be created once the entries of the event are finalised (area Entries).",
+          "state_other": "{{count}} entries, not finalised yet",
+          "state_one": "{{count}} entry, not finalised yet"
+        },
+        "noRegistrations": {
+          "action": "Open entries",
+          "next": "Clubs enter via the event; the regatta office can add boats itself under “Entries”.",
+          "state": "No entries yet"
+        },
+        "noDay": {
+          "action": "Assign day",
+          "next": "Assign the day on which the competition takes place below under “Competition days”.",
+          "state": "Not assigned to an event day yet"
+        },
+        "noComposition": {
+          "action": "Edit competition",
+          "next": "It says how many people belong in a boat. Without it the competition accepts no entries.",
+          "state": "The team composition is missing"
+        }
+      },
+      "teamCompositionNone": "Not defined yet – without it nobody can enter.",
+      "rounds": {
+        "none": "none yet",
+        "existing": "created",
+        "column": "Rounds"
+      },
       "competition": "Competition",
       "competitions": "Competitions",
       "navigation": {
@@ -979,14 +1042,14 @@
       },
       "tableHint": {
         "competitionComponents": {
-          "part1": "Categories, participants types and fee types for the competitions can be defined ",
-          "part2Link": "here",
+          "part1": "Categories, participant types and fee types apply to all events of the organizer: ",
+          "part2Link": "maintain competition elements",
           "part3": "."
         },
         "templates": {
-          "part1": "For reuse in different events, ",
+          "part1": "The organizer creates recurring competitions once as ",
           "part2Link": "templates",
-          "part3": " can be defined."
+          "part3": "; “Add competition” then offers them for selection."
         },
         "registration": "You can register Teams for the individual competitions."
       },
@@ -1861,6 +1924,9 @@
     },
     "registration": {
       "office": {
+        "registeredAt": "Entered on",
+        "persons": "People",
+        "boats": "Boats",
         "registerForClub": "Enter for a club",
         "dialogTitle": "Enter for a club",
         "dialogHint": "The entry form opens for the selected club – with its people and all competitions, just as the club sees it.",
@@ -1962,7 +2028,7 @@
           "changeable": "Until the deadline you can change everything: under “My entry”, choose “Edit entry”.",
           "binding": "Late entries are binding. If one drops out, the regatta office withdraws it.",
           "invoice": "The invoice for the entry fees arrives by email after the deadline and is then listed under “Invoices”.",
-          "material": "The provider decides on the equipment you requested. You can follow the status under “My entry”."
+          "material": "The provider decides on the equipment you requested and settles the rental with you directly. You can follow the status under “My entry”."
         }
       },
       "error": {
@@ -2077,7 +2143,9 @@
       },
       "leave": {
         "content": "Your registration has not been submitted yet. If you leave the page now, your input will be lost.",
-        "ok": "Leave"
+        "ok": "Leave",
+        "titleDraft": "Continue later?",
+        "contentDraft": "Your entry has not been submitted yet. This device keeps your input for two weeks; you can continue the next time you open the entry."
       },
       "foreignParticipantHint": "Person from another club – their own club maintains their details.",
       "newParticipant": "New person",
@@ -2105,7 +2173,9 @@
       },
       "saveNotice": {
         "regular": "Nothing is saved until you choose “Submit entry” in the last step. After that you can change the entry at any time until the deadline.",
-        "late": "Nothing is saved until you choose “Submit entry” in the last step. Late entries are binding once submitted."
+        "late": "Nothing is saved until you choose “Submit entry” in the last step. Late entries are binding once submitted.",
+        "regularDraft": "Nothing is submitted until you choose “Submit entry” in the last step. Until then this device remembers your input; afterwards you can change the entry at any time until the deadline.",
+        "lateDraft": "Nothing is submitted until you choose “Submit entry” in the last step. Until then this device remembers your input. Late entries are binding once submitted."
       },
       "submitFailed": {
         "title": "The entry was not saved",
@@ -2116,6 +2186,13 @@
         "none": "No boat entered yet. So far the entry only contains people.",
         "error": "The entered boats could not be loaded.",
         "material": "{{type}} from {{provider}}: {{status}}"
+      },
+      "draft": {
+        "title": "Unfinished entry found",
+        "offer": "On {{date}} you entered details that have not been submitted yet. This device has kept them.",
+        "resume": "Continue",
+        "discard": "Discard",
+        "resumed": "Your input is back. The entry is only submitted with “Submit entry” in the last step."
       }
     },
     "participants": "Participants",
@@ -4060,13 +4137,14 @@
     "loading": "Loading CAPTCHA..."
   },
   "qrAssign": {
+    "hasBand": "already has a wristband",
     "participant": "Participant",
     "user": "User",
     "clubs": "Clubs",
     "participants": "Participants",
     "users": "Users",
     "noData": "No data",
-    "scanSystemUser": "Scan User from System",
+    "scanSystemUser": "Scan the QR code of an account",
     "scanUserQr": "Scan User QR Code",
     "invalidUserQr": "Invalid User QR Code",
     "invalidQrFormat": "Invalid QR Code Format",
@@ -4140,8 +4218,11 @@
     }
   },
   "qrScanner": {
+    "starting": "Starting camera …",
+    "off": "The camera is not running.",
+    "hint": "Hold the QR code of the wristband in the picture. The scan triggers by itself.",
     "cameraError": "Camera could not be opened",
-    "cameraErrorHint": "The camera may be in use by another app or access was denied.",
+    "cameraErrorHint": "Another app may be using the camera, or access is not allowed. Allow it in the browser settings – or enter the code manually.",
     "cameraRetry": "Restart camera",
     "camera": "Camera"
   },
@@ -4153,9 +4234,62 @@
     "all": "All events"
   },
   "app": {
+    "login": {
+      "lead": "Helper app · Sign in with the account you were invited for."
+    },
+    "offline": {
+      "title": "No connection",
+      "message": "Scans and changes need a connection. Wait a moment or switch to Wi-Fi or mobile data – you can leave the page open."
+    },
+    "checkin": {
+      "stateIn": "Checked in",
+      "stateOut": "Checked out",
+      "stateNever": "Not checked in yet",
+      "since": "since {{time}}"
+    },
+    "help": {
+      "open": "Help",
+      "title": "Help",
+      "subtitle": "What you do here, in short",
+      "error": "The help could not be loaded.",
+      "sections": {
+        "task": "Your task",
+        "scan": "How to scan",
+        "timing": "At the timing station",
+        "trouble": "When something does not work",
+        "more": "More"
+      },
+      "trouble": {
+        "camera": {
+          "title": "The camera stays off",
+          "text": "Allow the camera for this page in the browser settings and tap “Restart camera”. Until then: “Enter code manually”."
+        },
+        "unknown": {
+          "title": "“Unknown wristband”",
+          "text": "The wristband is not assigned to anyone yet. Send the person to the wristband desk at the race office."
+        },
+        "otherEvent": {
+          "title": "“Wrong event”",
+          "text": "The wristband belongs to another event. Use the gear icon to check that you are in the right one."
+        },
+        "offline": {
+          "title": "No connection",
+          "text": "Scans need a connection. Wait a moment or switch networks. Timing stations keep taking times and send them later."
+        },
+        "wrongTask": {
+          "title": "The app does something other than expected",
+          "text": "Your task is shown at the top of the scan page. Tap it or the gear icon to change it."
+        },
+        "unsure": {
+          "title": "You are unsure",
+          "text": "Do not guess. Send the person to the race office or ask helper coordination."
+        }
+      },
+      "allTopics": "Open all help topics"
+    },
     "forbidden": {
       "title": "Not authorized",
-      "message": "You are not authorized for this page."
+      "message": "Your account has no task in the helper app at this event. Helper coordination can give you a role – sign in again afterwards."
     },
     "update": {
       "available": "New version available",
@@ -4177,6 +4311,11 @@
       "APP_CATERER": "Catering"
     },
     "result": {
+      "next": "Scan next wristband",
+      "nextWithoutChange": "Change nothing – next wristband",
+      "assignLead": "This wristband is still free. Choose the person who gets it.",
+      "assignConfirmTitle": "Assign wristband?",
+      "assignConfirm": "Assign",
       "rescan": "Scan again",
       "removeBand": "Remove wristband",
       "helperBandNothingToDo": "Helper wristband – nothing to do here.",
@@ -4197,7 +4336,7 @@
       },
       "unknown": {
         "title": "Unknown wristband",
-        "message": "This wristband is not assigned to anyone. Only the wristband desk may assign wristbands."
+        "message": "This wristband is not assigned to anyone yet. Send the person to the wristband desk at the race office."
       }
     },
     "stations": {
@@ -4218,13 +4357,16 @@
       "title": "What do you want to do?"
     },
     "scan": {
+      "notABand": "This is not a wristband of this event. Hold the QR code of the wristband in front of the camera.",
       "title": "Scan",
-      "modeChip": "Mode: {{mode}}",
-      "modeUnset": "Mode: asked on first scan",
+      "modeChip": "Task: {{mode}}",
+      "modeUnset": "Task: asked on first scan",
       "manual": {
+        "problemChars": "The ID consists only of digits and the letters a to f. Names and start numbers do not work here.",
+        "problemLength": "{{length}} of {{expected}} characters. Type the whole ID from the wristband.",
         "open": "Enter code manually",
         "label": "Band code",
-        "hint": "The ID printed on the band, or the text of the QR code",
+        "hint": "The long ID on the wristband: 32 characters of digits and a to f, with or without hyphens",
         "submit": "Continue"
       }
     },
@@ -4239,7 +4381,7 @@
         "switch": "Switch event"
       },
       "mode": {
-        "title": "Mode",
+        "title": "Task when scanning",
         "hint": "Applies to all scans on this device."
       },
       "language": {
@@ -4250,6 +4392,13 @@
       }
     },
     "assignments": {
+      "summary": {
+        "now": "On now: {{title}} – until {{until}}",
+        "next": "Nothing to do until {{at}}. Then: {{title}}",
+        "nextLater": "Next assignment: {{title}} – {{at}}",
+        "none": "No shift is entered for you right now."
+      },
+      "otherEvents": "Other events",
       "title": "My assignments",
       "entry": "Shifts and tasks you are assigned to",
       "now": "Now",
@@ -5983,6 +6132,7 @@
     },
     "status": {
       "raceOffice": {
+        "noPeriod": "entry period not set yet",
         "called_one": "{{count}} race in preparation or running",
         "called_other": "{{count}} races in preparation or running",
         "none": "No race called",
@@ -6212,6 +6362,7 @@
         "effect": "Layout of the invoices; assigned by the organizer, this shows its default."
       },
       "payee": {
+        "bankMissing": "Without bank details no invoices can be produced. Choose one here, or set a default for all events with the organizer.",
         "inherited": "Inherited from the organizer: {{value}}",
         "useDefault": "Organizer default ({{value}})",
         "useDefaultPlain": "Use the organizer default"
@@ -6356,14 +6507,30 @@
       }
     },
     "create": {
-      "hint": "Registration period, publication and everything else are set up afterwards.",
+      "fixed": "Fixed once created",
+      "appNote": {
+        "material": "Clubs rent boats from providers",
+        "helpers": "Tasks, shift plan and helper app",
+        "livestream": "Overlay graphics for the live stream",
+        "speaker": "One screen for the commentator",
+        "boards": "On-site screens with races and results",
+        "timing": "Take times yourself or connect a timing service",
+        "referee": "Dashboard at the pontoon: call, start and finish races"
+      },
+      "challengeHint": "For competitions over a period in which participants submit their own results. Leave unticked for a regatta.",
+      "submit": "Create event",
+      "daysFailed": "The event has been created, but not all of its days. Please check Settings › Planning › Event days.",
+      "lastBeforeFirst": "The last day is before the first.",
+      "daysTooMany": "The first {{count}} days are created. Add further days under Settings › Planning.",
+      "daysHint": "Every day from the first to the last is created; for a single day leave “Last day” empty. If the date is not fixed yet, leave both fields empty.",
+      "lastDay": "Last day",
+      "firstDay": "First day",
+      "duplicateHint": "Has this event taken place before? Then choose “Duplicate” in the list: it carries over competitions, rounds, schedule and settings.",
+      "organizerHint": "Bank details, contact and templates come from the organizer and apply to all of its events:",
+      "hint": "Competitions, the entry period and everything else are set up afterwards; the event's start page shows step by step what is still missing.",
       "distance": "Distance (m)",
       "apps": "Apps of this event",
-      "appsHint": "The race office is always included. Choose what else this event needs; you can change it at any time under “Settings › Apps”.",
-      "initial": "First event",
-      "annual": "Next edition",
-      "initialHint": "Set up contact, bank details and templates once for the organizer. Choose apps for this event here.",
-      "annualHint": "Organizer defaults still apply. Review dates, deadlines and fees. Override bank and contact details in Finance."
+      "appsHint": "The race office is always included. Choose what else this event needs; you can change it at any time under “Settings › Apps”."
     },
     "nav": {
       "groups": {
@@ -6873,7 +7040,7 @@
       "missing_one": "One competition still needs a heat",
       "missing_other": "{{count}} competitions still need heats",
       "period": "Set the entry window",
-      "publish": "Review publication",
+      "publish": "Publish the event",
       "numbers": "Review entries and assign numbers",
       "schedule": "Schedule all heats",
       "retry": "Retry",
@@ -6988,12 +7155,13 @@
     }
   },
   "prepCheck": {
+    "nothingToFinalize": "No entry needs an entry number yet. Entries are finalised once clubs have entered – usually after the entry deadline.",
     "timingSteps": "Choose the event system in Basics, then check each competition profile.\nConfirm the course and stations for internal timing.\nFor external timing, verify assignments and start numbers before syncing.",
     "start": "Test start",
     "local": "Local test of elapsed time in this browser only. Devices and services are unaffected.",
     "stop": "Record finish",
     "preview": "Before finalising",
-    "count": "Entries without a number: {{n}}, competitions affected: {{races}}",
+    "count": "Boats without an entry number: {{n}} (competitions affected: {{races}}). Finalising assigns the numbers; they order the seeding of the first round.",
     "review": "Check the entry deadline, lineups and numbering rule. Finalising applies to all competitions.",
     "path": "Path to the next round",
     "test": "Set up and test timing",

@@ -1,5 +1,5 @@
 import {settingsSectionScope} from '@components/ui/scopeLogic.ts'
-import {Suspense, useEffect, useMemo} from 'react'
+import {Suspense, useEffect, useMemo, useRef} from 'react'
 import {Box, Stack, Typography, useMediaQuery, useTheme} from '@mui/material'
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded'
 import {useTranslation} from 'react-i18next'
@@ -96,6 +96,19 @@ const EventSettingsPage = () => {
           }
         : startPageLink(eventId)
 
+    // Ein neuer Abschnitt beginnt oben: Wer weiter unten in der Navigation wechselt, sähe sonst
+    // die Mitte des neuen Abschnitts oder – bei einem kurzen – gar nichts.
+    const contentRef = useRef<HTMLDivElement>(null)
+    const shownSection = useRef(section)
+    useEffect(() => {
+        if (shownSection.current === section) return
+        const changedFrom = shownSection.current
+        shownSection.current = section
+        const node = contentRef.current
+        if (changedFrom === null || !node || search.focus) return
+        if (node.getBoundingClientRect().top < 0) node.scrollIntoView({block: 'start'})
+    }, [section, search.focus])
+
     if (target !== null) return <LoadingState variant={'page'} />
 
     const sectionLabel = section ? t(`settings.sections.${section}`) : ''
@@ -191,8 +204,24 @@ const EventSettingsPage = () => {
                         columnGap: 4,
                         alignItems: 'start',
                     }}>
-                    <Box sx={{position: 'sticky', top: 16}}>{nav}</Box>
-                    <Box sx={{minWidth: 0, maxWidth: SECTION_MAX_WIDTH}}>{content}</Box>
+                    {/* Die Navigation rollt für sich: Sie ist oft höher als das Fenster, und ohne
+                        eigenes Rollen blieben ihre unteren Einträge neben einem langen Abschnitt
+                        unerreichbar bzw. der Abschnitt neben ihr außer Sicht. */}
+                    <Box
+                        sx={{
+                            position: 'sticky',
+                            top: 16,
+                            maxHeight: 'calc(100dvh - 32px)',
+                            overflowY: 'auto',
+                            overscrollBehavior: 'contain',
+                        }}>
+                        {nav}
+                    </Box>
+                    <Box
+                        ref={contentRef}
+                        sx={{minWidth: 0, maxWidth: SECTION_MAX_WIDTH, scrollMarginTop: 16}}>
+                        {content}
+                    </Box>
                 </Box>
             )}
         </Box>

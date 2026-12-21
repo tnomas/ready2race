@@ -214,16 +214,40 @@ const FinalizeRegistrations = ({
                     finalized === false ? (
                         canFinalize && (
                             <Stack spacing={2} sx={{alignItems: 'start'}}>
-                                <Alert severity="info">{preview}</Alert>
-                                <Button
-                                    variant="contained"
-                                    disabled={finalizing}
-                                    onClick={() => {
-                                        setReview(false)
-                                        openDialog()
-                                    }}>
-                                    {t('prepCheck.check')}
-                                </Button>
+                                {/* Zustand, Folge und Handlung in einer Zeile: Wer selten fixiert,
+                                    liest hier, wozu der Knopf da ist. */}
+                                <Alert
+                                    severity="info"
+                                    sx={{
+                                        width: 1,
+                                        alignItems: 'center',
+                                        flexWrap: {xs: 'wrap', sm: 'nowrap'},
+                                        '& .MuiAlert-action': {
+                                            pt: 0,
+                                            pl: {xs: 4, sm: 2},
+                                            ml: {xs: 0, sm: 'auto'},
+                                            mr: 0,
+                                        },
+                                    }}
+                                    action={
+                                        <Button
+                                            variant="contained"
+                                            disabled={
+                                                finalizing ||
+                                                registrationsWithoutTeamNumber.length === 0
+                                            }
+                                            sx={{whiteSpace: 'nowrap', minHeight: 40}}
+                                            onClick={() => {
+                                                setReview(false)
+                                                openDialog()
+                                            }}>
+                                            {t('prepCheck.check')}
+                                        </Button>
+                                    }>
+                                    {registrationsWithoutTeamNumber.length === 0
+                                        ? t('prepCheck.nothingToFinalize')
+                                        : preview}
+                                </Alert>
                                 <BaseDialog
                                     open={dialogIsOpen}
                                     onClose={() => {

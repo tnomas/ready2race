@@ -1,8 +1,29 @@
 {
+  "prepPath": {
+    "go": {
+      "timing": "Zeitnahme einrichten",
+      "schedule": "Zeitplan öffnen",
+      "numbers": "Meldungen prüfen",
+      "publish": "Zur Veröffentlichung",
+      "period": "Meldefrist festlegen",
+      "rounds": "Runden planen",
+      "races": "Wettkampf anlegen",
+      "days": "Tage anlegen"
+    },
+    "ready": "Alles vorbereitet. Am Regattatag führt der Zeitplan im Bereich Renntag.",
+    "next": "Als Nächstes:",
+    "title": "Bis zum Regattatag"
+  },
   "instance": {
     "band": "{{label}} – Daten können jederzeit gelöscht werden"
   },
   "duplicateEvent": {
+    "success": "„{{name}}“ ist angelegt. Bitte Termine und Meldezeitraum prüfen.",
+    "excludedWithRegistrations": "Läufe und Ergebnisse, Rechnungen, das Team der Veranstaltung, Geräte-Links, Materialanfragen und Dokumente.",
+    "includedWithRegistrations": "Einstellungen und Apps, Tage, Wettkämpfe mit Gebühren und Rundenaufbau, alle Meldungen, Zeitplan, Zeitnahme, Boards, Livestream-Szenen, Aufgaben, Schichten und Materialangebote.",
+    "included": "Einstellungen und Apps, Tage, Wettkämpfe mit Gebühren und Rundenaufbau, Zeitplan, Zeitnahme, Boards, Livestream-Szenen, Aufgaben, Schichten und Materialangebote.",
+    "excludedTitle": "Bleibt bei der Quelle",
+    "includedTitle": "Wird kopiert",
     "action": "Duplizieren",
     "title": "Veranstaltung duplizieren",
     "intro": "Kopie von „{{name}}“ beim selben Ausrichter. Sie ist zunächst unveröffentlicht.",
@@ -12,31 +33,27 @@
     "firstDayNone": "Die Quelle hat noch keine Veranstaltungstage; die Termine bleiben, wie sie sind.",
     "asTest": "Als Testveranstaltung",
     "withRegistrations": "Meldungen mitkopieren",
-    "withRegistrationsHint": "Nur in eine Testveranstaltung. Vereine und Teilnehmende bekommen davon keine Mail.",
-    "excluded": "Nicht kopiert werden Läufe und Ergebnisse, Rechnungen, Team-Zuweisungen, Geräte-Links, Materialanfragen und Dokumente – und Meldungen nur in eine Testveranstaltung.",
+    "withRegistrationsHint": "Geht nur in eine Testveranstaltung. Vereine und Teilnehmende bekommen davon keine Mail.",
+    "excluded": "Meldungen, Läufe und Ergebnisse, Rechnungen, das Team der Veranstaltung, Geräte-Links, Materialanfragen und Dokumente.",
     "submit": "Duplizieren",
     "error": "Die Veranstaltung ließ sich nicht duplizieren.",
     "copyName": "{{name}} (Kopie)",
     "testName": "{{name}} (Test)"
   },
   "testEvent": {
+    "deleteConfirmReal": "„{{name}}“ wird mit Wettkämpfen, Zeitplan und Einstellungen endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+    "deleteConfirm": "Die Testveranstaltung „{{name}}“ wird mit allen Wettkämpfen, Meldungen, Läufen und Ergebnissen gelöscht. Das lässt sich nicht rückgängig machen.",
     "chip": "Testveranstaltung",
     "createLabel": "Als Testveranstaltung anlegen",
     "createHint": "Zum Üben und Proben: erscheint nie öffentlich, erzeugt keine Rechnungen und verschickt keine Mails. Aus einer Testveranstaltung wird später keine echte.",
     "publishBlocked": "Eine Testveranstaltung lässt sich nicht veröffentlichen. Für die echte Regatta die Veranstaltung duplizieren, ohne „Als Testveranstaltung“.",
     "noInvoices": "Testveranstaltung: Hier entstehen keine Rechnungen, und es gehen keine Mails an Vereine oder Teilnehmende.",
     "startHint": "Testveranstaltung: nie öffentlich, keine Rechnungen, keine Mails. Sie lässt sich mit allen Daten löschen.",
-    "deleteHasRegistrations": "Diese Veranstaltung hat Meldungen und wird deshalb nicht gelöscht. Mit Meldungen lässt sich nur eine Testveranstaltung löschen."
+    "deleteHasRegistrations": "Diese Veranstaltung hat Meldungen und bleibt deshalb bestehen. Soll sie nur nicht mehr öffentlich sein, schalten Sie unter Einstellungen › Veröffentlichung „Veröffentlicht“ aus."
   },
   "layoutTools": {
     "tools": "Weitere Werkzeuge",
     "schedule": "Zeitplanwerkzeuge"
-  },
-  "reuseEvent": {
-    "action": "Als Vorlage verwenden",
-    "choose": "Was möchtest du aus „{{name}}“ übernehmen?",
-    "excluded": "Das Regattabüro bleibt aktiv. Termine, Wettkämpfe, Meldungen, Ergebnisse und Rechnungen werden nicht übernommen.",
-    "hint": "Entwurf aus „{{name}}“. Vergib einen neuen Namen und prüfe Angaben aus dem Vorjahr, besonders Datumsangaben in der Beschreibung."
   },
   "handover": {
     "mode": "Übergaben an einem Gerät üben",
@@ -876,6 +893,11 @@
     }
   },
   "event": {
+    "list": {
+      "entries_other": "{{count}} Meldungen",
+      "entries_one": "{{count}} Meldung",
+      "state": "Stand"
+    },
     "event": "Veranstaltung",
     "events": "Veranstaltungen",
     "name": "Name",
@@ -919,6 +941,7 @@
       "unknown": "Noch nicht bekannt gegeben"
     },
     "published": {
+      "draft": "Entwurf",
       "published": "Veröffentlicht",
       "not": "Nicht veröffentlicht"
     },
@@ -935,6 +958,46 @@
       "setUpDays": "Tage einrichten"
     },
     "competition": {
+      "stand": {
+        "rounds": {
+          "action": "Zur Durchführung",
+          "next": "Das Feld steht: Boote werden jetzt ab- oder umgemeldet statt gelöscht. Läufe und Ergebnisse stehen in der Durchführung.",
+          "state": "Runden sind angelegt"
+        },
+        "noRounds": {
+          "action": "Erste Runde anlegen",
+          "next": "Die Rundenplanung legt fest, welche Runden es gibt; in der Durchführung legen Sie die erste Runde an.",
+          "state_other": "{{count}} Meldungen fixiert, noch keine Runde",
+          "state_one": "{{count}} Meldung fixiert, noch keine Runde"
+        },
+        "notFinalized": {
+          "action": "Zum Fixieren",
+          "next": "Runden lassen sich erst anlegen, wenn die Meldungen der Veranstaltung fixiert sind (Bereich Meldungen).",
+          "state_other": "{{count}} Meldungen, noch nicht fixiert",
+          "state_one": "{{count}} Meldung, noch nicht fixiert"
+        },
+        "noRegistrations": {
+          "action": "Meldungen öffnen",
+          "next": "Vereine melden über die Veranstaltung; das Regattabüro kann Boote unter „Meldungen“ selbst eintragen.",
+          "state": "Noch keine Meldungen"
+        },
+        "noDay": {
+          "action": "Tag zuordnen",
+          "next": "Ordnen Sie unten unter „Wettkampftage“ den Tag zu, an dem der Wettkampf stattfindet.",
+          "state": "Noch keinem Veranstaltungstag zugeordnet"
+        },
+        "noComposition": {
+          "action": "Wettkampf bearbeiten",
+          "next": "Sie sagt, wie viele Personen in ein Boot gehören. Ohne sie nimmt der Wettkampf keine Meldungen an.",
+          "state": "Die Teamzusammensetzung fehlt"
+        }
+      },
+      "teamCompositionNone": "Noch nicht festgelegt – ohne sie kann niemand melden.",
+      "rounds": {
+        "none": "noch keine",
+        "existing": "angelegt",
+        "column": "Runden"
+      },
       "competition": "Wettkampf",
       "competitions": "Wettkämpfe",
       "navigation": {
@@ -979,14 +1042,14 @@
       },
       "tableHint": {
         "competitionComponents": {
-          "part1": "Kategorien, Teilnehmertypen und Gebührenarten für die Wettkämpfe können ",
-          "part2Link": "hier",
-          "part3": " definiert werden."
+          "part1": "Kategorien, Teilnehmertypen und Gebührenarten gelten für alle Veranstaltungen des Ausrichters: ",
+          "part2Link": "Bausteine der Wettkämpfe pflegen",
+          "part3": "."
         },
         "templates": {
-          "part1": "Zur Wiederverwendung in verschiedenen Veranstaltungen können ",
+          "part1": "Wiederkehrende Wettkämpfe legt der Ausrichter einmal als ",
           "part2Link": "Vorlagen",
-          "part3": " definiert werden."
+          "part3": " an; „Wettkampf anlegen“ bietet sie dann zur Auswahl."
         },
         "registration": "Für die einzelnen Wettkämpfe können Teams angemeldet werden."
       },
@@ -1861,6 +1924,9 @@
     },
     "registration": {
       "office": {
+        "registeredAt": "Gemeldet am",
+        "persons": "Personen",
+        "boats": "Boote",
         "registerForClub": "Für einen Verein melden",
         "dialogTitle": "Für einen Verein melden",
         "dialogHint": "Das Meldeformular öffnet sich für den gewählten Verein – mit seinen Personen und allen Wettkämpfen, wie der Verein es selbst sieht.",
@@ -1962,7 +2028,7 @@
           "changeable": "Bis zum Meldeschluss können Sie alles ändern: unter „Meine Meldung“ mit „Meldung bearbeiten“.",
           "binding": "Nachgemeldete Boote sind verbindlich. Fällt eines aus, meldet das Regattabüro es ab.",
           "invoice": "Die Rechnung über das Meldegeld kommt nach dem Meldeschluss per E-Mail und steht dann unter „Rechnungen“.",
-          "material": "Über angefragtes Leihmaterial entscheidet der Anbieter. Den Stand sehen Sie unter „Meine Meldung“."
+          "material": "Über angefragtes Leihmaterial entscheidet der Anbieter; die Miete rechnet er selbst mit Ihnen ab. Den Stand sehen Sie unter „Meine Meldung“."
         }
       },
       "error": {
@@ -2077,7 +2143,9 @@
       },
       "leave": {
         "content": "Ihre Meldung ist noch nicht abgesendet. Wenn Sie die Seite jetzt verlassen, gehen die Eingaben verloren.",
-        "ok": "Verlassen"
+        "ok": "Verlassen",
+        "titleDraft": "Später weitermachen?",
+        "contentDraft": "Ihre Meldung ist noch nicht abgesendet. Dieses Gerät bewahrt Ihre Eingaben zwei Wochen auf; beim nächsten Öffnen der Meldung können Sie weitermachen."
       },
       "foreignParticipantHint": "Person eines anderen Vereins – ihre Stammdaten pflegt ihr Verein.",
       "newParticipant": "Neue Person",
@@ -2105,7 +2173,9 @@
       },
       "saveNotice": {
         "regular": "Gespeichert wird erst im letzten Schritt mit „Meldung absenden“. Danach können Sie die Meldung bis zum Meldeschluss jederzeit ändern.",
-        "late": "Gespeichert wird erst im letzten Schritt mit „Meldung absenden“. Nachmeldungen sind danach verbindlich."
+        "late": "Gespeichert wird erst im letzten Schritt mit „Meldung absenden“. Nachmeldungen sind danach verbindlich.",
+        "regularDraft": "Abgesendet wird erst im letzten Schritt mit „Meldung absenden“. Bis dahin merkt sich dieses Gerät Ihre Eingaben; danach können Sie die Meldung bis zum Meldeschluss jederzeit ändern.",
+        "lateDraft": "Abgesendet wird erst im letzten Schritt mit „Meldung absenden“. Bis dahin merkt sich dieses Gerät Ihre Eingaben. Nachmeldungen sind nach dem Absenden verbindlich."
       },
       "submitFailed": {
         "title": "Die Meldung wurde nicht gespeichert",
@@ -2116,6 +2186,13 @@
         "none": "Noch kein Boot gemeldet. Die Meldung enthält bisher nur Personen.",
         "error": "Die gemeldeten Boote konnten nicht geladen werden.",
         "material": "{{type}} von {{provider}}: {{status}}"
+      },
+      "draft": {
+        "title": "Begonnene Meldung gefunden",
+        "offer": "Sie haben am {{date}} Eingaben gemacht, die noch nicht abgesendet sind. Dieses Gerät hat sie aufbewahrt.",
+        "resume": "Weitermachen",
+        "discard": "Verwerfen",
+        "resumed": "Ihre Eingaben sind wieder da. Abgesendet ist die Meldung erst mit „Meldung absenden“ im letzten Schritt."
       }
     },
     "participants": "Teilnehmende",
@@ -4060,13 +4137,14 @@
     "loading": "Lade CAPTCHA..."
   },
   "qrAssign": {
+    "hasBand": "hat schon ein Band",
     "participant": "Teilnehmer:in",
     "user": "Benutzer:in",
     "clubs": "Vereine",
     "participants": "Teilnehmer:innen",
     "users": "Benutzer:innen",
     "noData": "Keine Daten",
-    "scanSystemUser": "Benutzer aus System scannen",
+    "scanSystemUser": "QR-Code eines Kontos scannen",
     "scanUserQr": "Benutzer QR-Code scannen",
     "invalidUserQr": "Ungültiger Benutzer QR-Code",
     "invalidQrFormat": "Ungültiges QR-Code Format",
@@ -4140,22 +4218,78 @@
     }
   },
   "qrScanner": {
+    "starting": "Kamera startet …",
+    "off": "Die Kamera läuft nicht.",
+    "hint": "Halte den QR-Code des Bands ins Bild. Der Scan löst von selbst aus.",
     "cameraError": "Kamera konnte nicht geöffnet werden",
-    "cameraErrorHint": "Möglicherweise wird die Kamera gerade von einer anderen App verwendet oder der Zugriff wurde verweigert.",
+    "cameraErrorHint": "Vielleicht nutzt gerade eine andere App die Kamera, oder der Zugriff ist nicht erlaubt. Erlaube ihn in den Einstellungen des Browsers – oder gib den Code von Hand ein.",
     "cameraRetry": "Kamera erneut starten",
     "camera": "Kamera"
   },
   "qrEvents": {
     "operating": "Im Betrieb",
-    "none": "Gerade läuft kein Event.",
+    "none": "Gerade läuft keine Veranstaltung.",
     "noneHint": "Der Betrieb beginnt mit der Akkreditierung des ersten Tages.",
-    "showAll": "Alle Events",
-    "all": "Alle Events"
+    "showAll": "Alle Veranstaltungen",
+    "all": "Alle Veranstaltungen"
   },
   "app": {
+    "login": {
+      "lead": "Helfer-App · Melde dich mit dem Konto an, für das du eingeladen wurdest."
+    },
+    "offline": {
+      "title": "Kein Netz",
+      "message": "Scans und Änderungen brauchen eine Verbindung. Warte kurz oder wechsle ins WLAN oder auf mobile Daten – die Seite kannst du offen lassen."
+    },
+    "checkin": {
+      "stateIn": "Eingecheckt",
+      "stateOut": "Ausgecheckt",
+      "stateNever": "Noch nicht eingecheckt",
+      "since": "seit {{time}} Uhr"
+    },
+    "help": {
+      "open": "Hilfe",
+      "title": "Hilfe",
+      "subtitle": "Kurz erklärt, was hier zu tun ist",
+      "error": "Die Hilfe konnte nicht geladen werden.",
+      "sections": {
+        "task": "Die Aufgabe",
+        "scan": "So wird gescannt",
+        "timing": "Am Zeitnahme-Posten",
+        "trouble": "Wenn etwas nicht geht",
+        "more": "Mehr"
+      },
+      "trouble": {
+        "camera": {
+          "title": "Die Kamera bleibt aus",
+          "text": "Erlauben Sie der Seite in den Einstellungen des Browsers die Kamera und tippen Sie auf „Kamera erneut starten“. Bis dahin: „Code von Hand eingeben“."
+        },
+        "unknown": {
+          "title": "„Unbekanntes Band“",
+          "text": "Das Band ist noch niemandem zugewiesen. Schicken Sie die Person zur Bandausgabe in der Meldestelle."
+        },
+        "otherEvent": {
+          "title": "„Falsche Veranstaltung“",
+          "text": "Das Band stammt von einer anderen Veranstaltung. Prüfen Sie über das Zahnrad, ob Sie in der richtigen sind."
+        },
+        "offline": {
+          "title": "Kein Netz",
+          "text": "Scans brauchen eine Verbindung. Warten Sie kurz oder wechseln Sie das Netz. Zeitnahme-Posten nehmen weiter Zeiten und senden sie nach."
+        },
+        "wrongTask": {
+          "title": "Die App tut etwas anderes als erwartet",
+          "text": "Oben auf der Scan-Seite steht Ihre Aufgabe. Tippen Sie darauf oder auf das Zahnrad, um sie zu wechseln."
+        },
+        "unsure": {
+          "title": "Unklarer Fall",
+          "text": "Nichts raten. Schicken Sie die Person zur Meldestelle oder fragen Sie die Helfer-Koordination."
+        }
+      },
+      "allTopics": "Alle Hilfethemen öffnen"
+    },
     "forbidden": {
       "title": "Nicht berechtigt",
-      "message": "Du bist für diese Seite nicht berechtigt."
+      "message": "Dein Konto hat an dieser Veranstaltung keine Aufgabe in der Helfer-App. Die Helfer-Koordination kann dir eine Rolle geben – melde dich danach neu an."
     },
     "update": {
       "available": "Neue Version verfügbar",
@@ -4177,6 +4311,11 @@
       "APP_CATERER": "Verpflegung"
     },
     "result": {
+      "next": "Nächstes Band scannen",
+      "nextWithoutChange": "Nichts ändern – nächstes Band",
+      "assignLead": "Dieses Band ist noch frei. Wähle die Person, die es bekommt.",
+      "assignConfirmTitle": "Band zuweisen?",
+      "assignConfirm": "Zuweisen",
       "rescan": "Nochmal scannen",
       "removeBand": "Band entfernen",
       "helperBandNothingToDo": "Helferband – hier gibt es nichts zu tun.",
@@ -4197,7 +4336,7 @@
       },
       "unknown": {
         "title": "Unbekanntes Band",
-        "message": "Dieses Band ist niemandem zugeordnet. Bänder zuweisen darf nur die Bandausgabe."
+        "message": "Dieses Band ist noch niemandem zugewiesen. Schicke die Person zur Bandausgabe in der Meldestelle."
       }
     },
     "stations": {
@@ -4218,13 +4357,16 @@
       "title": "Was möchtest du tun?"
     },
     "scan": {
+      "notABand": "Das ist kein Band dieser Veranstaltung. Halte den QR-Code des Bands vor die Kamera.",
       "title": "Scannen",
-      "modeChip": "Modus: {{mode}}",
-      "modeUnset": "Modus: wird beim ersten Scan gefragt",
+      "modeChip": "Aufgabe: {{mode}}",
+      "modeUnset": "Aufgabe: wird beim ersten Scan gefragt",
       "manual": {
+        "problemChars": "Die Kennung besteht nur aus Ziffern und den Buchstaben a bis f. Namen und Startnummern gehen hier nicht.",
+        "problemLength": "{{length}} von {{expected}} Zeichen. Tippe die ganze Kennung vom Band ab.",
         "open": "Code von Hand eingeben",
         "label": "Code des Bands",
-        "hint": "Die Kennung, die auf dem Band steht, oder der Text des QR-Codes",
+        "hint": "Die lange Kennung auf dem Band: 32 Zeichen aus Ziffern und a bis f, mit oder ohne Bindestriche",
         "submit": "Weiter"
       }
     },
@@ -4239,7 +4381,7 @@
         "switch": "Veranstaltung wechseln"
       },
       "mode": {
-        "title": "Modus",
+        "title": "Aufgabe beim Scannen",
         "hint": "Gilt für alle Scans an diesem Gerät."
       },
       "language": {
@@ -4250,6 +4392,13 @@
       }
     },
     "assignments": {
+      "summary": {
+        "now": "Jetzt dran: {{title}} – bis {{until}} Uhr",
+        "next": "Nichts zu tun bis {{at}} Uhr. Dann: {{title}}",
+        "nextLater": "Nächster Einsatz: {{title}} – {{at}} Uhr",
+        "none": "Gerade ist keine Schicht für dich eingetragen."
+      },
+      "otherEvents": "Andere Veranstaltungen",
       "title": "Meine Einsätze",
       "entry": "Schichten und Aufgaben, für die du eingeteilt bist",
       "now": "Jetzt",
@@ -5982,6 +6131,7 @@
     },
     "status": {
       "raceOffice": {
+        "noPeriod": "Meldezeitraum noch nicht festgelegt",
         "called_one": "{{count}} Lauf in Vorbereitung oder laufend",
         "called_other": "{{count}} Läufe in Vorbereitung oder laufend",
         "none": "Kein Lauf aufgerufen",
@@ -6211,6 +6361,7 @@
         "effect": "Gestaltung der Rechnungen; zugewiesen beim Ausrichter, gezeigt ist dessen Vorgabe."
       },
       "payee": {
+        "bankMissing": "Ohne Bankverbindung lassen sich keine Rechnungen erzeugen. Wählen Sie hier eine aus, oder hinterlegen Sie beim Ausrichter eine Vorgabe für alle Veranstaltungen.",
         "inherited": "Geerbt vom Ausrichter: {{value}}",
         "useDefault": "Vorgabe des Ausrichters ({{value}})",
         "useDefaultPlain": "Vorgabe des Ausrichters verwenden"
@@ -6355,14 +6506,30 @@
       }
     },
     "create": {
-      "hint": "Meldezeitraum, Veröffentlichung und alles Weitere richten Sie danach ein.",
+      "fixed": "Steht nach dem Anlegen fest",
+      "appNote": {
+        "material": "Vereine mieten Boote bei Anbietern",
+        "helpers": "Aufgaben, Schichtplan und Helfer-App",
+        "livestream": "Grafiken für den Livestream einblenden",
+        "speaker": "Ein Bildschirm für die Moderation",
+        "boards": "Bildschirme vor Ort mit Läufen und Ergebnissen",
+        "timing": "Zeiten selbst nehmen oder einen Zeitnahmedienst anbinden",
+        "referee": "Dashboard am Steg: Läufe aufrufen, starten, beenden"
+      },
+      "challengeHint": "Für Wettbewerbe über einen Zeitraum, bei denen Teilnehmende ihre Ergebnisse selbst einreichen. Für eine Regatta nicht ankreuzen.",
+      "submit": "Veranstaltung anlegen",
+      "daysFailed": "Die Veranstaltung ist angelegt, ihre Tage aber nicht vollständig. Bitte unter Einstellungen › Planung › Veranstaltungstage prüfen.",
+      "lastBeforeFirst": "Der letzte Tag liegt vor dem ersten.",
+      "daysTooMany": "Angelegt werden die ersten {{count}} Tage. Weitere Tage ergänzen Sie unter Einstellungen › Planung.",
+      "daysHint": "Jeder Tag vom ersten bis zum letzten wird angelegt; für einen einzigen Tag bleibt „Letzter Tag“ leer. Steht der Termin noch nicht fest, beide Felder leer lassen.",
+      "lastDay": "Letzter Tag",
+      "firstDay": "Erster Tag",
+      "duplicateHint": "Gab es diese Veranstaltung schon einmal? Dann in der Liste „Duplizieren“ wählen: Das übernimmt Wettkämpfe, Runden, Zeitplan und Einstellungen.",
+      "organizerHint": "Bankverbindung, Kontakt und Vorlagen kommen vom Ausrichter und gelten für alle seine Veranstaltungen:",
+      "hint": "Wettkämpfe, Meldezeitraum und alles Weitere richten Sie danach ein; die Startseite der Veranstaltung zeigt Schritt für Schritt, was noch fehlt.",
       "distance": "Strecke (m)",
       "apps": "Apps dieser Veranstaltung",
-      "appsHint": "Das Regattabüro ist immer dabei. Wählen Sie, was diese Veranstaltung außerdem braucht; ändern lässt es sich jederzeit unter „Einstellungen › Apps“.",
-      "initial": "Erste Veranstaltung",
-      "annual": "Neue Ausgabe",
-      "initialHint": "Kontakt, Bankverbindung und Vorlagen einmal beim Ausrichter hinterlegen. Die App-Auswahl gilt für diese Veranstaltung.",
-      "annualHint": "Die Vorgaben des Ausrichters gelten weiter. Termine, Meldefristen und Gebühren neu prüfen. Abweichende Kontodaten und Kontakte in der Kasse auswählen."
+      "appsHint": "Das Regattabüro ist immer dabei. Wählen Sie, was diese Veranstaltung außerdem braucht; ändern lässt es sich jederzeit unter „Einstellungen › Apps“."
     },
     "nav": {
       "groups": {
@@ -6872,7 +7039,7 @@
       "missing_one": "Für einen Wettkampf fehlt noch ein Lauf",
       "missing_other": "Für {{count}} Wettkämpfe fehlen noch Läufe",
       "period": "Beginn und Ende der Meldefrist festlegen",
-      "publish": "Veröffentlichung prüfen",
+      "publish": "Veranstaltung veröffentlichen",
       "numbers": "Meldungen prüfen und Nummern vergeben",
       "schedule": "Startzeiten für alle Läufe planen",
       "retry": "Erneut versuchen",
@@ -6987,12 +7154,13 @@
     }
   },
   "prepCheck": {
+    "nothingToFinalize": "Noch keine Meldung, die eine Meldungsnummer braucht. Fixiert wird, sobald Vereine gemeldet haben – üblich nach Meldeschluss.",
     "timingSteps": "Wähle unter Grundlagen das System der Veranstaltung.\nPrüfe dann das Profil je Wettkampf.\nBei eigener Zeitnahme bestätige Strecke und Posten.\nBei externer Zeitnahme prüfe vor dem Abgleich die Zuordnung und Startnummern.",
     "start": "Teststart",
     "local": "Lokaler Funktionstest. Prüft nur die Zeitdifferenz im Browser. Geräte und Dienste bleiben unberührt.",
     "stop": "Ziel erfassen",
     "preview": "Vor dem Fixieren",
-    "count": "Meldungen ohne Nummer: {{n}}, betroffene Wettkämpfe: {{races}}",
+    "count": "Boote ohne Meldungsnummer: {{n}} (betroffene Wettkämpfe: {{races}}). Fixieren vergibt die Nummern; sie ordnen die Setzliste der ersten Runde.",
     "review": "Meldeschluss und Besetzung prüfen, dann die Nummernregel kontrollieren. Die Fixierung gilt für alle Wettkämpfe.",
     "path": "Weg in die nächste Runde",
     "test": "Zeitnahme einrichten und testen",

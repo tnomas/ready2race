@@ -14,7 +14,9 @@ import {TextLink} from '@components/ui'
 import {Check, ContentCopy} from '@mui/icons-material'
 import {readEventGlobal, createEventGlobal} from '@authorization/privileges.ts'
 import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
-import {Box} from '@mui/material'
+import {Box, useMediaQuery, useTheme} from '@mui/material'
+import {statusTextColor} from '../../theme/themeColors.ts'
+import {deleteBlocked, eventListState} from './eventListLogic.ts'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
@@ -40,30 +42,30 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
     const user = useUser()
     const feedback = useFeedback()
     const [duplicating, setDuplicating] = useState<EventDto | null>(null)
+    // Die Beschreibung weicht zuerst: Neben der Seitenleiste bleiben sonst die Zeilenaktionen
+    // (Duplizieren, Löschen) außerhalb des sichtbaren Bereichs.
+    const wide = useMediaQuery(useTheme().breakpoints.up('xl'))
     const columns: ExtendedGridColDef<EventDto>[] = [
         {
             field: 'name',
             headerName: t('event.name'),
-            minWidth: 150,
+            minWidth: 190,
             renderCell: ({row}) => (
-                <>
-                    <TextLink
-                        to="/event/$eventId"
-                        params={{eventId: row.id}}
-                        onClick={e => e.stopPropagation()}>
-                        {row.name}
-                    </TextLink>
-                    {row.test && <TestEventChip sx={{ml: 1}} />}
-                </>
+                <TextLink
+                    to="/event/$eventId"
+                    params={{eventId: row.id}}
+                    onClick={e => e.stopPropagation()}>
+                    {row.name}
+                </TextLink>
             ),
-            flex: 1,
+            flex: 1.4,
         },
         // Datum und Ort kommen mit der Liste (erster und letzter Veranstaltungstag). Der Server
         // sortiert nur nach Name, deshalb sind beide Spalten nicht sortierbar.
         {
             field: 'firstEventDay',
             headerName: t('event.eventDay.date'),
-            minWidth: 170,
+            minWidth: 160,
             sortable: false,
             valueGetter: (_, row) =>
                 formatEventDateRange(row.firstEventDay, row.lastEventDay, i18n.language) ??
@@ -82,7 +84,8 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
         {
             field: 'location',
             headerName: t('event.location'),
-            minWidth: 130,
+            minWidth: 120,
+            flex: 0.8,
             sortable: false,
             valueGetter: (value?: string) => value ?? '–',
         },
@@ -90,7 +93,7 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
             field: 'description',
             headerName: t('event.description'),
             flex: 2,
-            minWidth: 240,
+            minWidth: 200,
             sortable: false,
             // Höchstens zwei Zeilen: Eine lange Beschreibung macht sonst jede Zeile der Liste hoch.
             renderCell: ({value}) => (
@@ -108,13 +111,48 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
                 </Box>
             ),
         },
+        // Stand statt eines nackten Hakens: veröffentlicht, Entwurf oder Testveranstaltung, darunter
+        // die Zahl der Meldungen – daran erkennt man die Regatta, an der gerade gearbeitet wird.
         {
             field: 'published',
-            headerName: t('event.published.published'),
-            minWidth: 110,
+            headerName: t('event.list.state'),
+            minWidth: 170,
             sortable: false,
             requiredPrivilege: readEventGlobal,
-            renderCell: ({value}) => (value ? <Check /> : <></>),
+            renderCell: ({row}) => {
+                const state = eventListState(row)
+                return (
+                    <Box sx={{display: 'flex', flexDirection: 'column', gap: 0.25, py: 0.5}}>
+                        {state === 'test' ? (
+                            <TestEventChip sx={{alignSelf: 'flex-start'}} />
+                        ) : (
+                            <Box
+                                component={'span'}
+                                sx={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 0.5,
+                                    color: theme =>
+                                        state === 'published'
+                                            ? statusTextColor(theme, 'success')
+                                            : 'text.secondary',
+                                }}>
+                                {state === 'published' && <Check fontSize={'small'} />}
+                                {state === 'published'
+                                    ? t('event.published.published')
+                                    : t('event.published.draft')}
+                            </Box>
+                        )}
+                        {!!row.registrationCount && (
+                            <Box
+                                component={'span'}
+                                sx={{color: 'text.secondary', fontSize: 'caption.fontSize'}}>
+                                {t('event.list.entries', {count: row.registrationCount})}
+                            </Box>
+                        )}
+                    </Box>
+                )
+            },
         },
     ]
 
@@ -151,6 +189,15 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
                         ),
                 ]}
                 deleteRequest={deleteRequest}
+                deleteBlockedReason={event =>
+                    deleteBlocked(event) ? t('testEvent.deleteHasRegistrations') : undefined
+                }
+                deleteConfirmContent={event =>
+                    t(event.test ? 'testEvent.deleteConfirm' : 'testEvent.deleteConfirmReal', {
+                        name: event.name,
+                    })
+                }
+                gridProps={{columnVisibilityModel: {description: wide}}}
                 // Eine echte Veranstaltung mit Meldungen bleibt (409); gelöscht wird mit Meldungen nur
                 // eine Testveranstaltung (ADR-0135).
                 onDeleteError={error =>

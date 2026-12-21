@@ -26,13 +26,9 @@ import {
     updateCompetitionGlobal,
     updateRegistrationGlobal,
     updateExecutionGlobal,
-    readRegistrationGlobal,
 } from '@authorization/privileges'
-import {useSettingsLink} from '@components/event/settings/useSettingsLink'
-import {areaLink, areaCarryFrom, EVENT_APPS} from '../pages/event/eventApps'
-import {useLocation} from '@tanstack/react-router'
-import type {CrumbLink} from '@utils/navigation/breadcrumbs'
-import {planStatus} from './guide'
+import {planStatus, preparationSteps} from './guide'
+import {usePreparationPresentation, usePreparationRights} from './usePreparationSteps'
 
 type GuideProps = {
     stations: ReturnType<typeof useGuideSource<TimingStationDto[], unknown>>
@@ -104,50 +100,24 @@ function Preparation({
     )
     const asOf = schedule.asOf ?? 0
     useRefreshAfterChange(version, loadPlan, schedule.pending, schedule.reload)
-    const dayLink = useSettingsLink(id, {list: 'days'})
-    const registration = useSettingsLink(id, {section: 'registrations'})
-    const publish = useSettingsLink(id, {section: 'publication'})
-    const carry = areaCarryFrom(useLocation().search as Record<string, unknown>)
-    const office = EVENT_APPS.find(a => a.id === 'raceOffice')!
-    const area = (name: 'results' | 'raceDay' | 'planning' | 'registrations') =>
-        areaLink(id, office.areas.find(a => a.id === name)!.target, carry)
+    const {present, area} = usePreparationPresentation(id)
+    const rights = usePreparationRights()
     const total = list.data?.pagination.total
     const status = total !== undefined && schedule.data ? planStatus(total, schedule.data) : null
-    const steps: {name: string; done: boolean; link: CrumbLink}[] = []
-    const add = (name: string, done: boolean, link: CrumbLink) => steps.push({name, done, link})
-    if (user.checkPrivilege(updateEventGlobal)) add(t('days'), days.length > 0, dayLink)
-    if (planning) {
-        add(t('races'), !!total, area('planning'))
-        add(
-            status?.missing ? t('missing', {count: status.missing}) : t('rounds'),
-            !!status?.hasHeats,
-            area('planning'),
-        )
-    }
-    if (user.checkPrivilege(updateRegistrationGlobal))
-        add(
-            t('period'),
-            !!event.registrationAvailableFrom &&
-                !!event.registrationAvailableTo &&
-                Date.parse(event.registrationAvailableFrom) <
-                    Date.parse(event.registrationAvailableTo),
-            registration,
-        )
-    if (user.checkPrivilege(updateEventGlobal)) add(t('publish'), event.published, publish)
-    if (
-        user.checkPrivilege(updateRegistrationGlobal) &&
-        user.checkPrivilege(readRegistrationGlobal)
-    )
-        add(t('numbers'), event.registrationsFinalized, area('registrations'))
-    if (user.checkPrivilege(updateExecutionGlobal))
-        add(t('schedule'), !!status?.scheduled, area('raceDay'))
-    if (timing)
-        add(t('timing'), !!system.data?.timingSystem, {
-            to: '/event/$eventId/timing/leitstand',
-            params: {eventId: id},
-            search: {setup: 'basics'},
-            ...workplaceLinkProps(id, 'leitstand'),
-        })
+    const steps = preparationSteps(
+        {
+            days: days.length,
+            competitions: total,
+            plan: status,
+            registrationAvailableFrom: event.registrationAvailableFrom,
+            registrationAvailableTo: event.registrationAvailableTo,
+            published: event.published,
+            registrationsFinalized: event.registrationsFinalized,
+            test: event.test,
+            timingSystem: system.data?.timingSystem,
+        },
+        rights,
+    ).map(step => ({...present(step), done: step.done}))
     const internal = timing && system.data?.timingSystem === 'INTERN'
     const hint = internal && stations.data && !stations.stale ? courseHint(stations.data) : null
     const refresh = () => {

@@ -35,6 +35,8 @@ type ExtendedEntityDialogProps<
     onAddError?: (error: AddError) => boolean
     onEditError?: (error: UpdateError) => boolean
     title?: string
+    /** Beschriftung des Speichern-Knopfs, wenn „Speichern“ nicht sagt, was passiert. */
+    saveLabel?: string
     showSaveAndNew?: boolean
     disableSave?: boolean
     /**
@@ -71,6 +73,7 @@ const EntityDialog = <
     onEditError,
     children,
     title,
+    saveLabel,
     showSaveAndNew,
     disableSave,
     confirmDiscard = true,
@@ -238,7 +241,7 @@ const EntityDialog = <
                         </SubmitButton>
                     )}
                     <SubmitButton disabled={disableSave} submitting={submitting}>
-                        {t('common.save')}
+                        {saveLabel ?? t('common.save')}
                     </SubmitButton>
                 </DialogActions>
             </FormContainer>

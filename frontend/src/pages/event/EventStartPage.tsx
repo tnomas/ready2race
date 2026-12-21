@@ -1,5 +1,6 @@
 import {TestEventChip} from '@components/event/TestEventChip.tsx'
 import {EventChecks} from './EventChecks'
+import {PreparationPath} from './PreparationPath'
 import {useGuideSource} from '../../learn/useGuideSource'
 import {useRefreshAfterChange} from '@utils/eventChange/useRefreshAfterChange'
 import {useEventChangeSocket} from '@utils/eventChange/useEventChangeSocket'
@@ -98,6 +99,8 @@ const EventStartPage = ({
         app => app.id === 'raceOffice' && app.visibleAreas.some(a => a.id === 'raceDay'),
     )
     const [version, notify] = useState(0)
+    // Zeigt der Weg bis zum Regattatag den nächsten Schritt, ist der die eine gefüllte Aktion.
+    const [pathLeads, setPathLeads] = useState(false)
     const {connected} = useEventChangeSocket(showRaceStatus ? event.id : null, () =>
         notify(n => n + 1),
     )
@@ -196,6 +199,9 @@ const EventStartPage = ({
             />
             <Stack useFlexGap gap={{xs: 2, sm: 2.5}}>
                 {event.test && <Alert severity={'warning'}>{t('testEvent.startHint')}</Alert>}
+                {!daysError && !daysPending && (
+                    <PreparationPath event={event} days={eventDays} onNext={setPathLeads} />
+                )}
                 <EventChecks event={event} apps={apps}>{guide}</EventChecks>
                 {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
@@ -229,6 +235,7 @@ const EventStartPage = ({
                                 app={app}
                                 event={event}
                                 hasOwnRegistration={hasOwnRegistration}
+                                quiet={pathLeads}
                                 stationCount={
                                     stations.error || stations.stale
                                         ? undefined
@@ -289,12 +296,15 @@ const AppRow = ({
     hasOwnRegistration,
     matches,
     stationCount,
+    quiet,
 }: {
     stationCount?: number
     app: VisibleEventApp
     event: EventDto
     hasOwnRegistration: boolean | null
     matches: MatchForRunningStatusDto[] | undefined
+    /** Eine andere Fläche trägt gerade die gefüllte Hauptaktion der Seite. */
+    quiet?: boolean
 }) => {
     const {t} = useTranslation()
     const Icon = app.icon
@@ -372,7 +382,7 @@ const AppRow = ({
                 <AreaButton
                     eventId={event.id}
                     target={primary.target}
-                    variant={office ? 'contained' : 'outlined'}
+                    variant={office && !quiet ? 'contained' : 'outlined'}
                     sx={{width: office ? {xs: '100%', sm: 'auto'} : '100%', minHeight: 44}}>
                     {t('apps.start.openArea', {area: t(areaNameKey(primary))})}
                 </AreaButton>
@@ -464,11 +474,13 @@ const RaceOfficeStatus = ({
             registrations > 0
                 ? t('apps.status.raceOffice.registrations', {count: registrations})
                 : t('apps.status.raceOffice.noRegistrations'),
-            state === 'REGULAR'
-                ? t('event.overview.registration.open')
-                : state === 'LATE'
-                  ? t('event.overview.registration.late')
-                  : t('event.overview.registration.closed'),
+            !event.registrationAvailableFrom && !event.registrationAvailableTo
+                ? t('apps.status.raceOffice.noPeriod')
+                : state === 'REGULAR'
+                  ? t('event.overview.registration.open')
+                  : state === 'LATE'
+                    ? t('event.overview.registration.late')
+                    : t('event.overview.registration.closed'),
         ].join(' · ')
     }
     const status = raceOfficeStatus(matches)

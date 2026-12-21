@@ -1,6 +1,18 @@
 import {Fragment} from 'react'
 import {useAppActive} from './useAppActive.ts'
-import {Box, Card, List, ListItem, Stack, Typography, useMediaQuery, useTheme} from '@mui/material'
+import {
+    Box,
+    Button,
+    Card,
+    List,
+    ListItem,
+    Paper,
+    Stack,
+    Typography,
+    useMediaQuery,
+    useTheme,
+} from '@mui/material'
+import {CompetitionStand} from './competitionStandLogic.ts'
 import {Info} from '@mui/icons-material'
 import {Trans, useTranslation} from 'react-i18next'
 import {format} from 'date-fns'
@@ -21,6 +33,9 @@ type Props = {
     assignedDayIds: string[] | undefined
     daysPending: boolean
     reloadDays: () => void
+    /** Stand und nächster Schritt (nur für das Regattabüro); `null` = nichts zeigen. */
+    stand?: CompetitionStand | null
+    onStandAction?: () => void
 }
 
 /**
@@ -35,6 +50,8 @@ const CompetitionGeneralTab = ({
     assignedDayIds,
     daysPending,
     reloadDays,
+    stand,
+    onStandAction,
 }: Props) => {
     const {t} = useTranslation()
     const materialActive = useAppActive('material')
@@ -55,6 +72,40 @@ const CompetitionGeneralTab = ({
 
     return (
         <>
+            {stand && (
+                <Paper
+                    variant={'outlined'}
+                    sx={{
+                        px: 2,
+                        py: 1.5,
+                        mb: 2,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 2,
+                        flexWrap: 'wrap',
+                        borderLeftWidth: 4,
+                        borderLeftColor: stand.tone === 'todo' ? 'primary.main' : 'divider',
+                    }}>
+                    <Box sx={{flex: 1, minWidth: 220}}>
+                        <Typography sx={{fontWeight: 600}}>
+                            {t(`event.competition.stand.${stand.id}.state`, {
+                                count: competition.registrationCount ?? 0,
+                            })}
+                        </Typography>
+                        <Typography variant={'body2'} color={'text.secondary'}>
+                            {t(`event.competition.stand.${stand.id}.next`)}
+                        </Typography>
+                    </Box>
+                    {stand.target && onStandAction && (
+                        <Button
+                            variant={stand.tone === 'todo' ? 'contained' : 'outlined'}
+                            onClick={onStandAction}
+                            sx={{minHeight: 40, whiteSpace: 'nowrap'}}>
+                            {t(`event.competition.stand.${stand.id}.action`)}
+                        </Button>
+                    )}
+                </Paper>
+            )}
             {(properties.description || properties.competitionCategory) && (
                 <Card
                     sx={{
@@ -96,6 +147,11 @@ const CompetitionGeneralTab = ({
                     <Typography sx={{mb: 1}} variant="h6" component={'h2'}>
                         {t('event.competition.teamComposition')}
                     </Typography>
+                    {properties.namedParticipants.length === 0 && (
+                        <Typography color={'text.secondary'}>
+                            {t('event.competition.teamCompositionNone')}
+                        </Typography>
+                    )}
                     <List>
                         {properties.namedParticipants.map(np => (
                             <Fragment key={np.id}>

@@ -31,6 +31,8 @@ import {
     visibleCompetitionTabs,
 } from './competitionPageLogic.ts'
 import CompetitionGeneralTab from './CompetitionGeneralTab.tsx'
+import {competitionStand} from './competitionStandLogic.ts'
+import {readRegistrationGlobal, updateRegistrationGlobal} from '@authorization/privileges.ts'
 
 // Die Arbeitsreiter (Durchführung mit Lauf-Karten, Rundenstruktur-Editor, Meldungs- und
 // Teamtabellen) laden erst, wenn sie gezeigt werden.
@@ -214,6 +216,37 @@ const CompetitionContent = () => {
 
     const mayEdit = canEditCompetition(user.checkPrivilege)
 
+    // Stand und nächster Schritt des Wettkampfs: nur für das Regattabüro (liest alle Meldungen).
+    const stand = user.checkPrivilege(readRegistrationGlobal)
+        ? competitionStand(
+              {
+                  challengeEvent: eventData.challengeEvent,
+                  hasTeamComposition: properties.namedParticipants.length > 0,
+                  assignedDays: assignedEventDaysData ? assignedDays.length : null,
+                  registrations: competitionData.registrationCount ?? 0,
+                  registrationsFinalized: eventData.registrationsFinalized,
+                  roundsExisting: competitionData.roundsExisting ?? false,
+              },
+              {
+                  edit: mayEdit,
+                  finalize: user.checkPrivilege(updateRegistrationGlobal),
+                  visibleTabs: visible,
+              },
+          )
+        : null
+    const standAction = () => {
+        const target = stand?.target
+        if (!target) return
+        if (target.kind === 'edit') competitionAdministration.table.openDialog(competitionData)
+        else if (target.kind === 'tab') switchTab(target.tab)
+        else
+            void navigate({
+                to: '/event/$eventId',
+                params: {eventId},
+                search: {tab: 'registrations'},
+            })
+    }
+
     const panel = (() => {
         switch (activeTab) {
             case 'general':
@@ -225,6 +258,8 @@ const CompetitionContent = () => {
                         assignedDayIds={assignedEventDaysData?.data.map(d => d.id)}
                         daysPending={eventDaysPending || assignedEventDaysPending}
                         reloadDays={reloadData}
+                        stand={stand}
+                        onStandAction={standAction}
                     />
                 )
             case 'registrations':

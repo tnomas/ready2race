@@ -123,12 +123,21 @@ type ExtendedEntityTableProps<
           onDelete?: () => void
           onDeleteError?: (error: DeleteError) => void
           deletableIf?: (entity: Entity) => boolean
+          /** Eigener Satz der Lösch-Rückfrage, wenn das Löschen mehr mitnimmt als den Eintrag. */
+          deleteConfirmContent?: (entity: Entity) => string | undefined
+          /**
+           * Steht schon vor der Rückfrage fest, dass der Eintrag bleibt, sagt dieser Satz warum –
+           * statt einer Rückfrage, auf die nur eine Ablehnung folgen kann.
+           */
+          deleteBlockedReason?: (entity: Entity) => string | undefined
       }
     | {
           deleteRequest?: never
           onDelete?: never
           onDeleteError?: never
           deletableIf?: never
+          deleteConfirmContent?: never
+          deleteBlockedReason?: never
       }
 ) &
     (
@@ -273,6 +282,8 @@ const EntityTableInternal = <
     onDelete,
     onDeleteError,
     deletableIf,
+    deleteConfirmContent,
+    deleteBlockedReason,
     editableIf,
     creatable = true,
     hideEntityActions,
@@ -301,6 +312,8 @@ const EntityTableInternal = <
         deleteRequest,
         onDelete,
         onDeleteError,
+        deleteConfirmContent,
+        deleteBlockedReason,
         getEntityLabel,
         entityName,
         feedback,
@@ -312,6 +325,8 @@ const EntityTableInternal = <
         deleteRequest,
         onDelete,
         onDeleteError,
+        deleteConfirmContent,
+        deleteBlockedReason,
         getEntityLabel,
         entityName,
         feedback,
@@ -325,6 +340,11 @@ const EntityTableInternal = <
         (entity: Entity) => {
             const h = handlers.current
             const name = h.getEntityLabel?.(entity) ?? entityDisplayName(entity)
+            const blocked = h.deleteBlockedReason?.(entity)
+            if (blocked) {
+                h.feedback.error(blocked)
+                return
+            }
             h.confirmAction(
                 async () => {
                     const current = handlers.current
@@ -356,9 +376,11 @@ const EntityTableInternal = <
                 },
                 {
                     title: t('entity.delete.confirmTitle', {entity: h.entityName}),
-                    content: name
-                        ? t('entity.delete.confirmNamed', {name})
-                        : t('entity.delete.confirmGeneric'),
+                    content:
+                        h.deleteConfirmContent?.(entity) ??
+                        (name
+                            ? t('entity.delete.confirmNamed', {name})
+                            : t('entity.delete.confirmGeneric')),
                     okText: t('common.delete'),
                     destructive: true,
                 },

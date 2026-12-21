@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {
     Alert,
+    Box,
     Button,
     Checkbox,
     Dialog,
@@ -19,7 +20,7 @@ import {useNavigate} from '@tanstack/react-router'
 import {duplicateEvent} from '@api/sdk.gen.ts'
 import {EventDto} from '@api/types.gen.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
-import {settingsSectionLink} from '../../pages/event/eventSettingsPageLogic.ts'
+import {useFeedback} from '@utils/hooks.ts'
 import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
 import {
     canDuplicate,
@@ -41,6 +42,7 @@ export const DuplicateEventDialog = ({
 }) => {
     const {t, i18n} = useTranslation()
     const navigate = useNavigate()
+    const feedback = useFeedback()
     const suggestions = {
         copy: t('duplicateEvent.copyName', {name: source.name}),
         test: t('duplicateEvent.testName', {name: source.name}),
@@ -63,7 +65,9 @@ export const DuplicateEventDialog = ({
         else if (error || data === undefined) setError(t('duplicateEvent.error'))
         else {
             onClose()
-            void navigate(settingsSectionLink(data, 'basics'))
+            feedback.success(t('duplicateEvent.success', {name: form.name.trim()}))
+            // Auf die Startseite der Kopie: Dort steht, was sie mitgebracht hat und was noch fehlt.
+            void navigate({to: '/event/$eventId', params: {eventId: data}})
         }
     }
 
@@ -145,9 +149,38 @@ export const DuplicateEventDialog = ({
                             </FormHelperText>
                         </div>
                     )}
-                    <Typography variant="body2" color="text.secondary">
-                        {t('duplicateEvent.excluded')}
-                    </Typography>
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: {xs: '1fr', sm: '1fr 1fr'},
+                            gap: 2,
+                            pt: 0.5,
+                        }}>
+                        <div>
+                            <Typography variant="subtitle2">
+                                {t('duplicateEvent.includedTitle')}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                {t(
+                                    form.test && form.withRegistrations
+                                        ? 'duplicateEvent.includedWithRegistrations'
+                                        : 'duplicateEvent.included',
+                                )}
+                            </Typography>
+                        </div>
+                        <div>
+                            <Typography variant="subtitle2">
+                                {t('duplicateEvent.excludedTitle')}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                {t(
+                                    form.test && form.withRegistrations
+                                        ? 'duplicateEvent.excludedWithRegistrations'
+                                        : 'duplicateEvent.excluded',
+                                )}
+                            </Typography>
+                        </div>
+                    </Box>
                     {error && <Alert severity="error">{error}</Alert>}
                 </Stack>
             </DialogContent>

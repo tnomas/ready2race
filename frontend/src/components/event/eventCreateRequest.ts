@@ -1,5 +1,4 @@
-import {ACTIVATABLE_APPS} from '../../pages/event/eventApps'
-import {EventDto, CreateEventRequest, EventAppKey, MatchResultType} from '@api/types.gen.ts'
+import {CreateEventRequest, EventAppKey, MatchResultType} from '@api/types.gen.ts'
 import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
 import {nextApps} from './settings/eventAppsSectionLogic.ts'
 
@@ -14,6 +13,9 @@ export type EventCreateForm = {
     apps: EventAppKey[]
     /** Als Testveranstaltung anlegen (ADR-0135); steht danach fest. */
     test?: boolean
+    /** Erster und letzter Veranstaltungstag (`YYYY-MM-DD`, leer = später einrichten). */
+    firstDay?: string
+    lastDay?: string
 }
 
 /**
@@ -32,31 +34,30 @@ export const createEventRequest = (form: EventCreateForm): CreateEventRequest =>
     ...(form.test ? {test: true} : {}),
 })
 
-// Nur die hier genannten Stammdaten dürfen in den neuen Entwurf gelangen.
-type DraftSource = Pick<EventDto, 'apps' | 'location' | 'description'>
-export type DraftSelection = {location: boolean; description: boolean; apps: boolean}
-export function eventDraft(
-    source: DraftSource,
-    selection: DraftSelection = {location: true, description: false, apps: true},
-): EventCreateForm {
-    return {
-        name: '',
-        description: selection.description ? (source.description ?? '') : '',
-        location: selection.location ? (source.location ?? '') : '',
-        challengeEvent: false,
-        challengeResultType: 'DISTANCE',
-        apps: selection.apps
-            ? ACTIVATABLE_APPS.filter(
-                  id => id !== 'raceOffice' && (source.apps?.includes(id) ?? true),
-              )
-            : [],
-    }
+/** Mehr Tage legt der Dialog nicht auf einmal an; längere Veranstaltungen ergänzt man unter Planung. */
+export const MAX_CREATE_DAYS = 14
+
+/**
+ * Die Veranstaltungstage, die der Anlegen-Dialog gleich mit anlegt: jeder Tag vom ersten bis zum
+ * letzten (`YYYY-MM-DD`). Ohne ersten Tag keiner; ohne oder mit einem früheren letzten Tag nur der
+ * erste. Gerechnet wird in UTC, damit die Sommerzeit keinen Tag verschluckt oder verdoppelt.
+ */
+export function eventDayDates(firstDay: string, lastDay: string): string[] {
+    const first = Date.parse(firstDay + 'T00:00:00Z')
+    if (firstDay === '' || Number.isNaN(first)) return []
+    const parsedLast = Date.parse(lastDay + 'T00:00:00Z')
+    const last =
+        lastDay === '' || Number.isNaN(parsedLast) || parsedLast < first ? first : parsedLast
+    const count = Math.min(MAX_CREATE_DAYS, Math.round((last - first) / 86_400_000) + 1)
+    return Array.from({length: count}, (_, i) =>
+        new Date(first + i * 86_400_000).toISOString().slice(0, 10),
+    )
 }
 
-export function hasDraftFields(source: DraftSource) {
-    return (
-        !!source.location?.trim() ||
-        !!source.description?.trim() ||
-        eventDraft(source).apps.length > 0
-    )
+/** Ob der gewählte Zeitraum länger ist, als der Dialog auf einmal anlegt. */
+export const exceedsCreateDays = (firstDay: string, lastDay: string): boolean => {
+    const first = Date.parse(firstDay + 'T00:00:00Z')
+    const last = Date.parse(lastDay + 'T00:00:00Z')
+    if (Number.isNaN(first) || Number.isNaN(last)) return false
+    return Math.round((last - first) / 86_400_000) + 1 > MAX_CREATE_DAYS
 }

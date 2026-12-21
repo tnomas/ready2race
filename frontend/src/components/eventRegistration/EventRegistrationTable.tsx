@@ -21,7 +21,7 @@ const initialPagination: GridPaginationModel = {
     pageSize: 10,
 }
 const pageSizeOptions: (number | {value: number; label: string})[] = [10]
-const initialSort: GridSortModel = [{field: 'createdAt', sort: 'asc'}]
+const initialSort: GridSortModel = [{field: 'clubName', sort: 'asc'}]
 
 const deleteRequest = (dto: EventRegistrationViewDto) =>
     deleteEventRegistration({path: {eventId: dto.eventId, eventRegistrationId: dto.id}})
@@ -64,17 +64,36 @@ const EventRegistrationTable = ({
     }
 
     const columns: ExtendedGridColDef<EventRegistrationViewDto>[] = [
-        {
-            field: 'createdAt',
-            headerName: t('entity.createdAt'),
-            valueGetter: (v: string) => (v ? format(new Date(v), t('format.datetime')) : null),
-            minWidth: 200,
-            flex: 1,
-        },
+        // Der Verein zuerst: Danach sucht das Regattabüro. Boote und Personen sagen auf einen
+        // Blick, wie groß die Meldung ist (der Server sortiert nach ihnen nicht).
         {
             field: 'clubName',
             headerName: t('club.club'),
+            minWidth: 180,
             flex: 2,
+        },
+        {
+            field: 'competitionRegistrationCount',
+            headerName: t('event.registration.office.boats'),
+            width: 90,
+            align: 'right',
+            headerAlign: 'right',
+            sortable: false,
+        },
+        {
+            field: 'participantCount',
+            headerName: t('event.registration.office.persons'),
+            width: 100,
+            align: 'right',
+            headerAlign: 'right',
+            sortable: false,
+        },
+        {
+            field: 'createdAt',
+            headerName: t('event.registration.office.registeredAt'),
+            valueGetter: (v: string) => (v ? format(new Date(v), t('format.datetime')) : null),
+            minWidth: 160,
+            flex: 1,
         },
         {
             field: 'totalFees',

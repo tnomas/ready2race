@@ -1,5 +1,10 @@
 import {describe, expect, it} from 'vitest'
-import {createEventRequest, eventDraft, hasDraftFields} from './eventCreateRequest.ts'
+import {
+    createEventRequest,
+    eventDayDates,
+    exceedsCreateDays,
+    MAX_CREATE_DAYS,
+} from './eventCreateRequest.ts'
 
 const form = {
     name: 'Förde-Sprint',
@@ -47,43 +52,41 @@ describe('createEventRequest', () => {
     })
 })
 
-it('übernimmt nur Ort und Apps in einen neuen, frei bearbeitbaren Entwurf', () => {
-    const source = {
-        ...form,
-        challengeEvent: true,
-        description: 'Vorjahr',
-        published: true,
-        invoicePrefix: 'A',
-        registrationCount: 20,
-    }
-    const draft = eventDraft(source)
-    expect(draft).toEqual({...form, name: ''})
-    draft.apps.pop()
-    expect(source.apps).toHaveLength(2)
-    expect(createEventRequest(draft).apps).toContain('raceOffice')
-})
+describe('eventDayDates', () => {
+    it('legt ohne ersten Tag keinen Tag an', () => {
+        expect(eventDayDates('', '')).toEqual([])
+        expect(eventDayDates('', '2027-06-12')).toEqual([])
+    })
 
-it('übernimmt nur ausgewählte Felder und setzt den Challenge-Modus nie automatisch', () => {
-    const source = {
-        ...form,
-        description: 'Vorjahr',
-        challengeEvent: true,
-        invoicePrefix: '2026',
-        registrationAvailableFrom: '2026-01-01',
-        published: true,
-    }
-    const draft = eventDraft(source, {location: false, description: true, apps: false})
-    expect(draft).toEqual({...form, name: '', description: 'Vorjahr', location: '', apps: []})
-    expect(createEventRequest(draft).apps).toEqual(['raceOffice'])
-    expect(createEventRequest(draft)).not.toHaveProperty('invoicePrefix')
-})
-it('behält eine ausdrücklich leere App-Auswahl und entfernt doppelte Einträge', () => {
-    expect(eventDraft({apps: []}).apps).toEqual([])
-    expect(eventDraft({apps: ['timing', 'raceOffice', 'timing']}).apps).toEqual(['timing'])
-})
+    it('legt nur den ersten Tag an, wenn der letzte fehlt oder davor liegt', () => {
+        expect(eventDayDates('2027-06-11', '')).toEqual(['2027-06-11'])
+        expect(eventDayDates('2027-06-11', '2027-06-01')).toEqual(['2027-06-11'])
+    })
 
-it('bietet die Vorlage nur bei übernehmbaren Angaben an', () => {
-    expect(hasDraftFields({apps: ['raceOffice'], description: ' ', location: ''})).toBe(false)
-    expect(hasDraftFields({apps: [], description: 'Beschreibung'})).toBe(true)
-    expect(hasDraftFields({apps: ['timing']})).toBe(true)
+    it('legt jeden Tag vom ersten bis zum letzten an, auch über Monat und Zeitumstellung', () => {
+        expect(eventDayDates('2027-06-11', '2027-06-13')).toEqual([
+            '2027-06-11',
+            '2027-06-12',
+            '2027-06-13',
+        ])
+        expect(eventDayDates('2027-03-27', '2027-03-29')).toEqual([
+            '2027-03-27',
+            '2027-03-28',
+            '2027-03-29',
+        ])
+        expect(eventDayDates('2027-01-31', '2027-02-01')).toEqual(['2027-01-31', '2027-02-01'])
+    })
+
+    it('legt höchstens vierzehn Tage auf einmal an und sagt, wenn es mehr wären', () => {
+        expect(eventDayDates('2027-06-01', '2027-08-01')).toHaveLength(MAX_CREATE_DAYS)
+        expect(exceedsCreateDays('2027-06-01', '2027-08-01')).toBe(true)
+        expect(exceedsCreateDays('2027-06-01', '2027-06-14')).toBe(false)
+        expect(exceedsCreateDays('2027-06-01', '')).toBe(false)
+    })
+
+    it('schickt die Tage nicht im Request der Veranstaltung mit', () => {
+        const request = createEventRequest({...form, firstDay: '2027-06-11', lastDay: ''})
+        expect(request).not.toHaveProperty('firstDay')
+        expect(request).not.toHaveProperty('lastDay')
+    })
 })
