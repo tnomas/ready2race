@@ -2,7 +2,6 @@ import {Card, Stack, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {PageHeader} from '@components/ui'
 import {EmailTemplates} from '@components/administration/emailTemplates/EmailTemplates.tsx'
-import {useOrganizerName} from './useOrganizerName.ts'
 
 /**
  * Mailvorlagen des Ausrichters: Lesen und Ändern nur mit UPDATE TEMPLATE beim Ausrichter (ADR-0128);
@@ -11,10 +10,9 @@ import {useOrganizerName} from './useOrganizerName.ts'
  */
 const OrganizerMailsPage = () => {
     const {t} = useTranslation()
-    const organizerName = useOrganizerName()
     return (
         <Stack spacing={3}>
-            <PageHeader title={t('organizer.area.mails')} subtitle={organizerName} />
+            <PageHeader title={t('organizer.area.mails')} scope={'organizer'} />
             <Typography variant={'body2'} color={'text.secondary'}>
                 {t('organizer.settings.mails.effect')}
             </Typography>

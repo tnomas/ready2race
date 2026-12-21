@@ -494,13 +494,13 @@
       "landing": "Start",
       "dashboard": "Overblik",
       "events": "Arrangementer",
-      "users": "Brugere",
+      "users": "Konti",
       "clubs": "Klubber",
       "myClub": "Min klub",
       "invoices": "Fakturaer",
-      "administration": "System",
+      "administration": "Mailserver & udseende",
       "material": "Materiel",
-      "materialAdmin": "Materieludlejning"
+      "materialAdmin": "Udbydere og materieltyper"
     },
     "sidebar": {
       "expand": "Udvid sidebjælke",
@@ -3347,7 +3347,7 @@
   },
   "user": {
     "user": "Bruger",
-    "users": "Brugere",
+    "users": "Konti",
     "email": {
       "email": "E-mail",
       "inUse": {
@@ -3537,7 +3537,7 @@
   "role": {
     "role": "Rolle",
     "roles": "Roller",
-    "userRoles": "Brugerroller",
+    "userRoles": "Roller",
     "name": "Navn",
     "description": "Beskrivelse",
     "rights": "Rettigheder",
@@ -3567,11 +3567,11 @@
   "job": {
     "SUPERADMIN": {
       "name": "Superadmin",
-      "description": "Runs the installation. The only role that can see and assign superadmin accounts."
+      "description": "Driver platformen. The only role that can see and assign superadmin accounts."
     },
     "ADMIN": {
       "name": "Admin",
-      "description": "Everything except superadmin accounts."
+      "description": "Platformens operatør: alt undtagen superadmin-konti."
     },
     "USER": {
       "name": "Bruger",
@@ -3671,10 +3671,10 @@
       "LIVE_DASHBOARD": "Judge dashboard",
       "BOARD": "Tavler",
       "STREAM": "Livestream",
-      "ADMINISTRATION": "Konfiguration",
+      "ADMINISTRATION": "Platform: arrangører og mailserver",
       "ROLE": "Roller",
       "STAFF": "Rolletildeling",
-      "SYSTEM": "Installation",
+      "SYSTEM": "Platform: superadmin-konti",
       "MATERIAL": "Materieludlejning",
       "COMPETITION": "Planlægning",
       "EXECUTION": "Løbsdag",
@@ -3694,9 +3694,9 @@
         "competitionElements": "Kategorier, placeringer, roller og gebyrer er fælles for arrangørens arrangementer. Vælg dem pr. konkurrence.",
         "listsTiming": "Formater til eksport af startlister og import af resultater samt referencer for tempoangivelser.",
         "eventElements": "Arrangøren vedligeholder dokumenttyper, skabeloner og krav. Vælg dokumentation pr. arrangement eller konkurrence.",
-        "globalSettings": "Dokumenter og diplomer gælder alle arrangørens arrangementer. Kontakt og konto kan ændres pr. arrangement.",
+        "globalSettings": "Dokumenter og diplomer gælder alle arrangørens arrangementer. Kontakt og bankforbindelse kan ændres pr. arrangement (Indstillinger › Kasse).",
         "exportData": "Eksportér og importér data via WebDAV.",
-        "finance": "Kontakter og konti tilhører arrangøren. Vælg andre under arrangementets økonomi."
+        "finance": "Kontakter og bankforbindelser tilhører arrangøren. Vælg andre under arrangementets økonomi."
       },
       "finance": "Økonomi & kontakter"
     },
@@ -4988,10 +4988,10 @@
     }
   },
   "administration": {
-    "title": "System",
+    "title": "Mailserver & udseende",
     "tabs": {
-      "smtp": "SMTP-konfiguration",
-      "theme": "Tema-tilpasning",
+      "smtp": "Mailserver",
+      "theme": "Platformens udseende",
       "emailTemplates": "E-mail-skabeloner"
     },
     "emailTemplates": {
@@ -6307,7 +6307,8 @@
     "changeRoleOf": "Rolle for {{name}}",
     "inherited": {
       "title": "Arbejder her via arrangøren",
-      "hint": "Tildelinger hos arrangøren gælder for alle dens arrangementer; de ændres i arrangørens team."
+      "hint": "Tildelinger hos arrangøren gælder for alle dens arrangementer; de ændres i arrangørens team.",
+      "open": "Ændr i arrangørens team"
     },
     "organizer": {
       "title": "Arrangørens team",
@@ -6379,7 +6380,7 @@
       "saved": "Gemt.",
       "saveFailed": "Kunne ikke gemme.",
       "shortNameTaken": "Denne kortadresse er allerede i brug.",
-      "installationDefault": "som installationen",
+      "installationDefault": "som platformen",
       "master": {
         "title": "Stamdata"
       },
@@ -6397,11 +6398,11 @@
       },
       "senderName": {
         "label": "Afsendernavn",
-        "effect": "Afsender af mails om arrangementer og team; tom betyder installationens navn."
+        "effect": "Afsender af mails om arrangementer og team; tom betyder platformens navn."
       },
       "replyTo": {
         "label": "Svaradresse",
-        "effect": "Svar på disse mails går til denne adresse; tom betyder installationens."
+        "effect": "Svar på disse mails går til denne adresse; tom betyder platformens."
       },
       "affects": {
         "entryPage": "Indgangsside",
@@ -6413,11 +6414,11 @@
         "label": "Udseende",
         "effect": "Farver, skrift og logo på indgangssiden og alle sider for dens arrangementer.",
         "own": "eget",
-        "inherited": "som installationen",
+        "inherited": "som platformen",
         "editorTitle": "Eget udseende",
-        "editorInfo": "Startværdierne er installationens, så længe intet eget udseende er gemt. Administration og arbejdspladser på løbsdagen beholder deres egen tæthed og alarmfarver.",
-        "reset": "Nulstil til installationen",
-        "resetConfirm": "Arrangørens eget udseende, logo og skrifttype fjernes; dens sider ser derefter ud som installationen."
+        "editorInfo": "Startværdierne er platformens, så længe intet eget udseende er gemt. Administration og arbejdspladser på løbsdagen beholder deres egen tæthed og alarmfarver.",
+        "reset": "Nulstil til platformen",
+        "resetConfirm": "Arrangørens eget udseende, logo og skrifttype fjernes; dens sider ser derefter ud som platformen."
       },
       "mails": {
         "effect": "Teksterne i de mails, der sendes i denne arrangørs navn."
@@ -6449,7 +6450,7 @@
   "platform": {
     "area": "Platform",
     "organizers": {
-      "title": "Arrangører",
+      "title": "Alle arrangører",
       "effect": "Hver arrangør har egne arrangementer, skabeloner, medlemmer og en indgangsside; ingen ser en andens data.",
       "create": "Opret arrangør",
       "createSubmit": "Opret",
@@ -6528,6 +6529,106 @@
       "releaseTitle": "Ophæv forbindelsen?",
       "releaseConfirm": "Kontoen mister straks adgangen til „Min begivenhed“ for {{name}}. Personposten bevares.",
       "releaseDone": "Forbindelsen er ophævet.",
+  "scope": {
+    "platform": "Gælder for hele platformen",
+    "organizer": "Gælder for alle denne arrangørs arrangementer",
+    "organizerNamed": "Gælder for alle arrangementer hos {{organizer}}",
+    "event": "Gælder kun for dette arrangement",
+    "device": "Gælder kun i denne browser",
+    "explain": "De tre niveauer forklaret",
+    "level": {
+      "platform": "Platform",
+      "organizer": "Arrangør",
+      "event": "Arrangement"
+    },
+    "area": {
+      "organizer": "Gælder for alle dens arrangementer",
+      "platform": "Gælder for alle arrangører; kun operatører ser dette område"
+    },
+    "detail": {
+      "accounts": "En konto findes én gang; den kan have roller hos flere arrangører og arrangementer",
+      "accountsLead": "Konti tilhører ingen arrangør: En konto findes én gang, med roller hos vilkårligt mange arrangører. Du ser alle konti, der ikke kun er bundet til andre arrangører",
+      "clubs": "Klubber og deres personer findes én gang; alle arrangører modtager tilmeldinger fra samme bestand",
+      "club": "Klub og personer findes én gang; du tilmelder med dem til arrangementer hos enhver arrangør",
+      "material": "Udbydere, materieltyper og enheder findes én gang; et arrangement inviterer udbydere",
+      "system": "Mailserver og udseende gælder overalt, hvor en arrangør ikke har fastlagt sit eget",
+      "organizers": "Hver arrangør har egne arrangementer, skabeloner, medlemmer og en startside; ingen ser en andens data",
+      "invoices": "Fakturaer for alle arrangementer; arrangøren tæller fakturanumrene fortløbende",
+      "roles": "Foruddefinerede roller findes hos alle arrangører; egne roller tilhører denne og kan kun tildeles her",
+      "eventSettings": "Valglister som gebyrer, skabeloner og bankforbindelser kommer fra arrangøren",
+      "eventTeam": "Roller her gælder kun ved dette arrangement; den, der har en rolle hos arrangøren, arbejder alligevel ved alle"
+    },
+    "fromOrganizer": "Kommer fra arrangøren: En ændring dér virker på alle dens arrangementer.",
+    "assignment": {
+      "platform": "Hele platformen",
+      "organizer": "Alle arrangørens arrangementer",
+      "event": "Kun dette arrangement"
+    }
+  },
+  "levels": {
+    "title": "De tre niveauer",
+    "subtitle": "Hvad der gælder for hele platformen, hvad for én arrangør og hvad kun for ét arrangement.",
+    "open": "Åbn",
+    "many": {
+      "organizers": "På platformen arbejder vilkårligt mange arrangører. Ingen ser en andens data.",
+      "events": "En arrangør afholder vilkårligt mange arrangementer."
+    },
+    "platform": {
+      "lead": "Softwaren som helhed. Det, der ligger her, findes præcis én gang, for alle arrangører.",
+      "who": "Vedligeholdes af operatørerne: konti med en rolle på hele platformen.",
+      "accounts": "Konti",
+      "operators": "Operatører og tildelinger på hele platformen",
+      "clubs": "Klubber og deres personer",
+      "material": "Materieludbydere, materieltyper og enheder",
+      "organizers": "Opret og navngiv arrangører",
+      "system": "Platformens mailserver og udseende"
+    },
+    "organizer": {
+      "lead": "Den, der afholder arrangementer. Det, der ligger her, gælder for alle dens arrangementer.",
+      "who": "Vedligeholdes af arrangørens ledelse. En rolle hos arrangøren gælder ved hvert af dens arrangementer.",
+      "master": "Navn, kortadresse, afsender af mails",
+      "appearance": "Udseende",
+      "mails": "Mailskabeloner",
+      "members": "Medlemmer og egne roller",
+      "catalogs": "Kataloger og skabeloner: gebyrer, kategorier, konkurrencer, dokumenter, betingelser",
+      "defaults": "Standarder: bankforbindelse, kontakt, dokument- og diplomskabeloner",
+      "timing": "Startliste- og importformater",
+      "helpers": "Arbejdstyper for hjælpere",
+      "invoices": "Fakturaer og fortløbende fakturanumre",
+      "data": "Eksport og import"
+    },
+    "event": {
+      "lead": "Én regatta. Det, der ligger her, gælder kun for den.",
+      "who": "Vedligeholdes af dem, der har en rolle ved arrangementet eller hos arrangøren. En rolle ved arrangementet gælder kun dér.",
+      "basics": "Stamdata, offentliggørelse, aktiverede apps",
+      "racing": "Konkurrencer, tilmeldinger, tidsplan, løb, resultater",
+      "team": "Arrangementets team",
+      "own": "Egen bankforbindelse og egen kontakt i stedet for arrangørens standard",
+      "apps": "Tidtagning, visninger, livestream, hjælpere, materieludlejning",
+      "where": "Alt dette står i arrangementet under Indstillinger (tandhjulet øverst til højre).",
+      "open": "Til arrangementerne"
+    },
+    "questions": {
+      "title": "Hyppige spørgsmål",
+      "bank": {
+        "q": "Hvor indstiller jeg bankforbindelsen?",
+        "a": "Arrangøren opretter bankforbindelser under Skabeloner: regattakontor › Økonomi & kontakter. Én af dem er dens standard (fanen „Arrangørens standarder“) og gælder for hvert arrangement, der ikke vælger sin egen. Et enkelt arrangement vælger sin egen under Indstillinger › Kasse."
+      },
+      "accounts": {
+        "q": "Hvem opretter konti?",
+        "a": "En konto opstår, når nogen accepterer en invitation eller selv registrerer sig. Den, der vedligeholder et team, kan invitere: hos arrangøren for alle dens arrangementer, i et arrangements team kun for dette. Kun operatørerne ændrer andres kontodata."
+      },
+      "roles": {
+        "q": "Gælder en rolle for alle mine arrangementer?",
+        "a": "En rolle under Arrangør › Medlemmer & roller gælder ved hvert af denne arrangørs arrangementer. En rolle i et arrangements team (Indstillinger › Team) gælder kun dér. Operatører har deres rolle på hele platformen og arbejder hos alle arrangører."
+      },
+      "clubs": {
+        "q": "Hvem tilhører klubberne?",
+        "a": "Ingen arrangør. En klub tilmelder med samme konto og samme personer til arrangementer hos enhver arrangør; den ser offentliggjorte arrangementer og sine egne tilmeldinger."
+      }
+    },
+    "help": "Udførligt i hjælpen"
+  },
       "withdrawTitle": "Træk invitationen tilbage?",
       "withdrawConfirm": "Linket til {{name}} bliver ugyldigt.",
       "withdrawDone": "Invitationen er trukket tilbage.",

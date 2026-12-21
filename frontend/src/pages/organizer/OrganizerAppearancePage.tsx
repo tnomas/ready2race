@@ -27,10 +27,7 @@ const OrganizerAppearancePage = () => {
                 const own = organizer.theme ?? null
                 return (
                     <Stack spacing={3}>
-                        <PageHeader
-                            title={t('organizer.area.appearance')}
-                            subtitle={organizer.name}
-                        />
+                        <PageHeader title={t('organizer.area.appearance')} scope={'organizer'} />
                         {!canWrite && <ReadOnlyNote />}
                         <Stack sx={{maxWidth: 880}}>
                             <SettingGroup>

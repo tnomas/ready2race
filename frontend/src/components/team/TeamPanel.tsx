@@ -46,7 +46,7 @@ import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {readStaffGlobal, updateStaffGlobal} from '@authorization/privileges.ts'
 import {roleLabel} from '@authorization/roleLabels.ts'
 import {roleOfInactiveApp} from '../../pages/event/eventApps.ts'
-import {EmptyState, ErrorState, LoadingState} from '@components/ui'
+import {EmptyState, ErrorState, LevelMark, LoadingState, TextLink} from '@components/ui'
 import {
     assignableRolesInContext,
     canReadOrganizerTeam,
@@ -481,9 +481,17 @@ const TeamPanel = ({target}: {target: TeamTarget}) => {
 
             {inheritedRows.length > 0 && (
                 <Box sx={{pt: 1, borderTop: 1, borderColor: 'divider'}}>
-                    <Typography variant={'subtitle2'}>{t('team.inherited.title')}</Typography>
-                    <Typography variant={'caption'} color={'text.secondary'}>
-                        {t('team.inherited.hint')}
+                    <Stack direction={'row'} alignItems={'center'} gap={0.75}>
+                        <Box sx={{color: 'primary.main'}}>
+                            <LevelMark level={'organizer'} />
+                        </Box>
+                        <Typography variant={'subtitle2'}>{t('team.inherited.title')}</Typography>
+                    </Stack>
+                    <Typography variant={'caption'} color={'text.secondary'} component={'div'}>
+                        {t('team.inherited.hint')}{' '}
+                        <TextLink to={'/organizer/members'} variant={'caption'}>
+                            {t('team.inherited.open')}
+                        </TextLink>
                     </Typography>
                     <Box component={'ul'} sx={{m: 0, mt: 1, pl: 2.5}}>
                         {inheritedRows.map(row => (

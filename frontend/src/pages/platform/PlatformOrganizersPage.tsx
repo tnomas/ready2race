@@ -76,7 +76,8 @@ const PlatformOrganizersPage = () => {
         <Box>
             <PageHeader
                 title={t('platform.organizers.title')}
-                subtitle={t('platform.organizers.effect')}
+                scope={'platform'}
+                scopeDetail={t('scope.detail.organizers')}
                 actions={
                     canWrite ? (
                         <Button

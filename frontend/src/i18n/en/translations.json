@@ -283,7 +283,7 @@
       "tableHint": {
         "1": "Can be added to system-generated documents to customize the layout.",
         "2": "The assignments can be made in the ",
-        "3": "organiser defaults",
+        "3": "organizer defaults",
         "4": "."
       },
       "template": "Document template",
@@ -307,7 +307,7 @@
         "bottom": "Page margin bottom"
       },
       "assignments": {
-        "global": "Organiser document templates",
+        "global": "Organizer document templates",
         "event": "Event assigned templates"
       },
       "preview": {
@@ -322,7 +322,7 @@
     "document": {
       "template": {
         "assignments": {
-          "global": "Organiser certificate templates",
+          "global": "Organizer certificate templates",
           "error": {
             "typeMismatch": "This template does not match the certificate type and could not be assigned."
           }
@@ -494,13 +494,13 @@
       "landing": "Home",
       "dashboard": "Overview",
       "events": "Events",
-      "users": "Users",
+      "users": "Accounts",
       "clubs": "Clubs",
       "myClub": "My Club",
       "invoices": "Invoices",
-      "administration": "System",
+      "administration": "Mail server & appearance",
       "material": "Equipment",
-      "materialAdmin": "Equipment rental"
+      "materialAdmin": "Providers and equipment types"
     },
     "sidebar": {
       "expand": "Expand sidebar",
@@ -1223,7 +1223,7 @@
           "example": "Women’s double sculls",
           "crewTitle": "Who races on each team?",
           "crewHint": "Choose a role and enter the number per team. For an open double enter 2 in the unrestricted field.",
-          "noRoles": "No roles are available. The organiser can add roles under competition templates.",
+          "noRoles": "No roles are available. The organizer can add roles under competition templates.",
           "optionsTitle": "Which entry rules apply?",
           "optionsHint": "Review the settings and add fees if needed.",
           "checkIn": "Teams must check in before racing and check out afterwards",
@@ -1238,7 +1238,7 @@
           "knockout": "Knockout",
           "knockoutHint": "Teams race head to head. Winners advance.",
           "template": "Use a round template",
-          "templateHint": "Use a plan saved by the organiser.",
+          "templateHint": "Use a plan saved by the organizer.",
           "later": "Plan later",
           "laterHint": "Create the competition without rounds for now.",
           "teams": "Number of teams",
@@ -1259,8 +1259,8 @@
           "retry": "Retry saving rounds",
           "identifier": "Race number (identifier)",
           "addRole": "Add another role",
-          "reuseHint": "Apply an organiser template and review crew, fees and rounds for this edition. The template stays unchanged.",
-          "newHint": "No organiser template is available. These details apply to this competition."
+          "reuseHint": "Apply an organizer template and review crew, fees and rounds for this edition. The template stays unchanged.",
+          "newHint": "No organizer template is available. These details apply to this competition."
         }
       },
       "execution": {
@@ -1841,7 +1841,7 @@
         },
         "details": "View details",
         "delete": "Delete registration",
-        "yourMessage": "Your message to the organiser"
+        "yourMessage": "Your message to the organizer"
       },
       "competitionList": {
         "count_one": "{{registered}} of {{count}} competition registered",
@@ -1904,7 +1904,7 @@
       "page": {
         "title": "Registration"
       },
-      "messageHint": "A note to the organiser, e.g. about boats or substitutes.",
+      "messageHint": "A note to the organizer, e.g. about boats or substitutes.",
       "lockedHint": "Already registered bindingly – cannot be changed after the deadline.",
       "noLateRegistration": "Late entries are not possible for this competition.",
       "selectedCount_one": "{{count}} competition",
@@ -3347,7 +3347,7 @@
   },
   "user": {
     "user": "User",
-    "users": "Users",
+    "users": "Accounts",
     "email": {
       "email": "Email",
       "inUse": {
@@ -3537,7 +3537,7 @@
   "role": {
     "role": "Role",
     "roles": "Roles",
-    "userRoles": "User Roles",
+    "userRoles": "Roles",
     "name": "Name",
     "description": "Description",
     "rights": "Rights",
@@ -3567,11 +3567,11 @@
   "job": {
     "SUPERADMIN": {
       "name": "Superadmin",
-      "description": "Runs the installation. The only role that can see and assign superadmin accounts."
+      "description": "Runs the platform. The only role that can see and assign superadmin accounts."
     },
     "ADMIN": {
       "name": "Admin",
-      "description": "Everything except superadmin accounts."
+      "description": "Operator of the platform: everything except superadmin accounts."
     },
     "USER": {
       "name": "User",
@@ -3671,10 +3671,10 @@
       "LIVE_DASHBOARD": "Judge dashboard",
       "BOARD": "Boards",
       "STREAM": "Livestream",
-      "ADMINISTRATION": "Configuration",
+      "ADMINISTRATION": "Platform: organizers and mail server",
       "ROLE": "Roles",
       "STAFF": "Role assignment",
-      "SYSTEM": "Installation",
+      "SYSTEM": "Platform: superadmin accounts",
       "MATERIAL": "Equipment rental",
       "COMPETITION": "Planning",
       "EXECUTION": "Race day",
@@ -3688,15 +3688,15 @@
       "competitionTemplates": "Competition templates",
       "competitionElements": "Competition elements",
       "eventElements": "Documents & requirements",
-      "globalSettings": "Organiser defaults",
+      "globalSettings": "Organizer defaults",
       "description": {
-        "competitionTemplates": "Reuse the organiser’s competition and round templates for each edition. Check this year’s details after applying a template.",
-        "competitionElements": "Categories, rankings, roles and fees are available across this organiser’s events. Select them per competition.",
+        "competitionTemplates": "Reuse the organizer’s competition and round templates for each edition. Check this year’s details after applying a template.",
+        "competitionElements": "Categories, rankings, roles and fees are available across this organizer’s events. Select them per competition.",
         "listsTiming": "Formats for start list export and result import, and the references for pace figures.",
-        "eventElements": "The organiser maintains document types, templates and requirements. Choose required evidence per event or competition.",
-        "globalSettings": "Documents and certificates apply to all events of this organiser. Contacts and accounts can be overridden per event.",
+        "eventElements": "The organizer maintains document types, templates and requirements. Choose required evidence per event or competition.",
+        "globalSettings": "Documents and certificates apply to all events of this organizer. Contact and bank account can be overridden per event (Settings › Finance).",
         "exportData": "Export and import data via WebDAV.",
-        "finance": "Contacts and accounts belong to the organiser. Override defaults in each event’s finance settings."
+        "finance": "Contacts and bank accounts belong to the organizer. Override defaults in each event’s finance settings."
       },
       "finance": "Finance & contacts"
     },
@@ -3818,7 +3818,7 @@
     "tableHint": {
       "1": "Used as sender for invoicing.",
       "2": "The assignments can be made in the ",
-      "3": "organiser defaults",
+      "3": "organizer defaults",
       "4": "."
     }
   },
@@ -3879,7 +3879,7 @@
       "tableHint": {
         "1": "Used as payee for invoicing.",
         "2": "The assignments can be made in the ",
-        "3": "organiser defaults",
+        "3": "organizer defaults",
         "4": "."
       }
     },
@@ -4787,7 +4787,7 @@
       "body": "Enter teams, check the line-up and keep track of deadlines and fees."
     },
     "timing": {
-      "title": "For race organisers",
+      "title": "For race organizers",
       "body": "Schedule races, call teams and use recorded times directly in the rankings."
     },
     "audience": {
@@ -4988,10 +4988,10 @@
     }
   },
   "administration": {
-    "title": "System",
+    "title": "Mail server & appearance",
     "tabs": {
-      "smtp": "SMTP Configuration",
-      "theme": "Theme Customization",
+      "smtp": "Mail server",
+      "theme": "Appearance of the platform",
       "emailTemplates": "Email templates"
     },
     "emailTemplates": {
@@ -6197,8 +6197,8 @@
       "appsHint": "The race office is always included. Choose what else this event needs; you can change it at any time under “Settings › Apps”.",
       "initial": "First event",
       "annual": "Next edition",
-      "initialHint": "Set up contact, bank details and templates once for the organiser. Choose apps for this event here.",
-      "annualHint": "Organiser defaults still apply. Review dates, deadlines and fees. Override bank and contact details in Finance."
+      "initialHint": "Set up contact, bank details and templates once for the organizer. Choose apps for this event here.",
+      "annualHint": "Organizer defaults still apply. Review dates, deadlines and fees. Override bank and contact details in Finance."
     },
     "nav": {
       "groups": {
@@ -6307,7 +6307,8 @@
     "changeRoleOf": "Role of {{name}}",
     "inherited": {
       "title": "Works here through the organizer",
-      "hint": "Assignments at the organizer apply to all of its events; change them in the organizer team."
+      "hint": "Assignments at the organizer apply to all of its events; change them in the organizer team.",
+      "open": "Change in the organizer's team"
     },
     "organizer": {
       "title": "Organizer team",
@@ -6379,7 +6380,7 @@
       "saved": "Saved.",
       "saveFailed": "Saving failed.",
       "shortNameTaken": "This short address is already taken.",
-      "installationDefault": "same as installation",
+      "installationDefault": "same as the platform",
       "master": {
         "title": "Master data"
       },
@@ -6397,11 +6398,11 @@
       },
       "senderName": {
         "label": "Sender name",
-        "effect": "Sender of mails about events and team; empty means the installation's name."
+        "effect": "Sender of mails about events and team; empty means the platform's name."
       },
       "replyTo": {
         "label": "Reply-to address",
-        "effect": "Replies to these mails go to this address; empty means the installation's."
+        "effect": "Replies to these mails go to this address; empty means the platform's."
       },
       "affects": {
         "entryPage": "Entry page",
@@ -6413,11 +6414,11 @@
         "label": "Appearance",
         "effect": "Colors, font and logo of the entry page and all pages of its events.",
         "own": "own",
-        "inherited": "same as installation",
+        "inherited": "same as the platform",
         "editorTitle": "Own appearance",
-        "editorInfo": "Initial values are the installation's as long as no own appearance is saved. Administration and race day workplaces keep their own density and alarm colors.",
-        "reset": "Reset to the installation",
-        "resetConfirm": "This organizer's own appearance, logo and font are removed; its pages then look like the installation."
+        "editorInfo": "Initial values are the platform's as long as no own appearance is saved. Administration and race day workplaces keep their own density and alarm colors.",
+        "reset": "Reset to the platform",
+        "resetConfirm": "This organizer's own appearance, logo and font are removed; its pages then look like the platform."
       },
       "mails": {
         "effect": "Texts of the mails sent in the name of this organizer."
@@ -6449,7 +6450,7 @@
   "platform": {
     "area": "Platform",
     "organizers": {
-      "title": "Organizers",
+      "title": "All organizers",
       "effect": "Each organizer has its own events, templates, members and entry page; none sees another's data.",
       "create": "Create organizer",
       "createSubmit": "Create",
@@ -6528,6 +6529,106 @@
       "releaseTitle": "Release link?",
       "releaseConfirm": "The account immediately loses access to the “My Event” of {{name}}. The person entry stays.",
       "releaseDone": "Link released.",
+  "scope": {
+    "platform": "Applies to the whole platform",
+    "organizer": "Applies to all events of this organizer",
+    "organizerNamed": "Applies to all events of {{organizer}}",
+    "event": "Applies to this event only",
+    "device": "Applies in this browser only",
+    "explain": "The three levels explained",
+    "level": {
+      "platform": "Platform",
+      "organizer": "Organizer",
+      "event": "Event"
+    },
+    "area": {
+      "organizer": "Applies to all of its events",
+      "platform": "Applies to all organizers; only operators see this area"
+    },
+    "detail": {
+      "accounts": "An account exists once; it can hold roles with several organizers and events",
+      "accountsLead": "Accounts belong to no organizer: an account exists once, with roles at any number of organizers. You see every account that is not tied to other organizers only",
+      "clubs": "Clubs and their people exist once; every organizer takes entries from the same records",
+      "club": "Club and people exist once; you use them to enter events of any organizer",
+      "material": "Providers, equipment types and items exist once; an event invites providers",
+      "system": "Mail server and appearance apply wherever an organizer has not set its own",
+      "organizers": "Each organizer has its own events, templates, members and entry page; none sees another's data",
+      "invoices": "Invoices of all events; the organizer counts invoice numbers consecutively",
+      "roles": "Predefined roles exist at every organizer; custom roles belong to this one and can only be assigned here",
+      "eventSettings": "Pick lists such as fees, templates and bank accounts come from the organizer",
+      "eventTeam": "Roles here apply at this event only; whoever holds a role at the organizer works at every event anyway"
+    },
+    "fromOrganizer": "Comes from the organizer: a change there affects all of its events.",
+    "assignment": {
+      "platform": "Whole platform",
+      "organizer": "All events of the organizer",
+      "event": "This event only"
+    }
+  },
+  "levels": {
+    "title": "The three levels",
+    "subtitle": "What applies to the whole platform, what to one organizer and what to a single event.",
+    "open": "Open",
+    "many": {
+      "organizers": "Any number of organizers work on the platform. None sees another's data.",
+      "events": "An organizer runs any number of events."
+    },
+    "platform": {
+      "lead": "The software as a whole. What lives here exists exactly once, for all organizers.",
+      "who": "Maintained by the operators: accounts with a role on the whole platform.",
+      "accounts": "Accounts",
+      "operators": "Operators and platform-wide assignments",
+      "clubs": "Clubs and their people",
+      "material": "Equipment providers, equipment types and items",
+      "organizers": "Create and name organizers",
+      "system": "Mail server and appearance of the platform"
+    },
+    "organizer": {
+      "lead": "Whoever runs events. What lives here applies to all of its events.",
+      "who": "Maintained by the organizer's management. A role at the organizer applies at each of its events.",
+      "master": "Name, short address, mail sender",
+      "appearance": "Appearance",
+      "mails": "Mail templates",
+      "members": "Members and custom roles",
+      "catalogs": "Catalogues and templates: fees, categories, competitions, documents, requirements",
+      "defaults": "Defaults: bank account, contact, document and certificate templates",
+      "timing": "Start list and import formats",
+      "helpers": "Work types for helpers",
+      "invoices": "Invoices and consecutive invoice numbers",
+      "data": "Export and import"
+    },
+    "event": {
+      "lead": "One regatta. What lives here applies to it alone.",
+      "who": "Maintained by whoever holds a role at the event or at the organizer. A role at the event applies only there.",
+      "basics": "Master data, publication, activated apps",
+      "racing": "Competitions, entries, schedule, races, results",
+      "team": "Team of the event",
+      "own": "Own bank account and own contact instead of the organizer's default",
+      "apps": "Timing, displays, livestream, helpers, equipment rental",
+      "where": "All of this is in the event under Settings (cog at the top right).",
+      "open": "Go to events"
+    },
+    "questions": {
+      "title": "Frequent questions",
+      "bank": {
+        "q": "Where do I set the bank account?",
+        "a": "The organizer creates bank accounts under Templates: race office › Finance & contacts. One of them is its default (tab “Organizer defaults”) and applies to every event that does not pick its own. A single event picks its own under Settings › Finance."
+      },
+      "accounts": {
+        "q": "Who creates accounts?",
+        "a": "An account comes into being when someone accepts an invitation or registers. Whoever maintains a team can invite: at the organizer for all of its events, in an event's team for that event only. Only operators change other people's account data."
+      },
+      "roles": {
+        "q": "Does a role apply to all my events?",
+        "a": "A role under Organizer › Members & roles applies at every event of that organizer. A role under Settings › Team of an event applies only there. Operators hold their role on the whole platform and work at every organizer."
+      },
+      "clubs": {
+        "q": "Who do clubs belong to?",
+        "a": "To no organizer. A club uses the same account and the same people to enter events of any organizer; it sees published events and its own entries."
+      }
+    },
+    "help": "In detail in the help"
+  },
       "withdrawTitle": "Withdraw invitation?",
       "withdrawConfirm": "The link sent to {{name}} becomes invalid.",
       "withdrawDone": "Invitation withdrawn.",
@@ -6671,7 +6772,7 @@
     },
     "team": {
       "title": "Team and missing permissions",
-      "body": "Missing a menu item? Check the event and app first. Roles can be limited to one event.\nAsk the organiser to check assignments under Team and enabled apps. Read access does not allow changes.\nAssign only the role needed for the task. Test access before race day."
+      "body": "Missing a menu item? Check the event and app first. Roles can be limited to one event.\nAsk the organizer to check assignments under Team and enabled apps. Read access does not allow changes.\nAssign only the role needed for the task. Test access before race day."
     },
     "glossary": {
       "title": "Glossary",
@@ -6683,7 +6784,7 @@
     },
     "helpers": {
       "title": "Plan volunteers and shifts",
-      "body": "Define work types and minimum staffing in volunteer templates. Ask the organiser if you lack access.\nSelect a date and work type in the shift plan. Check times and required staff for each new shift.\nAssign volunteers and verify that they can see their tasks in the volunteer app."
+      "body": "Define work types and minimum staffing in volunteer templates. Ask the organizer if you lack access.\nSelect a date and work type in the shift plan. Check times and required staff for each new shift.\nAssign volunteers and verify that they can see their tasks in the volunteer app."
     },
     "displays": {
       "title": "Displays, announcer and live stream",
@@ -6691,7 +6792,7 @@
     },
     "material": {
       "title": "Rental equipment and allocation",
-      "body": "Platform administrators create providers. Organisers invite them through event settings.\nAs a provider, review requests per team and decide which ones you can fulfil.\nCheck item numbers and teams during allocation. Record damage against the affected item."
+      "body": "Platform administrators create providers. Organizers invite them through event settings.\nAs a provider, review requests per team and decide which ones you can fulfil.\nCheck item numbers and teams during allocation. Record damage against the affected item."
     },
     "cash": {
       "title": "Payments and invoices",
@@ -6716,7 +6817,7 @@
     "raceError": "Current heat status unavailable.",
     "entriesError": "Your club’s entry could not be checked.",
     "planError": "Could not load the round plan. Saved heats are unchanged.",
-    "providers": "Platform administrators create providers. Event organisers can then invite them.",
+    "providers": "Platform administrators create providers. Event organizers can then invite them.",
     "zoomIn": "Zoom in on timeline",
     "zoomOut": "Zoom out on timeline",
     "stationError": "Timing stations or assignments could not be loaded. Reload both lists before making changes.",

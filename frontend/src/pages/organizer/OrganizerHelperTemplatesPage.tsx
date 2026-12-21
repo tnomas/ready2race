@@ -5,7 +5,6 @@ import {useEntityAdministration} from '@utils/hooks.ts'
 import {PageHeader} from '@components/ui'
 import WorkTypeDialog from '@components/work/WorkTypeDialog.tsx'
 import WorkTypeTable from '@components/work/WorkTypeTable.tsx'
-import {useOrganizerName} from './useOrganizerName.ts'
 
 /** „Vorlagen: Helfer“ (Design 7.3, ADR-0127): Arbeitsarten für Aufgaben und Schichten. */
 const OrganizerHelperTemplatesPage = () => {
@@ -13,10 +12,7 @@ const OrganizerHelperTemplatesPage = () => {
     const workTypeAdministrationProps = useEntityAdministration<WorkTypeDto>(t('work.type.type'))
     return (
         <Box>
-            <PageHeader
-                title={t('organizer.area.templatesHelpers')}
-                subtitle={useOrganizerName()}
-            />
+            <PageHeader title={t('organizer.area.templatesHelpers')} scope={'organizer'} />
             <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 3}}>
                 {t('organizer.area.templatesHelpersEffect')}
             </Typography>

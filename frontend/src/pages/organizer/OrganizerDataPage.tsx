@@ -16,7 +16,7 @@ const OrganizerDataPage = () => {
         : undefined
     return (
         <Box>
-            <PageHeader title={t('organizer.area.data')} subtitle={organizer} />
+            <PageHeader title={t('organizer.area.data')} scope={'organizer'} />
             <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 3}}>
                 {organizer
                     ? t('organizer.area.dataEffectNamed', {organizer})

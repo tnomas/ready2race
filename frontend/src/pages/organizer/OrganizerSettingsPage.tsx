@@ -30,7 +30,7 @@ const OrganizerSettingsPage = () => {
         <CurrentOrganizer>
             {(organizer, reload) => (
                 <Stack spacing={3} sx={{maxWidth: 880}}>
-                    <PageHeader title={t('organizer.area.master')} subtitle={organizer.name} />
+                    <PageHeader title={t('organizer.area.master')} scope={'organizer'} />
                     {!canWrite && <ReadOnlyNote />}
                     <SettingGroup title={t('organizer.settings.master.title')}>
                         <FieldRow

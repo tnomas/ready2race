@@ -3,6 +3,7 @@ import type {Privilege} from '@api/types.gen.ts'
 import {
     readAdministrationConfigGlobal,
     readClubGlobal,
+    readInvoiceGlobal,
     readMaterialGlobal,
     readRoleGlobal,
     readStaffGlobal,
@@ -11,7 +12,7 @@ import {
     readWebDavGlobal,
     updateTemplateGlobal,
 } from '@authorization/privileges.ts'
-import {managementSections} from './managementNavLogic.ts'
+import {ENTRY_LEVEL, managementSections} from './managementNavLogic.ts'
 
 const holding =
     (...held: Privilege[]) =>
@@ -19,6 +20,7 @@ const holding =
         held.some(h => h.action === p.action && h.resource === p.resource)
 
 const operatorRights = holding(
+    readInvoiceGlobal,
     readTemplateGlobal,
     updateTemplateGlobal,
     readStaffGlobal,
@@ -35,6 +37,7 @@ describe('Bereiche der Verwaltung (Design 7.3)', () => {
         expect(managementSections(operatorRights, true)).toEqual({
             clubsOnTop: false,
             organizer: [
+                'invoices',
                 'organizerMaster',
                 'organizerAppearance',
                 'organizerMails',
@@ -45,6 +48,7 @@ describe('Bereiche der Verwaltung (Design 7.3)', () => {
                 'organizerData',
             ],
             platform: ['platformOrganizers', 'accounts', 'clubs', 'materialAdmin', 'system'],
+            structure: true,
         })
     })
 
@@ -70,6 +74,7 @@ describe('Bereiche der Verwaltung (Design 7.3)', () => {
                 'accounts',
             ],
             platform: [],
+            structure: true,
         })
     })
 
@@ -78,6 +83,7 @@ describe('Bereiche der Verwaltung (Design 7.3)', () => {
             clubsOnTop: false,
             organizer: ['organizerMaster', 'organizerAppearance'],
             platform: [],
+            structure: true,
         })
     })
 
@@ -86,7 +92,24 @@ describe('Bereiche der Verwaltung (Design 7.3)', () => {
             clubsOnTop: false,
             organizer: [],
             platform: [],
+            structure: false,
         })
+    })
+
+    it('Kasse: Rechnungen stehen im Bereich Ausrichter, dem sie gehören', () => {
+        expect(managementSections(holding(readInvoiceGlobal, readTemplateGlobal), false)).toEqual({
+            clubsOnTop: false,
+            organizer: ['invoices', 'organizerMaster', 'organizerAppearance'],
+            platform: [],
+            structure: true,
+        })
+    })
+
+    it('Konten gehören der Plattform, auch wenn sie im Bereich Ausrichter stehen', () => {
+        const sections = managementSections(holding(readUserGlobal, readTemplateGlobal), false)
+        expect(sections.organizer).toContain('accounts')
+        expect(ENTRY_LEVEL.accounts).toBe('platform')
+        expect(ENTRY_LEVEL.invoices).toBe('organizer')
     })
 
     it('je Sache ein Eintrag', () => {

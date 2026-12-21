@@ -43,6 +43,7 @@ const ClubPage = () => {
     const theme = useTheme()
 
     const {clubId} = clubRoute.useParams()
+    const ownClub = user.loggedIn && user.clubId === clubId
     const [pendingApprovalsRefresh, setPendingApprovalsRefresh] = useState(0)
 
     const isMobile = useMediaQuery(theme.breakpoints.down('md'))
@@ -136,6 +137,8 @@ const ClubPage = () => {
         <Box>
             <PageHeader
                 title={clubData?.name ?? t('club.club')}
+                scope={'platform'}
+                scopeDetail={t(ownClub ? 'scope.detail.club' : 'scope.detail.clubs')}
                 breadcrumbs={buildClubTrail({
                     clubsLabel: t('navigation.titles.clubs'),
                     clubId,

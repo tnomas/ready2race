@@ -5,6 +5,8 @@ import {ArrowBack} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
 import {Crumb, CrumbLink, finalizeTrail} from '@utils/navigation/breadcrumbs.ts'
 import {IconButtonLink, TextLink} from './links.tsx'
+import {ScopeNote} from './ScopeNote.tsx'
+import type {ScopeLevel} from './scopeLogic.ts'
 
 export type PageHeaderBack = CrumbLink & {
     /** Zugänglicher Name des Zurück-Knopfs; Standard „Zurück" (`common.back`). */
@@ -16,6 +18,13 @@ export type PageHeaderProps = {
     title: ReactNode
     /** Zeile unter dem Titel in `body2`/`text.secondary`, z. B. Datum und Ort oder Kennung. */
     subtitle?: ReactNode
+    /**
+     * Für wen das auf dieser Seite gilt (ADR-0137): Plattform, alle Veranstaltungen des Ausrichters, nur diese
+     * Veranstaltung. Jede Verwaltungsseite nennt es; der Satz steht direkt unter dem Titel (`ScopeNote`).
+     */
+    scope?: ScopeLevel
+    /** Ein Satz dazu, was die Ebene an dieser Stelle heißt; steht hinter dem Satz der Ebene. */
+    scopeDetail?: ReactNode
     /** Kleine Zustandsanzeigen neben dem Titel, z. B. Chips „Veröffentlicht" oder Status. */
     meta?: ReactNode
     /** Seitenaktionen rechts; unter `sm` unter dem Titel in voller Breite. */
@@ -48,6 +57,8 @@ export type PageHeaderProps = {
 export const PageHeader = ({
     title,
     subtitle,
+    scope,
+    scopeDetail,
     meta,
     actions,
     breadcrumbs,
@@ -146,6 +157,11 @@ export const PageHeader = ({
                                 </Stack>
                             )}
                         </Stack>
+                        {scope && (
+                            <Box sx={{mt: 0.75}}>
+                                <ScopeNote level={scope} detail={scopeDetail} />
+                            </Box>
+                        )}
                         {subtitle && (
                             <Typography
                                 variant={'body2'}

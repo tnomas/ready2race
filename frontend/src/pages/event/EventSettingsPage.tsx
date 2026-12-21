@@ -1,3 +1,4 @@
+import {settingsSectionScope} from '@components/ui/scopeLogic.ts'
 import {Suspense, useEffect, useMemo} from 'react'
 import {Box, Stack, Typography, useMediaQuery, useTheme} from '@mui/material'
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded'
@@ -106,6 +107,7 @@ const EventSettingsPage = () => {
                 <PageHeader
                     title={label}
                     subtitle={`${t('settings.page.title')} › ${sectionLabel}`}
+                    scope={'event'}
                     back={{
                         ...settingsSectionLink(eventId, section),
                         search: carry,
@@ -161,6 +163,8 @@ const EventSettingsPage = () => {
         <Box>
             <PageHeader
                 title={t('settings.page.title')}
+                scope={settingsSectionScope(section)}
+                scopeDetail={section === 'device' ? undefined : t('scope.detail.eventSettings')}
                 back={{...back, label: t('settings.page.back')}}
                 actions={<SettingsSearch eventId={eventId} carry={carry} />}
             />

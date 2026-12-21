@@ -18,7 +18,11 @@ const InvoicePage = () => {
     // Rechnungen gehören dem Ausrichter: bei mehreren ohne Auswahl erst wählen (ADR-0127).
     return (
         <OrganizerGate>
-            <PageHeader title={t('invoice.invoices')} />
+            <PageHeader
+                title={t('invoice.invoices')}
+                scope={'organizer'}
+                scopeDetail={t('scope.detail.invoices')}
+            />
             <InvoiceTable
                 {...invoiceAdministrationProps.table}
                 dataRequest={(signal: AbortSignal, params: PaginationParameters) =>

@@ -161,7 +161,11 @@ const AdministrationPage = () => {
     return (
         currentConfig.data && (
             <Stack spacing={4}>
-                <PageHeader title={t('administration.title')} />
+                <PageHeader
+                    title={t('administration.title')}
+                    scope={'platform'}
+                    scopeDetail={t('scope.detail.system')}
+                />
                 <Tabs
                     value={tabValue}
                     onChange={(_, next: AdministrationTab) => switchTab(next)}

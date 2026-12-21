@@ -494,13 +494,13 @@
       "landing": "Start",
       "dashboard": "Übersicht",
       "events": "Veranstaltungen",
-      "users": "Benutzer:innen",
+      "users": "Konten",
       "clubs": "Vereine",
       "myClub": "Mein Verein",
       "invoices": "Rechnungen",
-      "administration": "System",
+      "administration": "Mailserver & Erscheinungsbild",
       "material": "Material",
-      "materialAdmin": "Materialvermietung"
+      "materialAdmin": "Anbieter und Materialarten"
     },
     "sidebar": {
       "expand": "Seitenleiste ausklappen",
@@ -3347,7 +3347,7 @@
   },
   "user": {
     "user": "Benutzer:in",
-    "users": "Benutzer:innen",
+    "users": "Konten",
     "email": {
       "email": "E-Mail",
       "inUse": {
@@ -3537,7 +3537,7 @@
   "role": {
     "role": "Rolle",
     "roles": "Rollen",
-    "userRoles": "Benutzerrollen",
+    "userRoles": "Rollen",
     "name": "Name",
     "description": "Beschreibung",
     "rights": "Rechte",
@@ -3567,11 +3567,11 @@
   "job": {
     "SUPERADMIN": {
       "name": "Superadmin",
-      "description": "Betreibt die Installation. Einzige Rolle, die Superadmin-Konten sieht und vergibt."
+      "description": "Betreibt die Plattform. Einzige Rolle, die Superadmin-Konten sieht und vergibt."
     },
     "ADMIN": {
       "name": "Admin",
-      "description": "Alles außer Superadmin-Konten."
+      "description": "Betreiber der Plattform: alles außer Superadmin-Konten."
     },
     "USER": {
       "name": "Nutzer",
@@ -3671,10 +3671,10 @@
       "LIVE_DASHBOARD": "Schiedsrichter-Dashboard",
       "BOARD": "Anzeigetafeln",
       "STREAM": "Livestream",
-      "ADMINISTRATION": "Konfiguration",
+      "ADMINISTRATION": "Plattform: Ausrichter und Mailserver",
       "ROLE": "Rollen",
       "STAFF": "Rollenvergabe",
-      "SYSTEM": "Installation",
+      "SYSTEM": "Plattform: Superadmin-Konten",
       "MATERIAL": "Materialvermietung",
       "COMPETITION": "Planung",
       "EXECUTION": "Renntag",
@@ -3694,9 +3694,9 @@
         "competitionElements": "Kategorien, Wertungen, Rollen und Gebühren stehen allen Veranstaltungen dieses Ausrichters zur Auswahl. Die Zuordnung erfolgt im Wettkampf.",
         "listsTiming": "Formate für den Startlisten-Export und den Ergebnisimport sowie die Bezugsgrößen für Tempo-Angaben.",
         "eventElements": "Der Ausrichter pflegt Dokumenttypen, Vorlagen und Bedingungen. Erforderliche Nachweise lassen sich je Veranstaltung oder Wettkampf festlegen.",
-        "globalSettings": "Dokumente und Urkunden gelten für alle Veranstaltungen dieses Ausrichters. Kontakt und Konto lassen sich je Veranstaltung ändern.",
+        "globalSettings": "Dokumente und Urkunden gelten für alle Veranstaltungen dieses Ausrichters. Kontakt und Bankverbindung lassen sich je Veranstaltung ändern (Einstellungen › Kasse).",
         "exportData": "Daten per WebDAV exportieren und importieren.",
-        "finance": "Kontakte und Konten gehören dem Ausrichter. In der Kasse lässt sich die Zuordnung je Veranstaltung ändern."
+        "finance": "Kontakte und Bankverbindungen gehören dem Ausrichter. Welche davon eine Veranstaltung nutzt, wählt sie unter Einstellungen › Kasse."
       },
       "finance": "Finanzen & Kontakte"
     },
@@ -4987,10 +4987,10 @@
     }
   },
   "administration": {
-    "title": "System",
+    "title": "Mailserver & Erscheinungsbild",
     "tabs": {
-      "smtp": "SMTP-Konfiguration",
-      "theme": "Theme-Anpassung",
+      "smtp": "Mailserver",
+      "theme": "Erscheinungsbild der Plattform",
       "emailTemplates": "Email-Vorlagen"
     },
     "emailTemplates": {
@@ -6306,7 +6306,8 @@
     "changeRoleOf": "Rolle von {{name}}",
     "inherited": {
       "title": "Arbeitet hier über den Ausrichter",
-      "hint": "Zuweisungen beim Ausrichter gelten für alle seine Veranstaltungen; ändern lassen sie sich im Team des Ausrichters."
+      "hint": "Zuweisungen beim Ausrichter gelten für alle seine Veranstaltungen; ändern lassen sie sich im Team des Ausrichters.",
+      "open": "Im Team des Ausrichters ändern"
     },
     "organizer": {
       "title": "Team des Ausrichters",
@@ -6378,7 +6379,7 @@
       "saved": "Gespeichert.",
       "saveFailed": "Speichern fehlgeschlagen.",
       "shortNameTaken": "Diese Kurzadresse ist schon vergeben.",
-      "installationDefault": "wie die Installation",
+      "installationDefault": "wie die Plattform",
       "master": {
         "title": "Stammdaten"
       },
@@ -6396,11 +6397,11 @@
       },
       "senderName": {
         "label": "Absendername",
-        "effect": "Absender der Mails von Veranstaltungen und Team; leer gilt der Name der Installation."
+        "effect": "Absender der Mails von Veranstaltungen und Team; leer gilt der Name der Plattform."
       },
       "replyTo": {
         "label": "Antwortadresse",
-        "effect": "Antworten auf diese Mails gehen an diese Adresse; leer gilt die der Installation."
+        "effect": "Antworten auf diese Mails gehen an diese Adresse; leer gilt die der Plattform."
       },
       "affects": {
         "entryPage": "Einstiegsseite",
@@ -6412,11 +6413,11 @@
         "label": "Erscheinungsbild",
         "effect": "Farben, Schrift und Logo der Einstiegsseite und aller Seiten seiner Veranstaltungen.",
         "own": "eigenes",
-        "inherited": "wie die Installation",
+        "inherited": "wie die Plattform",
         "editorTitle": "Eigenes Erscheinungsbild",
-        "editorInfo": "Startwerte sind die der Installation, solange kein eigenes gespeichert ist. Verwaltung und Renntag-Arbeitsplätze behalten ihre eigene Dichte und Alarmfarben.",
-        "reset": "Auf die Installation zurücksetzen",
-        "resetConfirm": "Eigenes Erscheinungsbild, Logo und Schrift dieses Ausrichters entfallen; seine Seiten sehen danach aus wie die Installation."
+        "editorInfo": "Startwerte sind die der Plattform, solange kein eigenes gespeichert ist. Verwaltung und Renntag-Arbeitsplätze behalten ihre eigene Dichte und Alarmfarben.",
+        "reset": "Auf die Plattform zurücksetzen",
+        "resetConfirm": "Eigenes Erscheinungsbild, Logo und Schrift dieses Ausrichters entfallen; seine Seiten sehen danach aus wie die Plattform."
       },
       "mails": {
         "effect": "Texte der Mails, die im Namen dieses Ausrichters verschickt werden."
@@ -6448,7 +6449,7 @@
   "platform": {
     "area": "Plattform",
     "organizers": {
-      "title": "Ausrichter",
+      "title": "Alle Ausrichter",
       "effect": "Jeder Ausrichter hat eigene Veranstaltungen, Vorlagen, Mitglieder und eine Einstiegsseite; keiner sieht die Daten eines anderen.",
       "create": "Ausrichter anlegen",
       "createSubmit": "Anlegen",
@@ -6527,6 +6528,106 @@
       "releaseTitle": "Verbindung lösen?",
       "releaseConfirm": "Das Konto verliert sofort den Zugang zu „Mein Event“ von {{name}}. Der Personen-Eintrag bleibt.",
       "releaseDone": "Verbindung gelöst.",
+  "scope": {
+    "platform": "Gilt für die ganze Plattform",
+    "organizer": "Gilt für alle Veranstaltungen dieses Ausrichters",
+    "organizerNamed": "Gilt für alle Veranstaltungen von {{organizer}}",
+    "event": "Gilt nur für diese Veranstaltung",
+    "device": "Gilt nur in diesem Browser",
+    "explain": "Die drei Ebenen erklärt",
+    "level": {
+      "platform": "Plattform",
+      "organizer": "Ausrichter",
+      "event": "Veranstaltung"
+    },
+    "area": {
+      "organizer": "Gilt für alle seine Veranstaltungen",
+      "platform": "Gilt für alle Ausrichter; nur Betreiber sehen diesen Bereich"
+    },
+    "detail": {
+      "accounts": "Ein Konto gibt es einmal; es kann bei mehreren Ausrichtern und Veranstaltungen eine Rolle haben",
+      "accountsLead": "Konten gehören keinem Ausrichter: Ein Konto gibt es einmal, mit Rollen bei beliebig vielen Ausrichtern. Sie sehen alle Konten, die nicht nur an andere Ausrichter gebunden sind",
+      "clubs": "Vereine und ihre Personen gibt es einmal; jeder Ausrichter nimmt Meldungen aus demselben Bestand an",
+      "club": "Verein und Personen gibt es einmal; Sie melden damit zu Veranstaltungen jedes Ausrichters",
+      "material": "Anbieter, Materialarten und Stücke gibt es einmal; eine Veranstaltung lädt Anbieter ein",
+      "system": "Mailserver und Erscheinungsbild gelten überall, wo ein Ausrichter nichts Eigenes festlegt",
+      "organizers": "Jeder Ausrichter hat eigene Veranstaltungen, Vorlagen, Mitglieder und eine Einstiegsseite; keiner sieht die Daten eines anderen",
+      "invoices": "Rechnungen aller Veranstaltungen; die Rechnungsnummern zählt der Ausrichter fortlaufend",
+      "roles": "Vordefinierte Rollen gibt es bei jedem Ausrichter; eigene Rollen gehören diesem und sind nur bei ihm vergebbar",
+      "eventSettings": "Auswahllisten wie Gebühren, Vorlagen und Bankverbindungen stammen vom Ausrichter",
+      "eventTeam": "Rollen hier gelten nur an dieser Veranstaltung; wer beim Ausrichter eine Rolle hat, arbeitet ohnehin an jeder"
+    },
+    "fromOrganizer": "Stammt vom Ausrichter: Eine Änderung dort wirkt auf alle seine Veranstaltungen.",
+    "assignment": {
+      "platform": "Ganze Plattform",
+      "organizer": "Alle Veranstaltungen des Ausrichters",
+      "event": "Nur diese Veranstaltung"
+    }
+  },
+  "levels": {
+    "title": "Die drei Ebenen",
+    "subtitle": "Was für die ganze Plattform gilt, was für einen Ausrichter und was nur für eine Veranstaltung.",
+    "open": "Öffnen",
+    "many": {
+      "organizers": "Auf der Plattform arbeiten beliebig viele Ausrichter. Keiner sieht die Daten eines anderen.",
+      "events": "Ein Ausrichter richtet beliebig viele Veranstaltungen aus."
+    },
+    "platform": {
+      "lead": "Die Software insgesamt. Was hier liegt, gibt es genau einmal, für alle Ausrichter.",
+      "who": "Pflegen die Betreiber: Konten mit einer Rolle auf der ganzen Plattform.",
+      "accounts": "Konten",
+      "operators": "Betreiber und plattformweite Zuweisungen",
+      "clubs": "Vereine und ihre Personen",
+      "material": "Materialanbieter, Materialarten und Stücke",
+      "organizers": "Ausrichter anlegen und benennen",
+      "system": "Mailserver und Erscheinungsbild der Plattform"
+    },
+    "organizer": {
+      "lead": "Wer Veranstaltungen ausrichtet. Was hier liegt, gilt für alle seine Veranstaltungen.",
+      "who": "Pflegt die Leitung des Ausrichters. Eine Rolle beim Ausrichter gilt an jeder seiner Veranstaltungen.",
+      "master": "Name, Kurzadresse, Absender der Mails",
+      "appearance": "Erscheinungsbild",
+      "mails": "Mailvorlagen",
+      "members": "Mitglieder und eigene Rollen",
+      "catalogs": "Kataloge und Vorlagen: Gebühren, Kategorien, Wettkämpfe, Dokumente, Bedingungen",
+      "defaults": "Vorgaben: Bankverbindung, Kontakt, Dokument- und Urkundenvorlagen",
+      "timing": "Startlisten- und Importformate",
+      "helpers": "Arbeitsarten für Helfer",
+      "invoices": "Rechnungen und fortlaufende Rechnungsnummern",
+      "data": "Export und Import"
+    },
+    "event": {
+      "lead": "Eine Regatta. Was hier liegt, gilt nur für sie.",
+      "who": "Pflegt, wer an der Veranstaltung oder beim Ausrichter eine Rolle hat. Eine Rolle an der Veranstaltung gilt nur dort.",
+      "basics": "Stammdaten, Veröffentlichung, aktivierte Apps",
+      "racing": "Wettkämpfe, Meldungen, Zeitplan, Läufe, Ergebnisse",
+      "team": "Team der Veranstaltung",
+      "own": "Eigene Bankverbindung und eigener Kontakt statt der Vorgabe des Ausrichters",
+      "apps": "Zeitnahme, Anzeigen, Livestream, Helfer, Materialvermietung",
+      "where": "Alles davon steht in der Veranstaltung unter Einstellungen (Zahnrad oben rechts).",
+      "open": "Zu den Veranstaltungen"
+    },
+    "questions": {
+      "title": "Häufige Fragen",
+      "bank": {
+        "q": "Wo stelle ich die Bankverbindung ein?",
+        "a": "Bankverbindungen legt der Ausrichter unter Vorlagen: Regattabüro › Finanzen & Kontakte an. Eine davon ist seine Vorgabe (Reiter „Vorgaben des Ausrichters“) und gilt für jede Veranstaltung, die keine eigene wählt. Eine einzelne Veranstaltung wählt ihre eigene unter Einstellungen › Kasse."
+      },
+      "accounts": {
+        "q": "Wer legt Konten an?",
+        "a": "Ein Konto entsteht, wenn jemand eine Einladung annimmt oder sich selbst registriert. Einladen kann, wer ein Team pflegt: beim Ausrichter für alle seine Veranstaltungen, im Team einer Veranstaltung nur für diese. Kontodaten anderer ändern nur die Betreiber."
+      },
+      "roles": {
+        "q": "Gilt eine Rolle für alle meine Veranstaltungen?",
+        "a": "Eine Rolle unter Ausrichter › Mitglieder & Rollen gilt an jeder Veranstaltung dieses Ausrichters. Eine Rolle unter Einstellungen › Team einer Veranstaltung gilt nur dort. Betreiber haben ihre Rolle auf der ganzen Plattform und arbeiten bei jedem Ausrichter."
+      },
+      "clubs": {
+        "q": "Zu wem gehören Vereine?",
+        "a": "Zu keinem Ausrichter. Ein Verein meldet mit demselben Konto und denselben Personen zu Veranstaltungen jedes Ausrichters; er sieht veröffentlichte Veranstaltungen und seine eigenen Meldungen."
+      }
+    },
+    "help": "Ausführlich in der Hilfe"
+  },
       "withdrawTitle": "Einladung zurückziehen?",
       "withdrawConfirm": "Der Link an {{name}} wird ungültig.",
       "withdrawDone": "Einladung zurückgezogen.",

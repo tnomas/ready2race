@@ -1,6 +1,7 @@
 import Sidebar from '@components/sidebar/Sidebar.tsx'
 import SidebarItem from '@components/sidebar/SidebarItem.tsx'
 import {
+    AccountTreeOutlined,
     AdminPanelSettings,
     Assessment,
     Badge,
@@ -23,18 +24,21 @@ import {
     PaletteOutlined,
     Storefront,
 } from '@mui/icons-material'
-import {Box, Divider, IconButton, ListSubheader, Tooltip, Typography} from '@mui/material'
+import {Box, Divider, IconButton, Tooltip, Typography} from '@mui/material'
+import type {ReactNode} from 'react'
 import AppAreaNav from '@components/sidebar/AppAreaNav.tsx'
 import type {EventPlace} from '../../pages/event/eventApps.ts'
 import {useLocation, useRouter} from '@tanstack/react-router'
 import {isMaterialWorkplacePath} from '../../pages/material/materialDashboardLogic.ts'
-import {readClubOwn, readInvoiceGlobal, readMaterialOwn} from '@authorization/privileges.ts'
+import {readClubOwn, readMaterialOwn} from '@authorization/privileges.ts'
 import {isPlatformOperator} from '@authorization/access.ts'
 import {ManagementEntry, managementSections} from './managementNavLogic.ts'
 import OrganizerSwitcher from './OrganizerSwitcher.tsx'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useThemeConfig} from '@contexts/theme/ThemeContext.ts'
+import {LevelMark, useSpeakableOrganizerName} from '@components/ui'
+import type {DataLevel} from '@components/ui'
 
 type Props = {
     drawerExpanded: boolean
@@ -60,10 +64,11 @@ const SidebarContent = ({...props}: Props) => {
     // Bereiche „Ausrichter“ und „Plattform“ (ADR-0127): sichtbar ist nur, was der Nutzer hier bedienen kann.
     const sections = user.loggedIn
         ? managementSections(user.checkPrivilege, isPlatformOperator(user.grants))
-        : {clubsOnTop: false, organizer: [], platform: []}
-    const organizerHeading =
-        (user.loggedIn && user.organizers.length === 1 && user.organizers[0].name) ||
-        t('organizer.area.title')
+        : {clubsOnTop: false, organizer: [], platform: [], structure: false}
+    // Wer genau einen Ausrichter erreicht, liest dessen Namen unter der Überschrift; bei mehreren steht dort
+    // der Umschalter (der den gewählten nennt).
+    const organizerName = useSpeakableOrganizerName()
+    const severalOrganizers = user.loggedIn && user.organizers.length > 1
 
     const showCustomLogo = logoUrl !== null
 
@@ -166,16 +171,27 @@ const SidebarContent = ({...props}: Props) => {
                         to={'/material'}
                         active={materialActive}
                     />
-                    <SidebarItem
-                        text={t('navigation.titles.invoices')}
-                        icon={<Receipt />}
-                        privilege={readInvoiceGlobal}
-                        to={'/invoices'}
-                    />
                     {sections.organizer.length > 0 && (
                         <>
-                            <AreaHeading expanded={props.drawerExpanded} label={organizerHeading} />
-                            {props.drawerExpanded && <OrganizerSwitcher />}
+                            <AreaHeading
+                                expanded={props.drawerExpanded}
+                                level={'organizer'}
+                                label={t('organizer.area.title')}
+                                hint={t('scope.area.organizer')}>
+                                {severalOrganizers ? (
+                                    <OrganizerSwitcher />
+                                ) : (
+                                    organizerName && (
+                                        <Typography
+                                            variant={'body2'}
+                                            noWrap
+                                            title={organizerName}
+                                            sx={{px: 2, fontWeight: 600}}>
+                                            {organizerName}
+                                        </Typography>
+                                    )
+                                )}
+                            </AreaHeading>
                             {sections.organizer.map(entry => (
                                 <ManagementItem key={entry} entry={entry} />
                             ))}
@@ -185,11 +201,24 @@ const SidebarContent = ({...props}: Props) => {
                         <>
                             <AreaHeading
                                 expanded={props.drawerExpanded}
+                                level={'platform'}
                                 label={t('platform.area')}
+                                hint={t('scope.area.platform')}
                             />
                             {sections.platform.map(entry => (
                                 <ManagementItem key={entry} entry={entry} />
                             ))}
+                        </>
+                    )}
+                    {sections.structure && (
+                        <>
+                            <Divider component={'li'} sx={{my: 1, mx: 1}} />
+                            <SidebarItem
+                                text={t('levels.title')}
+                                icon={<AccountTreeOutlined />}
+                                authenticatedOnly
+                                to={'/structure'}
+                            />
                         </>
                     )}
                 </>
@@ -249,21 +278,44 @@ const SidebarContent = ({...props}: Props) => {
 
 export default SidebarContent
 
-/** Überschrift eines Bereichs; eingeklappt nur eine Trennlinie. */
-const AreaHeading = ({expanded, label}: {expanded: boolean; label: string}) =>
+/**
+ * Überschrift eines Bereichs mit der Marke seiner Ebene und einem Satz, für wen er gilt (ADR-0137); darunter
+ * wahlweise der Name bzw. der Umschalter des Ausrichters. Eingeklappt nur eine Trennlinie.
+ */
+const AreaHeading = ({
+    expanded,
+    level,
+    label,
+    hint,
+    children,
+}: {
+    expanded: boolean
+    level: DataLevel
+    label: string
+    hint: string
+    children?: ReactNode
+}) =>
     expanded ? (
-        <ListSubheader
-            disableSticky
-            sx={{
-                // Zwischenzeile in Satzschreibung (Designsprache: keine Versalien).
-                typography: 'subtitle2',
-                lineHeight: '32px',
-                mt: 1,
-                bgcolor: 'transparent',
-                color: 'text.secondary',
-            }}>
-            {label}
-        </ListSubheader>
+        <Box
+            component={'li'}
+            sx={{mt: 1.5, pt: 1.25, pb: 0.5, borderTop: 1, borderColor: 'divider'}}>
+            <Box sx={{display: 'flex', alignItems: 'center', gap: 1, px: 2}}>
+                <Box sx={{color: 'primary.main'}}>
+                    <LevelMark level={level} />
+                </Box>
+                {/* Zwischenzeile in Satzschreibung (Designsprache: keine Versalien). */}
+                <Typography variant={'subtitle2'} component={'div'} color={'text.secondary'}>
+                    {label}
+                </Typography>
+            </Box>
+            {children}
+            <Typography
+                variant={'caption'}
+                color={'text.secondary'}
+                sx={{display: 'block', px: 2, lineHeight: 1.35, mt: 0.25}}>
+                {hint}
+            </Typography>
+        </Box>
     ) : (
         <Divider component={'li'} sx={{my: 0.5, mx: 1}} />
     )
@@ -272,6 +324,15 @@ const AreaHeading = ({expanded, label}: {expanded: boolean; label: string}) =>
 const ManagementItem = ({entry}: {entry: ManagementEntry}) => {
     const {t} = useTranslation()
     switch (entry) {
+        case 'invoices':
+            return (
+                <SidebarItem
+                    text={t('navigation.titles.invoices')}
+                    icon={<Receipt />}
+                    authenticatedOnly
+                    to={'/invoices'}
+                />
+            )
         case 'organizerMaster':
             return (
                 <SidebarItem

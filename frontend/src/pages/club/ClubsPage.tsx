@@ -97,7 +97,11 @@ const ClubsPage = () => {
 
     return (
         <Box>
-            <PageHeader title={t('club.clubs')} />
+            <PageHeader
+                title={t('club.clubs')}
+                scope={'platform'}
+                scopeDetail={t('scope.detail.clubs')}
+            />
             <TabSelectionContainer activeTab={activeTab} setActiveTab={switchTab}>
                 <Tab label={t('club.tabs.clubs')} {...tabProps('clubs')} />
                 {mayReadShortNames && (

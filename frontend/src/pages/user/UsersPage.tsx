@@ -37,7 +37,13 @@ const UsersPage = () => {
 
     return (
         <Stack spacing={2}>
-            <PageHeader title={t('user.users')} />
+            <PageHeader
+                title={t('user.users')}
+                scope={'platform'}
+                scopeDetail={t(
+                    showPlatformAssignments ? 'scope.detail.accounts' : 'scope.detail.accountsLead',
+                )}
+            />
             {/* Ohne Tabellentitel: der Seitenkopf trägt ihn bereits. */}
             <UserTable {...userAdministrationProps.table} />
             <UserInvitationTable

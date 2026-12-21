@@ -8,7 +8,6 @@ import RoleTable from '@components/role/RoleTable.tsx'
 import RoleDialog from '@components/role/RoleDialog.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {readRoleGlobal, readStaffGlobal} from '@authorization/privileges.ts'
-import {useOrganizerName} from './useOrganizerName.ts'
 
 /**
  * „Mitglieder & Rollen“ im Bereich „Ausrichter“ (Design 7.3, ADR-0127): das Team des Ausrichters mit
@@ -18,13 +17,12 @@ import {useOrganizerName} from './useOrganizerName.ts'
 const OrganizerMembersPage = () => {
     const {t} = useTranslation()
     const user = useUser()
-    const organizerName = useOrganizerName()
     const organizerId = user.loggedIn ? user.organizerId : undefined
     const roleAdministrationProps = useEntityAdministration<RoleDto>(t('role.role'))
 
     return (
         <Stack spacing={{xs: 2, sm: 3}}>
-            <PageHeader title={t('organizer.area.members')} subtitle={organizerName} />
+            <PageHeader title={t('organizer.area.members')} scope={'organizer'} />
             {organizerId !== undefined && user.checkPrivilege(readStaffGlobal) && (
                 <section>
                     <SectionHeader

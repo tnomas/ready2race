@@ -46,7 +46,6 @@ import ContactInformationDialog from '@components/contactInformation/ContactInfo
 import RatingCategoryPanel from '@components/ratingCategory/RatingCategoryPanel.tsx'
 import GlobalConfigurationsTab from '@components/configurations/GlobalConfigurationsTab.tsx'
 import {OFFICE_TAB_TEXT_KEYS, OFFICE_TABS, OfficeTab} from './organizerTemplatesLogic.ts'
-import {useOrganizerName} from './useOrganizerName.ts'
 
 // Der Lückentext-Dialog bringt den PDF-Editor (pdf.js samt Worker) mit – das schwerste Stück der
 // Seite. Er lädt erst, wenn der Reiter „Dokumente & Bedingungen" offen ist.
@@ -62,7 +61,6 @@ const GapDocumentTemplateDialog = lazy(() =>
 const OrganizerTemplatesPage = () => {
     const {t} = useTranslation()
     const navigate = useNavigate()
-    const organizerName = useOrganizerName()
 
     const {tab} = organizerTemplatesRoute.useSearch()
     const activeTab: OfficeTab = tab ?? OFFICE_TABS[0]
@@ -241,7 +239,7 @@ const OrganizerTemplatesPage = () => {
 
     return (
         <Box>
-            <PageHeader title={t('organizer.area.templatesOffice')} subtitle={organizerName} />
+            <PageHeader title={t('organizer.area.templatesOffice')} scope={'organizer'} />
             <TabSelectionContainer activeTab={activeTab} setActiveTab={switchTab}>
                 {OFFICE_TABS.map(value => (
                     <Tab

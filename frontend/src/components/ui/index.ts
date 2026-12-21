@@ -2,6 +2,11 @@
 // und dieser Sammelimport (`@components/ui`) sind gleichwertig.
 export {PageHeader} from './PageHeader.tsx'
 export type {PageHeaderProps, PageHeaderBack} from './PageHeader.tsx'
+export {ScopeNote} from './ScopeNote.tsx'
+export {useSpeakableOrganizerName} from './useSpeakableOrganizerName.ts'
+export type {ScopeNoteProps} from './ScopeNote.tsx'
+export {LevelMark} from './LevelMark.tsx'
+export type {DataLevel, ScopeLevel} from './scopeLogic.ts'
 export {SectionHeader} from './SectionHeader.tsx'
 export type {SectionHeaderProps} from './SectionHeader.tsx'
 export {EmptyState} from './EmptyState.tsx'
