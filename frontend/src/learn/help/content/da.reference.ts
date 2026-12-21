@@ -188,7 +188,7 @@ export const incidents: HelpContent['incidents'] = {
             'Tjek spam-mappen. Afsenderen er arrangørens navn.',
             'Tjek adressen: ved kontoen eller ved personen.',
             'Send invitationen igen. Fakturaer er nogle minutter om at komme, efter de er oprettet.',
-            'Kommer der stadig intet: Operatøren tjekker installationens afsendelse.',
+            'Kommer der stadig intet: Operatøren tjekker platformens afsendelse.',
         ],
         card: 'Tjek spam, tjek adressen, send igen.',
         keywords: 'email e-mail mail kommer ikke invitation faktura ikke modtaget spam',
@@ -369,7 +369,7 @@ export const concepts: HelpContent['concepts'] = {
                     'Klubber og deres personer. En klub vedligeholder sine atleter én gang og tilmelder dem hos enhver arrangør.',
                     'Materieludlejere og deres flåder. Ethvert arrangement kan invitere en udbyder.',
                     'De faste roller som ”[[job.COMPETITION_MANAGEMENT.name]]” eller ”[[job.TIMEKEEPER.name]]”. De hedder det samme overalt og betyder det samme overalt.',
-                    'Installationens udseende og afsendelsen af e-mails.',
+                    'Platformens udseende og mailserveren.',
                 ],
                 paragraphs: [
                     'Alt dette vedligeholder platformens operatør i området ”[[platform.area]]”.',
@@ -379,7 +379,7 @@ export const concepts: HelpContent['concepts'] = {
                 heading: 'Det, en arrangør har på tværs af alle sine arrangementer',
                 list: [
                     'Sine arrangementer. Kun arrangøren opretter og sletter dem.',
-                    'Kataloger: kategorier, gebyrer, deltagerroller og hvad der ellers står i valglister.',
+                    'Kataloger: kategorier, gebyrer, deltagertyper og hvad der ellers står i valglister.',
                     'Skabeloner: til konkurrencer og deres rundeforløb, til dokumenter, diplomer, tidtagning og hjælpernes arbejdstyper.',
                     'Standarder: bankforbindelse og kontakt, som hvert arrangement arver, så længe det ikke har sine egne.',
                     'Egne roller, når de faste ikke passer.',
@@ -469,7 +469,7 @@ export const concepts: HelpContent['concepts'] = {
                 paragraphs: [
                     'Står navnet på et arrangement øverst, arbejder du i det. Alt, hvad du ændrer der, gælder kun for det.',
                     'Uden for et arrangement viser sidebjælken områderne ”[[organizer.area.title]]” og – kun for operatører – ”[[platform.area]]”.',
-                    'Er der kun én arrangør i din installation, mærker du ikke meget til det mellemste niveau: Det er så ganske enkelt ”din” administration.',
+                    'Er der kun én arrangør på din platform, mærker du ikke meget til det mellemste niveau: Det er så ganske enkelt ”din” administration.',
                 ],
             },
         ],
@@ -876,7 +876,7 @@ export const glossary: HelpContent['glossary'] = [
     {
         term: 'Katalog',
         also: ['stamdata', 'valgliste'],
-        text: 'En liste hos arrangøren, som arrangementerne vælger fra: kategorier, gebyrer, deltagerroller.',
+        text: 'En liste hos arrangøren, som arrangementerne vælger fra: kategorier, gebyrer, deltagertyper.',
     },
     {
         term: 'Klubkæde',

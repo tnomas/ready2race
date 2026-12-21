@@ -186,7 +186,7 @@ export const incidents: HelpContent['incidents'] = {
             'Check the spam folder. The sender is the name of the organizer.',
             'Check the address: on the account or on the person.',
             'Send the invitation again. Invoices need a few minutes after they are produced.',
-            'If nothing arrives at all: the operator checks the mail delivery of the installation.',
+            'If nothing arrives at all: the operator checks the mail delivery of the platform.',
         ],
         card: 'Check spam, check the address, send again.',
         keywords: 'email mail not arriving invitation invoice not received spam junk',
@@ -367,7 +367,7 @@ export const concepts: HelpContent['concepts'] = {
                     'Clubs and their people. A club maintains its athletes once and registers them with every organizer.',
                     'Equipment providers and their fleets. Every event can invite a provider.',
                     'The fixed roles such as “[[job.COMPETITION_MANAGEMENT.name]]” or “[[job.TIMEKEEPER.name]]”. They have the same name everywhere and mean the same everywhere.',
-                    'The appearance of the installation and the sending of emails.',
+                    'The appearance of the platform and the mail server.',
                 ],
                 paragraphs: [
                     'The operator of the platform maintains all of this in the area “[[platform.area]]”.',
@@ -377,7 +377,7 @@ export const concepts: HelpContent['concepts'] = {
                 heading: 'What an organizer has across all its events',
                 list: [
                     'Its events. Only the organizer creates and deletes them.',
-                    'Catalogs: categories, fees, participant roles and whatever else appears in pick lists.',
+                    'Catalogs: categories, fees, participant types and whatever else appears in pick lists.',
                     'Templates: for competitions and their round progressions, for documents, certificates, timing and work types of the helpers.',
                     'Defaults: bank account and contact, which every event inherits as long as it has none of its own.',
                     'Custom roles, if the fixed ones do not fit.',
@@ -463,7 +463,7 @@ export const concepts: HelpContent['concepts'] = {
                 paragraphs: [
                     'If the name of an event is at the top, you are working in it. Everything you change there applies only to it.',
                     'Outside an event, the sidebar shows the areas “[[organizer.area.title]]” and – only for operators – “[[platform.area]]”.',
-                    'If there is only one organizer in your installation, you notice little of the middle level: it is then simply “your” administration.',
+                    'If there is only one organizer on your platform, you notice little of the middle level: it is then simply “your” administration.',
                 ],
             },
         ],
@@ -783,7 +783,7 @@ export const glossary: HelpContent['glossary'] = [
     {
         term: 'Catalog',
         also: ['catalogue', 'pick list'],
-        text: 'A list of the organizer from which events choose: categories, fees, participant roles.',
+        text: 'A list of the organizer from which events choose: categories, fees, participant types.',
     },
     {
         term: 'Check-in',

@@ -61,6 +61,7 @@ import {orderedRoles, roleFacts} from './roles.ts'
 import {anchorOf, SearchDoc, searchHelp} from './search.ts'
 import {eventIdOfPath, resolveTarget} from './links.ts'
 import {useHelp, useLabel, useTargetContext} from './useHelp.ts'
+import {entryHead, PAGE_KEY, usePageHead} from './entryHead.ts'
 import {Blocks, Bullets, Diagram, Rich, Steps} from './HelpParts.tsx'
 import {statusTextColor} from '../../theme/themeColors.ts'
 
@@ -71,14 +72,6 @@ import {statusTextColor} from '../../theme/themeColors.ts'
 
 const READING_WIDTH = 760
 const HOME_WIDTH = 1080
-
-const PAGE_KEY = {
-    trouble: 'trouble',
-    'emergency-card': 'emergencyCard',
-    checklists: 'checklists',
-    glossary: 'glossary',
-    faq: 'faq',
-} as const satisfies Record<PageId, string>
 
 /** Druckt nur den Bogen: alles, was weder ihn enthält noch in ihm liegt, fällt weg. */
 const printStyles = (
@@ -521,6 +514,11 @@ function GoThere({guide}: {guide: GuideId}) {
     const {t} = useTranslation()
     const label = useLabel()
     const ctx = useTargetContext()
+    const path = useLocation({select: location => location.pathname})
+    const outsideEvent = eventIdOfPath(path) === null
+    const eventBound = targetsOf(guide).some(
+        target => target.kind !== 'route' && target.kind !== 'account' && target.kind !== 'ownClub',
+    )
     const resolved = targetsOf(guide)
         .map(target => resolveTarget(target, ctx))
         .filter(r => r !== null)
@@ -528,11 +526,6 @@ function GoThere({guide}: {guide: GuideId}) {
     const links = resolved.filter(r => r.state === 'link')
     const needsEvent = resolved.some(r => r.state === 'needsEvent')
     const needsLogin = resolved.some(r => r.state === 'needsLogin')
-    const path = useLocation({select: location => location.pathname})
-    const outsideEvent = eventIdOfPath(path) === null
-    const eventBound = targetsOf(guide).some(
-        target => target.kind !== 'route' && target.kind !== 'account' && target.kind !== 'ownClub',
-    )
     return (
         <Box
             data-help-noprint
@@ -1031,37 +1024,6 @@ function FaqPage({content}: {content: HelpContent}) {
             ))}
         </Sheet>
     )
-}
-
-/** Titel und Unterzeile eines Eintrags – auch für Schublade und Schnellsprung. */
-export function entryHead(
-    entry: Entry,
-    content: HelpContent,
-    page: (id: PageId) => {title: string; summary: string},
-): {title: string; summary: string} {
-    switch (entry.kind) {
-        case 'guide':
-            return content.guides[entry.id]
-        case 'concept':
-            return content.concepts[entry.id]
-        case 'role':
-            return {title: content.roles[entry.id].name, summary: content.roles[entry.id].lead}
-        case 'checklist':
-            return {
-                title: content.checklists[entry.id].title,
-                summary: content.checklists[entry.id].intro,
-            }
-        case 'page':
-            return page(entry.id)
-    }
-}
-
-export function usePageHead() {
-    const {t} = useTranslation()
-    return (id: PageId) => ({
-        title: t(`help.pages.${PAGE_KEY[id]}.title`),
-        summary: t(`help.pages.${PAGE_KEY[id]}.summary`),
-    })
 }
 
 /** Der Inhalt eines Eintrags ohne Seitenkopf – so zeigt ihn auch die Schublade. */

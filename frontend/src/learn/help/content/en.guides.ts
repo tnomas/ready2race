@@ -107,17 +107,18 @@ export const guides: HelpContent['guides'] = {
     },
     'reuse-event': {
         title: 'Duplicating an event',
-        summary: 'Take an earlier event as the starting point for the next edition.',
+        summary:
+            'Take an earlier event as the starting point for the next edition – all dates move along.',
         steps: [
             'Open the list of events.',
-            'On the event that serves as the model, choose “[[reuseEvent.action]]”.',
-            'Decide what you take over. The app shows what comes along and what does not.',
-            'Give it a new name. Check old years and dates in the description.',
-            'Create the event. Then set the event days and the registration period anew.',
+            'In the row of the event that serves as the model, choose “[[duplicateEvent.action]]”.',
+            'Give the copy a name and enter the new date under “[[duplicateEvent.firstDay]]”. All dates move along: days, registration period, payment terms, schedule, shifts.',
+            'If the copy is only for practising, choose “[[duplicateEvent.asTest]]”. For the real next edition, leave the box empty.',
+            'Choose “[[duplicateEvent.submit]]”. Then check years in the name and description and put the team together again.',
         ],
         notes: [
-            'Registrations, results and invoices are never taken over.',
-            'The new event is not published until you switch that on yourself.',
+            'Not copied: races and results, invoices, team assignments, device links, equipment requests and documents. Registrations only come along into a test event.',
+            'The copy belongs to the same organizer and is not published until you switch that on yourself.',
         ],
         keywords: 'copy clone template last year previous year reuse duplicate carry over',
     },
@@ -125,14 +126,15 @@ export const guides: HelpContent['guides'] = {
         title: 'Trying things out safely: the test event',
         summary: 'Practise procedures without clubs getting mails or anything becoming public.',
         steps: [
-            'Duplicate an event and mark the copy as a test event.',
-            'Work in the copy as in a real event: register, finalize, create rounds, call races, take times.',
+            'Duplicate an event and choose “[[duplicateEvent.asTest]]”; with “[[duplicateEvent.withRegistrations]]” the registrations come along. Or create a new event and choose “[[testEvent.createLabel]]”.',
+            'Work in the test event as in a real one: register, finalize, create rounds, call races, take times. It carries the mark “[[testEvent.chip]]” everywhere.',
             'Check devices, boards and roles with your team in the test event.',
-            'Delete the test event when you are done.',
+            'Delete the test event when you are done. It can be deleted with all its data, including registrations.',
         ],
         notes: [
-            'A test event never becomes public, sends no mails and produces no invoices.',
+            'A test event never becomes public, produces no invoices and sends no mails. It never turns into a real one: for the real regatta, duplicate without “[[duplicateEvent.asTest]]”.',
             'In addition, you can run through the schedule of a real event with “[[operations.try]]”: nothing changes in the real state.',
+            'You recognize a test system by the colored band at the top. Data there can be deleted at any time – do not plan a real regatta there.',
         ],
         keywords:
             'test practise practice rehearsal sandbox practice regatta test system try out playground demo',
@@ -200,7 +202,7 @@ export const guides: HelpContent['guides'] = {
             'Finally check the summary and create the competition.',
         ],
         notes: [
-            'Categories, fees and participant roles come from the catalogs of the organizer (“[[organizer.area.templatesOffice]]”). If they are empty, someone with a role at the organizer maintains them there.',
+            'Categories, fees and participant types come from the catalogs of the organizer (“[[organizer.area.templatesOffice]]”). If they are empty, someone with a role at the organizer maintains them there.',
             'Many competitions at once? Create one and use it as a pattern for the next ones.',
         ],
         keywords:
@@ -776,12 +778,12 @@ export const guides: HelpContent['guides'] = {
             'Outside an event, open the area “[[organizer.area.title]]”.',
             '“[[organizer.area.master]]”: name, short address of the entry page, sender name and reply-to address of the emails.',
             '“[[organizer.area.appearance]]”: logo, colors and font. They apply in the events of the organizer and on its entry page.',
-            '“[[organizer.area.templatesOffice]]”: catalogs such as categories, fees and participant roles, templates for competitions, documents and certificates, plus bank account and contact as defaults.',
+            '“[[organizer.area.templatesOffice]]”: catalogs such as categories, fees and participant types, templates for competitions, documents and certificates, plus bank account and contact as defaults.',
             '“[[organizer.area.mails]]”: the texts of the emails that go to clubs and accounts.',
             '“[[organizer.area.members]]”: who works at the organizer, and custom roles.',
         ],
         notes: [
-            'Empty fields mean: same as the installation. You do not have to fill in anything you do not want to change.',
+            'Empty fields mean: same as the platform. You do not have to fill in anything you do not want to change.',
             'A changed short address breaks old links to the entry page.',
             'If you work for several organizers, choose at the top of the sidebar which one you are working for.',
             'An event takes what it needs from these catalogs. If you change a catalog, that affects new selections, not existing competitions retroactively.',
@@ -798,7 +800,7 @@ export const guides: HelpContent['guides'] = {
             '“[[navigation.titles.users]]”: all accounts of the platform, invitations and pending registrations.',
             '“[[navigation.titles.clubs]]”: create and approve clubs and maintain their short names.',
             '“[[navigation.titles.materialAdmin]]”: create providers of rental equipment and assign accounts.',
-            '“[[navigation.titles.administration]]”: the appearance and the settings of the whole installation.',
+            '“[[navigation.titles.administration]]”: the appearance and the settings of the whole platform.',
         ],
         notes: [
             'Operators work in every event of every organizer.',
@@ -806,6 +808,6 @@ export const guides: HelpContent['guides'] = {
             'No organizer sees the data of another. Accounts, clubs, people and providers are shared by all.',
         ],
         keywords:
-            'admin administrator operator superadmin system installation tenants host organiser create accounts users',
+            'admin administrator operator superadmin system installation tenants host organizer create accounts users',
     },
 }

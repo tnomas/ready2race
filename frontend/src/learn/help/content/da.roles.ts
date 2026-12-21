@@ -277,7 +277,7 @@ export const roles: HelpContent['roles'] = {
         lead: 'Du leder arrangøren: den klub eller det forbund, der arrangerer regattaer. Du opretter arrangementer, vedligeholder kataloger og skabeloner, der gælder i alle dine arrangementer, og bestemmer, hvem der arbejder med.',
         before: [
             'Angiv stamdata, afsender, bankforbindelse og kontakt én gang hos arrangøren.',
-            'Vedligehold katalogerne: kategorier, gebyrer, deltagerroller.',
+            'Vedligehold katalogerne: kategorier, gebyrer, deltagertyper.',
             'Opret arrangementet, og indsæt konkurrenceledelsen.',
         ],
         during: ['Du har alle rettigheder i hvert af dine arrangementer og kan træde til overalt.'],
@@ -291,7 +291,7 @@ export const roles: HelpContent['roles'] = {
     },
     operator: {
         name: 'Platformens operatør',
-        lead: 'Du driver installationen. Du opretter arrangører, vedligeholder konti, klubber og materieludlejere og træder til hos enhver arrangør, når noget driller.',
+        lead: 'Du driver platformen. Du opretter arrangører, vedligeholder konti, klubber og materieludlejere og træder til hos enhver arrangør, når noget driller.',
         before: [
             'Opret arrangøren, og indsæt arrangørens første ledelse.',
             'Godkend nyregistrerede klubber.',

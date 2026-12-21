@@ -185,7 +185,7 @@ export const incidents: HelpContent['incidents'] = {
             'Spam-Ordner prüfen. Der Absender ist der Name des Ausrichters.',
             'Adresse prüfen: am Konto bzw. an der Person.',
             'Einladung erneut senden. Rechnungen brauchen nach dem Erstellen einige Minuten.',
-            'Bleibt alles aus: Der Betreiber prüft den Versand der Installation.',
+            'Bleibt alles aus: Der Betreiber prüft den Versand der Plattform.',
         ],
         card: 'Spam prüfen, Adresse prüfen, erneut senden.',
         keywords: 'email mail kommt nicht einladung rechnung nicht erhalten spam',
@@ -366,15 +366,17 @@ export const concepts: HelpContent['concepts'] = {
                     'Vereine und ihre Personen. Ein Verein pflegt seine Athletinnen und Athleten einmal und meldet sie bei jedem Ausrichter.',
                     'Materialanbieter und ihre Flotten. Jede Veranstaltung kann einen Anbieter einladen.',
                     'Die festen Rollen wie „[[job.COMPETITION_MANAGEMENT.name]]“ oder „[[job.TIMEKEEPER.name]]“. Sie heißen überall gleich und bedeuten überall dasselbe.',
-                    'Das Erscheinungsbild der Installation und der Versand der E-Mails.',
+                    'Das Erscheinungsbild der Plattform und der Mailserver.',
                 ],
-                paragraphs: ['Das alles pflegt der Betreiber der Plattform im Bereich „[[platform.area]]“.'],
+                paragraphs: [
+                    'Das alles pflegt der Betreiber der Plattform im Bereich „[[platform.area]]“.',
+                ],
             },
             {
                 heading: 'Was ein Ausrichter über alle seine Veranstaltungen hinweg hat',
                 list: [
                     'Seine Veranstaltungen. Nur er legt sie an und löscht sie.',
-                    'Kataloge: Kategorien, Gebühren, Teilnehmerrollen und was sonst in Auswahllisten steht.',
+                    'Kataloge: Kategorien, Gebühren, Teilnehmertypen und was sonst in Auswahllisten steht.',
                     'Vorlagen: für Wettkämpfe und ihre Rundenabläufe, für Dokumente, Urkunden, Zeitnahme und Arbeitsarten der Helfer.',
                     'Vorgaben: Bankverbindung und Kontakt, die jede Veranstaltung erbt, solange sie keine eigenen hat.',
                     'Eigene Rollen, wenn die festen nicht passen.',
@@ -400,23 +402,61 @@ export const concepts: HelpContent['concepts'] = {
                     'Das Team der Veranstaltung: Rollen, die nur hier gelten.',
                     'Eingeladene Anbieter und ihre Angebote.',
                 ],
-                paragraphs: ['Das alles steht in der Veranstaltung selbst und hinter ihrem Zahnrad.'],
+                paragraphs: [
+                    'Das alles steht in der Veranstaltung selbst und hinter ihrem Zahnrad.',
+                ],
             },
             {
                 heading: 'Wo ändere ich was?',
                 table: {
                     head: ['Ich will …', 'Ebene', 'Dort'],
                     rows: [
-                        ['eine Gebühr für alle künftigen Regatten ändern', 'Ausrichter', '[[organizer.area.templatesOffice]]'],
-                        ['die Gebühr eines Wettkampfs dieser Regatta ändern', 'Veranstaltung', '[[apps.ids.raceOffice.name]] › [[apps.areas.planning]]'],
-                        ['jemandem für eine einzige Regatta die Zeitnahme geben', 'Veranstaltung', '[[apps.frame.settings]] › [[settings.sections.team]]'],
-                        ['jemandem für alle unsere Regatten die Zeitnahme geben', 'Ausrichter', '[[organizer.area.members]]'],
+                        [
+                            'eine Gebühr für alle künftigen Regatten ändern',
+                            'Ausrichter',
+                            '[[organizer.area.templatesOffice]]',
+                        ],
+                        [
+                            'die Gebühr eines Wettkampfs dieser Regatta ändern',
+                            'Veranstaltung',
+                            '[[apps.ids.raceOffice.name]] › [[apps.areas.planning]]',
+                        ],
+                        [
+                            'jemandem für eine einzige Regatta die Zeitnahme geben',
+                            'Veranstaltung',
+                            '[[apps.frame.settings]] › [[settings.sections.team]]',
+                        ],
+                        [
+                            'jemandem für alle unsere Regatten die Zeitnahme geben',
+                            'Ausrichter',
+                            '[[organizer.area.members]]',
+                        ],
                         ['Logo und Farben ändern', 'Ausrichter', '[[organizer.area.appearance]]'],
-                        ['die Bankverbindung für alle Rechnungen hinterlegen', 'Ausrichter', '[[organizer.area.templatesOffice]]'],
-                        ['für eine Regatta ein anderes Konto nutzen', 'Veranstaltung', '[[apps.frame.settings]] › [[settings.sections.cash]]'],
-                        ['einen Verein freigeben oder zusammenführen', 'Plattform', '[[navigation.titles.clubs]]'],
-                        ['einen neuen Ausrichter anlegen', 'Plattform', '[[platform.organizers.title]]'],
-                        ['einen Bootsverleih neu aufnehmen', 'Plattform', '[[navigation.titles.materialAdmin]]'],
+                        [
+                            'die Bankverbindung für alle Rechnungen hinterlegen',
+                            'Ausrichter',
+                            '[[organizer.area.templatesOffice]]',
+                        ],
+                        [
+                            'für eine Regatta ein anderes Konto nutzen',
+                            'Veranstaltung',
+                            '[[apps.frame.settings]] › [[settings.sections.cash]]',
+                        ],
+                        [
+                            'einen Verein freigeben oder zusammenführen',
+                            'Plattform',
+                            '[[navigation.titles.clubs]]',
+                        ],
+                        [
+                            'einen neuen Ausrichter anlegen',
+                            'Plattform',
+                            '[[platform.organizers.title]]',
+                        ],
+                        [
+                            'einen Bootsverleih neu aufnehmen',
+                            'Plattform',
+                            '[[navigation.titles.materialAdmin]]',
+                        ],
                     ],
                 },
             },
@@ -432,7 +472,7 @@ export const concepts: HelpContent['concepts'] = {
                 paragraphs: [
                     'Steht oben der Name einer Veranstaltung, arbeiten Sie in ihr. Alles, was Sie dort ändern, gilt nur für sie.',
                     'Außerhalb einer Veranstaltung zeigt die Seitenleiste die Bereiche „[[organizer.area.title]]“ und – nur für Betreiber – „[[platform.area]]“.',
-                    'Gibt es in Ihrer Installation nur einen Ausrichter, merken Sie von der mittleren Ebene wenig: Sie ist dann einfach „Ihre“ Verwaltung.',
+                    'Gibt es auf Ihrer Plattform nur einen Ausrichter, merken Sie von der mittleren Ebene wenig: Sie ist dann einfach „Ihre“ Verwaltung.',
                 ],
             },
         ],
@@ -441,8 +481,7 @@ export const concepts: HelpContent['concepts'] = {
     },
     rights: {
         title: 'Wer darf was: Rollen und wo sie gelten',
-        summary:
-            'Eine Rolle sagt, was jemand darf. Wo sie zugewiesen ist, sagt, wo es gilt.',
+        summary: 'Eine Rolle sagt, was jemand darf. Wo sie zugewiesen ist, sagt, wo es gilt.',
         blocks: [
             {
                 paragraphs: [
@@ -454,21 +493,42 @@ export const concepts: HelpContent['concepts'] = {
                 table: {
                     head: ['Rolle', 'Darf'],
                     rows: [
-                        ['[[job.ORGANIZER_MANAGEMENT.name]]', '[[job.ORGANIZER_MANAGEMENT.description]]'],
-                        ['[[job.COMPETITION_MANAGEMENT.name]]', '[[job.COMPETITION_MANAGEMENT.description]]'],
-                        ['[[job.REGISTRATION_OFFICE.name]]', '[[job.REGISTRATION_OFFICE.description]]'],
+                        [
+                            '[[job.ORGANIZER_MANAGEMENT.name]]',
+                            '[[job.ORGANIZER_MANAGEMENT.description]]',
+                        ],
+                        [
+                            '[[job.COMPETITION_MANAGEMENT.name]]',
+                            '[[job.COMPETITION_MANAGEMENT.description]]',
+                        ],
+                        [
+                            '[[job.REGISTRATION_OFFICE.name]]',
+                            '[[job.REGISTRATION_OFFICE.description]]',
+                        ],
                         ['[[job.FINANCE.name]]', '[[job.FINANCE.description]]'],
                         ['[[job.JUDGE.name]]', '[[job.JUDGE.description]]'],
                         ['[[job.TIMEKEEPER.name]]', '[[job.TIMEKEEPER.description]]'],
                         ['[[job.DISPLAYS.name]]', '[[job.DISPLAYS.description]]'],
                         ['[[job.ANNOUNCER.name]]', '[[job.ANNOUNCER.description]]'],
                         ['[[job.STREAM_DIRECTOR.name]]', '[[job.STREAM_DIRECTOR.description]]'],
-                        ['[[job.HELPER_COORDINATION.name]]', '[[job.HELPER_COORDINATION.description]]'],
+                        [
+                            '[[job.HELPER_COORDINATION.name]]',
+                            '[[job.HELPER_COORDINATION.description]]',
+                        ],
                         ['[[job.HELPER_CHECK_IN.name]]', '[[job.HELPER_CHECK_IN.description]]'],
-                        ['[[job.HELPER_REQUIREMENTS.name]]', '[[job.HELPER_REQUIREMENTS.description]]'],
-                        ['[[job.HELPER_ACCESS_PASS.name]]', '[[job.HELPER_ACCESS_PASS.description]]'],
+                        [
+                            '[[job.HELPER_REQUIREMENTS.name]]',
+                            '[[job.HELPER_REQUIREMENTS.description]]',
+                        ],
+                        [
+                            '[[job.HELPER_ACCESS_PASS.name]]',
+                            '[[job.HELPER_ACCESS_PASS.description]]',
+                        ],
                         ['[[job.HELPER_CATERING.name]]', '[[job.HELPER_CATERING.description]]'],
-                        ['[[job.CLUB_REPRESENTATIVE.name]]', '[[job.CLUB_REPRESENTATIVE.description]]'],
+                        [
+                            '[[job.CLUB_REPRESENTATIVE.name]]',
+                            '[[job.CLUB_REPRESENTATIVE.description]]',
+                        ],
                         ['[[job.MATERIAL_PROVIDER.name]]', '[[job.MATERIAL_PROVIDER.description]]'],
                         ['[[job.ADMIN.name]]', '[[job.ADMIN.description]]'],
                     ],
@@ -544,25 +604,52 @@ export const concepts: HelpContent['concepts'] = {
                     'Meldungsnummern von Teams, die schon in Läufen stehen.',
                     'Ob eine Veranstaltung im Challenge-Modus läuft: Das wird beim Anlegen festgelegt.',
                 ],
-                paragraphs: ['Fast alles andere lässt sich zurücknehmen: Aufruf, Beenden, Freigabe, Abmeldung, Veröffentlichung.'],
+                paragraphs: [
+                    'Fast alles andere lässt sich zurücknehmen: Aufruf, Beenden, Freigabe, Abmeldung, Veröffentlichung.',
+                ],
             },
         ],
         keywords: 'ablauf phasen reihenfolge wann was zuerst überblick prozess fahrplan',
     },
     'match-states': {
         title: 'Die Zustände eines Laufs',
-        summary: 'Jeder Lauf ist in genau einem Zustand. Alle Anzeigen lesen ihn an derselben Stelle ab.',
+        summary:
+            'Jeder Lauf ist in genau einem Zustand. Alle Anzeigen lesen ihn an derselben Stelle ab.',
         blocks: [
             {
                 table: {
                     head: ['Zustand', 'Bedeutet', 'So kommt er zustande'],
                     rows: [
-                        ['[[event.match.status.upcoming]]', 'Geplant, noch nicht dran.', 'Der Lauf steht im Zeitplan.'],
-                        ['[[event.match.status.preparing]]', 'Die Boote gehen aufs Wasser. Alle Anzeigen zeigen den Lauf.', '„[[event.match.call.call]]“'],
-                        ['[[event.match.status.runningPlain]]', 'Das Rennen läuft.', '„[[event.competition.execution.match.control.markStarted]]“ oder die Startsequenz'],
-                        ['[[event.match.status.clarification]]', 'Strittig. Das Ergebnis ist vorläufig, der Betrieb geht weiter.', '„[[event.liveDashboard.clarification.set]]“'],
-                        ['[[event.match.status.finished]]', 'Abgeschlossen. Das Ergebnis zählt.', '„[[event.competition.execution.match.control.finish]]“'],
-                        ['[[event.match.status.cancelled]]', 'Findet nicht statt.', 'Im Zeitplan abgesagt.'],
+                        [
+                            '[[event.match.status.upcoming]]',
+                            'Geplant, noch nicht dran.',
+                            'Der Lauf steht im Zeitplan.',
+                        ],
+                        [
+                            '[[event.match.status.preparing]]',
+                            'Die Boote gehen aufs Wasser. Alle Anzeigen zeigen den Lauf.',
+                            '„[[event.match.call.call]]“',
+                        ],
+                        [
+                            '[[event.match.status.runningPlain]]',
+                            'Das Rennen läuft.',
+                            '„[[event.competition.execution.match.control.markStarted]]“ oder die Startsequenz',
+                        ],
+                        [
+                            '[[event.match.status.clarification]]',
+                            'Strittig. Das Ergebnis ist vorläufig, der Betrieb geht weiter.',
+                            '„[[event.liveDashboard.clarification.set]]“',
+                        ],
+                        [
+                            '[[event.match.status.finished]]',
+                            'Abgeschlossen. Das Ergebnis zählt.',
+                            '„[[event.competition.execution.match.control.finish]]“',
+                        ],
+                        [
+                            '[[event.match.status.cancelled]]',
+                            'Findet nicht statt.',
+                            'Im Zeitplan abgesagt.',
+                        ],
                     ],
                 },
             },
@@ -584,7 +671,8 @@ export const concepts: HelpContent['concepts'] = {
                 ],
             },
         ],
-        keywords: 'status zustand in vorbereitung läuft beendet klärung anstehend aktiv am start aktivieren laufstatus',
+        keywords:
+            'status zustand in vorbereitung läuft beendet klärung anstehend aktiv am start aktivieren laufstatus',
     },
     numbers: {
         title: 'Startnummer und Meldungsnummer',
@@ -596,8 +684,16 @@ export const concepts: HelpContent['concepts'] = {
                     rows: [
                         ['Gilt für', 'den ganzen Wettkampf', 'einen einzelnen Lauf'],
                         ['Entsteht', 'beim Fixieren der Meldungen', 'beim Anlegen der Runde'],
-                        ['Ändert sich', 'nicht mehr, sobald das Team in einem Lauf steht', 'von Runde zu Runde'],
-                        ['Dient', 'der Verwaltung und der Zuteilung von Leihmaterial', 'dem Erkennen auf dem Wasser, an Start und Ziel'],
+                        [
+                            'Ändert sich',
+                            'nicht mehr, sobald das Team in einem Lauf steht',
+                            'von Runde zu Runde',
+                        ],
+                        [
+                            'Dient',
+                            'der Verwaltung und der Zuteilung von Leihmaterial',
+                            'dem Erkennen auf dem Wasser, an Start und Ziel',
+                        ],
                     ],
                 },
             },
@@ -616,7 +712,8 @@ export const concepts: HelpContent['concepts'] = {
                 ],
             },
         ],
-        keywords: 'bahn bahnnummer bootsnummer bugnummer teamnummer nummer startplatz lane bib unterschied',
+        keywords:
+            'bahn bahnnummer bootsnummer bugnummer teamnummer nummer startplatz lane bib unterschied',
     },
     shortcuts: {
         title: 'Tastatur und Schnellsprung',
@@ -629,8 +726,14 @@ export const concepts: HelpContent['concepts'] = {
                         ['/', 'öffnet den [[quickJump.label]]'],
                         ['Pfeil auf, Pfeil ab', 'wählt im [[quickJump.label]] einen Treffer'],
                         ['Enter', 'springt zum Treffer; speichert ein Feld der Einstellungen'],
-                        ['Esc', 'schließt den [[quickJump.label]]; verwirft die Eingabe in einem Feld der Einstellungen'],
-                        ['Tab', 'geht zum nächsten Feld; speichert dabei das verlassene Feld der Einstellungen'],
+                        [
+                            'Esc',
+                            'schließt den [[quickJump.label]]; verwirft die Eingabe in einem Feld der Einstellungen',
+                        ],
+                        [
+                            'Tab',
+                            'geht zum nächsten Feld; speichert dabei das verlassene Feld der Einstellungen',
+                        ],
                     ],
                 },
             },
@@ -655,61 +758,278 @@ export const concepts: HelpContent['concepts'] = {
 }
 
 export const glossary: HelpContent['glossary'] = [
-    {term: 'Abmeldung', also: ['Streichung', 'Rückzug', 'DNS'], text: 'Ein gemeldetes Boot startet nicht. Es bleibt in den Listen stehen, ohne Platz und am Ende. Gebühren bleiben.'},
-    {term: 'App', also: ['Modul', 'Bereich'], text: 'Ein Arbeitsbereich in einer Veranstaltung, zum Beispiel Regattabüro, Zeitnahme oder Anzeigen. Je Veranstaltung ein- und ausschaltbar.'},
-    {term: 'Arbeitsplatz', also: ['Vollbild'], text: 'Eine Anwendung im eigenen Fenster: Leitstand, Posten, Regie, Sprecher.'},
-    {term: 'Aufrufen', also: ['aktivieren', 'Am Start', 'Laufende Läufe'], text: 'Einen Lauf ankündigen. Er ist danach „In Vorbereitung“. Das Gegenstück heißt „Aufruf zurücknehmen“.'},
-    {term: 'Ausrichter', also: ['Veranstalter', 'Mandant', 'Organisator'], text: 'Der Verein oder Verband, der Veranstaltungen ausrichtet. Ihm gehören Kataloge, Vorlagen, eigene Rollen und Rechnungen.'},
-    {term: 'Band „Jetzt“', also: ['Betrieb'], text: 'Der Kopf des Renntags: was in Vorbereitung ist, läuft oder in Klärung steht, und was als Nächstes kommt.'},
-    {term: 'Bedingungen', also: ['Nachweise', 'Teilnahmebedingungen', 'Lizenz', 'Attest'], text: 'Was eine Person vorlegen muss, um starten zu dürfen. Je Veranstaltung festgelegt, je Person abgehakt.'},
-    {term: 'Betreiber', also: ['Admin', 'Administrator', 'Superadmin'], text: 'Wer die Plattform betreibt: legt Ausrichter an, pflegt Konten, Vereine und Anbieter, arbeitet bei jedem Ausrichter.'},
-    {term: 'Board', also: ['Anzeige', 'Bildschirm', 'Infoscreen', 'Anzeigetafel'], text: 'Eine Bildschirmseite aus Kacheln mit eigenem Link für einen Bildschirm am Gelände.'},
-    {term: 'Check-in', also: ['Einchecken', 'Check-out'], text: 'Das Protokoll, wann ein Boot aufs Wasser geht und zurückkommt. Es greift nicht in den Ablauf der Läufe ein.'},
-    {term: 'Dieses Gerät', text: 'Einstellungen, die nur in diesem Browser gelten, etwa Schriftgröße oder Töne.'},
-    {term: 'Einrichten', also: ['Setup', 'Konfiguration'], text: 'Der Zustand eines Arbeitsplatzes, in dem man ihn einstellt: im Leitstand die Strecke, in der Regie die Szene.'},
-    {term: 'Fixieren', also: ['Festschreiben', 'Meldungen abschließen'], text: 'Der Schritt nach dem Meldeschluss, der jedem Team seine Meldungsnummer gibt. Voraussetzung für das Anlegen von Runden.'},
-    {term: 'Freigabe', also: ['veröffentlichen'], text: 'Ein Ergebnis öffentlich machen. Nur nötig, wenn die Veranstaltung es so eingestellt hat. Jede Korrektur nimmt sie zurück.'},
-    {term: 'Freilos', also: ['Bye', 'kampflos'], text: 'Ein Lauf ohne Gegner. Das Team kommt weiter, ohne zu fahren.'},
-    {term: 'Geltungsbereich', also: ['Scope', 'Kontext'], text: 'Wo eine Rolle gilt: an einer Veranstaltung, beim Ausrichter oder plattformweit.'},
-    {term: 'Geräte-Link', also: ['Token', 'QR-Code', 'Posten-Link'], text: 'Ein Link, mit dem ein Gerät ohne Konto arbeitet: an einem Posten, als Board oder als Szene.'},
-    {term: 'Helfer-App', also: ['PWA', 'Scanner-App'], text: 'Die Ansicht fürs Handy: scannen, Check-in, Nachweise, Zeitnahme-Posten, eigene Einsätze.'},
-    {term: 'Katalog', also: ['Stammdaten', 'Auswahlliste'], text: 'Eine Liste des Ausrichters, aus der Veranstaltungen wählen: Kategorien, Gebühren, Teilnehmerrollen.'},
-    {term: 'Kennung', also: ['Rennnummer'], text: 'Die Nummer eines Wettkampfs in der Ausschreibung, zum Beispiel „12“.'},
-    {term: 'Klärung', also: ['Protest', 'Einspruch', 'strittig'], text: 'Ein Lauf ist strittig. Sein Ergebnis gilt als vorläufig, der Regattatag geht weiter.'},
-    {term: 'Kurzname', also: ['Kürzel', 'Bootsklasse'], text: 'Die Abkürzung eines Wettkampfs, zum Beispiel „JM4x“.'},
-    {term: 'Lauf', also: ['Rennen', 'Heat', 'Partie', 'Match'], text: 'Ein einzelner Start innerhalb einer Runde.'},
-    {term: 'Leitstand', also: ['Zeitnahme-Zentrale', 'Kontrollraum'], text: 'Der Arbeitsplatz der Zeitnahme-Leitung: Posten, Zeiten, Ergebnisse, Geräte.'},
-    {term: 'Mein Event', also: ['persönlicher Zeitplan'], text: 'Die persönliche Seite einer Athletin oder eines Athleten: eigene Läufe, Startzeiten, Ergebnisse, offene Nachweise.'},
-    {term: 'Meldender Verein', text: 'Der Verein, der eine Meldung abgibt und die Rechnung bekommt. Er wird nirgends angezeigt.'},
-    {term: 'Meldung', also: ['Anmeldung', 'Nennung'], text: 'Ein Verein meldet Personen bzw. Teams zu Wettkämpfen einer Veranstaltung.'},
-    {term: 'Meldungsnummer', also: ['Bootsnummer', 'Teamnummer'], text: 'Die feste Nummer eines Teams im Wettkampf. Entsteht beim Fixieren.'},
-    {term: 'Nachmeldung', also: ['Spätmeldung'], text: 'Eine Meldung nach dem Meldeschluss, mit eigener Gebühr und nur in Wettkämpfen, die sie erlauben.'},
-    {term: 'Plattform', also: ['Installation', 'System'], text: 'Die Software als Ganzes mit allem, was allen Ausrichtern gemeinsam gehört: Konten, Vereine, Personen, Anbieter.'},
-    {term: 'Posten', also: ['Messstelle', 'Station'], text: 'Eine Stelle am Kurs, an der Zeiten genommen werden: Start, Zwischenzeit, Ziel.'},
-    {term: 'Programmpunkt', also: ['Slot', 'Zeitfenster'], text: 'Ein Eintrag im Zeitplan mit Startzeit: ein Lauf, eine Startgruppe oder eine Pause.'},
-    {term: 'Regattabüro', also: ['Meldestelle', 'Meldebüro'], text: 'Die App für Planung, Meldungen, Renntag, Ergebnisse und Kasse. Immer eingeschaltet.'},
-    {term: 'Regie', also: ['Bildregie', 'Stream-Regie'], text: 'Der Arbeitsplatz für die Grafiken des Livestreams.'},
-    {term: 'Renntag', also: ['Wettkampftag', 'Regattatag', 'Zeitplan'], text: 'Der Bereich des Regattabüros mit dem Zeitplan und dem Band „Jetzt“.'},
-    {term: 'Rolle', also: ['Job', 'Berechtigung', 'Recht'], text: 'Ein Bündel von Rechten, das einem Konto zugewiesen wird. Feste Rollen heißen überall gleich; eigene gehören einem Ausrichter.'},
-    {term: 'Runde', also: ['Vorlauf', 'Hoffnungslauf', 'Halbfinale', 'Finale'], text: 'Eine Stufe eines Wettkampfs. Sie bündelt Läufe.'},
-    {term: 'Scharf schalten', also: ['entschärfen', 'entsperren'], text: 'Einen Posten für die Erfassung freigeben. Ein entschärfter Posten nimmt keine zugeordneten Zeiten.'},
-    {term: 'Startnummer', also: ['Bahn', 'Bahnnummer', 'Startplatz', 'Lane'], text: 'Die Nummer eines Boots in einem Lauf.'},
-    {term: 'Startsequenz', also: ['Ablauf', 'Countdown', 'Startprozedur'], text: 'Der getaktete Ablauf eines Starts mit Tönen. Sie setzt den Start des Laufs selbst.'},
-    {term: 'Szene', also: ['Overlay', 'Browserquelle'], text: 'Eine Zusammenstellung von Grafiken für den Livestream, eingebunden in das Streaming-Programm.'},
-    {term: 'Team', also: ['Mannschaft', 'Boot', 'Crew', 'Besetzung'], text: 'Die Personen, die gemeinsam in einem Wettkampf starten. Auch: die Mitarbeitenden einer Veranstaltung oder eines Ausrichters.'},
-    {term: 'Testveranstaltung', also: ['Übungsregatta', 'Testsystem', 'Sandbox', 'Probe'], text: 'Eine Veranstaltung zum Üben: nie öffentlich, ohne E-Mails und Rechnungen.'},
-    {term: 'Ummeldung', also: ['Ersatz', 'Besetzungswechsel', 'Substitution'], text: 'Eine Person im Boot wird durch eine andere ersetzt, ab einer bestimmten Runde.'},
-    {term: 'Veranstaltung', also: ['Regatta', 'Event', 'Wettkampfwochenende'], text: 'Eine Regatta mit ihren Tagen, Wettkämpfen, Meldungen und Ergebnissen.'},
-    {term: 'Vereinskette', also: ['Renngemeinschaft', 'Rgm'], text: 'Die Vereine der Personen eines Boots in Bootsreihenfolge. So wird ein gemischtes Boot benannt.'},
-    {term: 'Vorgabe', also: ['Standard', 'Default'], text: 'Bankverbindung oder Kontakt des Ausrichters, die eine Veranstaltung erbt, solange sie keine eigene hat.'},
-    {term: 'Vorlage', also: ['Template', 'Muster'], text: 'Etwas Vorbereitetes zum Wiederverwenden: ein Rundenablauf, ein Dokument, eine Urkunde, eine Mail.'},
-    {term: 'Welle', also: ['Kette', 'Startgruppe'], text: 'Läufe, die im Zeitplan gemeinsam aufgerufen werden.'},
-    {term: 'Wertungskategorie', also: ['Wertung', 'Klasse'], text: 'Eine eigene Rangliste innerhalb eines Wettkampfs, zum Beispiel nach Altersklasse.'},
-    {term: 'Wettkampf', also: ['Rennen', 'Disziplin', 'Bootsklasse'], text: 'Ein Rennen der Ausschreibung, zum Beispiel „12 JM4x“. Er besteht aus Runden und Läufen.'},
-    {term: 'Zeitnahmeprofil', also: ['Zeitnahmetyp'], text: 'Legt fest, wie ein Wettkampf, eine Runde oder ein Lauf gestoppt wird. Vererbt sich von der Veranstaltung nach unten.'},
-    {term: 'Zeitstrafe', also: ['Strafe', 'Penalty', 'Strafzeit'], text: 'Wird am Ergebnis ausgewiesen, aber nicht hinzugerechnet: Die eingetragene Zeit enthält sie schon.'},
-    {term: 'Zuweisung', text: 'Die Verbindung von Konto und Rolle an einer Stelle: Veranstaltung, Ausrichter oder Plattform.'},
-    {term: 'Zwischenzeit', also: ['Split', 'Durchgangszeit'], text: 'Eine Zeit an einem Posten zwischen Start und Ziel.'},
+    {
+        term: 'Abmeldung',
+        also: ['Streichung', 'Rückzug', 'DNS'],
+        text: 'Ein gemeldetes Boot startet nicht. Es bleibt in den Listen stehen, ohne Platz und am Ende. Gebühren bleiben.',
+    },
+    {
+        term: 'App',
+        also: ['Modul', 'Bereich'],
+        text: 'Ein Arbeitsbereich in einer Veranstaltung, zum Beispiel Regattabüro, Zeitnahme oder Anzeigen. Je Veranstaltung ein- und ausschaltbar.',
+    },
+    {
+        term: 'Arbeitsplatz',
+        also: ['Vollbild'],
+        text: 'Eine Anwendung im eigenen Fenster: Leitstand, Posten, Regie, Sprecher.',
+    },
+    {
+        term: 'Aufrufen',
+        also: ['aktivieren', 'Am Start', 'Laufende Läufe'],
+        text: 'Einen Lauf ankündigen. Er ist danach „In Vorbereitung“. Das Gegenstück heißt „Aufruf zurücknehmen“.',
+    },
+    {
+        term: 'Ausrichter',
+        also: ['Veranstalter', 'Mandant', 'Organisator'],
+        text: 'Der Verein oder Verband, der Veranstaltungen ausrichtet. Ihm gehören Kataloge, Vorlagen, eigene Rollen und Rechnungen.',
+    },
+    {
+        term: 'Band „Jetzt“',
+        also: ['Betrieb'],
+        text: 'Der Kopf des Renntags: was in Vorbereitung ist, läuft oder in Klärung steht, und was als Nächstes kommt.',
+    },
+    {
+        term: 'Bedingungen',
+        also: ['Nachweise', 'Teilnahmebedingungen', 'Lizenz', 'Attest'],
+        text: 'Was eine Person vorlegen muss, um starten zu dürfen. Je Veranstaltung festgelegt, je Person abgehakt.',
+    },
+    {
+        term: 'Betreiber',
+        also: ['Admin', 'Administrator', 'Superadmin'],
+        text: 'Wer die Plattform betreibt: legt Ausrichter an, pflegt Konten, Vereine und Anbieter, arbeitet bei jedem Ausrichter.',
+    },
+    {
+        term: 'Board',
+        also: ['Anzeige', 'Bildschirm', 'Infoscreen', 'Anzeigetafel'],
+        text: 'Eine Bildschirmseite aus Kacheln mit eigenem Link für einen Bildschirm am Gelände.',
+    },
+    {
+        term: 'Check-in',
+        also: ['Einchecken', 'Check-out'],
+        text: 'Das Protokoll, wann ein Boot aufs Wasser geht und zurückkommt. Es greift nicht in den Ablauf der Läufe ein.',
+    },
+    {
+        term: 'Dieses Gerät',
+        text: 'Einstellungen, die nur in diesem Browser gelten, etwa Schriftgröße oder Töne.',
+    },
+    {
+        term: 'Einrichten',
+        also: ['Setup', 'Konfiguration'],
+        text: 'Der Zustand eines Arbeitsplatzes, in dem man ihn einstellt: im Leitstand die Strecke, in der Regie die Szene.',
+    },
+    {
+        term: 'Fixieren',
+        also: ['Festschreiben', 'Meldungen abschließen'],
+        text: 'Der Schritt nach dem Meldeschluss, der jedem Team seine Meldungsnummer gibt. Voraussetzung für das Anlegen von Runden.',
+    },
+    {
+        term: 'Freigabe',
+        also: ['veröffentlichen'],
+        text: 'Ein Ergebnis öffentlich machen. Nur nötig, wenn die Veranstaltung es so eingestellt hat. Jede Korrektur nimmt sie zurück.',
+    },
+    {
+        term: 'Freilos',
+        also: ['Bye', 'kampflos'],
+        text: 'Ein Lauf ohne Gegner. Das Team kommt weiter, ohne zu fahren.',
+    },
+    {
+        term: 'Geltungsbereich',
+        also: ['Scope', 'Kontext'],
+        text: 'Wo eine Rolle gilt: an einer Veranstaltung, beim Ausrichter oder plattformweit.',
+    },
+    {
+        term: 'Geräte-Link',
+        also: ['Token', 'QR-Code', 'Posten-Link'],
+        text: 'Ein Link, mit dem ein Gerät ohne Konto arbeitet: an einem Posten, als Board oder als Szene.',
+    },
+    {
+        term: 'Helfer-App',
+        also: ['PWA', 'Scanner-App'],
+        text: 'Die Ansicht fürs Handy: scannen, Check-in, Nachweise, Zeitnahme-Posten, eigene Einsätze.',
+    },
+    {
+        term: 'Katalog',
+        also: ['Stammdaten', 'Auswahlliste'],
+        text: 'Eine Liste des Ausrichters, aus der Veranstaltungen wählen: Kategorien, Gebühren, Teilnehmertypen.',
+    },
+    {
+        term: 'Kennung',
+        also: ['Rennnummer'],
+        text: 'Die Nummer eines Wettkampfs in der Ausschreibung, zum Beispiel „12“.',
+    },
+    {
+        term: 'Klärung',
+        also: ['Protest', 'Einspruch', 'strittig'],
+        text: 'Ein Lauf ist strittig. Sein Ergebnis gilt als vorläufig, der Regattatag geht weiter.',
+    },
+    {
+        term: 'Kurzname',
+        also: ['Kürzel', 'Bootsklasse'],
+        text: 'Die Abkürzung eines Wettkampfs, zum Beispiel „JM4x“.',
+    },
+    {
+        term: 'Lauf',
+        also: ['Rennen', 'Heat', 'Partie', 'Match'],
+        text: 'Ein einzelner Start innerhalb einer Runde.',
+    },
+    {
+        term: 'Leitstand',
+        also: ['Zeitnahme-Zentrale', 'Kontrollraum'],
+        text: 'Der Arbeitsplatz der Zeitnahme-Leitung: Posten, Zeiten, Ergebnisse, Geräte.',
+    },
+    {
+        term: 'Mein Event',
+        also: ['persönlicher Zeitplan'],
+        text: 'Die persönliche Seite einer Athletin oder eines Athleten: eigene Läufe, Startzeiten, Ergebnisse, offene Nachweise.',
+    },
+    {
+        term: 'Meldender Verein',
+        text: 'Der Verein, der eine Meldung abgibt und die Rechnung bekommt. Er wird nirgends angezeigt.',
+    },
+    {
+        term: 'Meldung',
+        also: ['Anmeldung', 'Nennung'],
+        text: 'Ein Verein meldet Personen bzw. Teams zu Wettkämpfen einer Veranstaltung.',
+    },
+    {
+        term: 'Meldungsnummer',
+        also: ['Bootsnummer', 'Teamnummer'],
+        text: 'Die feste Nummer eines Teams im Wettkampf. Entsteht beim Fixieren.',
+    },
+    {
+        term: 'Nachmeldung',
+        also: ['Spätmeldung'],
+        text: 'Eine Meldung nach dem Meldeschluss, mit eigener Gebühr und nur in Wettkämpfen, die sie erlauben.',
+    },
+    {
+        term: 'Plattform',
+        also: ['Installation', 'System'],
+        text: 'Die Software als Ganzes mit allem, was allen Ausrichtern gemeinsam gehört: Konten, Vereine, Personen, Anbieter.',
+    },
+    {
+        term: 'Posten',
+        also: ['Messstelle', 'Station'],
+        text: 'Eine Stelle am Kurs, an der Zeiten genommen werden: Start, Zwischenzeit, Ziel.',
+    },
+    {
+        term: 'Programmpunkt',
+        also: ['Slot', 'Zeitfenster'],
+        text: 'Ein Eintrag im Zeitplan mit Startzeit: ein Lauf, eine Startgruppe oder eine Pause.',
+    },
+    {
+        term: 'Regattabüro',
+        also: ['Meldestelle', 'Meldebüro'],
+        text: 'Die App für Planung, Meldungen, Renntag, Ergebnisse und Kasse. Immer eingeschaltet.',
+    },
+    {
+        term: 'Regie',
+        also: ['Bildregie', 'Stream-Regie'],
+        text: 'Der Arbeitsplatz für die Grafiken des Livestreams.',
+    },
+    {
+        term: 'Renntag',
+        also: ['Wettkampftag', 'Regattatag', 'Zeitplan'],
+        text: 'Der Bereich des Regattabüros mit dem Zeitplan und dem Band „Jetzt“.',
+    },
+    {
+        term: 'Rolle',
+        also: ['Job', 'Berechtigung', 'Recht'],
+        text: 'Ein Bündel von Rechten, das einem Konto zugewiesen wird. Feste Rollen heißen überall gleich; eigene gehören einem Ausrichter.',
+    },
+    {
+        term: 'Runde',
+        also: ['Vorlauf', 'Hoffnungslauf', 'Halbfinale', 'Finale'],
+        text: 'Eine Stufe eines Wettkampfs. Sie bündelt Läufe.',
+    },
+    {
+        term: 'Scharf schalten',
+        also: ['entschärfen', 'entsperren'],
+        text: 'Einen Posten für die Erfassung freigeben. Ein entschärfter Posten nimmt keine zugeordneten Zeiten.',
+    },
+    {
+        term: 'Startnummer',
+        also: ['Bahn', 'Bahnnummer', 'Startplatz', 'Lane'],
+        text: 'Die Nummer eines Boots in einem Lauf.',
+    },
+    {
+        term: 'Startsequenz',
+        also: ['Ablauf', 'Countdown', 'Startprozedur'],
+        text: 'Der getaktete Ablauf eines Starts mit Tönen. Sie setzt den Start des Laufs selbst.',
+    },
+    {
+        term: 'Szene',
+        also: ['Overlay', 'Browserquelle'],
+        text: 'Eine Zusammenstellung von Grafiken für den Livestream, eingebunden in das Streaming-Programm.',
+    },
+    {
+        term: 'Team',
+        also: ['Mannschaft', 'Boot', 'Crew', 'Besetzung'],
+        text: 'Die Personen, die gemeinsam in einem Wettkampf starten. Auch: die Mitarbeitenden einer Veranstaltung oder eines Ausrichters.',
+    },
+    {
+        term: 'Testveranstaltung',
+        also: ['Übungsregatta', 'Testsystem', 'Sandbox', 'Probe'],
+        text: 'Eine Veranstaltung zum Üben: nie öffentlich, ohne E-Mails und Rechnungen.',
+    },
+    {
+        term: 'Ummeldung',
+        also: ['Ersatz', 'Besetzungswechsel', 'Substitution'],
+        text: 'Eine Person im Boot wird durch eine andere ersetzt, ab einer bestimmten Runde.',
+    },
+    {
+        term: 'Veranstaltung',
+        also: ['Regatta', 'Event', 'Wettkampfwochenende'],
+        text: 'Eine Regatta mit ihren Tagen, Wettkämpfen, Meldungen und Ergebnissen.',
+    },
+    {
+        term: 'Vereinskette',
+        also: ['Renngemeinschaft', 'Rgm'],
+        text: 'Die Vereine der Personen eines Boots in Bootsreihenfolge. So wird ein gemischtes Boot benannt.',
+    },
+    {
+        term: 'Vorgabe',
+        also: ['Standard', 'Default'],
+        text: 'Bankverbindung oder Kontakt des Ausrichters, die eine Veranstaltung erbt, solange sie keine eigene hat.',
+    },
+    {
+        term: 'Vorlage',
+        also: ['Template', 'Muster'],
+        text: 'Etwas Vorbereitetes zum Wiederverwenden: ein Rundenablauf, ein Dokument, eine Urkunde, eine Mail.',
+    },
+    {
+        term: 'Welle',
+        also: ['Kette', 'Startgruppe'],
+        text: 'Läufe, die im Zeitplan gemeinsam aufgerufen werden.',
+    },
+    {
+        term: 'Wertungskategorie',
+        also: ['Wertung', 'Klasse'],
+        text: 'Eine eigene Rangliste innerhalb eines Wettkampfs, zum Beispiel nach Altersklasse.',
+    },
+    {
+        term: 'Wettkampf',
+        also: ['Rennen', 'Disziplin', 'Bootsklasse'],
+        text: 'Ein Rennen der Ausschreibung, zum Beispiel „12 JM4x“. Er besteht aus Runden und Läufen.',
+    },
+    {
+        term: 'Zeitnahmeprofil',
+        also: ['Zeitnahmetyp'],
+        text: 'Legt fest, wie ein Wettkampf, eine Runde oder ein Lauf gestoppt wird. Vererbt sich von der Veranstaltung nach unten.',
+    },
+    {
+        term: 'Zeitstrafe',
+        also: ['Strafe', 'Penalty', 'Strafzeit'],
+        text: 'Wird am Ergebnis ausgewiesen, aber nicht hinzugerechnet: Die eingetragene Zeit enthält sie schon.',
+    },
+    {
+        term: 'Zuweisung',
+        text: 'Die Verbindung von Konto und Rolle an einer Stelle: Veranstaltung, Ausrichter oder Plattform.',
+    },
+    {
+        term: 'Zwischenzeit',
+        also: ['Split', 'Durchgangszeit'],
+        text: 'Eine Zeit an einem Posten zwischen Start und Ziel.',
+    },
 ]
 
 export const faq: HelpContent['faq'] = {
@@ -773,12 +1093,28 @@ export const diagrams: HelpContent['diagrams'] = {
         },
         organizer: {
             name: 'Ausrichter',
-            items: ['Kataloge und Vorlagen', 'Vorgaben', 'eigene Rollen', 'Mailvorlagen', 'Auftritt', 'Rechnungen', 'Mitglieder'],
+            items: [
+                'Kataloge und Vorlagen',
+                'Vorgaben',
+                'eigene Rollen',
+                'Mailvorlagen',
+                'Auftritt',
+                'Rechnungen',
+                'Mitglieder',
+            ],
             who: 'pflegt die Leitung des Ausrichters',
         },
         event: {
             name: 'Veranstaltung',
-            items: ['Wettkämpfe und Läufe', 'Meldungen', 'Zeitplan', 'Zeitnahme', 'Boards', 'Ergebnisse', 'Team'],
+            items: [
+                'Wettkämpfe und Läufe',
+                'Meldungen',
+                'Zeitplan',
+                'Zeitnahme',
+                'Boards',
+                'Ergebnisse',
+                'Team',
+            ],
             who: 'pflegt das Team der Veranstaltung',
         },
     },

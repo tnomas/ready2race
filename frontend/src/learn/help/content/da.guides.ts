@@ -109,36 +109,37 @@ export const guides: HelpContent['guides'] = {
         keywords: 'ny nyt regatta stævne opret oprette lav begivenhed event',
     },
     'reuse-event': {
-        title: 'Kopiér et arrangement',
-        summary: 'Brug et tidligere arrangement som udgangspunkt for den næste udgave.',
+        title: 'Dupliker et arrangement',
+        summary:
+            'Brug et tidligere arrangement som udgangspunkt for den næste udgave – alle datoer flytter med.',
         steps: [
             'Åbn listen over arrangementer.',
-            'Vælg ”[[reuseEvent.action]]” ved det arrangement, der skal være forlæg.',
-            'Beslut, hvad du tager med. Appen viser, hvad der kommer med, og hvad der ikke gør.',
-            'Giv et nyt navn. Tjek gamle årstal og datoer i beskrivelsen.',
-            'Opret arrangementet. Sæt derefter arrangementsdage og tilmeldingsperiode på ny.',
+            'Vælg ”[[duplicateEvent.action]]” i rækken for det arrangement, der skal være forbillede.',
+            'Giv kopien et navn, og angiv den nye dato under ”[[duplicateEvent.firstDay]]”. Alle datoer flytter med: dage, tilmeldingsperiode, betalingsfrister, tidsplan, vagter.',
+            'Skal kopien kun bruges til at øve, så vælg ”[[duplicateEvent.asTest]]”. Til den rigtige næste udgave lader du feltet stå tomt.',
+            'Vælg ”[[duplicateEvent.submit]]”. Tjek derefter årstal i navn og beskrivelse, og sammensæt teamet på ny.',
         ],
         notes: [
-            'Tilmeldinger, resultater og fakturaer bliver aldrig taget med.',
-            'Det nye arrangement er ikke offentliggjort, før du selv slår det til.',
+            'Ikke kopieret bliver løb og resultater, fakturaer, teamtildelinger, enhedslinks, materielanmodninger og dokumenter. Tilmeldinger kommer kun med til et testarrangement.',
+            'Kopien tilhører samme arrangør og er ikke offentliggjort, før du selv slår det til.',
         ],
-        keywords: 'kopi kopiere duplikere skabelon sidste år genbrug genbruge klon gentag',
+        keywords: 'kopiere kopi skabelon sidste år genbruge klone duplikat overføre',
     },
     'test-event': {
         title: 'Prøv uden risiko: testarrangementet',
-        summary: 'Øv forløbene, uden at klubber får e-mails, og uden at noget bliver offentligt.',
+        summary: 'Øv forløb, uden at klubber får mails, eller noget bliver offentligt.',
         steps: [
-            'Kopiér et arrangement, og markér kopien som testarrangement.',
-            'Arbejd i kopien som i et rigtigt arrangement: tilmeld, færdiggør, opret runder, kald løb frem, tag tider.',
-            'Afprøv enheder, boards og roller sammen med dit team i testarrangementet.',
-            'Slet testarrangementet, når du er færdig.',
+            'Dupliker et arrangement, og vælg ”[[duplicateEvent.asTest]]”; med ”[[duplicateEvent.withRegistrations]]” kommer tilmeldingerne med. Eller opret et nyt arrangement, og vælg ”[[testEvent.createLabel]]”.',
+            'Arbejd i testarrangementet som i et rigtigt: tilmeld, færdiggør, opret runder, kald løb frem, tag tider. Det bærer overalt mærket ”[[testEvent.chip]]”.',
+            'Tjek enheder, boards og roller med dit team i testarrangementet.',
+            'Slet testarrangementet, når du er færdig. Det kan slettes med alle data, også med tilmeldinger.',
         ],
         notes: [
-            'Et testarrangement bliver aldrig offentligt, sender ingen e-mails og opretter ingen fakturaer.',
+            'Et testarrangement bliver aldrig offentligt, opretter ingen fakturaer og sender ingen mails. Det bliver aldrig til et rigtigt: Til den rigtige regatta duplikerer du uden ”[[duplicateEvent.asTest]]”.',
             'Tidsplanen for et rigtigt arrangement kan du desuden gennemspille med ”[[operations.try]]”: Det ændrer intet i den rigtige tilstand.',
+            'Et testsystem kender du på det farvede bånd øverst. Der kan data slettes når som helst – planlæg ikke en rigtig regatta dér.',
         ],
-        keywords:
-            'test teste øve øvelse prøve afprøve sandkasse sandbox øvelsesregatta testsystem demo legeplads',
+        keywords: 'teste øve prøve sandkasse øveregatta testsystem afprøve legeplads demo',
     },
     apps: {
         title: 'Slå apps til og fra',
@@ -206,7 +207,7 @@ export const guides: HelpContent['guides'] = {
             'Tjek til sidst opsummeringen, og opret konkurrencen.',
         ],
         notes: [
-            'Kategorier, gebyrer og deltagerroller kommer fra arrangørens kataloger (”[[organizer.area.templatesOffice]]”). Er de tomme, vedligeholder en person med en rolle hos arrangøren dem der.',
+            'Kategorier, gebyrer og deltagertyper kommer fra arrangørens kataloger (”[[organizer.area.templatesOffice]]”). Er de tomme, vedligeholder en person med en rolle hos arrangøren dem der.',
             'Mange konkurrencer på én gang? Opret én, og brug den som forlæg for de næste.',
         ],
         keywords:
@@ -794,12 +795,12 @@ export const guides: HelpContent['guides'] = {
             'Åbn området ”[[organizer.area.title]]” uden for et arrangement.',
             '”[[organizer.area.master]]”: navn, kortadresse til indgangssiden, afsendernavn og svaradresse for e-mails.',
             '”[[organizer.area.appearance]]”: logo, farver og skrift. De gælder i arrangørens arrangementer og på arrangørens indgangsside.',
-            '”[[organizer.area.templatesOffice]]”: kataloger som kategorier, gebyrer og deltagerroller, skabeloner til konkurrencer, dokumenter og diplomer samt bankforbindelse og kontakt som standard.',
+            '”[[organizer.area.templatesOffice]]”: kataloger som kategorier, gebyrer og deltagertyper, skabeloner til konkurrencer, dokumenter og diplomer samt bankforbindelse og kontakt som standard.',
             '”[[organizer.area.mails]]”: teksterne i de e-mails, der går til klubber og konti.',
             '”[[organizer.area.members]]”: hvem der arbejder med hos arrangøren, og egne roller.',
         ],
         notes: [
-            'Tomme felter betyder: som installationen. Du behøver ikke udfylde noget, du ikke vil ændre.',
+            'Tomme felter betyder: som platformen. Du behøver ikke udfylde noget, du ikke vil ændre.',
             'En ændret kortadresse bryder gamle links til indgangssiden.',
             'Arbejder du for flere arrangører, vælger du øverst i sidebjælken, hvem du arbejder for lige nu.',
             'Det, et arrangement har brug for, henter det fra disse kataloger. Ændrer du et katalog, virker det på nye valg, ikke med tilbagevirkende kraft på gamle konkurrencer.',
@@ -816,7 +817,7 @@ export const guides: HelpContent['guides'] = {
             '”[[navigation.titles.users]]”: alle platformens konti, invitationer og afventende registreringer.',
             '”[[navigation.titles.clubs]]”: opret og godkend klubber, og vedligehold deres korte navne.',
             '”[[navigation.titles.materialAdmin]]”: opret udbydere af lejet materiel, og tilknyt konti.',
-            '”[[navigation.titles.administration]]”: udseendet og indstillingerne for hele installationen.',
+            '”[[navigation.titles.administration]]”: udseendet og indstillingerne for hele platformen.',
         ],
         notes: [
             'Operatører arbejder i ethvert arrangement hos enhver arrangør.',

@@ -10,7 +10,8 @@ import {contextSlug} from './help/context.ts'
 import type {HelpContent} from './help/content/types.ts'
 import {searchHelp, SearchDoc} from './help/search.ts'
 import {useHelp} from './help/useHelp.ts'
-import {entryHead, GuideCore, SearchField, usePageHead} from './help/HelpCenter.tsx'
+import {GuideCore, SearchField} from './help/HelpCenter.tsx'
+import {entryHead, usePageHead} from './help/entryHead.ts'
 
 /**
  * Das Fragezeichen der Kopfleiste: die kurze Hilfe zur Seite, auf der man steht (ADR-0136). Sie bleibt neben

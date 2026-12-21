@@ -277,7 +277,7 @@ export const roles: HelpContent['roles'] = {
         lead: 'You run the organizer: the club or association that hosts regattas. You create events, maintain catalogs and templates that apply in all your events, and decide who works with you.',
         before: [
             'Store master data, sender, bank account and contact once at the organizer.',
-            'Maintain the catalogs: categories, fees, participant roles.',
+            'Maintain the catalogs: categories, fees, participant types.',
             'Create the event and appoint the competition management.',
         ],
         during: ['You have all rights in each of your events and can step in anywhere.'],
@@ -291,7 +291,7 @@ export const roles: HelpContent['roles'] = {
     },
     operator: {
         name: 'Operator of the platform',
-        lead: 'You run the installation. You create organizers, maintain accounts, clubs and equipment providers and step in at any organizer when something is stuck.',
+        lead: 'You run the platform. You create organizers, maintain accounts, clubs and equipment providers and step in at any organizer when something is stuck.',
         before: [
             'Create the organizer and appoint its first management.',
             'Approve newly registered clubs.',

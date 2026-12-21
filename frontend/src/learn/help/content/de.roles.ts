@@ -33,7 +33,9 @@ export const roles: HelpContent['roles'] = {
             'Prüfen Sie unter „[[myEvent.requirements]]“, ob noch etwas offen ist.',
             'Sehen Sie vor jedem Lauf noch einmal auf „[[myEvent.next]]“: Die Startzeit kann sich verschoben haben.',
         ],
-        after: ['Ihre Ergebnisse stehen in „[[myEvent.tab]]“ und in der öffentlichen Ergebnisliste.'],
+        after: [
+            'Ihre Ergebnisse stehen in „[[myEvent.tab]]“ und in der öffentlichen Ergebnisliste.',
+        ],
         pitfalls: [
             'Die Startnummer gilt für einen Lauf. Im Finale können Sie eine andere tragen als im Vorlauf.',
             'Ohne erledigte Nachweise dürfen Sie je nach Veranstaltung nicht starten.',
@@ -166,7 +168,9 @@ export const roles: HelpContent['roles'] = {
             'Ordnen Sie Zeiten ohne Boot zu, solange die Erinnerung frisch ist.',
             'Prüfen Sie die Zeiten jedes Laufs, bevor er beendet wird.',
         ],
-        after: ['Prüfen Sie, dass kein Gerät noch unübertragene Zeiten hält, bevor es ausgeschaltet wird.'],
+        after: [
+            'Prüfen Sie, dass kein Gerät noch unübertragene Zeiten hält, bevor es ausgeschaltet wird.',
+        ],
         pitfalls: [
             'Ein Posten-Link gilt für genau einen Posten.',
             'Ein entschärfter Posten nimmt keine Zeiten – außer die Zeit ohne Zuordnung.',
@@ -203,7 +207,9 @@ export const roles: HelpContent['roles'] = {
             'Prüfen Sie vor der Übertragung, dass der „[[event.stream.director.trial.title]]“ aus ist.',
             'Die Grafiken folgen dem Laufzustand. Wird ein Lauf aufgerufen, erscheint seine Startliste.',
         ],
-        after: ['Nehmen Sie die Browserquelle aus Ihrem Streaming-Programm, wenn die Übertragung endet.'],
+        after: [
+            'Nehmen Sie die Browserquelle aus Ihrem Streaming-Programm, wenn die Übertragung endet.',
+        ],
         pitfalls: [
             'Im „[[event.stream.director.trial.title]]“ sind die Daten erfunden.',
             'Der Stream zeigt nur freigegebene Ergebnisse. Ohne Freigabe bleibt die Ergebnisgrafik leer.',
@@ -275,10 +281,12 @@ export const roles: HelpContent['roles'] = {
         lead: 'Sie führen den Ausrichter: den Verein oder Verband, der Regatten ausrichtet. Sie legen Veranstaltungen an, pflegen Kataloge und Vorlagen, die in allen Ihren Veranstaltungen gelten, und bestimmen, wer mitarbeitet.',
         before: [
             'Hinterlegen Sie Stammdaten, Absender, Bankverbindung und Kontakt einmal beim Ausrichter.',
-            'Pflegen Sie die Kataloge: Kategorien, Gebühren, Teilnehmerrollen.',
+            'Pflegen Sie die Kataloge: Kategorien, Gebühren, Teilnehmertypen.',
             'Legen Sie die Veranstaltung an und setzen Sie die Wettkampfleitung ein.',
         ],
-        during: ['Sie haben alle Rechte in jeder Ihrer Veranstaltungen und können überall einspringen.'],
+        during: [
+            'Sie haben alle Rechte in jeder Ihrer Veranstaltungen und können überall einspringen.',
+        ],
         after: ['Nutzen Sie die Veranstaltung als Ausgangspunkt für die nächste Ausgabe.'],
         pitfalls: [
             'Kataloge und Vorlagen gehören dem Ausrichter, nicht einer Veranstaltung.',
@@ -289,14 +297,18 @@ export const roles: HelpContent['roles'] = {
     },
     operator: {
         name: 'Betreiber der Plattform',
-        lead: 'Sie betreiben die Installation. Sie legen Ausrichter an, pflegen Konten, Vereine und Materialanbieter und springen bei jedem Ausrichter ein, wenn etwas klemmt.',
+        lead: 'Sie betreiben die Plattform. Sie legen Ausrichter an, pflegen Konten, Vereine und Materialanbieter und springen bei jedem Ausrichter ein, wenn etwas klemmt.',
         before: [
             'Legen Sie den Ausrichter an und setzen Sie seine erste Leitung ein.',
             'Geben Sie neu registrierte Vereine frei.',
             'Legen Sie Materialanbieter an und ordnen Sie ihnen Konten zu.',
         ],
-        during: ['Halten Sie sich bereit: Sie können in jeder Veranstaltung jedes Ausrichters arbeiten.'],
-        after: ['Prüfen Sie plattformweite Zuweisungen und stufen Sie herab, wer sie nicht mehr braucht.'],
+        during: [
+            'Halten Sie sich bereit: Sie können in jeder Veranstaltung jedes Ausrichters arbeiten.',
+        ],
+        after: [
+            'Prüfen Sie plattformweite Zuweisungen und stufen Sie herab, wer sie nicht mehr braucht.',
+        ],
         pitfalls: [
             'Arbeiten Sie für mehrere Ausrichter, wählen Sie zuerst, für welchen. Sonst zeigt die App „[[organizer.choice.choose]]“.',
             'Der letzte Betreiber lässt sich nicht herabstufen.',

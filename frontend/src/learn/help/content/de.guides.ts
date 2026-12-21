@@ -108,33 +108,34 @@ export const guides: HelpContent['guides'] = {
     },
     'reuse-event': {
         title: 'Veranstaltung duplizieren',
-        summary: 'Eine frühere Veranstaltung als Ausgangspunkt für die nächste Ausgabe nehmen.',
+        summary:
+            'Eine frühere Veranstaltung als Ausgangspunkt für die nächste Ausgabe nehmen – alle Termine wandern mit.',
         steps: [
             'Öffnen Sie die Liste der Veranstaltungen.',
-            'Wählen Sie an der Veranstaltung, die als Vorbild dient, „[[reuseEvent.action]]“.',
-            'Entscheiden Sie, was Sie übernehmen. Die App zeigt, was mitkommt und was nicht.',
-            'Vergeben Sie einen neuen Namen. Prüfen Sie alte Jahreszahlen und Daten in der Beschreibung.',
-            'Legen Sie die Veranstaltung an. Setzen Sie danach Veranstaltungstage und Meldezeitraum neu.',
+            'Wählen Sie in der Zeile der Veranstaltung, die als Vorbild dient, „[[duplicateEvent.action]]“.',
+            'Geben Sie der Kopie einen Namen und unter „[[duplicateEvent.firstDay]]“ das neue Datum. Alle Termine wandern mit: Tage, Meldezeitraum, Zahlungsziele, Zeitplan, Schichten.',
+            'Soll die Kopie nur zum Üben dienen, wählen Sie „[[duplicateEvent.asTest]]“. Für die echte nächste Ausgabe lassen Sie das Feld leer.',
+            'Wählen Sie „[[duplicateEvent.submit]]“. Prüfen Sie danach Jahreszahlen in Name und Beschreibung und stellen Sie das Team neu zusammen.',
         ],
         notes: [
-            'Meldungen, Ergebnisse und Rechnungen werden nie übernommen.',
-            'Die neue Veranstaltung ist nicht veröffentlicht, bis Sie es selbst einschalten.',
+            'Nicht kopiert werden Läufe und Ergebnisse, Rechnungen, Team-Zuweisungen, Geräte-Links, Materialanfragen und Dokumente. Meldungen kommen nur in eine Testveranstaltung mit.',
+            'Die Kopie gehört demselben Ausrichter und ist nicht veröffentlicht, bis Sie es selbst einschalten.',
         ],
-        keywords: 'kopieren kopie vorlage vorjahr jahresübernahme wiederverwenden klonen',
+        keywords: 'kopieren kopie vorlage vorjahr jahresübernahme wiederverwenden klonen duplikat',
     },
     'test-event': {
         title: 'Gefahrlos ausprobieren: die Testveranstaltung',
-        summary:
-            'Abläufe üben, ohne dass Vereine Mails bekommen oder etwas öffentlich wird.',
+        summary: 'Abläufe üben, ohne dass Vereine Mails bekommen oder etwas öffentlich wird.',
         steps: [
-            'Duplizieren Sie eine Veranstaltung und kennzeichnen Sie die Kopie als Testveranstaltung.',
-            'Arbeiten Sie in der Kopie wie in einer echten Veranstaltung: melden, fixieren, Runden anlegen, Läufe aufrufen, Zeiten nehmen.',
+            'Duplizieren Sie eine Veranstaltung und wählen Sie dabei „[[duplicateEvent.asTest]]“; mit „[[duplicateEvent.withRegistrations]]“ kommen die Meldungen mit. Oder legen Sie eine neue Veranstaltung an und wählen Sie „[[testEvent.createLabel]]“.',
+            'Arbeiten Sie in der Testveranstaltung wie in einer echten: melden, fixieren, Runden anlegen, Läufe aufrufen, Zeiten nehmen. Sie trägt überall die Marke „[[testEvent.chip]]“.',
             'Prüfen Sie Geräte, Boards und Rollen mit Ihrem Team in der Testveranstaltung.',
-            'Löschen Sie die Testveranstaltung, wenn Sie fertig sind.',
+            'Löschen Sie die Testveranstaltung, wenn Sie fertig sind. Sie lässt sich mit allen Daten löschen, auch mit Meldungen.',
         ],
         notes: [
-            'Eine Testveranstaltung wird nie öffentlich, verschickt keine Mails und erzeugt keine Rechnungen.',
+            'Eine Testveranstaltung erscheint nie öffentlich, erzeugt keine Rechnungen und verschickt keine Mails. Aus ihr wird später keine echte: Für die echte Regatta duplizieren Sie ohne „[[duplicateEvent.asTest]]“.',
             'Den Zeitplan einer echten Veranstaltung können Sie zusätzlich mit „[[operations.try]]“ durchspielen: Dabei ändert sich nichts am echten Stand.',
+            'Ein Testsystem erkennen Sie an dem farbigen Band am oberen Rand. Dort können Daten jederzeit gelöscht werden – planen Sie dort keine echte Regatta.',
         ],
         keywords: 'testen üben probe sandbox übungsregatta testsystem ausprobieren spielwiese demo',
     },
@@ -155,7 +156,8 @@ export const guides: HelpContent['guides'] = {
     },
     'publish-period': {
         title: 'Veröffentlichen und Meldezeitraum festlegen',
-        summary: 'Zwei getrennte Schalter: Wer sieht die Veranstaltung, und wann dürfen Vereine melden.',
+        summary:
+            'Zwei getrennte Schalter: Wer sieht die Veranstaltung, und wann dürfen Vereine melden.',
         steps: [
             'Öffnen Sie [[apps.frame.settings]] › [[settings.sections.publication]] und schalten Sie „[[settings.setup.published.label]]“ ein, sobald Vereine und Öffentlichkeit die Veranstaltung sehen sollen.',
             'Öffnen Sie [[apps.frame.settings]] › [[settings.sections.registrations]] und tragen Sie unter „[[settings.raceOffice.registrationPeriod.label]]“ Beginn und Meldeschluss ein.',
@@ -168,11 +170,13 @@ export const guides: HelpContent['guides'] = {
             'Unveröffentlicht sehen die Veranstaltung nur angemeldete Konten mit einer Rolle an ihr.',
             'Unter „[[settings.raceOffice.requirements.label]]“ legen Sie fest, welche Nachweise Teilnehmende brauchen.',
         ],
-        keywords: 'meldefrist meldeschluss anmeldezeitraum sichtbar öffentlich publizieren nachmeldung frist',
+        keywords:
+            'meldefrist meldeschluss anmeldezeitraum sichtbar öffentlich publizieren nachmeldung frist',
     },
     'team-roles': {
         title: 'Team und Rollen',
-        summary: 'Wer an der Veranstaltung oder beim Ausrichter mitarbeitet – und mit welchen Rechten.',
+        summary:
+            'Wer an der Veranstaltung oder beim Ausrichter mitarbeitet – und mit welchen Rechten.',
         steps: [
             'Für eine einzelne Veranstaltung: Öffnen Sie [[apps.frame.settings]] › [[settings.sections.team]].',
             'Für alle Veranstaltungen des Ausrichters: Öffnen Sie „[[organizer.area.members]]“ im Bereich „[[organizer.area.title]]“.',
@@ -200,7 +204,7 @@ export const guides: HelpContent['guides'] = {
             'Prüfen Sie zum Schluss die Zusammenfassung und legen Sie den Wettkampf an.',
         ],
         notes: [
-            'Kategorien, Gebühren und Teilnehmerrollen kommen aus den Katalogen des Ausrichters („[[organizer.area.templatesOffice]]“). Sind sie leer, pflegt sie dort jemand mit einer Rolle beim Ausrichter.',
+            'Kategorien, Gebühren und Teilnehmertypen kommen aus den Katalogen des Ausrichters („[[organizer.area.templatesOffice]]“). Sind sie leer, pflegt sie dort jemand mit einer Rolle beim Ausrichter.',
             'Viele Wettkämpfe auf einmal? Legen Sie einen an und nutzen Sie ihn als Muster für die nächsten.',
         ],
         keywords: 'rennen disziplin bootsklasse ausschreibung rennnummer kürzel kurzname anlegen',
@@ -220,7 +224,8 @@ export const guides: HelpContent['guides'] = {
             'Ein Freilos ist ein Lauf ohne Gegner: Das Team kommt ohne Rennen weiter.',
             'Wer nicht jedes Mal neu bauen will, legt Abläufe beim Ausrichter als Vorlage an.',
         ],
-        keywords: 'vorlauf hoffnungslauf finale halbfinale ko turnierbaum weiterkommen qualifikation setzen rundenstruktur setup',
+        keywords:
+            'vorlauf hoffnungslauf finale halbfinale ko turnierbaum weiterkommen qualifikation setzen rundenstruktur setup',
     },
     schedule: {
         title: 'Zeitplan aufstellen',
@@ -237,7 +242,8 @@ export const guides: HelpContent['guides'] = {
             'Fehlt ein Lauf in der Liste, fehlt er in der Rundenplanung des Wettkampfs.',
             'Am Regattatag verschieben Sie mit „[[event.schedule.shift.title]]“ ganze Blöcke – siehe „Verzug am Regattatag“.',
         ],
-        keywords: 'programm startzeiten tagesplan ablaufplan slots programmpunkt generalprobe proben',
+        keywords:
+            'programm startzeiten tagesplan ablaufplan slots programmpunkt generalprobe proben',
     },
     'timing-setup': {
         title: 'Zeitnahme einrichten',
@@ -256,11 +262,13 @@ export const guides: HelpContent['guides'] = {
             'Die Meter einer Zwischenzeit gehören zum Wettkampf, nicht zum Posten: Derselbe Posten steht für die Langstrecke anders als für den Sprint.',
             'Mit RaceClocker: Prüfen Sie vor dem ersten Lauf, dass die Rennen dort angelegt und unter „[[timing.setup.part.basics]]“ zugeordnet sind.',
         ],
-        keywords: 'stoppuhr zeitmessung posten strecke kurs sequenz startsequenz töne raceclocker profil messstelle',
+        keywords:
+            'stoppuhr zeitmessung posten strecke kurs sequenz startsequenz töne raceclocker profil messstelle',
     },
     devices: {
         title: 'Geräte verbinden',
-        summary: 'Ein Handy oder Tablet an einen Posten bringen – ohne dass dort jemand ein Konto braucht.',
+        summary:
+            'Ein Handy oder Tablet an einen Posten bringen – ohne dass dort jemand ein Konto braucht.',
         steps: [
             'Öffnen Sie den Arbeitsplatz [[workplace.names.leitstand]] und dort den Reiter „[[timing.leitstand.tab.devices]]“.',
             'Wählen Sie am Posten „[[timing.station.share.action]]“.',
@@ -306,7 +314,8 @@ export const guides: HelpContent['guides'] = {
             'Im „[[event.stream.director.trial.title]]“ zeigt die Bühne einen Demo-Lauf, keine echten Daten.',
             'Der Stream zeigt nur freigegebene Ergebnisse.',
         ],
-        keywords: 'stream übertragung video obs wirecast overlay grafik einblendung szene regie browserquelle probemodus',
+        keywords:
+            'stream übertragung video obs wirecast overlay grafik einblendung szene regie browserquelle probemodus',
     },
     helpers: {
         title: 'Helfer und Schichten planen',
@@ -326,7 +335,8 @@ export const guides: HelpContent['guides'] = {
     },
     'material-event': {
         title: 'Materialvermietung an der Veranstaltung',
-        summary: 'Anbieter einladen, damit Vereine bei der Meldung Boote und Zubehör anfragen können.',
+        summary:
+            'Anbieter einladen, damit Vereine bei der Meldung Boote und Zubehör anfragen können.',
         steps: [
             'Schalten Sie die App „[[apps.ids.material.name]]“ unter [[apps.frame.settings]] › [[settings.sections.apps]] ein.',
             'Öffnen Sie [[apps.frame.settings]] › [[settings.sections.providers]] und laden Sie den Anbieter ein.',
@@ -355,7 +365,8 @@ export const guides: HelpContent['guides'] = {
             'Ihr Verein hat schon ein Konto? Dann kann die Person, die es führt, Sie einladen.',
             'Kommt keine E-Mail, sehen Sie im Spam-Ordner nach. Die Adresse muss genau stimmen.',
         ],
-        keywords: 'registrieren registrierung anmelden neues konto verein vereinsvertreter zugang account',
+        keywords:
+            'registrieren registrierung anmelden neues konto verein vereinsvertreter zugang account',
     },
     'club-people': {
         title: 'Personen des Vereins pflegen',
@@ -389,7 +400,8 @@ export const guides: HelpContent['guides'] = {
             'Die Rechnung kommt per E-Mail an die Konten Ihres Vereins, sobald die Veranstaltung sie erstellt.',
             'Der meldende Verein erscheint nirgends auf Listen. Gezeigt werden die Vereine der Personen im Boot.',
         ],
-        keywords: 'anmelden anmeldung meldung melden nennung nennen boot team mannschaft meldeformular',
+        keywords:
+            'anmelden anmeldung meldung melden nennung nennen boot team mannschaft meldeformular',
     },
     'late-change': {
         title: 'Nachmelden, ummelden, abmelden',
@@ -407,7 +419,8 @@ export const guides: HelpContent['guides'] = {
             'Gebühren bleiben bei einer Abmeldung bestehen.',
             'Eine Abmeldung nimmt man mit „[[event.competition.registration.deregister.revertDeregistration.revertDeregistration]]“ zurück, solange die Runde nicht weitergegangen ist.',
         ],
-        keywords: 'nachmeldung ummeldung abmeldung ersatz ersatzmann ersatzfrau tausch wechsel streichen zurückziehen ausfall krank dns',
+        keywords:
+            'nachmeldung ummeldung abmeldung ersatz ersatzmann ersatzfrau tausch wechsel streichen zurückziehen ausfall krank dns',
     },
     'check-entries': {
         title: 'Meldungen und Nachweise prüfen',
@@ -423,7 +436,8 @@ export const guides: HelpContent['guides'] = {
             'Helfer können Nachweise am Regattatag auch in der Helfer-App abhaken, wenn sie die Rolle „[[job.HELPER_REQUIREMENTS.name]]“ haben.',
             'Im [[quickJump.label]] öffnet „[[quickJump.teams]] 10“ die Besetzung von Rennen 10.',
         ],
-        keywords: 'kontrolle teilnahmebedingungen bedingungen lizenz attest nachweis besetzung crew',
+        keywords:
+            'kontrolle teilnahmebedingungen bedingungen lizenz attest nachweis besetzung crew',
     },
     finalize: {
         title: 'Meldungen fixieren und Meldungsnummern vergeben',
@@ -440,7 +454,8 @@ export const guides: HelpContent['guides'] = {
             'Teams, die schon in Läufen stehen, behalten ihre Nummer immer.',
             'Mit Leihmaterial: Lassen Sie den Anbieter zuerst alle Anfragen entscheiden. Sonst stimmen Bootsnummer und Meldungsnummer nur zufällig überein.',
         ],
-        keywords: 'fixierung festschreiben abschließen nummern vergeben bootsnummer meldungsnummer teamnummer sperren',
+        keywords:
+            'fixierung festschreiben abschließen nummern vergeben bootsnummer meldungsnummer teamnummer sperren',
     },
     invoices: {
         title: 'Rechnungen erstellen und Zahlungen verbuchen',
@@ -457,7 +472,8 @@ export const guides: HelpContent['guides'] = {
             'Rechnungsnummern zählt der Ausrichter über alle seine Veranstaltungen fort.',
             'Erstellen Sie Rechnungen nicht zweimal, wenn die Verbindung abbricht: Laden Sie erst die Liste neu.',
         ],
-        keywords: 'rechnung gebühren meldegeld bezahlung zahlung kasse bank iban zahlungseingang mahnung',
+        keywords:
+            'rechnung gebühren meldegeld bezahlung zahlung kasse bank iban zahlungseingang mahnung',
     },
     'race-day': {
         title: 'Einen Lauf durch den Regattatag führen',
@@ -476,11 +492,13 @@ export const guides: HelpContent['guides'] = {
             'Zu früh beendet? „[[event.competition.execution.match.control.reopen]]“ macht das Beenden rückgängig.',
             'Die Automatik heißt in den Einstellungen „[[settings.raceOffice.chainProgression.label]]“.',
         ],
-        keywords: 'renntag wettkampftag durchführung aufruf aufrufen starten beenden ablauf steg aktivieren am start',
+        keywords:
+            'renntag wettkampftag durchführung aufruf aufrufen starten beenden ablauf steg aktivieren am start',
     },
     'referee-dashboard': {
         title: 'Das Schiedsrichter-Dashboard am Steg',
-        summary: 'Der laufende und der nächste Lauf auf einem Tablet – mit den Handgriffen, die am Steg anfallen.',
+        summary:
+            'Der laufende und der nächste Lauf auf einem Tablet – mit den Handgriffen, die am Steg anfallen.',
         steps: [
             'Öffnen Sie [[apps.ids.referee.name]] › [[apps.areas.dashboard]].',
             'Prüfen Sie beim nächsten Lauf die Aufstellung: Stimmen Boote, Startnummern und Besetzung mit dem überein, was am Steg liegt?',
@@ -510,7 +528,8 @@ export const guides: HelpContent['guides'] = {
             'Lieber eine Zeit ohne Zuordnung als gar keine: Zuordnen kann die Leitung später, eine verpasste Zeit holt niemand zurück.',
             'Halten Sie das Gerät geladen und den Bildschirm an.',
         ],
-        keywords: 'stoppen zeit nehmen erfassung posten start ziel zwischenzeit handy scharf entschärft offline marke stempel',
+        keywords:
+            'stoppen zeit nehmen erfassung posten start ziel zwischenzeit handy scharf entschärft offline marke stempel',
     },
     'timing-control': {
         title: 'Den Leitstand der Zeitnahme bedienen',
@@ -527,7 +546,8 @@ export const guides: HelpContent['guides'] = {
             'Ein zweiter Klick auf die App holt das offene Fenster nach vorn, statt ein neues zu öffnen.',
             'Mit RaceClocker gibt es keine eigenen Posten. Die Ergebnisse holt die App von dort ab.',
         ],
-        keywords: 'leitstand zeitnahme leitung übersicht zeiten zuordnen offizielle zeit kontrollraum',
+        keywords:
+            'leitstand zeitnahme leitung übersicht zeiten zuordnen offizielle zeit kontrollraum',
     },
     'enter-results': {
         title: 'Ergebnisse eintragen und korrigieren',
@@ -545,7 +565,8 @@ export const guides: HelpContent['guides'] = {
             'Jede Korrektur nimmt eine Freigabe des Ergebnisses zurück. Geben Sie danach erneut frei.',
             'Mit eigener Zeitnahme kommen die Zeiten aus dem [[workplace.names.leitstand]]. Von Hand tragen Sie nur ein, was dort fehlt.',
         ],
-        keywords: 'zeiten platz platzierung korrektur ändern falsch strafe strafzeit dns dnf dsq disqualifikation import',
+        keywords:
+            'zeiten platz platzierung korrektur ändern falsch strafe strafzeit dns dnf dsq disqualifikation import',
     },
     clarification: {
         title: 'Klärung und Strafen',
@@ -578,7 +599,8 @@ export const guides: HelpContent['guides'] = {
             'Ist der Schalter aus, ist jedes Ergebnis öffentlich, sobald der Lauf beendet ist.',
             'Was beim Einschalten schon beendet war, gilt als freigegeben.',
         ],
-        keywords: 'veröffentlichen öffentlich freigabe ergebnis folgt sperren zurücknehmen publizieren',
+        keywords:
+            'veröffentlichen öffentlich freigabe ergebnis folgt sperren zurücknehmen publizieren',
     },
     'next-rounds': {
         title: 'Folgerunden anlegen',
@@ -612,7 +634,8 @@ export const guides: HelpContent['guides'] = {
             'Athletinnen und Athleten sehen die geänderte Startzeit in „[[myEvent.tab]]“.',
             'Nehmen Sie den Hinweis mit „[[event.notice.remove]]“ wieder weg, wenn er nicht mehr gilt.',
         ],
-        keywords: 'verspätung verzögerung verschieben pause unterbrechung wetter durchsage mitteilung ansage hinweis',
+        keywords:
+            'verspätung verzögerung verschieben pause unterbrechung wetter durchsage mitteilung ansage hinweis',
     },
     speaker: {
         title: 'Das Sprecher-Board',
@@ -644,7 +667,8 @@ export const guides: HelpContent['guides'] = {
             'Unter „[[app.assignments.title]]“ stehen Ihre Schichten und Aufgaben.',
             'Die App lässt sich auf dem Startbildschirm des Handys ablegen und öffnet dann wie jede andere App.',
         ],
-        keywords: 'qr scannen checkin check-in einchecken auschecken band armband handy pwa helfer ausgabe verpflegung',
+        keywords:
+            'qr scannen checkin check-in einchecken auschecken band armband handy pwa helfer ausgabe verpflegung',
     },
     'material-provider': {
         title: 'Als Anbieter: Anfragen, Zuteilung, Schäden',
@@ -662,7 +686,8 @@ export const guides: HelpContent['guides'] = {
             'Fällt ein Stück aus, tragen Sie für den betroffenen Lauf eine „[[material.assignment.exception]]“ ein. Sie geht der Grundzuteilung vor.',
             'Zwei Zahlen nicht verwechseln: Die Meldungsnummer gilt für den ganzen Wettkampf, die Startnummer für einen Lauf.',
         ],
-        keywords: 'verleih flotte boote stück zuteilen warteliste schaden defekt reparatur anfrage bestätigen',
+        keywords:
+            'verleih flotte boote stück zuteilen warteliste schaden defekt reparatur anfrage bestätigen',
     },
     'results-certificates': {
         title: 'Ergebnisse, Urkunden und Listen',
@@ -679,7 +704,8 @@ export const guides: HelpContent['guides'] = {
             'Drucken Sie eine Urkunde zur Probe, bevor Sie alle drucken. Auf vorgedrucktem Papier lassen Sie das Design weg.',
             'Prüfen Sie die Schreibweise der Namen vor dem Druck: Sie kommt aus den Personen der Vereine.',
         ],
-        keywords: 'urkunde siegerurkunde teilnahmeurkunde rangliste platzierung siegerehrung pdf export ergebnisliste drucken',
+        keywords:
+            'urkunde siegerurkunde teilnahmeurkunde rangliste platzierung siegerehrung pdf export ergebnisliste drucken',
     },
     follow: {
         title: 'Ergebnisse und Live-Stand verfolgen',
@@ -711,7 +737,8 @@ export const guides: HelpContent['guides'] = {
             'Mit Konto geht es auch ohne Band: Hat Ihr Verein Ihren Eintrag mit Ihrem Konto verbunden, öffnen Sie „[[myEvent.tab]]“ aus Ihrem Konto unter „[[personLink.own.title]]“.',
             'Wer den Code hat, sieht Ihren Zeitplan. Geben Sie das Band nicht weiter.',
         ],
-        keywords: 'athlet sportler teilnehmer mein zeitplan startzeit qr band wann starte ich persönlich',
+        keywords:
+            'athlet sportler teilnehmer mein zeitplan startzeit qr band wann starte ich persönlich',
     },
     account: {
         title: 'Konto, Passwort, Sprache, Hell und Dunkel',
@@ -728,7 +755,8 @@ export const guides: HelpContent['guides'] = {
             'Arbeitsplätze am Steg und an den Posten zeichnen immer hell, damit sie in der Sonne lesbar bleiben.',
             'Mit „[[user.settings.logout]]“ melden Sie sich ab. Tun Sie das an Geräten, die andere mitbenutzen.',
         ],
-        keywords: 'passwort kennwort vergessen zurücksetzen login anmelden abmelden profil sprache deutsch englisch dänisch dunkelmodus darkmode hell dunkel theme email',
+        keywords:
+            'passwort kennwort vergessen zurücksetzen login anmelden abmelden profil sprache deutsch englisch dänisch dunkelmodus darkmode hell dunkel theme email',
     },
     'person-link': {
         title: 'Person und Konto verbinden',
@@ -754,17 +782,18 @@ export const guides: HelpContent['guides'] = {
             'Öffnen Sie außerhalb einer Veranstaltung den Bereich „[[organizer.area.title]]“.',
             '„[[organizer.area.master]]“: Name, Kurzadresse der Einstiegsseite, Absendername und Antwortadresse der E-Mails.',
             '„[[organizer.area.appearance]]“: Logo, Farben und Schrift. Sie gelten in den Veranstaltungen des Ausrichters und auf seiner Einstiegsseite.',
-            '„[[organizer.area.templatesOffice]]“: Kataloge wie Kategorien, Gebühren und Teilnehmerrollen, Vorlagen für Wettkämpfe, Dokumente und Urkunden, dazu Bankverbindung und Kontakt als Vorgabe.',
+            '„[[organizer.area.templatesOffice]]“: Kataloge wie Kategorien, Gebühren und Teilnehmertypen, Vorlagen für Wettkämpfe, Dokumente und Urkunden, dazu Bankverbindung und Kontakt als Vorgabe.',
             '„[[organizer.area.mails]]“: die Texte der E-Mails, die an Vereine und Konten gehen.',
             '„[[organizer.area.members]]“: wer beim Ausrichter mitarbeitet, und eigene Rollen.',
         ],
         notes: [
-            'Leere Felder heißen: wie die Installation. Sie müssen nichts ausfüllen, was Sie nicht ändern wollen.',
+            'Leere Felder heißen: wie die Plattform. Sie müssen nichts ausfüllen, was Sie nicht ändern wollen.',
             'Eine geänderte Kurzadresse bricht alte Links auf die Einstiegsseite.',
             'Arbeiten Sie für mehrere Ausrichter, wählen Sie oben in der Seitenleiste, für welchen Sie gerade arbeiten.',
             'Was eine Veranstaltung braucht, holt sie sich aus diesen Katalogen. Ändern Sie einen Katalog, wirkt das auf neue Auswahlen, nicht rückwirkend auf alte Wettkämpfe.',
         ],
-        keywords: 'veranstalter mandant stammdaten logo farben branding absender vorlagen kataloge gebühren kategorien mailvorlage',
+        keywords:
+            'veranstalter mandant stammdaten logo farben branding absender vorlagen kataloge gebühren kategorien mailvorlage',
     },
     platform: {
         title: 'Die Plattform betreiben',
@@ -775,13 +804,14 @@ export const guides: HelpContent['guides'] = {
             '„[[navigation.titles.users]]“: alle Konten der Plattform, Einladungen und ausstehende Registrierungen.',
             '„[[navigation.titles.clubs]]“: Vereine anlegen, freigeben und ihre Kurznamen pflegen.',
             '„[[navigation.titles.materialAdmin]]“: Anbieter von Leihmaterial anlegen und Konten zuordnen.',
-            '„[[navigation.titles.administration]]“: das Erscheinungsbild und die Einstellungen der ganzen Installation.',
+            '„[[navigation.titles.administration]]“: das Erscheinungsbild und die Einstellungen der ganzen Plattform.',
         ],
         notes: [
             'Betreiber arbeiten in jeder Veranstaltung jedes Ausrichters.',
             'Mit „[[platform.assignments.demote.action]]“ binden Sie eine plattformweite Zuweisung an einen Ausrichter. Der letzte Betreiber lässt sich nicht herabstufen.',
             'Kein Ausrichter sieht die Daten eines anderen. Konten, Vereine, Personen und Anbieter teilen sich alle.',
         ],
-        keywords: 'admin administrator betreiber superadmin system installation mandanten veranstalter anlegen konten benutzer',
+        keywords:
+            'admin administrator betreiber superadmin system installation mandanten veranstalter anlegen konten benutzer',
     },
 }
