@@ -47,10 +47,11 @@ export const incidents: HelpContent['incidents'] = {
         cause: 'Bådene er undervejs, men ingen har valgt ”[[event.competition.execution.match.control.markStarted]]”, eller startsekvensen kørte ikke.',
         now: [
             'Vælg straks ”[[event.competition.execution.match.control.markStarted]]”. Løbet står derefter som ”I gang”.',
-            'Notér det faktiske starttidspunkt.',
-            'Bliver løbstiderne beregnet som forskellen til starten, retter du tiderne i hånden efter målgangen.',
+            'Notér det faktiske starttidspunkt, helst på tiendedele af et sekund.',
+            'Med egen tidtagning: I [[workplace.names.leitstand]] under ”[[timing.leitstand.tab.results]]” står der ”[[timing.leitstand.results.manualStart.action]]” ved løbet. Indtast klokkeslættet; allerede registrerede måltider beregnes straks.',
+            'Uden egen tidtagning: Indtast tiderne i hånden efter målgangen, i konkurrencen under ”[[event.competition.page.tabs.execution]]”.',
         ],
-        card: 'Vælg straks ”Registrér start”. Notér det rigtige starttidspunkt, og tjek tiderne efter målgangen.',
+        card: 'Vælg straks ”Registrér start”, og notér det rigtige starttidspunkt. I Tidtagning under Resultater: ”Efterregistrer start”.',
         keywords: 'start glemt ikke startet uret går ikke reel start faktisk start',
     },
     'wrong-time': {
@@ -69,11 +70,12 @@ export const incidents: HelpContent['incidents'] = {
         title: 'Et løb blev afsluttet ved en fejl',
         cause: 'Trykket for tidligt på ”[[event.competition.execution.match.control.finish]]”. Er automatikken slået til, er det næste løb derved allerede kaldt frem.',
         now: [
-            'Vælg ”[[event.competition.execution.match.control.reopen]]” ved løbet. I dashboardet står der ”[[event.liveDashboard.control.undo]]” lige efter afslutningen.',
+            'Ved broen: Efter afslutningen viser [[event.liveDashboard.title]] øverst en besked med ”[[event.liveDashboard.control.reopen.action]]”. Det virker, så længe der ikke er opstået en næste runde af løbet.',
+            'På regattakontoret: Vælg ”[[event.competition.execution.match.control.reopen]]” ved løbet. Findes den næste runde allerede, slettes den først.',
             'Blev det næste løb derved kaldt frem, og står det endnu ikke for tur: vælg ”[[event.match.call.uncall]]” der.',
             'Før løbet til ende på normal vis.',
         ],
-        card: '”Fortryd afslutning”. Træk kaldet tilbage for det næste løb, der blev kaldt frem for tidligt.',
+        card: '”Åbn igen” ved broen, ”Fortryd afslutning” på kontoret. Træk kaldet tilbage for det næste løb, der blev kaldt frem for tidligt.',
         keywords: 'afsluttet ved en fejl for tidligt fortryd genåbne åbne igen',
     },
     'wrong-published': {
@@ -175,6 +177,7 @@ export const incidents: HelpContent['incidents'] = {
         now: [
             'Læs beskeden i fanen ”[[event.competition.page.tabs.execution]]”.',
             'Indtast manglende resultater, og ophæv afklaringer.',
+            'Starter der kun én båd i et løb, mangler plads 1 også dér: Beskeden tilbyder ”[[event.competition.execution.soloMatches.name]]”.',
             'Er tilmeldingerne ikke færdiggjort: færdiggør dem under [[apps.areas.registrations]].',
             'Vælg derefter ”[[event.competition.execution.nextRound.create]]”.',
         ],

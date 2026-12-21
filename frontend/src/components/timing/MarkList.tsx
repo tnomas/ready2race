@@ -22,8 +22,15 @@ function shortenTeamId(id: string): string {
     return id.slice(0, 8)
 }
 
-function teamDisplayLabel(team: TimingTeamDto): string {
-    const start = team.startNumber !== undefined ? `#${team.startNumber}` : '#–'
+/**
+ * `Nr. 3 · Name`: Die Startnummer steht ausgeschrieben, weil in derselben Zeile schon die laufende
+ * Nummer der Zeit als „#12“ steht - zwei Rauten nebeneinander las niemand richtig (Befund N-12).
+ */
+function teamDisplayLabel(
+    team: TimingTeamDto,
+    startNumberLabel: (number: string) => string,
+): string {
+    const start = startNumberLabel(team.startNumber !== undefined ? String(team.startNumber) : '–')
     return [start, boatName(team)].filter(part => part.length > 0).join(' · ')
 }
 
@@ -304,7 +311,11 @@ const MarkList = ({
                         }
 
                         const team = teamById.get(effectiveTeamId)
-                        const label = team ? teamDisplayLabel(team) : shortenTeamId(effectiveTeamId)
+                        const label = team
+                            ? teamDisplayLabel(team, number =>
+                                  t('timing.marks.startNumber', {number}),
+                              )
+                            : shortenTeamId(effectiveTeamId)
 
                         return (
                             <Stack direction="row" alignItems="center" spacing={0.5}>

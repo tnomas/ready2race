@@ -234,8 +234,8 @@ const LiveDashboardMatchCard = ({
 
     /**
      * Ein Knopf der Aktionsleiste. `primary` ist gefüllt und wächst am Telefon über die Breite,
-     * `secondary` steht umrandet daneben. Beenden bleibt der eigene Knopf mit Bedenkzeit und
-     * Rückfrage nach offenen Ergebnissen (FinishMatchButton) — nie ein einfacherer Weg.
+     * `secondary` steht umrandet daneben. Beenden bleibt der eigene Knopf mit Rückfrage in
+     * Klartext und der Frage nach offenen Ergebnissen (FinishMatchButton) — nie ein einfacherer Weg.
      */
     const renderAction = (id: CardActionId, emphasis: 'primary' | 'secondary') => {
         if (id === 'finish') {

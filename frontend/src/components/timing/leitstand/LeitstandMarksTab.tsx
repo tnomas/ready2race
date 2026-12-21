@@ -84,7 +84,10 @@ const LeitstandMarksTab = ({
     const [localAssignments, setLocalAssignments] = useState<Map<string, string | null>>(new Map())
 
     const stationById = useMemo(() => new Map(stations.map(s => [s.id, s])), [stations])
-    const teamById = useMemo(() => new Map(teams.map(team => [team.competitionMatchTeam, team])), [teams])
+    const teamById = useMemo(
+        () => new Map(teams.map(team => [team.competitionMatchTeam, team])),
+        [teams],
+    )
 
     // A station that disappears from the event (deleted while the board is open) must not leave the
     // table filtered to nothing with no way back — fall back to "all stations".
@@ -146,7 +149,8 @@ const LeitstandMarksTab = ({
     )
 
     const stationFiltered = useMemo(
-        () => (stationFilter === ALL_STATIONS ? marks : marks.filter(m => m.station === stationFilter)),
+        () =>
+            stationFilter === ALL_STATIONS ? marks : marks.filter(m => m.station === stationFilter),
         [marks, stationFilter],
     )
 
@@ -160,7 +164,8 @@ const LeitstandMarksTab = ({
     // Counted on the station-filtered set (not the fully filtered one): the delete call takes an
     // optional station, so the number has to describe exactly what the request would remove.
     const retractedCount = useMemo(
-        () => stationFiltered.filter(m => m.status === 'RETRACTED' && !m.pending && !m.failed).length,
+        () =>
+            stationFiltered.filter(m => m.status === 'RETRACTED' && !m.pending && !m.failed).length,
         [stationFiltered],
     )
 
@@ -237,14 +242,19 @@ const LeitstandMarksTab = ({
                     try {
                         const {data, error} = await deleteRetractedTimeMarks({
                             path: {eventId},
-                            query: stationFilter === ALL_STATIONS ? undefined : {station: stationFilter},
+                            query:
+                                stationFilter === ALL_STATIONS
+                                    ? undefined
+                                    : {station: stationFilter},
                         })
                         if (error !== undefined || data === undefined) {
                             feedback.error(t('timing.leitstand.marks.delete.error'))
                             return
                         }
                         feedback.success(
-                            t('timing.leitstand.marks.delete.success', {count: data.timeMarks.length}),
+                            t('timing.leitstand.marks.delete.success', {
+                                count: data.timeMarks.length,
+                            }),
                         )
                         refetch()
                     } catch {
@@ -258,7 +268,9 @@ const LeitstandMarksTab = ({
                 title: t('timing.leitstand.marks.delete.confirm.title'),
                 content:
                     stationName === undefined
-                        ? t('timing.leitstand.marks.delete.confirm.contentAll', {count: retractedCount})
+                        ? t('timing.leitstand.marks.delete.confirm.contentAll', {
+                              count: retractedCount,
+                          })
                         : t('timing.leitstand.marks.delete.confirm.contentStation', {
                               count: retractedCount,
                               station: stationName,
@@ -287,7 +299,9 @@ const LeitstandMarksTab = ({
                     value={stationFilter}
                     onChange={event => setStationFilter(event.target.value)}
                     sx={{minWidth: 220}}>
-                    <MenuItem value={ALL_STATIONS}>{t('timing.leitstand.marks.allStations')}</MenuItem>
+                    <MenuItem value={ALL_STATIONS}>
+                        {t('timing.leitstand.marks.allStations')}
+                    </MenuItem>
                     {[...stations]
                         .sort((a, b) => a.sorting - b.sorting)
                         .map(station => (
@@ -378,7 +392,9 @@ const LeitstandMarksTab = ({
                                                 ? t('timing.leitstand.marks.source.HARDWARE')
                                                 : mark.source === 'APP_USER'
                                                   ? t('timing.leitstand.marks.source.APP_USER')
-                                                  : mark.source}
+                                                  : mark.source === 'MANUAL'
+                                                    ? t('timing.leitstand.marks.source.MANUAL')
+                                                    : mark.source}
                                         </Typography>
                                     </TableCell>
                                     <TableCell>
@@ -412,7 +428,9 @@ const LeitstandMarksTab = ({
                                                                 ? t('timing.assign.assign')
                                                                 : t('timing.assign.edit')
                                                         }
-                                                        onClick={() => setAssignDialogMarkId(mark.id)}>
+                                                        onClick={() =>
+                                                            setAssignDialogMarkId(mark.id)
+                                                        }>
                                                         <EditIcon fontSize="small" />
                                                     </IconButton>
                                                 </Tooltip>
@@ -431,7 +449,9 @@ const LeitstandMarksTab = ({
                                                 die Rücknahme ist umkehrbar, das Löschen nicht. */}
                                             {isOnServer && isRetracted && (
                                                 <Tooltip
-                                                    title={t('timing.leitstand.marks.reactivate.action')}>
+                                                    title={t(
+                                                        'timing.leitstand.marks.reactivate.action',
+                                                    )}>
                                                     <IconButton
                                                         size="small"
                                                         aria-label={t(

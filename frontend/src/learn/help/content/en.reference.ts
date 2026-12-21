@@ -46,10 +46,11 @@ export const incidents: HelpContent['incidents'] = {
         cause: 'The boats are on their way, but nobody chose “[[event.competition.execution.match.control.markStarted]]”, or the start sequence did not run.',
         now: [
             'Choose “[[event.competition.execution.match.control.markStarted]]” at once. The race is then “Running”.',
-            'Note the actual start time.',
-            'If the race times come from the difference to the start, correct the times by hand after the finish.',
+            'Note the actual start time, to the tenth of a second if possible.',
+            'With the built-in timing: in the [[workplace.names.leitstand]] under “[[timing.leitstand.tab.results]]”, the race offers “[[timing.leitstand.results.manualStart.action]]”. Enter the clock time; finish times already taken are computed at once.',
+            'Without the built-in timing: enter the times by hand after the finish, in the competition under “[[event.competition.page.tabs.execution]]”.',
         ],
-        card: '“Record start” at once. Note the real start time, check the times after the finish.',
+        card: '“Record start” at once, note the real start time. In Timing under Results: “Record start”.',
         keywords: 'start forgotten not started clock not running actual start missed',
     },
     'wrong-time': {
@@ -68,11 +69,12 @@ export const incidents: HelpContent['incidents'] = {
         title: 'A race was finished by mistake',
         cause: 'Tapped “[[event.competition.execution.match.control.finish]]” too early. With automation switched on, the next race has already been called as a result.',
         now: [
-            'On the race, choose “[[event.competition.execution.match.control.reopen]]”. In the dashboard, “[[event.liveDashboard.control.undo]]” appears right after finishing.',
+            'At the jetty: after finishing, the [[event.liveDashboard.title]] shows a notice at the top with “[[event.liveDashboard.control.reopen.action]]”. This works as long as no next round has been created from the race.',
+            'In the regatta office: on the race, choose “[[event.competition.execution.match.control.reopen]]”. If the next round already exists, delete that round first.',
             'If the next race was called as a result and its turn has not come yet: choose “[[event.match.call.uncall]]” there.',
             'Bring the race to its regular end.',
         ],
-        card: '“Undo finish”. Withdraw the call of the following race that was called too early.',
+        card: '“Reopen” at the jetty, “Undo finish” in the office. Withdraw the call of the following race that was called too early.',
         keywords: 'finished ended by mistake accidentally too early undo reopen',
     },
     'wrong-published': {
@@ -173,6 +175,7 @@ export const incidents: HelpContent['incidents'] = {
         now: [
             'Read the notice in the tab “[[event.competition.page.tabs.execution]]”.',
             'Enter missing results, resolve reviews.',
+            'If only one boat starts in a race, place 1 is missing there too: the notice offers “[[event.competition.execution.soloMatches.name]]”.',
             'If the registrations are not finalized: finalize them under [[apps.areas.registrations]].',
             'Then choose “[[event.competition.execution.nextRound.create]]”.',
         ],

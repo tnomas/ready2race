@@ -83,7 +83,7 @@ const ClarificationSection = ({
                                 "Lauf beenden" ist hier genau der Knopf der Karte
                                 (FinishMatchButton), nicht ein zweiter, einfacherer Beenden-Fluss:
                                 bei einem strittigen Lauf darf beenden NICHT weniger Rückfrage
-                                kosten als sonst - die Bedenkzeit und die Abfrage offener
+                                kosten als sonst - die Rückfrage und die Abfrage offener
                                 Ergebnisse (DNS/DNF/DSQ/offen lassen) bleiben deshalb erhalten.
                             */}
                             {onFinish && (

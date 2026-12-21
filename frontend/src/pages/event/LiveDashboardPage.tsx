@@ -6,6 +6,7 @@ import {
     BottomNavigation,
     BottomNavigationAction,
     Box,
+    Button,
     Chip,
     IconButton,
     Paper,
@@ -24,6 +25,7 @@ import {
     clearMatchClarification,
     deleteLiveDashboardTeamNote,
     finishLiveDashboardMatch,
+    reopenLiveDashboardMatch,
     getEventTimingConfig,
     getLiveDashboard,
     resumeRaceClockerAutoPull,
@@ -96,8 +98,19 @@ import {
 } from '@components/event/liveDashboard/liveDashboardError.ts'
 import {readCachedRead, writeCachedRead} from '@pwa/readCache.ts'
 import {describeStale} from '@components/event/liveDashboard/staleState.ts'
+import {
+    blockedReason,
+    current as currentFinished,
+    FinishedEntry,
+    readFinished,
+    withBlocked,
+    withFinished,
+    withoutFinished,
+    writeFinished,
+} from '@components/event/liveDashboard/lastFinished.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 import {useEventName} from './useEventName.ts'
 import {useMatchCall} from '@components/event/match/useMatchCall.ts'
 import {ErrorState, LoadingState} from '@components/ui'
@@ -505,7 +518,34 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
         feedback.error(t(reasonKey ?? 'event.liveDashboard.control.error'))
     }
 
+    const matchLabel = (matchId: string) => {
+        const match = allMatches.find(m => m.matchId === matchId)
+        return match
+            ? [
+                  match.competitionIdentifier,
+                  match.competitionShortName ?? match.competitionName,
+                  // „Finale“, nicht „Finale · Finale“: Die Rundenanlage nennt Läufe oft nach der Runde.
+                  roundMatchLabel(match.roundName, match.matchName),
+              ]
+                  .filter(Boolean)
+                  .join(' · ')
+            : ''
+    }
+
+    // Die zuletzt hier beendeten Läufe: Ein beendeter Lauf verlässt die Ansicht, „Wieder öffnen“
+    // (ADR-0138) braucht deshalb einen Ort. Im Sitzungsspeicher, damit ein Neuladen sie behält.
+    const [lastFinished, setLastFinished] = useState<FinishedEntry[]>(() =>
+        readFinished(eventId, Date.now()),
+    )
+    const updateLastFinished = (change: (entries: FinishedEntry[]) => FinishedEntry[]) =>
+        setLastFinished(prev => {
+            const next = change(prev)
+            writeFinished(eventId, next)
+            return next
+        })
+
     const handleFinish = async (matchId: string, openResults: MatchResultStatus | null) => {
+        const label = matchLabel(matchId)
         const {error} = await runRequest(busySetter(matchId), () =>
             finishLiveDashboardMatch({
                 path: {eventId, matchId},
@@ -518,6 +558,34 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
             reportControlError(error)
         } else {
             feedback.success(t('event.liveDashboard.control.finished'))
+            const finishedAtMillis = Date.now()
+            updateLastFinished(entries =>
+                withFinished(entries, {matchId, label, finishedAtMillis}, finishedAtMillis),
+            )
+        }
+        dashboardData.reload()
+    }
+
+    /**
+     * „Wieder öffnen“: nimmt das Beenden mit demselben Recht zurück (ADR-0138). Lehnt der Server
+     * dauerhaft ab (die nächste Runde steht schon, oder hier beendet nur das Regattabüro), bleibt
+     * der Eintrag stehen und sagt, wer jetzt helfen kann - ein zweiter Versuch ändert daran nichts.
+     */
+    const [reopening, setReopening] = useState<string | null>(null)
+    const handleReopen = async (matchId: string) => {
+        const {error} = await runRequest(
+            busy => setReopening(busy ? matchId : null),
+            () => reopenLiveDashboardMatch({path: {eventId, matchId}}),
+        )
+        if (error) {
+            const blocked = isLiveDashboardApiError(error)
+                ? blockedReason(error.errorCode)
+                : undefined
+            if (blocked) updateLastFinished(entries => withBlocked(entries, matchId, blocked))
+            else reportControlError(error)
+        } else {
+            feedback.success(t('event.liveDashboard.control.reopen.done'))
+            updateLastFinished(entries => withoutFinished(entries, matchId))
         }
         dashboardData.reload()
     }
@@ -531,16 +599,7 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
         const target = {
             matchId,
             competitionId: match?.competitionId,
-            label: match
-                ? [
-                      match.competitionIdentifier,
-                      match.competitionShortName ?? match.competitionName,
-                      match.roundName,
-                      match.matchName,
-                  ]
-                      .filter(Boolean)
-                      .join(' · ')
-                : '',
+            label: matchLabel(matchId),
         }
         if (activated) await matchCall.call(target)
         else matchCall.uncall(target)
@@ -845,6 +904,46 @@ const LiveDashboardPage = ({eventId, cacheReads = false, onBack}: LiveDashboardP
                 {/* Der veranstaltungsweite Hinweis (z.B. Wetterwarnung) — er hängt am selben
                     Poll wie das Dashboard und erscheint damit ohne Neuladen. */}
                 <EventNoticeBanner notice={dashboard?.notice} />
+                {mayFinish &&
+                    currentFinished(lastFinished, now.getTime()).map(entry => (
+                        <Alert
+                            key={entry.matchId}
+                            severity={entry.blocked ? 'warning' : 'info'}
+                            onClose={() =>
+                                updateLastFinished(entries =>
+                                    withoutFinished(entries, entry.matchId),
+                                )
+                            }
+                            action={
+                                entry.blocked ? undefined : (
+                                    <Button
+                                        color="inherit"
+                                        disabled={
+                                            reopening === entry.matchId || staleState.actionsLocked
+                                        }
+                                        onClick={() => void handleReopen(entry.matchId)}
+                                        sx={{minHeight: 48, fontWeight: 700, whiteSpace: 'nowrap'}}>
+                                        {t('event.liveDashboard.control.reopen.action')}
+                                    </Button>
+                                )
+                            }>
+                            {entry.blocked === 'NEXT_ROUND'
+                                ? t('event.liveDashboard.control.reopen.blockedNextRound', {
+                                      match: entry.label,
+                                  })
+                                : entry.blocked === 'OFFICE'
+                                  ? t('event.liveDashboard.control.reopen.blockedOffice', {
+                                        match: entry.label,
+                                    })
+                                  : t('event.liveDashboard.control.reopen.offer', {
+                                        match: entry.label,
+                                        time: format(
+                                            new Date(entry.finishedAtMillis),
+                                            t('format.time'),
+                                        ),
+                                    })}
+                        </Alert>
+                    ))}
                 {staleState.show && dashboard && (
                     <Alert severity="warning">
                         {staleState.fromCache && lastUpdated

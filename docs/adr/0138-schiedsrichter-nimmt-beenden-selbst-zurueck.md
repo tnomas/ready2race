@@ -31,6 +31,9 @@ Lauf nicht mehr in der jüngsten Runde liegt.
 4. **Vor dem Beenden steht eine Rückfrage in Klartext.** Das Dashboard nennt, was das Beenden auslöst (Ergebnis
    steht, der Lauf verlässt die Ansicht, die nächsten Läufe werden aufgerufen, mit Automatik entsteht die nächste
    Runde), und bietet nach dem Beenden „Wieder öffnen“ am zuletzt beendeten Lauf an.
+   Die frühere Bedenkzeit von fünf Sekunden mit „Rückgängig“ entfällt damit: Sie hielt das Beenden nur zurück, war
+   nach Ablauf kein Rückweg mehr und wurde am Steg übersehen. Rückfrage vorher und „Wieder öffnen“ nachher (30
+   Minuten lang für die letzten drei Läufe dieses Geräts angeboten) ersetzen sie.
 
 Die Kette rollt die Rücknahme nicht zurück: Läufe, die durch das Beenden aufgerufen wurden, bleiben aufgerufen
 („Aufruf zurücknehmen“ gibt es je Lauf). Das ist dieselbe Regel wie beim Rückweg der Durchführung.

@@ -11,6 +11,7 @@ import {
     getEventSchedule,
     updateMatchData,
     updateMatchResults,
+    finishMatchFromExecution,
     uploadRaceClockerResultFile,
     uploadResultFile,
 } from '@api/sdk.gen.ts'
@@ -35,6 +36,10 @@ import {
     useMediaQuery,
     useTheme,
 } from '@mui/material'
+import {isResultChanged, standingOf} from './resultConflict.ts'
+import {soloMatchesWithoutResult} from './soloMatches.ts'
+import PendingReleaseNotice from './PendingReleaseNotice.tsx'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {Trans, useTranslation} from 'react-i18next'
 import {BaseSyntheticEvent, useEffect, useMemo, useRef, useState} from 'react'
@@ -211,14 +216,21 @@ const CompetitionExecution = ({
     // abweichende Zeit ausgehebelt wird. Events ohne Zeitstrahl liefern eine leere Slot-Liste,
     // dann bleibt das Feld wie bisher editierbar.
     // Beim Öffnen erneut prüfen. Eine fehlende Antwort ist keine Freigabe zur manuellen Eingabe.
-    const {data: eventSchedule, error: scheduleError, reload: retrySchedule} = useFetch(
-        signal => getEventSchedule({signal, path: {eventId}}),
-        {preCondition: () => editMatchDialogOpen, deps: [eventId, competitionId, editMatchDialogOpen]},
-    )
+    const {
+        data: eventSchedule,
+        error: scheduleError,
+        reload: retrySchedule,
+    } = useFetch(signal => getEventSchedule({signal, path: {eventId}}), {
+        preCondition: () => editMatchDialogOpen,
+        deps: [eventId, competitionId, editMatchDialogOpen],
+    })
     const managedStarts = useMemo(
-        () => new Map((eventSchedule?.slots ?? []).flatMap(slot =>
-            slot.matchId ? [[slot.matchId, slot.startTime] as const] : [],
-        )),
+        () =>
+            new Map(
+                (eventSchedule?.slots ?? []).flatMap(slot =>
+                    slot.matchId ? [[slot.matchId, slot.startTime] as const] : [],
+                ),
+            ),
         [eventSchedule],
     )
 
@@ -470,6 +482,13 @@ const CompetitionExecution = ({
         currentRoundMatches ? currentRoundMatches.findIndex(val => val.id === currentMatch?.id) : -1
 
     const [teamResultsError, setTeamResultsError] = useState<string | null>(null)
+    // Der Server hat ein Speichern abgelehnt, weil am Lauf inzwischen ein anderes Ergebnis steht
+    // (Befund N-18). Der Dialog bleibt mit der eigenen Eingabe offen und zeigt den neuen Stand.
+    const [resultConflict, setResultConflict] = useState(false)
+    const freshResultsMatch =
+        resultConflict && selectedResultsMatch !== null
+            ? currentRoundMatches?.find(match => match.id === selectedResultsMatch.id)
+            : undefined
 
     const {fields: resultFields} = useFieldArray({
         control: resultsFormContext.control,
@@ -811,6 +830,7 @@ const CompetitionExecution = ({
     const openResultsDialog = (matchIndex: number) => {
         if (currentRoundMatches) {
             setResultsDialogOpen(true)
+            setResultConflict(false)
             resultsFormContext.reset({
                 selectedMatchDto: currentRoundMatches[matchIndex],
                 teamResults: mapTeamDtoToFormTeamResults(currentRoundMatches[matchIndex].teams),
@@ -820,6 +840,17 @@ const CompetitionExecution = ({
     const closeResultsDialog = () => {
         setResultsDialogOpen(false)
         setTeamResultsError(null)
+        setResultConflict(false)
+    }
+
+    /** Die eigene Eingabe verwerfen und zeigen, was am Lauf steht. */
+    const adoptFreshResults = () => {
+        if (freshResultsMatch === undefined) return
+        resultsFormContext.reset({
+            selectedMatchDto: freshResultsMatch,
+            teamResults: mapTeamDtoToFormTeamResults(freshResultsMatch.teams),
+        })
+        setResultConflict(false)
     }
 
     const onSubmitResults = async (
@@ -830,6 +861,7 @@ const CompetitionExecution = ({
             feedback.error(t('common.error.unexpected'))
         } else {
             const selectedMatchId = formData.selectedMatchDto.id
+            const loadedVersion = formData.selectedMatchDto.resultVersion
             const {error} = await runRequest(setSubmitting, () =>
                 updateMatchResults({
                     path: {
@@ -838,6 +870,11 @@ const CompetitionExecution = ({
                         competitionMatchId: selectedMatchId,
                     },
                     body: {
+                        // Der Stand, auf dem die Eingabe beruht. Nach einer Ablehnung ist es der
+                        // frisch geladene: Wer dann noch einmal speichert, schreibt bewusst darüber.
+                        basedOnVersion:
+                            (resultConflict ? freshResultsMatch?.resultVersion : undefined) ??
+                            loadedVersion,
                         // Offene Zeilen (kein Platz, keine Zeit, nicht ausgeschieden) bleiben ohne
                         // Ergebnis: das Backend verlangt je übertragenem Team Platz, Zeit oder Grund.
                         teamResults: formData.teamResults
@@ -877,6 +914,12 @@ const CompetitionExecution = ({
                 // muss — ein zweiter Klick auf Speichern schickt dieselben Werte.
                 feedback.error(t('common.error.network'))
                 return
+            } else if (isResultChanged(error)) {
+                // Jemand anderes war schneller: nichts überschreiben, nichts verlieren. Der Dialog
+                // bleibt offen, die Daten werden neu geladen, der Hinweis nennt den neuen Stand.
+                setResultConflict(true)
+                setReloadData(!reloadData)
+                return
             } else if (error) {
                 showMatchError(error, 'event.competition.execution.results.submit.error')
             } else {
@@ -902,6 +945,7 @@ const CompetitionExecution = ({
             closeResultsDialog()
             resultsFormContext.reset()
         }
+        setResultConflict(false)
     }
 
     // todo: merge following code with code for resultsUpdate
@@ -1023,6 +1067,70 @@ const CompetitionExecution = ({
         }
     }
 
+    // Läufe mit nur einem Boot ohne Ergebnis halten die nächste Runde auf (Befund N-21): nennen
+    // und mit einem Klick werten, statt jeden Lauf einzeln zu öffnen.
+    const soloMatches = soloMatchesWithoutResult(currentRoundMatches ?? [])
+    const [scoringSolo, setScoringSolo] = useState(false)
+    const scoreSoloMatches = () =>
+        confirmAction(
+            async () => {
+                setScoringSolo(true)
+                let failed = 0
+                try {
+                    for (const solo of soloMatches) {
+                        const path = {eventId, competitionId, competitionMatchId: solo.match.id}
+                        const {error} = await runRequest(undefined, () =>
+                            updateMatchResults({
+                                path,
+                                body: {
+                                    basedOnVersion: solo.match.resultVersion,
+                                    teamResults: [
+                                        {
+                                            registrationId: solo.registrationId,
+                                            place: 1,
+                                            failed: false,
+                                        },
+                                    ],
+                                },
+                            }),
+                        )
+                        if (error) {
+                            failed++
+                            continue
+                        }
+                        const {error: finishError} = await runRequest(undefined, () =>
+                            finishMatchFromExecution({path}),
+                        )
+                        if (finishError) failed++
+                    }
+                } finally {
+                    setScoringSolo(false)
+                }
+                if (failed > 0) {
+                    feedback.error(t('event.competition.execution.soloMatches.error'))
+                } else {
+                    feedback.success(
+                        t('event.competition.execution.soloMatches.done', {
+                            count: soloMatches.length,
+                        }),
+                    )
+                }
+                setReloadData(!reloadData)
+            },
+            {
+                title: t('event.competition.execution.soloMatches.confirmTitle'),
+                content: t('event.competition.execution.soloMatches.confirmText', {
+                    count: soloMatches.length,
+                    matches: soloMatches
+                        .map(solo => roundMatchLabel(currentRound?.name, solo.match.name))
+                        .join(', '),
+                }),
+                okText: t('event.competition.execution.soloMatches.action', {
+                    count: soloMatches.length,
+                }),
+            },
+        )
+
     const allRoundsCreated =
         progressDto?.canNotCreateRoundReasons.find(r => r === 'ALL_ROUNDS_CREATED') !== undefined
 
@@ -1065,12 +1173,23 @@ const CompetitionExecution = ({
                     })}
                 </Alert>
             ) : autoRefresh.enabled && lastUpdated ? (
-                <Typography component="div" textAlign="right" variant="caption" color="text.secondary">
+                <Typography
+                    component="div"
+                    textAlign="right"
+                    variant="caption"
+                    color="text.secondary">
                     {t('event.competition.execution.autoRefresh.lastUpdated', {
                         time: format(lastUpdated, t('format.timeWithSeconds')),
                     })}
                 </Typography>
             ) : null}
+            <Box sx={{my: 1}}>
+                <PendingReleaseNotice
+                    eventId={eventId}
+                    competitionId={competitionId}
+                    onReleased={() => setReloadData(prev => !prev)}
+                />
+            </Box>
             {timingWarnings.length > 0 && (
                 <Alert variant={'outlined'} severity={'warning'} sx={{my: 2}}>
                     <AlertTitle>
@@ -1125,6 +1244,31 @@ const CompetitionExecution = ({
                                         {t('event.competition.page.tabs.registrations')}
                                     </InlineLink>
                                 )}
+                            {reason === 'NOT_ALL_PLACES_SET' && soloMatches.length > 0 && (
+                                <Box sx={{mt: 1}}>
+                                    {t('event.competition.execution.soloMatches.hint', {
+                                        count: soloMatches.length,
+                                        matches: soloMatches
+                                            .map(solo =>
+                                                roundMatchLabel(
+                                                    currentRound?.name,
+                                                    solo.match.name,
+                                                ),
+                                            )
+                                            .join(', '),
+                                    })}{' '}
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        disabled={scoringSolo || anyDialogOpen}
+                                        onClick={scoreSoloMatches}
+                                        sx={{ml: 0.5}}>
+                                        {t('event.competition.execution.soloMatches.action', {
+                                            count: soloMatches.length,
+                                        })}
+                                    </Button>
+                                </Box>
+                            )}
                         </Box>
                     ))}
                 </Alert>
@@ -1242,6 +1386,66 @@ const CompetitionExecution = ({
                                     currentRoundMatches.length >
                                     selectedMatchIndex(selectedResultsMatch) + 1
                                 }>
+                                {resultConflict && (
+                                    <Alert
+                                        severity="warning"
+                                        sx={{mb: 2}}
+                                        action={
+                                            <Button
+                                                color="inherit"
+                                                size="small"
+                                                disabled={freshResultsMatch === undefined}
+                                                onClick={adoptFreshResults}>
+                                                {t(
+                                                    'event.competition.execution.results.conflict.adopt',
+                                                )}
+                                            </Button>
+                                        }>
+                                        <AlertTitle>
+                                            {t(
+                                                'event.competition.execution.results.conflict.title',
+                                            )}
+                                        </AlertTitle>
+                                        {t('event.competition.execution.results.conflict.text')}
+                                        {freshResultsMatch !== undefined && (
+                                            <Box component="ul" sx={{m: 0, mt: 1, pl: 2.5}}>
+                                                {standingOf(freshResultsMatch.teams).map(row => (
+                                                    <li key={row.startNumber}>
+                                                        {t(
+                                                            'event.competition.execution.results.conflict.row',
+                                                            {
+                                                                startNumber: row.startNumber ?? '–',
+                                                                result: row.failed
+                                                                    ? (row.failedReason ?? '–')
+                                                                    : row.place !== undefined ||
+                                                                        row.time !== undefined
+                                                                      ? [
+                                                                            row.place !== undefined
+                                                                                ? t(
+                                                                                      'event.competition.execution.results.conflict.place',
+                                                                                      {
+                                                                                          place: row.place,
+                                                                                      },
+                                                                                  )
+                                                                                : undefined,
+                                                                            row.time,
+                                                                        ]
+                                                                            .filter(Boolean)
+                                                                            .join(' · ')
+                                                                      : t(
+                                                                            'event.competition.execution.results.conflict.open',
+                                                                        ),
+                                                            },
+                                                        )}
+                                                    </li>
+                                                ))}
+                                            </Box>
+                                        )}
+                                        <Box sx={{mt: 1}}>
+                                            {t('event.competition.execution.results.conflict.hint')}
+                                        </Box>
+                                    </Alert>
+                                )}
                                 <TableContainer>
                                     <Table>
                                         <TableHead>
@@ -1531,136 +1735,152 @@ const CompetitionExecution = ({
                 <Box sx={{m: 2}}>
                     <FormContainer formContext={editMatchFormContext} onSuccess={onSubmitEditMatch}>
                         {scheduleError ? (
-                            <ErrorState onRetry={retrySchedule} message={t('operations.scheduleOffline')} />
+                            <ErrorState
+                                onRetry={retrySchedule}
+                                message={t('operations.scheduleOffline')}
+                            />
                         ) : !eventSchedule ? (
                             <LoadingState />
-                        ) : selectedEditMatch && currentRoundMatches && (
-                            <CompetitionExecutionMatchDialog
-                                enterResults={false}
-                                title={
-                                    selectedEditMatch.name
-                                        ? t('event.competition.execution.matchData.title.named', {
-                                              matchName: selectedEditMatch.name,
-                                          })
-                                        : t('event.competition.execution.matchData.title.unnamed')
-                                }
-                                fieldArrayError={teamEditMatchError}
-                                submitting={submitting}
-                                closeDialog={closeEditMatchDialog}
-                                saveAndNext={
-                                    currentRoundMatches.length >
-                                    selectedMatchIndex(selectedEditMatch) + 1
-                                }>
-                                {managedStarts.has(selectedEditMatch.id) ? (
-                                    <Box sx={{mb: 2}}>
-                                        <Typography sx={{fontSize: '1.1rem', mb: 1}}>
-                                            {t('event.competition.execution.match.startTime')}
-                                        </Typography>
-                                        <Typography>
-                                            {format(new Date(managedStarts.get(selectedEditMatch.id)!), t('format.datetime'))}
-                                        </Typography>
-                                        <Typography
-                                            variant="body2"
-                                            color="textSecondary"
-                                            sx={{mt: 0.5}}>
-                                            {t('event.schedule.managedHint')}
-                                        </Typography>
-                                    </Box>
-                                ) : (
-                                    <FormInputDateTime
-                                        name={'startTime'}
-                                        label={t('event.competition.execution.match.startTime')}
-                                        timeSteps={{minutes: 1}}
-                                    />
-                                )}
-                                <Box sx={{mt: 4}}>
-                                    <LoadingButton
-                                        pending={submitting}
-                                        onClick={onRandomizeStartNumbers}
-                                        variant={'outlined'}>
-                                        {t(
-                                            'event.competition.execution.matchData.randomizeStartNumbers',
-                                        )}
-                                    </LoadingButton>
-                                    <TableContainer>
-                                        <Table>
-                                            <TableHead>
-                                                <TableRow>
-                                                    <TableCell width="25%">
-                                                        {smallScreenLayout
-                                                            ? t(
-                                                                  'event.competition.execution.match.startNumber.short',
-                                                              )
-                                                            : t(
-                                                                  'event.competition.execution.match.startNumber.startNumber',
-                                                              )}
-                                                    </TableCell>
-                                                    <TableCell width="75%">
-                                                        {t(
-                                                            'event.competition.execution.match.team',
-                                                        )}
-                                                    </TableCell>
-                                                </TableRow>
-                                            </TableHead>
-                                            <TableBody>
-                                                {editMatchFields.map((value, fieldIndex) => {
-                                                    const team = selectedEditMatch.teams.find(
-                                                        val =>
-                                                            val.registrationId ===
-                                                            value.registrationId,
-                                                    )!
+                        ) : (
+                            selectedEditMatch &&
+                            currentRoundMatches && (
+                                <CompetitionExecutionMatchDialog
+                                    enterResults={false}
+                                    title={
+                                        selectedEditMatch.name
+                                            ? t(
+                                                  'event.competition.execution.matchData.title.named',
+                                                  {
+                                                      matchName: selectedEditMatch.name,
+                                                  },
+                                              )
+                                            : t(
+                                                  'event.competition.execution.matchData.title.unnamed',
+                                              )
+                                    }
+                                    fieldArrayError={teamEditMatchError}
+                                    submitting={submitting}
+                                    closeDialog={closeEditMatchDialog}
+                                    saveAndNext={
+                                        currentRoundMatches.length >
+                                        selectedMatchIndex(selectedEditMatch) + 1
+                                    }>
+                                    {managedStarts.has(selectedEditMatch.id) ? (
+                                        <Box sx={{mb: 2}}>
+                                            <Typography sx={{fontSize: '1.1rem', mb: 1}}>
+                                                {t('event.competition.execution.match.startTime')}
+                                            </Typography>
+                                            <Typography>
+                                                {format(
+                                                    new Date(
+                                                        managedStarts.get(selectedEditMatch.id)!,
+                                                    ),
+                                                    t('format.datetime'),
+                                                )}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                color="textSecondary"
+                                                sx={{mt: 0.5}}>
+                                                {t('event.schedule.managedHint')}
+                                            </Typography>
+                                        </Box>
+                                    ) : (
+                                        <FormInputDateTime
+                                            name={'startTime'}
+                                            label={t('event.competition.execution.match.startTime')}
+                                            timeSteps={{minutes: 1}}
+                                        />
+                                    )}
+                                    <Box sx={{mt: 4}}>
+                                        <LoadingButton
+                                            pending={submitting}
+                                            onClick={onRandomizeStartNumbers}
+                                            variant={'outlined'}>
+                                            {t(
+                                                'event.competition.execution.matchData.randomizeStartNumbers',
+                                            )}
+                                        </LoadingButton>
+                                        <TableContainer>
+                                            <Table>
+                                                <TableHead>
+                                                    <TableRow>
+                                                        <TableCell width="25%">
+                                                            {smallScreenLayout
+                                                                ? t(
+                                                                      'event.competition.execution.match.startNumber.short',
+                                                                  )
+                                                                : t(
+                                                                      'event.competition.execution.match.startNumber.startNumber',
+                                                                  )}
+                                                        </TableCell>
+                                                        <TableCell width="75%">
+                                                            {t(
+                                                                'event.competition.execution.match.team',
+                                                            )}
+                                                        </TableCell>
+                                                    </TableRow>
+                                                </TableHead>
+                                                <TableBody>
+                                                    {editMatchFields.map((value, fieldIndex) => {
+                                                        const team = selectedEditMatch.teams.find(
+                                                            val =>
+                                                                val.registrationId ===
+                                                                value.registrationId,
+                                                        )!
 
-                                                    return (
-                                                        <TableRow key={value.id}>
-                                                            <TableCell width="25%">
-                                                                <FormInputNumber
-                                                                    name={`teams[${fieldIndex}.startNumber`}
-                                                                    required
-                                                                    min={1}
-                                                                    integer
-                                                                />
-                                                            </TableCell>
-                                                            <TableCell width="75%">
-                                                                <Typography>
-                                                                    {team.actualClubName ??
-                                                                        team.clubName}
-                                                                </Typography>
-                                                                <Typography
-                                                                    color={'textSecondary'}
-                                                                    variant={'body2'}>
-                                                                    {teamDetailLine(
-                                                                        t(
-                                                                            'event.competition.registration.teamNumber.label',
-                                                                            {
-                                                                                number: team.teamNumber,
-                                                                            },
-                                                                        ),
-                                                                        team.name,
-                                                                    )}
-                                                                </Typography>
-                                                                <Typography
-                                                                    color={'textSecondary'}
-                                                                    variant={'body2'}>
-                                                                    {team.namedParticipants
-                                                                        .map(np =>
-                                                                            np.participants
-                                                                                .map(
-                                                                                    p =>
-                                                                                        `${p.firstName} ${p.lastName}`,
-                                                                                )
-                                                                                .join(', '),
-                                                                        )
-                                                                        .join(', ')}
-                                                                </Typography>
-                                                            </TableCell>
-                                                        </TableRow>
-                                                    )
-                                                })}
-                                            </TableBody>
-                                        </Table>
-                                    </TableContainer>
-                                </Box>
-                            </CompetitionExecutionMatchDialog>
+                                                        return (
+                                                            <TableRow key={value.id}>
+                                                                <TableCell width="25%">
+                                                                    <FormInputNumber
+                                                                        name={`teams[${fieldIndex}.startNumber`}
+                                                                        required
+                                                                        min={1}
+                                                                        integer
+                                                                    />
+                                                                </TableCell>
+                                                                <TableCell width="75%">
+                                                                    <Typography>
+                                                                        {team.actualClubName ??
+                                                                            team.clubName}
+                                                                    </Typography>
+                                                                    <Typography
+                                                                        color={'textSecondary'}
+                                                                        variant={'body2'}>
+                                                                        {teamDetailLine(
+                                                                            t(
+                                                                                'event.competition.registration.teamNumber.label',
+                                                                                {
+                                                                                    number: team.teamNumber,
+                                                                                },
+                                                                            ),
+                                                                            team.name,
+                                                                        )}
+                                                                    </Typography>
+                                                                    <Typography
+                                                                        color={'textSecondary'}
+                                                                        variant={'body2'}>
+                                                                        {team.namedParticipants
+                                                                            .map(np =>
+                                                                                np.participants
+                                                                                    .map(
+                                                                                        p =>
+                                                                                            `${p.firstName} ${p.lastName}`,
+                                                                                    )
+                                                                                    .join(', '),
+                                                                            )
+                                                                            .join(', ')}
+                                                                    </Typography>
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        )
+                                                    })}
+                                                </TableBody>
+                                            </Table>
+                                        </TableContainer>
+                                    </Box>
+                                </CompetitionExecutionMatchDialog>
+                            )
                         )}
                     </FormContainer>
                 </Box>

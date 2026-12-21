@@ -1755,6 +1755,19 @@
           "startTimeManagedBySchedule": "Starttidspunktet for dette løb styres via tidsplanen og kan ikke ændres her. Justér slotten under fanen Tidsplan.",
           "resetBlockedByNextRound": "Løbet kan ikke længere nulstilles: Den næste runde er allerede oprettet ud fra resultaterne. Slet først den nyere runde, og nulstil derefter løbet.",
           "teamsNotMatching": "De indsendte både passer ikke til bådene i dette løb — opstillingen er sandsynligvis ændret i mellemtiden (ombytning eller afmelding). Genindlæs visningen, og gem igen."
+        },
+        "soloMatches": {
+          "hint_one": "I ét løb starter kun én båd ({{matches}}). Også dér mangler plads 1.",
+          "hint_other": "I {{count}} løb starter kun én båd ({{matches}}). Også dér mangler plads 1.",
+          "action_one": "Indtast plads 1 og afslut løbet",
+          "action_other": "Indtast plads 1 og afslut {{count}} løb",
+          "confirmTitle": "Bedøm løb med én båd?",
+          "confirmText_one": "I {{matches}} får den ene båd plads 1, og løbet afsluttes. Det behøver ikke at blive roet. Skal båden alligevel ro, indtastes resultatet i stedet ved løbet.",
+          "confirmText_other": "I {{matches}} får den ene båd hver plads 1, og de {{count}} løb afsluttes. De behøver ikke at blive roet. Skal en båd alligevel ro, indtastes resultatet i stedet ved løbet.",
+          "done_one": "Plads 1 indtastet, løbet afsluttet",
+          "done_other": "Plads 1 indtastet, {{count}} løb afsluttet",
+          "error": "Ikke alle løb med én båd kunne bedømmes. Kontrollér løbene nedenfor.",
+          "name": "Indtast plads 1 og afslut løbet"
         }
       },
       "timing": {
@@ -2885,7 +2898,7 @@
       "state": {
         "FREE": "Programpunkt",
         "WAITING": "Løb endnu ikke fastsat",
-        "LINKED": "Forbundet",
+        "LINKED": "Startliste klar",
         "OBSOLETE": "Forfaldet",
         "SKIPPED": "Aflyst",
         "finished": "Afsluttet"
@@ -3026,7 +3039,7 @@
           "running": "Kører",
           "awaitingFinish": "Venter på afslutning",
           "clarification": "Afklaring",
-          "linked": "Tilknyttet",
+          "linked": "Startliste klar",
           "waiting": "Løb ikke sat endnu",
           "free": "Programpunkt",
           "skipped": "Sprunget over",
@@ -3301,8 +3314,12 @@
         }
       },
       "display": {
+        "appInactive": {
+          "title": "Appen Skærme er slået fra",
+          "hint": "Denne skærm kommer tilbage af sig selv, så snart appen er slået til igen i stævnet. Ingen behøver at genindlæse den."
+        },
         "unauthorized": {
-          "appOff": "Har skærmen allerede vist noget, er linket trukket tilbage, eller appen Skærme er slået fra i stævnet. Når det er rettet, genindlæs denne side.",
+          "appOff": "Har skærmen allerede vist noget, er linket trukket tilbage, eller login er udløbet. Genindlæs denne side med det nye link eller efter login.",
           "reload": "Genindlæs siden",
           "title": "Denne visning er ikke frigivet",
           "hint": "Denne skærm skal bruge boardets link. Det findes i stævnet under Skærme › Boards med ”Vis på en skærm”."

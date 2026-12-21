@@ -45,10 +45,11 @@ export const incidents: HelpContent['incidents'] = {
         cause: 'Die Boote sind unterwegs, aber niemand hat „[[event.competition.execution.match.control.markStarted]]“ gewählt, oder die Startsequenz lief nicht.',
         now: [
             'Sofort „[[event.competition.execution.match.control.markStarted]]“ wählen. Der Lauf steht dann auf „Läuft“.',
-            'Die tatsächliche Startzeit notieren.',
-            'Kommen die Laufzeiten aus der Differenz zum Start, die Zeiten nach dem Zieleinlauf von Hand korrigieren.',
+            'Die tatsächliche Startzeit notieren, möglichst auf die Zehntelsekunde.',
+            'Mit eigener Zeitnahme: Im [[workplace.names.leitstand]] unter „[[timing.leitstand.tab.results]]“ steht am Lauf „[[timing.leitstand.results.manualStart.action]]“. Uhrzeit eintragen; schon erfasste Zielzeiten rechnen danach sofort.',
+            'Ohne eigene Zeitnahme: Die Zeiten nach dem Zieleinlauf im Wettkampf unter „[[event.competition.page.tabs.execution]]“ von Hand eintragen.',
         ],
-        card: 'Sofort „Start erfassen“. Echte Startzeit notieren, Zeiten nach dem Einlauf prüfen.',
+        card: 'Sofort „Start erfassen“, echte Startzeit notieren. Im Leitstand unter Ergebnisse „Start nachtragen“.',
         keywords: 'start vergessen nicht gestartet uhr läuft nicht ist-start',
     },
     'wrong-time': {
@@ -67,11 +68,12 @@ export const incidents: HelpContent['incidents'] = {
         title: 'Ein Lauf wurde versehentlich beendet',
         cause: 'Zu früh auf „[[event.competition.execution.match.control.finish]]“ getippt. Bei eingeschalteter Automatik ist dadurch schon der nächste Lauf aufgerufen.',
         now: [
-            'Am Lauf „[[event.competition.execution.match.control.reopen]]“ wählen. Im Dashboard steht direkt nach dem Beenden „[[event.liveDashboard.control.undo]]“.',
+            'Am Steg: Im [[event.liveDashboard.title]] steht nach dem Beenden oben der Hinweis mit „[[event.liveDashboard.control.reopen.action]]“. Das geht, solange aus dem Lauf noch keine nächste Runde entstanden ist.',
+            'Im Regattabüro: Am Lauf „[[event.competition.execution.match.control.reopen]]“ wählen. Besteht die nächste Runde schon, vorher diese Runde löschen.',
             'Wurde der nächste Lauf dadurch aufgerufen und ist noch nicht dran: dort „[[event.match.call.uncall]]“.',
             'Den Lauf regulär zu Ende führen.',
         ],
-        card: '„Beenden zurücknehmen“. Den zu früh aufgerufenen Folgelauf zurücknehmen.',
+        card: 'Am Steg „Wieder öffnen“, im Büro „Beenden zurücknehmen“. Den zu früh aufgerufenen Folgelauf zurücknehmen.',
         keywords: 'beendet versehentlich zu früh rückgängig wieder öffnen',
     },
     'wrong-published': {
@@ -172,6 +174,7 @@ export const incidents: HelpContent['incidents'] = {
         now: [
             'Den Hinweis im Reiter „[[event.competition.page.tabs.execution]]“ lesen.',
             'Fehlende Ergebnisse eintragen, Klärungen aufheben.',
+            'Startet in einem Lauf nur ein Boot, fehlt auch dort Platz 1: Der Hinweis bietet „[[event.competition.execution.soloMatches.name]]“ an.',
             'Sind die Meldungen nicht fixiert: unter [[apps.areas.registrations]] fixieren.',
             'Danach „[[event.competition.execution.nextRound.create]]“.',
         ],

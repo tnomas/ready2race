@@ -24,6 +24,7 @@ import AwardCertificateDialog from '@components/awardCertificate/AwardCertificat
 import AwardCeremonyDialog from '@components/awardCeremony/AwardCeremonyDialog.tsx'
 import ResultListDialog from '@components/awardCeremony/ResultListDialog.tsx'
 import {visibleResultActions} from '../eventPageLogic.ts'
+import PendingReleaseNotice from '@components/event/competition/excecution/PendingReleaseNotice.tsx'
 
 type Props = {
     event: EventDto
@@ -114,6 +115,7 @@ const ResultsTab = ({event}: Props) => {
 
     return (
         <Stack spacing={2}>
+            <PendingReleaseNotice eventId={eventId} />
             <Card sx={cardSx}>
                 <SectionHeader
                     level={3}
@@ -122,7 +124,11 @@ const ResultsTab = ({event}: Props) => {
                 />
                 {event.resultsRequireRelease !== undefined && (
                     <Alert severity="info">
-                        {t(event.resultsRequireRelease ? 'prepCheck.manual' : 'prepCheck.automatic')}
+                        {t(
+                            event.resultsRequireRelease
+                                ? 'prepCheck.manual'
+                                : 'prepCheck.automatic',
+                        )}
                     </Alert>
                 )}
                 <Box sx={buttonRowSx}>

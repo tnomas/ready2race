@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react'
+import {useState} from 'react'
 import {
     Box,
     Button,
@@ -10,18 +10,15 @@ import {
     Stack,
 } from '@mui/material'
 import CheckIcon from '@mui/icons-material/Check'
-import UndoIcon from '@mui/icons-material/Undo'
 import {useTranslation} from 'react-i18next'
 import BaseDialog from '@components/BaseDialog.tsx'
 import {MatchResultStatus, matchResultStatuses} from '@utils/matchResultStatus.ts'
 import {TOUCH_TARGET_PX} from './cardActionPlan.ts'
 
-const UNDO_SECONDS = 5
-
 type Props = {
     /** Der gewählte Status gilt für alle Boote ohne Ergebnis; null lässt sie offen. */
     onFinish: (openResults: MatchResultStatus | null) => Promise<void>
-    /** Anzahl der Boote ohne Ergebnis; nur dann fragt der Button nach. */
+    /** Anzahl der Boote ohne Ergebnis; dann fragt die Rückfrage zusätzlich, was mit ihnen geschieht. */
     openTeamCount: number
     disabled?: boolean
     /**
@@ -40,12 +37,13 @@ const statusLabelKeys = {
 } as const satisfies Record<MatchResultStatus, string>
 
 /**
- * "Lauf beenden" mit Bedenkzeit: der Aufruf geht erst nach {@link UNDO_SECONDS} Sekunden raus,
- * solange lässt er sich zurücknehmen. Ein versehentlicher Tipper am Steg zieht damit nicht sofort
- * die Aktivierung der nächsten Läufe nach sich.
+ * „Lauf beenden“ mit Rückfrage in Klartext (Befund N-14 vom 21.12.2026, ADR-0138): Ein Tipper am
+ * Steg beendet nichts mehr. Die Rückfrage sagt, was das Beenden auslöst, und nennt den Rückweg
+ * („Wieder öffnen“, solange die nächste Runde nicht steht). Sie ersetzt die frühere Bedenkzeit von
+ * fünf Sekunden: Die lief ab, ohne dass jemand hinsah, und sagte nichts über die Folgen.
  *
- * Fehlen noch Ergebnisse, wird vorher gefragt, was mit diesen Booten geschieht. Abmelden gehört
- * nicht dazu — das bleibt dem Regattabüro vorbehalten.
+ * Fehlen noch Ergebnisse, fragt dieselbe Rückfrage, was mit diesen Booten geschieht. Abmelden
+ * gehört nicht dazu — das bleibt dem Regattabüro vorbehalten.
  */
 const FinishMatchButton = ({
     onFinish,
@@ -55,74 +53,17 @@ const FinishMatchButton = ({
     grow = false,
 }: Props) => {
     const {t} = useTranslation()
-    const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
     const [submitting, setSubmitting] = useState(false)
-    const [askOpenResults, setAskOpenResults] = useState(false)
-    const openResultsRef = useRef<MatchResultStatus | null>(null)
-    const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+    const [asking, setAsking] = useState(false)
 
-    const clearTimer = () => {
-        if (timerRef.current !== null) {
-            clearInterval(timerRef.current)
-            timerRef.current = null
-        }
-    }
-
-    useEffect(() => clearTimer, [])
-
-    const start = (openResults: MatchResultStatus | null) => {
-        openResultsRef.current = openResults
-        setSecondsLeft(UNDO_SECONDS)
-        clearTimer()
-        timerRef.current = setInterval(() => {
-            setSecondsLeft(prev => {
-                if (prev === null) return null
-                if (prev > 1) return prev - 1
-                clearTimer()
-                void submit()
-                return null
-            })
-        }, 1000)
-    }
-
-    const handleClick = () => {
-        if (openTeamCount > 0) {
-            setAskOpenResults(true)
-        } else {
-            start(null)
-        }
-    }
-
-    const chooseOpenResults = (openResults: MatchResultStatus | null) => {
-        setAskOpenResults(false)
-        start(openResults)
-    }
-
-    const submit = async () => {
+    const confirm = async (openResults: MatchResultStatus | null) => {
+        setAsking(false)
         setSubmitting(true)
         try {
-            await onFinish(openResultsRef.current)
+            await onFinish(openResults)
         } finally {
             setSubmitting(false)
         }
-    }
-
-    const cancel = () => {
-        clearTimer()
-        setSecondsLeft(null)
-    }
-
-    if (secondsLeft !== null) {
-        return (
-            <Button
-                variant="outlined"
-                color="warning"
-                startIcon={<UndoIcon />}
-                onClick={cancel}
-                sx={{minHeight: TOUCH_TARGET_PX, flex: grow ? '1 1 auto' : undefined}}>
-                {`${t('event.liveDashboard.control.undo')} (${secondsLeft})`}
-            </Button>
-        )
     }
 
     return (
@@ -151,39 +92,56 @@ const FinishMatchButton = ({
                         <CheckIcon />
                     )
                 }
-                onClick={handleClick}>
+                onClick={() => setAsking(true)}>
                 {submitting
                     ? t('event.liveDashboard.control.finishing')
                     : t('event.liveDashboard.control.finish')}
             </Button>
-            <BaseDialog
-                open={askOpenResults}
-                maxWidth="xs"
-                onClose={() => setAskOpenResults(false)}>
-                <DialogTitle>{t('event.liveDashboard.control.openResults.title')}</DialogTitle>
+            <BaseDialog open={asking} maxWidth="xs" onClose={() => setAsking(false)}>
+                <DialogTitle>{t('event.liveDashboard.control.confirmFinish.title')}</DialogTitle>
                 <DialogContent>
                     <DialogContentText>
-                        {t('event.liveDashboard.control.openResults.question', {
-                            count: openTeamCount,
-                        })}
+                        {t('event.liveDashboard.control.confirmFinish.consequences')}
                     </DialogContentText>
-                    {/* Ein Knopf je Status, untereinander: am Steg wird mit dem Daumen getroffen. */}
-                    <Stack spacing={1} sx={{mt: 2}}>
-                        {matchResultStatuses.map(status => (
-                            <Button
-                                key={status}
-                                variant="outlined"
-                                sx={{minHeight: TOUCH_TARGET_PX}}
-                                onClick={() => chooseOpenResults(status)}>
-                                {`${status} — ${t(statusLabelKeys[status])}`}
-                            </Button>
-                        ))}
-                    </Stack>
+                    <DialogContentText sx={{mt: 1.5}}>
+                        {t('event.liveDashboard.control.confirmFinish.wayBack')}
+                    </DialogContentText>
+                    {openTeamCount > 0 && (
+                        <>
+                            <DialogContentText sx={{mt: 2, color: 'text.primary'}}>
+                                {t('event.liveDashboard.control.openResults.question', {
+                                    count: openTeamCount,
+                                })}
+                            </DialogContentText>
+                            {/* Ein Knopf je Status, untereinander: am Steg wird mit dem Daumen getroffen. */}
+                            <Stack spacing={1} sx={{mt: 1.5}}>
+                                {matchResultStatuses.map(status => (
+                                    <Button
+                                        key={status}
+                                        variant="outlined"
+                                        sx={{minHeight: TOUCH_TARGET_PX}}
+                                        onClick={() => void confirm(status)}>
+                                        {t('event.liveDashboard.control.confirmFinish.withStatus', {
+                                            status,
+                                            label: t(statusLabelKeys[status]),
+                                        })}
+                                    </Button>
+                                ))}
+                            </Stack>
+                        </>
+                    )}
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setAskOpenResults(false)}>{t('common.cancel')}</Button>
-                    <Button onClick={() => chooseOpenResults(null)}>
-                        {t('event.liveDashboard.control.openResults.keepOpen')}
+                    <Button onClick={() => setAsking(false)} sx={{minHeight: TOUCH_TARGET_PX}}>
+                        {t('common.cancel')}
+                    </Button>
+                    <Button
+                        variant={openTeamCount > 0 ? 'text' : 'contained'}
+                        onClick={() => void confirm(null)}
+                        sx={{minHeight: TOUCH_TARGET_PX}}>
+                        {openTeamCount > 0
+                            ? t('event.liveDashboard.control.confirmFinish.keepOpen')
+                            : t('event.liveDashboard.control.finish')}
                     </Button>
                 </DialogActions>
             </BaseDialog>

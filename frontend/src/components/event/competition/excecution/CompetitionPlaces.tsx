@@ -163,14 +163,20 @@ const CompetitionPlaces = () => {
                                             {/* Der Platz innerhalb der Wertungskategorie; team.place
                                         bleibt der wettkampfweite und traegt weiterhin die Urkunde. */}
                                             <Box>
+                                                {/* Ohne Wertung (DNF, DSQ, DNS, abgemeldet) steht statt
+                                        der Platzzahl der Grund - nie eine geteilte Zahl (Befund N-25). */}
                                                 <Typography
                                                     variant={team.categoryPlace ? 'h5' : 'body1'}>
-                                                    {team.categoryPlace ??
-                                                        (team.deregistered
-                                                            ? t(
-                                                                  'event.competition.registration.deregister.deregistered',
-                                                              )
-                                                            : '–')}
+                                                    {team.categoryPlace
+                                                        ? team.categoryPlace
+                                                        : team.deregistered
+                                                          ? t(
+                                                                'event.competition.registration.deregister.deregistered',
+                                                            )
+                                                          : team.failed
+                                                            ? team.failedReason ||
+                                                              t('event.competition.places.noResult')
+                                                            : '–'}
                                                 </Typography>
                                                 {/* Bei Wertung je Partie gehoert die Partie zum Platz:
                                         ohne sie stuenden mehrere Erste ohne Herkunft nebeneinander. */}

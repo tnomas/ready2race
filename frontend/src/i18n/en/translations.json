@@ -1755,6 +1755,19 @@
           "startTimeManagedBySchedule": "The start time of this run is managed by the event schedule and cannot be changed here. Please adjust the slot in the schedule tab.",
           "resetBlockedByNextRound": "This race can no longer be reset: the next round has already been created from its results. Delete the newer round first, then reset the race.",
           "teamsNotMatching": "The submitted boats do not match the boats of this run — the line-up has probably changed in the meantime (substitution or deregistration). Please reload the view and save again."
+        },
+        "soloMatches": {
+          "hint_one": "Only one boat starts in one match ({{matches}}). Place 1 is missing there as well.",
+          "hint_other": "Only one boat starts in {{count}} matches ({{matches}}). Place 1 is missing there as well.",
+          "action_one": "Enter place 1 and finish the match",
+          "action_other": "Enter place 1 and finish {{count}} matches",
+          "confirmTitle": "Score single-boat matches?",
+          "confirmText_one": "In {{matches}} the one boat gets place 1 and the match is finished. It does not have to be raced for that. If the boat should race after all, enter the result at the match instead.",
+          "confirmText_other": "In {{matches}} the one boat each gets place 1 and the {{count}} matches are finished. They do not have to be raced for that. If a boat should race after all, enter the result at the match instead.",
+          "done_one": "Place 1 entered, match finished",
+          "done_other": "Place 1 entered, {{count}} matches finished",
+          "error": "Not every single-boat match could be scored. Please check the matches below.",
+          "name": "Enter place 1 and finish the match"
         }
       },
       "timing": {
@@ -2885,7 +2898,7 @@
       "state": {
         "FREE": "Program item",
         "WAITING": "Race not yet set",
-        "LINKED": "Linked",
+        "LINKED": "Start list ready",
         "OBSOLETE": "Voided",
         "SKIPPED": "Cancelled",
         "finished": "Finished"
@@ -3026,7 +3039,7 @@
           "running": "Running",
           "awaitingFinish": "Waiting to finish",
           "clarification": "Under review",
-          "linked": "Linked",
+          "linked": "Start list ready",
           "waiting": "Race not set yet",
           "free": "Program item",
           "skipped": "Skipped",
@@ -3301,8 +3314,12 @@
         }
       },
       "display": {
+        "appInactive": {
+          "title": "The Displays app is switched off",
+          "hint": "This screen comes back on its own as soon as the app is switched on again in the event. Nobody has to reload it."
+        },
         "unauthorized": {
-          "appOff": "If the screen was already showing something, the link was revoked or the Displays app was switched off in the event. Once that is fixed, reload this page.",
+          "appOff": "If the screen was already showing something, the link was revoked or the login has expired. Reload this page with the new link or after logging in.",
           "reload": "Reload page",
           "title": "This display is not shared",
           "hint": "This screen needs the link of the board. You get it in the event under Displays › Boards with “Put on a screen”."

@@ -130,6 +130,7 @@ const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstan
         data: teamsData,
         pending: teamsPending,
         error: teamsError,
+        reload: reloadTeams,
     } = useFetch(signal => getTimingTeams({signal, path: {eventId}}), {deps: [eventId]})
     const teams = useMemo(
         () =>
@@ -350,6 +351,7 @@ const TimingLeitstandPage = ({eventId, close, initialTab, setup}: TimingLeitstan
                         officialTimes={officialTimesState.officialTimes}
                         officialTimesPending={officialTimesState.pending}
                         reloadOfficialTimes={reloadOfficialTimes}
+                        reloadTeams={reloadTeams}
                         precision={settingsState.settings.precision}
                     />
                 )}

@@ -113,6 +113,7 @@ import ScheduleAdvanceDialog from './ScheduleAdvanceDialog.tsx'
 import ScheduleImportDialog from './ScheduleImportDialog.tsx'
 import ScheduleTimelineIndicator from './ScheduleTimelineIndicator.tsx'
 import RaceDayBand from './RaceDayBand.tsx'
+import PendingReleaseNotice from '@components/event/competition/excecution/PendingReleaseNotice.tsx'
 
 /** Clock for the timeline's now-marker: the Zeitplan tab has no server-time feed of its own, so a
  * locally ticking clock (refreshed every 30s, plenty for a position marker) stands in for it. */
@@ -538,6 +539,8 @@ const EventSchedule = ({event}: Props) => {
         <Stack spacing={{xs: 1.5, sm: 2}} sx={{minWidth: 0}}>
             {/* Band „Jetzt" (Design 5.5): was gerade ist, was die Automatik tut, wo ein Handgriff
                 nötig ist. Ersetzt seit dem 14.11.2026 den Dialog „Laufende Läufe verwalten". */}
+            {/* Was auf die Freigabe wartet (Befund N-22): am Renntag sichtbar, nicht nur je Lauf im Menü. */}
+            <PendingReleaseNotice eventId={eventId} onReleased={() => reload()} />
             {data && (
                 <RaceDayBand
                     eventId={eventId}

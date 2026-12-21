@@ -1755,6 +1755,19 @@
           "startTimeManagedBySchedule": "Die Startzeit dieses Laufs wird über den Zeitplan gepflegt und lässt sich hier nicht ändern. Bitte den Programmpunkt im Zeitplan-Tab anpassen.",
           "resetBlockedByNextRound": "Der Lauf lässt sich nicht mehr zurücksetzen: Aus den Ergebnissen wurde bereits die nächste Runde erstellt. Zuerst die neuere Runde löschen, dann den Lauf zurücksetzen.",
           "teamsNotMatching": "Die übertragenen Boote passen nicht zu den Booten dieses Laufs — vermutlich hat sich die Aufstellung zwischenzeitlich geändert (Ummeldung oder Abmeldung). Bitte die Ansicht neu laden und erneut speichern."
+        },
+        "soloMatches": {
+          "hint_one": "In einem Lauf startet nur ein Boot ({{matches}}). Auch dort fehlt Platz 1.",
+          "hint_other": "In {{count}} Läufen startet nur ein Boot ({{matches}}). Auch dort fehlt Platz 1.",
+          "action_one": "Platz 1 eintragen und Lauf beenden",
+          "action_other": "Platz 1 eintragen und {{count}} Läufe beenden",
+          "confirmTitle": "Ein-Boot-Läufe werten?",
+          "confirmText_one": "In {{matches}} bekommt das eine Boot Platz 1, und der Lauf wird beendet. Gefahren werden muss er dafür nicht. Soll das Boot doch fahren, tragen Sie das Ergebnis stattdessen am Lauf ein.",
+          "confirmText_other": "In {{matches}} bekommt das jeweils eine Boot Platz 1, und die {{count}} Läufe werden beendet. Gefahren werden müssen sie dafür nicht. Soll ein Boot doch fahren, tragen Sie das Ergebnis stattdessen am Lauf ein.",
+          "done_one": "Platz 1 eingetragen, Lauf beendet",
+          "done_other": "Platz 1 eingetragen, {{count}} Läufe beendet",
+          "error": "Nicht alle Ein-Boot-Läufe ließen sich werten. Bitte die Läufe unten prüfen.",
+          "name": "Platz 1 eintragen und Lauf beenden"
         }
       },
       "timing": {
@@ -2885,7 +2898,7 @@
       "state": {
         "FREE": "Programmpunkt",
         "WAITING": "Startliste noch nicht erstellt",
-        "LINKED": "Verknüpft",
+        "LINKED": "Startliste steht",
         "OBSOLETE": "Verfallen",
         "SKIPPED": "Entfällt",
         "finished": "Beendet"
@@ -3026,7 +3039,7 @@
           "running": "Läuft",
           "awaitingFinish": "Wartet auf Beenden",
           "clarification": "Klärung",
-          "linked": "Verknüpft",
+          "linked": "Startliste steht",
           "waiting": "Startliste noch nicht erstellt",
           "free": "Programmpunkt",
           "skipped": "Übersprungen",
@@ -3301,8 +3314,12 @@
         }
       },
       "display": {
+        "appInactive": {
+          "title": "Die App Anzeigen ist abgeschaltet",
+          "hint": "Dieser Bildschirm kommt von selbst zurück, sobald die App in der Veranstaltung wieder eingeschaltet ist. Niemand muss ihn neu laden."
+        },
         "unauthorized": {
-          "appOff": "Hat der Bildschirm schon etwas gezeigt, wurde der Link zurückgezogen oder die App Anzeigen in der Veranstaltung abgeschaltet. Ist das behoben, diese Seite neu laden.",
+          "appOff": "Hat der Bildschirm schon etwas gezeigt, wurde der Link zurückgezogen oder die Anmeldung ist abgelaufen. Mit dem neuen Link oder nach der Anmeldung diese Seite neu laden.",
           "reload": "Seite neu laden",
           "title": "Diese Anzeige ist nicht freigegeben",
           "hint": "Dieser Bildschirm braucht den Link des Boards. Den gibt es in der Veranstaltung unter Anzeigen › Boards mit „Auf einen Bildschirm bringen“."

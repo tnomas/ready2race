@@ -20,7 +20,8 @@ import {
 } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit'
 import PublishIcon from '@mui/icons-material/Publish'
-import {useCallback, useMemo, useState} from 'react'
+import MoreTimeIcon from '@mui/icons-material/MoreTime'
+import {Fragment, useCallback, useMemo, useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {format} from 'date-fns'
 import {pushOfficialTimes} from '@api/sdk.gen.ts'
@@ -34,6 +35,8 @@ import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useFeedback} from '@utils/hooks.ts'
 import Throbber from '@components/Throbber.tsx'
 import OfficialTimeEditDialog from '@components/timing/leitstand/OfficialTimeEditDialog.tsx'
+import ManualStartDialog from '@components/timing/leitstand/ManualStartDialog.tsx'
+import {groupByMatch, missingStart} from '@components/timing/leitstand/manualStart.ts'
 import OfficialTimeReasonChip from '@components/timing/leitstand/OfficialTimeReasonChip.tsx'
 import {computedReason} from '@components/timing/leitstand/officialTimeReason.ts'
 import {resultAtMatchDeviation} from '@components/timing/leitstand/resultAtMatch.ts'
@@ -44,7 +47,6 @@ import {
     formatOfficialTime,
     formatSeconds,
     formatTimeOfDay,
-    teamContextLabel,
     teamLabel,
 } from '@components/timing/leitstand/format.ts'
 
@@ -54,6 +56,8 @@ export type LeitstandResultsTabProps = {
     officialTimes: OfficialTimeDto[]
     officialTimesPending: boolean
     reloadOfficialTimes: () => void
+    /** Die Boote neu laden: Nach „Start nachtragen“ trägt der Lauf einen Ist-Start. */
+    reloadTeams?: () => void
     /**
      * Genauigkeit der Veranstaltung: die Spalte „Offiziell" zeigt genau die Stellen, die am Lauf
      * stehen. Die Arbeitsspalten (Berechnet, Überschrieben) bleiben millisekundenfein — der
@@ -153,6 +157,7 @@ const LeitstandResultsTab = ({
     officialTimes,
     officialTimesPending,
     reloadOfficialTimes,
+    reloadTeams,
     precision,
 }: LeitstandResultsTabProps) => {
     const {t} = useTranslation()
@@ -162,6 +167,7 @@ const LeitstandResultsTab = ({
     const [selected, setSelected] = useState<Set<string>>(new Set())
     const [pushing, setPushing] = useState(false)
     const [editTeamId, setEditTeamId] = useState<string | null>(null)
+    const [manualStartMatchId, setManualStartMatchId] = useState<string | null>(null)
     const [conflicts, setConflicts] = useState<{
         list: OfficialTimePushConflictDto[]
         teams: string[]
@@ -192,6 +198,19 @@ const LeitstandResultsTab = ({
             }))
         return [...fromTeams, ...orphaned]
     }, [teams, officialTimes, officialByTeam])
+
+    // Je Lauf ein Block (Befund N-10): 40 Boote in einer Liste ließen sich keinem Lauf zuordnen.
+    const groups = useMemo(() => groupByMatch(rows), [rows])
+    const groupLabel = useCallback(
+        (group: {competitionName: string | undefined; matchName: string | undefined}) =>
+            [group.competitionName, group.matchName]
+                .filter((part): part is string => !!part)
+                .join(' · ') || t('timing.leitstand.results.group.noMatch'),
+        [t],
+    )
+    const manualStartGroup = groups.find(
+        group => group.matchId !== null && group.matchId === manualStartMatchId,
+    )
 
     /** Rows the push has something to write for: an effective time, or a non-NONE status. */
     const pushableIds = useMemo(
@@ -370,178 +389,268 @@ const LeitstandResultsTab = ({
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {rows.map(row => {
-                            const official = row.official
-                            const context = teamContextLabel(row.team)
+                        {groups.map(group => {
+                            const missing = missingStart(group.rows)
+                            // Angeboten, sobald ein Boot ohne Start im Ziel ist oder der Lauf am
+                            // Steg gestartet wurde, die Zeitnahme aber keinen Start hat.
+                            const offerManualStart =
+                                group.matchId !== null &&
+                                missing.withoutStart > 0 &&
+                                (missing.finishedWithoutStart > 0 ||
+                                    group.matchStartedAt !== undefined)
                             return (
-                                <TableRow key={row.competitionMatchTeam} hover>
-                                    <TableCell padding="checkbox">
-                                        <Checkbox
-                                            checked={selected.has(row.competitionMatchTeam)}
-                                            onChange={() =>
-                                                toggleSelected(row.competitionMatchTeam)
-                                            }
-                                            inputProps={{
-                                                'aria-label': teamLabel(
-                                                    row.team,
-                                                    row.competitionMatchTeam,
-                                                ),
-                                            }}
-                                        />
-                                    </TableCell>
-                                    <TableCell>
-                                        <Typography variant="body2">
-                                            {teamLabel(row.team, row.competitionMatchTeam)}
-                                        </Typography>
-                                        {context.length > 0 && (
-                                            <Typography variant="caption" color="text.secondary">
-                                                {context}
-                                            </Typography>
-                                        )}
-                                    </TableCell>
-                                    <TableCell sx={{fontVariantNumeric: 'tabular-nums'}}>
-                                        {official?.startMillis !== undefined
-                                            ? formatTimeOfDay(official.startMillis)
-                                            : '–'}
-                                    </TableCell>
-                                    <TableCell sx={{fontVariantNumeric: 'tabular-nums'}}>
-                                        {official?.finishMillis !== undefined
-                                            ? formatTimeOfDay(official.finishMillis)
-                                            : '–'}
-                                    </TableCell>
-                                    <TableCell sx={{fontVariantNumeric: 'tabular-nums'}}>
-                                        {official?.computedMillis !== undefined ? (
-                                            formatDuration(official.computedMillis)
-                                        ) : computedReason(official) !== null ? (
-                                            // Statt des leeren Werts der Grund: warum aus den
-                                            // Marken (noch) keine Zeit berechnet werden kann.
-                                            <OfficialTimeReasonChip
-                                                reason={computedReason(official)!}
-                                            />
-                                        ) : (
-                                            '–'
-                                        )}
-                                    </TableCell>
-                                    <TableCell sx={{fontVariantNumeric: 'tabular-nums'}}>
-                                        {official?.overrideMillis !== undefined
-                                            ? formatDuration(official.overrideMillis)
-                                            : '–'}
-                                    </TableCell>
-                                    <TableCell sx={{fontVariantNumeric: 'tabular-nums'}}>
-                                        {official !== undefined && official.penaltyMillis !== 0 ? (
-                                            <>
-                                                {t('timing.leitstand.results.penaltyValue', {
-                                                    seconds: formatSeconds(official.penaltyMillis),
-                                                })}
-                                                {official.penaltyNote !== undefined &&
-                                                    official.penaltyNote !== null && (
-                                                        <Typography
-                                                            variant="caption"
-                                                            color="text.secondary"
-                                                            display="block">
-                                                            {official.penaltyNote}
-                                                        </Typography>
-                                                    )}
-                                            </>
-                                        ) : (
-                                            '–'
-                                        )}
-                                    </TableCell>
-                                    <TableCell>
-                                        {official !== undefined &&
-                                        official.resultStatus !== 'NONE' ? (
-                                            <Chip
-                                                size="small"
-                                                color="warning"
-                                                label={t(
-                                                    `timing.leitstand.results.status.${official.resultStatus}`,
-                                                )}
-                                            />
-                                        ) : (
-                                            <Typography variant="body2" color="text.secondary">
-                                                –
-                                            </Typography>
-                                        )}
-                                    </TableCell>
-                                    <TableCell
-                                        sx={{
-                                            fontFamily: 'monospace',
-                                            fontVariantNumeric: 'tabular-nums',
-                                        }}>
-                                        {official?.effectiveMillis !== undefined
-                                            ? // Offizielle Zeit in der eingestellten Genauigkeit -
-                                              // exakt der Wert, den die Übernahme an den Lauf schreibt.
-                                              formatOfficialTime(
-                                                  official.effectiveMillis,
-                                                  precision,
-                                              )
-                                            : '–'}
-                                        {official !== undefined && (
-                                            <ResultAtMatchNote
-                                                official={official}
-                                                precision={precision}
-                                            />
-                                        )}
-                                    </TableCell>
-                                    <TableCell sx={{fontVariantNumeric: 'tabular-nums'}}>
-                                        {/* Der Platz, wie er am Lauf steht - aus den Zeiten
-                                            abgeleitet; Gleichstände teilen sich den Platz. */}
-                                        {official?.place !== undefined && official.place !== null
-                                            ? official.place
-                                            : '–'}
-                                    </TableCell>
-                                    <TableCell>
-                                        <Stack direction="row" spacing={0.5} alignItems="center">
-                                            {official?.pushedAt !== undefined && (
-                                                <Typography
-                                                    variant="caption"
-                                                    color="text.secondary">
-                                                    {format(
-                                                        new Date(
-                                                            parseServerLocalDateTime(
-                                                                official.pushedAt,
-                                                                serverZoneOffsetMs(),
-                                                            ),
-                                                        ),
-                                                        t('format.datetime'),
-                                                    )}
+                                <Fragment key={group.matchId ?? 'none'}>
+                                    <TableRow>
+                                        <TableCell
+                                            colSpan={12}
+                                            sx={{bgcolor: 'action.hover', py: 0.75}}>
+                                            <Stack
+                                                direction="row"
+                                                spacing={1.5}
+                                                alignItems="center"
+                                                flexWrap="wrap"
+                                                useFlexGap>
+                                                <Typography variant="subtitle2" component="h3">
+                                                    {groupLabel(group)}
                                                 </Typography>
-                                            )}
-                                            {official?.dirty === true && (
-                                                <Tooltip
-                                                    title={t('timing.leitstand.results.dirtyHint')}>
+                                                {missing.finishedWithoutStart > 0 && (
                                                     <Chip
                                                         size="small"
                                                         color="warning"
-                                                        label={t('timing.leitstand.results.dirty')}
+                                                        label={t(
+                                                            'timing.leitstand.results.manualStart.missing',
+                                                            {count: missing.finishedWithoutStart},
+                                                        )}
                                                     />
-                                                </Tooltip>
-                                            )}
-                                            {official?.pushedAt === undefined &&
-                                                official?.dirty !== true && (
-                                                    <Typography
-                                                        variant="caption"
-                                                        color="text.secondary">
-                                                        {t('timing.leitstand.results.notPushed')}
+                                                )}
+                                                {offerManualStart && (
+                                                    <Button
+                                                        size="small"
+                                                        variant={
+                                                            missing.finishedWithoutStart > 0
+                                                                ? 'contained'
+                                                                : 'text'
+                                                        }
+                                                        color={
+                                                            missing.finishedWithoutStart > 0
+                                                                ? 'warning'
+                                                                : 'primary'
+                                                        }
+                                                        startIcon={<MoreTimeIcon />}
+                                                        onClick={() =>
+                                                            setManualStartMatchId(group.matchId)
+                                                        }>
+                                                        {t(
+                                                            'timing.leitstand.results.manualStart.action',
+                                                        )}
+                                                    </Button>
+                                                )}
+                                            </Stack>
+                                        </TableCell>
+                                    </TableRow>
+                                    {group.rows.map(row => {
+                                        const official = row.official
+                                        return (
+                                            <TableRow key={row.competitionMatchTeam} hover>
+                                                <TableCell padding="checkbox">
+                                                    <Checkbox
+                                                        checked={selected.has(
+                                                            row.competitionMatchTeam,
+                                                        )}
+                                                        onChange={() =>
+                                                            toggleSelected(row.competitionMatchTeam)
+                                                        }
+                                                        inputProps={{
+                                                            'aria-label': teamLabel(
+                                                                row.team,
+                                                                row.competitionMatchTeam,
+                                                            ),
+                                                        }}
+                                                    />
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Typography variant="body2">
+                                                        {teamLabel(
+                                                            row.team,
+                                                            row.competitionMatchTeam,
+                                                        )}
                                                     </Typography>
-                                                )}
-                                        </Stack>
-                                    </TableCell>
-                                    <TableCell align="right">
-                                        <Tooltip title={t('timing.leitstand.results.edit.action')}>
-                                            <IconButton
-                                                size="small"
-                                                aria-label={t(
-                                                    'timing.leitstand.results.edit.action',
-                                                )}
-                                                onClick={() =>
-                                                    setEditTeamId(row.competitionMatchTeam)
-                                                }>
-                                                <EditIcon fontSize="small" />
-                                            </IconButton>
-                                        </Tooltip>
-                                    </TableCell>
-                                </TableRow>
+                                                </TableCell>
+                                                <TableCell
+                                                    sx={{fontVariantNumeric: 'tabular-nums'}}>
+                                                    {official?.startMillis !== undefined
+                                                        ? formatTimeOfDay(official.startMillis)
+                                                        : '–'}
+                                                </TableCell>
+                                                <TableCell
+                                                    sx={{fontVariantNumeric: 'tabular-nums'}}>
+                                                    {official?.finishMillis !== undefined
+                                                        ? formatTimeOfDay(official.finishMillis)
+                                                        : '–'}
+                                                </TableCell>
+                                                <TableCell
+                                                    sx={{fontVariantNumeric: 'tabular-nums'}}>
+                                                    {official?.computedMillis !== undefined ? (
+                                                        formatDuration(official.computedMillis)
+                                                    ) : computedReason(official) !== null ? (
+                                                        // Statt des leeren Werts der Grund: warum aus den
+                                                        // Marken (noch) keine Zeit berechnet werden kann.
+                                                        <OfficialTimeReasonChip
+                                                            reason={computedReason(official)!}
+                                                        />
+                                                    ) : (
+                                                        '–'
+                                                    )}
+                                                </TableCell>
+                                                <TableCell
+                                                    sx={{fontVariantNumeric: 'tabular-nums'}}>
+                                                    {official?.overrideMillis !== undefined
+                                                        ? formatDuration(official.overrideMillis)
+                                                        : '–'}
+                                                </TableCell>
+                                                <TableCell
+                                                    sx={{fontVariantNumeric: 'tabular-nums'}}>
+                                                    {official !== undefined &&
+                                                    official.penaltyMillis !== 0 ? (
+                                                        <>
+                                                            {t(
+                                                                'timing.leitstand.results.penaltyValue',
+                                                                {
+                                                                    seconds: formatSeconds(
+                                                                        official.penaltyMillis,
+                                                                    ),
+                                                                },
+                                                            )}
+                                                            {official.penaltyNote !== undefined &&
+                                                                official.penaltyNote !== null && (
+                                                                    <Typography
+                                                                        variant="caption"
+                                                                        color="text.secondary"
+                                                                        display="block">
+                                                                        {official.penaltyNote}
+                                                                    </Typography>
+                                                                )}
+                                                        </>
+                                                    ) : (
+                                                        '–'
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {official !== undefined &&
+                                                    official.resultStatus !== 'NONE' ? (
+                                                        <Chip
+                                                            size="small"
+                                                            color="warning"
+                                                            label={t(
+                                                                `timing.leitstand.results.status.${official.resultStatus}`,
+                                                            )}
+                                                        />
+                                                    ) : (
+                                                        <Typography
+                                                            variant="body2"
+                                                            color="text.secondary">
+                                                            –
+                                                        </Typography>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell
+                                                    sx={{
+                                                        fontFamily: 'monospace',
+                                                        fontVariantNumeric: 'tabular-nums',
+                                                    }}>
+                                                    {official?.effectiveMillis !== undefined
+                                                        ? // Offizielle Zeit in der eingestellten Genauigkeit -
+                                                          // exakt der Wert, den die Übernahme an den Lauf schreibt.
+                                                          formatOfficialTime(
+                                                              official.effectiveMillis,
+                                                              precision,
+                                                          )
+                                                        : '–'}
+                                                    {official !== undefined && (
+                                                        <ResultAtMatchNote
+                                                            official={official}
+                                                            precision={precision}
+                                                        />
+                                                    )}
+                                                </TableCell>
+                                                <TableCell
+                                                    sx={{fontVariantNumeric: 'tabular-nums'}}>
+                                                    {/* Der Platz, wie er am Lauf steht - aus den Zeiten
+                                            abgeleitet; Gleichstände teilen sich den Platz. */}
+                                                    {official?.place !== undefined &&
+                                                    official.place !== null
+                                                        ? official.place
+                                                        : '–'}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Stack
+                                                        direction="row"
+                                                        spacing={0.5}
+                                                        alignItems="center">
+                                                        {official?.pushedAt !== undefined && (
+                                                            <Typography
+                                                                variant="caption"
+                                                                color="text.secondary">
+                                                                {format(
+                                                                    new Date(
+                                                                        parseServerLocalDateTime(
+                                                                            official.pushedAt,
+                                                                            serverZoneOffsetMs(),
+                                                                        ),
+                                                                    ),
+                                                                    t('format.datetime'),
+                                                                )}
+                                                            </Typography>
+                                                        )}
+                                                        {official?.dirty === true && (
+                                                            <Tooltip
+                                                                title={t(
+                                                                    'timing.leitstand.results.dirtyHint',
+                                                                )}>
+                                                                <Chip
+                                                                    size="small"
+                                                                    color="warning"
+                                                                    label={t(
+                                                                        'timing.leitstand.results.dirty',
+                                                                    )}
+                                                                />
+                                                            </Tooltip>
+                                                        )}
+                                                        {official?.pushedAt === undefined &&
+                                                            official?.dirty !== true && (
+                                                                <Typography
+                                                                    variant="caption"
+                                                                    color="text.secondary">
+                                                                    {t(
+                                                                        'timing.leitstand.results.notPushed',
+                                                                    )}
+                                                                </Typography>
+                                                            )}
+                                                    </Stack>
+                                                </TableCell>
+                                                <TableCell align="right">
+                                                    <Tooltip
+                                                        title={t(
+                                                            'timing.leitstand.results.edit.action',
+                                                        )}>
+                                                        <IconButton
+                                                            size="small"
+                                                            aria-label={t(
+                                                                'timing.leitstand.results.edit.action',
+                                                            )}
+                                                            onClick={() =>
+                                                                setEditTeamId(
+                                                                    row.competitionMatchTeam,
+                                                                )
+                                                            }>
+                                                            <EditIcon fontSize="small" />
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                </TableCell>
+                                            </TableRow>
+                                        )
+                                    })}
+                                </Fragment>
                             )
                         })}
                         {rows.length === 0 && !officialTimesPending && (
@@ -593,6 +702,22 @@ const LeitstandResultsTab = ({
                     )}
                 </DialogActions>
             </Dialog>
+
+            {manualStartGroup !== undefined && manualStartGroup.matchId !== null && (
+                <ManualStartDialog
+                    open
+                    onClose={() => setManualStartMatchId(null)}
+                    eventId={eventId}
+                    matchId={manualStartGroup.matchId}
+                    matchLabel={groupLabel(manualStartGroup)}
+                    matchStartedAt={manualStartGroup.matchStartedAt}
+                    missing={missingStart(manualStartGroup.rows)}
+                    onSaved={() => {
+                        reloadOfficialTimes()
+                        reloadTeams?.()
+                    }}
+                />
+            )}
 
             {editRow !== undefined && (
                 <OfficialTimeEditDialog
