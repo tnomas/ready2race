@@ -1,3 +1,4 @@
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 import {
     LatestMatchResultInfo,
     MaterialForTeamDto,
@@ -257,8 +258,7 @@ export const matchLabel = (match: SpeakerMatch): string =>
     [
         match.competitionName,
         match.categoryName ? `(${match.categoryName})` : null,
-        match.roundName,
-        match.matchName,
+        roundMatchLabel(match.roundName, match.matchName, ' '),
     ]
         .filter(Boolean)
         .join(' ')

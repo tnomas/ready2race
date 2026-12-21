@@ -1,3 +1,4 @@
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 import {
     Box,
     Chip,
@@ -288,9 +289,10 @@ const SpeakerProgramPanel = ({
                                             sx={{color: colors.textSecondary, display: 'block'}}>
                                             {winner ??
                                                 [
-                                                    [match.roundName, match.matchName]
-                                                        .filter(Boolean)
-                                                        .join(' · ') || null,
+                                                    roundMatchLabel(
+                                                        match.roundName,
+                                                        match.matchName,
+                                                    ) || null,
                                                     match.teams.length > 0
                                                         ? t('speaker.program.teamCount', {
                                                               count: match.teams.length,

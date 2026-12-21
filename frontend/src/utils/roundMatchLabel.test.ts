@@ -23,3 +23,14 @@ describe('roundMatchLabel', () => {
         expect(roundMatchLabel(undefined, undefined)).toBe('')
     })
 })
+
+describe('roundMatchLabel mit eigenem Trennzeichen', () => {
+    test('trennt Runde und Lauf mit dem übergebenen Zeichen', () => {
+        expect(roundMatchLabel('Finale', 'A', ' ')).toBe('Finale A')
+    })
+
+    test('nennt die Runde nicht doppelt, wenn der Laufname sie schon trägt', () => {
+        expect(roundMatchLabel('Vorlauf', 'Vorlauf 1', ' ')).toBe('Vorlauf 1')
+        expect(roundMatchLabel('Finale', 'Finale', ' ')).toBe('Finale')
+    })
+})

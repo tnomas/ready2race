@@ -7,6 +7,7 @@ import {
 } from '@api/types.gen.ts'
 import {BoardMark} from '@components/timing/useTimingBoardState.ts'
 import {parseServerLocalDateTime, serverZoneOffsetMs} from '@utils/timing/serverTime.ts'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 
 /**
  * Reine Logik der Partie-orientierten Posten-Boards (Start und Ziel), herausgezogen aus den
@@ -207,9 +208,7 @@ export function compactScheduleTitle(match: {
     ]
         .filter(part => part != null && part !== '')
         .join(' ')
-    const round = [match.roundName, match.matchName]
-        .filter(part => part != null && part !== '')
-        .join(' ')
+    const round = roundMatchLabel(match.roundName, match.matchName, ' ')
     return [competition, round].filter(part => part !== '').join(' · ')
 }
 

@@ -1,3 +1,4 @@
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 import {Chip} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import {TimingMatchDto, TimingModeDto} from '@api/types.gen.ts'
@@ -24,9 +25,7 @@ export function matchTitle(match: TimingMatchDto): string {
     const competition = [match.competitionIdentifier, match.competitionName]
         .filter(part => part != null && part !== '')
         .join(' ')
-    const round = [match.roundName, match.matchName]
-        .filter(part => part != null && part !== '')
-        .join(' ')
+    const round = roundMatchLabel(match.roundName, match.matchName, ' ')
     return [time, competition, round].filter(part => part != null && part !== '').join(' · ')
 }
 

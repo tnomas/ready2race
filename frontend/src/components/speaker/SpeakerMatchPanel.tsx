@@ -1,3 +1,4 @@
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 import {
     Box,
     Chip,
@@ -259,7 +260,7 @@ const SpeakerMatchPanel = ({
                 </Stack>
             }
             subtitle={
-                [match.roundName, match.matchName].filter(Boolean).join(' · ') +
+                roundMatchLabel(match.roundName, match.matchName) +
                 (match.startTime
                     ? ` · ${t('speaker.match.start')} ${format(match.startTime, t('format.time'))}`
                     : '') +
