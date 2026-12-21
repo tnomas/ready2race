@@ -1,0 +1,34 @@
+/**
+ * Was ein Konto nach der Anmeldung zuerst sieht. Ein Konto ohne Verwaltungsaufgabe (Athletin,
+ * Elternteil, frisch registriert) hat in der Veranstaltungsliste der Verwaltung nichts zu tun:
+ * Es landet auf der Übersicht, die ihm sagt, was es tun kann.
+ */
+
+export type AccountFacts = {
+    /** Irgendein Leserecht auf Veranstaltungen (auch nur für den eigenen Verein). */
+    readsEvents: boolean
+    /** Das Konto gehört zu einem Verein. */
+    hasClub: boolean
+    /** Das Konto gehört zu einem Materialanbieter. */
+    hasMaterialProvider: boolean
+}
+
+/**
+ * - `working`: hat eine Aufgabe in der Verwaltung (Regattabüro, Verein, Anbieter …).
+ * - `personal`: angemeldet ohne Aufgabe – für „Mein Event“, eigene Einsätze und das eigene Konto.
+ */
+export type AccountKind = 'working' | 'personal'
+
+export const accountKind = (facts: AccountFacts): AccountKind =>
+    facts.readsEvents || facts.hasClub || facts.hasMaterialProvider ? 'working' : 'personal'
+
+/**
+ * Wohin die Startadresse `/` ein angemeldetes Konto führt: mit Aufgabe in die zuletzt geöffnete
+ * Veranstaltung bzw. die Liste (ADR-0112), ohne Aufgabe auf die Übersicht.
+ */
+export type StartTarget = {to: 'dashboard'} | {to: 'event'; eventId: string} | {to: 'events'}
+
+export const startTarget = (facts: AccountFacts, lastEventId: string | null): StartTarget => {
+    if (accountKind(facts) === 'personal') return {to: 'dashboard'}
+    return lastEventId !== null ? {to: 'event', eventId: lastEventId} : {to: 'events'}
+}

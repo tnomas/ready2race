@@ -70,6 +70,7 @@ import {Outlet} from '@tanstack/react-router'
 import {i18nReady} from './i18n/config.ts'
 import {loadChunk} from './utils/chunkReload.ts'
 import NotFoundPage from './pages/NotFoundPage.tsx'
+import {startTarget} from '@components/dashboard/accountStartLogic.ts'
 import RouteErrorPage, {
     DisplayRouteError,
     RoutePending,
@@ -276,12 +277,27 @@ export const indexRoute = createRoute({
     // Angemeldet geht es in die zuletzt geöffnete Veranstaltung (je Gerät gemerkt), sonst in die
     // Liste. Ob die gemerkte Veranstaltung noch sichtbar ist, prüft die Veranstaltungsseite beim
     // Laden: Bei 403/404 vergisst sie sie und leitet in die Liste (ADR-0112).
+    // Ein Konto ohne Verwaltungsaufgabe (Athletin, Elternteil, frisch registriert) landet auf der
+    // Übersicht statt in der Veranstaltungsliste der Verwaltung (`startTarget`).
     beforeLoad: ({context}) => {
         if (context.loggedIn) {
-            const remembered = readLastEvent(browserStore())
-            throw remembered !== null
-                ? redirect({to: '/event/$eventId', params: {eventId: remembered}, replace: true})
-                : redirect({to: '/event', replace: true})
+            const target = startTarget(
+                {
+                    readsEvents: context.getPrivilegeScope('READ', 'EVENT') !== undefined,
+                    hasClub: context.clubId !== undefined,
+                    hasMaterialProvider: context.materialProviderId !== undefined,
+                },
+                readLastEvent(browserStore()),
+            )
+            throw target.to === 'dashboard'
+                ? redirect({to: '/dashboard', replace: true})
+                : target.to === 'event'
+                  ? redirect({
+                        to: '/event/$eventId',
+                        params: {eventId: target.eventId},
+                        replace: true,
+                    })
+                  : redirect({to: '/event', replace: true})
         }
     },
 })

@@ -533,6 +533,18 @@
     },
     "tasks": {
       "empty": "No open tasks"
+    },
+    "personal": {
+      "title": "Welcome to Ready2Race",
+      "body": "You are signed in. With this account you can open “My event” for the persons a club has linked to you, and see your shifts as a volunteer. Results, live status and schedule of every event are open to everyone.",
+      "missing": "Are you supposed to enter crews for a club or work in the regatta office? Then access is still missing: clubs register as club administration, and for working on an event the organiser sends an invitation.",
+      "help": "Open help"
+    },
+    "myPersons": {
+      "title": "My event",
+      "empty": "Not linked to a person yet",
+      "emptyHint": "Your club can invite you to link your entry to this account. After that your races, start times and results appear here. On race day it also works without an account: with the QR code on the wristband.",
+      "manage": "Manage my persons"
     }
   },
   "quickJump": {

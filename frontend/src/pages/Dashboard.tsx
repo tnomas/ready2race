@@ -11,13 +11,25 @@ import {ShiftWidget} from '@components/dashboard/ShiftWidget.tsx'
 import {CurrentEventsWidget} from '@components/dashboard/CurrentEventsWidget.tsx'
 
 import PendingClubRepresentativeAlert from '@components/user/PendingClubRepresentativeAlert.tsx'
+import {MyPersonsWidget} from '@components/dashboard/MyPersonsWidget.tsx'
+import {PersonalStartCard} from '@components/dashboard/PersonalStartCard.tsx'
+import {accountKind} from '@components/dashboard/accountStartLogic.ts'
 
 const Dashboard = () => {
     const {t} = useTranslation()
     const user = useUser()
 
-    const {userId, clubId, registrationReadPrivilege, eventReadAny} = useMemo(() => {
+    const {userId, clubId, registrationReadPrivilege, eventReadAny, personal} = useMemo(() => {
         return {
+            // Konto ohne Verwaltungsaufgabe (Athletin, Elternteil, frisch registriert): bekommt
+            // statt leerer Kacheln gesagt, was es hier tun kann.
+            personal:
+                user.loggedIn &&
+                accountKind({
+                    readsEvents: user.getPrivilegeScope('READ', 'EVENT') !== undefined,
+                    hasClub: user.clubId !== undefined,
+                    hasMaterialProvider: user.materialProviderId !== undefined,
+                }) === 'personal',
             userId: user.loggedIn && user.id,
             // Irgendein Leserecht auf Veranstaltungen (auch OWN, etwa Vereinsvertretungen)
             eventReadAny: user.loggedIn && user.getPrivilegeScope('READ', 'EVENT') !== undefined,
@@ -35,6 +47,10 @@ const Dashboard = () => {
                 alignContent={'flex-start'}
                 alignItems={'stretch'}>
                 <PendingClubRepresentativeAlert gridItem />
+                {personal && <PersonalStartCard />}
+                {/* „Mein Event“ der verbundenen Personen (ADR-0129): für persönliche Konten der
+                    Hauptinhalt, für alle anderen nur, wenn es eine Verbindung gibt. */}
+                {userId && <MyPersonsWidget userId={userId} showEmpty={personal} />}
                 {/* Reihenfolge: erst der Einstieg in die Veranstaltungen, dann was die Person
                     selbst zu tun hat (Aufgaben, Schichten), dann Neues (Anmeldungen); Vereine
                     sehen gleich danach die offenen Meldestrecken. */}

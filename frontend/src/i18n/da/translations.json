@@ -533,6 +533,18 @@
     },
     "tasks": {
       "empty": "Ingen åbne opgaver"
+    },
+    "personal": {
+      "title": "Velkommen til Ready2Race",
+      "body": "Du er logget ind. Med denne konto ser du “Mit event” for de personer, en klub har knyttet til dig, og dine vagter som hjælper. Resultater, live-status og tidsplan for hvert arrangement er åbne for alle.",
+      "missing": "Skal du tilmelde for en klub eller arbejde i regattakontoret? Så mangler adgangen stadig: klubber registrerer sig som klubadministration, og til arbejdet ved et arrangement inviterer arrangøren.",
+      "help": "Åbn hjælp"
+    },
+    "myPersons": {
+      "title": "Mit event",
+      "empty": "Endnu ikke knyttet til en person",
+      "emptyHint": "Din klub kan invitere dig til at knytte din tilmelding til denne konto. Derefter står dine løb, starttider og resultater her. På løbsdagen virker det også uden konto: med QR-koden på deltagerarmbåndet.",
+      "manage": "Administrer mine personer"
     }
   },
   "quickJump": {

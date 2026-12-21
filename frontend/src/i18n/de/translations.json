@@ -533,6 +533,18 @@
     },
     "tasks": {
       "empty": "Keine offenen Aufgaben"
+    },
+    "personal": {
+      "title": "Willkommen bei Ready2Race",
+      "body": "Sie sind angemeldet. Mit diesem Konto sehen Sie „Mein Event“ der Personen, die ein Verein mit Ihnen verbunden hat, und Ihre Einsätze als Helferin oder Helfer. Ergebnisse, Live-Stand und Zeitplan jeder Veranstaltung stehen allen offen.",
+      "missing": "Sie sollen für einen Verein melden oder im Regattabüro mitarbeiten? Dann fehlt noch die Freigabe: Vereine registrieren sich als Vereinsverwaltung, für die Mitarbeit an einer Veranstaltung lädt der Ausrichter ein.",
+      "help": "Hilfe öffnen"
+    },
+    "myPersons": {
+      "title": "Mein Event",
+      "empty": "Noch mit keiner Person verbunden",
+      "emptyHint": "Ihr Verein kann Sie einladen, Ihren Eintrag mit diesem Konto zu verbinden. Danach stehen hier Ihre Läufe, Startzeiten und Ergebnisse. Am Wettkampftag geht es auch ohne Konto: mit dem QR-Code auf dem Teilnehmerband.",
+      "manage": "Meine Personen verwalten"
     }
   },
   "quickJump": {
