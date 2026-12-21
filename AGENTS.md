@@ -355,6 +355,13 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   erreichbaren dieser, bei mehreren die Auswahl, sonst keiner); geschrieben wird die Auswahl nur über `selectOrganizer`
   (`organizer.selected`, Kopfzeile `X-Organizer` nur bei mehreren). Seiten mit Daten des Ausrichters stehen hinter
   `OrganizerGate` (Auswahl statt 400). Alte Adressen `/config` und `/role` leiten um.
+- **Ebene an jeder Seite (ADR-0137):** Die drei Ebenen heißen überall „Plattform“, „Ausrichter“, „Veranstaltung“
+  (nie „Installation“, „System“, „global“). Jede Seite der Verwaltung setzt am `PageHeader` `scope`
+  (`platform` | `organizer` | `event` | `device`), optional `scopeDetail`; den Satz baut nur `scopeSentence`
+  (`components/ui/scopeLogic.ts`), das Zeichen ist `LevelMark`. Wem die Daten eines Menüeintrags gehören, steht in
+  `ENTRY_LEVEL` neben den Rechten (`managementNavLogic.ts`); Pflegestellen stehen zusätzlich in
+  `pages/structure/structureLogic.ts` („Die drei Ebenen“, `/structure`, Links nur mit Recht). Rechnungen stehen im
+  Bereich „Ausrichter“ (Adresse `/invoices`).
 - **Bausteine:** Seitenköpfe, Leer-, Lade- und Fehlerzustände kommen aus `@components/ui`. `PageHeader` ist
   das **einzige `h1`** einer Seite (Breadcrumbs über `utils/navigation/breadcrumbs.ts`). Apps, ihre Bereiche,
   Sichtbarkeit, Arbeitsplätze und die Abschnitte der Einstellungsseite stehen nur in `pages/event/eventApps.ts`
