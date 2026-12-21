@@ -14,9 +14,9 @@ import {TextLink} from '@components/ui'
 import {Check, ContentCopy} from '@mui/icons-material'
 import {readEventGlobal, createEventGlobal} from '@authorization/privileges.ts'
 import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
-import {Box, useMediaQuery, useTheme} from '@mui/material'
+import {Box, Chip, useMediaQuery, useTheme} from '@mui/material'
 import {statusTextColor} from '../../theme/themeColors.ts'
-import {deleteBlocked, eventListState} from './eventListLogic.ts'
+import {deleteBlocked, eventListState, worksAtEvent} from './eventListLogic.ts'
 
 const initialPagination: GridPaginationModel = {
     page: 0,
@@ -41,6 +41,7 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
 
     const user = useUser()
     const feedback = useFeedback()
+    const grants = user.loggedIn ? user.grants : undefined
     const [duplicating, setDuplicating] = useState<EventDto | null>(null)
     // Die Beschreibung weicht zuerst: Neben der Seitenleiste bleiben sonst die Zeilenaktionen
     // (Duplizieren, Löschen) außerhalb des sichtbaren Bereichs.
@@ -51,12 +52,24 @@ const EventTable = (props: BaseEntityTableProps<EventDto>) => {
             headerName: t('event.name'),
             minWidth: 190,
             renderCell: ({row}) => (
-                <TextLink
-                    to="/event/$eventId"
-                    params={{eventId: row.id}}
-                    onClick={e => e.stopPropagation()}>
-                    {row.name}
-                </TextLink>
+                <Box sx={{display: 'flex', alignItems: 'center', gap: 1, minWidth: 0}}>
+                    <TextLink
+                        to="/event/$eventId"
+                        params={{eventId: row.id}}
+                        onClick={e => e.stopPropagation()}>
+                        {row.name}
+                    </TextLink>
+                    {/* Wer nur an einzelnen Veranstaltungen mitarbeitet, findet seine zwischen
+                        allen öffentlichen wieder. */}
+                    {worksAtEvent(grants, row.id) && (
+                        <Chip
+                            size={'small'}
+                            variant={'outlined'}
+                            color={'primary'}
+                            label={t('event.list.yourRole')}
+                        />
+                    )}
+                </Box>
             ),
             flex: 1.4,
         },

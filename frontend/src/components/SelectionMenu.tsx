@@ -15,6 +15,8 @@ type Props = {
     pending?: boolean
     anchor?: Anchor
     disabled?: boolean
+    /** Gefüllt, wenn der Knopf die eine Hauptaktion der Ansicht ist. */
+    variant?: 'outlined' | 'contained'
 }
 const SelectionMenu = ({items, keyLabel, anchor, ...props}: Props) => {
     const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null)
@@ -30,7 +32,7 @@ const SelectionMenu = ({items, keyLabel, anchor, ...props}: Props) => {
         <>
             <LoadingButton
                 id={`${keyLabel}-button`}
-                variant="outlined"
+                variant={props.variant ?? 'outlined'}
                 aria-controls={menuOpen ? `${keyLabel}-menu` : undefined}
                 aria-haspopup={'true'}
                 aria-expanded={menuOpen ? 'true' : undefined}

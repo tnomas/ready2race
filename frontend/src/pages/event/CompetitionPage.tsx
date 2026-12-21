@@ -175,7 +175,7 @@ const CompetitionContent = () => {
                     />
                     <ErrorState
                         message={
-                            error.status === 404 || error.status === 403
+                            error.status === 404 || error.status === 403 || error.status === 400
                                 ? t('event.competition.page.notFound')
                                 : t('event.competition.page.loadError')
                         }

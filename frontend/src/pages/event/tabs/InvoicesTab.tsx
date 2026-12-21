@@ -13,6 +13,7 @@ import {
 import {Trans, useTranslation} from 'react-i18next'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {
+    getAssignedBankAccount,
     getEventCatererTransactions,
     getEventInvoices,
     getEventInvoicingInfo,
@@ -29,7 +30,14 @@ import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {arrayOfNotNull} from '@utils/helpers.ts'
 import InlineLink from '@components/InlineLink.tsx'
 import {formatDueDate} from '../eventDetailsLogic.ts'
-import {dueDateForInvoiceType, invoiceDeadlineProblem} from './invoicesTabLogic.ts'
+import {
+    cashStatus,
+    cashStatusTone,
+    dueDateForInvoiceType,
+    invoiceDeadlineProblem,
+} from './invoicesTabLogic.ts'
+import {payeeState} from '@components/event/settings/payeeLogic.ts'
+import {ButtonLink} from '@components/ui'
 import SelectionMenu from '@components/SelectionMenu.tsx'
 import {Alert, Box, Card, CardContent, Stack, Typography} from '@mui/material'
 import {useFormatMoney} from '@utils/money.ts'
@@ -45,6 +53,7 @@ type InvoiceType = (typeof invoiceTypes)[number]
 const InvoicesTab = ({event, reloadEvent}: Props) => {
     const {t} = useTranslation()
     const cashSettings = useSettingsLink(event.id, {section: 'cash'})
+    const registrationSettings = useSettingsLink(event.id, {section: 'registrations'})
     const formatMoney = useFormatMoney()
     const feedback = useFeedback()
     const user = useUser()
@@ -100,12 +109,18 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                 }
             },
             {
-                title: t('invoice.produce.info.paymentDueBy.title'),
-                content: dueDate
-                    ? t('invoice.produce.info.paymentDueBy.contentSet', {
-                          date: formatDueDate(dueDate, t('format.date')),
-                      })
-                    : t('invoice.produce.info.paymentDueBy.content'),
+                // Die Rückfrage sagt, was der Lauf auslöst: Rechnungen und Mails an die Vereine.
+                title: t('invoice.produce.confirm.title', {
+                    type: t(`invoice.produce.type.${type}`),
+                }),
+                content:
+                    t('invoice.produce.confirm.effect') +
+                    ' ' +
+                    (dueDate
+                        ? t('invoice.produce.info.paymentDueBy.contentSet', {
+                              date: formatDueDate(dueDate, t('format.date')),
+                          })
+                        : t('invoice.produce.info.paymentDueBy.content')),
                 okText: t('event.action.produceInvoices'),
             },
         )
@@ -150,6 +165,27 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
         deps: [event.id, mayReadTotals],
     })
 
+    // Stand der Kasse (nur wer Rechnungen erstellt): Die Bankverbindung entscheidet, ob der Lauf geht.
+    const mayProduce = checkPrivilege(createInvoiceGlobal)
+    const {data: assignedBank} = useFetch(
+        signal => getAssignedBankAccount({signal, query: {event: event.id}}),
+        {preCondition: () => mayProduce && !event.test, deps: [event.id, mayProduce, event.test]},
+    )
+    const status = mayProduce
+        ? cashStatus({
+              test: event.test ?? false,
+              producing: producing || Boolean(data?.producing),
+              registrationCount: event.registrationCount ?? 0,
+              bankAccount: assignedBank ? payeeState(assignedBank).effective !== null : null,
+              registrationAvailableTo: event.registrationAvailableTo,
+              lateRegistrationAvailableTo: event.lateRegistrationAvailableTo,
+              invoicesProduced: event.invoicesProduced,
+              lateInvoicesProduced: event.lateInvoicesProduced,
+              hasLateRegistrations: event.hasLateRegistrations,
+          })
+        : null
+    const tone = status ? cashStatusTone(status) : 'info'
+
     useEffect(() => {
         if (!data?.producing || totalsPending) return
         const timer = setTimeout(reloadInvoicingInfo, 5000)
@@ -157,7 +193,40 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
     }, [data?.producing, totalsPending, reloadInvoicingInfo])
     return (
         <Stack spacing={{xs: 2, sm: 3}}>
-            {event.test && <Alert severity={'warning'}>{t('testEvent.noInvoices')}</Alert>}
+            {event.test && !status && (
+                <Alert severity={'warning'}>{t('testEvent.noInvoices')}</Alert>
+            )}
+            {status && (
+                <Alert
+                    severity={tone === 'warning' ? 'warning' : 'info'}
+                    action={
+                        status === 'noBank' || status === 'noDeadline' ? (
+                            <ButtonLink
+                                {...(status === 'noBank' ? cashSettings : registrationSettings)}
+                                variant={'outlined'}
+                                color={'inherit'}
+                                size={'small'}
+                                sx={{whiteSpace: 'nowrap', cursor: 'pointer'}}>
+                                {t(`invoice.statusAction.${status}`)}
+                            </ButtonLink>
+                        ) : undefined
+                    }>
+                    {status === 'test'
+                        ? t('testEvent.noInvoices')
+                        : t(`invoice.status.${status}`, {
+                              count: event.registrationCount ?? 0,
+                              date: event.registrationAvailableTo
+                                  ? formatDueDate(event.registrationAvailableTo, t('format.date'))
+                                  : '',
+                              lateDate: event.lateRegistrationAvailableTo
+                                  ? formatDueDate(
+                                        event.lateRegistrationAvailableTo,
+                                        t('format.date'),
+                                    )
+                                  : '',
+                          })}
+                </Alert>
+            )}
             {totalsError && totalsError.status !== 404 && (
                 <ErrorState dense onRetry={reloadInvoicingInfo} />
             )}
@@ -196,21 +265,30 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                 listName={t('invoice.invoices')}
                 // Der Verein soll wissen, wann eine Rechnung kommt, statt „keine Einträge“ zu lesen.
                 emptyState={
-                    user.checkPrivilege(readInvoiceGlobal)
-                        ? undefined
-                        : {
-                              title: t('invoice.club.empty.title'),
-                              description: t('invoice.club.empty.description'),
-                          }
+                    event.test
+                        ? // In einer Testveranstaltung entstehen nie Rechnungen (Hinweis oben).
+                          {title: t('invoice.office.empty.title')}
+                        : user.checkPrivilege(readInvoiceGlobal)
+                          ? {
+                                title: t('invoice.office.empty.title'),
+                                description: t('invoice.office.empty.description'),
+                            }
+                          : {
+                                title: t('invoice.club.empty.title'),
+                                description: t('invoice.club.empty.description'),
+                            }
                 }
                 hints={
-                    checkPrivilege(createInvoiceGlobal)
+                    mayProduce
                         ? [
-                              t('invoice.tableHint.1'),
-                              // Wer die Kataloge pflegt, sagt der Hinweis allen; den Weg dorthin
-                              // bekommt nur, wer beim Ausrichter Vorlagen schreibt (R-38).
+                              // Der Stand oben nennt den nächsten Schritt; hier nur, wo die
+                              // Angaben der Rechnung herkommen.
                               <>
-                                  {t('invoice.tableHint.2')}
+                                  {t('invoice.tableHint.5')}
+                                  <InlineLink {...cashSettings}>
+                                      {t('invoice.tableHint.6')}
+                                  </InlineLink>
+                                  {t('invoice.tableHint.7')}
                                   {checkPrivilege(updateTemplateGlobal) && (
                                       <>
                                           {' '}
@@ -221,13 +299,6 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                                           </InlineLink>
                                       </>
                                   )}
-                              </>,
-                              <>
-                                  {t('invoice.tableHint.5')}
-                                  <InlineLink {...cashSettings}>
-                                      {t('invoice.tableHint.6')}
-                                  </InlineLink>
-                                  {t('invoice.tableHint.7')}
                               </>,
                           ]
                         : undefined
@@ -240,9 +311,10 @@ const InvoicesTab = ({event, reloadEvent}: Props) => {
                     })
                 }
                 customTableActions={
-                    checkPrivilege(createInvoiceGlobal) ? (
+                    mayProduce ? (
                         <SelectionMenu
                             disabled={event.test || producing || data?.producing}
+                            variant={tone === 'action' ? 'contained' : 'outlined'}
                             anchor={{
                                 button: {
                                     vertical: 'bottom',

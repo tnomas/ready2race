@@ -21,6 +21,7 @@ import {duplicateEvent} from '@api/sdk.gen.ts'
 import {EventDto} from '@api/types.gen.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {useFeedback} from '@utils/hooks.ts'
+import {isPastDay} from './eventListLogic.ts'
 import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
 import {
     canDuplicate,
@@ -111,6 +112,11 @@ export const DuplicateEventDialog = ({
                         }
                         onChange={e => setForm(old => ({...old, firstDay: e.target.value}))}
                     />
+                    {/* Wer das Datum der Quelle stehen lässt, bekommt eine Kopie in der Vergangenheit:
+                        Meldezeitraum und Zeitplan liegen dann schon hinter ihm. */}
+                    {isPastDay(form.firstDay) && (
+                        <Alert severity={'warning'}>{t('duplicateEvent.pastDay')}</Alert>
+                    )}
                     <div>
                         <FormControlLabel
                             sx={{m: 0, minHeight: 44}}

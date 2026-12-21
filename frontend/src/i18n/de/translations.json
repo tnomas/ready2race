@@ -18,6 +18,7 @@
     "band": "{{label}} – Daten können jederzeit gelöscht werden"
   },
   "duplicateEvent": {
+    "pastDay": "Dieser Tag liegt in der Vergangenheit: Meldezeitraum und Zeitplan der Kopie wären schon abgelaufen. Für die nächste Ausgabe das neue Datum wählen; zum reinen Üben darf es so bleiben.",
     "success": "„{{name}}“ ist angelegt. Bitte Termine und Meldezeitraum prüfen.",
     "excludedWithRegistrations": "Läufe und Ergebnisse, Rechnungen, das Team der Veranstaltung, Geräte-Links, Materialanfragen und Dokumente.",
     "includedWithRegistrations": "Einstellungen und Apps, Tage, Wettkämpfe mit Gebühren und Rundenaufbau, alle Meldungen, Zeitplan, Zeitnahme, Boards, Livestream-Szenen, Aufgaben, Schichten und Materialangebote.",
@@ -894,6 +895,7 @@
   },
   "event": {
     "list": {
+      "yourRole": "Ihre Rolle",
       "entries_other": "{{count}} Meldungen",
       "entries_one": "{{count}} Meldung",
       "state": "Stand"
@@ -2194,7 +2196,30 @@
         "discard": "Verwerfen",
         "resumed": "Ihre Eingaben sind wieder da. Abgesendet ist die Meldung erst mit „Meldung absenden“ im letzten Schritt."
       },
-      "helpLink": "Schritt für Schritt erklärt"
+      "helpLink": "Schritt für Schritt erklärt",
+      "raceDay": {
+        "title": "Am Renntag",
+        "timeFormat": "dd.MM. HH:mm",
+        "intro": {
+          "soon": "Die Veranstaltung beginnt in Kürze. Sobald sie die Läufe eingeteilt hat, stehen hier die Starts Ihrer Boote.",
+          "running": "Die Veranstaltung läuft. Zeiten können sich am Tag verschieben; der Zeitplan zeigt den aktuellen Stand.",
+          "over": "Die Veranstaltung ist vorbei. Hier stehen die Ergebnisse Ihrer Boote."
+        },
+        "starts": "Nächste Starts Ihrer Boote",
+        "noStarts": "Für Ihre Boote steht gerade kein Start an.",
+        "startLine": "{{crew}} · Startnr. {{number}}",
+        "more_one": "und {{count}} weiterer Start im Zeitplan",
+        "more_other": "und {{count}} weitere Starts im Zeitplan",
+        "results": "Ergebnisse Ihrer Boote",
+        "outcome": {
+          "noTime": "ohne Zeit",
+          "failed": "nicht gewertet",
+          "deregistered": "abgemeldet",
+          "pending": "Ergebnis folgt"
+        },
+        "toSchedule": "Ganzer Zeitplan",
+        "toResults": "Alle Ergebnisse"
+      }
     },
     "participants": "Teilnehmende",
     "tabs": {
@@ -3032,6 +3057,38 @@
       }
     },
     "boards": {
+      "template": {
+        "label": "Vorlage",
+        "dock": {
+          "name": "Am Steg",
+          "description": "Im Rennen, als Nächstes, letztes Ergebnis"
+        },
+        "program": {
+          "name": "Tagesprogramm",
+          "description": "Programm groß, daneben Uhr und Verspätung"
+        },
+        "results": {
+          "name": "Ergebnisse",
+          "description": "Jüngstes Ergebnis und die letzten als Liste"
+        },
+        "blank": {
+          "name": "Eine Kachel",
+          "description": "Nur der aktuelle Lauf – alles Weitere selbst bauen"
+        }
+      },
+      "repeated": "Mehrere Kacheln zeigen dasselbe: {{what}}. Geben Sie jeder Kachel eine eigene Position oder einen anderen Inhalt.",
+      "content": {
+        "current": "Im Rennen",
+        "next": "Als Nächstes",
+        "previous": "Letztes Ergebnis"
+      },
+      "card": {
+        "shows": "Zeigt: {{what}}",
+        "toScreen": "Auf einen Bildschirm bringen",
+        "preview": "Ansehen",
+        "more": "Weitere Aktionen für „{{name}}“",
+        "repeated": "Mehrere Kacheln zeigen dasselbe – bitte bearbeiten."
+      },
       "sequence": {
         "armed": "Startsequenz scharf",
         "startsIn": "Start in {{time}}",
@@ -3082,6 +3139,8 @@
         }
       },
       "element": {
+        "offsetAfter_one": "Als Nächstes (1 danach)",
+        "offsetBefore_one": "Letztes Ergebnis (1 davor)",
         "type": {
           "label": "Elementtyp",
           "match": "Lauf",
@@ -3094,7 +3153,7 @@
           "stream": "Livestream-Overlay"
         },
         "offset": "Position",
-        "offsetCurrent": "Aktueller Lauf",
+        "offsetCurrent": "Im Rennen (aktueller Lauf)",
         "offsetBefore": "{{count}} davor",
         "offsetAfter": "{{count}} danach",
         "showCrew": "Besatzung zeigen",
@@ -3197,7 +3256,7 @@
       "display": {
         "unauthorized": {
           "title": "Diese Anzeige ist nicht freigegeben",
-          "hint": "Link mit Token anfordern oder anmelden. Den Link gibt es in der Board-Verwaltung der Veranstaltung unter „Link teilen“."
+          "hint": "Dieser Bildschirm braucht den Link des Boards. Den gibt es in der Veranstaltung unter Anzeigen › Boards mit „Auf einen Bildschirm bringen“."
         }
       },
       "material": {
@@ -3239,7 +3298,7 @@
         },
         "trialMode": {
           "hint": "Speist die Szene mit einem simulierten Demo-Rennen, ohne echte Daten zu berühren.",
-          "error": "Testmodus konnte nicht umgeschaltet werden."
+          "error": "Probemodus konnte nicht umgeschaltet werden."
         },
         "share": {
           "title": "Szene „{{name}}“ teilen",
@@ -3301,6 +3360,7 @@
         }
       },
       "director": {
+        "shareLinkHint": "Als Browserquelle in Wirecast oder OBS einfügen. Der Link braucht keine Anmeldung.",
         "title": "Regie",
         "program": "Programm",
         "programHint": "Was die Bühne jetzt sendet",
@@ -3312,7 +3372,7 @@
         "forceHint": "Ohne Inhalt blendet Erzwingen nichts ein.",
         "sceneGone": "Diese Szene gibt es nicht mehr — sie wurde gelöscht oder gehört zu einer anderen Veranstaltung.",
         "health": {
-          "live": "Live",
+          "live": "Verbunden",
           "connecting": "Verbinde …",
           "stale": "Seit {{seconds}} s ohne Daten"
         },
@@ -3333,8 +3393,8 @@
           "unresolved": "Der gewählte Lauf hat hier keinen Inhalt."
         },
         "trial": {
-          "title": "Testmodus",
-          "chip": "Testmodus",
+          "title": "Probemodus",
+          "chip": "Probemodus",
           "off": "Aus – die Bühne zeigt echte Daten.",
           "on": "An – die Bühne zeigt einen Demo-Lauf, keine echten Daten.",
           "retrigger": "Phase erneut auslösen",
@@ -3373,8 +3433,8 @@
               "hint": "Nur Tagesprogramm und Streckenbild"
             }
           },
-          "confirmOn": "Testmodus einschalten? Die Bühne dieser Szene zeigt dann einen Demo-Lauf statt echter Daten – auch im laufenden Stream.",
-          "confirmOk": "Testmodus einschalten"
+          "confirmOn": "Probemodus einschalten? Die Bühne dieser Szene zeigt dann einen Demo-Lauf statt echter Daten – auch im laufenden Stream.",
+          "confirmOk": "Probemodus einschalten"
         }
       },
       "panel": {
@@ -3385,7 +3445,7 @@
           "stale": "Szene „{{name}}“ seit {{seconds}} s ohne Daten"
         },
         "trialMode": {
-          "activeWarning": "Testmodus aktiv — diese Szene zeigt ein simuliertes Demo-Rennen, keine echten Daten."
+          "activeWarning": "Probemodus aktiv — diese Szene zeigt ein simuliertes Demo-Rennen, keine echten Daten."
         },
         "status": {
           "onAir": "On Air",
@@ -4057,6 +4117,28 @@
     }
   },
   "invoice": {
+    "office": {
+      "empty": {
+        "description": "Sie entstehen nach dem Meldeschluss mit „Rechnungen erstellen“ – je Verein eine.",
+        "title": "Noch keine Rechnungen"
+      }
+    },
+    "statusAction": {
+      "noDeadline": "Meldezeitraum festlegen",
+      "noBank": "Bankverbindung wählen"
+    },
+    "status": {
+      "done": "Alle Rechnungen sind erstellt. Geht eine Zahlung ein, haken Sie die Rechnung in der Liste als bezahlt ab.",
+      "lateReady": "Die Nachmeldung ist geschlossen. „Rechnungen erstellen“ › Nachmeldungen rechnet die Nachmeldungen ab.",
+      "lateOpen": "Die Rechnungen für die Meldungen sind erstellt. Nachmeldungen sind noch bis {{lateDate}} möglich; ihre Rechnungen erstellen Sie danach.",
+      "ready_other": "Der Meldeschluss ist vorbei: {{count}} Vereine haben gemeldet. „Rechnungen erstellen“ rechnet alle in einem Lauf ab und verschickt die Rechnungen per E-Mail.",
+      "ready_one": "Der Meldeschluss ist vorbei: {{count}} Verein hat gemeldet. „Rechnungen erstellen“ rechnet ab und verschickt die Rechnung per E-Mail.",
+      "noRegistrations": "Der Meldeschluss ist vorbei, es gibt aber keine Meldungen. Es ist nichts abzurechnen.",
+      "ongoing": "Der Meldezeitraum läuft bis {{date}}. Rechnungen erstellen Sie danach – in einem Lauf für alle Vereine.",
+      "noDeadline": "Es ist kein Meldeschluss festgelegt. Rechnungen entstehen erst nach dem Meldeschluss.",
+      "noBank": "Es fehlt die Bankverbindung. Ohne sie lassen sich keine Rechnungen erstellen.",
+      "producing": "Die Rechnungen werden gerade erstellt und verschickt. Das kann einige Minuten dauern; die Liste füllt sich von selbst."
+    },
     "invoice": "Rechnung",
     "invoices": "Rechnungen",
     "download": "Herunterladen",
@@ -4066,18 +4148,20 @@
     "amount": "Rechnungsbetrag",
     "paid": "Bezahlt",
     "tableHint": {
-      "1": "Rechnungen können hier einmalig für alle Meldungen eines Events erstellt werden.",
-      "2": "Bankverbindungen und Kontaktinformationen für Rechnungen legt die Leitung des Ausrichters unter Vorlagen: Regattabüro › Finanzen & Kontakte an.",
-      "3": "Zu den Vorlagen",
-      "5": "Welche Bankverbindung und welcher Kontakt auf den Rechnungen stehen, legen Sie unter ",
+      "3": "Vorgaben des Ausrichters pflegen",
+      "5": "Bankverbindung und Kontakt der Rechnungen wählen Sie unter ",
       "6": "Einstellungen › Kasse",
-      "7": " fest; ohne eigene Wahl gilt die Vorgabe des Ausrichters. Ohne beides lassen sich keine Rechnungen erstellen."
+      "7": "; ohne eigene Wahl gilt die Vorgabe des Ausrichters."
     },
     "action": {
       "setPaid": "Zahlungseingang feststellen",
       "setNotPaid": "Zahlungseingang zurücknehmen"
     },
     "produce": {
+      "confirm": {
+        "effect": "Jeder Verein bekommt eine Rechnung über seine Gebühren, per E-Mail an die Konten des Vereins. Der Lauf lässt sich nicht wiederholen oder zurücknehmen.",
+        "title": "Rechnungen für {{type}} erstellen?"
+      },
       "for": "für {{type}}",
       "type": {
         "REGULAR": "Meldungen",
@@ -4092,12 +4176,12 @@
       },
       "success": "Rechnungen werden erstellt und per E-Mail verschickt. Dies kann einige Minuten dauern.",
       "error": {
-        "NO_ASSIGNED_PAYEE_INFORMATION": "Bitte fügen Sie einen Zahlungsempfänger hinzu.",
-        "NO_ASSIGNED_CONTACT_INFORMATION": "Bitte fügen Sie Kontaktinformationen (Absender) hinzu.",
-        "INVOICES_ALREADY_PRODUCED": "Das Erstellen der Rechnungen wurde bereits begonnen.",
+        "NO_ASSIGNED_PAYEE_INFORMATION": "Es fehlt die Bankverbindung. Wählen Sie eine unter Einstellungen › Kasse, oder hinterlegen Sie beim Ausrichter eine Vorgabe.",
+        "NO_ASSIGNED_CONTACT_INFORMATION": "Es fehlt der Kontakt (Absender der Rechnung). Wählen Sie einen unter Einstellungen › Kasse, oder hinterlegen Sie beim Ausrichter eine Vorgabe.",
+        "INVOICES_ALREADY_PRODUCED": "Diese Rechnungen sind schon erstellt. Je Art gibt es nur einen Lauf.",
         "EVENT_REGISTRATION_ONGOING": "Rechnungen können erst nach Meldeschluss erstellt werden.",
         "NO_LATE_REGISTRATIONS": "Es sind keine Nachmeldungen vorhanden.",
-        "MISSING_DEADLINE": "Lege zuerst in den Veranstaltungseinstellungen den zugehörigen Meldeschluss fest."
+        "MISSING_DEADLINE": "Legen Sie zuerst unter Einstellungen › Meldungen den zugehörigen Meldeschluss fest."
       }
     },
     "bank": {
@@ -5052,7 +5136,7 @@
   },
   "catererTransaction": {
     "catererTransaction": "Caterer Transaktion",
-    "catererTransactions": "Caterer Transaktionen",
+    "catererTransactions": "Caterer-Transaktionen",
     "catererName": "Caterer",
     "userName": "Benutzer",
     "price": "Betrag",
@@ -5565,6 +5649,18 @@
     }
   },
   "speaker": {
+    "day": {
+      "empty": "Noch keine Läufe im Programm.",
+      "allFinished_one": "Der eine Lauf ist beendet – nichts steht mehr an.",
+      "allFinished_other": "Alle {{count}} Läufe sind beendet – nichts steht mehr an.",
+      "idle": "Gerade läuft nichts. Der nächste Lauf hat noch keine Startzeit.",
+      "inMinutes": "in {{minutes, humanDuration}}"
+    },
+    "header": {
+      "showTimeline": "Zeitstrahl einblenden",
+      "hideTimeline": "Zeitstrahl ausblenden",
+      "reload": "Alle Daten neu laden"
+    },
     "title": "Sprecher-Board",
     "subtitle": "Interaktives Board für Regatta-Sprecher:innen",
     "selectEvent": "Veranstaltung auswählen",
@@ -5580,8 +5676,8 @@
       "results": "Ergebnisse"
     },
     "status": {
-      "UPCOMING": "Ausstehend",
-      "RUNNING": "Live",
+      "UPCOMING": "Anstehend",
+      "RUNNING": "Läuft",
       "FINISHED": "Beendet",
       "liveShort": "LIVE",
       "CANCELLED": "Abgesagt",
@@ -5597,6 +5693,8 @@
       "now": "Jetzt"
     },
     "program": {
+      "filterLabel": "Nur zeigen:",
+      "legend": "🔁 startet noch in einem anderen Lauf · 🥇🥈🥉 Medaille an diesem Wochenende",
       "searchPlaceholder": "Suche: Rennen, Verein, Name …",
       "all": "Alle",
       "status": "Status",
@@ -5645,8 +5743,8 @@
       "scale": "Größe",
       "colors": "Status-Farben",
       "color": {
-        "upcoming": "Ausstehend",
-        "running": "Live",
+        "upcoming": "Anstehend",
+        "running": "Läuft",
         "finished": "Beendet",
         "now": "Jetzt-Linie / Warnungen"
       },
@@ -5656,6 +5754,7 @@
       "showMaterial": "Material immer zeigen"
     },
     "dashboard": {
+      "followingLive": "Folgt dem Geschehen",
       "detailsTitle": "Laufdetails",
       "noSelection": "Kein Lauf gewählt — links im Programm einen Lauf anklicken oder „Live folgen\" einschalten.",
       "followLive": "Live folgen"
@@ -5762,6 +5861,15 @@
       "subtitle": "Veranstaltungen, zu denen der Anbieter eingeladen ist"
     },
     "dashboard": {
+      "subtitleProvider": "{{name}} · Anfragen, Zuteilung und Schäden dieser Veranstaltung",
+      "closed": "Vergabe geschlossen",
+      "work": {
+        "requests_one": "{{count}} Anfrage wartet auf Entscheidung",
+        "requests_other": "{{count}} Anfragen warten auf Entscheidung",
+        "assignment_one": "{{count}} Zuteilung offen",
+        "assignment_other": "{{count}} Zuteilungen offen",
+        "none": "Nichts zu tun"
+      },
       "tabs": {
         "requests": "Anfragen",
         "assignment": "Zuteilung"
@@ -5844,6 +5952,8 @@
       }
     },
     "requests": {
+      "noneYet": "Noch hat kein Verein Material angefragt.",
+      "noneYetHint": "Anfragen erscheinen hier, sobald ein Verein bei seiner Meldung ein Angebot wählt.",
       "reload": "Aktualisieren",
       "filterAll": "Alle",
       "filterType": "Materialart",

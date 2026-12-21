@@ -18,6 +18,7 @@
     "band": "{{label}} – data may be deleted at any time"
   },
   "duplicateEvent": {
+    "pastDay": "This day is in the past: the entry period and schedule of the copy would already be over. Choose the new date for the next edition; for pure practice it may stay as it is.",
     "success": "“{{name}}” has been created. Please check the dates and the entry period.",
     "excludedWithRegistrations": "Races and results, invoices, the event's team, device links, equipment requests and documents.",
     "includedWithRegistrations": "Settings and apps, days, competitions with fees and round structure, all entries, schedule, timing, boards, live stream scenes, tasks, shifts and equipment offers.",
@@ -894,6 +895,7 @@
   },
   "event": {
     "list": {
+      "yourRole": "Your role",
       "entries_other": "{{count}} entries",
       "entries_one": "{{count}} entry",
       "state": "Status"
@@ -2194,7 +2196,30 @@
         "discard": "Discard",
         "resumed": "Your input is back. The entry is only submitted with “Submit entry” in the last step."
       },
-      "helpLink": "Explained step by step"
+      "helpLink": "Explained step by step",
+      "raceDay": {
+        "title": "On race day",
+        "timeFormat": "dd MMM HH:mm",
+        "intro": {
+          "soon": "The event starts soon. Once the races have been drawn, the starts of your boats appear here.",
+          "running": "The event is under way. Times can shift during the day; the schedule shows the current state.",
+          "over": "The event is over. Here are the results of your boats."
+        },
+        "starts": "Next starts of your boats",
+        "noStarts": "No start is coming up for your boats right now.",
+        "startLine": "{{crew}} · start no. {{number}}",
+        "more_one": "and {{count}} more start in the schedule",
+        "more_other": "and {{count}} more starts in the schedule",
+        "results": "Results of your boats",
+        "outcome": {
+          "noTime": "no time",
+          "failed": "not ranked",
+          "deregistered": "withdrawn",
+          "pending": "result to follow"
+        },
+        "toSchedule": "Full schedule",
+        "toResults": "All results"
+      }
     },
     "participants": "Participants",
     "tabs": {
@@ -3032,6 +3057,38 @@
       }
     },
     "boards": {
+      "template": {
+        "label": "Template",
+        "dock": {
+          "name": "At the dock",
+          "description": "Racing now, up next, latest result"
+        },
+        "program": {
+          "name": "Day programme",
+          "description": "Programme large, clock and delay beside it"
+        },
+        "results": {
+          "name": "Results",
+          "description": "Latest result and the recent ones as a list"
+        },
+        "blank": {
+          "name": "One tile",
+          "description": "Only the current race – build the rest yourself"
+        }
+      },
+      "repeated": "Several tiles show the same thing: {{what}}. Give each tile its own position or different content.",
+      "content": {
+        "current": "Racing now",
+        "next": "Up next",
+        "previous": "Latest result"
+      },
+      "card": {
+        "shows": "Shows: {{what}}",
+        "toScreen": "Put on a screen",
+        "preview": "View",
+        "more": "More actions for “{{name}}”",
+        "repeated": "Several tiles show the same thing – please edit."
+      },
       "sequence": {
         "armed": "Start sequence armed",
         "startsIn": "Start in {{time}}",
@@ -3082,6 +3139,8 @@
         }
       },
       "element": {
+        "offsetAfter_one": "Up next (1 after)",
+        "offsetBefore_one": "Latest result (1 before)",
         "type": {
           "label": "Element type",
           "match": "Match",
@@ -3197,7 +3256,7 @@
       "display": {
         "unauthorized": {
           "title": "This display is not shared",
-          "hint": "Request a link with a token, or log in. The link is available in the event’s board administration under “Share link”."
+          "hint": "This screen needs the link of the board. You get it in the event under Displays › Boards with “Put on a screen”."
         }
       },
       "material": {
@@ -3301,6 +3360,7 @@
         }
       },
       "director": {
+        "shareLinkHint": "Add as a browser source in Wirecast or OBS. The link needs no login.",
         "title": "Director",
         "program": "Program",
         "programHint": "What the stage is sending right now",
@@ -3312,7 +3372,7 @@
         "forceHint": "Forcing on shows nothing without content.",
         "sceneGone": "This scene no longer exists — it was deleted or belongs to another event.",
         "health": {
-          "live": "Live",
+          "live": "Connected",
           "connecting": "Connecting …",
           "stale": "No data for {{seconds}} s"
         },
@@ -4057,6 +4117,28 @@
     }
   },
   "invoice": {
+    "office": {
+      "empty": {
+        "description": "They are produced after the entry deadline with “Produce invoices” – one per club.",
+        "title": "No invoices yet"
+      }
+    },
+    "statusAction": {
+      "noDeadline": "Set entry period",
+      "noBank": "Choose bank details"
+    },
+    "status": {
+      "done": "All invoices have been produced. When a payment arrives, mark the invoice in the list as paid.",
+      "lateReady": "Late entry is closed. “Produce invoices” › Late entries bills the late entries.",
+      "lateOpen": "The invoices for the entries have been produced. Late entries are possible until {{lateDate}}; you produce their invoices afterwards.",
+      "ready_other": "The entry deadline has passed: {{count}} clubs have entered. “Produce invoices” bills them all in one run and sends the invoices by e-mail.",
+      "ready_one": "The entry deadline has passed: {{count}} club has entered. “Produce invoices” bills it and sends the invoice by e-mail.",
+      "noRegistrations": "The entry deadline has passed, but there are no entries. There is nothing to invoice.",
+      "ongoing": "The entry period runs until {{date}}. You produce the invoices afterwards – in one run for all clubs.",
+      "noDeadline": "No entry deadline is set. Invoices are produced only after the entry deadline.",
+      "noBank": "The bank details are missing. Without them no invoices can be produced.",
+      "producing": "The invoices are being produced and sent. This can take a few minutes; the list fills by itself."
+    },
     "invoice": "Invoice",
     "invoices": "Invoices",
     "download": "Download",
@@ -4066,18 +4148,20 @@
     "amount": "Amount",
     "paid": "Paid",
     "tableHint": {
-      "1": "Invoices can be produced here once for all registrations of a event.",
-      "2": "Bank accounts and contact information for invoices are created by the organizer's management under Templates: race office › Finance & contacts.",
-      "3": "Go to templates",
-      "5": "Which bank account and contact appear on the invoices is set under ",
+      "3": "Maintain the organizer's defaults",
+      "5": "Choose the bank details and contact of the invoices under ",
       "6": "Settings › Finance",
-      "7": "; without a choice of its own the organizer's default applies. Without both, no invoices can be produced."
+      "7": "; without a choice of its own the organizer's default applies."
     },
     "action": {
       "setPaid": "Confirm receipt of payment",
       "setNotPaid": "Cancel payment receipt"
     },
     "produce": {
+      "confirm": {
+        "effect": "Each club receives an invoice for its fees, by e-mail to the club's accounts. The run cannot be repeated or undone.",
+        "title": "Produce invoices for {{type}}?"
+      },
       "for": "for {{type}}",
       "type": {
         "REGULAR": "Registrations",
@@ -4092,12 +4176,12 @@
       },
       "success": "Invoices will be produced and sent via email. This may take some minutes.",
       "error": {
-        "NO_ASSIGNED_PAYEE_INFORMATION": "Please assign valid payee information.",
-        "NO_ASSIGNED_CONTACT_INFORMATION": "Please assign valid contact information.",
-        "INVOICES_ALREADY_PRODUCED": "Producing invoices was already started.",
+        "NO_ASSIGNED_PAYEE_INFORMATION": "The bank details are missing. Choose them under Settings › Finance, or set a default with the organizer.",
+        "NO_ASSIGNED_CONTACT_INFORMATION": "The contact (sender of the invoice) is missing. Choose one under Settings › Finance, or set a default with the organizer.",
+        "INVOICES_ALREADY_PRODUCED": "These invoices have already been produced. There is only one run per type.",
         "EVENT_REGISTRATION_ONGOING": "Invoices can only be created after registration closes.",
         "NO_LATE_REGISTRATIONS": "There are no late registrations available.",
-        "MISSING_DEADLINE": "Set the corresponding registration deadline in event settings first."
+        "MISSING_DEADLINE": "First set the corresponding entry deadline under Settings › Entries."
       }
     },
     "bank": {
@@ -5053,7 +5137,7 @@
   },
   "catererTransaction": {
     "catererTransaction": "Caterer Transaction",
-    "catererTransactions": "Caterer Transactions",
+    "catererTransactions": "Caterer transactions",
     "catererName": "Caterer",
     "userName": "User",
     "price": "Amount",
@@ -5566,6 +5650,18 @@
     }
   },
   "speaker": {
+    "day": {
+      "empty": "No races in the programme yet.",
+      "allFinished_one": "The one race is finished – nothing else is scheduled.",
+      "allFinished_other": "All {{count}} races are finished – nothing else is scheduled.",
+      "idle": "Nothing is running. The next race has no start time yet.",
+      "inMinutes": "in {{minutes, humanDuration}}"
+    },
+    "header": {
+      "showTimeline": "Show timeline",
+      "hideTimeline": "Hide timeline",
+      "reload": "Reload all data"
+    },
     "title": "Speaker Board",
     "subtitle": "Interactive board for regatta announcers",
     "selectEvent": "Select an event",
@@ -5598,6 +5694,8 @@
       "now": "Now"
     },
     "program": {
+      "filterLabel": "Show only:",
+      "legend": "🔁 also starts in another race · 🥇🥈🥉 medal this weekend",
       "searchPlaceholder": "Search: race, club, name …",
       "all": "All",
       "status": "Status",
@@ -5657,6 +5755,7 @@
       "showMaterial": "Always show material"
     },
     "dashboard": {
+      "followingLive": "Following live",
       "detailsTitle": "Race details",
       "noSelection": "No race selected — pick one in the program on the left or enable \"Follow live\".",
       "followLive": "Follow live"
@@ -5763,6 +5862,15 @@
       "subtitle": "Events the provider is invited to"
     },
     "dashboard": {
+      "subtitleProvider": "{{name}} · requests, assignment and damage for this event",
+      "closed": "Allocation closed",
+      "work": {
+        "requests_one": "{{count}} request awaits a decision",
+        "requests_other": "{{count}} requests await a decision",
+        "assignment_one": "{{count}} assignment open",
+        "assignment_other": "{{count}} assignments open",
+        "none": "Nothing to do"
+      },
       "tabs": {
         "requests": "Requests",
         "assignment": "Assignment"
@@ -5845,6 +5953,8 @@
       }
     },
     "requests": {
+      "noneYet": "No club has requested equipment yet.",
+      "noneYetHint": "Requests appear here as soon as a club picks an offer in its entry.",
       "reload": "Reload",
       "filterAll": "All",
       "filterType": "Material type",

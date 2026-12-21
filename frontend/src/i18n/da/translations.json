@@ -18,6 +18,7 @@
     "band": "{{label}} – data kan slettes når som helst"
   },
   "duplicateEvent": {
+    "pastDay": "Denne dag ligger i fortiden: Kopiens tilmeldingsperiode og tidsplan ville allerede være udløbet. Vælg den nye dato til næste udgave; til ren øvelse kan den blive stående.",
     "success": "„{{name}}“ er oprettet. Tjek venligst datoer og tilmeldingsperiode.",
     "excludedWithRegistrations": "Løb og resultater, fakturaer, arrangementets team, enhedslinks, materialeforespørgsler og dokumenter.",
     "includedWithRegistrations": "Indstillinger og apps, dage, konkurrencer med gebyrer og rundeopbygning, alle tilmeldinger, tidsplan, tidtagning, boards, livestream-scener, opgaver, vagter og materialetilbud.",
@@ -894,6 +895,7 @@
   },
   "event": {
     "list": {
+      "yourRole": "Din rolle",
       "entries_other": "{{count}} tilmeldinger",
       "entries_one": "{{count}} tilmelding",
       "state": "Status"
@@ -2194,7 +2196,30 @@
         "discard": "Kassér",
         "resumed": "Det, du indtastede, er tilbage. Tilmeldingen er først sendt med „Send tilmelding“ i sidste trin."
       },
-      "helpLink": "Forklaret trin for trin"
+      "helpLink": "Forklaret trin for trin",
+      "raceDay": {
+        "title": "På løbsdagen",
+        "timeFormat": "dd.MM. HH:mm",
+        "intro": {
+          "soon": "Arrangementet begynder snart. Når løbene er sat, står dine bådes starter her.",
+          "running": "Arrangementet er i gang. Tiderne kan rykke sig i løbet af dagen; tidsplanen viser den aktuelle status.",
+          "over": "Arrangementet er slut. Her står dine bådes resultater."
+        },
+        "starts": "Dine bådes næste starter",
+        "noStarts": "Der er lige nu ingen start på vej for dine både.",
+        "startLine": "{{crew}} · startnr. {{number}}",
+        "more_one": "og {{count}} start mere i tidsplanen",
+        "more_other": "og {{count}} starter mere i tidsplanen",
+        "results": "Dine bådes resultater",
+        "outcome": {
+          "noTime": "uden tid",
+          "failed": "ikke placeret",
+          "deregistered": "frameldt",
+          "pending": "resultat følger"
+        },
+        "toSchedule": "Hele tidsplanen",
+        "toResults": "Alle resultater"
+      }
     },
     "participants": "Deltagere",
     "tabs": {
@@ -3032,6 +3057,38 @@
       }
     },
     "boards": {
+      "template": {
+        "label": "Skabelon",
+        "dock": {
+          "name": "Ved broen",
+          "description": "I løb nu, næste, seneste resultat"
+        },
+        "program": {
+          "name": "Dagsprogram",
+          "description": "Programmet stort, ur og forsinkelse ved siden af"
+        },
+        "results": {
+          "name": "Resultater",
+          "description": "Seneste resultat og de foregående som liste"
+        },
+        "blank": {
+          "name": "Ét felt",
+          "description": "Kun det aktuelle løb – byg resten selv"
+        }
+      },
+      "repeated": "Flere felter viser det samme: {{what}}. Giv hvert felt sin egen position eller et andet indhold.",
+      "content": {
+        "current": "I løb nu",
+        "next": "Næste",
+        "previous": "Seneste resultat"
+      },
+      "card": {
+        "shows": "Viser: {{what}}",
+        "toScreen": "Vis på en skærm",
+        "preview": "Se",
+        "more": "Flere handlinger for ”{{name}}”",
+        "repeated": "Flere felter viser det samme – redigér venligst."
+      },
       "sequence": {
         "armed": "Startsekvens klar",
         "startsIn": "Start om {{time}}",
@@ -3082,6 +3139,8 @@
         }
       },
       "element": {
+        "offsetAfter_one": "Næste (1 efter)",
+        "offsetBefore_one": "Seneste resultat (1 før)",
         "type": {
           "label": "Elementtype",
           "match": "Løb",
@@ -3197,7 +3256,7 @@
       "display": {
         "unauthorized": {
           "title": "Denne visning er ikke frigivet",
-          "hint": "Bed om et link med token, eller log ind. Linket findes i stævnets board-administration under “Del link”."
+          "hint": "Denne skærm skal bruge boardets link. Det findes i stævnet under Skærme › Boards med ”Vis på en skærm”."
         }
       },
       "material": {
@@ -3301,6 +3360,7 @@
         }
       },
       "director": {
+        "shareLinkHint": "Indsæt som browserkilde i Wirecast eller OBS. Linket kræver ingen login.",
         "title": "Regi",
         "program": "Program",
         "programHint": "Det, scenen sender lige nu",
@@ -3312,7 +3372,7 @@
         "forceHint": "Uden indhold viser tvunget visning intet.",
         "sceneGone": "Denne scene findes ikke længere — den er slettet eller hører til et andet stævne.",
         "health": {
-          "live": "Live",
+          "live": "Forbundet",
           "connecting": "Forbinder …",
           "stale": "Ingen data i {{seconds}} s"
         },
@@ -4057,6 +4117,28 @@
     }
   },
   "invoice": {
+    "office": {
+      "empty": {
+        "description": "De oprettes efter tilmeldingsfristen med „Opret fakturaer“ – én pr. klub.",
+        "title": "Ingen fakturaer endnu"
+      }
+    },
+    "statusAction": {
+      "noDeadline": "Fastlæg tilmeldingsperiode",
+      "noBank": "Vælg bankforbindelse"
+    },
+    "status": {
+      "done": "Alle fakturaer er oprettet. Når en betaling går ind, markerer du fakturaen i listen som betalt.",
+      "lateReady": "Eftertilmeldingen er lukket. „Opret fakturaer“ › Eftertilmeldinger afregner eftertilmeldingerne.",
+      "lateOpen": "Fakturaerne for tilmeldingerne er oprettet. Eftertilmelding er mulig til {{lateDate}}; deres fakturaer opretter du derefter.",
+      "ready_other": "Tilmeldingsfristen er udløbet: {{count}} klubber har tilmeldt. „Opret fakturaer“ afregner alle i én kørsel og sender fakturaerne pr. e-mail.",
+      "ready_one": "Tilmeldingsfristen er udløbet: {{count}} klub har tilmeldt. „Opret fakturaer“ afregner og sender fakturaen pr. e-mail.",
+      "noRegistrations": "Tilmeldingsfristen er udløbet, men der er ingen tilmeldinger. Der er intet at fakturere.",
+      "ongoing": "Tilmeldingsperioden løber til {{date}}. Fakturaerne opretter du derefter – i én kørsel for alle klubber.",
+      "noDeadline": "Der er ikke fastlagt nogen tilmeldingsfrist. Fakturaer oprettes først efter fristen.",
+      "noBank": "Bankforbindelsen mangler. Uden den kan der ikke oprettes fakturaer.",
+      "producing": "Fakturaerne oprettes og sendes netop nu. Det kan tage nogle minutter; listen fyldes af sig selv."
+    },
     "invoice": "Faktura",
     "invoices": "Fakturaer",
     "download": "Download",
@@ -4066,18 +4148,20 @@
     "amount": "Fakturabeløb",
     "paid": "Betalt",
     "tableHint": {
-      "1": "Fakturaer kan oprettes her én gang for alle tilmeldinger til et arrangement.",
-      "2": "Bankforbindelser og kontaktoplysninger til fakturaer oprettes af arrangørens ledelse under Skabeloner: regattakontor › Økonomi & kontakter.",
-      "3": "Til skabelonerne",
-      "5": "Hvilken bankforbindelse og hvilken kontakt der står på fakturaerne, vælger du under ",
+      "3": "Vedligehold arrangørens standarder",
+      "5": "Bankforbindelse og kontakt på fakturaerne vælger du under ",
       "6": "Indstillinger › Kasse",
-      "7": "; uden eget valg gælder arrangørens standard. Uden begge kan der ikke oprettes fakturaer."
+      "7": "; uden eget valg gælder arrangørens standard."
     },
     "action": {
       "setPaid": "Registrér betaling",
       "setNotPaid": "Fortryd registreret betaling"
     },
     "produce": {
+      "confirm": {
+        "effect": "Hver klub får en faktura for sine gebyrer pr. e-mail til klubbens konti. Kørslen kan ikke gentages eller fortrydes.",
+        "title": "Opret fakturaer for {{type}}?"
+      },
       "for": "for {{type}}",
       "type": {
         "REGULAR": "Tilmeldinger",
@@ -4092,12 +4176,12 @@
       },
       "success": "Fakturaer oprettes og sendes via e-mail. Dette kan tage et par minutter.",
       "error": {
-        "NO_ASSIGNED_PAYEE_INFORMATION": "Tilføj venligst en betalingsmodtager.",
-        "NO_ASSIGNED_CONTACT_INFORMATION": "Tilføj venligst kontaktinformation (afsender).",
-        "INVOICES_ALREADY_PRODUCED": "Oprettelsen af fakturaer er allerede startet.",
+        "NO_ASSIGNED_PAYEE_INFORMATION": "Bankforbindelsen mangler. Vælg en under Indstillinger › Kasse, eller angiv en standard hos arrangøren.",
+        "NO_ASSIGNED_CONTACT_INFORMATION": "Kontakten (fakturaens afsender) mangler. Vælg en under Indstillinger › Kasse, eller angiv en standard hos arrangøren.",
+        "INVOICES_ALREADY_PRODUCED": "Disse fakturaer er allerede oprettet. Der er kun én kørsel pr. type.",
         "EVENT_REGISTRATION_ONGOING": "Fakturaer kan først oprettes efter tilmeldingsfristen.",
         "NO_LATE_REGISTRATIONS": "Der er ingen eftertilmeldinger tilgængelige.",
-        "MISSING_DEADLINE": "Angiv først den relevante tilmeldingsfrist i arrangementets indstillinger."
+        "MISSING_DEADLINE": "Angiv først den tilhørende tilmeldingsfrist under Indstillinger › Tilmeldinger."
       }
     },
     "bank": {
@@ -5566,6 +5650,18 @@
     }
   },
   "speaker": {
+    "day": {
+      "empty": "Endnu ingen løb i programmet.",
+      "allFinished_one": "Det ene løb er afsluttet – der er ikke mere på programmet.",
+      "allFinished_other": "Alle {{count}} løb er afsluttet – der er ikke mere på programmet.",
+      "idle": "Der kører intet lige nu. Det næste løb har endnu ingen starttid.",
+      "inMinutes": "om {{minutes, humanDuration}}"
+    },
+    "header": {
+      "showTimeline": "Vis tidslinje",
+      "hideTimeline": "Skjul tidslinje",
+      "reload": "Genindlæs alle data"
+    },
     "title": "Speaker-board",
     "subtitle": "Interaktivt board til regatta-speakere",
     "selectEvent": "Vælg et stævne",
@@ -5598,6 +5694,8 @@
       "now": "Nu"
     },
     "program": {
+      "filterLabel": "Vis kun:",
+      "legend": "🔁 starter også i et andet løb · 🥇🥈🥉 medalje i denne weekend",
       "searchPlaceholder": "Søg: løb, klub, navn …",
       "all": "Alle",
       "status": "Status",
@@ -5657,6 +5755,7 @@
       "showMaterial": "Vis altid materiel"
     },
     "dashboard": {
+      "followingLive": "Følger live",
       "detailsTitle": "Løbsdetaljer",
       "noSelection": "Intet løb valgt — vælg et i programmet til venstre eller slå \"Følg live\" til.",
       "followLive": "Følg live"
@@ -5763,6 +5862,15 @@
       "subtitle": "Arrangementer, som udbyderen er inviteret til"
     },
     "dashboard": {
+      "subtitleProvider": "{{name}} · forespørgsler, tildeling og skader ved dette stævne",
+      "closed": "Tildeling lukket",
+      "work": {
+        "requests_one": "{{count}} forespørgsel venter på afgørelse",
+        "requests_other": "{{count}} forespørgsler venter på afgørelse",
+        "assignment_one": "{{count}} tildeling åben",
+        "assignment_other": "{{count}} tildelinger åbne",
+        "none": "Intet at gøre"
+      },
       "tabs": {
         "requests": "Forespørgsler",
         "assignment": "Tildeling"
@@ -5845,6 +5953,8 @@
       }
     },
     "requests": {
+      "noneYet": "Ingen klub har endnu forespurgt om materiel.",
+      "noneYetHint": "Forespørgsler vises her, så snart en klub vælger et tilbud i sin tilmelding.",
       "reload": "Opdater",
       "filterAll": "Alle",
       "filterType": "Materieltype",
