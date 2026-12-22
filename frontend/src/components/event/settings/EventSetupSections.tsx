@@ -97,14 +97,16 @@ export const DocumentsHint = () => {
 }
 
 /**
- * Anbieter der Veranstaltung (nur mit aktiver Materialvermietung). Einladen und Ausladen prüft die
- * Liste selbst (UPDATE EVENT GLOBAL).
+ * Anbieter der Veranstaltung, in der Gruppe „Materialvermietung“ (ADR-0142). Einladen und Ausladen
+ * prüft die Liste selbst (UPDATE EVENT GLOBAL); der Anbieter sieht dort seine eigene Zeile.
  */
 export const ProvidersSection = ({editable}: {editable: boolean}) => {
     const {t} = useTranslation()
     const text = useSettingText()
     return (
-        <SettingSection title={t('settings.sections.providers')}>
+        <SettingSection
+            title={t('settings.sections.providers')}
+            description={t('settings.material.roles')}>
             <SettingsListRow
                 list={'providers'}
                 editable={editable}

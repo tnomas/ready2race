@@ -6,6 +6,9 @@ import {useFetch} from '@utils/hooks.ts'
 
 type Props = {
     providerId: string
+    /** Der Name, wenn die Seite ihn schon kennt - dann lädt der Hinweis den Anbieter nicht (das
+     * verlangte READ MATERIAL, das ein Ausrichter nicht hält). */
+    name?: string
     /** Entfernt `?provider=`, damit die Auswahl wieder erscheint. */
     onSwitch: () => void
 }
@@ -15,10 +18,11 @@ type Props = {
  * wird und ein Knopf zum Wechseln. Ohne ihn sah ein globales Konto nirgends, wessen Daten es vor
  * sich hat, und kam nur über die Seitenleiste zurück zur Auswahl.
  */
-const MaterialProviderSwitch = ({providerId, onSwitch}: Props) => {
+const MaterialProviderSwitch = ({providerId, name, onSwitch}: Props) => {
     const {t} = useTranslation()
     const {data} = useFetch(signal => getMaterialProvider({signal, path: {providerId}}), {
-        deps: [providerId],
+        preCondition: () => name === undefined,
+        deps: [providerId, name],
     })
 
     return (
@@ -26,7 +30,7 @@ const MaterialProviderSwitch = ({providerId, onSwitch}: Props) => {
             <Chip
                 size={'small'}
                 variant={'outlined'}
-                label={t('material.dashboard.providerShown', {name: data?.name ?? '…'})}
+                label={t('material.dashboard.providerShown', {name: name ?? data?.name ?? '…'})}
             />
             <Button
                 size={'small'}

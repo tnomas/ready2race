@@ -6102,7 +6102,8 @@
       "chooseProvider": "Bitte zuerst einen Anbieter auswählen.",
       "subtitle": "Anfragen, Zuteilung und Schäden dieser Veranstaltung",
       "providerShown": "Anbieter: {{name}}",
-      "switchProvider": "Anbieter wechseln"
+      "switchProvider": "Anbieter wechseln",
+      "subtitleReadOnly": "{{name}} · Lesesicht: Anfragen entscheidet und Material teilt der Anbieter zu"
     },
     "offer": {
       "offer": "Angebot",
@@ -6345,7 +6346,8 @@
         "tooMany": "mehr als 20 Fotos auf einmal",
         "totalTooLarge": "zusammen mehr als 50 MB",
         "uploadFailed": "Hochladen fehlgeschlagen"
-      }
+      },
+      "openPhoto": "Foto {{name}} in voller Größe öffnen"
     },
     "severity": {
       "MINOR": "leicht",
@@ -6379,6 +6381,39 @@
     "number": {
       "team": "Meldungsnr. {{number}}",
       "start": "Startnr. {{number}}"
+    },
+    "parties": {
+      "chooseProvider": "Diese Veranstaltung hat mehrere Anbieter. Wählen Sie, wessen Anfragen, Zuteilung und Schäden Sie sehen möchten.",
+      "noProvider": {
+        "title": "Noch kein Anbieter eingeladen",
+        "description": "Laden Sie unter Einstellungen › Materialvermietung › Anbieter einen Anbieter ein. Erst dann können Vereine Material anfragen."
+      },
+      "provider": {
+        "openRequests_one": "{{count}} Anfrage wartet auf Entscheidung",
+        "openRequests_other": "{{count}} Anfragen warten auf Entscheidung",
+        "noOpenRequests": "Keine offenen Anfragen",
+        "closed": "Vergabe geschlossen"
+      },
+      "offer": {
+        "own": "{{count}} Stück geplant · Wechselzeit {{minutes}} min",
+        "ownPriced": "{{count}} Stück geplant · {{price}} · Wechselzeit {{minutes}} min",
+        "add": "Angebot anlegen",
+        "none": "Noch keine Angebote",
+        "noneProvider": "Legen Sie an, welches Material Sie für diese Veranstaltung anbieten. Erst dann können Vereine anfragen.",
+        "noneOrganizer": "Der Anbieter hat für diese Veranstaltung noch nichts angeboten.",
+        "editNamed": "Angebot {{type}} bearbeiten",
+        "deleteNamed": "Angebot {{type}} löschen",
+        "deleteTitle": "Angebot {{type}} löschen?",
+        "deleteConfirm": "Vereine können dieses Material danach nicht mehr anfragen. Das geht nur, solange noch niemand angefragt hat."
+      },
+      "events": {
+        "current": "Laufend und kommend",
+        "past": "Vergangen",
+        "noDays": "Noch ohne Termin",
+        "dateRange": "{{from}} – {{to}}",
+        "openRequests_one": "{{count}} Anfrage wartet auf Entscheidung",
+        "openRequests_other": "{{count}} Anfragen warten auf Entscheidung"
+      }
     }
   },
   "apps": {
@@ -6500,7 +6535,8 @@
         "open_one": "{{count}} Anfrage offen",
         "open_other": "{{count}} Anfragen offen",
         "none": "Keine offenen Anfragen",
-        "closed": "Vergabe geschlossen"
+        "closed": "Vergabe geschlossen",
+        "noProvider": "Noch kein Anbieter eingeladen"
       },
       "club": {
         "registered": "Meldung abgegeben",
@@ -6523,8 +6559,8 @@
       "cash": "Kasse",
       "checks": "Prüfungen",
       "displays": "Anzeigen",
-      "offers": "Angebote und Vergabe",
-      "providers": "Anbieter der Veranstaltung",
+      "offers": "Bedarf und Angebote",
+      "providers": "Anbieter",
       "basics": "Stammdaten",
       "publication": "Veröffentlichung",
       "apps": "Apps",
@@ -6772,12 +6808,14 @@
     },
     "material": {
       "offers": {
-        "effect": "Was der Anbieter in dieser Veranstaltung anbietet und ob noch angefragt werden kann.",
-        "noProvider": "Wählen Sie zuerst in der Materialvermietung einen Anbieter."
+        "effect": "Was die Anbieter in dieser Veranstaltung anbieten und ob noch angefragt werden kann."
       },
       "providers": {
         "effect": "Welche Anbieter Material für diese Veranstaltung anbieten."
-      }
+      },
+      "roles": "Der Ausrichter meldet, was gebraucht wird. Der Anbieter sagt zu und entscheidet die Anfragen der Vereine.",
+      "closedNow": "Vereine können nicht mehr anfragen.",
+      "openNow": "Vereine können bei der Meldung anfragen."
     },
     "deviation": {
       "followingRounds": {

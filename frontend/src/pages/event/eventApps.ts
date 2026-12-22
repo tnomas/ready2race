@@ -255,6 +255,12 @@ export type SettingsSection = {
     readOnlyNoteKey: `settings.section.readOnlyBy.${ReadOnlyBy}`
     /** Zusätzliche Bedingung zum Sehen (Anbieter einladen sieht nur, wer einladen darf). */
     see?: (access: EventAppAccess) => boolean
+    /**
+     * Wer den Abschnitt sieht, ohne den Bereich zu bedienen: In der Materialvermietung arbeiten zwei
+     * Seiten am selben Abschnitt, der Anbieter (bedient die Bereiche) und der Ausrichter (liest sie
+     * und lädt ein, ADR-0142).
+     */
+    alsoSeenBy?: (access: EventAppAccess) => boolean
 }
 
 /** Wer einen Abschnitt ändert, für den Hinweis an alle, die ihn nur lesen. */
@@ -322,6 +328,14 @@ const clubRep: Rule = a =>
  */
 const readsEvent = can(readEventGlobal)
 
+/**
+ * Der Ausrichter in der Materialvermietung (ADR-0142): wer die Veranstaltung einrichtet, lädt
+ * Anbieter ein und sieht deren Arbeit lesend. Der Server lässt jeden lesen, der die Veranstaltung
+ * voll liest; die Oberfläche zeigt die App nur dem, der dort auch etwas zu tun hat – Zeitnahme,
+ * Sprecher oder Kasse bekommen keine weitere App.
+ */
+const arrangesMaterial = can(updateEventGlobal)
+
 const area = (
     id: EventAreaId,
     icon: SvgIconComponent,
@@ -338,6 +352,7 @@ const section = (
     edit: Rule,
     by: ReadOnlyBy,
     see?: Rule,
+    alsoSeenBy?: Rule,
 ): SettingsSection => ({
     id,
     labelKey: `settings.sections.${id}`,
@@ -345,6 +360,7 @@ const section = (
     edit,
     readOnlyNoteKey: `settings.section.readOnlyBy.${by}`,
     see,
+    alsoSeenBy,
 })
 
 const app = (
@@ -551,24 +567,29 @@ export const EVENT_APPS: readonly EventApp[] = [
         'material',
         SailingOutlined,
         [
-            // READ MATERIAL OWN ist auch mit GLOBAL erfüllt (GLOBAL schließt OWN ein).
+            // READ MATERIAL OWN ist auch mit GLOBAL erfüllt (GLOBAL schließt OWN ein). Der Anbieter
+            // bedient die Bereiche; der Ausrichter sieht Anfragen, Zuteilung und Schäden lesend
+            // (ADR-0142, `arrangesMaterial`). Die Flotte gehört allein dem Anbieter.
             area(
                 'requests',
                 InboxOutlined,
                 {kind: 'page', page: 'material', materialTab: 'requests'},
                 can(readMaterialOwn),
+                {read: arrangesMaterial},
             ),
             area(
                 'assignment',
                 SwapHorizOutlined,
                 {kind: 'page', page: 'material', materialTab: 'assignment'},
                 can(readMaterialOwn),
+                {read: arrangesMaterial},
             ),
             area(
                 'damages',
                 WarningAmberOutlined,
                 {kind: 'page', page: 'material', materialTab: 'damages'},
                 can(readMaterialOwn),
+                {read: arrangesMaterial},
             ),
             area(
                 'fleet',
@@ -577,13 +598,29 @@ export const EVENT_APPS: readonly EventApp[] = [
                 can(readMaterialOwn),
             ),
         ],
-        // Angebote und „Vergabe geschlossen" (Schreibrecht des Anbieters prüft die Fläche).
-        // Anbieter einladen gehört zum Einrichten der Veranstaltung (UPDATE EVENT) und steht deshalb
-        // auf „Veranstaltung einrichten" - im Zahnrad erreichte es nur, wer auch Material-Rechte hält
-        // (Befund R-45).
+        // Ein Einstieg für beide Seiten (ADR-0142): „Anbieter“ (einladen: UPDATE EVENT) und „Bedarf und
+        // Angebote“ (der Anbieter pflegt seine Angebote und die Vergabe). Der Ausrichter sieht beide
+        // Abschnitte, ohne die Bereiche zu bedienen.
         {
             kind: 'sheet',
-            sections: [section('offers', 'requests', can(readMaterialOwn), 'provider')],
+            sections: [
+                section(
+                    'providers',
+                    'requests',
+                    can(updateEventGlobal),
+                    'event',
+                    arrangesMaterial,
+                    arrangesMaterial,
+                ),
+                section(
+                    'offers',
+                    'requests',
+                    can(readMaterialOwn),
+                    'provider',
+                    undefined,
+                    arrangesMaterial,
+                ),
+            ],
         },
     ),
     app('club', WorkspacesOutlined, [
@@ -715,7 +752,9 @@ export const visibleSettingsSections = (
 ): SettingsSection[] =>
     app.settings?.kind === 'sheet'
         ? app.settings.sections.filter(
-              s => servesArea(app, s.area, access) && (s.see?.(access) ?? true),
+              s =>
+                  (servesArea(app, s.area, access) || (s.alsoSeenBy?.(access) ?? false)) &&
+                  (s.see?.(access) ?? true),
           )
         : []
 
@@ -743,11 +782,10 @@ export const appSettingsVisible = (app: EventApp, access: EventAppAccess): boole
  * Die Gruppe „Veranstaltung“: was die Veranstaltung als Ganzes ausmacht (bis E2 die Seite
  * „Veranstaltung einrichten“). Sehen darf sie, wer jene Seite öffnen durfte: wer die Veranstaltung
  * einrichtet (UPDATE EVENT, auch OWN) oder ihr Team sieht (READ STAFF, ADR-0124) – dann lesend.
- * Anbieter nur mit aktiver Materialvermietung (einladen prüft die Liste mit UPDATE EVENT GLOBAL),
- * Team nur mit READ STAFF.
+ * Team nur mit READ STAFF. Die Anbieter stehen seit ADR-0142 in der Gruppe „Materialvermietung“.
  */
 export type EventSetupSection = {
-    id: 'basics' | 'publication' | 'apps' | 'providers' | 'team'
+    id: 'basics' | 'publication' | 'apps' | 'team'
     labelKey: `settings.sections.${SettingsSectionId}`
     see: (access: EventAppAccess) => boolean
     edit: (access: EventAppAccess) => boolean
@@ -774,11 +812,6 @@ export const EVENT_SETUP_SECTIONS: readonly EventSetupSection[] = [
     setupSection('basics', seesEventSetup, editsEvent),
     setupSection('publication', seesEventSetup, editsEvent),
     setupSection('apps', seesEventSetup, editsEvent),
-    setupSection(
-        'providers',
-        all(seesEventSetup, a => isAppIdActive('material', a)),
-        can(updateEventGlobal),
-    ),
     setupSection('team', can(readStaffGlobal), can(updateStaffGlobal), 'staff'),
 ]
 

@@ -819,12 +819,13 @@ describe('Einstellungsseite: Navigation je Rolle (Spec 4.2)', () => {
         p('READ', 'ROLE'),
     ])
 
-    test('Leitung sieht alles außer Material (kein Recht auf MATERIAL)', () => {
+    test('Leitung sieht die Materialvermietung als eigene Gruppe: Anbieter ändern, Angebote lesen', () => {
         expect(nav(leitung)).toEqual([
-            ['event', ['basics', 'publication', 'apps', 'providers', 'team']],
+            ['event', ['basics', 'publication', 'apps', 'team']],
             ['raceOffice', ['planning', 'registrations', 'raceDay', 'results', 'cash']],
             ['referee', ['checks']],
             ['boards', ['displays']],
+            ['material', ['providers', 'offers']],
             ['workplaces', ['leitstand', 'director']],
             ['device', ['device']],
         ])
@@ -832,7 +833,6 @@ describe('Einstellungsseite: Navigation je Rolle (Spec 4.2)', () => {
             'basics',
             'publication',
             'apps',
-            'providers',
             'team',
             'planning',
             'registrations',
@@ -841,8 +841,32 @@ describe('Einstellungsseite: Navigation je Rolle (Spec 4.2)', () => {
             'cash',
             'checks',
             'displays',
+            'providers',
             'device',
         ])
+        // Angebote pflegt der Anbieter: Der Ausrichter liest sie mit dem Hinweis, wer ändert.
+        const offers = settingsNav(leitung)
+            .flatMap(g => g.entries)
+            .find(e => e.kind === 'section' && e.id === 'offers')
+        expect(offers).toMatchObject({
+            editable: false,
+            readOnlyNoteKey: 'settings.section.readOnlyBy.provider',
+        })
+    })
+
+    test('Leitung liest die Bereiche der Materialvermietung, die Flotte gehört dem Anbieter', () => {
+        const material = visibleEventApps(leitung).find(a => a.id === 'material')
+        expect(material?.visibleAreas.map(a => a.id)).toEqual(['requests', 'assignment', 'damages'])
+        expect(material && appReadOnly(material, leitung)).toBe(true)
+        // Der Anbieter bedient dieselben Bereiche und hat zusätzlich die Flotte.
+        const own = visibleEventApps(materialProvider).find(a => a.id === 'material')
+        expect(own?.visibleAreas.map(a => a.id)).toEqual([
+            'requests',
+            'assignment',
+            'damages',
+            'fleet',
+        ])
+        expect(own && appReadOnly(own, materialProvider)).toBe(false)
     })
 
     test('Administration sieht zusätzlich die Angebote der Materialvermietung', () => {
@@ -888,15 +912,17 @@ describe('Einstellungsseite: Navigation je Rolle (Spec 4.2)', () => {
     })
 
     test('UPDATE EVENT allein richtet die Veranstaltung ein, ohne Team', () => {
-        expect(nav(eventOnly)).toEqual([['event', ['basics', 'publication', 'apps', 'providers']]])
-        expect(nav(eventOwn)).toEqual([['event', ['basics', 'publication', 'apps', 'providers']]])
+        // Wer die Veranstaltung voll einrichtet, lädt auch Anbieter ein (Gruppe „Materialvermietung“).
+        expect(nav(eventOnly)).toEqual([
+            ['event', ['basics', 'publication', 'apps']],
+            ['material', ['providers', 'offers']],
+        ])
+        expect(nav(eventOwn)).toEqual([['event', ['basics', 'publication', 'apps']]])
         expect(editableIds(eventOwn)).toEqual(['basics', 'publication', 'apps'])
     })
 
     test('READ STAFF allein: Team und die Veranstaltung lesend (wie die alte Seite)', () => {
-        expect(nav(staffReader)).toEqual([
-            ['event', ['basics', 'publication', 'apps', 'providers', 'team']],
-        ])
+        expect(nav(staffReader)).toEqual([['event', ['basics', 'publication', 'apps', 'team']]])
         expect(editableIds(staffReader)).toEqual([])
         expect(settingsNav(staffReader)[0].entries[0]).toMatchObject({
             readOnlyNoteKey: 'settings.section.readOnlyBy.event',

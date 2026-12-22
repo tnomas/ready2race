@@ -289,17 +289,29 @@ fun Route.material() {
 }
 
 /**
+ * "ODER zweier Rechte" der lesenden Routen an der Veranstaltung: Wer die Veranstaltung voll liest
+ * (READ EVENT im Kontext, der Ausrichter), liest jeden ihrer Anbieter; sonst gilt READ MATERIAL und bei
+ * OWN nur der eigene Anbieter. Ein plattformweites READ MATERIAL liest wie bisher jeden Anbieter.
+ */
+private fun requireOwnProviderUnlessEventReader(user: AppUserWithPrivilegesRecord, providerId: UUID): App<AuthError, Unit> =
+    if (user.hasPrivilege(Privilege.ReadEventGlobal) || user.hasPrivilege(Privilege.ReadMaterialGlobal)) KIO.unit
+    else OwnAccess.requireProvider(user, Privilege.Scope.OWN, providerId)
+
+/**
  * Einladung, Freigabe und Angebote je Veranstaltung - eingehängt in `event.kt` unter
  * `route("/{eventId}")`, Muster `eventDocument()`.
  */
 fun Route.eventMaterial() {
     route("/materialProvider") {
 
+        // Der Ausrichter sieht alle Anbieter seiner Veranstaltung, ein Anbieter-Konto nur die eigene
+        // Zeile (ADR-0142): Beide Seiten lesen den Stand an derselben Stelle.
         get {
             call.respondComprehension {
-                !authenticate(Privilege.ReadEventGlobal)
+                val user = !authenticateAny(Privilege.ReadEventGlobal, Privilege.ReadMaterialOwn)
                 val eventId = !pathParam("eventId", uuid)
-                MaterialService.getEventProviders(eventId)
+                val all = user.hasPrivilege(Privilege.ReadEventGlobal) || user.hasPrivilege(Privilege.ReadMaterialGlobal)
+                MaterialService.getEventProviders(eventId, onlyProvider = user.materialProvider.takeIf { !all }, restricted = !all)
             }
         }
 
@@ -358,9 +370,7 @@ fun Route.eventMaterial() {
                         val user = !authenticateAny(Privilege.ReadMaterialOwn, Privilege.ReadEventGlobal)
                         val eventId = !pathParam("eventId", uuid)
                         val providerId = !pathParam("providerId", uuid)
-                        if (!user.hasPrivilege(Privilege.ReadEventGlobal)) {
-                            !OwnAccess.requireProvider(user, Privilege.Scope.OWN, providerId)
-                        }
+                        !requireOwnProviderUnlessEventReader(user, providerId)
                         MaterialService.listOffers(eventId, providerId)
                     }
                 }
@@ -404,13 +414,39 @@ fun Route.eventMaterial() {
             }
 
             // Übersicht, Entscheidung und Zuteilung - das Anbieter-Dashboard für diese Veranstaltung.
+            // Der Ausrichter liest alles, was seine Veranstaltung betrifft (ADR-0142): READ EVENT voll im
+            // Kontext genügt, der Anbieter liest mit READ MATERIAL am eigenen Anbieter.
             get("/overview") {
                 call.respondComprehension {
-                    val (user, scope) = !authenticate(Privilege.Action.READ, Privilege.Resource.MATERIAL)
+                    val user = !authenticateAny(Privilege.ReadMaterialOwn, Privilege.ReadEventGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val providerId = !pathParam("providerId", uuid)
-                    !OwnAccess.requireProvider(user, scope, providerId)
+                    !requireOwnProviderUnlessEventReader(user, providerId)
                     MaterialService.getOverview(eventId, providerId)
+                }
+            }
+
+            // Schäden dieser Veranstaltung samt Fotos, lesend auch für den Ausrichter (ADR-0142). Die
+            // Schadensakte selbst (anlegen, ändern, Fotos) bleibt unter /materialProvider beim Anbieter.
+            get("/damage") {
+                call.respondComprehension {
+                    val user = !authenticateAny(Privilege.ReadMaterialOwn, Privilege.ReadEventGlobal)
+                    val eventId = !pathParam("eventId", uuid)
+                    val providerId = !pathParam("providerId", uuid)
+                    !requireOwnProviderUnlessEventReader(user, providerId)
+                    val params = !pagination<MaterialDamageSort>()
+                    MaterialService.pageEventDamages(eventId, providerId, params)
+                }
+            }
+
+            get("/damagePhoto/{photoId}") {
+                call.respondComprehension {
+                    val user = !authenticateAny(Privilege.ReadMaterialOwn, Privilege.ReadEventGlobal)
+                    val eventId = !pathParam("eventId", uuid)
+                    val providerId = !pathParam("providerId", uuid)
+                    !requireOwnProviderUnlessEventReader(user, providerId)
+                    val photoId = !pathParam("photoId", uuid)
+                    MaterialService.getEventPhoto(eventId, providerId, photoId)
                 }
             }
 

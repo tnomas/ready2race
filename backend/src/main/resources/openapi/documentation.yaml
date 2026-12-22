@@ -5609,7 +5609,9 @@ paths:
       - $ref: '#/components/parameters/eventId'
     get:
       operationId: getEventMaterialProviders
-      description: Zur Veranstaltung eingeladene Anbieter, aus Sicht des Veranstalters. Braucht READ EVENT GLOBAL.
+      description: >-
+        Zur Veranstaltung eingeladene Anbieter mit ihrem Stand. Braucht READ EVENT voll im Kontext (alle
+        Anbieter) oder READ MATERIAL; ein Anbieter-Konto (OWN) bekommt nur die Zeile des eigenen Anbieters.
       responses:
         200:
           description: Eingeladene Anbieter
@@ -5853,7 +5855,10 @@ paths:
           format: uuid
     get:
       operationId: getMaterialOverview
-      description: Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu in einem Aufruf - Grundlage des Anbieter-Dashboards. Braucht READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter.
+      description: >-
+        Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu in einem Aufruf - Grundlage des
+        Anbieter-Dashboards und der lesenden Sicht des Ausrichters (ADR-0142). Braucht READ EVENT voll im
+        Kontext der Veranstaltung oder READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter.
       responses:
         200:
           description: Übersicht
@@ -5949,6 +5954,89 @@ paths:
           $ref: '#/components/responses/409'
         422:
           $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/materialProvider/{providerId}/damage:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getEventMaterialDamages
+      description: >-
+        Schäden des Anbieters an dieser Veranstaltung samt Fotos, gleiches Kriterium wie getMaterialDamages
+        mit eventId-Filter. Lesend auch für den Ausrichter (ADR-0142): braucht READ EVENT voll im Kontext
+        oder READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. 409, wenn der Anbieter
+        nicht zur Veranstaltung eingeladen ist.
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/sort'
+        - $ref: '#/components/parameters/search'
+      responses:
+        200:
+          description: Seite der Schadensakte
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MaterialDamageDto'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/materialProvider/{providerId}/damagePhoto/{photoId}:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getEventMaterialDamagePhoto
+      description: >-
+        Lädt die Bytes eines Schadensfotos, sofern sein Schaden zu den Schäden dieser Veranstaltung gehört
+        (getEventMaterialDamages). Rechte wie dort.
+      responses:
+        200:
+          $ref: '#/components/responses/file'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
         500:
           $ref: '#/components/responses/500'
   /event/{eventId}/materialProvider/{providerId}/damage/csv:
@@ -21254,12 +21342,18 @@ components:
 
     MaterialProviderEventDto:
       type: object
-      description: Eine Veranstaltung, zu der der eigene Anbieter eingeladen ist - Veranstaltungswahl des Anbieters.
-      required: [event, eventName, requestsClosed]
+      description: >-
+        Eine Veranstaltung, zu der der eigene Anbieter eingeladen ist - Veranstaltungswahl des Anbieters, mit
+        Datum (erster und letzter Tag, leer ohne Tage) und offener Arbeit. Die Liste kommt sortiert: kommende
+        und laufende zuerst, danach vergangene.
+      required: [event, eventName, requestsClosed, openRequests]
       properties:
         event: {type: string, format: uuid}
         eventName: {type: string}
         requestsClosed: {type: boolean}
+        dateFrom: {type: string, format: date}
+        dateTo: {type: string, format: date}
+        openRequests: {type: integer, description: Anfragen von Vereinen, die noch keine Entscheidung haben.}
 
     SetRequestsClosedRequest:
       type: object

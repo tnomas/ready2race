@@ -6103,7 +6103,8 @@
       "chooseProvider": "Vælg først en udbyder.",
       "subtitle": "Forespørgsler, tildeling og skader for dette arrangement",
       "providerShown": "Udbyder: {{name}}",
-      "switchProvider": "Skift udbyder"
+      "switchProvider": "Skift udbyder",
+      "subtitleReadOnly": "{{name}} · Kun læsning: udbyderen afgør forespørgsler og tildeler materiel"
     },
     "offer": {
       "offer": "Tilbud",
@@ -6346,7 +6347,8 @@
         "tooMany": "mere end 20 billeder ad gangen",
         "totalTooLarge": "mere end 50 MB i alt",
         "uploadFailed": "upload mislykkedes"
-      }
+      },
+      "openPhoto": "Åbn foto {{name}} i fuld størrelse"
     },
     "severity": {
       "MINOR": "let",
@@ -6380,6 +6382,39 @@
     "number": {
       "team": "Tilmeldingsnr. {{number}}",
       "start": "Startnr. {{number}}"
+    },
+    "parties": {
+      "chooseProvider": "Dette arrangement har flere udbydere. Vælg, hvis forespørgsler, tildelinger og skader De vil se.",
+      "noProvider": {
+        "title": "Ingen udbyder inviteret endnu",
+        "description": "Invitér en udbyder under Indstillinger › Materieludlejning › Udbydere. Først derefter kan klubber forespørge materiel."
+      },
+      "provider": {
+        "openRequests_one": "{{count}} forespørgsel venter på afgørelse",
+        "openRequests_other": "{{count}} forespørgsler venter på afgørelse",
+        "noOpenRequests": "Ingen åbne forespørgsler",
+        "closed": "Tildeling lukket"
+      },
+      "offer": {
+        "own": "{{count}} stk. planlagt · skiftetid {{minutes}} min",
+        "ownPriced": "{{count}} stk. planlagt · {{price}} · skiftetid {{minutes}} min",
+        "add": "Opret tilbud",
+        "none": "Ingen tilbud endnu",
+        "noneProvider": "Opret det materiel, De tilbyder til dette arrangement. Først derefter kan klubber forespørge.",
+        "noneOrganizer": "Udbyderen har endnu ikke tilbudt noget til dette arrangement.",
+        "editNamed": "Redigér tilbud {{type}}",
+        "deleteNamed": "Slet tilbud {{type}}",
+        "deleteTitle": "Slet tilbud {{type}}?",
+        "deleteConfirm": "Klubber kan derefter ikke længere forespørge dette materiel. Det går kun, så længe ingen har forespurgt."
+      },
+      "events": {
+        "current": "Igangværende og kommende",
+        "past": "Afholdt",
+        "noDays": "Endnu uden dato",
+        "dateRange": "{{from}} – {{to}}",
+        "openRequests_one": "{{count}} forespørgsel venter på afgørelse",
+        "openRequests_other": "{{count}} forespørgsler venter på afgørelse"
+      }
     }
   },
   "apps": {
@@ -6501,7 +6536,8 @@
         "open_one": "{{count}} forespørgsel åben",
         "open_other": "{{count}} forespørgsler åbne",
         "none": "Ingen åbne forespørgsler",
-        "closed": "Tildeling lukket"
+        "closed": "Tildeling lukket",
+        "noProvider": "Ingen udbyder inviteret endnu"
       },
       "club": {
         "registered": "Tilmelding indsendt",
@@ -6524,8 +6560,8 @@
       "cash": "Kasse",
       "checks": "Kontroller",
       "displays": "Skærme",
-      "offers": "Tilbud og tildeling",
-      "providers": "Arrangementets udbydere",
+      "offers": "Behov og tilbud",
+      "providers": "Udbydere",
       "basics": "Stamdata",
       "publication": "Offentliggørelse",
       "apps": "Apps",
@@ -6773,12 +6809,14 @@
     },
     "material": {
       "offers": {
-        "effect": "Hvad udbyderen tilbyder i dette arrangement, og om der stadig kan forespørges.",
-        "noProvider": "Vælg først en udbyder i materieludlejningen."
+        "effect": "Hvad udbyderne tilbyder ved dette arrangement, og om der stadig kan forespørges."
       },
       "providers": {
         "effect": "Hvilke udbydere der tilbyder materiel til dette arrangement."
-      }
+      },
+      "roles": "Arrangøren melder, hvad der er brug for. Udbyderen giver tilsagn og afgør klubbernes forespørgsler.",
+      "closedNow": "Klubber kan ikke længere forespørge.",
+      "openNow": "Klubber kan forespørge ved tilmeldingen."
     },
     "deviation": {
       "followingRounds": {

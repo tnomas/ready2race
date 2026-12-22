@@ -9,6 +9,10 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {readMaterialGlobal} from '@authorization/privileges.ts'
 import {useFetch} from '@utils/hooks.ts'
 import {getMaterialProviderEvents} from '@api/sdk.gen.ts'
+import {MaterialProviderEventDto} from '@api/types.gen.ts'
+import {format} from 'date-fns'
+import {groupProviderEvents, providerEventWork} from '@components/material/materialPartiesLogic.ts'
+import {useSentence} from '@components/material/useSentence.ts'
 import {
     ButtonLink,
     EmptyState,
@@ -59,6 +63,18 @@ const SelectMaterialEventPage = () => {
         },
     )
 
+    const sentence = useSentence()
+    const groups = groupProviderEvents(events ?? [], format(new Date(), 'yyyy-MM-dd'))
+    const eventDates = (event: MaterialProviderEventDto): string =>
+        event.dateFrom == null || event.dateTo == null
+            ? t('material.parties.events.noDays')
+            : event.dateFrom === event.dateTo
+              ? format(new Date(event.dateFrom), t('format.date'))
+              : t('material.parties.events.dateRange', {
+                    from: format(new Date(event.dateFrom), t('format.date')),
+                    to: format(new Date(event.dateTo), t('format.date')),
+                })
+
     return (
         <Box>
             <PageHeader
@@ -104,32 +120,70 @@ const SelectMaterialEventPage = () => {
             ) : (events?.length ?? 0) === 0 ? (
                 <EmptyState icon={<EventBusyOutlined />} title={t('material.events.none')} />
             ) : (
-                <Paper variant={'outlined'} sx={{maxWidth: 720}}>
-                    <Stack divider={<Divider flexItem />}>
-                        {events?.map(event => (
-                            <ListItemButtonLink
-                                key={event.event}
-                                to={'/event/$eventId/material'}
-                                params={{eventId: event.event}}
-                                search={providerSearch}
-                                sx={{cursor: 'pointer', py: 1.5, gap: 1}}>
-                                <Typography sx={{flex: 1, minWidth: 0, overflowWrap: 'anywhere'}}>
-                                    {event.eventName}
-                                </Typography>
-                                <Chip
-                                    size={'small'}
-                                    variant={'outlined'}
-                                    label={
-                                        event.requestsClosed
-                                            ? t('material.dashboard.closed')
-                                            : t('material.events.open')
-                                    }
-                                />
-                                <ChevronRight color={'action'} />
-                            </ListItemButtonLink>
-                        ))}
-                    </Stack>
-                </Paper>
+                <Stack spacing={3} sx={{maxWidth: 720}}>
+                    {(
+                        [
+                            ['current', groups.current],
+                            ['past', groups.past],
+                        ] as const
+                    ).map(
+                        ([group, list]) =>
+                            list.length > 0 && (
+                                <Box key={group}>
+                                    <Typography
+                                        variant={'subtitle2'}
+                                        color={'text.secondary'}
+                                        sx={{mb: 1}}>
+                                        {group === 'current'
+                                            ? t('material.parties.events.current')
+                                            : t('material.parties.events.past')}
+                                    </Typography>
+                                    <Paper variant={'outlined'}>
+                                        <Stack divider={<Divider flexItem />}>
+                                            {list.map(event => (
+                                                <ListItemButtonLink
+                                                    key={event.event}
+                                                    to={'/event/$eventId/material'}
+                                                    params={{eventId: event.event}}
+                                                    search={providerSearch}
+                                                    sx={{cursor: 'pointer', py: 1.5, gap: 1}}>
+                                                    <Stack sx={{flex: 1, minWidth: 0}}>
+                                                        <Typography
+                                                            fontWeight={600}
+                                                            sx={{overflowWrap: 'anywhere'}}>
+                                                            {event.eventName}
+                                                        </Typography>
+                                                        <Typography
+                                                            variant={'body2'}
+                                                            color={'text.secondary'}>
+                                                            {[
+                                                                eventDates(event),
+                                                                sentence.join(
+                                                                    providerEventWork(event),
+                                                                ),
+                                                            ]
+                                                                .filter(Boolean)
+                                                                .join(' · ')}
+                                                        </Typography>
+                                                    </Stack>
+                                                    <Chip
+                                                        size={'small'}
+                                                        variant={'outlined'}
+                                                        label={
+                                                            event.requestsClosed
+                                                                ? t('material.dashboard.closed')
+                                                                : t('material.events.open')
+                                                        }
+                                                    />
+                                                    <ChevronRight color={'action'} />
+                                                </ListItemButtonLink>
+                                            ))}
+                                        </Stack>
+                                    </Paper>
+                                </Box>
+                            ),
+                    )}
+                </Stack>
             )}
         </Box>
     )

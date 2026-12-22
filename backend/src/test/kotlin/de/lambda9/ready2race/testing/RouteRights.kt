@@ -138,8 +138,12 @@ object RouteRights {
         Entry("GET /event/{eventId}/info/board/{boardId}", listOf(ReadBoardGlobal, ReadEventGlobal), listOf(ReadBoardGlobal, ReadEventGlobal)),
         Entry("GET /event/{eventId}/info/boards", listOf(ReadBoardGlobal, ReadEventGlobal), listOf(ReadBoardGlobal, ReadEventGlobal)),
         Entry("GET /event/{eventId}/matches", listOf(ReadEventGlobal), listOf(ReadEventGlobal)),
-        Entry("GET /event/{eventId}/materialProvider", listOf(ReadEventGlobal), listOf(ReadEventGlobal)),
+        Entry("GET /event/{eventId}/materialProvider", listOf(ReadEventGlobal), listOf(ReadEventGlobal, ReadMaterialOwn)),
         Entry("GET /event/{eventId}/materialProvider/{providerId}/offer", listOf(ReadMaterialOwn, ReadEventGlobal), listOf(ReadMaterialOwn, ReadEventGlobal)),
+        // Lesende Sicht des Ausrichters auf die Materialvermietung seiner Veranstaltung (ADR-0142).
+        Entry("GET /event/{eventId}/materialProvider/{providerId}/overview", listOf(ReadMaterialOwn), listOf(ReadMaterialOwn, ReadEventGlobal)),
+        Entry("GET /event/{eventId}/materialProvider/{providerId}/damage", listOf(ReadMaterialOwn, ReadEventGlobal), listOf(ReadMaterialOwn, ReadEventGlobal)),
+        Entry("GET /event/{eventId}/materialProvider/{providerId}/damagePhoto/{photoId}", listOf(ReadMaterialOwn, ReadEventGlobal), listOf(ReadMaterialOwn, ReadEventGlobal)),
         Entry("GET /event/{eventId}/participant-app", listOf(UpdateAppEventRequirementGlobal), listOf(UpdateAppEventRequirementGlobal)),
         Entry("GET /event/{eventId}/participant/{participantId}/tracking", listOf(UpdateLiveDashboardGlobal, UpdateEventGlobal), listOf(UpdateLiveDashboardGlobal, UpdateExecutionGlobal)),
         Entry("GET /event/{eventId}/participant/{qrCode}/teams", listOf(UpdateAppCompetitionCheckGlobal), listOf(UpdateAppCompetitionCheckGlobal)),

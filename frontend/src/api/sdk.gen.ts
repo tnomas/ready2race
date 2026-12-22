@@ -655,6 +655,12 @@ import type {
     SetMaterialAssignmentsData,
     SetMaterialAssignmentsError,
     SetMaterialAssignmentsResponse,
+    GetEventMaterialDamagesData,
+    GetEventMaterialDamagesError,
+    GetEventMaterialDamagesResponse,
+    GetEventMaterialDamagePhotoData,
+    GetEventMaterialDamagePhotoError,
+    GetEventMaterialDamagePhotoResponse,
     GetMaterialDamagesCsvData,
     GetMaterialDamagesCsvError,
     GetMaterialDamagesCsvResponse,
@@ -4301,7 +4307,7 @@ export const deleteFee = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Zur Veranstaltung eingeladene Anbieter, aus Sicht des Veranstalters. Braucht READ EVENT GLOBAL.
+ * Zur Veranstaltung eingeladene Anbieter mit ihrem Stand. Braucht READ EVENT voll im Kontext (alle Anbieter) oder READ MATERIAL; ein Anbieter-Konto (OWN) bekommt nur die Zeile des eigenen Anbieters.
  */
 export const getEventMaterialProviders = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<GetEventMaterialProvidersData, ThrowOnError>,
@@ -4445,7 +4451,7 @@ export const deleteMaterialOffer = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu in einem Aufruf - Grundlage des Anbieter-Dashboards. Braucht READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter.
+ * Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu in einem Aufruf - Grundlage des Anbieter-Dashboards und der lesenden Sicht des Ausrichters (ADR-0142). Braucht READ EVENT voll im Kontext der Veranstaltung oder READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter.
  */
 export const getMaterialOverview = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<GetMaterialOverviewData, ThrowOnError>,
@@ -4489,6 +4495,38 @@ export const setMaterialAssignments = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/event/{eventId}/materialProvider/{providerId}/request/{requestId}/assignments',
+    })
+}
+
+/**
+ * Schäden des Anbieters an dieser Veranstaltung samt Fotos, gleiches Kriterium wie getMaterialDamages mit eventId-Filter. Lesend auch für den Ausrichter (ADR-0142): braucht READ EVENT voll im Kontext oder READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. 409, wenn der Anbieter nicht zur Veranstaltung eingeladen ist.
+ */
+export const getEventMaterialDamages = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetEventMaterialDamagesData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetEventMaterialDamagesResponse,
+        GetEventMaterialDamagesError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/{providerId}/damage',
+    })
+}
+
+/**
+ * Lädt die Bytes eines Schadensfotos, sofern sein Schaden zu den Schäden dieser Veranstaltung gehört (getEventMaterialDamages). Rechte wie dort.
+ */
+export const getEventMaterialDamagePhoto = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetEventMaterialDamagePhotoData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetEventMaterialDamagePhotoResponse,
+        GetEventMaterialDamagePhotoError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/{providerId}/damagePhoto/{photoId}',
     })
 }
 

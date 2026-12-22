@@ -1001,7 +1001,12 @@ export const eventMaterialRoute = createRoute({
     component: MaterialDashboardPage,
     validateSearch: validateMaterialEventSearch,
     beforeLoad: ({context, location, params}) => {
-        checkAuth(context, location, readMaterialOwn)
+        // Der Anbieter (READ MATERIAL) bedient die App, der Ausrichter (READ EVENT voll) liest sie
+        // (ADR-0142).
+        checkAuth(context, location)
+        if (!context.checkPrivilege(readMaterialOwn) && !context.checkPrivilege(readEventGlobal)) {
+            throw missingRight()
+        }
         // Alter Reiter „Einstellungen": Angebote auf der Einstellungsseite (Spec 4.1).
         const raw = location.search as Record<string, unknown>
         if (raw.tab === 'settings') {

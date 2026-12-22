@@ -1,15 +1,23 @@
 import {ReactNode} from 'react'
-import {Box, Typography} from '@mui/material'
+import {Stack} from '@mui/material'
 import {useTranslation} from 'react-i18next'
-import {readMaterialGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {eventSettingsRoute} from '@routes'
-import {SettingAnchor, SettingSection} from '@components/ui'
+import {
+    ButtonLink,
+    EmptyState,
+    ErrorState,
+    LoadingState,
+    SettingAnchor,
+    SettingSection,
+} from '@components/ui'
 import CheckSeverityPanel from '@components/event/liveDashboard/CheckSeverityPanel.tsx'
 import MaterialSettingsPanel from '@components/material/MaterialSettingsPanel.tsx'
-import {useMaterialOverview} from '@components/material/useMaterialOverview.ts'
-import {useMaterialWrite} from '@components/material/useMaterialWrite.ts'
-import {effectiveProviderId} from '../../../pages/material/materialDashboardLogic.ts'
+import {
+    useEventMaterialProviders,
+    useMaterialParty,
+} from '@components/material/useEventMaterialProviders.ts'
+import {actsForProvider} from '@components/material/materialPartiesLogic.ts'
+import {settingsListLink} from '../../../pages/event/eventSettingsPageLogic.ts'
 import {deviceSettingsApps, SettingsSectionId} from '../../../pages/event/eventApps.ts'
 import EventAppsSection from './EventAppsSection.tsx'
 import {EventSettingsProvider, EventSwitchSetting, SettingsEditable} from './EventSettingFields.tsx'
@@ -107,40 +115,66 @@ const DisplaysSection = ({readOnly, readOnlyNote}: ReadOnly) => {
     )
 }
 
+/**
+ * „Bedarf und Angebote“ (ADR-0142): der Ausrichter sieht je Anbieter seiner Veranstaltung eine Liste,
+ * ein Anbieter-Konto die eigene. Wer was tut, steht als Satz oben.
+ */
 const OffersSection = ({eventId, readOnlyNote}: {eventId: string; readOnlyNote: string}) => {
     const {t} = useTranslation()
-    const user = useUser()
-    const {provider: searchProvider} = eventSettingsRoute.useSearch()
-    const providerId = effectiveProviderId({
-        ownProviderId: user.loggedIn ? user.materialProviderId : undefined,
-        mayReadGlobal: user.checkPrivilege(readMaterialGlobal),
-        searchProvider,
-    })
-    const canWrite = useMaterialWrite(providerId)
-    const {overview, reload} = useMaterialOverview({eventId, providerId})
+    const party = useMaterialParty()
+    const {providers, error, reload} = useEventMaterialProviders(eventId)
+    const shown =
+        party.ownProviderId !== undefined
+            ? providers?.filter(p => p.materialProvider === party.ownProviderId)
+            : providers
+    const actsForAny = (shown ?? []).some(p => actsForProvider(party, p.materialProvider))
     return (
         <SettingSection
             title={t('settings.sections.offers')}
-            description={t('settings.material.offers.effect')}
-            readOnly={providerId !== undefined && !canWrite}
+            description={t('settings.material.roles')}
+            readOnly={shown !== undefined && shown.length > 0 && !actsForAny}
             readOnlyNote={readOnlyNote}>
-            {providerId === undefined ? (
-                <Typography variant={'body2'} color={'text.secondary'} sx={{py: 2}}>
-                    {t('settings.material.offers.noProvider')}
-                </Typography>
-            ) : overview ? (
-                <Box sx={{py: 2}}>
-                    <SettingAnchor settingId={'offers.offers'}>
-                        <MaterialSettingsPanel
-                            eventId={eventId}
-                            providerId={providerId}
-                            requestsClosed={overview.requestsClosed}
-                            canWrite={canWrite}
-                            reload={reload}
-                        />
-                    </SettingAnchor>
-                </Box>
-            ) : null}
+            <SettingAnchor settingId={'offers.offers'}>
+                {error && !providers ? (
+                    <ErrorState
+                        dense
+                        message={t('common.load.error.multiple.short', {
+                            entity: t('material.provider.providers'),
+                        })}
+                        onRetry={reload}
+                    />
+                ) : shown === undefined ? (
+                    <LoadingState variant={'inline'} />
+                ) : shown.length === 0 ? (
+                    <EmptyState
+                        dense
+                        title={t('material.parties.noProvider.title')}
+                        description={t('material.parties.noProvider.description')}
+                        action={
+                            party.managesEvent && (
+                                <ButtonLink
+                                    {...settingsListLink(eventId, 'providers')}
+                                    variant={'contained'}>
+                                    {t('event.material.invite')}
+                                </ButtonLink>
+                            )
+                        }
+                    />
+                ) : (
+                    <Stack spacing={4} sx={{py: 2}}>
+                        {shown.map(provider => (
+                            <MaterialSettingsPanel
+                                key={provider.materialProvider}
+                                eventId={eventId}
+                                provider={provider}
+                                actsForProvider={actsForProvider(party, provider.materialProvider)}
+                                showName={party.ownProviderId === undefined}
+                                reload={reload}
+                            />
+                        ))}
+                    </Stack>
+                )}
+            </SettingAnchor>
         </SettingSection>
     )
 }

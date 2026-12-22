@@ -4,26 +4,22 @@ import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {eventMaterialRoute} from '@routes'
 import {useFetch} from '@utils/hooks.ts'
-import {getEvent, getMaterialProvider} from '@api/sdk.gen.ts'
+import {getEvent} from '@api/sdk.gen.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
-import {useUser} from '@contexts/user/UserContext.ts'
-import {readMaterialGlobal} from '@authorization/privileges.ts'
-import {ErrorState, LoadingState, PageHeader} from '@components/ui'
+import SailingOutlined from '@mui/icons-material/SailingOutlined'
+import {ButtonLink, EmptyState, ErrorState, LoadingState, PageHeader} from '@components/ui'
 import MaterialRequestsPanel from '@components/material/MaterialRequestsPanel.tsx'
 import MaterialAssignmentPanel from '@components/material/MaterialAssignmentPanel.tsx'
 import MaterialDamagesPanel from '@components/material/MaterialDamagesPanel.tsx'
-import MaterialProviderPicker from '@components/material/MaterialProviderPicker.tsx'
+import EventMaterialProviderPicker from '@components/material/EventMaterialProviderPicker.tsx'
 import MaterialProviderSwitch from '@components/material/MaterialProviderSwitch.tsx'
+import {useEventProvider} from '@components/material/useEventMaterialProviders.ts'
 import {useMaterialWrite} from '@components/material/useMaterialWrite.ts'
 import {useMaterialOverview} from '@components/material/useMaterialOverview.ts'
 import {useMaterialConflicts} from '@components/material/useMaterialConflicts.ts'
 import {assignmentWork, requestFilterCounts} from '@components/material/materialWorkplace.ts'
-import {
-    effectiveProviderId,
-    MaterialTab,
-    resolveMaterialTab,
-    showsProviderSwitch,
-} from './materialDashboardLogic.ts'
+import {settingsSectionLink} from '../event/eventSettingsPageLogic.ts'
+import {MaterialTab, resolveMaterialTab} from './materialDashboardLogic.ts'
 
 /**
  * Die App Materialvermietung in der Veranstaltung (`/event/$eventId/material`, ADR-0112). Die
@@ -40,38 +36,21 @@ const TAB_TITLE_KEYS = {
 
 const MaterialDashboardPage = () => {
     const {t} = useTranslation()
-    const user = useUser()
     const navigate = useNavigate()
 
     const {eventId} = eventMaterialRoute.useParams()
     const search = eventMaterialRoute.useSearch()
     const activeTab = resolveMaterialTab(search.tab)
 
-    const mayReadGlobal = user.checkPrivilege(readMaterialGlobal)
-    const providerId = effectiveProviderId({
-        ownProviderId: user.loggedIn ? user.materialProviderId : undefined,
-        mayReadGlobal,
-        searchProvider: search.provider,
-    })
-    const switchable = showsProviderSwitch({
-        ownProviderId: user.loggedIn ? user.materialProviderId : undefined,
-        mayReadGlobal,
-        searchProvider: search.provider,
-    })
+    // Der Anbieter der Fläche: der eigene, sonst (Ausrichter, Betreiber) einer der Anbieter der
+    // Veranstaltung (ADR-0142). Ohne Schreibrecht beim Anbieter ist die Seite eine reine Lesesicht.
+    const eventProvider = useEventProvider(eventId, search.provider)
+    const {providerId, provider, switchable} = eventProvider
     const canWrite = useMaterialWrite(providerId)
 
     const {data: event} = useFetch(signal => getEvent({signal, path: {eventId}}), {
         deps: [eventId],
     })
-    // Für das eigene Konto des Anbieters: wessen Daten das sind, steht sonst nirgends. Scheitert
-    // der Abruf, bleibt es beim allgemeinen Untertitel.
-    const {data: provider} = useFetch(
-        signal => getMaterialProvider({signal, path: {providerId: providerId ?? ''}}),
-        {
-            preCondition: () => providerId !== undefined && !switchable,
-            deps: [providerId, switchable],
-        },
-    )
     const goToTab = (tab: 'requests' | 'assignment') =>
         void navigate({from: eventMaterialRoute.fullPath, search: prev => ({...prev, tab})})
     const title = t(TAB_TITLE_KEYS[activeTab])
@@ -90,9 +69,11 @@ const MaterialDashboardPage = () => {
             <PageHeader
                 title={title}
                 subtitle={
-                    provider?.name
-                        ? t('material.dashboard.subtitleProvider', {name: provider.name})
-                        : t('material.dashboard.subtitle')
+                    !canWrite && providerId !== undefined
+                        ? t('material.dashboard.subtitleReadOnly', {name: provider?.name ?? '…'})
+                        : provider?.name
+                          ? t('material.dashboard.subtitleProvider', {name: provider.name})
+                          : t('material.dashboard.subtitle')
                 }
                 meta={
                     (switchable || overview !== undefined) && (
@@ -100,6 +81,7 @@ const MaterialDashboardPage = () => {
                             {switchable && providerId && (
                                 <MaterialProviderSwitch
                                     providerId={providerId}
+                                    name={provider?.name}
                                     onSwitch={() =>
                                         void navigate({
                                             from: eventMaterialRoute.fullPath,
@@ -166,9 +148,31 @@ const MaterialDashboardPage = () => {
                     )
                 }
             />
-            {!providerId ? (
-                <MaterialProviderPicker
-                    mayReadGlobal={mayReadGlobal}
+            {eventProvider.error && !eventProvider.providers ? (
+                <ErrorState
+                    message={t('common.load.error.multiple.short', {
+                        entity: t('material.provider.providers'),
+                    })}
+                    onRetry={eventProvider.reload}
+                />
+            ) : eventProvider.none ? (
+                <EmptyState
+                    icon={<SailingOutlined />}
+                    title={t('material.parties.noProvider.title')}
+                    description={t('material.parties.noProvider.description')}
+                    action={
+                        eventProvider.party.managesEvent && (
+                            <ButtonLink
+                                {...settingsSectionLink(eventId, 'providers')}
+                                variant={'contained'}>
+                                {t('event.material.invite')}
+                            </ButtonLink>
+                        )
+                    }
+                />
+            ) : eventProvider.choosing ? (
+                <EventMaterialProviderPicker
+                    providers={eventProvider.providers ?? []}
                     onSelect={provider =>
                         void navigate({
                             from: eventMaterialRoute.fullPath,
@@ -176,6 +180,8 @@ const MaterialDashboardPage = () => {
                         })
                     }
                 />
+            ) : !providerId ? (
+                <LoadingState variant={'section'} />
             ) : error && !overview ? (
                 <ErrorState
                     message={t('common.load.error.single', {entity: t('material.material')})}

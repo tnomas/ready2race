@@ -3679,12 +3679,18 @@ export type MaterialProviderDto = {
 }
 
 /**
- * Eine Veranstaltung, zu der der eigene Anbieter eingeladen ist - Veranstaltungswahl des Anbieters.
+ * Eine Veranstaltung, zu der der eigene Anbieter eingeladen ist - Veranstaltungswahl des Anbieters, mit Datum (erster und letzter Tag, leer ohne Tage) und offener Arbeit. Die Liste kommt sortiert: kommende und laufende zuerst, danach vergangene.
  */
 export type MaterialProviderEventDto = {
     event: string
     eventName: string
     requestsClosed: boolean
+    dateFrom?: string
+    dateTo?: string
+    /**
+     * Anfragen von Vereinen
+     */
+    openRequests: number
 }
 
 export type MaterialProviderRequest = {
@@ -9530,6 +9536,50 @@ export type SetMaterialAssignmentsData = {
 export type SetMaterialAssignmentsResponse = void
 
 export type SetMaterialAssignmentsError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type GetEventMaterialDamagesData = {
+    path: {
+        eventId: string
+        providerId: string
+    }
+    query?: {
+        /**
+         * Page size for pagination
+         */
+        limit?: number
+        /**
+         * Result offset for pagination
+         */
+        offset?: number
+        /**
+         * Filter result with space-separated search terms for pagination
+         */
+        search?: string
+        /**
+         * Fields with direction (as JSON [{field: <field>, direction: ASC | DESC}, ...]) sorting result for pagination
+         */
+        sort?: string
+    }
+}
+
+export type GetEventMaterialDamagesResponse = {
+    data: Array<MaterialDamageDto>
+    pagination: Pagination
+}
+
+export type GetEventMaterialDamagesError = BadRequestError | ApiError
+
+export type GetEventMaterialDamagePhotoData = {
+    path: {
+        eventId: string
+        photoId: string
+        providerId: string
+    }
+}
+
+export type GetEventMaterialDamagePhotoResponse = Blob | File
+
+export type GetEventMaterialDamagePhotoError = BadRequestError | ApiError
 
 export type GetMaterialDamagesCsvData = {
     path: {

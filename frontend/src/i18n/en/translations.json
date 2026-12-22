@@ -6103,7 +6103,8 @@
       "chooseProvider": "Please choose a provider first.",
       "subtitle": "Requests, assignment and damages for this event",
       "providerShown": "Provider: {{name}}",
-      "switchProvider": "Switch provider"
+      "switchProvider": "Switch provider",
+      "subtitleReadOnly": "{{name}} · Read-only: the provider decides requests and assigns material"
     },
     "offer": {
       "offer": "Offer",
@@ -6346,7 +6347,8 @@
         "tooMany": "more than 20 photos at once",
         "totalTooLarge": "more than 50 MB in total",
         "uploadFailed": "upload failed"
-      }
+      },
+      "openPhoto": "Open photo {{name}} in full size"
     },
     "severity": {
       "MINOR": "minor",
@@ -6380,6 +6382,39 @@
     "number": {
       "team": "Entry no. {{number}}",
       "start": "Start no. {{number}}"
+    },
+    "parties": {
+      "chooseProvider": "This event has several providers. Choose whose requests, assignments and damages you want to see.",
+      "noProvider": {
+        "title": "No provider invited yet",
+        "description": "Invite a provider under Settings › Material rental › Providers. Only then can clubs request material."
+      },
+      "provider": {
+        "openRequests_one": "{{count}} request awaits a decision",
+        "openRequests_other": "{{count}} requests await a decision",
+        "noOpenRequests": "No open requests",
+        "closed": "Allocation closed"
+      },
+      "offer": {
+        "own": "{{count}} planned · changeover {{minutes}} min",
+        "ownPriced": "{{count}} planned · {{price}} · changeover {{minutes}} min",
+        "add": "Add offer",
+        "none": "No offers yet",
+        "noneProvider": "Add the material you offer for this event. Only then can clubs send requests.",
+        "noneOrganizer": "The provider has not offered anything for this event yet.",
+        "editNamed": "Edit offer {{type}}",
+        "deleteNamed": "Delete offer {{type}}",
+        "deleteTitle": "Delete offer {{type}}?",
+        "deleteConfirm": "Clubs can no longer request this material afterwards. This only works while nobody has requested it."
+      },
+      "events": {
+        "current": "Running and upcoming",
+        "past": "Past",
+        "noDays": "No date yet",
+        "dateRange": "{{from}} – {{to}}",
+        "openRequests_one": "{{count}} request awaits a decision",
+        "openRequests_other": "{{count}} requests await a decision"
+      }
     }
   },
   "apps": {
@@ -6501,7 +6536,8 @@
         "open_one": "{{count}} request open",
         "open_other": "{{count}} requests open",
         "none": "No open requests",
-        "closed": "Allocation closed"
+        "closed": "Allocation closed",
+        "noProvider": "No provider invited yet"
       },
       "club": {
         "registered": "Entry submitted",
@@ -6524,8 +6560,8 @@
       "cash": "Finance",
       "checks": "Checks",
       "displays": "Displays",
-      "offers": "Offers and allocation",
-      "providers": "Providers of the event",
+      "offers": "Demand and offers",
+      "providers": "Providers",
       "basics": "Basic data",
       "publication": "Publication",
       "apps": "Apps",
@@ -6773,12 +6809,14 @@
     },
     "material": {
       "offers": {
-        "effect": "What the provider offers in this event and whether requests are still possible.",
-        "noProvider": "First choose a provider in Equipment rental."
+        "effect": "What the providers offer at this event and whether requests are still possible."
       },
       "providers": {
         "effect": "Which providers offer equipment for this event."
-      }
+      },
+      "roles": "The organizer reports what is needed. The provider confirms and decides the clubs' requests.",
+      "closedNow": "Clubs can no longer send requests.",
+      "openNow": "Clubs can send requests when registering."
     },
     "deviation": {
       "followingRounds": {

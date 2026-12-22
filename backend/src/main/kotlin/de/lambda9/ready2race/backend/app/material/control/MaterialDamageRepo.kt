@@ -89,6 +89,12 @@ object MaterialDamageRepo {
             .fetch()
     }
 
+    /** Gehört der Schaden zu den Schäden dieser Veranstaltung (Kriterium von [page] mit `eventId`)? */
+    fun belongsToEvent(providerId: UUID, eventId: UUID, damageId: UUID): JIO<Boolean> = Jooq.query {
+        val condition = damageCondition(providerId, eventId, itemId = null, timespan = eventDayTimespan(eventId))
+        fetchExists(MATERIAL_DAMAGE_VIEW, condition.and(MATERIAL_DAMAGE_VIEW.ID.eq(damageId)))
+    }
+
     private fun DSLContext.eventDayTimespan(eventId: UUID): Pair<LocalDate, LocalDate>? =
         select(DSL.min(EVENT_DAY.DATE), DSL.max(EVENT_DAY.DATE))
             .from(EVENT_DAY)

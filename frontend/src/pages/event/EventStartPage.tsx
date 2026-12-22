@@ -32,7 +32,6 @@ import {useTranslation} from 'react-i18next'
 import {
     getBoards,
     getEventMatches,
-    getMaterialOverview,
     getStreamScenes,
     getTimingStations,
 } from '@api/sdk.gen.ts'
@@ -50,7 +49,9 @@ import {
     SectionHeader,
 } from '@components/ui'
 import AreaButton from '@components/event/apps/AreaButton.tsx'
-import {requestFilterCounts} from '@components/material/materialWorkplace.ts'
+import {useEventMaterialProviders} from '@components/material/useEventMaterialProviders.ts'
+import {eventMaterialStatus} from '@components/material/materialPartiesLogic.ts'
+import {useSentence} from '@components/material/useSentence.ts'
 import {primaryTextColor, statusTextColor} from '../../theme/themeColors.ts'
 import {appPrimaryArea, appReadOnly, areaNameKey, VisibleEventApp} from './eventApps.ts'
 import {livestreamStatus, raceOfficePhase, raceOfficeStatus} from './eventAppStatus.ts'
@@ -543,23 +544,15 @@ const LivestreamStatus = ({eventId, fallback}: {eventId: string; fallback: strin
         .join(' · ')
 }
 
-/** Nur für Konten mit eigenem Anbieter; wer GLOBAL ohne Anbieter liest, sieht die Beschreibung. */
+/**
+ * Zustand der Materialvermietung für beide Seiten (ADR-0142): aus den Anbietern der Veranstaltung
+ * (der Ausrichter sieht alle, ein Anbieter-Konto den eigenen).
+ */
 const MaterialStatus = ({eventId, fallback}: {eventId: string; fallback: string}) => {
-    const {t} = useTranslation()
-    const user = useUser()
-    const providerId = user.loggedIn ? user.materialProviderId : undefined
-    const {data} = useFetch(
-        signal => getMaterialOverview({signal, path: {eventId, providerId: providerId ?? ''}}),
-        {preCondition: () => providerId !== undefined, deps: [eventId, providerId]},
-    )
-    if (!data) return fallback
-    const open = requestFilterCounts(data.requests).OPEN
-    return [
-        open > 0 ? t('apps.status.material.open', {count: open}) : t('apps.status.material.none'),
-        data.requestsClosed && t('apps.status.material.closed'),
-    ]
-        .filter(Boolean)
-        .join(' · ')
+    const sentence = useSentence()
+    const {providers} = useEventMaterialProviders(eventId)
+    if (!providers) return fallback
+    return sentence.join(eventMaterialStatus(providers))
 }
 
 /**

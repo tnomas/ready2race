@@ -114,11 +114,17 @@ model EventMaterialProviderDto {
   openDamages: int32;
 }
 
-// Eine Veranstaltung, zu der der eigene Anbieter eingeladen ist - Veranstaltungswahl des Anbieters.
+// Eine Veranstaltung, zu der der eigene Anbieter eingeladen ist - Veranstaltungswahl des Anbieters,
+// mit Datum (erster und letzter Tag, leer ohne Tage) und offener Arbeit. Die Liste kommt sortiert:
+// kommende und laufende zuerst (aufsteigend), danach vergangene (jüngste zuerst), ohne Tage zuletzt.
 model MaterialProviderEventDto {
   event: uuid;
   eventName: string;
   requestsClosed: boolean;
+  dateFrom?: plainDate;
+  dateTo?: plainDate;
+  // Anfragen von Vereinen ohne Entscheidung (REQUESTED).
+  openRequests: int32;
 }
 
 model SetRequestsClosedRequest {
@@ -557,7 +563,8 @@ model MaterialProviderCandidateDto {
 @route("/event/{eventId}/materialProvider")
 @tag("Material")
 interface EventMaterialRoutes {
-  // Zur Veranstaltung eingeladene Anbieter
+  // Zur Veranstaltung eingeladene Anbieter mit ihrem Stand. READ EVENT voll im Kontext sieht alle, ein
+  // Anbieter-Konto (READ MATERIAL OWN) nur die Zeile des eigenen Anbieters (ADR-0142).
   @get
   @operationId("")
   getEventMaterialProviders(
@@ -643,7 +650,9 @@ interface EventMaterialRoutes {
     @path offerId: string, // UUID
   ): void;
 
-  // Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu in einem Aufruf - das Anbieter-Dashboard.
+  // Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu in einem Aufruf - das Anbieter-Dashboard
+  // und die lesende Sicht des Ausrichters (ADR-0142): READ EVENT voll im Kontext der Veranstaltung oder
+  // READ MATERIAL (mit OWN nur der eigene Anbieter).
   @get
   @route("/{providerId}/overview")
   @operationId("")
@@ -679,6 +688,30 @@ interface EventMaterialRoutes {
     @path requestId: string, // UUID
     @body request: MaterialAssignmentsRequest,
   ): void;
+
+  // Schäden des Anbieters an dieser Veranstaltung samt Fotos (Kriterium wie getMaterialDamages mit
+  // eventId). Lesend auch für den Ausrichter (ADR-0142): READ EVENT voll im Kontext oder READ MATERIAL.
+  // Ohne Einladung des Anbieters 409 MATERIAL_PROVIDER_NOT_INVITED - das Kriterium zählt offene Schäden
+  // immer mit, sonst läse man die Akte eines fremden Anbieters.
+  @get
+  @route("/{providerId}/damage")
+  @operationId("")
+  getEventMaterialDamages(
+    @path eventId: string, // UUID
+    @path providerId: string, // UUID
+    // Pagination parameters
+  ): MaterialDamageDto[];
+
+  // Bytes eines Schadensfotos, sofern sein Schaden zu den Schäden dieser Veranstaltung gehört; Rechte
+  // wie getEventMaterialDamages.
+  @get
+  @route("/{providerId}/damagePhoto/{photoId}")
+  @operationId("")
+  getEventMaterialDamagePhoto(
+    @path eventId: string, // UUID
+    @path providerId: string, // UUID
+    @path photoId: string, // UUID
+  ): bytes;
 
   // Schadensakte des Anbieters an dieser Veranstaltung als CSV-Export
   @get

@@ -10,6 +10,7 @@ import de.lambda9.ready2race.backend.database.findOneBy
 import de.lambda9.ready2race.backend.database.generated.tables.records.EventHasMaterialProviderRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_REGISTRATION
 import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT
+import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT_DAY
 import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT_HAS_MATERIAL_PROVIDER
 import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_DAMAGE
 import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_ITEM
@@ -21,6 +22,7 @@ import de.lambda9.ready2race.backend.database.update
 import de.lambda9.tailwind.jooq.JIO
 import de.lambda9.tailwind.jooq.Jooq
 import org.jooq.impl.DSL
+import java.time.LocalDate
 import java.util.UUID
 
 object EventHasMaterialProviderRepo {
@@ -104,19 +106,62 @@ object EventHasMaterialProviderRepo {
             }
     }
 
-    /** Veranstaltungen, zu denen ein Anbieter eingeladen ist - seine Veranstaltungswahl. */
-    fun listForProvider(providerId: UUID): JIO<List<MaterialProviderEventDto>> = Jooq.query {
-        select(EVENT.ID, EVENT.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED)
+    /**
+     * Veranstaltungen, zu denen ein Anbieter eingeladen ist - seine Veranstaltungswahl, mit Datum und
+     * offener Arbeit je Veranstaltung. Die nächste zuerst: kommende und laufende aufsteigend nach dem
+     * ersten Tag, danach die vergangenen (jüngste zuerst), ohne Tage zuletzt.
+     */
+    fun listForProvider(providerId: UUID, today: LocalDate): JIO<List<MaterialProviderEventDto>> = Jooq.query {
+        val dateFrom = DSL.field(
+            DSL.select(DSL.min(EVENT_DAY.DATE)).from(EVENT_DAY).where(EVENT_DAY.EVENT.eq(EVENT.ID))
+        ).`as`("date_from")
+        val dateTo = DSL.field(
+            DSL.select(DSL.max(EVENT_DAY.DATE)).from(EVENT_DAY).where(EVENT_DAY.EVENT.eq(EVENT.ID))
+        ).`as`("date_to")
+        val openRequests = DSL.field(
+            DSL.select(DSL.count())
+                .from(MATERIAL_REQUEST)
+                .join(MATERIAL_OFFER).on(MATERIAL_OFFER.ID.eq(MATERIAL_REQUEST.MATERIAL_OFFER))
+                .join(COMPETITION_REGISTRATION).on(COMPETITION_REGISTRATION.ID.eq(MATERIAL_REQUEST.COMPETITION_REGISTRATION))
+                .where(
+                    MATERIAL_OFFER.EVENT.eq(EVENT.ID)
+                        .and(MATERIAL_OFFER.MATERIAL_PROVIDER.eq(providerId))
+                        .and(MATERIAL_REQUEST.STATUS.eq(MaterialRequestStatus.REQUESTED.name))
+                )
+        ).`as`("open_requests")
+
+        select(EVENT.ID, EVENT.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED, dateFrom, dateTo, openRequests)
             .from(EVENT_HAS_MATERIAL_PROVIDER)
             .join(EVENT).on(EVENT.ID.eq(EVENT_HAS_MATERIAL_PROVIDER.EVENT))
             .where(EVENT_HAS_MATERIAL_PROVIDER.MATERIAL_PROVIDER.eq(providerId))
-            .orderBy(EVENT.NAME)
             .fetch { r ->
                 MaterialProviderEventDto(
                     event = r[EVENT.ID]!!,
                     eventName = r[EVENT.NAME]!!,
                     requestsClosed = r[EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED]!!,
+                    dateFrom = r[dateFrom],
+                    dateTo = r[dateTo],
+                    openRequests = r[openRequests] ?: 0,
                 )
             }
+            .sortedWith(providerEventOrder(today))
     }
+
+    /** Reihenfolge der Veranstaltungsliste des Anbieters, siehe [listForProvider]. */
+    fun providerEventOrder(today: LocalDate): Comparator<MaterialProviderEventDto> =
+        compareBy<MaterialProviderEventDto> {
+            val end = it.dateTo
+            when {
+                end == null -> 2
+                end.isBefore(today) -> 1
+                else -> 0
+            }
+        }.thenComparing { a, b ->
+            val (x, y) = a.dateFrom to b.dateFrom
+            when {
+                x == null || y == null -> 0
+                a.dateTo!!.isBefore(today) -> y.compareTo(x)
+                else -> x.compareTo(y)
+            }
+        }.thenBy { it.eventName }
 }

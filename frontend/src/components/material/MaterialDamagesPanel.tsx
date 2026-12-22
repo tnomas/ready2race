@@ -5,7 +5,8 @@ import AddIcon from '@mui/icons-material/Add'
 import BuildOutlined from '@mui/icons-material/BuildOutlined'
 import PhotoCameraOutlined from '@mui/icons-material/PhotoCameraOutlined'
 import {useTranslation} from 'react-i18next'
-import {getMaterialDamages, getMaterialDamagesCsv} from '@api/sdk.gen.ts'
+import {getEventMaterialDamages, getMaterialDamagesCsv} from '@api/sdk.gen.ts'
+import MaterialDamagePhotoStrip from './MaterialDamagePhotoStrip.tsx'
 import {
     MaterialDamageDto,
     MaterialDamageSeverity,
@@ -87,7 +88,9 @@ const MaterialDamagesPanel = ({
         error,
         reload: reloadDamages,
     } = useFetch(
-        signal => getMaterialDamages({signal, path: {providerId}, query: {eventId, limit: 200}}),
+        // Die Schäden dieser Veranstaltung: dieselbe Liste für Anbieter und Ausrichter (ADR-0142).
+        signal =>
+            getEventMaterialDamages({signal, path: {eventId, providerId}, query: {limit: 200}}),
         {deps: [eventId, providerId]},
     )
 
@@ -160,17 +163,20 @@ const MaterialDamagesPanel = ({
                     </Button>
                 )}
                 <Box sx={{flexGrow: 1}} />
-                <ExecutionMoreMenu
-                    label={t('material.damage.moreActions')}
-                    disabled={csvBusy}
-                    items={[
-                        {
-                            id: 'csv',
-                            label: t('material.damage.csv'),
-                            onSelect: () => void handleDownloadCsv(),
-                        },
-                    ]}
-                />
+                {/* Der CSV-Export ist die Schadensakte des Anbieters (READ MATERIAL). */}
+                {canWrite && (
+                    <ExecutionMoreMenu
+                        label={t('material.damage.moreActions')}
+                        disabled={csvBusy}
+                        items={[
+                            {
+                                id: 'csv',
+                                label: t('material.damage.csv'),
+                                onSelect: () => void handleDownloadCsv(),
+                            },
+                        ]}
+                    />
+                )}
             </Stack>
             <Stack direction={'row'} gap={1} flexWrap={'wrap'}>
                 {DAMAGE_FILTERS.map(f => (
@@ -214,121 +220,138 @@ const MaterialDamagesPanel = ({
                         {rows.map(damage => {
                             const causer = causerOf(damage)
                             return (
-                                <ListItemButton
-                                    key={damage.id}
-                                    onClick={canWrite ? () => openEdit(damage) : undefined}
-                                    disableRipple={!canWrite}
-                                    aria-label={
-                                        canWrite
-                                            ? t('material.damage.editItem', {
-                                                  item: itemLabel({
-                                                      label: damage.itemLabel,
-                                                      number: damage.itemNumber,
-                                                  }),
-                                              })
-                                            : undefined
-                                    }
-                                    sx={{
-                                        cursor: canWrite ? 'pointer' : 'default',
-                                        px: {xs: 1, sm: 2},
-                                        py: 1.25,
-                                        display: 'block',
-                                    }}>
-                                    <Typography
-                                        variant={'body1'}
-                                        fontWeight={600}
-                                        sx={{overflowWrap: 'anywhere'}}>
-                                        {itemLabel({
-                                            label: damage.itemLabel,
-                                            number: damage.itemNumber,
-                                        })}
-                                        <Typography component={'span'} color={'text.secondary'}>
-                                            {' · '}
-                                            {damage.materialTypeName}
+                                <Box key={damage.id}>
+                                    <ListItemButton
+                                        onClick={canWrite ? () => openEdit(damage) : undefined}
+                                        disableRipple={!canWrite}
+                                        aria-label={
+                                            canWrite
+                                                ? t('material.damage.editItem', {
+                                                      item: itemLabel({
+                                                          label: damage.itemLabel,
+                                                          number: damage.itemNumber,
+                                                      }),
+                                                  })
+                                                : undefined
+                                        }
+                                        sx={{
+                                            cursor: canWrite ? 'pointer' : 'default',
+                                            px: {xs: 1, sm: 2},
+                                            py: 1.25,
+                                            display: 'block',
+                                        }}>
+                                        <Typography
+                                            variant={'body1'}
+                                            fontWeight={600}
+                                            sx={{overflowWrap: 'anywhere'}}>
+                                            {itemLabel({
+                                                label: damage.itemLabel,
+                                                number: damage.itemNumber,
+                                            })}
+                                            <Typography component={'span'} color={'text.secondary'}>
+                                                {' · '}
+                                                {damage.materialTypeName}
+                                            </Typography>
                                         </Typography>
-                                    </Typography>
-                                    <Typography
-                                        variant={'body2'}
-                                        color={'text.secondary'}
-                                        sx={{overflowWrap: 'anywhere'}}>
-                                        {format(new Date(damage.reportedAt), t('format.datetime'))}
-                                        {' · '}
-                                        {damage.description}
-                                    </Typography>
-                                    <Stack
-                                        direction={'row'}
-                                        gap={0.5}
-                                        flexWrap={'wrap'}
-                                        alignItems={'center'}
-                                        sx={{mt: 0.5}}>
-                                        <Chip
-                                            size={'small'}
-                                            color={SEVERITY_CHIP_COLOR[damage.severity]}
-                                            label={t(`material.severity.${damage.severity}`)}
-                                        />
-                                        <Chip
-                                            size={'small'}
-                                            variant={'outlined'}
-                                            color={
-                                                damage.status === 'REPAIRED' ? 'success' : 'default'
-                                            }
-                                            label={t(`material.damageStatus.${damage.status}`)}
-                                        />
-                                        {damage.outOfServiceFrom &&
-                                            damage.status !== 'REPAIRED' && (
-                                                <Chip
-                                                    size={'small'}
-                                                    variant={'outlined'}
-                                                    label={
-                                                        damage.outOfServiceUntil
-                                                            ? t(
-                                                                  'material.damage.outOfServiceRange',
-                                                                  {
-                                                                      from: format(
-                                                                          new Date(
-                                                                              damage.outOfServiceFrom,
-                                                                          ),
-                                                                          t('format.datetime'),
-                                                                      ),
-                                                                      until: format(
-                                                                          new Date(
-                                                                              damage.outOfServiceUntil,
-                                                                          ),
-                                                                          t('format.datetime'),
-                                                                      ),
-                                                                  },
-                                                              )
-                                                            : t(
-                                                                  'material.damage.outOfServiceOpen',
-                                                                  {
-                                                                      from: format(
-                                                                          new Date(
-                                                                              damage.outOfServiceFrom,
-                                                                          ),
-                                                                          t('format.datetime'),
-                                                                      ),
-                                                                  },
-                                                              )
-                                                    }
-                                                />
+                                        <Typography
+                                            variant={'body2'}
+                                            color={'text.secondary'}
+                                            sx={{overflowWrap: 'anywhere'}}>
+                                            {format(
+                                                new Date(damage.reportedAt),
+                                                t('format.datetime'),
                                             )}
-                                        {damage.photos.length > 0 && (
+                                            {' · '}
+                                            {damage.description}
+                                        </Typography>
+                                        <Stack
+                                            direction={'row'}
+                                            gap={0.5}
+                                            flexWrap={'wrap'}
+                                            alignItems={'center'}
+                                            sx={{mt: 0.5}}>
+                                            <Chip
+                                                size={'small'}
+                                                color={SEVERITY_CHIP_COLOR[damage.severity]}
+                                                label={t(`material.severity.${damage.severity}`)}
+                                            />
                                             <Chip
                                                 size={'small'}
                                                 variant={'outlined'}
-                                                icon={<PhotoCameraOutlined />}
-                                                label={damage.photos.length}
+                                                color={
+                                                    damage.status === 'REPAIRED'
+                                                        ? 'success'
+                                                        : 'default'
+                                                }
+                                                label={t(`material.damageStatus.${damage.status}`)}
                                             />
-                                        )}
-                                        {causer && (
-                                            <Typography
-                                                variant={'caption'}
-                                                color={'text.secondary'}>
-                                                {t('material.damage.causedBy')}: {causer}
-                                            </Typography>
-                                        )}
-                                    </Stack>
-                                </ListItemButton>
+                                            {damage.outOfServiceFrom &&
+                                                damage.status !== 'REPAIRED' && (
+                                                    <Chip
+                                                        size={'small'}
+                                                        variant={'outlined'}
+                                                        label={
+                                                            damage.outOfServiceUntil
+                                                                ? t(
+                                                                      'material.damage.outOfServiceRange',
+                                                                      {
+                                                                          from: format(
+                                                                              new Date(
+                                                                                  damage.outOfServiceFrom,
+                                                                              ),
+                                                                              t('format.datetime'),
+                                                                          ),
+                                                                          until: format(
+                                                                              new Date(
+                                                                                  damage.outOfServiceUntil,
+                                                                              ),
+                                                                              t('format.datetime'),
+                                                                          ),
+                                                                      },
+                                                                  )
+                                                                : t(
+                                                                      'material.damage.outOfServiceOpen',
+                                                                      {
+                                                                          from: format(
+                                                                              new Date(
+                                                                                  damage.outOfServiceFrom,
+                                                                              ),
+                                                                              t('format.datetime'),
+                                                                          ),
+                                                                      },
+                                                                  )
+                                                        }
+                                                    />
+                                                )}
+                                            {damage.photos.length > 0 && (
+                                                <Chip
+                                                    size={'small'}
+                                                    variant={'outlined'}
+                                                    icon={<PhotoCameraOutlined />}
+                                                    label={damage.photos.length}
+                                                />
+                                            )}
+                                            {causer && (
+                                                <Typography
+                                                    variant={'caption'}
+                                                    color={'text.secondary'}>
+                                                    {t('material.damage.causedBy')}: {causer}
+                                                </Typography>
+                                            )}
+                                        </Stack>
+                                    </ListItemButton>
+                                    {/* Lesende Sicht (Ausrichter): die Fotos gleich an der Zeile, der
+                                    Schadensdialog gehört dem Anbieter. */}
+                                    {!canWrite && damage.photos.length > 0 && (
+                                        <Box sx={{px: {xs: 1, sm: 2}, pb: 1.25}}>
+                                            <MaterialDamagePhotoStrip
+                                                eventId={eventId}
+                                                providerId={providerId}
+                                                photos={damage.photos}
+                                            />
+                                        </Box>
+                                    )}
+                                </Box>
                             )
                         })}
                     </Stack>
