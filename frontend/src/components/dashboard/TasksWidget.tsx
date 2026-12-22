@@ -22,8 +22,9 @@ import {Edit, TaskAlt} from '@mui/icons-material'
 import {TaskDto} from '@api/types.gen.ts'
 import {ButtonLink} from '@components/ui'
 import {format} from 'date-fns'
+import {showsOwnWorkWidget} from '@components/dashboard/accountStartLogic.ts'
 
-export function TasksWidget({userId}: {userId: string}) {
+export function TasksWidget({userId, showEmpty = true}: {userId: string; showEmpty?: boolean}) {
     const feedback = useFeedback()
     const {t} = useTranslation()
     const theme = useTheme()
@@ -58,6 +59,8 @@ export function TasksWidget({userId}: {userId: string}) {
         setSelectedEntity(task)
         setShowDialog(true)
     }
+
+    if (!showsOwnWorkWidget(showEmpty, tasks?.pagination.total)) return null
 
     return (
         <React.Fragment>

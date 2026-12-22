@@ -56,7 +56,7 @@ export function PlanTools({
             name,
             t('operations.paper'),
             t('operations.asOf', {
-                date: format(asOf, t('format.date') + ' ' + t('format.timeWithSeconds')),
+                date: format(asOf, t('format.date') + ' ' + t('format.time')),
             }),
             new Date(asOf),
             t,

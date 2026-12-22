@@ -23,13 +23,12 @@ export function ProgramReview({
     const entry = ({slot, start, end}: Review['current'][number]['run']) => (
         <Box>
             <RunLink eventId={eventId} target={'slot:' + slot.id} close={close}>
-                {format(start, t('format.date') + ' ' + t('format.timeWithSeconds'))}
+                {format(start, t('format.date') + ' ' + t('format.time'))}
                 {end > start
                     ? ' – ' +
                       format(
                           end,
-                          (isSameDay(start, end) ? '' : t('format.date') + ' ') +
-                              t('format.timeWithSeconds'),
+                          (isSameDay(start, end) ? '' : t('format.date') + ' ') + t('format.time'),
                       )
                     : ''}{' '}
                 · {runLabel(slot)}

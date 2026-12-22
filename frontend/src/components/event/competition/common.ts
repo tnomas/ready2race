@@ -174,3 +174,22 @@ export function mapCompetitionPropertiesToCompetitionForm(
 export function competitionLabelName(identifier: string, name: string) {
     return `${identifier} | ${name}`
 }
+
+/**
+ * Eine Gebühr auf der Prüfseite des Wettkampf-Assistenten: „Meldegebühr · 15,00 €“, mit abweichendem
+ * Nachmeldebetrag „… (bei Nachmeldung: 25,00 €)“. Die Formularwerte tragen je nach Sprache Komma
+ * oder Punkt; ein nicht lesbarer Betrag bleibt stehen, wie er eingegeben wurde.
+ */
+export const feeReviewLine = (
+    fee: {label: string | undefined; amount: string; lateAmount?: string},
+    formatMoney: (amount: number) => string,
+    asLate: (amount: string) => string,
+): string => {
+    const money = (raw: string): string => {
+        const value = Number(raw.replace(',', '.'))
+        return raw.trim() === '' || Number.isNaN(value) ? raw : formatMoney(value)
+    }
+    const late = (fee.lateAmount ?? '').trim()
+    const line = [fee.label, money(fee.amount)].filter(Boolean).join(' · ')
+    return late === '' || late === fee.amount.trim() ? line : `${line} (${asLate(money(late))})`
+}

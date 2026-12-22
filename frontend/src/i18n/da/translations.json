@@ -2020,6 +2020,9 @@
           "registered": "Din klub er tilmeldt",
           "missed": "Din klub er ikke tilmeldt"
         },
+        "contact": {
+          "lead": "Spørgsmål eller en ændring efter tilmeldingsfristen? Kontakt arrangøren:"
+        },
         "phase": {
           "unscheduled": "Tilmeldingsperioden er endnu ikke fastlagt.",
           "upcoming": "Tilmeldingen åbner den {{date}}.",

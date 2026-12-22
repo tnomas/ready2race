@@ -30,6 +30,7 @@ import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {statusTextColor} from '../../theme/themeColors.ts'
 import ClubRegistrationEntries from './ClubRegistrationEntries.tsx'
 import ClubRaceDay from './ClubRaceDay.tsx'
+import ClubOrganizerContact from './ClubOrganizerContact.tsx'
 import {raceDayStage} from './clubRaceDayLogic.ts'
 import {
     clubRegistrationStatus,
@@ -39,7 +40,7 @@ import {
 } from './clubRegistrationStatusLogic.ts'
 
 type Props = {
-    event: RegistrationPeriod & {id: string}
+    event: RegistrationPeriod & {id: string; organizerId?: string}
     /** Die Meldung des eigenen Vereins; `null` = noch keine, `undefined` = wird geladen. */
     registration: EventRegistrationViewDto | null | undefined
     /** Nach dem Löschen: die Meldung neu laden. */
@@ -156,6 +157,12 @@ const ClubRegistrationStatus = ({event, registration, onChanged}: Props) => {
         </ButtonLink>
     )
 
+    // Nach dem Meldeschluss ändert nur noch das Regattabüro: Die Karte nennt, wer das ist.
+    const contactLine =
+        phase.kind === 'closed' && event.organizerId ? (
+            <ClubOrganizerContact organizerId={event.organizerId} />
+        ) : null
+
     if (registration === null) {
         return (
             <Card component={'section'}>
@@ -166,7 +173,12 @@ const ClubRegistrationStatus = ({event, registration, onChanged}: Props) => {
                             ? t('event.registration.club.title.missed')
                             : t('event.registration.club.title.notRegistered')
                     }
-                    description={phaseText}
+                    description={
+                        <>
+                            {phaseText}
+                            {contactLine}
+                        </>
+                    }
                     action={mainAction || undefined}
                 />
             </Card>
@@ -290,6 +302,7 @@ const ClubRegistrationStatus = ({event, registration, onChanged}: Props) => {
                     </>
                 }
             />
+            {contactLine && <Box sx={{mt: -1, mb: 2}}>{contactLine}</Box>}
             <Stack
                 component={'dl'}
                 direction={'row'}

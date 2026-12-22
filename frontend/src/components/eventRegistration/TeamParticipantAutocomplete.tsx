@@ -188,7 +188,10 @@ export const TeamParticipantAutocomplete = (props: {
             autocompleteProps={{
                 size: 'small',
                 limitTags: 5,
-                disabled: props.disabled,
+                // Nie `false` durchreichen: Mit einem booleschen `disabled` schreibt das Formular bei
+                // jedem Rendern den Feldzustand neu und meldet der Seite dabei „geändert“ – mitten im
+                // Rendern dieses Felds (React-Warnung „Cannot update a component while rendering“).
+                disabled: props.disabled || undefined,
                 getOptionDisabled: getOptionDisabled,
                 slotProps: {
                     popper: {

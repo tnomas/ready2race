@@ -1,5 +1,11 @@
 import {describe, expect, it} from 'vitest'
-import {accountKind, isClubAccount, startTarget} from './accountStartLogic'
+import {
+    accountKind,
+    isClubAccount,
+    showsEmptyOwnWork,
+    showsOwnWorkWidget,
+    startTarget,
+} from './accountStartLogic'
 
 const none = {readsEvents: false, hasClub: false, hasMaterialProvider: false}
 
@@ -45,5 +51,24 @@ describe('Vereinskonto', () => {
             to: 'event',
             eventId: 'e1',
         })
+    })
+})
+
+describe('Meine Aufgaben und Meine Schichten', () => {
+    const club = {readsEvents: true, hasClub: true, hasMaterialProvider: false}
+
+    it('stehen leer nur bei Konten, die in der Verwaltung arbeiten', () => {
+        expect(showsEmptyOwnWork({...none, readsEvents: true, readsAllEvents: true})).toBe(true)
+        expect(showsEmptyOwnWork({...club, hasMaterialProvider: true})).toBe(true)
+        expect(showsEmptyOwnWork(club)).toBe(false)
+        expect(showsEmptyOwnWork(none)).toBe(false)
+    })
+
+    it('stehen beim Verein und beim persönlichen Konto erst, wenn es etwas gibt', () => {
+        expect(showsOwnWorkWidget(false, undefined)).toBe(false)
+        expect(showsOwnWorkWidget(false, 0)).toBe(false)
+        expect(showsOwnWorkWidget(false, 2)).toBe(true)
+        expect(showsOwnWorkWidget(true, undefined)).toBe(true)
+        expect(showsOwnWorkWidget(true, 0)).toBe(true)
     })
 })

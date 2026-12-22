@@ -589,12 +589,12 @@
     },
     "personal": {
       "title": "Welcome to Ready2Race",
-      "body": "You are signed in. With this account you can open “My event” for the persons a club has linked to you, and see your shifts as a helper. Results, live status and schedule of every event are open to everyone.",
+      "body": "You are signed in. With this account you can open “My Event” for the persons a club has linked to you, and see your shifts as a helper. Results, live status and schedule of every event are open to everyone.",
       "missing": "Are you supposed to enter crews for a club or work in the race office? Then access is still missing: clubs register as club administration, and for working on an event the organizer sends an invitation.",
       "help": "Open help"
     },
     "myPersons": {
-      "title": "My event",
+      "title": "My Event",
       "empty": "Not linked to a person yet",
       "emptyHint": "Your club can invite you to link your entry to this account. After that your races, start times and results appear here. On race day it also works without an account: with the QR code on the wristband.",
       "manage": "Manage my persons"
@@ -2020,6 +2020,9 @@
           "registered": "Your club has entered",
           "missed": "Your club has not entered"
         },
+        "contact": {
+          "lead": "Questions or a change after the entry deadline? Contact the organizer:"
+        },
         "phase": {
           "unscheduled": "The entry period has not been set yet.",
           "upcoming": "Entries open on {{date}}.",
@@ -2273,7 +2276,7 @@
     },
     "notice": {
       "title": "Notice for everyone",
-      "description": "A banner on all public displays (results page, My event, boards) and on the referee dashboard — e.g. for a weather warning. Changes appear on the devices with their next poll (a few seconds up to a quarter of a minute).",
+      "description": "A banner on all public displays (results page, My Event, boards) and on the referee dashboard — e.g. for a weather warning. Changes appear on the devices with their next poll (a few seconds up to a quarter of a minute).",
       "text": "Notice text",
       "severity": {
         "label": "Level",
@@ -3627,7 +3630,7 @@
     "shift": {
       "shift": "Shift",
       "shifts": "Shifts",
-      "myShifts": "My Shifts",
+      "myShifts": "My shifts",
       "plan": "Shift Schedule",
       "timeFrom": "Start",
       "timeTo": "End",
@@ -3783,7 +3786,7 @@
     "registration": {
       "register": "Register",
       "pendingRegistrations": "Pending registrations",
-      "asParticipant": "As Participant",
+      "asParticipant": "As participant",
       "asClubRepresentative": "As club administration",
       "participateSelf": "I want to participate myself as well",
       "haveAccount": "Already have an account?",
@@ -3827,7 +3830,7 @@
       },
       "type": {
         "club": {
-          "description": "Manage a club account: register members for competitions and events."
+          "description": "Manage a club account: enter members for competitions and events."
         },
         "participant": {
           "description": "Register yourself for the individual competitions of an event.",
@@ -5286,12 +5289,12 @@
     "smallScreen": {
       "to": {
         "where": "What would you like to visit?",
-        "app": "Helper App",
-        "results": "Results & Live",
+        "app": "Helper app",
+        "results": "Results & live",
         "desktop": "Desktop View"
       }
     },
-    "liveEventsLink": "Results & Live",
+    "liveEventsLink": "Results & live",
     "organizerPage": "Organizer page",
     "clubs": {
       "title": "For clubs",
@@ -5757,7 +5760,7 @@
     "emptyWhere": "You get the wristband at check-in at the race office.",
     "withoutBand": {
       "title": "Without a wristband",
-      "login": "Has your club linked your entry to your account? Then sign in and open “My event” without a code.",
+      "login": "Has your club linked your entry to your account? Then sign in and open “My Event” without a code.",
       "askClub": "Your account is not linked to a person yet. Ask your club to invite you – after that it works without a code.",
       "notHere": "None of your linked persons is entered for this event.",
       "open": "Open my event for {{name}}"
@@ -6044,10 +6047,10 @@
       "errorAfterSave": "The entry is saved, but the equipment choice was not saved for: {{competitions}}. Please open \"View and edit\" and submit again.",
       "errorSummary_one": "The equipment choice for {{count}} competition was not saved.",
       "errorSummary_other": "The equipment choice for {{count}} competitions was not saved.",
-      "legend": "Indicator: green = available, yellow = scarce (the request may end up on the waiting list). After submitting, the provider decides; you can see the status here and in \"My event\".",
+      "legend": "Indicator: green = available, yellow = scarce (the request may end up on the waiting list). After submitting, the provider decides; you can see the status here and in \"My Event\".",
       "offerClosed": "{{provider}} · requests closed",
       "review": {
-        "afterSubmit": "New equipment requests are sent to the provider after submitting. They confirm, waitlist or decline; you can see the status in your entry and in \"My event\".",
+        "afterSubmit": "New equipment requests are sent to the provider after submitting. They confirm, waitlist or decline; you can see the status in your entry and in \"My Event\".",
         "new": "new request",
         "withdraw": "request with {{provider}} will be withdrawn"
       },
@@ -6055,7 +6058,7 @@
       "withdrawHowSelect": "To withdraw, choose \"own boat\" or \"own equipment\" and submit the entry.",
       "withdrawHowSwitch": "To withdraw, switch it off and submit the entry.",
       "lockedProviders": "Providers: {{providers}}",
-      "lockedHint": "This entry is fixed; the equipment choice can no longer be changed here. “My event” shows the status of the request; changes only directly via the provider.",
+      "lockedHint": "This entry is fixed; the equipment choice can no longer be changed here. “My Event” shows the status of the request; changes only directly via the provider.",
       "declinedBy": "Declined by {{provider}}",
       "requestAgain": "On submit, a new request is sent to {{provider}}; the provider decides again.",
       "removal": {

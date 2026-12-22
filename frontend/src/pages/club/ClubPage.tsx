@@ -30,7 +30,7 @@ import Card from '@mui/material/Card'
 import {AccountCircle, Cancel, CheckCircle, Edit, Email} from '@mui/icons-material'
 import ClubDialog from '@components/club/ClubDialog.tsx'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {updateClubOwn} from '@authorization/privileges.ts'
+import {readClubGlobal, updateClubOwn} from '@authorization/privileges.ts'
 import {useState} from 'react'
 import {format} from 'date-fns'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
@@ -143,6 +143,7 @@ const ClubPage = () => {
                     clubsLabel: t('navigation.titles.clubs'),
                     clubId,
                     clubName: clubData?.name,
+                    listVisible: user.checkPrivilege(readClubGlobal),
                 })}
                 meta={
                     clubData &&

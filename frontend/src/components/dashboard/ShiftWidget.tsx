@@ -19,6 +19,7 @@ import {format, formatISO, parseISO} from 'date-fns'
 import {WorkShiftWithAssignedUsersDto} from '@api/types.gen.ts'
 import {InfoOutlined, WorkOutline} from '@mui/icons-material'
 import {ButtonLink} from '@components/ui'
+import {showsOwnWorkWidget} from '@components/dashboard/accountStartLogic.ts'
 
 type GroupedShiftWithFormatedTime = WorkShiftWithAssignedUsersDto & {
     timeFromFormated: string
@@ -33,7 +34,7 @@ type DateGroup = {
 
 const DAY_KEY = 'yyyy-MM-dd'
 
-export function ShiftWidget({userId}: {userId: string}) {
+export function ShiftWidget({userId, showEmpty = true}: {userId: string; showEmpty?: boolean}) {
     const feedback = useFeedback()
     const {t} = useTranslation()
 
@@ -115,6 +116,8 @@ export function ShiftWidget({userId}: {userId: string}) {
 
         return groupedByDate
     }, [shifts?.data])
+
+    if (!showsOwnWorkWidget(showEmpty, shifts?.pagination.total)) return null
 
     return (
         <React.Fragment>

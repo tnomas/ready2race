@@ -63,7 +63,7 @@ export function PlanReview({
         t('operations.invalidInterval'),
         [...started.invalid, ...recorded.invalid].map(link),
     )
-    const stamp = t('format.date') + ' ' + t('format.timeWithSeconds')
+    const stamp = t('format.date') + ' ' + t('format.time')
     add(
         'deviations',
         t('operations.startDeviations'),

@@ -199,3 +199,13 @@ export const clubEventLine = (status: ClubRegistrationStatus): ClubEventLine => 
             return registered ? {kind: 'registered'} : {kind: 'unscheduled'}
     }
 }
+
+/**
+ * Die Kurzadresse des Ausrichters einer Veranstaltung aus der öffentlichen Liste der Ausrichter;
+ * über sie liest die Karte dessen öffentlichen Kontakt. `undefined`, solange die Liste fehlt oder
+ * den Ausrichter nicht nennt.
+ */
+export const organizerShortNameOf = (
+    organizers: readonly {id: string; shortName: string}[],
+    organizerId: string | undefined,
+): string | undefined => organizers.find(organizer => organizer.id === organizerId)?.shortName

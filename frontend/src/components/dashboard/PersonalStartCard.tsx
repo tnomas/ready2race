@@ -29,7 +29,7 @@ export const PersonalStartCard = () => {
                             </ButtonLink>
                             <ButtonLink
                                 to={'/help/$topic'}
-                                params={{topic: 'start'}}
+                                params={{topic: 'role-athlete'}}
                                 variant={'outlined'}>
                                 {t('dashboard.personal.help')}
                             </ButtonLink>

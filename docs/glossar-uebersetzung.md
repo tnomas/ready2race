@@ -13,7 +13,7 @@ dieselbe Sache überall gleich heißt.
 |---|---|---|---|
 | Ausrichter | organizer | arrangør | nicht „host“, nicht „vært“ |
 | Veranstaltung | event | arrangement | da nicht „stævne“, „begivenhed“ oder „event“ |
-| Mein Event | My event | Mit event | Eigenname der Sicht, deshalb in da „event“ |
+| Mein Event | My Event | Mit event | Eigenname der Sicht, deshalb in da „event“ |
 | Wettkampf | competition | konkurrence | |
 | Runde | round | runde | |
 | Lauf | race | løb | en nicht „match“, „heat“, „run“; da nicht „heat“, „kamp“ |

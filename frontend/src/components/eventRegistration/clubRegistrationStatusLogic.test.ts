@@ -5,6 +5,7 @@ import {
     clubRegistrationPhase,
     clubRegistrationStatus,
     daysUntil,
+    organizerShortNameOf,
     phaseState,
     remainingKind,
     totalFees,
@@ -258,5 +259,22 @@ describe('clubEntryGroups', () => {
         expect(groups[0].rows[0].material).toEqual([
             {typeName: 'C2x', providerName: 'Bootshaus Nord', status: 'WAITLISTED'},
         ])
+    })
+})
+
+describe('organizerShortNameOf', () => {
+    const organizers = [
+        {id: 'o1', shortName: 'frc'},
+        {id: 'o2', shortName: 'krv'},
+    ]
+
+    it('findet die Kurzadresse des Ausrichters der Veranstaltung', () => {
+        expect(organizerShortNameOf(organizers, 'o2')).toBe('krv')
+    })
+
+    it('bleibt leer ohne Liste, ohne Ausrichter und bei unbekanntem Ausrichter', () => {
+        expect(organizerShortNameOf([], 'o1')).toBeUndefined()
+        expect(organizerShortNameOf(organizers, undefined)).toBeUndefined()
+        expect(organizerShortNameOf(organizers, 'o9')).toBeUndefined()
     })
 })

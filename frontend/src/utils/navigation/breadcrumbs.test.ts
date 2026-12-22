@@ -60,6 +60,18 @@ describe('buildClubTrail / buildUserTrail', () => {
         const users = buildUserTrail({usersLabel: 'Benutzer:innen', userId: 'u1', userName: 'Ilka'})
         expect(users[1].link).toEqual({to: '/user/$userId', params: {userId: 'u1'}})
     })
+
+    it('lässt „Vereine“ weg, wenn die Liste nicht erreichbar ist', () => {
+        const own = buildClubTrail({
+            clubsLabel: 'Vereine',
+            clubId: 'c1',
+            clubName: 'Kieler RV',
+            listVisible: false,
+        })
+        expect(own).toEqual([
+            {label: 'Kieler RV', link: {to: '/club/$clubId', params: {clubId: 'c1'}}},
+        ])
+    })
 })
 
 describe('finalizeTrail', () => {

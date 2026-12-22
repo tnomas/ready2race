@@ -81,7 +81,7 @@
     "onlyOpen": "Nur offene Aufgaben",
     "allDone": "Alle Aufgaben erledigt.",
     "title": "Meine Checkliste · {{done}} von {{total}} erledigt",
-    "hint": "Vorschläge für deine Rolle. Die Häkchen gelten nur für dein Konto in diesem Browser und ändern nichts an der Veranstaltung.",
+    "hint": "Vorschläge für Ihre Rolle. Die Häkchen gelten nur für Ihr Konto in diesem Browser und ändern nichts an der Veranstaltung.",
     "failed": "Speichern im Browser nicht möglich. Die letzte Änderung geht beim Verlassen der Seite verloren.",
     "planning": "Runden und Laufbesetzung prüfen",
     "registrations": "Meldungen auf Vollständigkeit prüfen",
@@ -2019,6 +2019,9 @@
           "notRegistered": "Ihr Verein ist noch nicht gemeldet",
           "registered": "Ihr Verein ist gemeldet",
           "missed": "Ihr Verein ist nicht gemeldet"
+        },
+        "contact": {
+          "lead": "Fragen oder eine Änderung nach Meldeschluss? Wenden Sie sich an den Ausrichter:"
         },
         "phase": {
           "unscheduled": "Der Meldezeitraum steht noch nicht fest.",

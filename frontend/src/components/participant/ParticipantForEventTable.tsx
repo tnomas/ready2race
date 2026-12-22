@@ -134,10 +134,14 @@ const ParticipantForEventTable = ({eventData, ...props}: Props) => {
             {
                 field: 'gender',
                 headerName: t('entity.gender'),
+                minWidth: 110,
+                valueFormatter: (value: ParticipantForEventDto['gender']) =>
+                    t(`entity.genderValue.${value}`),
             },
             {
                 field: 'year',
                 headerName: t('club.participant.year'),
+                minWidth: 100,
             },
             {
                 field: 'externalClubName',

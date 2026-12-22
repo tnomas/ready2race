@@ -24,9 +24,11 @@ import {addCompetition, updateCompetitionSetup} from '@api/sdk.gen'
 import type {CompetitionTemplateDto} from '@api/types.gen'
 import {runRequest, isRequestNetworkError} from '@utils/request'
 import {useFeedback} from '@utils/hooks'
+import {useFormatMoney} from '@utils/money'
 import {
     competitionFormDefaultValues,
     competitionLabelName,
+    feeReviewLine,
     mapCompetitionFormToCompetitionPropertiesRequest,
     mapCompetitionPropertiesToCompetitionForm,
     type CompetitionForm,
@@ -87,6 +89,7 @@ export default function CompetitionWizard({eventId, templates, closeDialog, relo
     const {isDirty} = form.formState
     const confirm = useConfirmation()
     const feedback = useFeedback()
+    const formatMoney = useFormatMoney()
     const navigate = useNavigate()
     const [index, setIndex] = useState(0)
     const step = steps[index]
@@ -417,7 +420,18 @@ export default function CompetitionWizard({eventId, templates, closeDialog, relo
                                             t('event.competition.lateRegistrationAllowed'),
                                         data.ratingCategoryRequired &&
                                             t('event.competition.ratingCategoryRequired'),
-                                        ...data.fees.map(f => f.fee?.label + ' · ' + f.amount),
+                                        ...data.fees.map(f =>
+                                            feeReviewLine(
+                                                {
+                                                    label: f.fee?.label,
+                                                    amount: f.amount,
+                                                    lateAmount: f.lateAmount,
+                                                },
+                                                formatMoney,
+                                                amount =>
+                                                    t('event.competition.fee.asLate', {amount}),
+                                            ),
+                                        ),
                                         ...data.materialTypes.map(
                                             m => m.count + ' × ' + m.materialType?.label,
                                         ),

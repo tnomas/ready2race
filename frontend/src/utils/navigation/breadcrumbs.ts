@@ -98,19 +98,25 @@ export const buildEventTrail = ({
     ...trail,
 ]
 
-/** `Vereine › <Verein> [› …]` */
+/**
+ * `Vereine › <Verein> [› …]`. Wer die Vereinsliste nicht öffnen darf (`listVisible: false`, etwa das
+ * Konto eines Vereins), bekommt den Pfad ohne das Glied „Vereine“: Es führte auf eine Seite ohne
+ * Zugriff.
+ */
 export const buildClubTrail = ({
     clubsLabel,
     clubId,
     clubName,
     trail = [],
+    listVisible = true,
 }: {
     clubsLabel: string
     clubId: string
     clubName: string | null | undefined
     trail?: Crumb[]
+    listVisible?: boolean
 }): Crumb[] => [
-    {label: clubsLabel, link: {to: '/club'}},
+    ...(listVisible ? [{label: clubsLabel, link: {to: '/club'}} satisfies Crumb] : []),
     {label: crumbLabel(clubName), link: {to: '/club/$clubId', params: {clubId}}},
     ...trail,
 ]

@@ -32,6 +32,19 @@ export const accountKind = (facts: AccountFacts): AccountKind =>
     facts.readsEvents || facts.hasClub || facts.hasMaterialProvider ? 'working' : 'personal'
 
 /**
+ * Ob die Übersicht „Meine Aufgaben“ und „Meine Schichten“ auch leer zeigt. Wer in der Verwaltung
+ * arbeitet, kann beides jederzeit bekommen und soll die leere Kachel als Auskunft lesen. Ein Verein
+ * oder ein Konto ohne Aufgabe bekommt sie fast nie: Dort stehen die Kacheln nur, wenn es etwas gibt
+ * (ein eingeteilter Helfer ohne Leserecht sieht seine Schichten also weiter).
+ */
+export const showsEmptyOwnWork = (facts: AccountFacts): boolean =>
+    accountKind(facts) === 'working' && !isClubAccount(facts)
+
+/** Ob eine der beiden Kacheln steht: `count` ist `undefined`, solange nichts geladen ist. */
+export const showsOwnWorkWidget = (showEmpty: boolean, count: number | undefined): boolean =>
+    showEmpty || (count !== undefined && count > 0)
+
+/**
  * Wohin die Startadresse `/` ein angemeldetes Konto führt: mit Aufgabe in die zuletzt geöffnete
  * Veranstaltung bzw. die Liste (ADR-0112), ohne Aufgabe und als Verein auf die Übersicht.
  */
