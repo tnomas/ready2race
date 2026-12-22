@@ -7,6 +7,7 @@ import {
 } from '@api/types.gen.ts'
 import {slotMatchStatus, unplannedMatchStatus} from '@components/event/match/matchStatusChip.ts'
 import {callActionsOffered} from '@components/event/match/matchCall.ts'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 
 /**
  * Das Band „Jetzt" über dem Zeitplan (Design 5.5, ADR-0114): was gerade ist, was die Automatik
@@ -282,8 +283,7 @@ export const bandMatchLabel = (m: BandMatch): string =>
     [
         [m.competitionIdentifier, m.competitionShortName].filter(Boolean).join(' ') ||
             m.competitionName,
-        m.roundName,
-        m.matchName === m.roundName ? null : m.matchName,
+        roundMatchLabel(m.roundName, m.matchName),
     ]
         .filter(Boolean)
         .join(' · ')

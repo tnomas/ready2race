@@ -5,6 +5,7 @@ import {
     ImportRowStatus,
     ShiftPreviewEntryDto,
 } from '@api/types.gen.ts'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 
 export type DaySection = {date: string; slots: EventScheduleSlotDto[]}
 
@@ -28,7 +29,11 @@ export const slotLabel = (slot: EventScheduleSlotDto, mode: 'full' | 'short' = '
         return slot.name
     }
     const dropCompetitionName = mode === 'short' && Boolean(competitionTag(slot))
-    return [dropCompetitionName ? null : slot.competitionName, slot.roundName, slot.matchName]
+    // Runde und Lauf ohne Dopplung („Finale – Finale“, „Vorlauf – Vorlauf 1“; Befund N-32).
+    return [
+        dropCompetitionName ? null : slot.competitionName,
+        roundMatchLabel(slot.roundName, slot.matchName, ' – '),
+    ]
         .filter(Boolean)
         .join(' – ')
 }
@@ -41,9 +46,7 @@ export const competitionTag = (competition: {
     competitionIdentifier?: string | null
     competitionShortName?: string | null
 }): string =>
-    [competition.competitionIdentifier, competition.competitionShortName]
-        .filter(v => v)
-        .join(' ')
+    [competition.competitionIdentifier, competition.competitionShortName].filter(v => v).join(' ')
 
 // Editieren ist für freie Slots und für Match-Slots möglich, solange die Setup-Zeile noch
 // existiert (setupMatchId) - das deckt FREE, WAITING und LINKED ab. Nur OBSOLETE (die Setup-Zeile
@@ -72,7 +75,10 @@ export const defaultFromSlotId = (slots: EventScheduleSlotDto[]): string | undef
 // Ziel-Slot-Auswahl für den Modus "Aufholen bis": nur Slots, die im (bereits zeitlich sortierten)
 // Tages-Array NACH dem gewählten Start-Slot liegen - das spiegelt die Backend-Regel wider, dass
 // der Ziel-Slot hinter dem Start-Slot liegen muss (siehe EventScheduleService.shiftSchedule).
-export const slotsAfter = (slots: EventScheduleSlotDto[], fromSlotId: string): EventScheduleSlotDto[] => {
+export const slotsAfter = (
+    slots: EventScheduleSlotDto[],
+    fromSlotId: string,
+): EventScheduleSlotDto[] => {
     const idx = slots.findIndex(s => s.id === fromSlotId)
     return idx === -1 ? [] : slots.slice(idx + 1)
 }

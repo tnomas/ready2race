@@ -4,6 +4,7 @@ import {competitionTag, slotLabel} from './common.ts'
 import {isLiveMatch, pendingSlotLabel} from '@components/event/liveDashboard/common.ts'
 import {ChipColor, slotMatchStatus} from '@components/event/match/matchStatusChip.ts'
 import {latestStartDelaySeconds} from '@utils/scheduleDelay.ts'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 
 /**
  * Generic, display-only state a timeline segment can be in - independent of whether it came from
@@ -132,7 +133,7 @@ const entryShortLabel = (item: {
 const entryRoundLabel = (item: {
     roundName?: string | null
     matchName?: string | null
-}): string | null => [item.roundName, item.matchName].filter(Boolean).join(' – ') || null
+}): string | null => roundMatchLabel(item.roundName, item.matchName, ' – ') || null
 
 export const scheduleSlotsToEntries = (slots: EventScheduleSlotDto[]): TimelineEntry[] =>
     slots.map(slot => ({

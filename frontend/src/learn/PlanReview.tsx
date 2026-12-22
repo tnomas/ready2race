@@ -8,6 +8,7 @@ import {format, parseISO} from 'date-fns'
 import type {EventScheduleDto, WorkShiftWithAssignedUsersDto} from '@api/types.gen'
 import {CheckPanel, type CheckItem} from '@components/ui'
 import {inspectPlan, inspectShifts, runLabel} from './operations'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 
 export function PlanReview({
     eventId,
@@ -98,7 +99,9 @@ export function PlanReview({
         t('operations.missing'),
         report.missing.map(m => (
             <RunLink eventId={eventId} target={'match:' + m.setupMatchId}>
-                {[m.competitionName, m.roundName, m.matchName].filter(Boolean).join(' · ')}
+                {[m.competitionName, roundMatchLabel(m.roundName, m.matchName)]
+                    .filter(Boolean)
+                    .join(' · ')}
             </RunLink>
         )),
     )

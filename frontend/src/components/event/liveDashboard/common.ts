@@ -7,6 +7,7 @@ import {
     MatchTeamNoteDto,
     PendingSlotDto,
 } from '@api/types.gen.ts'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 
 /**
  * Die Läufe, die im Live-Tab stehen: die aktiven und die, die auf ihr Beenden warten.
@@ -29,9 +30,8 @@ export const liveMatches = (matches: LiveDashboardMatchDto[]): LiveDashboardMatc
     matches.filter(isLiveMatch)
 
 /** Die Läufe, gegen die ein Einspruch läuft - der eingeklappte Abschnitt unter der Live-Spalte. */
-export const clarificationMatches = (
-    matches: LiveDashboardMatchDto[],
-): LiveDashboardMatchDto[] => matches.filter(match => match.state === 'CLARIFICATION')
+export const clarificationMatches = (matches: LiveDashboardMatchDto[]): LiveDashboardMatchDto[] =>
+    matches.filter(match => match.state === 'CLARIFICATION')
 
 /** Die beiden Ansichten des Boards — schmal je eine, breit beide nebeneinander. */
 export type LiveDashboardTab = 'live' | 'matches'
@@ -494,7 +494,9 @@ export const competitionLabel = (
  */
 export const pendingSlotLabel = (slot: PendingSlotDto, mode: 'full' | 'short' = 'full'): string =>
     slot.name ??
-    [competitionLabel(slot, mode), slot.roundName, slot.matchName].filter(Boolean).join(' · ')
+    [competitionLabel(slot, mode), roundMatchLabel(slot.roundName, slot.matchName)]
+        .filter(Boolean)
+        .join(' · ')
 
 /**
  * Die Kartenüberschrift eines Laufs — über alle Zustände dieselbe Form (Rückmeldung vom
@@ -520,9 +522,7 @@ export const matchCardTitle = (
     },
     mode: 'full' | 'short' = 'full',
 ): string =>
-    [competitionLabel(match, mode), match.matchName ?? match.roundName]
-        .filter(Boolean)
-        .join(' · ')
+    [competitionLabel(match, mode), match.matchName ?? match.roundName].filter(Boolean).join(' · ')
 
 /**
  * Die Zweitzeile unter der Kartenüberschrift: Kategorie und Runde. Der Wettkampf steht seit der
@@ -655,9 +655,7 @@ export const hideFinishedTimelineEntries = (
         entry.kind === 'match' && entry.match.state === 'FINISHED' ? [entry.match.matchId] : [],
     )
     const hidden = new Set(finishedIds.slice(0, Math.max(0, finishedIds.length - keepLast)))
-    return entries.filter(
-        entry => !(entry.kind === 'match' && hidden.has(entry.match.matchId)),
-    )
+    return entries.filter(entry => !(entry.kind === 'match' && hidden.has(entry.match.matchId)))
 }
 
 /**

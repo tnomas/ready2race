@@ -7,6 +7,7 @@ import {ChevronRight, EmojiEventsOutlined} from '@mui/icons-material'
 import {cardWinners, clubsOnCard, startTimeLabel} from './publicMatchLogic.ts'
 import {primaryTextColor} from '../../theme/themeColors.ts'
 import StatusChip from '@components/event/match/StatusChip.tsx'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 
 export type ResultsMatchInfo = LatestMatchResultInfo | RunningMatchInfo | LiveMatchInfo
 
@@ -97,7 +98,7 @@ const ResultsMatchCard = <M extends ResultsMatchInfo>({
     const pending = 'resultPending' in match && match.resultPending === true
     const inactive = disabled || pending
 
-    const roundLine = [match.roundName, matchName].filter(Boolean).join(' · ')
+    const roundLine = roundMatchLabel(match.roundName, matchName)
 
     // Wer gewonnen hat, steht schon auf der Karte – nur bei einem Ergebnis, das Werte trägt.
     const winners = 'updatedAt' in match && !pending ? cardWinners(match.teams) : []

@@ -6,6 +6,7 @@ import type {
 } from '@api/types.gen'
 import {slotMatchStatus} from '@components/event/match/matchStatusChip'
 import {slotLabel, competitionTag} from '@components/event/schedule/common'
+import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 
 export const runLabel = (slot: Slot) =>
     [
@@ -144,7 +145,11 @@ export function emergencySheet(
         })
     const pending = openUnplanned(schedule)
     const unplanned = pending.map(m =>
-        line([m.competitionName, m.roundName, m.matchName].filter(Boolean).join(' · ')),
+        line(
+            [m.competitionName, roundMatchLabel(m.roundName, m.matchName)]
+                .filter(Boolean)
+                .join(' · '),
+        ),
     )
     return [
         line(name),
