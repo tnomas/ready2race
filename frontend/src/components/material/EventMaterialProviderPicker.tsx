@@ -3,7 +3,7 @@ import ChevronRight from '@mui/icons-material/ChevronRight'
 import {useTranslation} from 'react-i18next'
 import {EventMaterialProviderDto} from '@api/types.gen.ts'
 import {providerSentence} from './materialPartiesLogic.ts'
-import {useSentence} from './useSentence.ts'
+import {useFormatDate, useSentence} from './useSentence.ts'
 
 type Props = {
     providers: readonly EventMaterialProviderDto[]
@@ -17,6 +17,7 @@ type Props = {
 const EventMaterialProviderPicker = ({providers, onSelect}: Props) => {
     const {t} = useTranslation()
     const sentence = useSentence()
+    const formatDate = useFormatDate()
     return (
         <Stack spacing={1.5} sx={{maxWidth: 720}}>
             <Typography color={'text.secondary'}>{t('material.parties.chooseProvider')}</Typography>
@@ -32,7 +33,7 @@ const EventMaterialProviderPicker = ({providers, onSelect}: Props) => {
                                     {provider.name}
                                 </Typography>
                                 <Typography variant={'body2'} color={'text.secondary'}>
-                                    {sentence.join(providerSentence(provider))}
+                                    {sentence.join(providerSentence(provider, formatDate))}
                                 </Typography>
                             </Stack>
                             <ChevronRight color={'action'} />

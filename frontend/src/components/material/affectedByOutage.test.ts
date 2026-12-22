@@ -32,21 +32,27 @@ const eff = (overrides: Partial<EffectiveAssignment> = {}): EffectiveAssignment 
 
 describe('affectedByOutage', () => {
     test('ein Lauf im offenen Ausfallfenster ist betroffen', () => {
-        const matches = [match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'})]
+        const matches = [
+            match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'}),
+        ]
         const effective = [eff({requestId: 'r1', matchId: 'm1', itemIds: ['item-1']})]
         const result = affectedByOutage(effective, matches, 'item-1', '2026-09-07T09:00:00Z')
         expect(result).toEqual([{requestId: 'r1', matchId: 'm1'}])
     })
 
     test('ein Lauf vor dem Ausfallbeginn ist nicht betroffen', () => {
-        const matches = [match({id: 'm1', startTime: '2026-09-07T08:00:00Z', endTime: '2026-09-07T08:10:00Z'})]
+        const matches = [
+            match({id: 'm1', startTime: '2026-09-07T08:00:00Z', endTime: '2026-09-07T08:10:00Z'}),
+        ]
         const effective = [eff({requestId: 'r1', matchId: 'm1', itemIds: ['item-1']})]
         const result = affectedByOutage(effective, matches, 'item-1', '2026-09-07T09:00:00Z')
         expect(result).toEqual([])
     })
 
     test('ein Lauf nach dem Ausfallende ist nicht betroffen', () => {
-        const matches = [match({id: 'm1', startTime: '2026-09-07T12:00:00Z', endTime: '2026-09-07T12:10:00Z'})]
+        const matches = [
+            match({id: 'm1', startTime: '2026-09-07T12:00:00Z', endTime: '2026-09-07T12:10:00Z'}),
+        ]
         const effective = [eff({requestId: 'r1', matchId: 'm1', itemIds: ['item-1']})]
         const result = affectedByOutage(
             effective,
@@ -59,7 +65,9 @@ describe('affectedByOutage', () => {
     })
 
     test('ein anderes Stück ist nie betroffen', () => {
-        const matches = [match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'})]
+        const matches = [
+            match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'}),
+        ]
         const effective = [eff({requestId: 'r1', matchId: 'm1', itemIds: ['item-2']})]
         const result = affectedByOutage(effective, matches, 'item-1', '2026-09-07T09:00:00Z')
         expect(result).toEqual([])
@@ -91,7 +99,9 @@ describe('affectedByOutage', () => {
 
 describe('replacementCandidates', () => {
     test('ein freies aktives Stück derselben Art ist ein Kandidat', () => {
-        const matches = [match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'})]
+        const matches = [
+            match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'}),
+        ]
         const items = [item({id: 'item-1'}), item({id: 'item-2'})]
         const effective = [eff({requestId: 'r1', matchId: 'm1', itemIds: ['item-1']})]
         const result = replacementCandidates(items, effective, matches, 'm1', 'type-1', undefined)
@@ -99,7 +109,9 @@ describe('replacementCandidates', () => {
     })
 
     test('ein stillgelegtes Stück ist kein Kandidat', () => {
-        const matches = [match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'})]
+        const matches = [
+            match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'}),
+        ]
         const items = [item({id: 'item-1'}), item({id: 'item-2', status: 'RETIRED'})]
         const effective = [eff({requestId: 'r1', matchId: 'm1', itemIds: ['item-1']})]
         const result = replacementCandidates(items, effective, matches, 'm1', 'type-1', undefined)
@@ -107,7 +119,9 @@ describe('replacementCandidates', () => {
     })
 
     test('ein Stück einer anderen Materialart ist kein Kandidat', () => {
-        const matches = [match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'})]
+        const matches = [
+            match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'}),
+        ]
         const items = [item({id: 'item-1'}), item({id: 'item-2', materialType: 'type-2'})]
         const effective = [eff({requestId: 'r1', matchId: 'm1', itemIds: ['item-1']})]
         const result = replacementCandidates(items, effective, matches, 'm1', 'type-1', undefined)
@@ -115,7 +129,9 @@ describe('replacementCandidates', () => {
     })
 
     test('ein Stück mit eigener Zuteilung im selben Lauffenster ist kein Kandidat', () => {
-        const matches = [match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'})]
+        const matches = [
+            match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'}),
+        ]
         const items = [item({id: 'item-1'}), item({id: 'item-2'})]
         const effective = [
             eff({requestId: 'r1', matchId: 'm1', itemIds: ['item-1']}),
@@ -126,7 +142,9 @@ describe('replacementCandidates', () => {
     })
 
     test('ein Stück im Ausfallfenster während des Laufs ist kein Kandidat', () => {
-        const matches = [match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'})]
+        const matches = [
+            match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'}),
+        ]
         const items = [
             item({id: 'item-1'}),
             item({id: 'item-2', outages: [{damageId: 'd1', from: '2026-09-07T09:00:00Z'}]}),
@@ -137,7 +155,9 @@ describe('replacementCandidates', () => {
     })
 
     test('Nummerngleichheit wird markiert und zuerst sortiert', () => {
-        const matches = [match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'})]
+        const matches = [
+            match({id: 'm1', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'}),
+        ]
         const items = [
             item({id: 'item-1'}),
             item({id: 'item-2', number: 5}),

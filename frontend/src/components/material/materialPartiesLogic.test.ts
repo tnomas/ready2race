@@ -6,6 +6,8 @@ import {
     eventProviderId,
     eventProviderSwitchable,
     groupProviderEvents,
+    invitationActions,
+    invitationSentence,
     offerActions,
     offerSentence,
     offerState,
@@ -185,8 +187,13 @@ describe('Zustandssätze', () => {
         expect(offerActions(waiting, organizer)).toEqual(['editDemand', 'deleteDemand'])
         // Ab der Zusage gehört das Angebot dem Anbieter.
         expect(offerActions(accepted, provider)).toEqual(['editOffer', 'deleteOffer'])
-        expect(offerActions(accepted, organizer)).toEqual([])
+        // Den zugesagten Bedarf zieht der Ausrichter zurück (der Server prüft, ob schon angefragt ist).
+        expect(offerActions(accepted, organizer)).toEqual(['withdrawAccepted'])
         expect(offerActions(offer({}), organizer)).toEqual([])
+        expect(offerActions(accepted, {actsForProvider: true, managesEvent: true})).toEqual([
+            'editOffer',
+            'deleteOffer',
+        ])
         // Abgelehntes stellt der Ausrichter neu oder zieht es zurück; der Anbieter tut nichts mehr.
         expect(offerActions(declined, provider)).toEqual([])
         expect(offerActions(declined, organizer)).toEqual(['askAgain', 'deleteDemand'])
@@ -210,32 +217,124 @@ describe('Zustandssätze', () => {
         expect(sorted.map(o => o.id)).toEqual(['3', '4', '2', '1'])
     })
 
+    const day = (iso: string) => iso.slice(0, 10)
+    const at = (status: 'INVITED' | 'ACCEPTED' | 'DECLINED', rest = {}) => ({
+        openRequests: 0,
+        requestsClosed: false,
+        openDemands: 0,
+        status,
+        invitedAt: '2026-12-22T10:00:00',
+        ...rest,
+    })
+
     test('ein Anbieter nennt offene Anfragen und die geschlossene Vergabe', () => {
         expect(
-            providerSentence({openRequests: 3, requestsClosed: true, openDemands: 0}).map(
+            providerSentence(at('ACCEPTED', {openRequests: 3, requestsClosed: true}), day).map(
                 s => s.key,
             ),
         ).toEqual(['material.parties.provider.openRequests', 'material.parties.provider.closed'])
-        expect(providerSentence({openRequests: 0, requestsClosed: false, openDemands: 2})).toEqual([
+        expect(providerSentence(at('ACCEPTED', {openDemands: 2}), day)).toEqual([
             {key: 'material.parties.openDemands', values: {count: 2}},
             {key: 'material.parties.provider.noOpenRequests'},
         ])
+    })
+
+    test('die Einladung steht in Worten: wartet, dabei, abgelehnt mit Grund', () => {
+        expect(invitationSentence(at('INVITED'), day)).toEqual({
+            key: 'material.parties.invitation.invited',
+            values: {date: '2026-12-22'},
+        })
+        expect(invitationSentence(at('ACCEPTED'), day)).toEqual({
+            key: 'material.parties.invitation.accepted',
+        })
+        expect(invitationSentence(at('DECLINED', {responseNote: ' Ausgebucht '}), day)).toEqual({
+            key: 'material.parties.invitation.declinedNote',
+            values: {note: 'Ausgebucht'},
+        })
+        expect(invitationSentence(at('DECLINED'), day)).toEqual({
+            key: 'material.parties.invitation.declined',
+        })
+        // Solange die Antwort fehlt, nennt die Zeile die Einladung und den schon gemeldeten Bedarf.
+        expect(providerSentence(at('INVITED', {openDemands: 1}), day).map(s => s.key)).toEqual([
+            'material.parties.invitation.invited',
+            'material.parties.openDemands',
+        ])
+        expect(providerSentence(at('DECLINED', {openRequests: 4}), day).map(s => s.key)).toEqual([
+            'material.parties.invitation.declined',
+        ])
+    })
+
+    test('der Anbieter antwortet einmal, der Ausrichter lädt aus und nach der Absage neu ein', () => {
+        const provider = {actsForProvider: true, managesEvent: false}
+        const organizer = {actsForProvider: false, managesEvent: true}
+        expect(invitationActions({status: 'INVITED'}, provider)).toEqual(['accept', 'decline'])
+        expect(invitationActions({status: 'ACCEPTED'}, provider)).toEqual([])
+        expect(invitationActions({status: 'DECLINED'}, provider)).toEqual([])
+        expect(invitationActions({status: 'INVITED'}, organizer)).toEqual(['uninvite'])
+        expect(invitationActions({status: 'DECLINED'}, organizer)).toEqual([
+            'inviteAgain',
+            'uninvite',
+        ])
+        expect(
+            invitationActions({status: 'INVITED'}, {actsForProvider: false, managesEvent: false}),
+        ).toEqual([])
+    })
+
+    test('vor der Annahme arbeitet der Anbieter nicht, nach der Absage meldet niemand Bedarf', () => {
+        const waiting = offer({status: 'PROPOSED', origin: 'ORGANIZER'})
+        const declined = offer({status: 'DECLINED', origin: 'ORGANIZER'})
+        const provider = (invitation: 'INVITED' | 'DECLINED') => ({
+            actsForProvider: true,
+            managesEvent: false,
+            invitation,
+        })
+        const organizer = (invitation: 'INVITED' | 'DECLINED') => ({
+            actsForProvider: false,
+            managesEvent: true,
+            invitation,
+        })
+        expect(offerActions(waiting, provider('INVITED'))).toEqual([])
+        expect(offerActions(offer({}), provider('INVITED'))).toEqual([])
+        expect(offerActions(waiting, organizer('INVITED'))).toEqual(['editDemand', 'deleteDemand'])
+        expect(offerActions(waiting, organizer('DECLINED'))).toEqual(['deleteDemand'])
+        expect(offerActions(declined, organizer('DECLINED'))).toEqual(['deleteDemand'])
     })
 
     test('die Startseite zählt über alle Anbieter und nennt den nächsten Schritt', () => {
         expect(eventMaterialStatus([])).toEqual([{key: 'apps.status.material.noProvider'}])
         expect(
             eventMaterialStatus([
-                {openRequests: 2, requestsClosed: true, openDemands: 2},
-                {openRequests: 1, requestsClosed: false, openDemands: 0},
+                at('ACCEPTED', {openRequests: 2, requestsClosed: true, openDemands: 2}),
+                at('ACCEPTED', {openRequests: 1}),
             ]),
         ).toEqual([
             {key: 'material.parties.openDemands', values: {count: 2}},
             {key: 'apps.status.material.open', values: {count: 3}},
         ])
+        expect(eventMaterialStatus([at('ACCEPTED', {requestsClosed: true})])).toEqual([
+            {key: 'apps.status.material.none'},
+            {key: 'apps.status.material.closed'},
+        ])
+    })
+
+    test('die Startseite nennt wartende Einladungen und zählt Abgelehnte nicht mit', () => {
+        expect(eventMaterialStatus([at('INVITED', {openDemands: 1})])).toEqual([
+            {key: 'apps.status.material.invited', values: {count: 1}},
+            {key: 'material.parties.openDemands', values: {count: 1}},
+        ])
         expect(
-            eventMaterialStatus([{openRequests: 0, requestsClosed: true, openDemands: 0}]),
-        ).toEqual([{key: 'apps.status.material.none'}, {key: 'apps.status.material.closed'}])
+            eventMaterialStatus([
+                at('INVITED'),
+                at('ACCEPTED', {openRequests: 2}),
+                at('DECLINED', {openRequests: 5, openDemands: 3, requestsClosed: true}),
+            ]),
+        ).toEqual([
+            {key: 'apps.status.material.invited', values: {count: 1}},
+            {key: 'apps.status.material.open', values: {count: 2}},
+        ])
+        expect(eventMaterialStatus([at('DECLINED')])).toEqual([
+            {key: 'apps.status.material.allDeclined'},
+        ])
     })
 })
 
@@ -248,6 +347,8 @@ describe('Veranstaltungsliste des Anbieters', () => {
         dateTo,
         openRequests,
         openDemands: 0,
+        invitationStatus: 'ACCEPTED',
+        invitedAt: '2026-12-01T09:00:00',
     })
 
     test('vergangene Veranstaltungen stehen getrennt, ohne Tage gilt keine als vorbei', () => {
@@ -286,5 +387,17 @@ describe('Veranstaltungsliste des Anbieters', () => {
         ])
         expect(providerEventNeedsAnswer(asked)).toBe(true)
         expect(providerEventNeedsAnswer(event('a', undefined, 5))).toBe(false)
+    })
+
+    test('eine wartende Einladung braucht eine Antwort und steht als Erstes im Satz', () => {
+        const invited = {...event('neu', '2027-03-01'), invitationStatus: 'INVITED' as const}
+        expect(providerEventNeedsAnswer(invited)).toBe(true)
+        expect(providerEventWork({...invited, openDemands: 1}).map(s => s.key)).toEqual([
+            'material.parties.events.invited',
+            'material.parties.openDemands',
+        ])
+        expect(
+            groupProviderEvents([invited, event('ruhig', '2027-03-02')], '2026-12-22').needsAnswer,
+        ).toEqual([invited])
     })
 })

@@ -21,7 +21,12 @@ import {
     settingsListSummary,
 } from '../../../pages/event/eventSettingsPageLogic.ts'
 
-type ListCount = {count?: number; active?: number; dates?: readonly string[]}
+type ListCount = {
+    count?: number
+    active?: number
+    waiting?: number
+    dates?: readonly string[]
+}
 
 /**
  * Zählt eine Liste für ihre Zeile – mit demselben Abruf wie ihre Tabelle, also mit demselben Recht
@@ -71,7 +76,13 @@ const useListCount = (list: SettingsListId, eventId: string): ListCount => {
         case 'team':
             return staff.data ? {count: staff.data.length} : {}
         case 'providers':
-            return providers.data ? {count: providers.data.length} : {}
+            return providers.data
+                ? {
+                      count: providers.data.length,
+                      active: providers.data.filter(p => p.status === 'ACCEPTED').length,
+                      waiting: providers.data.filter(p => p.status === 'INVITED').length,
+                  }
+                : {}
     }
 }
 

@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 import {
+    Alert,
     Box,
     Button,
     Divider,
@@ -31,8 +32,16 @@ import MaterialDemandDialog from '@components/material/MaterialDemandDialog.tsx'
 import MaterialOfferDecisionDialog from '@components/material/MaterialOfferDecisionDialog.tsx'
 import {useMaterialDeleteError} from './useMaterialDeleteError.ts'
 import {materialErrorKey} from './materialErrors.ts'
-import {offerActions, offerSentence, offerState, sortOffers} from './materialPartiesLogic.ts'
-import {useSentence} from './useSentence.ts'
+import MaterialInvitationAnswer from './MaterialInvitationAnswer.tsx'
+import {
+    invitationAllows,
+    invitationSentence,
+    offerActions,
+    offerSentence,
+    offerState,
+    sortOffers,
+} from './materialPartiesLogic.ts'
+import {useFormatDate, useSentence} from './useSentence.ts'
 
 type Props = {
     eventId: string
@@ -51,7 +60,9 @@ type Props = {
  * „Bedarf und Angebote“ eines Anbieters an der Veranstaltung (ADR-0142): die Vergabe (offen oder
  * geschlossen) und eine Liste mit Zustand je Zeile. Der Ausrichter meldet Bedarf und ändert ihn,
  * solange er nicht zugesagt ist; der Anbieter sagt zu oder lehnt ab und pflegt, was Vereine
- * anfragen können. Welche Handgriffe eine Zeile zeigt, sagt `offerActions`.
+ * anfragen können. Welche Handgriffe eine Zeile zeigt, sagt `offerActions`. Solange die Einladung
+ * nicht angenommen ist, steht sie oben: Der Anbieter beantwortet sie hier, und seine Handgriffe
+ * gibt es erst danach (`invitationAllows`).
  */
 const MaterialSettingsPanel = ({
     eventId,
@@ -65,8 +76,12 @@ const MaterialSettingsPanel = ({
     const text = useSettingText()
     const feedback = useFeedback()
     const sentence = useSentence()
+    const formatDate = useFormatDate()
     const {confirmAction} = useConfirmation()
     const providerId = provider.materialProvider
+    const allows = invitationAllows(provider.status)
+    const worksAsProvider = actsForProvider && allows.providerWork
+    const reportsDemand = managesEvent && allows.demand
 
     const [submitting, setSubmitting] = useState(false)
     const [status, setStatus] = useState<SettingStatus>('idle')
@@ -152,7 +167,7 @@ const MaterialSettingsPanel = ({
             },
         )
 
-    const handleWithdraw = (offer: MaterialOfferDto) =>
+    const handleWithdraw = (offer: MaterialOfferDto, accepted = false) =>
         confirmAction(
             async () => {
                 const {error} = await runRequest(setBusy, () =>
@@ -177,17 +192,24 @@ const MaterialSettingsPanel = ({
                 }
             },
             {
-                title: t('material.parties.demand.deleteTitle', {type: offer.materialTypeName}),
-                content: t('material.parties.demand.deleteConfirm'),
+                title: accepted
+                    ? t('material.parties.demand.withdrawAcceptedTitle', {
+                          type: offer.materialTypeName,
+                      })
+                    : t('material.parties.demand.deleteTitle', {type: offer.materialTypeName}),
+                content: accepted
+                    ? t('material.parties.demand.withdrawAcceptedConfirm')
+                    : t('material.parties.demand.deleteConfirm'),
                 okText: t('material.parties.demand.withdraw'),
                 destructive: true,
             },
         )
 
-    const actor = {actsForProvider, managesEvent}
+    const actor = {actsForProvider, managesEvent, invitation: provider.status}
     const sorted = sortOffers(offers ?? [])
     // Wer nur Bedarf meldet, hat „Bedarf melden“ als Hauptaktion; der Anbieter „Angebot anlegen“.
-    const demandIsMain = managesEvent && !actsForProvider
+    const demandIsMain = reportsDemand && !worksAsProvider
+    const answers = actsForProvider && provider.status === 'INVITED'
 
     return (
         <Stack spacing={2}>
@@ -196,27 +218,59 @@ const MaterialSettingsPanel = ({
                     {provider.name}
                 </Typography>
             )}
-            <SettingRow
-                {...text('offers.requestsClosed')}
-                inherited={
-                    checked ? t('material.settings.closedNow') : t('material.settings.openNow')
-                }
-                status={status}
-                value={checked ? t('settings.value.on') : t('settings.value.off')}
-                control={
-                    actsForProvider ? (
-                        <Switch
-                            checked={checked}
-                            disabled={submitting}
-                            onChange={(_, value) => void handleToggle(value)}
-                            inputProps={{'aria-label': text('offers.requestsClosed').label}}
-                        />
-                    ) : undefined
-                }
-            />
-            {(actsForProvider || managesEvent) && (
+            {answers ? (
+                <MaterialInvitationAnswer
+                    eventId={eventId}
+                    providerId={providerId}
+                    message={provider.message}
+                    onAnswered={() => {
+                        reload()
+                        reloadOffers()
+                    }}
+                />
+            ) : (
+                provider.status !== 'ACCEPTED' && (
+                    <Alert
+                        severity={provider.status === 'DECLINED' ? 'warning' : 'info'}
+                        data-material-invitation-state={provider.status}>
+                        <Typography fontWeight={600} sx={{overflowWrap: 'anywhere'}}>
+                            {sentence.one(invitationSentence(provider, formatDate))}
+                        </Typography>
+                        <Typography variant={'body2'}>
+                            {provider.status === 'DECLINED'
+                                ? managesEvent
+                                    ? t('material.parties.invitation.declinedOrganizer')
+                                    : null
+                                : managesEvent
+                                  ? t('material.parties.invitation.waitingOrganizer')
+                                  : t('material.parties.invitation.waitingReader')}
+                        </Typography>
+                    </Alert>
+                )
+            )}
+            {provider.status === 'ACCEPTED' && (
+                <SettingRow
+                    {...text('offers.requestsClosed')}
+                    inherited={
+                        checked ? t('material.settings.closedNow') : t('material.settings.openNow')
+                    }
+                    status={status}
+                    value={checked ? t('settings.value.on') : t('settings.value.off')}
+                    control={
+                        actsForProvider ? (
+                            <Switch
+                                checked={checked}
+                                disabled={submitting}
+                                onChange={(_, value) => void handleToggle(value)}
+                                inputProps={{'aria-label': text('offers.requestsClosed').label}}
+                            />
+                        ) : undefined
+                    }
+                />
+            )}
+            {(worksAsProvider || reportsDemand) && (
                 <Stack direction={'row'} gap={1} flexWrap={'wrap'}>
-                    {actsForProvider && (
+                    {worksAsProvider && (
                         <Button
                             variant={'contained'}
                             startIcon={<AddIcon />}
@@ -225,7 +279,7 @@ const MaterialSettingsPanel = ({
                             {t('material.parties.offer.add')}
                         </Button>
                     )}
-                    {managesEvent && (
+                    {reportsDemand && (
                         <Button
                             variant={demandIsMain ? 'contained' : 'outlined'}
                             startIcon={<AddIcon />}
@@ -251,9 +305,9 @@ const MaterialSettingsPanel = ({
                     dense
                     title={t('material.parties.offer.none')}
                     description={
-                        actsForProvider
+                        worksAsProvider
                             ? t('material.parties.offer.noneProvider')
-                            : managesEvent
+                            : reportsDemand
                               ? t('material.parties.offer.noneOrganizer')
                               : t('material.parties.offer.noneReader')
                     }
@@ -367,7 +421,8 @@ const MaterialSettingsPanel = ({
                                         </Tooltip>
                                     )}
                                     {(actions.includes('deleteOffer') ||
-                                        actions.includes('deleteDemand')) && (
+                                        actions.includes('deleteDemand') ||
+                                        actions.includes('withdrawAccepted')) && (
                                         <Tooltip
                                             title={
                                                 actions.includes('deleteOffer')
@@ -382,16 +437,26 @@ const MaterialSettingsPanel = ({
                                                                   'material.parties.offer.deleteNamed',
                                                                   {type},
                                                               )
-                                                            : t(
-                                                                  'material.parties.demand.deleteNamed',
-                                                                  {type},
-                                                              )
+                                                            : actions.includes('withdrawAccepted')
+                                                              ? t(
+                                                                    'material.parties.demand.withdrawAcceptedNamed',
+                                                                    {type},
+                                                                )
+                                                              : t(
+                                                                    'material.parties.demand.deleteNamed',
+                                                                    {type},
+                                                                )
                                                     }
                                                     disabled={busy}
                                                     onClick={() =>
                                                         actions.includes('deleteOffer')
                                                             ? handleDelete(offer)
-                                                            : handleWithdraw(offer)
+                                                            : handleWithdraw(
+                                                                  offer,
+                                                                  actions.includes(
+                                                                      'withdrawAccepted',
+                                                                  ),
+                                                              )
                                                     }
                                                     sx={{cursor: 'pointer'}}>
                                                     <DeleteIcon />

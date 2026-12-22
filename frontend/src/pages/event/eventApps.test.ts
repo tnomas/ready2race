@@ -941,8 +941,9 @@ describe('Einstellungsseite: Navigation je Rolle (Spec 4.2)', () => {
         expect(nav(only(judge, ['timing']))).toEqual([])
     })
 
-    test('Materialanbieter (OWN): nur die Angebote', () => {
-        expect(nav(materialProvider)).toEqual([['material', ['offers']]])
+    test('Materialanbieter (OWN): seine Einladung und die Angebote', () => {
+        // „Anbieter“ sieht er lesend: Dort steht seine Einladung, die er beantwortet (ADR-0142).
+        expect(nav(materialProvider)).toEqual([['material', ['providers', 'offers']]])
     })
 
     test('jede Gruppe und jeder Eintrag ist in de, en und da übersetzt', () => {

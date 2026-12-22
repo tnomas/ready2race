@@ -24,12 +24,15 @@ import {
 } from '@components/ui'
 import MaterialProviderPicker from '@components/material/MaterialProviderPicker.tsx'
 import MaterialProviderSwitch from '@components/material/MaterialProviderSwitch.tsx'
+import MaterialInvitationAnswer from '@components/material/MaterialInvitationAnswer.tsx'
+import {useMaterialWrite} from '@components/material/useMaterialWrite.ts'
 import {effectiveProviderId, showsProviderSwitch} from './materialDashboardLogic.ts'
 
 /**
- * Einstieg des Materialanbieters außerhalb einer Veranstaltung: die Veranstaltungen, zu denen der
- * Anbieter eingeladen ist (je ein Sprung in die App Materialvermietung der Veranstaltung), und der
- * Weg zur Flotte. Konten mit READ MATERIAL GLOBAL ohne eigene Zuordnung wählen zuerst einen
+ * Einstieg des Materialanbieters außerhalb einer Veranstaltung: zuerst, was eine Antwort braucht
+ * (Einladungen beantwortet er gleich hier, Bedarf in der Veranstaltung), dann die Veranstaltungen,
+ * zu denen der Anbieter eingeladen ist (je ein Sprung in die App Materialvermietung der
+ * Veranstaltung), und der Weg zur Flotte. Konten mit READ MATERIAL GLOBAL ohne eigene Zuordnung wählen zuerst einen
  * Anbieter (`?provider=`).
  */
 const SelectMaterialEventPage = () => {
@@ -65,6 +68,7 @@ const SelectMaterialEventPage = () => {
     )
 
     const sentence = useSentence()
+    const mayAnswer = useMaterialWrite(providerId)
     const groups = groupProviderEvents(events ?? [], format(new Date(), 'yyyy-MM-dd'))
     const eventDates = (event: MaterialProviderEventDto): string =>
         event.dateFrom == null || event.dateTo == null
@@ -144,48 +148,100 @@ const SelectMaterialEventPage = () => {
                                     </Typography>
                                     <Paper variant={'outlined'}>
                                         <Stack divider={<Divider flexItem />}>
-                                            {list.map(event => (
-                                                <ListItemButtonLink
-                                                    key={event.event}
-                                                    {...(group === 'needsAnswer'
-                                                        ? settingsSectionLink(event.event, 'offers')
-                                                        : {
-                                                              to: '/event/$eventId/material',
-                                                              params: {eventId: event.event},
-                                                              search: providerSearch,
-                                                          })}
-                                                    sx={{cursor: 'pointer', py: 1.5, gap: 1}}>
-                                                    <Stack sx={{flex: 1, minWidth: 0}}>
-                                                        <Typography
-                                                            fontWeight={600}
-                                                            sx={{overflowWrap: 'anywhere'}}>
-                                                            {event.eventName}
-                                                        </Typography>
-                                                        <Typography
-                                                            variant={'body2'}
-                                                            color={'text.secondary'}>
-                                                            {[
-                                                                eventDates(event),
-                                                                sentence.join(
-                                                                    providerEventWork(event),
-                                                                ),
-                                                            ]
-                                                                .filter(Boolean)
-                                                                .join(' · ')}
-                                                        </Typography>
+                                            {list.map(event =>
+                                                event.invitationStatus === 'INVITED' ? (
+                                                    <Stack
+                                                        key={event.event}
+                                                        spacing={1}
+                                                        data-material-invited-event={event.event}
+                                                        sx={{px: 2, py: 1.5}}>
+                                                        <Box>
+                                                            <Typography
+                                                                fontWeight={600}
+                                                                sx={{overflowWrap: 'anywhere'}}>
+                                                                {event.eventName}
+                                                            </Typography>
+                                                            <Typography
+                                                                variant={'body2'}
+                                                                color={'text.secondary'}>
+                                                                {[
+                                                                    eventDates(event),
+                                                                    sentence.join(
+                                                                        providerEventWork(event),
+                                                                    ),
+                                                                ]
+                                                                    .filter(Boolean)
+                                                                    .join(' · ')}
+                                                            </Typography>
+                                                        </Box>
+                                                        {mayAnswer && providerId ? (
+                                                            <MaterialInvitationAnswer
+                                                                eventId={event.event}
+                                                                providerId={providerId}
+                                                                eventName={event.eventName}
+                                                                organizerName={event.organizerName}
+                                                                message={event.message}
+                                                                onAnswered={reload}
+                                                            />
+                                                        ) : (
+                                                            event.message && (
+                                                                <Typography
+                                                                    variant={'body2'}
+                                                                    sx={{overflowWrap: 'anywhere'}}>
+                                                                    {t(
+                                                                        'material.parties.invitation.message',
+                                                                        {message: event.message},
+                                                                    )}
+                                                                </Typography>
+                                                            )
+                                                        )}
                                                     </Stack>
-                                                    <Chip
-                                                        size={'small'}
-                                                        variant={'outlined'}
-                                                        label={
-                                                            event.requestsClosed
-                                                                ? t('material.dashboard.closed')
-                                                                : t('material.events.open')
-                                                        }
-                                                    />
-                                                    <ChevronRight color={'action'} />
-                                                </ListItemButtonLink>
-                                            ))}
+                                                ) : (
+                                                    <ListItemButtonLink
+                                                        key={event.event}
+                                                        {...(group === 'needsAnswer'
+                                                            ? settingsSectionLink(
+                                                                  event.event,
+                                                                  'offers',
+                                                              )
+                                                            : {
+                                                                  to: '/event/$eventId/material',
+                                                                  params: {eventId: event.event},
+                                                                  search: providerSearch,
+                                                              })}
+                                                        sx={{cursor: 'pointer', py: 1.5, gap: 1}}>
+                                                        <Stack sx={{flex: 1, minWidth: 0}}>
+                                                            <Typography
+                                                                fontWeight={600}
+                                                                sx={{overflowWrap: 'anywhere'}}>
+                                                                {event.eventName}
+                                                            </Typography>
+                                                            <Typography
+                                                                variant={'body2'}
+                                                                color={'text.secondary'}>
+                                                                {[
+                                                                    eventDates(event),
+                                                                    sentence.join(
+                                                                        providerEventWork(event),
+                                                                    ),
+                                                                ]
+                                                                    .filter(Boolean)
+                                                                    .join(' · ')}
+                                                            </Typography>
+                                                        </Stack>
+                                                        <Chip
+                                                            size={'small'}
+                                                            variant={'outlined'}
+                                                            label={
+                                                                event.requestsClosed
+                                                                    ? t('material.dashboard.closed')
+                                                                    : t('material.events.open')
+                                                            }
+                                                        />
+                                                        <ChevronRight color={'action'} />
+                                                    </ListItemButtonLink>
+                                                ),
+                                            )}
                                         </Stack>
                                     </Paper>
                                 </Box>

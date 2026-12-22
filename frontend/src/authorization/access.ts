@@ -69,7 +69,12 @@ export type AccessContext =
           organizerId?: string
           /** Veröffentlicht? Unbekannt ⇒ ja. */
           published?: boolean
-          /** Eingeladene Materialanbieter; unbekannt ⇒ der eigene gilt als eingeladen. */
+          /**
+           * Materialanbieter, deren Einladung wartet oder angenommen ist (ADR-0142, wie
+           * `AccessContext.Event.invitedProviders`): dort wirkt ihr OWN, nach einer Ablehnung nicht
+           * mehr. Unbekannt ⇒ der eigene gilt als eingeladen; ob er schon arbeiten darf, sagt
+           * `invitationAllows` an der Fläche.
+           */
           invitedProviders?: string[]
       }
     | {kind: 'organizer'; organizerId: string}

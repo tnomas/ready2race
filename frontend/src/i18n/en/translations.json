@@ -3673,14 +3673,15 @@
       "none": "No provider invited.",
       "inviteNeedsMaterialRead": "Inviting requires the right to read providers.",
       "counts": "Undecided requests: {{requests}} · open damages: {{damages}}",
-      "description": "Invited providers create offers; clubs request equipment when entering. The provider decides on requests in their dashboard.",
+      "description": "Invited providers accept or decline. Those taking part confirm demand and create offers; clubs request during registration.",
       "uninviteNamed": "Uninvite {{name}}",
       "uninviteTitle": "Uninvite {{name}}?",
       "uninviteInUse": "{{name}} already has requests from clubs and therefore cannot be uninvited. To stop new requests, the provider closes requests in its dashboard.",
       "inviteSuccess": "Provider invited",
       "inviteError": "Provider could not be invited",
       "uninviteSuccess": "{{name}} uninvited",
-      "uninviteError": "{{name}} could not be uninvited"
+      "uninviteError": "{{name}} could not be uninvited",
+      "descriptionProvider": "The organiser has invited you to this event. This shows the state of your invitation."
     },
     "raceDay": {
       "band": {
@@ -5645,7 +5646,8 @@
         "MATERIAL_INVITATION_DECLINED": "Material provider declined",
         "MATERIAL_DEMAND": "Material demand reported",
         "MATERIAL_DEMAND_ACCEPTED": "Material demand accepted",
-        "MATERIAL_DEMAND_DECLINED": "Material demand declined"
+        "MATERIAL_DEMAND_DECLINED": "Material demand declined",
+        "MATERIAL_DEMAND_WITHDRAWN": "Material demand withdrawn"
       },
       "requiredPlaceholders": "Required Placeholders:",
       "optionalPlaceholders": "Optional Placeholders:",
@@ -6387,7 +6389,10 @@
       "offerNotActive": "This demand has not been confirmed yet. Answer it with “Confirm” or “Decline”.",
       "offerNotProposed": "This demand has already been answered. Please reload the page.",
       "demandNotChangeable": "The provider has already confirmed. From now on they maintain the offer.",
-      "offerTypeTaken": "This provider already has a demand or an offer for this equipment type."
+      "offerTypeTaken": "This provider already has a demand or an offer for this equipment type.",
+      "invitationNotAccepted": "The invitation to this event has not been accepted yet or was declined. This is only possible after accepting.",
+      "invitationAnswered": "The invitation has already been answered. Please reload the page.",
+      "demandHasRequests": "Clubs have already requested this equipment; the demand can no longer be withdrawn. If no new requests should come in, the provider closes the allocation."
     },
     "number": {
       "team": "Entry no. {{number}}",
@@ -6435,7 +6440,9 @@
         "dateRange": "{{from}} – {{to}}",
         "openRequests_one": "{{count}} request awaits a decision",
         "openRequests_other": "{{count}} requests await a decision",
-        "needsAnswer": "Needs an answer"
+        "needsAnswer": "Needs an answer",
+        "invited": "Invitation is waiting for your answer",
+        "invitedBy": "Invitation from {{organizer}}"
       },
       "demand": {
         "add": "Report demand",
@@ -6453,7 +6460,10 @@
         "deleteTitle": "Withdraw demand {{type}}?",
         "deleteConfirm": "The provider will no longer see this demand.",
         "withdraw": "Withdraw",
-        "withdrawn": "Demand withdrawn"
+        "withdrawn": "Demand withdrawn",
+        "withdrawAcceptedNamed": "Withdraw confirmed demand {{type}}",
+        "withdrawAcceptedTitle": "Withdraw confirmed demand {{type}}?",
+        "withdrawAcceptedConfirm": "Clubs can no longer request this equipment afterwards, and the provider receives an email. This only works as long as no club has requested it."
       },
       "decision": {
         "accept": "Confirm",
@@ -6472,7 +6482,35 @@
         "entity": "Answer"
       },
       "openDemands_one": "{{count}} demand waiting for confirmation",
-      "openDemands_other": "{{count}} demands waiting for confirmation"
+      "openDemands_other": "{{count}} demands waiting for confirmation",
+      "invitation": {
+        "invited": "invited on {{date}}, no answer yet",
+        "accepted": "taking part",
+        "declined": "declined",
+        "declinedNote": "declined: {{note}}",
+        "message": "Message from the organiser: {{message}}",
+        "prompt": "{{organizer}} invites you to provide equipment for this event.",
+        "promptPlain": "The organiser invites you to provide equipment for this event.",
+        "promptHint": "Only after accepting can you confirm demand and create offers. Until then clubs see nothing from you.",
+        "accept": "Accept invitation",
+        "decline": "Decline",
+        "acceptNamed": "Accept invitation to {{event}}",
+        "declineNamed": "Decline invitation to {{event}}",
+        "declineTitle": "Decline invitation?",
+        "declineHint": "The organiser sees that you declined, with your note. Demand they have already reported counts as declined. They can invite you again.",
+        "note": "Note to the organiser",
+        "acceptedDone": "Invitation accepted",
+        "declinedDone": "Invitation declined",
+        "error": "The answer could not be saved.",
+        "waitingOrganizer": "The provider has not answered yet. You can already report demand; they can confirm it only after accepting.",
+        "declinedOrganizer": "The provider declined the invitation. You can invite them again under “Providers”.",
+        "waitingReader": "The provider has not answered the invitation yet.",
+        "inviteAgain": "Invite again",
+        "inviteAgainNamed": "Invite {{name}} again",
+        "inviteMessage": "Message to the provider (optional)",
+        "inviteHint": "The provider receives an email and accepts or declines. You can report demand right away.",
+        "answerHere": "Answer invitation"
+      }
     }
   },
   "apps": {
@@ -6595,7 +6633,10 @@
         "open_other": "{{count}} requests open",
         "none": "No open requests",
         "closed": "Allocation closed",
-        "noProvider": "No provider invited yet"
+        "noProvider": "No provider invited yet",
+        "invited_one": "{{count}} invitation without answer",
+        "invited_other": "{{count}} invitations without answer",
+        "allDeclined": "All providers have declined"
       },
       "club": {
         "registered": "Entry submitted",
@@ -7026,8 +7067,11 @@
         },
         "providers": {
           "none": "No provider invited",
-          "count_one": "{{count}} provider invited",
-          "count_other": "{{count}} providers invited"
+          "count_one": "{{count}} provider taking part",
+          "count_other": "{{count}} providers taking part",
+          "waiting_one": "{{active}} taking part · {{count}} invitation without answer",
+          "waiting_other": "{{active}} taking part · {{count}} invitations without answer",
+          "declined": "All have declined"
         }
       }
     },

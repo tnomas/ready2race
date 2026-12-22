@@ -1,12 +1,18 @@
 import {describe, expect, test} from 'vitest'
-import {MaterialAssignmentDto, MaterialOverviewMatchDto, MaterialOverviewRequestDto} from '@api/types.gen.ts'
+import {
+    MaterialAssignmentDto,
+    MaterialOverviewMatchDto,
+    MaterialOverviewRequestDto,
+} from '@api/types.gen.ts'
 import {effectiveAssignments} from './effectiveAssignments.ts'
 
 /**
  * Baut eine Testanfrage mit sinnvollen Standardwerten, damit jeder Fall nur die Felder
  * nennen muss, auf die es ankommt.
  */
-const request = (overrides: Partial<MaterialOverviewRequestDto> = {}): MaterialOverviewRequestDto => ({
+const request = (
+    overrides: Partial<MaterialOverviewRequestDto> = {},
+): MaterialOverviewRequestDto => ({
     id: 'req-1',
     materialOffer: 'offer-1',
     materialType: 'type-1',
@@ -55,7 +61,9 @@ describe('effectiveAssignments', () => {
 
     test('ohne Ausnahme gilt die Grundzuteilung für den Lauf', () => {
         const req = request({
-            assignments: [assignment({id: 'a1', materialItem: 'item-basis', competitionMatch: undefined})],
+            assignments: [
+                assignment({id: 'a1', materialItem: 'item-basis', competitionMatch: undefined}),
+            ],
         })
         const result = effectiveAssignments([req], [match()])
         expect(result).toEqual([
@@ -66,7 +74,9 @@ describe('effectiveAssignments', () => {
     test('ein Lauf ohne die Meldung der Anfrage wird ignoriert', () => {
         const req = request({
             competitionRegistration: 'reg-andere',
-            assignments: [assignment({id: 'a1', materialItem: 'item-basis', competitionMatch: undefined})],
+            assignments: [
+                assignment({id: 'a1', materialItem: 'item-basis', competitionMatch: undefined}),
+            ],
         })
         const result = effectiveAssignments([req], [match()])
         expect(result).toEqual([])
@@ -80,7 +90,9 @@ describe('effectiveAssignments', () => {
 
     test('mehrere Läufe erhalten je einen eigenen Eintrag', () => {
         const req = request({
-            assignments: [assignment({id: 'a1', materialItem: 'item-basis', competitionMatch: undefined})],
+            assignments: [
+                assignment({id: 'a1', materialItem: 'item-basis', competitionMatch: undefined}),
+            ],
         })
         const matches = [
             match({id: 'match-1', registrationIds: ['reg-1']}),

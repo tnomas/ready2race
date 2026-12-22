@@ -3673,14 +3673,15 @@
       "none": "Kein Anbieter eingeladen.",
       "inviteNeedsMaterialRead": "Zum Einladen fehlt das Recht, Anbieter zu lesen.",
       "counts": "Anfragen ohne Entscheidung: {{requests}} · offene Schäden: {{damages}}",
-      "description": "Eingeladene Anbieter legen Angebote an; Vereine fragen bei der Meldung an. Die Anfragen entscheidet der Anbieter in seinem Dashboard.",
+      "description": "Eingeladene Anbieter nehmen an oder lehnen ab. Wer dabei ist, sagt Bedarf zu und legt Angebote an; Vereine fragen bei der Meldung an.",
       "uninviteNamed": "{{name}} ausladen",
       "uninviteTitle": "{{name}} ausladen?",
       "uninviteInUse": "{{name}} hat schon Anfragen von Vereinen und kann deshalb nicht ausgeladen werden. Sollen keine neuen Anfragen mehr kommen, schließt der Anbieter in seinem Dashboard die Vergabe.",
       "inviteSuccess": "Anbieter eingeladen",
       "inviteError": "Anbieter konnte nicht eingeladen werden",
       "uninviteSuccess": "{{name}} ausgeladen",
-      "uninviteError": "{{name}} konnte nicht ausgeladen werden"
+      "uninviteError": "{{name}} konnte nicht ausgeladen werden",
+      "descriptionProvider": "Der Ausrichter hat Sie zu dieser Veranstaltung eingeladen. Hier steht der Zustand Ihrer Einladung."
     },
     "raceDay": {
       "band": {
@@ -5644,7 +5645,8 @@
         "MATERIAL_INVITATION_DECLINED": "Materialanbieter hat abgesagt",
         "MATERIAL_DEMAND": "Materialbedarf gemeldet",
         "MATERIAL_DEMAND_ACCEPTED": "Materialbedarf zugesagt",
-        "MATERIAL_DEMAND_DECLINED": "Materialbedarf abgelehnt"
+        "MATERIAL_DEMAND_DECLINED": "Materialbedarf abgelehnt",
+        "MATERIAL_DEMAND_WITHDRAWN": "Materialbedarf zurückgezogen"
       },
       "requiredPlaceholders": "Benötigte Platzhalter:",
       "optionalPlaceholders": "Optionale Platzhalter:",
@@ -6386,7 +6388,10 @@
       "offerNotActive": "Dieser Bedarf ist noch nicht zugesagt. Beantworten Sie ihn mit „Zusagen“ oder „Ablehnen“.",
       "offerNotProposed": "Dieser Bedarf ist schon beantwortet. Bitte laden Sie die Seite neu.",
       "demandNotChangeable": "Der Anbieter hat schon zugesagt. Ab jetzt pflegt er das Angebot.",
-      "offerTypeTaken": "Für diese Materialart gibt es bei diesem Anbieter schon einen Bedarf oder ein Angebot."
+      "offerTypeTaken": "Für diese Materialart gibt es bei diesem Anbieter schon einen Bedarf oder ein Angebot.",
+      "invitationNotAccepted": "Die Einladung zu dieser Veranstaltung ist noch nicht angenommen oder wurde abgelehnt. Das geht erst nach der Annahme.",
+      "invitationAnswered": "Die Einladung ist schon beantwortet. Bitte die Seite neu laden.",
+      "demandHasRequests": "Zu diesem Material haben Vereine schon angefragt; der Bedarf lässt sich nicht mehr zurückziehen. Sollen keine neuen Anfragen kommen, schließt der Anbieter die Vergabe."
     },
     "number": {
       "team": "Meldungsnr. {{number}}",
@@ -6434,7 +6439,9 @@
         "dateRange": "{{from}} – {{to}}",
         "openRequests_one": "{{count}} Anfrage wartet auf Entscheidung",
         "openRequests_other": "{{count}} Anfragen warten auf Entscheidung",
-        "needsAnswer": "Braucht eine Antwort"
+        "needsAnswer": "Braucht eine Antwort",
+        "invited": "Einladung wartet auf Ihre Antwort",
+        "invitedBy": "Einladung von {{organizer}}"
       },
       "demand": {
         "add": "Bedarf melden",
@@ -6452,7 +6459,10 @@
         "deleteTitle": "Bedarf {{type}} zurückziehen?",
         "deleteConfirm": "Der Anbieter sieht den Bedarf danach nicht mehr.",
         "withdraw": "Zurückziehen",
-        "withdrawn": "Bedarf zurückgezogen"
+        "withdrawn": "Bedarf zurückgezogen",
+        "withdrawAcceptedNamed": "Zugesagten Bedarf {{type}} zurückziehen",
+        "withdrawAcceptedTitle": "Zugesagten Bedarf {{type}} zurückziehen?",
+        "withdrawAcceptedConfirm": "Vereine können dieses Material danach nicht mehr anfragen, der Anbieter bekommt eine Mail. Das geht nur, solange noch kein Verein angefragt hat."
       },
       "decision": {
         "accept": "Zusagen",
@@ -6471,7 +6481,35 @@
         "entity": "Antwort"
       },
       "openDemands_one": "{{count}} Bedarf wartet auf Zusage",
-      "openDemands_other": "{{count}} Bedarfe warten auf Zusage"
+      "openDemands_other": "{{count}} Bedarfe warten auf Zusage",
+      "invitation": {
+        "invited": "eingeladen am {{date}}, noch keine Antwort",
+        "accepted": "dabei",
+        "declined": "abgelehnt",
+        "declinedNote": "abgelehnt: {{note}}",
+        "message": "Nachricht des Ausrichters: {{message}}",
+        "prompt": "{{organizer}} lädt Sie ein, Material für diese Veranstaltung zu stellen.",
+        "promptPlain": "Der Ausrichter lädt Sie ein, Material für diese Veranstaltung zu stellen.",
+        "promptHint": "Erst nach der Annahme können Sie Bedarf zusagen und Angebote anlegen. Vereine sehen bis dahin nichts von Ihnen.",
+        "accept": "Einladung annehmen",
+        "decline": "Ablehnen",
+        "acceptNamed": "Einladung zu {{event}} annehmen",
+        "declineNamed": "Einladung zu {{event}} ablehnen",
+        "declineTitle": "Einladung ablehnen?",
+        "declineHint": "Der Ausrichter sieht die Ablehnung mit Ihrer Notiz. Bedarf, den er schon gemeldet hat, gilt damit als abgelehnt. Er kann Sie erneut einladen.",
+        "note": "Notiz an den Ausrichter",
+        "acceptedDone": "Einladung angenommen",
+        "declinedDone": "Einladung abgelehnt",
+        "error": "Die Antwort konnte nicht gespeichert werden.",
+        "waitingOrganizer": "Der Anbieter hat noch nicht geantwortet. Bedarf können Sie schon melden; zusagen kann er erst nach der Annahme.",
+        "declinedOrganizer": "Der Anbieter hat die Einladung abgelehnt. Unter „Anbieter“ können Sie ihn erneut einladen.",
+        "waitingReader": "Der Anbieter hat die Einladung noch nicht beantwortet.",
+        "inviteAgain": "Erneut einladen",
+        "inviteAgainNamed": "{{name}} erneut einladen",
+        "inviteMessage": "Nachricht an den Anbieter (optional)",
+        "inviteHint": "Der Anbieter bekommt eine Mail und nimmt an oder lehnt ab. Bedarf können Sie sofort melden.",
+        "answerHere": "Einladung beantworten"
+      }
     }
   },
   "apps": {
@@ -6594,7 +6632,10 @@
         "open_other": "{{count}} Anfragen offen",
         "none": "Keine offenen Anfragen",
         "closed": "Vergabe geschlossen",
-        "noProvider": "Noch kein Anbieter eingeladen"
+        "noProvider": "Noch kein Anbieter eingeladen",
+        "invited_one": "{{count}} Einladung ohne Antwort",
+        "invited_other": "{{count}} Einladungen ohne Antwort",
+        "allDeclined": "Alle Anbieter haben abgelehnt"
       },
       "club": {
         "registered": "Meldung abgegeben",
@@ -7025,8 +7066,11 @@
         },
         "providers": {
           "none": "Kein Anbieter eingeladen",
-          "count_one": "{{count}} Anbieter eingeladen",
-          "count_other": "{{count}} Anbieter eingeladen"
+          "count_one": "{{count}} Anbieter dabei",
+          "count_other": "{{count}} Anbieter dabei",
+          "waiting_one": "{{active}} dabei · {{count}} Einladung ohne Antwort",
+          "waiting_other": "{{active}} dabei · {{count}} Einladungen ohne Antwort",
+          "declined": "Alle haben abgelehnt"
         }
       }
     },

@@ -136,11 +136,12 @@ export type SettingsListSummary = {key: string; params: Record<string, string | 
 /**
  * Der Zustand einer Liste in Worten für ihre Zeile im Abschnitt (Spec 4.4). `count` fehlt, solange
  * geladen wird; Tage nennen ihre Spanne (ISO, formatiert wird in der Zeile), Bedingungen die
- * aktiven. Mehrzahl über i18next (`count`).
+ * aktiven, Anbieter, wer dabei ist (`active`) und wessen Antwort fehlt (`waiting`). Mehrzahl über
+ * i18next (`count`).
  */
 export function settingsListSummary(
     list: SettingsListId,
-    input: {count?: number; active?: number; dates?: readonly string[]},
+    input: {count?: number; active?: number; waiting?: number; dates?: readonly string[]},
 ): SettingsListSummary {
     const base = 'settings.list.summary'
     const count = input.count
@@ -157,6 +158,16 @@ export function settingsListSummary(
     }
     if (list === 'requirements')
         return {key: `${base}.requirements.count`, params: {count, active: input.active ?? 0}}
+    if (list === 'providers' && input.active !== undefined) {
+        const waiting = input.waiting ?? 0
+        if (waiting > 0)
+            return {
+                key: `${base}.providers.waiting`,
+                params: {count: waiting, active: input.active},
+            }
+        if (input.active === 0) return {key: `${base}.providers.declined`, params: {}}
+        return {key: `${base}.providers.count`, params: {count: input.active}}
+    }
     return {key: `${base}.${list}.count`, params: {count}}
 }
 

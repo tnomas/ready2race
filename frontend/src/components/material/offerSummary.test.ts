@@ -133,7 +133,10 @@ describe('capacityOverruns', () => {
     })
 
     test('innerhalb des Plans oder ohne Auswahl für das Angebot: keine Warnung', () => {
-        const requests = [request({id: 'r1'}), request({id: 'x', materialOffer: 'offer-2', status: 'CONFIRMED', count: 9})]
+        const requests = [
+            request({id: 'r1'}),
+            request({id: 'x', materialOffer: 'offer-2', status: 'CONFIRMED', count: 9}),
+        ]
         const offers = [offer({plannedCount: 2}), offer({id: 'offer-2', plannedCount: 1})]
         expect(capacityOverruns(offers, requests, ['r1'])).toEqual([])
     })

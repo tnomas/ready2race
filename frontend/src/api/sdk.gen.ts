@@ -631,6 +631,9 @@ import type {
     UninviteMaterialProviderData,
     UninviteMaterialProviderError,
     UninviteMaterialProviderResponse,
+    AnswerMaterialInvitationData,
+    AnswerMaterialInvitationError,
+    AnswerMaterialInvitationResponse,
     SetMaterialRequestsClosedData,
     SetMaterialRequestsClosedError,
     SetMaterialRequestsClosedResponse,
@@ -4351,7 +4354,7 @@ export const getEventMaterialProviderCandidates = <ThrowOnError extends boolean 
 }
 
 /**
- * Lädt einen Anbieter zur Veranstaltung ein. Idempotent - ein zweites Mal einladen ändert nichts. Braucht UPDATE EVENT GLOBAL und READ MATERIAL GLOBAL (wer einlädt, muss die Anbieter lesen dürfen); fehlt eines, 403.
+ * Lädt einen Anbieter zur Veranstaltung ein (ADR-0142): Die Einladung wartet auf seine Antwort (INVITED), er bekommt eine Mail an Kontaktadresse und Konten. Braucht UPDATE EVENT. Der Rumpf darf fehlen; `message` ist ein Text an den Anbieter. Ein zweites Einladen ändert nichts, solange die Einladung wartet oder angenommen ist; nach einer Ablehnung fragt es neu (wieder INVITED, neue Mail).
  */
 export const inviteMaterialProvider = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<InviteMaterialProviderData, ThrowOnError>,
@@ -4379,6 +4382,22 @@ export const uninviteMaterialProvider = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/event/{eventId}/materialProvider/{providerId}',
+    })
+}
+
+/**
+ * Der Anbieter nimmt die Einladung an oder lehnt sie ab (ADR-0142). Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Beantwortet wird nur eine wartende Einladung (409 MATERIAL_INVITATION_ANSWERED). Mit der Ablehnung sind auch die wartenden Bedarfe an diesen Anbieter abgelehnt. Mail an die Konten, die die Veranstaltung einrichten, und an das Konto, das eingeladen hat; in einer Testveranstaltung bleibt sie liegen.
+ */
+export const answerMaterialInvitation = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<AnswerMaterialInvitationData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        AnswerMaterialInvitationResponse,
+        AnswerMaterialInvitationError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/{providerId}/invitation',
     })
 }
 
@@ -4511,7 +4530,7 @@ export const updateMaterialDemand = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Zieht einen Bedarf zurück, solange er wartet oder abgelehnt ist. Braucht UPDATE EVENT; sonst 409 MATERIAL_DEMAND_NOT_CHANGEABLE.
+ * Zieht einen Bedarf zurück. Braucht UPDATE EVENT. Wartend oder abgelehnt: ohne Weiteres. Zugesagt (ACTIVE aus einem Bedarf des Ausrichters): nur, solange kein Verein darauf angefragt hat, sonst 409 MATERIAL_DEMAND_HAS_REQUESTS (zurückgezogene Anfragen zählen nicht); der Anbieter bekommt dann eine Mail. Ein eigenes Angebot des Anbieters: 409 MATERIAL_DEMAND_NOT_CHANGEABLE.
  */
 export const deleteMaterialDemand = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DeleteMaterialDemandData, ThrowOnError>,

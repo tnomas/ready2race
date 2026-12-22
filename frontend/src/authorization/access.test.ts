@@ -101,7 +101,9 @@ describe('Regeln der zentralen Prüfung (Spiegel von AccessTest.kt)', () => {
 
         const material = grant('UPDATE', 'MATERIAL', 'OWN')
         expect(grantApplies(material, ev(eventA1, orgA, true, [provider]), provider)).toBe(true)
+        // Die Liste trägt wartende und angenommene Einladungen; wer abgelehnt hat, steht nicht darin.
         expect(grantApplies(material, ev(eventA1, orgA), provider)).toBe(false)
+        expect(grantApplies(material, ev(eventA1, orgA, true, ['anderer']), provider)).toBe(false)
         expect(grantApplies(material, org(orgA), provider)).toBe(true)
 
         const self = grant('UPDATE', 'USER', 'OWN')

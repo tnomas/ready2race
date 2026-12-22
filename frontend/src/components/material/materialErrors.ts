@@ -26,6 +26,9 @@ export type MaterialErrorKey =
     | 'material.error.offerNotProposed'
     | 'material.error.demandNotChangeable'
     | 'material.error.offerTypeTaken'
+    | 'material.error.invitationNotAccepted'
+    | 'material.error.invitationAnswered'
+    | 'material.error.demandHasRequests'
     | 'material.provider.hasUsers'
     | 'material.damage.photoTooLarge'
     | 'material.damage.photoInvalidType'
@@ -51,6 +54,9 @@ const KEYS: Partial<Record<ErrorCode, MaterialErrorKey>> = {
     MATERIAL_OFFER_NOT_PROPOSED: 'material.error.offerNotProposed',
     MATERIAL_DEMAND_NOT_CHANGEABLE: 'material.error.demandNotChangeable',
     MATERIAL_OFFER_TYPE_TAKEN: 'material.error.offerTypeTaken',
+    MATERIAL_INVITATION_NOT_ACCEPTED: 'material.error.invitationNotAccepted',
+    MATERIAL_INVITATION_ANSWERED: 'material.error.invitationAnswered',
+    MATERIAL_DEMAND_HAS_REQUESTS: 'material.error.demandHasRequests',
     MATERIAL_PROVIDER_HAS_USERS: 'material.provider.hasUsers',
     MATERIAL_PHOTO_TOO_LARGE: 'material.damage.photoTooLarge',
     MATERIAL_PHOTO_INVALID_TYPE: 'material.damage.photoInvalidType',

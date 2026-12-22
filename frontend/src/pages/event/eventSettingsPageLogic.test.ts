@@ -211,6 +211,21 @@ describe('Zustand einer Liste in Worten', () => {
         })
     })
 
+    test('Anbieter: wer dabei ist, wessen Antwort fehlt, oder dass alle abgelehnt haben', () => {
+        expect(settingsListSummary('providers', {count: 3, active: 2, waiting: 0})).toEqual({
+            key: 'settings.list.summary.providers.count',
+            params: {count: 2},
+        })
+        expect(settingsListSummary('providers', {count: 3, active: 1, waiting: 2})).toEqual({
+            key: 'settings.list.summary.providers.waiting',
+            params: {count: 2, active: 1},
+        })
+        expect(settingsListSummary('providers', {count: 1, active: 0, waiting: 0})).toEqual({
+            key: 'settings.list.summary.providers.declined',
+            params: {},
+        })
+    })
+
     test('jeder Schlüssel steht in de, en und da (mit Mehrzahl)', () => {
         const lookup = (tree: unknown, key: string) =>
             key

@@ -1754,6 +1754,7 @@ export type EmailTemplateKey =
     | 'MATERIAL_DEMAND'
     | 'MATERIAL_DEMAND_ACCEPTED'
     | 'MATERIAL_DEMAND_DECLINED'
+    | 'MATERIAL_DEMAND_WITHDRAWN'
     | 'PARTICIPANT_ACCOUNT_LINK'
 
 export type EmailTemplateRequest = {
@@ -1937,6 +1938,9 @@ export type ErrorCode =
     | 'MATERIAL_OFFER_NOT_ACTIVE'
     | 'MATERIAL_OFFER_NOT_PROPOSED'
     | 'MATERIAL_DEMAND_NOT_CHANGEABLE'
+    | 'MATERIAL_INVITATION_NOT_ACCEPTED'
+    | 'MATERIAL_INVITATION_ANSWERED'
+    | 'MATERIAL_DEMAND_HAS_REQUESTS'
     | 'CALLBACK_URL_NOT_ALLOWED'
     | 'ORGANIZER_REQUIRED'
     | 'ORGANIZER_SHORT_NAME_TAKEN'
@@ -2181,6 +2185,17 @@ export type EventMaterialProviderDto = {
      * Bedarfe des Ausrichters
      */
     openDemands: number
+    status: MaterialInvitationStatus
+    invitedAt: string
+    /**
+     * Text des Ausrichters zur Einladung.
+     */
+    message?: string
+    respondedAt?: string
+    /**
+     * Notiz des Anbieters zu seiner Antwort.
+     */
+    responseNote?: string
 }
 
 /**
@@ -3541,6 +3556,26 @@ export type MaterialForTeamDto = {
     deviatesFromStartNumber: boolean
 }
 
+/**
+ * Rumpf des Einladens; darf fehlen.
+ */
+export type MaterialInvitationRequest = {
+    message?: string
+}
+
+/**
+ * Antwort des Anbieters auf die Einladung.
+ */
+export type MaterialInvitationResponseRequest = {
+    accept: boolean
+    note?: string
+}
+
+/**
+ * INVITED = eingeladen, noch keine Antwort; ACCEPTED = dabei (Angebote, Entscheidungen, Zuteilungen); DECLINED = abgelehnt.
+ */
+export type MaterialInvitationStatus = 'INVITED' | 'ACCEPTED' | 'DECLINED'
+
 export type MaterialItemDto = {
     id: string
     materialProvider: string
@@ -3750,6 +3785,16 @@ export type MaterialProviderEventDto = {
      * Bedarfe des Ausrichters
      */
     openDemands: number
+    invitationStatus: MaterialInvitationStatus
+    invitedAt: string
+    /**
+     * Text des Ausrichters zur Einladung.
+     */
+    message?: string
+    /**
+     * Name des Ausrichters der Veranstaltung.
+     */
+    organizerName?: string
 }
 
 export type MaterialProviderRequest = {
@@ -9478,6 +9523,7 @@ export type GetEventMaterialProviderCandidatesResponse = Array<MaterialProviderC
 export type GetEventMaterialProviderCandidatesError = BadRequestError | ApiError
 
 export type InviteMaterialProviderData = {
+    body?: MaterialInvitationRequest
     path: {
         eventId: string
         providerId: string
@@ -9498,6 +9544,18 @@ export type UninviteMaterialProviderData = {
 export type UninviteMaterialProviderResponse = void
 
 export type UninviteMaterialProviderError = BadRequestError | ApiError
+
+export type AnswerMaterialInvitationData = {
+    body: MaterialInvitationResponseRequest
+    path: {
+        eventId: string
+        providerId: string
+    }
+}
+
+export type AnswerMaterialInvitationResponse = void
+
+export type AnswerMaterialInvitationError = BadRequestError | ApiError | UnprocessableEntityError
 
 export type SetMaterialRequestsClosedData = {
     body: SetRequestsClosedRequest

@@ -93,7 +93,10 @@ export const replacementCandidates = (
     })
 
     return candidates
-        .map(item => ({item, sameNumber: startNumberInMatch != null && item.number === startNumberInMatch}))
+        .map(item => ({
+            item,
+            sameNumber: startNumberInMatch != null && item.number === startNumberInMatch,
+        }))
         .sort((a, b) => {
             if (a.sameNumber !== b.sameNumber) {
                 return a.sameNumber ? -1 : 1

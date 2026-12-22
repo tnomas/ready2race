@@ -3673,14 +3673,15 @@
       "none": "Ingen udbyder inviteret.",
       "inviteNeedsMaterialRead": "Invitation kræver ret til at læse udbydere.",
       "counts": "Uafgjorte forespørgsler: {{requests}} · åbne skader: {{damages}}",
-      "description": "Inviterede udbydere opretter tilbud; klubber forespørger ved tilmeldingen. Udbyderen afgør forespørgslerne i sit dashboard.",
+      "description": "Inviterede udbydere accepterer eller afviser. De, der er med, bekræfter behov og opretter tilbud; klubber anmoder ved tilmeldingen.",
       "uninviteNamed": "Fjern invitation for {{name}}",
       "uninviteTitle": "Fjern invitation for {{name}}?",
       "uninviteInUse": "{{name}} har allerede forespørgsler fra klubber og kan derfor ikke fjernes. Skal der ikke komme flere forespørgsler, lukker udbyderen for tildelingen i sit dashboard.",
       "inviteSuccess": "Udbyder inviteret",
       "inviteError": "Udbyderen kunne ikke inviteres",
       "uninviteSuccess": "Invitationen for {{name}} er fjernet",
-      "uninviteError": "Invitationen for {{name}} kunne ikke fjernes"
+      "uninviteError": "Invitationen for {{name}} kunne ikke fjernes",
+      "descriptionProvider": "Arrangøren har inviteret dig til dette arrangement. Her står status for din invitation."
     },
     "raceDay": {
       "band": {
@@ -5645,7 +5646,8 @@
         "MATERIAL_INVITATION_DECLINED": "Materieludbyder har sagt nej",
         "MATERIAL_DEMAND": "Materielbehov meldt",
         "MATERIAL_DEMAND_ACCEPTED": "Materielbehov bekræftet",
-        "MATERIAL_DEMAND_DECLINED": "Materielbehov afslået"
+        "MATERIAL_DEMAND_DECLINED": "Materielbehov afslået",
+        "MATERIAL_DEMAND_WITHDRAWN": "Materielbehov trukket tilbage"
       },
       "requiredPlaceholders": "Påkrævede pladsholdere:",
       "optionalPlaceholders": "Valgfrie pladsholdere:",
@@ -6387,7 +6389,10 @@
       "offerNotActive": "Dette behov er endnu ikke tilsagt. Besvar det med „Giv tilsagn“ eller „Afvis“.",
       "offerNotProposed": "Dette behov er allerede besvaret. Genindlæs venligst siden.",
       "demandNotChangeable": "Udbyderen har allerede givet tilsagn. Fra nu af vedligeholder udbyderen tilbuddet.",
-      "offerTypeTaken": "Der findes allerede et behov eller et tilbud for denne materieltype hos denne udbyder."
+      "offerTypeTaken": "Der findes allerede et behov eller et tilbud for denne materieltype hos denne udbyder.",
+      "invitationNotAccepted": "Invitationen til dette arrangement er endnu ikke accepteret eller er afvist. Det går først efter accept.",
+      "invitationAnswered": "Invitationen er allerede besvaret. Genindlæs siden.",
+      "demandHasRequests": "Klubber har allerede anmodet om dette materiel; behovet kan ikke længere trækkes tilbage. Skal der ikke komme nye anmodninger, lukker udbyderen tildelingen."
     },
     "number": {
       "team": "Tilmeldingsnr. {{number}}",
@@ -6435,7 +6440,9 @@
         "dateRange": "{{from}} – {{to}}",
         "openRequests_one": "{{count}} forespørgsel venter på afgørelse",
         "openRequests_other": "{{count}} forespørgsler venter på afgørelse",
-        "needsAnswer": "Kræver et svar"
+        "needsAnswer": "Kræver et svar",
+        "invited": "Invitationen venter på dit svar",
+        "invitedBy": "Invitation fra {{organizer}}"
       },
       "demand": {
         "add": "Meld behov",
@@ -6453,7 +6460,10 @@
         "deleteTitle": "Træk behov {{type}} tilbage?",
         "deleteConfirm": "Udbyderen ser derefter ikke længere behovet.",
         "withdraw": "Træk tilbage",
-        "withdrawn": "Behov trukket tilbage"
+        "withdrawn": "Behov trukket tilbage",
+        "withdrawAcceptedNamed": "Træk bekræftet behov {{type}} tilbage",
+        "withdrawAcceptedTitle": "Træk bekræftet behov {{type}} tilbage?",
+        "withdrawAcceptedConfirm": "Klubber kan derefter ikke længere anmode om dette materiel, og udbyderen får en mail. Det går kun, så længe ingen klub har anmodet."
       },
       "decision": {
         "accept": "Giv tilsagn",
@@ -6472,7 +6482,35 @@
         "entity": "Svar"
       },
       "openDemands_one": "{{count}} behov venter på tilsagn",
-      "openDemands_other": "{{count}} behov venter på tilsagn"
+      "openDemands_other": "{{count}} behov venter på tilsagn",
+      "invitation": {
+        "invited": "inviteret den {{date}}, endnu intet svar",
+        "accepted": "med",
+        "declined": "afvist",
+        "declinedNote": "afvist: {{note}}",
+        "message": "Besked fra arrangøren: {{message}}",
+        "prompt": "{{organizer}} inviterer dig til at stille materiel til rådighed for dette arrangement.",
+        "promptPlain": "Arrangøren inviterer dig til at stille materiel til rådighed for dette arrangement.",
+        "promptHint": "Først efter accept kan du bekræfte behov og oprette tilbud. Indtil da ser klubberne intet fra dig.",
+        "accept": "Acceptér invitation",
+        "decline": "Afvis",
+        "acceptNamed": "Acceptér invitationen til {{event}}",
+        "declineNamed": "Afvis invitationen til {{event}}",
+        "declineTitle": "Afvis invitationen?",
+        "declineHint": "Arrangøren ser afvisningen med din note. Behov, som allerede er meldt, gælder dermed som afvist. Arrangøren kan invitere dig igen.",
+        "note": "Note til arrangøren",
+        "acceptedDone": "Invitation accepteret",
+        "declinedDone": "Invitation afvist",
+        "error": "Svaret kunne ikke gemmes.",
+        "waitingOrganizer": "Udbyderen har endnu ikke svaret. Du kan allerede melde behov; bekræfte kan udbyderen først efter accept.",
+        "declinedOrganizer": "Udbyderen har afvist invitationen. Under „Udbydere“ kan du invitere igen.",
+        "waitingReader": "Udbyderen har endnu ikke besvaret invitationen.",
+        "inviteAgain": "Invitér igen",
+        "inviteAgainNamed": "Invitér {{name}} igen",
+        "inviteMessage": "Besked til udbyderen (valgfri)",
+        "inviteHint": "Udbyderen får en mail og accepterer eller afviser. Du kan melde behov med det samme.",
+        "answerHere": "Besvar invitation"
+      }
     }
   },
   "apps": {
@@ -6595,7 +6633,10 @@
         "open_other": "{{count}} forespørgsler åbne",
         "none": "Ingen åbne forespørgsler",
         "closed": "Tildeling lukket",
-        "noProvider": "Ingen udbyder inviteret endnu"
+        "noProvider": "Ingen udbyder inviteret endnu",
+        "invited_one": "{{count}} invitation uden svar",
+        "invited_other": "{{count}} invitationer uden svar",
+        "allDeclined": "Alle udbydere har afvist"
       },
       "club": {
         "registered": "Tilmelding indsendt",
@@ -7026,8 +7067,11 @@
         },
         "providers": {
           "none": "Ingen udbyder inviteret",
-          "count_one": "{{count}} udbyder inviteret",
-          "count_other": "{{count}} udbydere inviteret"
+          "count_one": "{{count}} udbyder med",
+          "count_other": "{{count}} udbydere med",
+          "waiting_one": "{{active}} med · {{count}} invitation uden svar",
+          "waiting_other": "{{active}} med · {{count}} invitationer uden svar",
+          "declined": "Alle har afvist"
         }
       }
     },

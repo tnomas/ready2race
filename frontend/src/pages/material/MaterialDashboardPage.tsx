@@ -1,4 +1,4 @@
-import {Box, Chip, IconButton, Stack, Tooltip} from '@mui/material'
+import {Alert, Box, Chip, IconButton, Stack, Tooltip} from '@mui/material'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
@@ -15,6 +15,9 @@ import EventMaterialProviderPicker from '@components/material/EventMaterialProvi
 import MaterialProviderSwitch from '@components/material/MaterialProviderSwitch.tsx'
 import {useEventProvider} from '@components/material/useEventMaterialProviders.ts'
 import {useMaterialWrite} from '@components/material/useMaterialWrite.ts'
+import MaterialInvitationAnswer from '@components/material/MaterialInvitationAnswer.tsx'
+import {invitationSentence} from '@components/material/materialPartiesLogic.ts'
+import {useFormatDate, useSentence} from '@components/material/useSentence.ts'
 import {useMaterialOverview} from '@components/material/useMaterialOverview.ts'
 import {useMaterialConflicts} from '@components/material/useMaterialConflicts.ts'
 import {assignmentWork, requestFilterCounts} from '@components/material/materialWorkplace.ts'
@@ -46,7 +49,12 @@ const MaterialDashboardPage = () => {
     // Veranstaltung (ADR-0142). Ohne Schreibrecht beim Anbieter ist die Seite eine reine Lesesicht.
     const eventProvider = useEventProvider(eventId, search.provider)
     const {providerId, provider, switchable} = eventProvider
-    const canWrite = useMaterialWrite(providerId)
+    // Gearbeitet wird erst nach der Annahme der Einladung; bis dahin steht sie über den Bereichen.
+    const actsHere = useMaterialWrite(providerId)
+    const invitation = provider?.status
+    const canWrite = actsHere && invitation === 'ACCEPTED'
+    const sentence = useSentence()
+    const formatDate = useFormatDate()
 
     const {data: event} = useFetch(signal => getEvent({signal, path: {eventId}}), {
         deps: [eventId],
@@ -69,7 +77,7 @@ const MaterialDashboardPage = () => {
             <PageHeader
                 title={title}
                 subtitle={
-                    !canWrite && providerId !== undefined
+                    !actsHere && providerId !== undefined
                         ? t('material.dashboard.subtitleReadOnly', {name: provider?.name ?? '…'})
                         : provider?.name
                           ? t('material.dashboard.subtitleProvider', {name: provider.name})
@@ -191,6 +199,27 @@ const MaterialDashboardPage = () => {
                 <LoadingState variant={'section'} />
             ) : (
                 <Box>
+                    {provider && invitation !== 'ACCEPTED' && (
+                        <Box sx={{mb: 2, maxWidth: 720}}>
+                            {actsHere && invitation === 'INVITED' ? (
+                                <MaterialInvitationAnswer
+                                    eventId={eventId}
+                                    providerId={providerId}
+                                    message={provider.message}
+                                    onAnswered={() => {
+                                        eventProvider.reload()
+                                        reload()
+                                    }}
+                                />
+                            ) : (
+                                <Alert
+                                    severity={invitation === 'DECLINED' ? 'warning' : 'info'}
+                                    data-material-invitation-state={invitation}>
+                                    {`${provider.name}: ${sentence.one(invitationSentence(provider, formatDate))}`}
+                                </Alert>
+                            )}
+                        </Box>
+                    )}
                     {activeTab === 'requests' && (
                         <MaterialRequestsPanel
                             eventId={eventId}

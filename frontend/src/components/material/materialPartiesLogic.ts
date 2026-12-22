@@ -63,6 +63,72 @@ export type MaterialParty = {
 export const actsForProvider = (party: MaterialParty, providerId: string): boolean =>
     party.updatesMaterialGlobal || (party.updatesMaterialOwn && party.ownProviderId === providerId)
 
+// --- Einladung -----------------------------------------------------------------------------------
+
+type InvitationFacts = Pick<EventMaterialProviderDto, 'status' | 'invitedAt' | 'responseNote'>
+
+/**
+ * Der Zustand der Einladung in Worten: „eingeladen am 22.12.2026, noch keine Antwort“, „dabei“,
+ * „abgelehnt: …“. Das Datum formatiert die Fläche (`formatDate`), die Logik kennt kein Format.
+ */
+export const invitationSentence = (
+    provider: InvitationFacts,
+    formatDate: (iso: string) => string,
+): Sentence => {
+    if (provider.status === 'INVITED') {
+        return {
+            key: 'material.parties.invitation.invited',
+            values: {date: formatDate(provider.invitedAt)},
+        }
+    }
+    if (provider.status === 'DECLINED') {
+        const note = provider.responseNote?.trim()
+        return note
+            ? {key: 'material.parties.invitation.declinedNote', values: {note}}
+            : {key: 'material.parties.invitation.declined'}
+    }
+    return {key: 'material.parties.invitation.accepted'}
+}
+
+/** Was jemand an einer Einladung tun kann. */
+export type InvitationAction =
+    /** Anbieter: Einladung annehmen. */
+    | 'accept'
+    /** Anbieter: Einladung ablehnen. */
+    | 'decline'
+    /** Ausrichter: nach einer Ablehnung erneut einladen. */
+    | 'inviteAgain'
+    /** Ausrichter: ausladen. */
+    | 'uninvite'
+
+/**
+ * Die Handgriffe an einer Einladung, je Partei: Der Anbieter antwortet genau einmal, solange sie
+ * wartet; der Ausrichter lädt aus und nach einer Ablehnung erneut ein.
+ */
+export const invitationActions = (
+    provider: Pick<EventMaterialProviderDto, 'status'>,
+    actor: OfferActor,
+): InvitationAction[] => {
+    const actions: InvitationAction[] = []
+    if (actor.actsForProvider && provider.status === 'INVITED') actions.push('accept', 'decline')
+    if (actor.managesEvent) {
+        if (provider.status === 'DECLINED') actions.push('inviteAgain')
+        actions.push('uninvite')
+    }
+    return actions
+}
+
+/**
+ * Was die Einladung an „Bedarf und Angebote“ zulässt: Bedarf melden kann der Ausrichter, solange der
+ * Anbieter nicht abgelehnt hat; der Anbieter arbeitet erst nach der Annahme.
+ */
+export const invitationAllows = (
+    status: EventMaterialProviderDto['status'],
+): {demand: boolean; providerWork: boolean} => ({
+    demand: status !== 'DECLINED',
+    providerWork: status === 'ACCEPTED',
+})
+
 // --- Zustandssätze -------------------------------------------------------------------------------
 
 /** Was eine Zeile unter „Bedarf und Angebote“ ist. */
@@ -153,18 +219,27 @@ export type OfferAction =
     | 'askAgain'
     /** Ausrichter: wartenden oder abgelehnten Bedarf zurückziehen. */
     | 'deleteDemand'
+    /**
+     * Ausrichter: zugesagten Bedarf zurückziehen. Geht nur, solange kein Verein angefragt hat; das
+     * prüft der Server (409), die Zeile bietet es an.
+     */
+    | 'withdrawAccepted'
 
 export type OfferActor = {
     /** Schreibt das Konto für den Anbieter dieser Zeile? */
     actsForProvider: boolean
     /** Richtet das Konto die Veranstaltung ein (Bedarf melden)? */
     managesEvent: boolean
+    /** Zustand der Einladung des Anbieters; unbekannt ⇒ angenommen. */
+    invitation?: EventMaterialProviderDto['status']
 }
 
 /**
  * Die Handgriffe an einer Zeile, je Partei: Der Anbieter beantwortet einen wartenden Bedarf und
- * pflegt, was Vereine anfragen können; der Ausrichter ändert und löscht nur seinen Bedarf, solange
- * er nicht zugesagt ist. Wer beides ist (Betreiber), bekommt beides.
+ * pflegt, was Vereine anfragen können – erst, wenn er die Einladung angenommen hat. Der Ausrichter
+ * ändert seinen Bedarf, solange er nicht zugesagt ist, und zieht ihn zurück (einen zugesagten nur,
+ * solange kein Verein angefragt hat). Nach einer abgelehnten Einladung bleibt ihm nur das
+ * Zurückziehen. Wer beides ist (Betreiber), bekommt beides.
  */
 export const offerActions = (
     offer: Pick<MaterialOfferDto, 'status' | 'origin'>,
@@ -172,13 +247,19 @@ export const offerActions = (
 ): OfferAction[] => {
     const state = offerState(offer)
     const actions: OfferAction[] = []
-    if (actor.actsForProvider) {
+    const allows = invitationAllows(actor.invitation ?? 'ACCEPTED')
+    if (actor.actsForProvider && allows.providerWork) {
         if (state === 'waiting') actions.push('accept', 'decline')
         if (state === 'accepted' || state === 'own') actions.push('editOffer', 'deleteOffer')
     }
     if (actor.managesEvent) {
-        if (state === 'waiting') actions.push('editDemand', 'deleteDemand')
-        if (state === 'declined') actions.push('askAgain', 'deleteDemand')
+        if (state === 'waiting')
+            actions.push(...(allows.demand ? ['editDemand' as const] : []), 'deleteDemand')
+        if (state === 'declined')
+            actions.push(...(allows.demand ? ['askAgain' as const] : []), 'deleteDemand')
+        // Wer das Angebot ohnehin als Anbieter löschen kann, braucht keinen zweiten Papierkorb.
+        if (state === 'accepted' && !actions.includes('deleteOffer'))
+            actions.push('withdrawAccepted')
     }
     return actions
 }
@@ -200,10 +281,23 @@ export const sortOffers = <
 const demandsPart = (count: number): Sentence[] =>
     count > 0 ? [{key: 'material.parties.openDemands', values: {count}}] : []
 
-/** Der Zustand eines Anbieters an der Veranstaltung in Worten. */
+type ProviderFacts = Pick<
+    EventMaterialProviderDto,
+    'openRequests' | 'requestsClosed' | 'openDemands' | 'status' | 'invitedAt' | 'responseNote'
+>
+
+/**
+ * Der Zustand eines Anbieters an der Veranstaltung in Worten: zuerst die Einladung, solange sie
+ * nicht angenommen ist; danach die offene Arbeit. Ein Anbieter, der abgelehnt hat, hat keine.
+ */
 export const providerSentence = (
-    provider: Pick<EventMaterialProviderDto, 'openRequests' | 'requestsClosed' | 'openDemands'>,
+    provider: ProviderFacts,
+    formatDate: (iso: string) => string,
 ): Sentence[] => {
+    if (provider.status === 'DECLINED') return [invitationSentence(provider, formatDate)]
+    if (provider.status === 'INVITED') {
+        return [invitationSentence(provider, formatDate), ...demandsPart(provider.openDemands)]
+    }
     const parts: Sentence[] = [
         ...demandsPart(provider.openDemands),
         provider.openRequests > 0
@@ -219,24 +313,37 @@ export const providerSentence = (
 
 /**
  * Der Zustand der App auf der Startseite der Veranstaltung, für alle, die die Anbieterliste lesen:
- * offene Arbeit über alle Anbieter, oder der nächste Schritt, wenn noch keiner eingeladen ist.
+ * wartende Einladungen und offene Arbeit über alle Anbieter, die dabei sind, oder der nächste
+ * Schritt, wenn noch keiner eingeladen ist bzw. alle abgelehnt haben.
  */
 export const eventMaterialStatus = (
     providers: readonly Pick<
         EventMaterialProviderDto,
-        'openRequests' | 'requestsClosed' | 'openDemands'
+        'openRequests' | 'requestsClosed' | 'openDemands' | 'status'
     >[],
 ): Sentence[] => {
     if (providers.length === 0) return [{key: 'apps.status.material.noProvider'}]
-    const open = providers.reduce((sum, p) => sum + p.openRequests, 0)
-    const demands = providers.reduce((sum, p) => sum + p.openDemands, 0)
+    const invited = providers.filter(p => p.status === 'INVITED').length
+    const accepted = providers.filter(p => p.status === 'ACCEPTED')
+    const invitedPart: Sentence[] =
+        invited > 0 ? [{key: 'apps.status.material.invited', values: {count: invited}}] : []
+    const demands = providers
+        .filter(p => p.status !== 'DECLINED')
+        .reduce((sum, p) => sum + p.openDemands, 0)
+    if (accepted.length === 0) {
+        return invited > 0
+            ? [...invitedPart, ...demandsPart(demands)]
+            : [{key: 'apps.status.material.allDeclined'}]
+    }
+    const open = accepted.reduce((sum, p) => sum + p.openRequests, 0)
     const parts: Sentence[] = [
+        ...invitedPart,
         ...demandsPart(demands),
         open > 0
             ? {key: 'apps.status.material.open', values: {count: open}}
             : {key: 'apps.status.material.none'},
     ]
-    if (providers.every(p => p.requestsClosed)) parts.push({key: 'apps.status.material.closed'})
+    if (accepted.every(p => p.requestsClosed)) parts.push({key: 'apps.status.material.closed'})
     return parts
 }
 
@@ -257,10 +364,13 @@ export const providerEventIsPast = (
     today: string,
 ): boolean => event.dateTo != null && event.dateTo < today
 
-/** Wartet an der Veranstaltung etwas auf eine Antwort des Anbieters? Steht in der Liste oben. */
+/**
+ * Wartet an der Veranstaltung etwas auf eine Antwort des Anbieters (die Einladung selbst oder ein
+ * Bedarf)? Steht in der Liste oben.
+ */
 export const providerEventNeedsAnswer = (
-    event: Pick<MaterialProviderEventDto, 'openDemands'>,
-): boolean => event.openDemands > 0
+    event: Pick<MaterialProviderEventDto, 'openDemands' | 'invitationStatus'>,
+): boolean => event.invitationStatus === 'INVITED' || event.openDemands > 0
 
 /**
  * Teilt die (vom Server sortierte) Liste: zuerst, was eine Antwort braucht, dann laufende und
@@ -280,8 +390,11 @@ export const groupProviderEvents = (
 
 /** Die offene Arbeit an einer Veranstaltung in Worten; leer, wenn nichts offen ist. */
 export const providerEventWork = (
-    event: Pick<MaterialProviderEventDto, 'openRequests' | 'openDemands'>,
+    event: Pick<MaterialProviderEventDto, 'openRequests' | 'openDemands' | 'invitationStatus'>,
 ): Sentence[] => [
+    ...(event.invitationStatus === 'INVITED'
+        ? [{key: 'material.parties.events.invited'} as Sentence]
+        : []),
     ...demandsPart(event.openDemands),
     ...(event.openRequests > 0
         ? [

@@ -598,9 +598,10 @@ export const EVENT_APPS: readonly EventApp[] = [
                 can(readMaterialOwn),
             ),
         ],
-        // Ein Einstieg für beide Seiten (ADR-0142): „Anbieter“ (einladen: UPDATE EVENT) und „Bedarf und
-        // Angebote“ (der Anbieter pflegt seine Angebote und die Vergabe). Der Ausrichter sieht beide
-        // Abschnitte, ohne die Bereiche zu bedienen.
+        // Ein Einstieg für beide Seiten (ADR-0142): „Anbieter“ (einladen: UPDATE EVENT; der Anbieter
+        // sieht dort seine Einladung und beantwortet sie) und „Bedarf und Angebote“ (der Anbieter
+        // pflegt seine Angebote und die Vergabe). Der Ausrichter sieht beide Abschnitte, ohne die
+        // Bereiche zu bedienen.
         {
             kind: 'sheet',
             sections: [
@@ -609,7 +610,7 @@ export const EVENT_APPS: readonly EventApp[] = [
                     'requests',
                     can(updateEventGlobal),
                     'event',
-                    arrangesMaterial,
+                    undefined,
                     arrangesMaterial,
                 ),
                 section(
