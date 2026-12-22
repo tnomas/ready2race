@@ -115,6 +115,9 @@ const CompetitionRegistrationTable = ({
             {
                 field: 'name',
                 headerName: t('entity.name'),
+                // Platz für das Kennzeichen „Meldungsnr. 12“: ohne Mindestbreite kürzte die
+                // schmale Spalte es zu „Meldung…“, die Zahl fehlte (Befund N-43).
+                minWidth: 170,
                 valueGetter: value => value ?? '–',
                 renderCell: ({row}) => {
                     return (
@@ -132,6 +135,7 @@ const CompetitionRegistrationTable = ({
                                     <Chip
                                         size={'small'}
                                         variant={'outlined'}
+                                        sx={{flexShrink: 0}}
                                         label={t(
                                             'event.competition.registration.teamNumber.label',
                                             {
