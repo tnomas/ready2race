@@ -3,7 +3,7 @@ import {updateRegistrationGlobal} from '@authorization/privileges'
 import {readEventGlobal, readRegistrationGlobal, readInvoiceGlobal} from '@authorization/privileges'
 import {it, expect} from 'vitest'
 import type {BankAccountDto, ContactInformationDto, EventDto} from '@api/types.gen'
-import {officeAccess, cashChecks, deadlineAction} from './officeReview'
+import {officeRefresh, officeAccess, cashChecks, deadlineAction} from './officeReview'
 
 const areas = ['registrations', 'cash', 'results']
 const none = {entries: false, cash: false, results: false}
@@ -75,4 +75,31 @@ it('führt nur mit Melderecht in dieser Veranstaltung zum fehlenden Nachmeldesch
     expect(action('b')).toBe('askRegistration')
     expect(action('a', ['cash'])).toBe('askRegistration')
     expect(deadlineAction(cashChecks(event, {}, {}, now), true, () => true)).toBeNull()
+})
+
+it('zeigt den ältesten bestätigten Stand und aktualisiert gemeinsam genutzte Quellen einmal', () => {
+    const calls: string[] = []
+    const source = (id: string, asOf: number) => ({
+        pending: false,
+        error: false,
+        stale: false,
+        asOf,
+        reload: () => calls.push(id),
+    })
+    const event = source('event', 20),
+        bank = source('bank', 10)
+    const check = () => officeRefresh([[event], [bank, event]])
+    expect(check().oldest).toBe(10)
+    check().refresh()
+    expect(calls).toEqual(['event', 'bank'])
+    event.stale = true
+    event.pending = true
+    check().refresh()
+    expect(calls).toHaveLength(2)
+    event.pending = false
+    bank.pending = true
+    expect(check().oldest).toBeUndefined()
+    expect(check().incomplete).toBe(true)
+    check().refresh()
+    expect(calls).toEqual(['event', 'bank', 'event'])
 })

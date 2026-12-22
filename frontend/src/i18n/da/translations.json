@@ -7693,6 +7693,10 @@
     "reconciled": "Måltid allerede modtaget · talt én gang"
   },
   "officeCheck": {
+    "checking": "Kontrollerer …",
+    "oldest": "Ældste opdatering fra {{date}}",
+    "retryFailed": "Hent manglende data igen",
+    "refresh": "Kontrollér nu",
     "checkPeople": "Kontrollér deltagerkrav",
     "title": "Tjek regattakontoret",
     "unknown": "Kontrol ufuldstændig",

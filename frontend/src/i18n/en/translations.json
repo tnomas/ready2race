@@ -7693,6 +7693,10 @@
     "reconciled": "Finish time already received · counted once"
   },
   "officeCheck": {
+    "checking": "Checking …",
+    "oldest": "Oldest update on {{date}}",
+    "retryFailed": "Retry missing data",
+    "refresh": "Check now",
     "checkPeople": "Check participant requirements",
     "title": "Check race office setup",
     "unknown": "Check incomplete",

@@ -69,3 +69,34 @@ export function deadlineAction(
         ? ('setDeadline' as const)
         : ('askRegistration' as const)
 }
+
+type OfficeSource = {
+    pending: boolean
+    error: boolean
+    stale: boolean
+    asOf?: number
+    reload: () => void
+}
+
+/** Gemeinsame Quellen wie die Veranstaltung nur einmal laden, auch wenn mehrere Prüfungen sie benötigen. */
+export function officeRefresh(groups: OfficeSource[][]) {
+    const sources = [...new Set(groups.flat())]
+    const failed = sources.filter(s => s.error || s.stale)
+    const retry = failed.filter(s => !s.pending)
+    const pending = sources.some(s => s.pending)
+    const disabled = failed.length ? !retry.length : pending
+    const oldest =
+        !failed.length && sources.length && sources.every(s => s.asOf !== undefined)
+            ? Math.min(...sources.map(s => s.asOf!))
+            : undefined
+    return {
+        pending,
+        disabled,
+        oldest,
+        incomplete: failed.length > 0,
+        refresh: () => {
+            if (disabled) return
+            for (const source of failed.length ? retry : sources) source.reload()
+        },
+    }
+}

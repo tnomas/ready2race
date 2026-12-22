@@ -298,3 +298,9 @@ Der Arbeitszweig enthält den bereits ausgerollten Stand c2c6f9a6a einschließli
 Der Schnellsprung versteht „Runden#10“ und „Teams#10“ mit denselben Rechten wie bisher. Die Anleitung erklärt die Rundenplanung in drei Sprachen. Beim Duplizieren öffnet ein Link je nach Testmodus die passende Anleitung in einem eigenen Tab. Ein leerer erster Tag erklärt jetzt, dass bisherige Termine erhalten bleiben. Auf dem Handy nutzt der Dialog das Vollbild und die Terminvorschau zeigt Datum und Bezeichnung untereinander.
 
 3395 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Veranstaltung angelegt, keine Migration. Offen bleiben die Prüfung auf physischen Geräten und die Rollenprüfung im vollständigen Ablauf. Weiter mit Cockpit (1) und mobiler Bedienung (2).
+
+### 22.12.2026 · Cockpit und mobile Bedienung (1, 2)
+
+Die Büroprüfung nennt den ältesten bestätigten Datenstand der sichtbaren Bereiche. Bei unvollständigen Daten lassen sich die fehlgeschlagenen Abfragen zusammen wiederholen. Gemeinsam verwendete Quellen werden nur einmal geladen. Auf dem Handy nutzt die Aktion die volle Breite, die weiterführenden Links sind mindestens 44 Pixel hoch.
+
+3397 Tests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Prüfung mit simulierten Rollen und ausgefallener Bankabfrage bestätigte, dass der Kontakt nicht doppelt und fremde Meldedaten gar nicht geladen werden. Keine Migration oder Prüfung auf physischen Geräten. Weiter mit persönlichen Arbeitsplätzen (7) und Wettkampftag (10).

@@ -7692,6 +7692,10 @@
     "reconciled": "Zielzeit bereits vorhanden · einmal gewertet"
   },
   "officeCheck": {
+    "checking": "Prüfung läuft …",
+    "oldest": "Ältester Datenstand vom {{date}}",
+    "retryFailed": "Fehlende Daten erneut laden",
+    "refresh": "Jetzt prüfen",
     "checkPeople": "Nachweise prüfen",
     "title": "Regattabüro prüfen",
     "unknown": "Prüfung unvollständig",
