@@ -214,4 +214,18 @@ class TimecodeTest {
         )
     }
 
+
+    /** Befund N-44 vom 22.12.2026: „0:03:31.0“ von Hand neben gemessenem „3:34.0“. */
+    @Test
+    fun aTimeBelowOneHourLosesItsEmptyHours() {
+        fun parsed(time: String) = Parser.timecode(time) { it }.orDie().unsafeRunSync().getOrNull()!!
+
+        assertEquals("3:31.0", parsed("0:03:31.0").withoutEmptyHours().toString())
+        assertEquals("3:31.0", parsed("00:03:31.0").withoutEmptyHours().toString())
+        assertEquals(parsed("0:03:31.0").millis, parsed("0:03:31.0").withoutEmptyHours().millis)
+        // Eine echte Stunde bleibt, ebenso jede Zeit, die schon ohne Stunden geschrieben ist.
+        assertEquals("1:03:31.0", parsed("1:03:31.0").withoutEmptyHours().toString())
+        assertEquals("3:34.25", parsed("3:34.25").withoutEmptyHours().toString())
+        assertEquals("45", parsed("45").withoutEmptyHours().toString())
+    }
 }

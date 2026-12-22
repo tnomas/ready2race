@@ -1021,7 +1021,7 @@ object CompetitionExecutionService {
         val calculatedPlaces: List<Pair<UUID, Timecode?>> =
             request.teamResults.filter { !it.failed }
                 .map { result ->
-                    result.registrationId to result.timeString?.let { timestring -> (!Parser.timecode(timestring) { it.orDie() }) }
+                    result.registrationId to result.timeString?.let { timestring -> (!Parser.timecode(timestring) { it.orDie() }).withoutEmptyHours() }
                 }
                 .sortedBy { it.second?.millis }
 

@@ -43,6 +43,15 @@ data class Timecode(
                 ?: MillisecondPrecision.THREE
     }
 
+    /**
+     * Dieselbe Zeit ohne führende Null-Stunde: „0:03:31.0“ wird „3:31.0“. Eine von Hand eingetragene
+     * Zeit behält sonst die Schreibweise der Eingabe und stand neben gemessenen Zeiten („3:34.0“)
+     * in einer anderen Form (Befund N-44 vom 22.12.2026). Stellenzahl und Wert bleiben.
+     */
+    fun withoutEmptyHours(): Timecode =
+        if (baseUnit == BaseUnit.HOURS && millis > -3_600_000 && millis < 3_600_000) copy(baseUnit = BaseUnit.MINUTES)
+        else this
+
     override fun toString(): String {
 
         val timeString = buildString {
