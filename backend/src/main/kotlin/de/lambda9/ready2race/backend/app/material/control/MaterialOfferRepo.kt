@@ -97,6 +97,7 @@ object MaterialOfferRepo {
                     materialTypeName = r[MATERIAL_TYPE.NAME]!!,
                     category = MaterialCategory.valueOf(r[MATERIAL_TYPE.CATEGORY]!!),
                     priceText = r[MATERIAL_OFFER.PRICE_TEXT],
+                    pricePerDay = r[MATERIAL_OFFER.PRICE_PER_DAY],
                     plannedCount = r[MATERIAL_OFFER.PLANNED_COUNT]!!,
                     changeoverMinutes = r[MATERIAL_OFFER.CHANGEOVER_MINUTES]!!,
                     status = MaterialOfferStatus.valueOf(r[MATERIAL_OFFER.STATUS]!!),

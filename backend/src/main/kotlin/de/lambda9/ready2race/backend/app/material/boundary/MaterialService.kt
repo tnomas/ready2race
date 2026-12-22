@@ -46,6 +46,8 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOverviewDto
+import de.lambda9.ready2race.backend.app.eventDay.control.EventDayRepo
+import de.lambda9.ready2race.backend.app.material.entity.MaterialBilling
 import de.lambda9.ready2race.backend.app.material.entity.MaterialParty
 import de.lambda9.ready2race.backend.app.material.entity.MaterialTypeActor
 import de.lambda9.ready2race.backend.database.generated.tables.records.MaterialTypeRecord
@@ -523,6 +525,7 @@ object MaterialService {
         !MaterialOfferRepo.update(offerId) {
             materialType = request.materialType
             priceText = request.priceText
+            pricePerDay = request.pricePerDay
             plannedCount = request.plannedCount
             changeoverMinutes = request.changeoverMinutes
             updatedAt = LocalDateTime.now()
@@ -1278,15 +1281,83 @@ object MaterialService {
      * Dateiname wie die übrigen Exporte (`<Zeitstempel>-<Art>-<Name>.csv`), aber ohne Leerzeichen
      * und ohne Zeichen, die Dateisysteme oder der `Content-Disposition`-Kopf schlecht vertragen.
      */
-    fun damagesCsvFileName(timestamp: String, eventName: String?, eventId: UUID): String {
-        val name = eventName
-            ?.replace(Regex("\\s+"), "_")
-            ?.replace(Regex("[^\\p{L}\\p{N}._-]"), "")
-            ?.replace(Regex("_+"), "_")
-            ?.trim('_')
-            ?.takeIf { it.isNotBlank() }
-            ?: eventId.toString()
-        return "$timestamp-Schaeden-$name.csv"
+    fun damagesCsvFileName(timestamp: String, eventName: String?, eventId: UUID): String =
+        "$timestamp-Schaeden-${fileNamePart(eventName) ?: eventId.toString()}.csv"
+
+    private fun fileNamePart(name: String?): String? = name
+        ?.replace(Regex("\\s+"), "_")
+        ?.replace(Regex("[^\\p{L}\\p{N}._-]"), "")
+        ?.replace(Regex("_+"), "_")
+        ?.trim('_')
+        ?.takeIf { it.isNotBlank() }
+
+    /**
+     * Abrechnung eines Anbieters an einer Veranstaltung als CSV (ADR-0142, Stufe 4): bestätigte Anfragen
+     * mit Verein, Team, Wettkampf, Art, Stück, Preisangabe, Betrag je Tag, Tagen und Summe, je Verein eine
+     * Summenzeile. Kein Rechnungslauf - der Export ist die Grundlage, mit der Anbieter und Ausrichter
+     * selbst abrechnen. Semikolon, UTF-8 mit Kennung und Dezimalkomma, damit Excel die Datei gleich in
+     * Spalten öffnet und mit den Beträgen rechnet.
+     */
+    fun billingCsv(
+        eventId: UUID,
+        providerId: UUID,
+    ): App<MaterialError, ApiResponse.File> = KIO.comprehension {
+        !checkEventExisting(eventId)
+        val invited = !EventHasMaterialProviderRepo.exists(eventId, providerId).orDie()
+        !KIO.failOn(!invited) { MaterialError.NotInvited }
+
+        val event = !EventRepo.get(eventId).orDie()
+        val provider = !MaterialProviderRepo.get(providerId).orDie()
+        val offers = !MaterialOfferRepo.listForEventAndProvider(eventId, providerId).orDie()
+        val items = !MaterialOverviewRepo.itemsForProvider(providerId).orDie()
+        val requests = !MaterialOverviewRepo.requestsForEventAndProvider(eventId, providerId).orDie()
+        val days = !EventDayRepo.countByEvent(eventId, null, null).orDie()
+
+        val lines = MaterialBilling.lines(
+            requests = requests,
+            offers = offers.associateBy { it.id },
+            itemLabels = items.associate { it.id to listOfNotNull(it.number?.let { n -> "Nr. $n" }, it.label).joinToString(" ") },
+            days = days,
+        )
+        val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"))
+        val name = listOfNotNull(fileNamePart(provider?.name), fileNamePart(event?.name) ?: eventId.toString()).joinToString("-")
+        KIO.ok(ApiResponse.File(name = "$timestamp-Abrechnung-$name.csv", bytes = buildBillingCsv(lines)))
+    }
+
+    private fun amount(value: java.math.BigDecimal?): String =
+        value?.setScale(2, java.math.RoundingMode.HALF_UP)?.toPlainString()?.replace('.', ',') ?: ""
+
+    internal fun buildBillingCsv(lines: List<MaterialBilling.Line>): ByteArray {
+        val out = ByteArrayOutputStream()
+        CSV.write(out, lines, withBom = true, separator = ';') {
+            column("Verein") {
+                when (kind) {
+                    MaterialBilling.Kind.REQUEST -> club
+                    MaterialBilling.Kind.CLUB_TOTAL -> "Summe $club"
+                    MaterialBilling.Kind.TOTAL -> "Gesamt"
+                }
+            }
+            column("Team") { team ?: "" }
+            column("Meldungsnr.") { teamNumber?.toString() ?: "" }
+            column("Wettkampf") { competition ?: "" }
+            column("Materialart") { materialType ?: "" }
+            column("Anzahl") { count?.toString() ?: "" }
+            column("Stück") { items ?: "" }
+            column("Preisangabe") { priceText ?: "" }
+            column("Betrag je Tag") { amount(pricePerDay) }
+            column("Tage") { days?.toString() ?: "" }
+            column("Summe") { amount(total) }
+            column("Hinweis") {
+                when {
+                    kind == MaterialBilling.Kind.REQUEST && total == null && pricePerDay == null -> "ohne Betrag je Tag"
+                    kind == MaterialBilling.Kind.REQUEST && total == null -> "Veranstaltung ohne Tage"
+                    kind != MaterialBilling.Kind.REQUEST && withoutAmount > 0 ->
+                        if (withoutAmount == 1) "1 Zeile ohne Betrag" else "$withoutAmount Zeilen ohne Betrag"
+                    else -> ""
+                }
+            }
+        }
+        return out.toByteArray()
     }
 
     /** Lesbare Werte für die CSV (Sprache wie die Spaltenköpfe). */

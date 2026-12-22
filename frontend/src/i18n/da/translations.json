@@ -6125,6 +6125,8 @@
       "switchProvider": "Skift udbyder",
       "subtitleReadOnly": "{{name}} · Kun læsning: udbyderen afgør forespørgsler og tildeler materiel",
       "subtitleOrganizer": "{{name}} · De afgør og tildeler på udbyderens vegne; udbyderen passer flåde og skader",
+      "billingExport": "Eksportér afregning",
+      "billingExportHint": "Bekræftede forespørgsler pr. klub som CSV til Excel. Summer vises, hvor tilbuddet har et beløb pr. dag.",
       "closedByOrganizer": "Tildeling lukket af arrangøren",
       "decidedByOrganizer": "afgjort af arrangøren",
       "assignedByOrganizer": "tildelt af arrangøren"
@@ -6134,6 +6136,9 @@
       "offers": "Tilbud",
       "type": "Materieltype",
       "priceText": "Prisangivelse",
+      "pricePerDay": "Beløb pr. stk. og dag (til afregning)",
+      "pricePerDayHint": "Valgfrit. Afregningseksporten beregner kun en sum med et beløb; klubberne ser prisangivelsen.",
+      "pricePerDayInvalid": "Indtast et beløb som 45 eller 45,50.",
       "plannedCount": "Planlagt antal",
       "changeoverMinutes": "Skiftetid (minutter)"
     },

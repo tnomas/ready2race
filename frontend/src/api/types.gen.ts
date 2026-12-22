@@ -3611,6 +3611,10 @@ export type MaterialOfferDecisionRequest = {
     accept: boolean
     plannedCount?: number
     priceText?: string
+    /**
+     * Betrag je Stück und Tag als Zahl mit höchstens zwei Nachkommastellen - nur für den Abrechnungs-Export. Die Preisangabe für die Vereine bleibt priceText.
+     */
+    pricePerDay?: number
     changeoverMinutes?: number
     note?: string
 }
@@ -3635,6 +3639,10 @@ export type MaterialOfferDto = {
     materialTypeName: string
     category: MaterialCategory
     priceText?: string
+    /**
+     * Betrag je Stück und Tag als Zahl mit höchstens zwei Nachkommastellen - nur für den Abrechnungs-Export. Die Preisangabe für die Vereine bleibt priceText.
+     */
+    pricePerDay?: number
     plannedCount: number
     changeoverMinutes: number
     status: MaterialOfferStatus
@@ -3656,6 +3664,10 @@ export type MaterialOfferOrigin = 'PROVIDER' | 'ORGANIZER'
 export type MaterialOfferRequest = {
     materialType: string
     priceText?: string
+    /**
+     * Betrag je Stück und Tag als Zahl mit höchstens zwei Nachkommastellen - nur für den Abrechnungs-Export. Die Preisangabe für die Vereine bleibt priceText.
+     */
+    pricePerDay?: number
     plannedCount: number
     changeoverMinutes: number
 }
@@ -9782,6 +9794,17 @@ export type GetEventMaterialDamagePhotoData = {
 export type GetEventMaterialDamagePhotoResponse = Blob | File
 
 export type GetEventMaterialDamagePhotoError = BadRequestError | ApiError
+
+export type GetMaterialBillingCsvData = {
+    path: {
+        eventId: string
+        providerId: string
+    }
+}
+
+export type GetMaterialBillingCsvResponse = Blob | File
+
+export type GetMaterialBillingCsvError = BadRequestError | ApiError
 
 export type GetMaterialDamagesCsvData = {
     path: {

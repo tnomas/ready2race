@@ -6246,6 +6246,40 @@ paths:
           $ref: '#/components/responses/409'
         500:
           $ref: '#/components/responses/500'
+  /event/{eventId}/materialProvider/{providerId}/billing/csv:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getMaterialBillingCsv
+      description: >-
+        Abrechnung eines Anbieters an dieser Veranstaltung als CSV (ADR-0142). Kein Rechnungslauf - die Datei ist
+        die Grundlage, mit der Anbieter und Ausrichter selbst abrechnen. Eine Zeile je bestätigter Anfrage mit
+        Verein, Team, Meldungsnummer, Wettkampf, Materialart, Anzahl, Stück der Grundzuteilung, Preisangabe,
+        Betrag je Tag, Veranstaltungstagen und Summe (Betrag × Anzahl × Tage, nur mit Betrag und Tagen), danach je
+        Verein eine Summenzeile und am Ende die Gesamtsumme. Semikolon als Trennzeichen, UTF-8 mit Kennung,
+        Dezimalkomma. Braucht READ MATERIAL am eigenen Anbieter oder READ EVENT an der Veranstaltung; 409 ohne
+        Einladung des Anbieters.
+      responses:
+        200:
+          $ref: '#/components/responses/file'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
   /event/{eventId}/materialProvider/{providerId}/damage/csv:
     parameters:
       - $ref: '#/components/parameters/eventId'
@@ -21643,6 +21677,7 @@ components:
         materialTypeName: {type: string}
         category: {$ref: '#/components/schemas/MaterialCategory'}
         priceText: {type: string}
+        pricePerDay: {type: number, minimum: 0, description: Betrag je Stück und Tag als Zahl mit höchstens zwei Nachkommastellen - nur für den Abrechnungs-Export. Die Preisangabe für die Vereine bleibt priceText.}
         plannedCount: {type: integer}
         changeoverMinutes: {type: integer}
         status: {$ref: '#/components/schemas/MaterialOfferStatus'}
@@ -21686,6 +21721,7 @@ components:
         accept: {type: boolean}
         plannedCount: {type: integer, minimum: 0}
         priceText: {type: string}
+        pricePerDay: {type: number, minimum: 0, description: Betrag je Stück und Tag als Zahl mit höchstens zwei Nachkommastellen - nur für den Abrechnungs-Export. Die Preisangabe für die Vereine bleibt priceText.}
         changeoverMinutes: {type: integer, minimum: 0}
         note: {type: string}
 
@@ -21695,6 +21731,7 @@ components:
       properties:
         materialType: {type: string, format: uuid}
         priceText: {type: string}
+        pricePerDay: {type: number, minimum: 0, description: Betrag je Stück und Tag als Zahl mit höchstens zwei Nachkommastellen - nur für den Abrechnungs-Export. Die Preisangabe für die Vereine bleibt priceText.}
         plannedCount: {type: integer}
         changeoverMinutes: {type: integer}
 

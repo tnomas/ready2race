@@ -603,6 +603,17 @@ fun Route.eventMaterial() {
                 }
             }
 
+            // Abrechnung als Export, für den Anbieter und den Ausrichter (ADR-0142): kein Rechnungslauf.
+            get("/billing/csv") {
+                call.respondComprehension {
+                    val user = !authenticateAny(Privilege.ReadMaterialOwn, Privilege.ReadEventGlobal)
+                    val eventId = !pathParam("eventId", uuid)
+                    val providerId = !pathParam("providerId", uuid)
+                    !requireOwnProviderUnlessEventReader(user, providerId)
+                    MaterialService.billingCsv(eventId, providerId)
+                }
+            }
+
             // Schadensakte dieser Veranstaltung als CSV (Task 5.1).
             get("/damage/csv") {
                 call.respondComprehension {

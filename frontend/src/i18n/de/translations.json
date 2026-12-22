@@ -6124,6 +6124,8 @@
       "switchProvider": "Anbieter wechseln",
       "subtitleReadOnly": "{{name}} · Lesesicht: Anfragen entscheidet und Material teilt der Anbieter zu",
       "subtitleOrganizer": "{{name}} · Sie entscheiden und teilen für den Anbieter zu; Flotte und Schäden pflegt der Anbieter",
+      "billingExport": "Abrechnung exportieren",
+      "billingExportHint": "Bestätigte Anfragen je Verein als CSV für Excel. Summen gibt es, wo das Angebot einen Betrag je Tag trägt.",
       "closedByOrganizer": "Vergabe vom Ausrichter geschlossen",
       "decidedByOrganizer": "vom Ausrichter entschieden",
       "assignedByOrganizer": "vom Ausrichter zugeteilt"
@@ -6133,6 +6135,9 @@
       "offers": "Angebote",
       "type": "Materialart",
       "priceText": "Preisangabe",
+      "pricePerDay": "Betrag je Stück und Tag (für die Abrechnung)",
+      "pricePerDayHint": "Freiwillig. Nur mit Betrag rechnet der Abrechnungs-Export eine Summe; Vereine sehen die Preisangabe.",
+      "pricePerDayInvalid": "Bitte einen Betrag wie 45 oder 45,50 eingeben.",
       "plannedCount": "Geplante Anzahl",
       "changeoverMinutes": "Wechselzeit (Minuten)"
     },

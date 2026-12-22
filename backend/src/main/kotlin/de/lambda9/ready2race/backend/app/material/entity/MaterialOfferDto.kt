@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.material.entity
 
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -11,6 +12,8 @@ data class MaterialOfferDto(
     val materialTypeName: String,
     val category: MaterialCategory,
     val priceText: String?,
+    /** Betrag je Stück und Tag als Zahl, für den Abrechnungs-Export; `null` = ohne Betrag. */
+    val pricePerDay: BigDecimal?,
     val plannedCount: Int,
     val changeoverMinutes: Int,
     /** `PROPOSED` (Bedarf, wartet auf Zusage), `ACTIVE` (Vereine können anfragen) oder `DECLINED`. */

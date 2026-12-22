@@ -304,6 +304,7 @@ object MaterialPartiesService {
                 request.plannedCount?.let { plannedCount = it }
                 request.changeoverMinutes?.let { changeoverMinutes = it }
                 priceText = request.priceText?.trim()?.takeIf { it.isNotEmpty() }
+                pricePerDay = request.pricePerDay
             } else {
                 status = MaterialOfferStatus.DECLINED.name
             }

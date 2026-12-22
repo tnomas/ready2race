@@ -11,10 +11,12 @@ import FormInputNumber from '@components/form/input/FormInputNumber.tsx'
 import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
 import {useFeedback} from '@utils/hooks.ts'
 import {materialErrorKey} from './materialErrors.ts'
+import {AMOUNT_PATTERN, parseAmount} from './materialBillingLogic.ts'
 
 type DecisionForm = {
     plannedCount?: number
     priceText: string
+    pricePerDay: string
     changeoverMinutes?: number
     note: string
 }
@@ -41,6 +43,7 @@ const MaterialOfferDecisionDialog = ({eventId, providerId, accept, ...props}: Pr
         formContext.reset({
             plannedCount: entity?.requestedCount ?? entity?.plannedCount,
             priceText: entity?.priceText ?? '',
+            pricePerDay: '',
             changeoverMinutes: entity?.changeoverMinutes ?? 30,
             note: '',
         })
@@ -81,6 +84,7 @@ const MaterialOfferDecisionDialog = ({eventId, providerId, accept, ...props}: Pr
                               accept: true,
                               plannedCount: Number(form.plannedCount),
                               priceText: takeIfNotEmpty(form.priceText),
+                              pricePerDay: parseAmount(form.pricePerDay),
                               changeoverMinutes: Number(form.changeoverMinutes),
                               note: takeIfNotEmpty(form.note),
                           }
@@ -116,6 +120,17 @@ const MaterialOfferDecisionDialog = ({eventId, providerId, accept, ...props}: Pr
                             required
                         />
                         <FormInputText name="priceText" label={t('material.offer.priceText')} />
+                        <FormInputText
+                                    name="pricePerDay"
+                                    label={t('material.offer.pricePerDay')}
+                                    helperText={t('material.offer.pricePerDayHint')}
+                                    rules={{
+                                        pattern: {
+                                            value: AMOUNT_PATTERN,
+                                            message: t('material.offer.pricePerDayInvalid'),
+                                        },
+                                    }}
+                        />
                         <FormInputNumber
                             name="changeoverMinutes"
                             label={t('material.offer.changeoverMinutes')}

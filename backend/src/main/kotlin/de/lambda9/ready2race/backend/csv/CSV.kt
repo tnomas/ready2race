@@ -3,6 +3,7 @@ package de.lambda9.ready2race.backend.csv
 import com.opencsv.CSVParserBuilder
 import com.opencsv.CSVReaderBuilder
 import com.opencsv.CSVWriter
+import com.opencsv.ICSVWriter
 import com.opencsv.exceptions.CsvException
 import de.lambda9.tailwind.core.IO
 import de.lambda9.tailwind.core.KIO
@@ -30,13 +31,20 @@ object CSV {
          * und zeigt Umlaute falsch; Importformate für Zeitnahme-Werkzeuge bleiben ohne.
          */
         withBom: Boolean = false,
+        /**
+         * Trennzeichen. Ein deutsches Excel öffnet nur eine Datei mit Semikolon gleich in Spalten;
+         * Exporte, die jemand dort weiterrechnet (Abrechnung), nehmen deshalb `;`.
+         */
+        separator: Char = ',',
         builder: ColumnBuilder<A>.() -> Unit,
     ) {
         val columns = ColumnBuilder<A>().apply(builder).columns
 
         OutputStreamWriter(out, Charsets.UTF_8).use { writer ->
             if (withBom) writer.write("\uFEFF")
-            val csvWriter = CSVWriter(writer)
+            val csvWriter = CSVWriter(
+                writer, separator, ICSVWriter.DEFAULT_QUOTE_CHARACTER, ICSVWriter.DEFAULT_ESCAPE_CHARACTER, ICSVWriter.DEFAULT_LINE_END,
+            )
 
             if (writeHeader) {
                 val header = columns.map { it.header }

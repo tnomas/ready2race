@@ -6125,6 +6125,8 @@
       "switchProvider": "Switch provider",
       "subtitleReadOnly": "{{name}} · Read-only: the provider decides requests and assigns material",
       "subtitleOrganizer": "{{name}} · You decide and assign on behalf of the provider; the provider maintains fleet and damages",
+      "billingExport": "Export billing",
+      "billingExportHint": "Confirmed requests per club as CSV for Excel. Totals appear where the offer carries an amount per day.",
       "closedByOrganizer": "Allocation closed by the organiser",
       "decidedByOrganizer": "decided by the organiser",
       "assignedByOrganizer": "assigned by the organiser"
@@ -6134,6 +6136,9 @@
       "offers": "Offers",
       "type": "Equipment type",
       "priceText": "Price note",
+      "pricePerDay": "Amount per item and day (for billing)",
+      "pricePerDayHint": "Optional. The billing export only calculates a total with an amount; clubs see the price note.",
+      "pricePerDayInvalid": "Please enter an amount such as 45 or 45.50.",
       "plannedCount": "Planned count",
       "changeoverMinutes": "Changeover time (minutes)"
     },

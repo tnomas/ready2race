@@ -676,6 +676,9 @@ import type {
     GetEventMaterialDamagePhotoData,
     GetEventMaterialDamagePhotoError,
     GetEventMaterialDamagePhotoResponse,
+    GetMaterialBillingCsvData,
+    GetMaterialBillingCsvError,
+    GetMaterialBillingCsvResponse,
     GetMaterialDamagesCsvData,
     GetMaterialDamagesCsvError,
     GetMaterialDamagesCsvResponse,
@@ -4622,6 +4625,22 @@ export const getEventMaterialDamagePhoto = <ThrowOnError extends boolean = false
     >({
         ...options,
         url: '/event/{eventId}/materialProvider/{providerId}/damagePhoto/{photoId}',
+    })
+}
+
+/**
+ * Abrechnung eines Anbieters an dieser Veranstaltung als CSV (ADR-0142). Kein Rechnungslauf - die Datei ist die Grundlage, mit der Anbieter und Ausrichter selbst abrechnen. Eine Zeile je bestätigter Anfrage mit Verein, Team, Meldungsnummer, Wettkampf, Materialart, Anzahl, Stück der Grundzuteilung, Preisangabe, Betrag je Tag, Veranstaltungstagen und Summe (Betrag × Anzahl × Tage, nur mit Betrag und Tagen), danach je Verein eine Summenzeile und am Ende die Gesamtsumme. Semikolon als Trennzeichen, UTF-8 mit Kennung, Dezimalkomma. Braucht READ MATERIAL am eigenen Anbieter oder READ EVENT an der Veranstaltung; 409 ohne Einladung des Anbieters.
+ */
+export const getMaterialBillingCsv = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetMaterialBillingCsvData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetMaterialBillingCsvResponse,
+        GetMaterialBillingCsvError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/{providerId}/billing/csv',
     })
 }
 

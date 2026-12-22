@@ -199,6 +199,8 @@ model MaterialOfferDto {
   materialTypeName: string;
   category: MaterialCategory;
   priceText?: string;
+  // Betrag je Stück und Tag als Zahl (höchstens zwei Nachkommastellen), nur für den Abrechnungs-Export.
+  pricePerDay?: decimal;
   plannedCount: int32;
   changeoverMinutes: int32;
   status: MaterialOfferStatus;
@@ -245,6 +247,8 @@ model MaterialOfferDecisionRequest {
   accept: boolean;
   plannedCount?: int32;
   priceText?: string;
+  // Betrag je Stück und Tag als Zahl (höchstens zwei Nachkommastellen), nur für den Abrechnungs-Export.
+  pricePerDay?: decimal;
   changeoverMinutes?: int32;
   note?: string;
 }
@@ -252,6 +256,8 @@ model MaterialOfferDecisionRequest {
 model MaterialOfferRequest {
   materialType: uuid;
   priceText?: string;
+  // Betrag je Stück und Tag als Zahl (höchstens zwei Nachkommastellen), nur für den Abrechnungs-Export.
+  pricePerDay?: decimal;
   plannedCount: int32;
   changeoverMinutes: int32;
 }
@@ -903,6 +909,18 @@ interface EventMaterialRoutes {
     @path eventId: string, // UUID
     @path providerId: string, // UUID
     @path photoId: string, // UUID
+  ): bytes;
+
+  // Abrechnung als Export, kein Rechnungslauf (ADR-0142): je bestätigter Anfrage eine Zeile (Verein, Team,
+  // Meldungsnummer, Wettkampf, Materialart, Anzahl, Stück der Grundzuteilung, Preisangabe, Betrag je Tag, Tage,
+  // Summe = Betrag × Anzahl × Tage), je Verein eine Summenzeile, am Ende die Gesamtsumme. Semikolon, UTF-8 mit
+  // Kennung, Dezimalkomma. READ MATERIAL am eigenen Anbieter oder READ EVENT an der Veranstaltung.
+  @get
+  @route("/{providerId}/billing/csv")
+  @operationId("")
+  getMaterialBillingCsv(
+    @path eventId: string, // UUID
+    @path providerId: string, // UUID
   ): bytes;
 
   // Schadensakte des Anbieters an dieser Veranstaltung als CSV-Export

@@ -149,6 +149,7 @@ object RouteRights {
         Entry("GET /event/{eventId}/materialProvider/{providerId}/offer", listOf(ReadMaterialOwn, ReadEventGlobal), listOf(ReadMaterialOwn, ReadEventGlobal)),
         // Lesende Sicht des Ausrichters auf die Materialvermietung seiner Veranstaltung (ADR-0142).
         Entry("GET /event/{eventId}/materialProvider/{providerId}/overview", listOf(ReadMaterialOwn), listOf(ReadMaterialOwn, ReadEventGlobal)),
+        Entry("GET /event/{eventId}/materialProvider/{providerId}/billing/csv", listOf(ReadMaterialOwn, ReadEventGlobal), listOf(ReadMaterialOwn, ReadEventGlobal)),
         Entry("GET /event/{eventId}/materialProvider/{providerId}/damage", listOf(ReadMaterialOwn, ReadEventGlobal), listOf(ReadMaterialOwn, ReadEventGlobal)),
         Entry("GET /event/{eventId}/materialProvider/{providerId}/damagePhoto/{photoId}", listOf(ReadMaterialOwn, ReadEventGlobal), listOf(ReadMaterialOwn, ReadEventGlobal)),
         Entry("GET /event/{eventId}/participant-app", listOf(UpdateAppEventRequirementGlobal), listOf(UpdateAppEventRequirementGlobal)),

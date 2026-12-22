@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.material.entity
 
+import java.math.BigDecimal
 import de.lambda9.ready2race.backend.validation.Validatable
 import de.lambda9.ready2race.backend.validation.ValidationResult
 import de.lambda9.ready2race.backend.validation.validate
@@ -16,10 +17,13 @@ class MaterialOfferDecisionRequest(
     val priceText: String?,
     val changeoverMinutes: Int?,
     val note: String?,
+    /** Betrag je Stück und Tag als Zahl, für den Abrechnungs-Export; fehlend = ohne Betrag. */
+    val pricePerDay: BigDecimal? = null,
 ) : Validatable {
     override fun validate(): ValidationResult = ValidationResult.allOf(
         this::plannedCount validate notNegative,
         this::changeoverMinutes validate notNegative,
+        MaterialBilling.validAmount("pricePerDay", pricePerDay),
     )
 
     companion object {
@@ -29,6 +33,7 @@ class MaterialOfferDecisionRequest(
             priceText = "55 € pro Tag",
             changeoverMinutes = 30,
             note = "Zwei Boote sind in der Werft.",
+            pricePerDay = BigDecimal("55.00"),
         )
     }
 }

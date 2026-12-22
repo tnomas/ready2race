@@ -158,6 +158,7 @@ fun MaterialOfferRequest.toRecord(eventId: UUID, providerId: UUID, userId: UUID)
             materialProvider = providerId,
             materialType = materialType,
             priceText = priceText,
+            pricePerDay = pricePerDay,
             plannedCount = plannedCount,
             changeoverMinutes = changeoverMinutes,
             status = MaterialOfferStatus.ACTIVE.name,

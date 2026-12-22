@@ -227,14 +227,14 @@ values ('5eed0001-0000-0000-0000-000000000001', '5eed0009-0001-0000-0000-0000000
         now(), null, now(), null)
 on conflict (event, material_provider) do nothing;
 
-insert into material_offer (id, event, material_provider, material_type, price_text,
+insert into material_offer (id, event, material_provider, material_type, price_text, price_per_day,
                              planned_count, changeover_minutes, created_at, created_by, updated_at, updated_by)
 values
-    ('5eed0009-0005-0000-0000-000000000001', '5eed0001-0000-0000-0000-000000000001', '5eed0009-0001-0000-0000-000000000001', '5eed0009-0003-0000-0000-000000000001', '35 € pro Tag', 2, 30, now(), null, now(), null),
+    ('5eed0009-0005-0000-0000-000000000001', '5eed0001-0000-0000-0000-000000000001', '5eed0009-0001-0000-0000-000000000001', '5eed0009-0003-0000-0000-000000000001', '35 € pro Tag', 35.00, 2, 30, now(), null, now(), null),
     -- C2x plant 2 Stueck - zwei Bestaetigungen im M2 fuellen es (B5, siehe Kopfkommentar).
-    ('5eed0009-0005-0000-0000-000000000002', '5eed0001-0000-0000-0000-000000000001', '5eed0009-0001-0000-0000-000000000001', '5eed0009-0003-0000-0000-000000000002', '55 € pro Tag', 2, 30, now(), null, now(), null),
-    ('5eed0009-0005-0000-0000-000000000003', '5eed0001-0000-0000-0000-000000000001', '5eed0009-0001-0000-0000-000000000001', '5eed0009-0003-0000-0000-000000000003', '95 € pro Tag', 3, 30, now(), null, now(), null),
-    ('5eed0009-0005-0000-0000-000000000004', '5eed0001-0000-0000-0000-000000000001', '5eed0009-0001-0000-0000-000000000001', '5eed0009-0003-0000-0000-000000000004', '15 € pro Tag', 4, 30, now(), null, now(), null)
+    ('5eed0009-0005-0000-0000-000000000002', '5eed0001-0000-0000-0000-000000000001', '5eed0009-0001-0000-0000-000000000001', '5eed0009-0003-0000-0000-000000000002', '55 € pro Tag', 55.00, 2, 30, now(), null, now(), null),
+    ('5eed0009-0005-0000-0000-000000000003', '5eed0001-0000-0000-0000-000000000001', '5eed0009-0001-0000-0000-000000000001', '5eed0009-0003-0000-0000-000000000003', '95 € pro Tag', 95.00, 3, 30, now(), null, now(), null),
+    ('5eed0009-0005-0000-0000-000000000004', '5eed0001-0000-0000-0000-000000000001', '5eed0009-0001-0000-0000-000000000001', '5eed0009-0003-0000-0000-000000000004', '15 € pro Tag', null, 4, 30, now(), null, now(), null)
 on conflict (event, material_provider, material_type) do nothing;
 
 insert into competition_properties_has_material_type (competition_properties, material_type, count)

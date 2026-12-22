@@ -18,10 +18,12 @@ import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {materialErrorKey} from './materialErrors.ts'
 import MaterialTypeQuickAdd from './MaterialTypeQuickAdd.tsx'
+import {AMOUNT_PATTERN, amountToInput, parseAmount} from './materialBillingLogic.ts'
 
 type MaterialOfferForm = {
     materialType: AutocompleteOption
     priceText: string
+    pricePerDay: string
     plannedCount?: number
     changeoverMinutes?: number
 }
@@ -29,6 +31,7 @@ type MaterialOfferForm = {
 const defaultValues: MaterialOfferForm = {
     materialType: null,
     priceText: '',
+    pricePerDay: '',
     plannedCount: 0,
     changeoverMinutes: 30,
 }
@@ -39,7 +42,7 @@ type Props = BaseEntityDialogProps<MaterialOfferDto> & {
 }
 
 const MaterialOfferDialog = ({eventId, providerId, ...props}: Props) => {
-    const {t} = useTranslation()
+    const {t, i18n} = useTranslation()
     const feedback = useFeedback()
 
     // Mit `event`: Auch der Ausrichter, der einen Anbieter vertritt, liest den Katalog (ADR-0117).
@@ -100,7 +103,7 @@ const MaterialOfferDialog = ({eventId, providerId, ...props}: Props) => {
     const formContext = useForm<MaterialOfferForm>()
 
     const onOpen = useCallback(() => {
-        formContext.reset(props.entity ? mapDtoToForm(props.entity) : defaultValues)
+        formContext.reset(props.entity ? mapDtoToForm(props.entity, i18n.language) : defaultValues)
     }, [props.entity])
 
     return (
@@ -128,6 +131,17 @@ const MaterialOfferDialog = ({eventId, providerId, ...props}: Props) => {
                     onPicked={type => formContext.setValue('materialType', type)}
                 />
                 <FormInputText name="priceText" label={t('material.offer.priceText')} />
+                <FormInputText
+                    name="pricePerDay"
+                    label={t('material.offer.pricePerDay')}
+                    helperText={t('material.offer.pricePerDayHint')}
+                    rules={{
+                        pattern: {
+                            value: AMOUNT_PATTERN,
+                            message: t('material.offer.pricePerDayInvalid'),
+                        },
+                    }}
+                />
                 <FormInputNumber
                     name="plannedCount"
                     label={t('material.offer.plannedCount')}
@@ -151,15 +165,17 @@ function mapFormToRequest(formData: MaterialOfferForm): MaterialOfferRequest {
     return {
         materialType: formData.materialType?.id ?? '',
         priceText: takeIfNotEmpty(formData.priceText),
+        pricePerDay: parseAmount(formData.pricePerDay),
         plannedCount: Number(formData.plannedCount),
         changeoverMinutes: Number(formData.changeoverMinutes),
     }
 }
 
-function mapDtoToForm(dto: MaterialOfferDto): MaterialOfferForm {
+function mapDtoToForm(dto: MaterialOfferDto, language: string): MaterialOfferForm {
     return {
         materialType: {id: dto.materialType, label: dto.materialTypeName},
         priceText: dto.priceText ?? '',
+        pricePerDay: amountToInput(dto.pricePerDay, language),
         plannedCount: dto.plannedCount,
         changeoverMinutes: dto.changeoverMinutes,
     }

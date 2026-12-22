@@ -8,6 +8,7 @@ import {getEvent} from '@api/sdk.gen.ts'
 import {useDocumentTitle} from '@utils/useDocumentTitle.ts'
 import SailingOutlined from '@mui/icons-material/SailingOutlined'
 import {ButtonLink, EmptyState, ErrorState, LoadingState, PageHeader} from '@components/ui'
+import MaterialBillingExportButton from '@components/material/MaterialBillingExportButton.tsx'
 import MaterialRequestsPanel from '@components/material/MaterialRequestsPanel.tsx'
 import MaterialAssignmentPanel from '@components/material/MaterialAssignmentPanel.tsx'
 import MaterialDamagesPanel from '@components/material/MaterialDamagesPanel.tsx'
@@ -162,6 +163,12 @@ const MaterialDashboardPage = () => {
                 actions={
                     providerId && (
                         <Stack direction={'row'} spacing={1} alignItems={'center'}>
+                            {overview && (
+                                <MaterialBillingExportButton
+                                    eventId={eventId}
+                                    providerId={providerId}
+                                />
+                            )}
                             <Tooltip title={t('material.requests.reload')}>
                                 <span>
                                     <IconButton
