@@ -140,6 +140,7 @@
     "error": {
       "unexpected": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
       "network": "Keine Verbindung zum Server. Bitte prüfen Sie die Internetverbindung und versuchen Sie es erneut.",
+      "missingRight": "Für die aufgerufene Seite fehlt Ihrem Konto das Recht. Sie wurden auf Ihre Übersicht geleitet.",
       "organizerRequired": "Für diese Ansicht ist kein Ausrichter gewählt: Ihr Konto arbeitet für mehrere Ausrichter oder für die ganze Plattform. Bitte wählen Sie den Ausrichter, für den Sie hier arbeiten.",
       "tooManyRequests": "Zu viele Versuche. Versuchen Sie es in {{val, relativetime(minute)}} erneut.",
       "upload": {
@@ -3729,6 +3730,8 @@
         "message": "Sie haben noch kein Konto?",
         "link": "Hier registrieren"
       },
+      "sessionExpiredNotice": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich neu an.",
+      "sessionExpired": "Ihre Sitzung ist abgelaufen. Nach der Anmeldung geht es auf der Seite weiter, auf der Sie waren.",
       "submit": "Anmelden",
       "error": {
         "credentials": "E-Mail-Adresse oder Passwort stimmt nicht. Ein neues Konto muss zuerst über den Link in der Bestätigungs-E-Mail aktiviert werden.",

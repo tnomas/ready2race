@@ -67,6 +67,8 @@ import {scanRightsOf} from './components/qrApp/appAccess.ts'
 import {parseResultsTabSearch} from './pages/results/resultsTab.ts'
 import {Outlet} from '@tanstack/react-router'
 import {i18nReady} from './i18n/config.ts'
+import i18next from 'i18next'
+import {enqueueSnackbar} from 'notistack'
 import {loadChunk} from './utils/chunkReload.ts'
 import NotFoundPage from './pages/NotFoundPage.tsx'
 import {startTarget} from '@components/dashboard/accountStartLogic.ts'
@@ -196,12 +198,27 @@ const MaterialFleetPage = lazyPage(() => import('./pages/material/MaterialFleetP
 const MaterialAdminPage = lazyPage(() => import('./pages/material/MaterialAdminPage.tsx'))
 /* eslint-enable react-refresh/only-export-components */
 
+/**
+ * Eine Seite, für die dem Konto das Recht fehlt (Befund N-19 vom 21.12.2026): Die Wächter leiteten
+ * ohne ein Wort zur Übersicht um, und wer einem Link aus einer Mail oder vom Kollegen folgte, hielt
+ * das für einen Fehler der Seite. Die Umleitung bleibt, dazu kommt ein Satz. Wächter laufen nur bei
+ * echter Navigation (kein Vorladen), der Satz erscheint also nie beim bloßen Überfahren eines Links.
+ */
+const missingRight = () => {
+    enqueueSnackbar(i18next.t('common.error.missingRight'), {
+        variant: 'warning',
+        preventDuplicate: true,
+        autoHideDuration: 12_000,
+    })
+    return redirect({to: '/dashboard'})
+}
+
 const checkAuth = (context: User, location: ParsedLocation, privilege?: Privilege) => {
     if (!context.loggedIn) {
         throw redirect({to: '/login', search: {redirect: location.href}})
     }
     if (privilege && !context.checkPrivilege(privilege)) {
-        throw redirect({to: '/dashboard'})
+        throw missingRight()
     }
 }
 
@@ -217,7 +234,7 @@ const checkAuthWith = (
     }
     const scope = context.getPrivilegeScope(action, resource)
     if (!scope || !f(context, scope)) {
-        throw redirect({to: '/dashboard'})
+        throw missingRight()
     }
 }
 
@@ -454,7 +471,7 @@ export const organizerLandingRoute = createRoute({
 const checkAuthAny = (context: User, location: ParsedLocation, privileges: Privilege[]) => {
     checkAuth(context, location)
     if (!privileges.some(privilege => context.checkPrivilege(privilege))) {
-        throw redirect({to: '/dashboard'})
+        throw missingRight()
     }
 }
 
@@ -788,7 +805,7 @@ export const eventStreamPanelRoute = createRoute({
     beforeLoad: ({context, location}) => {
         checkAuth(context, location)
         if (!context.checkPrivilege(readStreamGlobal) && !context.checkPrivilege(readEventGlobal)) {
-            throw redirect({to: '/dashboard'})
+            throw missingRight()
         }
     },
 })
@@ -890,7 +907,7 @@ export const eventTimingStationsRoute = createRoute({
             !context.checkPrivilege(updateAppTimingGlobal) &&
             !context.checkPrivilege(updateTimingGlobal)
         ) {
-            throw redirect({to: '/dashboard'})
+            throw missingRight()
         }
     },
 })
@@ -931,7 +948,7 @@ export const eventTimingStartDisplayRoute = createRoute({
             !context.checkPrivilege(updateTimingGlobal) &&
             !context.checkPrivilege(readEventGlobal)
         ) {
-            throw redirect({to: '/dashboard'})
+            throw missingRight()
         }
     },
 })
@@ -970,7 +987,7 @@ export const eventTimingStationRoute = createRoute({
             !context.checkPrivilege(updateAppTimingGlobal) &&
             !context.checkPrivilege(updateTimingGlobal)
         ) {
-            throw redirect({to: '/dashboard'})
+            throw missingRight()
         }
     },
 })
@@ -1316,7 +1333,7 @@ export const materialRoute = createRoute({
             !context.checkPrivilege(readMaterialOwn) &&
             !context.checkPrivilege(readMaterialGlobal)
         ) {
-            throw redirect({to: '/dashboard'})
+            throw missingRight()
         }
     },
 })

@@ -140,6 +140,7 @@
     "error": {
       "unexpected": "Der opstod en uventet fejl. Prøv venligst igen senere.",
       "network": "Ingen forbindelse til serveren. Kontroller internetforbindelsen, og prøv igen.",
+      "missingRight": "Din konto mangler retten til den side, du åbnede. Du er sendt videre til din oversigt.",
       "organizerRequired": "Der er ikke valgt en arrangør til denne visning: Din konto arbejder for flere arrangører eller for hele platformen. Vælg den arrangør, du arbejder for her.",
       "tooManyRequests": "For mange forsøg. Prøv igen om {{val, relativetime(minute)}}.",
       "upload": {
@@ -3729,6 +3730,8 @@
         "message": "Har du ikke en konto?",
         "link": "Registrér her"
       },
+      "sessionExpiredNotice": "Din session er udløbet. Log venligst ind igen.",
+      "sessionExpired": "Din session er udløbet. Efter login fortsætter du på den side, du var på.",
       "submit": "Log ind",
       "error": {
         "credentials": "E-mailadresse eller adgangskode er forkert. En ny konto skal først aktiveres via linket i bekræftelsesmailen.",

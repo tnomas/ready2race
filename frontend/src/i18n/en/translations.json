@@ -140,6 +140,7 @@
     "error": {
       "unexpected": "An unexpected error has occurred. Please try again later.",
       "network": "No connection to the server. Please check your internet connection and try again.",
+      "missingRight": "Your account lacks the right for the page you opened. You were taken to your overview instead.",
       "organizerRequired": "No organizer is selected for this view: your account works for several organizers or for the whole platform. Please select the organizer you are working for here.",
       "tooManyRequests": "Too many requests. Try again in {{val, relativetime(minute)}}.",
       "upload": {
@@ -3729,6 +3730,8 @@
         "message": "Don't have an account?",
         "link": "Register here"
       },
+      "sessionExpiredNotice": "Your session has expired. Please sign in again.",
+      "sessionExpired": "Your session has expired. After signing in you continue on the page you were on.",
       "submit": "Sign in",
       "error": {
         "credentials": "E-mail address or password is incorrect. A new account must first be activated via the link in the confirmation e-mail.",

@@ -13,6 +13,7 @@ import {TextLink} from '@components/ui'
 import {userLogin} from '@api/sdk.gen.ts'
 import {LoginRequest} from '@api/types.gen.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
+import {clearSessionExpired, wasSessionExpired} from '@contexts/user/sessionExpiry.ts'
 
 type Form = LoginRequest
 
@@ -25,6 +26,10 @@ const LoginPage = () => {
     // Die Absage bleibt im Formular stehen, bis der nächste Versuch läuft: eine Einblendung, die
     // nach Sekunden verschwindet, liest niemand, der gerade sein Passwort sucht.
     const [failure, setFailure] = useState<string | null>(null)
+
+    // Abgelaufene Sitzung (Befund N-20): einmal beim Öffnen gelesen, damit der Satz stehen bleibt,
+    // während jemand tippt. Quittiert wird er mit der geglückten Anmeldung.
+    const [sessionExpired] = useState(() => wasSessionExpired())
 
     const formContext = useForm<Form>()
 
@@ -39,6 +44,7 @@ const LoginPage = () => {
 
         const response = captured.response
         if (data !== undefined && response?.ok) {
+            clearSessionExpired()
             login(data, response.headers)
         } else if (isRequestNetworkError(error)) {
             feedback.error(t('common.error.network'))
@@ -77,6 +83,11 @@ const LoginPage = () => {
             </Box>
             <FormContainer formContext={formContext} onSuccess={handleSubmit}>
                 <Stack spacing={3}>
+                    {sessionExpired && !failure && (
+                        <Alert severity="info" role="status">
+                            {t('user.login.sessionExpired')}
+                        </Alert>
+                    )}
                     {failure && (
                         <Alert severity="error" role="alert">
                             {failure}

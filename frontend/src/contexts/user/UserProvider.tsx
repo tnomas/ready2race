@@ -42,6 +42,7 @@ import {
     isSessionRejection,
     loginRetryDelayMs,
 } from './sessionPolicy.ts'
+import {noteSessionExpired} from './sessionExpiry.ts'
 
 type Session = {
     token: string
@@ -120,6 +121,15 @@ const UserProvider = ({children}: PropsWithChildren) => {
                 const current = userDataRef.current
                 if (current.authStatus === 'authenticated' && !loggingOutRef.current) {
                     loggingOutRef.current = true
+                    // Sagen, was geschehen ist (Befund N-20): sofort als Einblendung, weil nicht
+                    // jede Seite zur Anmeldung führt (eine öffentliche bleibt stehen, eine
+                    // Testveranstaltung fällt auf die Liste zurück), und auf der Anmeldeseite.
+                    noteSessionExpired()
+                    enqueueSnackbar(i18next.t('user.login.sessionExpiredNotice'), {
+                        variant: 'warning',
+                        preventDuplicate: true,
+                        autoHideDuration: 15_000,
+                    })
                     void logoutRef.current(current.isInApp)
                 }
             } else if (res.status === 400) {
