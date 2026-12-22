@@ -46,15 +46,47 @@ model CreateEventRequest {
   // weitere Felder optional, siehe documentation.yaml
 }
 
-// Duplizieren (ADR-0135): Die Kopie trägt den Aufbau der Quelle und ist unveröffentlicht. firstDay verschiebt
-// alle Termine um den Abstand zum bisherigen ersten Veranstaltungstag. Meldungen reisen nur mit
-// withRegistrations in eine Testveranstaltung (sonst 400); Läufe, Ergebnisse, Rechnungen, Team, Geräte-Links,
-// Materialanfragen und Dokumente nie.
+// Duplizieren (ADR-0135, ADR-0141): Die Kopie ist unveröffentlicht. Stammdaten und Einstellungen reisen immer
+// mit; alles Weitere wählt parts. Ohne parts: alle Teile außer DOCUMENTS und TEAM (wie vor der Auswahl); eine
+// leere Liste kopiert nur Stammdaten und Einstellungen.
+// Abhängigkeiten prüft der Server: SCHEDULE braucht DAYS und COMPETITIONS, Meldungen brauchen COMPETITIONS
+// (sonst 422 EVENT_COPY_PART_DEPENDENCY). Verweise auf Zeilen, die nicht mitkommen (Wettkampf einer
+// Ehrungs-Kachel ohne COMPETITIONS, Streckenbild einer Stream-Grafik ohne DOCUMENTS), sind in der Kopie leer.
+// TEAM kopiert die Zuweisungen an der Veranstaltung außer der eigenen des Anfragenden und verlangt zusätzlich
+// UPDATE STAFF an der Quelle samt Teilmengenregel der Vergabe (sonst 403). Wer für Aufgaben zuständig oder in
+// Schichten eingeteilt ist, reist nie mit.
+enum EventCopyPart {
+  DAYS,
+  COMPETITIONS,
+  SCHEDULE,
+  TIMING,
+  BOARDS,
+  STREAM,
+  TASKS,
+  SHIFTS,
+  MATERIAL,
+  DOCUMENTS,
+  TEAM,
+}
+
+// SHIFT (Vorgabe): Alle Termine wandern um den Abstand zwischen bisherigem und neuem ersten Tag (firstDay).
+// NONE: Die Kopie trägt keine Termine - Meldezeitraum, Zahlungsziele und Fälligkeiten der Aufgaben bleiben
+// leer; firstDay wird nicht beachtet; DAYS, SCHEDULE und SHIFTS dazu ergeben 422 EVENT_COPY_PART_NEEDS_DATES.
+// Der Challenge-Zeitraum eines Wettkampfs ist Pflicht und bleibt, wie er war.
+enum EventCopyDates {
+  SHIFT,
+  NONE,
+}
+
+// Meldungen reisen nur mit withRegistrations in eine Testveranstaltung (sonst 400); Läufe, Ergebnisse,
+// Rechnungen, Geräte-Links und Materialanfragen nie.
 model DuplicateEventRequest {
   name: string;
   firstDay?: plainDate;
   test?: boolean;
   withRegistrations?: boolean;
+  parts?: EventCopyPart[];
+  dates?: EventCopyDates;
 }
 
 // GET /instance, ohne Anmeldung: Kennzeichnung der Installation (INSTANCE_LABEL), etwa „Testsystem“.

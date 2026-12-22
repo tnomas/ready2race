@@ -2334,7 +2334,7 @@ export const deleteEvent = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Dupliziert die Veranstaltung beim selben Ausrichter (ADR-0135), Recht CREATE EVENT beim Ausrichter. Kopiert wird der Aufbau: Stammdaten und Einstellungen, Tage, Wettkämpfe mit Gebühren, Besetzung und Rundenaufbau, Wertungskategorien, Bedingungen, Zeitnahme (Ton-Sätze, Zeitnahmetypen, Posten, Profile), Boards und Stream-Szenen, Zeitplan, Aufgaben, Schichten, Materialangebote. Nicht kopiert: Läufe und Ergebnisse, Rechnungen, Team, Geräte-Links, Materialanfragen, Dokumente; Meldungen nur mit `withRegistrations` in eine Testveranstaltung. Die Kopie ist unveröffentlicht.
+ * Dupliziert die Veranstaltung beim selben Ausrichter (ADR-0135, ADR-0141), Recht CREATE EVENT beim Ausrichter. Stammdaten und Einstellungen reisen immer mit; alles Weitere wählt `parts` (ohne Angabe: Tage, Wettkämpfe, Zeitplan, Zeitnahme, Boards, Livestream, Aufgaben, Schichten, Materialvermietung - wie vor der Auswahl). Nie kopiert: Läufe und Ergebnisse, Rechnungen, Geräte-Links, Materialanfragen; Meldungen nur mit `withRegistrations` in eine Testveranstaltung. Die Kopie ist unveröffentlicht. Verweise auf Zeilen, die nicht mitkommen (Wettkampf einer Ehrungs-Kachel, Streckenbild einer Stream-Grafik), sind in der Kopie leer. 422 `EVENT_COPY_PART_DEPENDENCY`: Ein Teil braucht einen anderen, der fehlt (SCHEDULE braucht DAYS und COMPETITIONS, Meldungen brauchen COMPETITIONS). 422 `EVENT_COPY_PART_NEEDS_DATES`: `dates: NONE` zusammen mit DAYS, SCHEDULE oder SHIFTS. Mit TEAM zusätzlich UPDATE STAFF an der Quelle und die Teilmengenregel der Vergabe (sonst 403).
  */
 export const duplicateEvent = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DuplicateEventData, ThrowOnError>,

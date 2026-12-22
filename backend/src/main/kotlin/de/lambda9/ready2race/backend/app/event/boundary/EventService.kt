@@ -3,6 +3,10 @@ package de.lambda9.ready2race.backend.app.event.boundary
 import de.lambda9.ready2race.backend.app.auth.boundary.Access
 import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.App
+import de.lambda9.ready2race.backend.app.ServiceError
+import de.lambda9.ready2race.backend.app.auth.entity.AuthError
+import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
+import de.lambda9.ready2race.backend.app.role.boundary.RoleService
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.event.control.*
 import de.lambda9.ready2race.backend.app.event.entity.*
@@ -152,16 +156,37 @@ object EventService {
      * Stelle: [EventCopyRepo]. Die Kopie ist unveröffentlicht; alle Termine wandern um den Abstand
      * zwischen dem bisherigen und dem neuen ersten Veranstaltungstag.
      */
+    /**
+     * [staff]: der Anfragende, verengt auf den Kontext der Quelle, und dieser Kontext. Nur damit
+     * reist das Team mit ([EventCopyPart.TEAM]): Kopiert wird eine Zuweisung nur, wenn der Anfragende
+     * sie an der Quelle selbst vergeben dürfte (UPDATE STAFF und die Teilmengenregel, ADR-0141).
+     */
     fun duplicateEvent(
         sourceId: UUID,
         request: DuplicateEventRequest,
         userId: UUID,
-    ): App<EventError, ApiResponse.Created> = KIO.comprehension {
+        staff: Pair<AppUserWithPrivilegesRecord, RequestContext>? = null,
+    ): App<ServiceError, ApiResponse.Created> = KIO.comprehension {
         !EventRepo.exists(sourceId).orDie().onFalseFail { EventError.NotFound }
         !KIO.failOn(request.withRegistrations && !request.test) { EventError.RegistrationsOnlyIntoTestEvent }
 
+        val parts = request.parts?.toSet() ?: EventCopyPart.DEFAULT
+        val dates = request.dates ?: EventCopyDates.SHIFT
+        EventCopyLogic.check(parts, dates, request.withRegistrations)?.let { !KIO.fail(it) }
+
+        if (EventCopyPart.TEAM in parts) {
+            !KIO.failOn(staff == null) { AuthError.PrivilegeMissing }
+            val (requester, context) = staff!!
+            !KIO.failOn(!requester.hasPrivilege(Privilege.UpdateStaffGlobal)) { AuthError.PrivilegeMissing }
+            val team = !EventCopyRepo.teamOf(sourceId).orDie()
+            team.filterKeys { it != userId }.forEach { (account, roles) ->
+                !RoleService.checkAssignableIn(requester, roles, account, context)
+            }
+        }
+
         val sourceFirstDay = !EventRepo.firstDay(sourceId).orDie()
-        val offsetDays = EventCopyLogic.offsetDays(sourceFirstDay, request.firstDay)
+        val offsetDays =
+            if (dates == EventCopyDates.NONE) 0 else EventCopyLogic.offsetDays(sourceFirstDay, request.firstDay)
 
         val newId = UUID.randomUUID()
         !EventCopyRepo.copy(
@@ -172,6 +197,8 @@ object EventService {
                 test = request.test,
                 offsetDays = offsetDays,
                 withRegistrations = request.withRegistrations,
+                parts = parts,
+                dates = dates,
                 userId = userId,
                 now = LocalDateTime.now(),
             ),

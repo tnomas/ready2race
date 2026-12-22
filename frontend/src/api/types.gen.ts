@@ -1703,6 +1703,11 @@ export type DuplicateEventRequest = {
      * Meldungen mitkopieren; nur zusammen mit `test` (sonst 400). Vorgabe aus.
      */
     withRegistrations?: boolean
+    /**
+     * Welche Teile des Aufbaus mitkommen (ADR-0141). Ohne Angabe alle außer DOCUMENTS und TEAM, also wie vor der Auswahl; eine leere Liste kopiert nur Stammdaten und Einstellungen.
+     */
+    parts?: Array<EventCopyPart>
+    dates?: EventCopyDates
 }
 
 /**
@@ -1894,6 +1899,8 @@ export type ErrorCode =
     | 'COMPETITION_REGISTRATION_ROUND_EXISTING'
     | 'EVENT_IS_TEST'
     | 'EVENT_HAS_REGISTRATIONS'
+    | 'EVENT_COPY_PART_DEPENDENCY'
+    | 'EVENT_COPY_PART_NEEDS_DATES'
     | 'EXPORT_BUNDLE_DUPLICATE_DOCUMENT'
     | 'EXPORT_BUNDLE_PLACEHOLDER_NOT_REMOVABLE'
     | 'EXPORT_BUNDLE_ORDER_MISMATCH'
@@ -1963,6 +1970,27 @@ export type EventCashSettingsRequest = {
     latePaymentDueBy?: string
     clear?: Array<'invoicePrefix' | 'paymentDueBy' | 'latePaymentDueBy'>
 }
+
+/**
+ * SHIFT (Vorgabe): Alle Termine wandern um den Abstand zu `firstDay`. NONE: Die Kopie trägt keine Termine - Meldezeitraum, Zahlungsziele und Fälligkeiten der Aufgaben bleiben leer, `firstDay` wird nicht beachtet, und DAYS, SCHEDULE und SHIFTS lassen sich nicht wählen (422). Der Challenge-Zeitraum eines Wettkampfs ist Pflicht und bleibt, wie er war.
+ */
+export type EventCopyDates = 'SHIFT' | 'NONE'
+
+/**
+ * Teil des Aufbaus beim Duplizieren (ADR-0141). DAYS: Veranstaltungstage mit „Betrieb ab“. COMPETITIONS: Wettkämpfe mit Gebühren, Besetzung, Bedarf, Rundenaufbau, Prüfungsschweregrad. SCHEDULE: Zeitplan (braucht DAYS und COMPETITIONS). TIMING: Ton-Sätze, Zeitnahmetypen, Posten, Profile. BOARDS: Anzeigen. STREAM: Szenen und Grafiken. TASKS: Aufgaben, offen und ohne Zuständige. SHIFTS: Schichten ohne Eingeteilte. MATERIAL: eingeladene Anbieter und Angebote. DOCUMENTS: Dokumente samt Dateien. TEAM: Zuweisungen an der Veranstaltung außer der eigenen des Anfragenden; verlangt UPDATE STAFF an der Quelle.
+ */
+export type EventCopyPart =
+    | 'DAYS'
+    | 'COMPETITIONS'
+    | 'SCHEDULE'
+    | 'TIMING'
+    | 'BOARDS'
+    | 'STREAM'
+    | 'TASKS'
+    | 'SHIFTS'
+    | 'MATERIAL'
+    | 'DOCUMENTS'
+    | 'TEAM'
 
 export type EventDayDto = {
     id: string

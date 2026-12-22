@@ -174,6 +174,10 @@ enum class ErrorCode {
     EVENT_IS_TEST,
     /** Eine echte Veranstaltung mit Meldungen wird nicht gelöscht (ADR-0135). */
     EVENT_HAS_REGISTRATIONS,
+    /** Duplizieren: Ein gewählter Teil braucht einen anderen, der fehlt (ADR-0141). */
+    EVENT_COPY_PART_DEPENDENCY,
+    /** Duplizieren: Ein gewählter Teil besteht aus Terminen, die Kopie trägt aber keine (ADR-0141). */
+    EVENT_COPY_PART_NEEDS_DATES,
 
     EXPORT_BUNDLE_DUPLICATE_DOCUMENT,
     EXPORT_BUNDLE_PLACEHOLDER_NOT_REMOVABLE,

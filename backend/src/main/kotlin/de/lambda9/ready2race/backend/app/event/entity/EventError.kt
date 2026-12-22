@@ -17,7 +17,13 @@ enum class EventError : ServiceError {
     HasRegistrations,
 
     /** Meldungen reisen nur in eine Testveranstaltung mit (ADR-0135). */
-    RegistrationsOnlyIntoTestEvent;
+    RegistrationsOnlyIntoTestEvent,
+
+    /** Ein gewählter Teil der Kopie braucht einen anderen, der nicht gewählt ist (ADR-0141). */
+    CopyPartDependency,
+
+    /** Ein gewählter Teil besteht aus Terminen, die Kopie soll aber keine tragen (ADR-0141). */
+    CopyPartNeedsDates;
 
     override fun respond(): ApiError = when (this) {
         NotFound -> ApiError(status = HttpStatusCode.NotFound, message = "Event not found")
@@ -46,6 +52,18 @@ enum class EventError : ServiceError {
         RegistrationsOnlyIntoTestEvent -> ApiError(
             status = HttpStatusCode.BadRequest,
             message = "Registrations are only copied into a test event",
+        )
+
+        CopyPartDependency -> ApiError(
+            status = HttpStatusCode.UnprocessableEntity,
+            message = "A selected part of the copy requires another part that is not selected",
+            errorCode = ErrorCode.EVENT_COPY_PART_DEPENDENCY,
+        )
+
+        CopyPartNeedsDates -> ApiError(
+            status = HttpStatusCode.UnprocessableEntity,
+            message = "A selected part of the copy consists of dates, but the copy is to carry none",
+            errorCode = ErrorCode.EVENT_COPY_PART_NEEDS_DATES,
         )
     }
 }

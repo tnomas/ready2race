@@ -233,12 +233,14 @@ fun Route.event() {
             }
 
             // Duplizieren (ADR-0135): CREATE EVENT beim Ausrichter der Quelle; die Kopie gehört ihm.
+            // Das Team reist nur mit, wenn der Anfragende es an der Quelle vergeben dürfte (ADR-0141).
             post("/duplicate") {
                 call.respondComprehension {
                     val user = !authenticate(Privilege.CreateEventGlobal)
+                    val context = !requestContext()
                     val id = !pathParam("eventId", uuid)
                     val body = !receiveKIO(DuplicateEventRequest.example)
-                    EventService.duplicateEvent(id, body, user.id!!)
+                    EventService.duplicateEvent(id, body, user.id!!, staff = user to context)
                 }
             }
 
