@@ -82,12 +82,17 @@ object CompetitionDeregistrationService {
             CompetitionDeregistrationError.ResultsAlreadyExists
         }
 
-        // If registration is still open
+        // If registration is still open - and the boat is not yet part of a round: with rounds the
+        // registration can no longer be deleted, so withdrawing is the only way left
         val competition = !CompetitionRepo.getById(competitionId).orDie()
             .onNullFail { CompetitionError.CompetitionNotFound }
         val openForRegistrationType = !EventService.getOpenForRegistrationType(competition.event!!)
         !KIO.failOn(
-            CompetitionDeregistrationLogic.stillChangeable(openForRegistrationType, registration.isLate == true)
+            CompetitionDeregistrationLogic.stillChangeable(
+                phase = openForRegistrationType,
+                isLate = registration.isLate == true,
+                roundsExist = currentRound != null,
+            )
         ) {
             CompetitionDeregistrationError.RegistrationStillOpen
         }

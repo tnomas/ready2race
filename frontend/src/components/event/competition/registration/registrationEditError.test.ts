@@ -60,6 +60,29 @@ describe('deregistrationOffered', () => {
         ).toBe(true)
     })
 
+    it('mit Runden in jeder Phase: Löschen ist dann gesperrt, Abmelden der einzige Weg (N-29)', () => {
+        for (const eventRegistrationState of ['REGULAR', 'LATE', 'CLOSED'] as const) {
+            for (const isLate of [true, false]) {
+                expect(
+                    deregistrationOffered({
+                        ...base,
+                        isLate,
+                        eventRegistrationState,
+                        roundsExisting: true,
+                    }),
+                ).toBe(true)
+            }
+        }
+        expect(
+            deregistrationOffered({
+                ...base,
+                eventRegistrationState: 'REGULAR',
+                roundsExisting: true,
+                alreadyDeregistered: true,
+            }),
+        ).toBe(false)
+    })
+
     it('nicht für abgemeldete Boote und nicht ohne Recht', () => {
         expect(
             deregistrationOffered({

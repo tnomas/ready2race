@@ -44,14 +44,21 @@ export const registrationEditErrorKey = (error: {
  * Meldeschluss die regulären, Nachmeldungen erst nach dem Ende der Nachmeldung. Solange eine Meldung
  * noch änderbar ist, wird sie gelöscht statt abgemeldet. Maßgeblich ist der Zustand der
  * Veranstaltung, nicht der des Wettkampfs.
+ *
+ * Hat der Wettkampf schon Runden, ist keine Meldung mehr änderbar (Löschen ist dann gesperrt):
+ * Abmelden wird in jeder Phase angeboten. Bis zum 22.12.2026 versprach der Hinweis über der
+ * Tabelle „Abmelden in der Zeile“, und bei laufendem Meldezeitraum gab es dort nichts (N-29).
  */
 export const deregistrationOffered = (props: {
     eventRegistrationState: OpenForRegistrationType
     isLate: boolean
     alreadyDeregistered: boolean
     canUpdateRegistration: boolean
+    /** Der Wettkampf hat schon Runden. */
+    roundsExisting?: boolean
 }): boolean =>
     props.canUpdateRegistration &&
     !props.alreadyDeregistered &&
-    (props.eventRegistrationState === 'CLOSED' ||
+    (props.roundsExisting === true ||
+        props.eventRegistrationState === 'CLOSED' ||
         (props.eventRegistrationState === 'LATE' && !props.isLate))

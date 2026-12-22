@@ -121,6 +121,7 @@ const CompetitionRegistrations = ({eventData, competitionData, reloadEvent}: Pro
                 {...competitionRegistrationProps.table}
                 registrationState={registrationState}
                 eventRegistrationState={getRegistrationState(eventData)}
+                roundsExisting={competitionData.roundsExisting === true}
                 registrationInitialized={registrationInitialized}
                 documentsAccepted={documentsAccepted}
                 reloadEvent={reloadEvent}

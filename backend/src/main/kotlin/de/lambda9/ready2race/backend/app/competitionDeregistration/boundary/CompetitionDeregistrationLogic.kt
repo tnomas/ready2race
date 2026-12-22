@@ -14,12 +14,18 @@ object CompetitionDeregistrationLogic {
      * änderbar, in der Nachmeldephase nur die Nachmeldungen; nach dem Ende der Nachmeldung keine.
      * Dieselbe Regel wie `CompetitionRegistrationRepo` beim Ändern (REGULAR → nicht nachgemeldet,
      * LATE → nachgemeldet).
+     *
+     * Hat der Wettkampf schon Runden ([roundsExist]), ist keine Meldung mehr änderbar, gleich in
+     * welcher Phase: Löschen lehnt der Server dann ab (`COMPETITION_REGISTRATION_ROUND_EXISTING`).
+     * Ohne diese Ausnahme ließ sich ein Boot, das schon in Läufen stand, bei laufendem Meldezeitraum
+     * weder löschen noch abmelden (Befund N-29 vom 22.12.2026).
      */
-    fun stillChangeable(phase: OpenForRegistrationType, isLate: Boolean): Boolean = when (phase) {
-        OpenForRegistrationType.REGULAR -> true
-        OpenForRegistrationType.LATE -> isLate
-        OpenForRegistrationType.CLOSED -> false
-    }
+    fun stillChangeable(phase: OpenForRegistrationType, isLate: Boolean, roundsExist: Boolean = false): Boolean =
+        !roundsExist && when (phase) {
+            OpenForRegistrationType.REGULAR -> true
+            OpenForRegistrationType.LATE -> isLate
+            OpenForRegistrationType.CLOSED -> false
+        }
 
     /**
      * Ob für ein Boot in seinem Lauf bereits gewertet wurde: entweder ist ein Platz vergeben oder

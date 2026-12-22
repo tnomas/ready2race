@@ -10,6 +10,11 @@ import de.lambda9.ready2race.backend.app.competitionRegistration.seedCompetition
 import de.lambda9.ready2race.backend.app.competitionRegistration.seedEvent
 import de.lambda9.ready2race.backend.app.competitionRegistration.seedNamedParticipant
 import de.lambda9.ready2race.backend.app.competitionRegistration.seedSingleCompetition
+import de.lambda9.ready2race.backend.app.competitionExecution.seedTwoRoundCompetition
+import de.lambda9.ready2race.backend.app.event.boundary.EventService
+import de.lambda9.ready2race.backend.app.eventRegistration.entity.OpenForRegistrationType
+import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_MATCH_TEAM
+import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_DEREGISTRATION
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_REGISTRATION
 import de.lambda9.ready2race.testing.testComprehension
@@ -99,5 +104,36 @@ class CompetitionDeregistrationPhaseTest {
                 stranger.user, Privilege.Scope.OWN, competitionId, registration
             )
         }
+    }
+
+    /**
+     * Befund N-29 vom 22.12.2026: Der Wettkampf hat schon Runden, der Meldezeitraum läuft noch.
+     * Löschen ist dann gesperrt (Runden) - bis zur Korrektur war es das Abmelden auch
+     * (`RegistrationStillOpen`), und ein Boot, das wegfiel, ließ sich gar nicht mehr herausnehmen.
+     */
+    @Test
+    fun aBoatAlreadyInARoundIsDeregisteredEvenWhileRegistrationIsOpen() = testComprehension {
+        val seed = seedTwoRoundCompetition()
+        val now = LocalDateTime.now()
+        !Jooq.query {
+            update(EVENT)
+                .set(EVENT.PUBLISHED, true)
+                .set(EVENT.REGISTRATION_AVAILABLE_FROM, now.minusDays(1))
+                .set(EVENT.REGISTRATION_AVAILABLE_TO, now.plusDays(1))
+                .where(EVENT.ID.eq(seed.eventId)).execute()
+        }
+        assertEquals(OpenForRegistrationType.REGULAR, !EventService.getOpenForRegistrationType(seed.eventId))
+
+        val registration = !Jooq.query {
+            select(COMPETITION_MATCH_TEAM.COMPETITION_REGISTRATION).from(COMPETITION_MATCH_TEAM)
+                .where(COMPETITION_MATCH_TEAM.COMPETITION_MATCH.eq(seed.firstRoundMatchIds.first()))
+                .limit(1).fetchOne()!!.value1()!!
+        }
+        val office = seedClubWithUser(seed.eventId, "Z")
+
+        !CompetitionDeregistrationService.createCompetitionDeregistration(
+            office.user, Privilege.Scope.GLOBAL, seed.competitionId, registration, reason
+        )
+        assertEquals(1, !Jooq.query { fetchCount(COMPETITION_DEREGISTRATION) })
     }
 }

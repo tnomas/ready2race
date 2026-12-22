@@ -49,6 +49,8 @@ type Props = BaseEntityTableProps<CompetitionRegistrationDto> & {
     registrationState: OpenForRegistrationType
     /** Meldezustand der Veranstaltung (ohne Wettkampf-Ausnahme); entscheidet über „Abmelden“. */
     eventRegistrationState: OpenForRegistrationType
+    /** Der Wettkampf hat schon Runden: Löschen ist gesperrt, „Abmelden“ gilt in jeder Phase. */
+    roundsExisting: boolean
     reloadEvent: () => void
     registrationInitialized: boolean
     documentsAccepted: boolean | null
@@ -57,6 +59,7 @@ type Props = BaseEntityTableProps<CompetitionRegistrationDto> & {
 const CompetitionRegistrationTable = ({
     registrationState,
     eventRegistrationState,
+    roundsExisting,
     reloadEvent,
     ...props
 }: Props) => {
@@ -322,6 +325,7 @@ const CompetitionRegistrationTable = ({
     const customEntityActions = (entity: CompetitionRegistrationDto): EntityAction[] => [
         deregistrationOffered({
             eventRegistrationState,
+            roundsExisting,
             isLate: entity.isLate,
             alreadyDeregistered: entity.deregistration !== undefined,
             canUpdateRegistration: canDeregister(entity),

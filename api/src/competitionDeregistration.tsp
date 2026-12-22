@@ -30,8 +30,10 @@ interface CompetitionDeregistrationRoutes {
   // boats of the own club. Allowed once the registration can no longer be changed: after the
   // regular deadline for regular registrations (also during late registration), after the end of
   // late registration for late ones; a changeable registration is deleted instead
-  // (DEREGISTRATION_REGISTRATION_STILL_OPEN). Fees are not touched: the boat stays, marked as
-  // deregistered.
+  // (DEREGISTRATION_REGISTRATION_STILL_OPEN). Once the competition has rounds, no registration is
+  // changeable any more (deleting answers COMPETITION_REGISTRATION_ROUND_EXISTING), so a boat that
+  // is in a match of the current round can be deregistered in every phase. Fees are not touched:
+  // the boat stays, marked as deregistered.
   @post
   @route("")
   createDeregistration(
