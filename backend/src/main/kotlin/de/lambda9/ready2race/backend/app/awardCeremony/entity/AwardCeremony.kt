@@ -38,6 +38,12 @@ data class AwardCeremonyCandidate(
      */
     val placementMatchName: String? = null,
     val placementMatchWeighting: Int? = null,
+    /**
+     * Ohne Wertung: was statt der Platzzahl steht („DNF“, „DSQ“, „abgemeldet“ …,
+     * `TeamPlacement.unrankedLabel`). `null` für ein gewertetes Boot. Solche Boote stehen nur in
+     * der Ergebnisliste, am Ende ihres Abschnitts; Siegerehrung und Boards führen sie nicht.
+     */
+    val unrankedLabel: String? = null,
     val participants: List<AwardCeremonyCandidateParticipant>,
 )
 
@@ -129,6 +135,13 @@ data class AwardCeremonySheet(
      */
     val ceremonyTime: LocalDateTime?,
     val ranks: List<AwardCeremonyRank>,
+    /**
+     * Läufe dieses Wettkampfs, deren Ergebnis noch nicht freigegeben ist, obwohl die Veranstaltung
+     * die Freigabe verlangt (ADR-0122). Die interne Ergebnisliste zeigt sie trotzdem und sagt es
+     * im Kopf jedes Blatts - ein Ausdruck ohne das Kennzeichen hinge am Brett wie ein
+     * freigegebenes Ergebnis. Leer, wenn alles freigegeben ist oder nichts freigegeben werden muss.
+     */
+    val unreleasedMatches: List<String> = emptyList(),
 )
 
 data class AwardCeremonyRank(
@@ -142,6 +155,11 @@ data class AwardCeremonyRank(
      */
     val first: Boolean,
     val team: AwardCeremonyTeam,
+    /**
+     * Ohne Wertung: der Grund, der statt der Rangzahl steht („DNF“, „abgemeldet“ …). Dann ist
+     * [rank] ohne Bedeutung (0), und der Block trägt keine Zeit.
+     */
+    val label: String? = null,
 )
 
 data class AwardCeremonyTeam(

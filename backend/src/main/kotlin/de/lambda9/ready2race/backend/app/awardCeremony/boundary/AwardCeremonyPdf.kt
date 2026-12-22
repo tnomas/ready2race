@@ -276,7 +276,9 @@ object AwardCeremonyPdf {
         //
         // Gerechnet wird über alle Ränge des Bogens, nicht nur über die dieses Blatts: sonst
         // wanderte die Lauf-Angabe auf einer Fortsetzungsseite plötzlich in den Kopf.
-        val commonRaceLine = sheet.ranks.map { it.team.raceLine }.distinct().singleOrNull()
+        // Boote ohne Wertung zählen dabei nicht mit: ihr Lauf ist oft ein anderer (die Runde des
+        // Ausscheidens) und nähme sonst allen gewerteten die gemeinsame Kopfzeile.
+        val commonRaceLine = sheet.ranks.filter { it.label == null }.map { it.team.raceLine }.distinct().singleOrNull()
 
         header(sheet, commonRaceLine, continued, options, sizes)
         ranks.forEachIndexed { index, rank ->
@@ -328,6 +330,14 @@ object AwardCeremonyPdf {
                 text(fontSize = sizes.competitionName) { it }
             }
 
+            // Auf jedem Blatt, auch der Fortsetzung: Ein Ausdruck mit einem Ergebnis, das noch auf
+            // die Freigabe wartet, darf nicht aussehen wie ein freigegebenes.
+            unreleasedNotice(sheet)?.let {
+                block(padding = Padding(top = 6f)) {
+                    text(fontStyle = FontStyle.BOLD, fontSize = sizes.ratingLabel) { it }
+                }
+            }
+
             // Zweispaltig, weil das DSL nur zentriert oder linksbündig kann: links die Wertung,
             // rechts der Lauf. Beide Zellen dürfen leer bleiben.
             table(padding = Padding(top = 6f)) {
@@ -351,6 +361,14 @@ object AwardCeremonyPdf {
             }
         }
     }
+
+    /**
+     * Die Zeile im Kopf, wenn Läufe des Wettkampfs noch auf die Freigabe warten - mit den Läufen
+     * beim Namen, damit am Blatt steht, was fehlt. `null`, wenn nichts zu kennzeichnen ist.
+     */
+    internal fun unreleasedNotice(sheet: AwardCeremonySheet): String? =
+        sheet.unreleasedMatches.takeIf { it.isNotEmpty() }
+            ?.let { "NOCH NICHT FREIGEGEBEN: ${it.joinToString(", ")}" }
 
     /**
      * @param ownRaceLine trägt der Kopf keine gemeinsame Lauf-Angabe, nennt jeder Block seine
@@ -381,12 +399,20 @@ object AwardCeremonyPdf {
                         // den vollen Kopf wiederholt, um für sich allein zu taugen, hätte dann die
                         // eine Angabe nicht mehr, die aus der Distanz lesbar sein muss - deshalb
                         // eröffnet jedes Blatt mit seiner Rangzahl.
-                        if (entry.first || firstOnPage) {
+                        if (entry.label != null) {
+                            // Ohne Wertung: ein Strich statt einer Zahl. Der Grund steht daneben
+                            // unter dem Verein - er kann ein freier Text sein und bräche in der
+                            // schmalen Spalte mitten im Wort um.
+                            text(fontStyle = FontStyle.BOLD, fontSize = sizes.clubLine) { "–" }
+                        } else if (entry.first || firstOnPage) {
                             text(fontStyle = FontStyle.BOLD, fontSize = sizes.rankNumber) { "${entry.rank}." }
                         }
                     }
                     cell {
                         text(fontStyle = FontStyle.BOLD, fontSize = sizes.clubLine) { entry.team.clubLine }
+                        entry.label?.let {
+                            text(fontStyle = FontStyle.BOLD, fontSize = scale.metaSize) { "Ohne Platz: $it" }
+                        }
                         if (entry.shared) {
                             text(fontSize = scale.metaSize) { "geteilter ${entry.rank}. Platz" }
                         }
@@ -399,7 +425,8 @@ object AwardCeremonyPdf {
                     cell {
                         // Ohne Zeiten bleibt die Spalte bewusst ganz leer - auch ohne die Strafe:
                         // eine Zeitstrafe ohne die Zeit daneben sähe aus wie das Ergebnis selbst.
-                        if (options.includeTimes) {
+                        // Ein Boot ohne Wertung trägt keine Zeit - sie läse sich wie ein Ergebnis.
+                        if (options.includeTimes && entry.label == null) {
                             entry.team.time?.let {
                                 text(fontStyle = FontStyle.BOLD, fontSize = sizes.time, centered = true) { it }
                             }

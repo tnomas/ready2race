@@ -14,6 +14,9 @@ object AwardCeremonyLogic {
     /** Geehrt wird bis Rang drei - die Zahl der Medaillensätze, nicht die Zahl der Boote. */
     const val MAX_RANK = 3
 
+    /** Wie `TeamPlacement.unrankedLabel` ein abgemeldetes Boot nennt. */
+    const val DEREGISTERED_LABEL = "abgemeldet"
+
     // Ohne Wochentag: dessen Abkürzung hängt an der CLDR-Fassung des JDK ("Sa" vs. "Sa.") und
     // machte den Test von der Java-Version abhängig. Der Tag steht ohnehin im Datum.
     private val raceTimeFormat = DateTimeFormatter.ofPattern("dd.MM., HH:mm", Locale.GERMANY)
@@ -41,6 +44,27 @@ object AwardCeremonyLogic {
     fun ranks(
         entries: List<RankedEntry<AwardCeremonyCandidate>>,
         maxRank: Int? = MAX_RANK,
+        withUnranked: Boolean = false,
+    ): List<AwardCeremonyRank> = rankedOf(entries, maxRank) +
+        if (withUnranked) unrankedOf(entries) else emptyList()
+
+    /**
+     * Die Boote ohne Wertung eines Abschnitts als Blöcke ohne Rangzahl, in der Reihenfolge, in der
+     * `RatingCategoryRanking` sie ans Ende gestellt hat (Startnummer); abgemeldete zuletzt, wie in
+     * den Listen der App.
+     */
+    private fun unrankedOf(entries: List<RankedEntry<AwardCeremonyCandidate>>): List<AwardCeremonyRank> =
+        entries
+            .filter { it.categoryPlace == null }
+            .mapNotNull { entry -> entry.item.unrankedLabel?.let { it to entry.item } }
+            .sortedBy { (label, _) -> label == DEREGISTERED_LABEL }
+            .map { (label, candidate) ->
+                AwardCeremonyRank(rank = 0, shared = false, first = true, team = team(candidate), label = label)
+            }
+
+    private fun rankedOf(
+        entries: List<RankedEntry<AwardCeremonyCandidate>>,
+        maxRank: Int?,
     ): List<AwardCeremonyRank> = entries
         .mapNotNull { entry -> entry.categoryPlace?.let { it to entry.item } }
         .filter { (place, _) -> maxRank == null || place <= maxRank }
@@ -130,6 +154,22 @@ object AwardCeremonyLogic {
      * beides und die Uhrzeit, gibt es keine Zeile - eine leere Klammer wäre schlechter als gar
      * nichts.
      */
+    /**
+     * „Runde · Lauf“ ohne Dopplung, nach derselben Regel wie die Oberfläche
+     * (`utils/roundMatchLabel.ts`): Trägt der Laufname die Runde schon („Vorlauf 1“ in „Vorlauf“,
+     * „Finale“ in „Finale“), steht nur der Lauf; fehlt eines, das andere allein.
+     */
+    fun roundMatchLabel(roundName: String?, matchName: String?): String {
+        val round = roundName?.trim().orEmpty()
+        val match = matchName?.trim().orEmpty()
+        return when {
+            round.isEmpty() -> match
+            match.isEmpty() -> round
+            match.contains(round, ignoreCase = true) -> match
+            else -> "$round · $match"
+        }
+    }
+
     fun formatRaceLine(roundName: String?, matchName: String?, at: LocalDateTime?): String? =
         listOfNotNull(
             listOfNotNull(matchName, roundName).firstOrNull { it.isNotBlank() },
@@ -146,6 +186,8 @@ object AwardCeremonyLogic {
         ratingCategoryName: String?,
         entries: List<RankedEntry<AwardCeremonyCandidate>>,
         maxRank: Int? = MAX_RANK,
+        withUnranked: Boolean = false,
+        unreleasedMatches: List<String> = emptyList(),
     ): AwardCeremonySheet =
         AwardCeremonySheet(
             eventName = eventName,
@@ -157,6 +199,7 @@ object AwardCeremonyLogic {
             ratingCategoryName = ratingCategoryName,
             // Siehe AwardCeremonySheet.ceremonyTime: der Zeitplan gibt den Termin (noch) nicht her.
             ceremonyTime = null,
-            ranks = ranks(entries, maxRank),
+            ranks = ranks(entries, maxRank, withUnranked),
+            unreleasedMatches = unreleasedMatches,
         )
 }

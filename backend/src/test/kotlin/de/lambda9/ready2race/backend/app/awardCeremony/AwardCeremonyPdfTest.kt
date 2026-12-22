@@ -673,4 +673,114 @@ class AwardCeremonyPdfTest {
 
         assertFalse(textOfPage(bytes, 1).contains("Stand:"), "Der klassische Bogen trägt keinen Stand")
     }
+
+    // --- Ergebnisliste: Boote ohne Wertung und das Kennzeichen „noch nicht freigegeben" ---------
+
+    private fun unranked(label: String, startNumber: Int) =
+        candidate(place = 99, startNumber = startNumber, time = "5:00,0").copy(unrankedLabel = label)
+
+    /** Die Rangliste, wie der Service sie für die Ergebnisliste zählt: ohne Wertung kein Platz. */
+    private fun listSheet(
+        candidates: List<AwardCeremonyCandidate>,
+        unreleasedMatches: List<String> = emptyList(),
+    ): AwardCeremonySheet = AwardCeremonyLogic.sheet(
+        eventName = "Küstenregatta Kiel",
+        eventDate = "15.–16. August 2026",
+        eventLocation = "Kiel",
+        competitionIdentifier = "17-NC",
+        competitionShortName = "CM 4x+",
+        competitionName = "Mixed-Coastal-Vierer mit Steuermann",
+        ratingCategoryName = null,
+        entries = RatingCategoryRanking.groupAndRank(
+            items = candidates,
+            category = { it.ratingCategory },
+            place = { it.competitionPlace.takeIf { _ -> it.unrankedLabel == null } },
+            tieBreak = { it.startNumber },
+        ).single().entries,
+        maxRank = null,
+        withUnranked = true,
+        unreleasedMatches = unreleasedMatches,
+    )
+
+    private val posting = ResultListOptions.ceremony.copy(heading = "ERGEBNISLISTE", size = ResultListSize.POSTING)
+
+    /**
+     * Befund N-37 vom 22.12.2026: Ein Boot ohne Wertung fehlte in der Ergebnisliste ganz. Es steht
+     * am Ende, mit seinem Grund statt einer Zahl und ohne Zeit; abgemeldete zuletzt.
+     */
+    @Test
+    fun boatsWithoutResultStandLastWithTheirReasonAndWithoutATime() {
+        val sheet = listSheet(
+            listOf(
+                candidate(1),
+                unranked("abgemeldet", startNumber = 2),
+                candidate(2, startNumber = 3),
+                unranked("DNF", startNumber = 4),
+                unranked("DSQ", startNumber = 5),
+            )
+        )
+
+        assertEquals(listOf(null, null, "DNF", "DSQ", "abgemeldet"), sheet.ranks.map { it.label })
+        assertEquals(listOf(1, 2), sheet.ranks.filter { it.label == null }.map { it.rank })
+
+        val text = allText(AwardCeremonyPdf.render(listOf(sheet), posting))
+        listOf("Ohne Platz: DNF", "Ohne Platz: DSQ", "Ohne Platz: abgemeldet", "Startnummer 4", "Startnummer 5", "Startnummer 2").forEach {
+            assertContains(text, it)
+        }
+        assertFalse(text.contains("5:00,0"), "Ein Boot ohne Wertung trägt keine Zeit")
+        assertTrue(text.indexOf("Startnummer 3") < text.indexOf("Startnummer 4"), "Ohne Wertung steht hinter den Plätzen")
+    }
+
+    /** Siegerehrung und Boards führen weiter nur, wer geehrt wird. */
+    @Test
+    fun theCeremonySheetStillNamesOnlyRankedBoats() {
+        val entries = RatingCategoryRanking.groupAndRank(
+            items = listOf(candidate(1), unranked("DNF", startNumber = 2)),
+            category = { it.ratingCategory },
+            place = { it.competitionPlace.takeIf { _ -> it.unrankedLabel == null } },
+            tieBreak = { it.startNumber },
+        ).single().entries
+
+        assertEquals(listOf(1), AwardCeremonyLogic.ranks(entries).map { it.rank })
+    }
+
+    /**
+     * Befund N-38: Ein Lauf ohne Freigabe steht im Kopf jedes Blatts, auch der Fortsetzung - mit
+     * Namen. Die Seitenzahl ist die gemessene: Das Kennzeichen gehört zum Kopf, den die Aufteilung
+     * je Blatt mitmisst, es schiebt also keinen Block ungemessen auf eine Folgeseite.
+     */
+    @Test
+    fun anUnreleasedMatchIsMarkedOnEveryPage() {
+        val boats = (1..8).map { candidate(it, participants = mixedCrew(9)) }
+        val plain = AwardCeremonyPdf.render(listOf(listSheet(boats)), posting)
+        val marked = AwardCeremonyPdf.render(
+            listOf(listSheet(boats, unreleasedMatches = listOf("Finale", "Vorlauf · Lauf 2"))),
+            posting,
+        )
+
+        assertFalse(allText(plain).contains("NOCH NICHT FREIGEGEBEN"))
+
+        val pages = pageCount(marked)
+        assertTrue(pages > 1, "Acht Achter im Aushang-Schriftgrad brauchen mehr als ein Blatt")
+        (1..pages).forEach { page ->
+            assertContains(
+                textOfPage(marked, page),
+                "NOCH NICHT FREIGEGEBEN: Finale, Vorlauf · Lauf 2",
+                message = "Seite $page trägt das Kennzeichen nicht",
+            )
+            assertContains(textOfPage(marked, page), "ERGEBNISLISTE", message = "Seite $page hat keinen Kopf")
+        }
+        // Jedes Boot steht genau einmal - nichts ist über den Blattrand gefallen.
+        (1..8).forEach { number ->
+            assertEquals(1, Regex("Startnummer $number\\b").findAll(allText(marked)).count(), "Startnummer $number")
+        }
+    }
+
+    @Test
+    fun roundAndMatchAreNamedWithoutRepetition() {
+        assertEquals("Finale", AwardCeremonyLogic.roundMatchLabel("Finale", "Finale"))
+        assertEquals("Vorlauf · Lauf 2", AwardCeremonyLogic.roundMatchLabel("Vorlauf", "Lauf 2"))
+        assertEquals("Vorlauf", AwardCeremonyLogic.roundMatchLabel("Vorlauf", null))
+        assertEquals("Vorlauf 1", AwardCeremonyLogic.roundMatchLabel("Vorlauf", "Vorlauf 1"))
+    }
 }

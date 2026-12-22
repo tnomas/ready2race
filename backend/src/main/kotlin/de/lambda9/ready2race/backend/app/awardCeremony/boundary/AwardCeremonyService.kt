@@ -162,15 +162,19 @@ object AwardCeremonyService {
 
         val maxRank = if (options.podiumOnly) AwardCeremonyLogic.MAX_RANK else null
 
+        // Die Ergebnisliste führt Boote ohne Wertung am Ende ihres Abschnitts mit, ohne Platz und
+        // mit Grund (Befund N-37 vom 22.12.2026) - nur das Podium nicht: dort steht, wer geehrt wird.
+        val withUnranked = !options.podiumOnly
+
         val sheets = !selected.traverse { competition ->
-            candidatesOf(competition).map { candidates ->
+            placementsOf(competition, withUnranked).map { (candidates, unreleasedMatches) ->
                 // Ohne Trennung nach Wertung wird das Gesamtfeld als *ein* Abschnitt gezählt -
                 // dieselbe Zählregel (Gleichstände halten den Platz, danach reißt eine Lücke),
                 // nur eben über alle Boote des Rennens.
                 val sections = RatingCategoryRanking.groupAndRank(
                     items = candidates,
                     category = { if (options.byRatingCategory) it.ratingCategory else null },
-                    place = { it.competitionPlace },
+                    place = { it.competitionPlace.takeIf { _ -> it.unrankedLabel == null } },
                     tieBreak = { it.startNumber },
                     subgroup = { it.placementMatchWeighting },
                 )
@@ -185,13 +189,18 @@ object AwardCeremonyService {
                         ratingCategoryName = section.category?.name,
                         entries = section.entries,
                         maxRank = maxRank,
+                        withUnranked = withUnranked,
+                        // Nur wenn die Veranstaltung die Freigabe verlangt, gibt es etwas zu
+                        // kennzeichnen (Befund N-38 vom 22.12.2026).
+                        unreleasedMatches = if (event.resultsRequireRelease == true) unreleasedMatches else emptyList(),
                     )
                 }
             }
         }.map { it.flatten() }
             // Ein Abschnitt ohne einen einzigen bestätigten Platz ergäbe ein Blatt, das nur aus
             // Kopf besteht - am Brett wäre das ein Aushang, der nichts aussagt. Er entfällt.
-            .map { all -> all.filter { it.ranks.isNotEmpty() } }
+            // Boote ohne Wertung allein tragen kein Blatt.
+            .map { all -> all.filter { sheet -> sheet.ranks.any { it.label == null } } }
 
         !KIO.failOn(sheets.isEmpty()) { AwardCeremonyError.NoResults }
 
@@ -287,6 +296,18 @@ object AwardCeremonyService {
      * werden sie nicht (dieselbe Regel wie im Urkundengenerator).
      */
     private fun candidatesOf(competition: CompetitionViewRecord): App<ServiceError, List<AwardCeremonyCandidate>> =
+        placementsOf(competition, withUnranked = false).map { it.first }
+
+    /**
+     * Die Boote eines Wettkampfs mit ihrem Platz und daneben die Läufe, deren Ergebnis noch auf die
+     * Freigabe wartet (dieselbe Bedingung wie `ResultRelease.competitionHasUnreleasedResults`:
+     * beendet oder schon mit einem Ergebnis, ohne Freigabe). [withUnranked] nimmt Boote ohne Wertung
+     * mit; Siegerehrung und Boards rufen ohne.
+     */
+    private fun placementsOf(
+        competition: CompetitionViewRecord,
+        withUnranked: Boolean,
+    ): App<ServiceError, Pair<List<AwardCeremonyCandidate>, List<String>>> =
         KIO.comprehension {
             val competitionId = competition.id!!
 
@@ -299,13 +320,29 @@ object AwardCeremonyService {
             )
             val places = CompetitionExecutionService.computeCompetitionPlaces(rounds)
 
+            val unreleasedMatches = rounds.flatMap { round ->
+                round.matches
+                    .filter { match ->
+                        match.resultReleasedAt == null &&
+                            (match.finishedAt != null || match.teams.any { it.place != null || it.failed })
+                    }
+                    .sortedBy { match -> round.setupMatches.firstOrNull { it.id == match.competitionSetupMatch }?.weighting }
+                    .map { match ->
+                        val matchName = match.byeName
+                            ?: round.setupMatches.firstOrNull { it.id == match.competitionSetupMatch }?.name
+                        AwardCeremonyLogic.roundMatchLabel(round.setupRoundName, matchName)
+                    }
+            }
+
             KIO.ok(
                 places
-                    .filterNot { (team, _) -> team.deregistered || team.out || team.failed }
-                    .map { (team, place, partieName, partieWeighting) ->
+                    .filter { withUnranked || !it.unranked }
+                    .map { placement ->
+                        val (team, place, partieName, partieWeighting) = placement
                         val (roundName, matchName, matchTime) = raceOf(rounds, team.competitionRegistration)
 
                         AwardCeremonyCandidate(
+                            unrankedLabel = placement.unrankedLabel,
                             competitionPlace = place,
                             placementMatchName = partieName,
                             placementMatchWeighting = partieWeighting,
@@ -331,7 +368,7 @@ object AwardCeremonyService {
                                 )
                             },
                         )
-                    }
+                    } to unreleasedMatches
             )
         }
 

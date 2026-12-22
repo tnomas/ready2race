@@ -544,12 +544,13 @@ class AwardCeremonyServiceTest {
     }
 
     /**
-     * Die Ergebnisregel des Bogens gilt unverändert: abgemeldete, ausgeschiedene und
-     * disqualifizierte Boote stehen auch auf dem Aushang nicht - und ein Wettkampf, der nie
-     * gefahren ist, bekommt kein leeres Kopf-Blatt.
+     * Abgemeldete, ausgeschiedene und disqualifizierte Boote stehen in der Ergebnisliste am Ende,
+     * ohne Platz und mit ihrem Grund (Befund N-37 vom 22.12.2026; bis dahin fehlten sie ganz) -
+     * mit dem Podiumsschnitt und auf dem Siegerehrungsbogen weiterhin nicht. Ein Wettkampf, der
+     * nie gefahren ist, bekommt kein leeres Kopf-Blatt.
      */
     @Test
-    fun theResultListKeepsTheCeremonyResultRule() = testComprehension {
+    fun theResultListNamesBoatsWithoutResultLastAndWithoutAPlace() = testComprehension {
         val seeded = seedCeremonies()
 
         val file = !AwardCeremonyService.resultList(seeded.eventId, competitionId = null, postingOptions())
@@ -559,10 +560,20 @@ class AwardCeremonyServiceTest {
         assertContains(whole, "Coastal Quad")
         assertFalse(whole.contains("Nicht gefahren"), "Ein Rennen ohne Plätze ergibt kein leeres Blatt")
 
-        // Der Beachsprint zeigt nur die gewerteten Boote 7 und 8 - die drei ausgeschlossenen
-        // (Startnummern 9-11) fallen heraus, obwohl die Platzberechnung ihnen Plätze gab.
+        // Der Beachsprint wertet die Boote 7 und 8; die drei ohne Wertung (Startnummern 10, 11 und
+        // das abgemeldete 9) folgen dahinter, das abgemeldete zuletzt.
         val sprintPage = (1..pagesOf(file.bytes)).first { textOfPage(file.bytes, it).contains("Beachsprint") }
-        assertEquals(listOf(7, 8), startNumbersOf(file.bytes, page = sprintPage))
+        assertEquals(listOf(7, 8, 10, 11, 9), startNumbersOf(file.bytes, page = sprintPage))
+        val sprintText = textOfPage(file.bytes, sprintPage)
+        assertContains(sprintText, "Ohne Platz: abgemeldet")
+        assertEquals(3, Regex("Ohne Platz:").findAll(sprintText).count())
+
+        // Mit dem Podiumsschnitt steht nur, wer geehrt wird.
+        val podium = !AwardCeremonyService.resultList(
+            seeded.eventId, competitionId = null, postingOptions().copy(podiumOnly = true),
+        )
+        val podiumSprint = (1..pagesOf(podium.bytes)).first { textOfPage(podium.bytes, it).contains("Beachsprint") }
+        assertEquals(listOf(7, 8), startNumbersOf(podium.bytes, page = podiumSprint))
     }
 
     @Test
