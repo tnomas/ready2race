@@ -6163,6 +6163,9 @@
       "exceptionCount_other": "{{count}} undtagelser",
       "moreActions": "Flere handlinger for tildeling",
       "noFreeItem": "Ingen passende enhed i flåden",
+      "choiceFree": "Ledig",
+      "choiceTaken": "Allerede tildelt",
+      "alreadyAt": "tildelt {{holders}}",
       "noRequestsHint": "Bekræftede forespørgsler vises her og får en enhed fra flåden.",
       "removeItem": "Fjern {{item}}",
       "workDone": "Alle bekræftede forespørgsler har en enhed, ingen konflikter.",
@@ -6186,7 +6189,8 @@
       "OVERLAP": "Overlap",
       "CHANGEOVER": "For kort skiftetid",
       "OUTAGE": "Ude af drift",
-      "RETIRED": "Udgået"
+      "RETIRED": "Udgået",
+      "UNCHECKED": "Tildelt to gange, kan ikke kontrolleres"
     },
     "damage": {
       "damage": "Skade",

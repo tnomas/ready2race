@@ -1,7 +1,7 @@
 import {useMemo} from 'react'
 import {MaterialOverviewDto} from '@api/types.gen.ts'
 import {effectiveAssignments} from './effectiveAssignments.ts'
-import {findConflicts, MaterialConflict} from './conflicts.ts'
+import {findConflicts, findUncheckedSharing, MaterialConflict} from './conflicts.ts'
 
 /**
  * Wechselzeit je Anfrage aus ihrem Angebot; ohne Angebot 0 Minuten.
@@ -23,10 +23,13 @@ export const useMaterialConflicts = (
     useMemo(() => {
         if (!overview) return []
         const effective = effectiveAssignments(overview.requests, overview.matches)
-        return findConflicts(
-            effective,
-            overview.matches,
-            overview.items,
-            changeoverMinutesByRequest(overview),
-        )
+        return [
+            ...findConflicts(
+                effective,
+                overview.matches,
+                overview.items,
+                changeoverMinutesByRequest(overview),
+            ),
+            ...findUncheckedSharing(overview.requests, overview.matches),
+        ]
     }, [overview])

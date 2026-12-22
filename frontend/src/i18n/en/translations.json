@@ -6163,6 +6163,9 @@
       "exceptionCount_other": "{{count}} exceptions",
       "moreActions": "More assignment actions",
       "noFreeItem": "No matching item in the fleet",
+      "choiceFree": "Free",
+      "choiceTaken": "Already assigned",
+      "alreadyAt": "assigned to {{holders}}",
       "noRequestsHint": "Confirmed requests appear here and get an item from the fleet.",
       "removeItem": "Remove {{item}}",
       "workDone": "All confirmed requests have an item, no conflicts.",
@@ -6186,7 +6189,8 @@
       "OVERLAP": "Overlap",
       "CHANGEOVER": "Changeover too short",
       "OUTAGE": "Out of service",
-      "RETIRED": "Retired"
+      "RETIRED": "Retired",
+      "UNCHECKED": "Assigned twice, cannot be checked"
     },
     "damage": {
       "damage": "Damage",

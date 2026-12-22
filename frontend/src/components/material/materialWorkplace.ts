@@ -220,3 +220,57 @@ export const sortDamagesForWork = <T extends Pick<MaterialDamageDto, 'reportedAt
     damages: readonly T[],
 ): T[] =>
     [...damages].sort((a, b) => new Date(b.reportedAt).getTime() - new Date(a.reportedAt).getTime())
+
+// ---------------------------------------------------------------------------------------------
+// Auswahl eines Stücks: wer es schon hat (Befund N-28 vom 22.12.2026)
+
+/** Ein Stück in der Auswahl der Zuteilung, mit den Booten, die es in der Grundzuteilung schon tragen. */
+export type ItemChoice = {
+    id: string
+    label: string
+    /** Bestätigte Anfragen anderer Boote mit diesem Stück in der Grundzuteilung. */
+    holders: MaterialOverviewRequestDto[]
+}
+
+/**
+ * Die Stücke, die sich einer Anfrage zuteilen lassen: aktiv, von ihrer Art, noch nicht bei ihr.
+ * Freie Stücke stehen zuerst; ein schon vergebenes bleibt wählbar (dasselbe Boot für zwei Crews
+ * in verschiedenen Läufen ist üblich), sagt aber, bei wem es steht.
+ */
+export const itemChoicesFor = (
+    request: MaterialOverviewRequestDto,
+    requests: readonly MaterialOverviewRequestDto[],
+    items: readonly MaterialOverviewItemDto[],
+): ItemChoice[] => {
+    const own = new Set(baseItemIdsOf(request))
+    const holdersOf = (itemId: string) =>
+        requests.filter(
+            other =>
+                other.id !== request.id &&
+                other.status === 'CONFIRMED' &&
+                baseItemIdsOf(other).includes(itemId),
+        )
+    return items
+        .filter(
+            item =>
+                item.materialType === request.materialType &&
+                item.status === 'ACTIVE' &&
+                !own.has(item.id),
+        )
+        .map(item => ({id: item.id, label: itemLabel(item), holders: holdersOf(item.id)}))
+        .map((choice, index) => ({choice, index}))
+        .sort(
+            (a, b) =>
+                Math.min(a.choice.holders.length, 1) - Math.min(b.choice.holders.length, 1) ||
+                a.index - b.index,
+        )
+        .map(({choice}) => choice)
+}
+
+/** „RC Kiel · 12 JM4x“ – wer ein Stück hat, knapp genug für eine Zeile der Auswahl. */
+export const holderLabel = (
+    request: Pick<MaterialOverviewRequestDto, 'clubName' | 'teamName' | 'competitionIdentifier'>,
+): string =>
+    [request.clubName, request.teamName, request.competitionIdentifier]
+        .filter((part): part is string => !!part && part.trim() !== '')
+        .join(' · ')

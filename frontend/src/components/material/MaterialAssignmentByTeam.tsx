@@ -34,6 +34,8 @@ import {
     assignmentState,
     baseItemIdsOf,
     exceptionCountOf,
+    holderLabel,
+    itemChoicesFor,
     itemLabel,
 } from '@components/material/materialWorkplace.ts'
 import MaterialExceptionDialog from '@components/material/MaterialExceptionDialog.tsx'
@@ -191,12 +193,8 @@ const MaterialAssignmentByTeam = ({
                         const missing = baseItemIds.length < request.count
                         const showAdd = canWrite && (missing || addOpen.has(request.id))
                         // Ausgemusterte Stücke lassen sich nicht neu zuteilen (409) - nicht anbieten.
-                        const availableItems = items.filter(
-                            i =>
-                                i.materialType === request.materialType &&
-                                i.status === 'ACTIVE' &&
-                                !baseItemIds.includes(i.id),
-                        )
+                        // Schon vergebene stehen hinten und sagen, bei wem (Befund N-28).
+                        const availableItems = itemChoicesFor(request, requests, items)
                         const conflictKinds = Array.from(
                             new Set(
                                 conflicts
@@ -400,10 +398,7 @@ const MaterialAssignmentByTeam = ({
                                     </Stack>
                                     {showAdd && (
                                         <Autocomplete
-                                            options={availableItems.map(i => ({
-                                                id: i.id,
-                                                label: itemLabel(i),
-                                            }))}
+                                            options={availableItems}
                                             value={null}
                                             disabled={busy}
                                             onChange={(_, v) => {
@@ -413,6 +408,34 @@ const MaterialAssignmentByTeam = ({
                                             }}
                                             getOptionLabel={o => o.label}
                                             isOptionEqualToValue={(o, v) => o.id === v.id}
+                                            groupBy={o =>
+                                                o.holders.length > 0
+                                                    ? t('material.assignment.choiceTaken')
+                                                    : t('material.assignment.choiceFree')
+                                            }
+                                            renderOption={(liProps, option) => (
+                                                <li {...liProps} key={option.id}>
+                                                    <Box>
+                                                        <Typography variant={'body2'}>
+                                                            {option.label}
+                                                        </Typography>
+                                                        {option.holders.length > 0 && (
+                                                            <Typography
+                                                                variant={'caption'}
+                                                                color={'text.secondary'}>
+                                                                {t(
+                                                                    'material.assignment.alreadyAt',
+                                                                    {
+                                                                        holders: option.holders
+                                                                            .map(holderLabel)
+                                                                            .join(', '),
+                                                                    },
+                                                                )}
+                                                            </Typography>
+                                                        )}
+                                                    </Box>
+                                                </li>
+                                            )}
                                             noOptionsText={t('material.assignment.noFreeItem')}
                                             renderInput={params => (
                                                 <TextField

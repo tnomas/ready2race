@@ -1,4 +1,8 @@
-import {MaterialOverviewItemDto, MaterialOverviewMatchDto} from '@api/types.gen.ts'
+import {
+    MaterialOverviewItemDto,
+    MaterialOverviewMatchDto,
+    MaterialOverviewRequestDto,
+} from '@api/types.gen.ts'
 import {EffectiveAssignment} from './effectiveAssignments.ts'
 
 /**
@@ -6,7 +10,12 @@ import {EffectiveAssignment} from './effectiveAssignments.ts'
  */
 export const DEFAULT_MATCH_MINUTES = 15
 
-export type ConflictKind = 'OVERLAP' | 'CHANGEOVER' | 'OUTAGE' | 'RETIRED'
+/**
+ * `UNCHECKED` (Befund N-28 vom 22.12.2026): Dasselbe Stück steht bei zwei Booten, und ob sie sich
+ * in die Quere kommen, lässt sich nicht sagen – einem Lauf fehlt die Startzeit, oder eines der Boote
+ * steht noch in keinem Lauf. Bis dahin sagte die Seite dazu „keine Konflikte“.
+ */
+export type ConflictKind = 'OVERLAP' | 'CHANGEOVER' | 'OUTAGE' | 'RETIRED' | 'UNCHECKED'
 
 export type MaterialConflict = {
     kind: ConflictKind
@@ -16,7 +25,7 @@ export type MaterialConflict = {
 }
 
 export const severityOf = (kind: ConflictKind): 'error' | 'warning' =>
-    kind === 'CHANGEOVER' ? 'warning' : 'error'
+    kind === 'CHANGEOVER' || kind === 'UNCHECKED' ? 'warning' : 'error'
 
 export type Window = {start: number; end: number}
 
@@ -49,7 +58,9 @@ type ItemOccurrence = {matchId: string; requestId: string; window: Window | null
  *
  * Zwei Vorkommen im SELBEN Lauf (ein Team per Ausnahme, ein anderes aus der Grundzuteilung) sind
  * immer eine Überschneidung - auch ohne Startzeit, denn dafür braucht es keinen Zeitplan. Zwei
- * verschiedene Läufe lassen sich nur mit beiden Zeitfenstern vergleichen.
+ * verschiedene Läufe lassen sich nur mit beiden Zeitfenstern vergleichen; fehlt eines, ist das für
+ * zwei verschiedene Boote „nicht prüfbar“ (`UNCHECKED`). Dasselbe Boot in zwei Läufen ohne Zeit ist
+ * kein Befund: es fährt nicht gleichzeitig gegen sich selbst.
  */
 const conflictBetween = (
     itemId: string,
@@ -66,7 +77,14 @@ const conflictBetween = (
         }
     }
     if (a.window == null || b.window == null) {
-        return null
+        return a.requestId === b.requestId
+            ? null
+            : {
+                  kind: 'UNCHECKED',
+                  itemId,
+                  matchIds: [a.matchId, b.matchId],
+                  requestIds: [a.requestId, b.requestId],
+              }
     }
     const aWindow = a.window
     const bWindow = b.window
@@ -179,5 +197,50 @@ export const findConflicts = (
         }
     }
 
+    return conflicts
+}
+
+/**
+ * Dasselbe Stück in der Grundzuteilung zweier bestätigter Anfragen, von denen mindestens eine noch
+ * in keinem Lauf steht (vor der Rundenanlage, oder das Boot ist noch nicht gesetzt): Es gibt dann
+ * keinen Lauf, an dem [findConflicts] etwas vergleichen könnte. Stehen beide in Läufen, entscheidet
+ * [findConflicts] – auch darüber, ob eine Zeit fehlt.
+ */
+export const findUncheckedSharing = (
+    requests: readonly MaterialOverviewRequestDto[],
+    matches: readonly MaterialOverviewMatchDto[],
+): MaterialConflict[] => {
+    const inAnyMatch = new Set(matches.flatMap(m => m.registrationIds))
+    const holdersByItem = new Map<string, MaterialOverviewRequestDto[]>()
+    for (const request of requests) {
+        if (request.status !== 'CONFIRMED') continue
+        for (const assignment of request.assignments) {
+            if (assignment.competitionMatch != null) continue
+            const holders = holdersByItem.get(assignment.materialItem) ?? []
+            if (!holders.includes(request)) holders.push(request)
+            holdersByItem.set(assignment.materialItem, holders)
+        }
+    }
+
+    const conflicts: MaterialConflict[] = []
+    for (const [itemId, holders] of holdersByItem) {
+        for (let i = 0; i < holders.length; i++) {
+            for (let j = i + 1; j < holders.length; j++) {
+                const [a, b] = [holders[i], holders[j]]
+                if (
+                    inAnyMatch.has(a.competitionRegistration) &&
+                    inAnyMatch.has(b.competitionRegistration)
+                ) {
+                    continue
+                }
+                conflicts.push({
+                    kind: 'UNCHECKED',
+                    itemId,
+                    matchIds: [],
+                    requestIds: [a.id, b.id],
+                })
+            }
+        }
+    }
     return conflicts
 }

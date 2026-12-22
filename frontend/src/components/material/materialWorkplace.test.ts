@@ -5,6 +5,8 @@ import {
     assignmentState,
     assignmentWork,
     damageFilterCounts,
+    holderLabel,
+    itemChoicesFor,
     itemLabel,
     matchesDamageFilter,
     matchesRequestFilter,
@@ -166,5 +168,65 @@ describe('Schäden', () => {
             {id: 'neu', reportedAt: '2026-09-02T08:00:00'},
         ])
         expect(sorted.map(d => d.id)).toEqual(['neu', 'alt'])
+    })
+})
+
+describe('Auswahl eines Stücks (N-28)', () => {
+    const confirmed = (overrides: Partial<MaterialOverviewRequestDto>) =>
+        request({status: 'CONFIRMED', ...overrides})
+
+    it('nennt, bei wem ein Stück schon steht, und stellt freie Stücke nach vorn', () => {
+        const mine = confirmed({id: 'mine'})
+        const other = confirmed({
+            id: 'other',
+            clubName: 'RC Kiel',
+            teamName: 'Kiel I',
+            competitionIdentifier: '12',
+            assignments: [{id: 'a1', materialItem: 'i1'}],
+        })
+        const choices = itemChoicesFor(
+            mine,
+            [mine, other],
+            [
+                item({id: 'i1', label: 'Boot 1', number: 1}),
+                item({id: 'i2', label: 'Boot 2', number: 2}),
+            ],
+        )
+        expect(choices.map(c => [c.id, c.holders.map(h => h.id)])).toEqual([
+            ['i2', []],
+            ['i1', ['other']],
+        ])
+        expect(holderLabel(choices[1].holders[0])).toBe('RC Kiel · Kiel I · 12')
+    })
+
+    it('bietet nur aktive Stücke der Art an, die das Boot noch nicht hat', () => {
+        const mine = confirmed({id: 'mine', assignments: [{id: 'a1', materialItem: 'i1'}]})
+        const choices = itemChoicesFor(
+            mine,
+            [mine],
+            [
+                item({id: 'i1'}),
+                item({id: 'i2', status: 'RETIRED'}),
+                item({id: 'i3', materialType: 'anders'}),
+                item({id: 'i4'}),
+            ],
+        )
+        expect(choices.map(c => c.id)).toEqual(['i4'])
+    })
+
+    it('zählt Ausnahmen je Lauf und nicht bestätigte Anfragen nicht als vergeben', () => {
+        const mine = confirmed({id: 'mine'})
+        const exception = confirmed({
+            id: 'ex',
+            assignments: [{id: 'a1', materialItem: 'i1', competitionMatch: 'm1'}],
+        })
+        const waiting = request({
+            id: 'wait',
+            status: 'WAITLISTED',
+            assignments: [{id: 'a2', materialItem: 'i1'}],
+        })
+        expect(
+            itemChoicesFor(mine, [mine, exception, waiting], [item({id: 'i1'})])[0].holders,
+        ).toEqual([])
     })
 })

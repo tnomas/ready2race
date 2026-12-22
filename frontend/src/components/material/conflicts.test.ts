@@ -4,7 +4,12 @@ import {
     MaterialOverviewMatchDto,
     MaterialOverviewRequestDto,
 } from '@api/types.gen.ts'
-import {DEFAULT_MATCH_MINUTES, findConflicts, severityOf} from './conflicts.ts'
+import {
+    DEFAULT_MATCH_MINUTES,
+    findConflicts,
+    findUncheckedSharing,
+    severityOf,
+} from './conflicts.ts'
 import {EffectiveAssignment, effectiveAssignments} from './effectiveAssignments.ts'
 
 const match = (overrides: Partial<MaterialOverviewMatchDto> = {}): MaterialOverviewMatchDto => ({
@@ -99,7 +104,7 @@ describe('findConflicts', () => {
         ])
     })
 
-    test('ein Lauf ohne startTime wird bei OVERLAP/CHANGEOVER/OUTAGE übersprungen', () => {
+    test('ein Lauf ohne startTime ergibt weder OVERLAP noch CHANGEOVER noch OUTAGE, sondern „nicht prüfbar“', () => {
         const matches = [
             match({id: 'm1'}),
             match({id: 'm2', startTime: '2026-09-07T10:00:00Z', endTime: '2026-09-07T10:10:00Z'}),
@@ -109,7 +114,7 @@ describe('findConflicts', () => {
             eff({requestId: 'r2', matchId: 'm2', itemIds: ['item-1']}),
         ]
         const result = findConflicts(effective, matches, [item()], {})
-        expect(result).toEqual([])
+        expect(result.map(c => c.kind)).toEqual(['UNCHECKED'])
     })
 
     test('ein stillgelegtes Stück mit einer wirksamen Zuteilung ergibt RETIRED', () => {
@@ -232,5 +237,83 @@ describe('severityOf', () => {
 
     test('CHANGEOVER ist eine Warnung', () => {
         expect(severityOf('CHANGEOVER')).toBe('warning')
+    })
+})
+
+const shared = (overrides: Partial<MaterialOverviewRequestDto> = {}): MaterialOverviewRequestDto =>
+    request({assignments: [{id: 'a-1', materialItem: 'item-1'}], ...overrides})
+
+describe('nicht prüfbar: dasselbe Stück bei zwei Booten (N-28)', () => {
+    test('zwei Boote in verschiedenen Läufen, einem fehlt die Startzeit: UNCHECKED', () => {
+        const matches = [match({id: 'm1', startTime: '2026-09-07T10:00:00Z'}), match({id: 'm2'})]
+        const effective = [
+            eff({requestId: 'r1', matchId: 'm1'}),
+            eff({requestId: 'r2', matchId: 'm2'}),
+        ]
+        expect(findConflicts(effective, matches, [item()], {})).toEqual([
+            {kind: 'UNCHECKED', itemId: 'item-1', matchIds: ['m1', 'm2'], requestIds: ['r1', 'r2']},
+        ])
+    })
+
+    test('dasselbe Boot in zwei Läufen ohne Zeit ist kein Befund', () => {
+        const matches = [match({id: 'm1'}), match({id: 'm2'})]
+        const effective = [
+            eff({requestId: 'r1', matchId: 'm1'}),
+            eff({requestId: 'r1', matchId: 'm2'}),
+        ]
+        expect(findConflicts(effective, matches, [item()], {})).toEqual([])
+    })
+
+    test('vor der Rundenanlage: zwei bestätigte Anfragen mit demselben Stück', () => {
+        const requests = [
+            shared({id: 'r1', competitionRegistration: 'reg-1'}),
+            shared({id: 'r2', competitionRegistration: 'reg-2'}),
+        ]
+        expect(findUncheckedSharing(requests, [])).toEqual([
+            {kind: 'UNCHECKED', itemId: 'item-1', matchIds: [], requestIds: ['r1', 'r2']},
+        ])
+    })
+
+    test('stehen beide in Läufen, entscheidet der Zeitvergleich, nicht diese Stelle', () => {
+        const requests = [
+            shared({id: 'r1', competitionRegistration: 'reg-1'}),
+            shared({id: 'r2', competitionRegistration: 'reg-2'}),
+        ]
+        const matches = [
+            match({id: 'm1', registrationIds: ['reg-1']}),
+            match({id: 'm2', registrationIds: ['reg-2']}),
+        ]
+        expect(findUncheckedSharing(requests, matches)).toEqual([])
+    })
+
+    test('nur eines der Boote ist schon gesetzt: weiter nicht prüfbar', () => {
+        const requests = [
+            shared({id: 'r1', competitionRegistration: 'reg-1'}),
+            shared({id: 'r2', competitionRegistration: 'reg-2'}),
+        ]
+        const matches = [match({id: 'm1', registrationIds: ['reg-1']})]
+        expect(findUncheckedSharing(requests, matches).map(c => c.kind)).toEqual(['UNCHECKED'])
+    })
+
+    test('Ausnahmen je Lauf, nicht bestätigte Anfragen und verschiedene Stücke zählen nicht', () => {
+        const requests = [
+            shared({id: 'r1', competitionRegistration: 'reg-1'}),
+            shared({
+                id: 'r2',
+                competitionRegistration: 'reg-2',
+                assignments: [{id: 'a-2', materialItem: 'item-1', competitionMatch: 'm9'}],
+            }),
+            shared({id: 'r3', competitionRegistration: 'reg-3', status: 'WAITLISTED'}),
+            shared({
+                id: 'r4',
+                competitionRegistration: 'reg-4',
+                assignments: [{id: 'a-4', materialItem: 'item-2'}],
+            }),
+        ]
+        expect(findUncheckedSharing(requests, [])).toEqual([])
+    })
+
+    test('UNCHECKED ist eine Warnung', () => {
+        expect(severityOf('UNCHECKED')).toBe('warning')
     })
 })
