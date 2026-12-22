@@ -919,6 +919,10 @@ object CompetitionExecutionService {
         !CompetitionService.requireInEvent(eventId, competitionId)
         !EventService.checkIsChallengeEvent(eventId).onTrueFail { CompetitionExecutionError.IsChallengeEvent }
 
+        // Erst sperren, dann lesen: Speichern zwei Fenster im selben Moment, wartet das zweite hier
+        // auf den Commit des ersten und prüft seinen Stand gegen dessen Ergebnis - ohne die Sperre
+        // läse es noch den alten Stand und überschriebe nach dem Commit doch.
+        !CompetitionMatchRepo.lock(matchId).orDie()
         val match = !checkUpdateMatchResult(competitionId, matchId)
         // Zwei Leute am selben Ergebnis: Beruht die Eingabe auf einem Stand, der nicht mehr am
         // Lauf steht, wird nicht überschrieben (MatchResultVersion). Vor jedem Schreiben geprüft.

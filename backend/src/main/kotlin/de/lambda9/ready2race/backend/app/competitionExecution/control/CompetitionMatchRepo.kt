@@ -58,6 +58,19 @@ object CompetitionMatchRepo {
     fun delete(ids: List<UUID>) = COMPETITION_MATCH.delete { COMPETITION_SETUP_MATCH.`in`(ids) }
 
     /**
+     * Sperrt die Zeile des Laufs bis zum Ende der Transaktion. Wer danach liest, sieht den Stand
+     * nach jedem Schreiber, der die Sperre vor ihm hielt - die Grundlage der Standprüfung beim
+     * Speichern eines Ergebnisses (MatchResultVersion).
+     */
+    fun lock(id: UUID): JIO<Boolean> = Jooq.query {
+        select(COMPETITION_MATCH.COMPETITION_SETUP_MATCH)
+            .from(COMPETITION_MATCH)
+            .where(COMPETITION_MATCH.COMPETITION_SETUP_MATCH.eq(id))
+            .forUpdate()
+            .fetchOne() != null
+    }
+
+    /**
      * Nimmt die Ergebnis-Freigabe zurück (ADR-0122): Jede Korrektur des Ergebnisses nach der
      * Freigabe – neue Zeiten oder Plätze, Beenden zurücknehmen, Zurücksetzen – macht das
      * veröffentlichte Ergebnis ungültig. Liefert, ob eine Freigabe bestand.

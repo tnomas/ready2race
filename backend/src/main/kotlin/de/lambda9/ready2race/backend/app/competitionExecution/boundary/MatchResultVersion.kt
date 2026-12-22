@@ -16,8 +16,13 @@ import java.security.MessageDigest
  */
 object MatchResultVersion {
 
+    /**
+     * Gerechnet wird nur über die Zeilen, die im Lauf gelistet sind (`listedInMatch`): Ein
+     * `out`-Platzhalter trägt nie ein Ergebnis, und die Ergebnis-Sicht liefert ihn nicht aus. Der Filter
+     * steht hier und nicht bei den Aufrufern, damit Sicht und Prüfung dieselbe Menge sehen.
+     */
     fun of(teams: List<CompetitionMatchTeamWithRegistration>): String {
-        val canonical = teams.sortedBy { it.competitionRegistration }.joinToString("\n") { team ->
+        val canonical = teams.filter { it.listedInMatch }.sortedBy { it.competitionRegistration }.joinToString("\n") { team ->
             listOf(
                 team.competitionRegistration,
                 team.place,
