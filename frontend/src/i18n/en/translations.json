@@ -6871,7 +6871,7 @@
     "discardHint": "All practice times and delays will be lost. The real schedule stays unchanged.",
     "resume": "Continue practice",
     "end": "End practice",
-    "fixedHeats": "New overlaps with called or running heats ({{total}})",
+    "fixedHeats": "New overlaps with heats that keep their start times ({{total}})",
     "fixedHint": "These heats keep their start times. Check whether parallel starts are possible.",
     "forecast": "Possible overlaps with the programme · {{total}}",
     "count": "{{done}} of {{total}} heats completed",

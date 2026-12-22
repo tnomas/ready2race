@@ -280,3 +280,9 @@ Die Bereiche im Regattabüro folgen einem gleichmäßigen Raster. Auf schmalen B
 Im Filter für offene Aufgaben lässt sich die zuletzt abgehakte Aufgabe direkt wieder öffnen. Der Tastaturfokus kehrt zur Aufgabe zurück. Die Aktion entfällt bei einer Änderung derselben Aufgabe in einem anderen Fenster. „Mein Event“ zeigt neben bisheriger und neuer Startzeit auch den Betrag der Verschiebung in Stunden, Minuten und Sekunden.
 
 3088 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Migration. Offen bleiben geräteübergreifende Aufgaben und die Prüfung auf physischen Geräten. Weiter mit Zuschauererlebnis (11), Generalprobe (4) und Konfliktplanung (3).
+
+### 22.12.2026 · Zuschauer, Generalprobe und Konflikte (11, 4, 3)
+
+Programm und Live-Liste übernehmen die Favoriten derselben Veranstaltung aus anderen Fenstern des Browsers. Wird der letzte Stern entfernt, zeigt der Filter wieder alle Läufe. In der Generalprobe berücksichtigt die Warnung auch unveränderte wartende Läufe vor der Auswahl und am Folgetag sowie teilweise zurückgenommene Verschiebungen. Parallel geplante Läufe bleiben zulässig.
+
+3092 Frontendtests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Fensterprüfung nutzte simulierte Speicherereignisse. Keine Änderung der echten Zeitplanung. Offen bleiben geräteübergreifende Favoriten, die Prüfung auf physischen Geräten und stabile Bootskennungen. Weiter mit Ausfallsicherheit (5), Rundenplanung (6) und Suche (8).

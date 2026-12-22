@@ -4,6 +4,7 @@ import type {LiveMatchInfo} from '@api/types.gen'
 export function liveFavourites(eventId: string, store: WebStorageLike | null) {
     const key = 'live.favourites.' + eventId
     return {
+        key,
         read(): Set<string> {
             try {
                 const raw: unknown = JSON.parse(store?.getItem(key) ?? '[]')
