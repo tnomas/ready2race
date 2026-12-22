@@ -575,6 +575,13 @@ const CompetitionExecutionRound = ({
                         )
                     }
                 />
+                {/* Eine ältere Runde bietet weder „Ergebnis eintragen“ noch „Beenden zurücknehmen“ an;
+                    ohne diesen Satz fehlen die Knöpfe ohne Grund. */}
+                {canExecute && !isCurrentRound && (
+                    <Typography variant={'body2'} color={'text.secondary'} sx={{mb: 2}}>
+                        {t('event.competition.execution.earlierRound.hint')}
+                    </Typography>
+                )}
                 {counterChips.length > 0 && (
                     <Stack direction={'row'} spacing={1} useFlexGap sx={{flexWrap: 'wrap', mb: 2}}>
                         {counterChips.map(chip => (
