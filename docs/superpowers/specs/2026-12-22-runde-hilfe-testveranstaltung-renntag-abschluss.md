@@ -95,6 +95,31 @@ Am Endstand per Abruf gesehen: Platzierungen lückenlos (Platz 4 statt 5), DSQ m
 | R7 | Öffentliche Seiten im Dunkelmodus | bewusst hell oder dunkel, nicht halb |
 | R8 | Englisch und Dänisch von Sprachkundigen lesen lassen | – |
 
+### Block S – Materialvermietung zwischen Ausrichter und Anbieter (Stufen 1 und 2, ADR-0142)
+
+Nichts davon wurde in der laufenden App gesehen; belegt ist es nur durch Tests (Backend `MaterialDemandTest`,
+`MaterialOrganizerViewTest`; Frontend `materialPartiesLogic.test.ts`, `eventApps.test.ts`).
+
+- S1 Leitung (UPDATE EVENT) öffnet in einer Veranstaltung die App Materialvermietung: Anfragen, Zuteilung und Schäden
+  des Anbieters sind lesbar, kein Schreibknopf; bei mehreren Anbietern erst die Auswahl, im Kopf „Anbieter wechseln“.
+- S2 Leitung sieht unter Schäden die Fotos (Streifen an der Zeile, Klick öffnet das Bild); kein CSV-Menü.
+- S3 Ein Konto ohne UPDATE EVENT und ohne Anbieter (Kasse, Zeitnahme) sieht die App Materialvermietung nicht.
+- S4 Einstellungen › Bedarf und Angebote als Leitung: je Anbieter eine Liste, Hauptaktion „Bedarf melden“; Dialog mit
+  Materialart, Anzahl, Notiz; danach Zeile „Bedarf: 8 Stück · wartet auf Zusage“ mit Stift und Papierkorb.
+- S5 Dasselbe als Anbieter-Konto: nur der eigene Anbieter, Hauptaktion „Angebot anlegen“; am wartenden Bedarf „Zusagen“
+  und „Ablehnen“. Zusage mit geänderter Anzahl und Preis: Zeile „zugesagt: 6 von 8 gewünschten · 55 € pro Tag ·
+  Wechselzeit 20 min“, ab jetzt Stift und Papierkorb des Anbieters, bei der Leitung keine Handgriffe mehr.
+- S6 Ablehnen mit Notiz: Zeile „Bedarf: 8 Stück · abgelehnt: …“; Leitung sieht „Neu anfragen“ und den Papierkorb.
+- S7 Meldeassistent eines Vereins: Ein wartender oder abgelehnter Bedarf erscheint nicht als Leihmaterial, nach der
+  Zusage erscheint er.
+- S8 Startseite der Veranstaltung (Leitung): „2 Bedarfe warten auf Zusage · 3 Anfragen offen“; ohne Anbieter der
+  Hinweis auf das Einladen.
+- S9 `/material` als Anbieter: Veranstaltung mit wartendem Bedarf steht unter „Braucht eine Antwort“ und führt in
+  „Bedarf und Angebote“; vergangene Veranstaltungen stehen getrennt.
+- S10 Mails in der Dev-Mailansicht: Bedarf an Kontaktadresse und Konten des Anbieters, Zusage/Ablehnung an die Leitung;
+  in einer Testveranstaltung keine Mail.
+- S11 Mailvorlagen des Ausrichters: die sechs neuen Vorlagen (Einladung, Bedarf, je Zusage/Ablehnung) sind wählbar.
+
 ## 4. Offene Befunde
 
 - Ummelden und Abmelden kann der Verein nach Meldeschluss nicht selbst; einen Weg „Regattabüro anfragen“ gibt es

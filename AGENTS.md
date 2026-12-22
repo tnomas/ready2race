@@ -499,6 +499,12 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Nachbauten. Pfad-Aliase `@api/*`, `@components/*`, `@contexts/*`, `@utils/*`, `@routes` usw.
 - **Stil:** Prettier (`tabWidth 4`, keine Semikolons, `singleQuote`, `printWidth 100`). Klickbare
   Elemente bekommen `cursor-pointer`.
+- **Material zwischen Ausrichter und Anbieter (ADR-0142, Stufen 1 und 2 gebaut):** Wer die Veranstaltung einrichtet,
+  sieht die App Materialvermietung lesend (Anbieter über `useEventProvider`, bei mehreren die Auswahl) und meldet
+  Bedarf; der Anbieter sagt zu, lehnt ab und pflegt Angebote. Zustandssätze und Handgriffe je Zeile stehen nur in
+  `materialPartiesLogic.ts` (`offerSentence`, `offerActions`, `eventMaterialStatus`), Schreibwege des Bedarfs in
+  `MaterialPartiesService`; jede Stelle, die Angebote für Vereine liest, filtert `ACTIVE`. Einladung mit Zustand
+  und Duplizieren (Stufe 3) sind offen.
 - **Material-Oberflächen:** Das Anbieter-Dashboard lädt die Übersicht einmal und reicht sie an alle Reiter
   (`useMaterialOverview`); Schreibaktionen prüft `useMaterialWrite` (GLOBAL überall, OWN beim eigenen Anbieter),
   nach jeder Mutation lädt die Übersicht neu (`reloadGate` sperrt bis dahin). Zwei Zahlen nie vermischen:
@@ -681,6 +687,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Materialvermietung | Vereine mieten Boote/Zubehör bei Anbietern (`app/material`); Meldung → Anfrage → Entscheidung → Zuteilung; keine Abrechnung, kein automatisches Nachrücken |
 | Anbieter (`material_provider`) | verleihende Organisation; Konten sind per Anbieter-Zuordnung verbunden und tragen die systemverwaltete Rolle „Materialanbieter“ (`…0040`, ADR-0110); OWN meint den eigenen Anbieter |
 | Materialart / Stück / Angebot | Art (Kategorie `BOAT` oder `OTHER`, Zubehör erscheint auf keiner Anzeige) / einzelnes Ding mit Nummer und Status / Art eines Anbieters je Veranstaltung mit Preis, geplanter Anzahl und Wechselzeit |
+| Bedarf | Angebot im Zustand `PROPOSED` mit `origin = ORGANIZER`: Der Ausrichter meldet einem eingeladenen Anbieter, was die Veranstaltung braucht (UPDATE EVENT, `…/demand`); der Anbieter sagt zu (`ACTIVE`, mit eigenen Zahlen) oder lehnt ab (`DECLINED`) über `…/offer/{offerId}/decision`. Vereine sehen und fragen nur `ACTIVE` an (ADR-0142) |
 | Anfrage (`material_request`) | Wunsch einer Meldung nach einem Angebot (`REQUESTED`, `CONFIRMED`, `WAITLISTED`, `DECLINED`, `WITHDRAWN`); ohne Fremdschlüssel auf die Meldung; Anbieter schließt die Vergabe mit „Vergabe geschlossen“ |
 | Zuteilung / Ausnahme je Lauf | Zuteilung ohne Lauf = Grundzuteilung der bestätigten Anfrage; mit Lauf = Ausnahme, die für diesen Lauf Vorrang hat (etwa Ersatz) |
 | Ausfall | Schaden mit Ausfallfenster (`material_damage`); wirkt nicht auf die Anzeigen, nur über eine Ausnahme je Lauf |

@@ -164,3 +164,33 @@ Jede Stufe ist für sich nutzbar. Stufe 1 behebt schon, dass der Ausrichter nich
 - Frontend: Zustandssätze und Sichtbarkeit der Aktionen als Logik mit Vitest.
 - Handtest als Block im Testkatalog: Ausrichter lädt ein → Anbieter nimmt an → Bedarf → Zusage mit geänderter Anzahl
   → Verein fragt an → Entscheidung → Zuteilung → Ausrichter sieht den Stand; dasselbe mit Ablehnung.
+
+## 11. Umsetzungsstand am 22.12.2026
+
+Gebaut sind Stufe 1 und Stufe 2. **Stufe 3 (Einladung mit Zustand, Duplizieren) und Stufe 4 sind offen**, ebenso die
+Hilfe-Anleitungen; bis dahin gilt jede Einladung wie bisher sofort.
+
+Regeln, die beim Bauen entschieden wurden:
+
+- Sichtbarkeit: Die Oberfläche zeigt die Materialvermietung dem, der die Veranstaltung einrichtet (UPDATE EVENT), und
+  dem Anbieter; der Server lässt das Lesen schon mit READ EVENT zu. Sonst sähe jedes Konto mit Lesezugriff (Kasse,
+  Zeitnahme, Sprecher) die App.
+- `material_offer.requested_count` hält den Wunsch des Ausrichters fest; `planned_count` ist nach der Zusage die Zahl
+  des Anbieters. Nur so bleibt „6 von 8 gewünschten“ sagbar.
+- Je Anbieter und Materialart gibt es eine Zeile, Bedarf eingeschlossen. Der Anbieter ändert und löscht nur, was
+  `ACTIVE` ist (sonst 409 `MATERIAL_OFFER_NOT_ACTIVE`); einen Bedarf beantwortet er. Der Ausrichter ändert und löscht
+  nur seinen Bedarf im Zustand `PROPOSED` oder `DECLINED` (sonst 409 `MATERIAL_DEMAND_NOT_CHANGEABLE`); ein `PUT` auf
+  einen abgelehnten Bedarf stellt ihn neu (wieder `PROPOSED`, neue Mail). Entschieden wird nur `PROPOSED`
+  (409 `MATERIAL_OFFER_NOT_PROPOSED`). Fehlende Zahlen in der Zusage heißen „wie gewünscht“, Wechselzeit 30 Minuten.
+- Das Dashboard des Anbieters rechnet nur mit `ACTIVE`-Angeboten; Bedarf und Abgelehntes stehen allein unter
+  „Bedarf und Angebote“.
+- Mails tragen keinen Link (keine Rückruf-Adresse im Spiel), aber Anbieter, Veranstaltung und die Einzelheiten.
+  Empfänger auf der Seite des Ausrichters: Konten mit UPDATE EVENT aus einer Zuweisung an der Veranstaltung oder bei
+  ihrem Ausrichter und das Konto, das den Bedarf gemeldet hat; plattformweite Betreiber nicht. Auf der Seite des
+  Anbieters: Kontaktadresse und Konten des Anbieters.
+- Materialarten liest auch, wer die Veranstaltung einrichtet (für „Bedarf melden“).
+- Die Einladung bleibt bei `PUT /event/{id}/materialProvider/{providerId}` (Abschnitt 5 nennt `POST`); Stufe 3 gibt
+  ihr den optionalen Rumpf `message`.
+- Die Schäden-Routen des Ausrichters (`GET …/materialProvider/{providerId}/damage`, `…/damagePhoto/{photoId}`)
+  verlangen, dass der Anbieter an der Veranstaltung eingeladen ist, und zeigen nur Schäden mit Bezug zu ihr.
+
