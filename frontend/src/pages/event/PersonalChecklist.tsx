@@ -25,16 +25,26 @@ export function PersonalChecklist({
     const filterButton = useRef<HTMLButtonElement>(null)
     const inputs = useRef(new Map<EventAreaId, HTMLInputElement>())
     const [onlyOpen, setOnlyOpen] = useState(false)
+    const [lastDone, setLastDone] = useState<EventAreaId | null>(null)
+    const restoreFocus = useRef<EventAreaId | null>(null)
+    useEffect(() => {
+        if (restoreFocus.current) {
+            inputs.current.get(restoreFocus.current)?.focus()
+            restoreFocus.current = null
+        }
+    }, [changes])
     const [failed, setFailed] = useState(false)
     useEffect(() => {
         const refresh = (event: StorageEvent) => {
             if (event.storageArea !== browserStore()) return
             if (event.key === null) {
+                setLastDone(null)
                 setChanges({})
                 return
             }
             const area = areas.find(a => checks.key(a.id) === event.key)
             if (!area) return
+            setLastDone(id => (id === area.id ? null : id))
             setChanges(previous => {
                 const next = {...previous}
                 delete next[area.id]
@@ -47,6 +57,11 @@ export function PersonalChecklist({
     const done = (id: EventAreaId) => changes[id] ?? checks.read(id)
     const remaining = areas.filter(a => !done(a.id))
     const filter = onlyOpen && areas.length > 1
+    const update = (id: EventAreaId, checked: boolean) => {
+        setChanges(prev => ({...prev, [id]: checked}))
+        setLastDone(filter && checked ? id : null)
+        if (!checks.write(id, checked)) setFailed(true)
+    }
     if (!areas.length) return null
     return (
         <DisclosurePanel
@@ -68,8 +83,27 @@ export function PersonalChecklist({
                         aria-pressed={filter}
                         variant={filter ? 'contained' : 'outlined'}
                         sx={{minHeight: 44, alignSelf: 'flex-start'}}
-                        onClick={() => setOnlyOpen(!filter)}>
+                        onClick={() => {
+                            setLastDone(null)
+                            setOnlyOpen(!filter)
+                        }}>
                         {t('personalChecks.onlyOpen')} ({remaining.length})
+                    </Button>
+                )}
+                {filter && lastDone && areas.some(a => a.id === lastDone) && done(lastDone) && (
+                    <Button
+                        type="button"
+                        sx={{
+                            minHeight: 44,
+                            alignSelf: 'flex-start',
+                            textAlign: 'left',
+                            overflowWrap: 'anywhere',
+                        }}
+                        onClick={() => {
+                            restoreFocus.current = lastDone
+                            update(lastDone, false)
+                        }}>
+                        {t('personalChecks.undo', {task: t(`personalChecks.${lastDone}` as const)})}
                     </Button>
                 )}
                 {filter && !remaining.length && (
@@ -110,8 +144,7 @@ export function PersonalChecklist({
                                                 : filterButton.current
                                             focus?.focus()
                                         }
-                                        setChanges(prev => ({...prev, [id]: checked}))
-                                        if (!checks.write(id, checked)) setFailed(true)
+                                        update(id, checked)
                                     }}
                                 />
                             }

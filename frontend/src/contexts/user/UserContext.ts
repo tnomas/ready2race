@@ -29,6 +29,7 @@ export type AuthenticatedUser = {
     accessContext?: AccessContext
     /** In einer Veranstaltung: ihre aktivierten Apps (ADR-0125, `EventUserScope`); fehlt = alle. */
     activeApps?: readonly EventAppKey[]
+    challengeEvent?: boolean
     /** Die Ausrichter, für die das Konto in der Verwaltung arbeiten kann (ADR-0127). */
     organizers: OrganizerOption[]
     /** Der Ausrichter der Verwaltung: bei genau einem dieser, bei mehreren die Auswahl, sonst keiner. */
@@ -48,6 +49,7 @@ export type AnonymousUser = {
     checkPrivilege: (privilege: Privilege) => false
     /** In einer Veranstaltung: ihre aktivierten Apps (ADR-0125, `EventUserScope`); fehlt = alle. */
     activeApps?: readonly EventAppKey[]
+    challengeEvent?: boolean
 }
 
 export type User = AuthenticatedUser | AnonymousUser

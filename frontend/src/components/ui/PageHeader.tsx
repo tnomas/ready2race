@@ -69,6 +69,12 @@ export const PageHeader = ({
     const narrow = useMediaQuery(theme.breakpoints.down('sm'))
     const crumbs = breadcrumbs ? finalizeTrail(breadcrumbs) : []
 
+    // Den aktuellen Seitennamen nicht unmittelbar über derselben Überschrift wiederholen.
+    const path =
+        narrow || (typeof title === 'string' && crumbs[crumbs.length - 1]?.label === title.trim())
+            ? crumbs.slice(0, -1)
+            : crumbs
+
     return (
         <Box
             component={'header'}
@@ -86,7 +92,7 @@ export const PageHeader = ({
                         '& .MuiBreadcrumbs-li': {minWidth: 0, maxWidth: '100%'},
                         '& .MuiBreadcrumbs-separator': {mx: 0.75},
                     }}>
-                    {(narrow ? crumbs.slice(0, -1) : crumbs).map((crumb, index) =>
+                    {path.map((crumb, index) =>
                         crumb.current || !crumb.link ? (
                             <Typography
                                 key={index}
@@ -110,16 +116,16 @@ export const PageHeader = ({
                 </Breadcrumbs>
             )}
             <Stack
-                direction="row"
                 flexWrap="wrap"
-                alignItems="center"
+                alignItems={{xs: 'stretch', sm: 'center'}}
+                direction={{xs: 'column', sm: 'row'}}
                 justifyContent={'space-between'}
                 gap={1.5}>
                 <Stack
                     direction={'row'}
                     alignItems={'flex-start'}
                     gap={1}
-                    sx={{flex: '1 1 auto', minWidth: {xs: '6rem', sm: '14rem'}}}>
+                    sx={{flex: {xs: '0 1 auto', sm: '1 1 18rem'}, minWidth: 0, maxWidth: '100%'}}>
                     {back && (
                         <IconButtonLink
                             to={back.to}
@@ -132,10 +138,19 @@ export const PageHeader = ({
                         </IconButtonLink>
                     )}
                     <Box sx={{minWidth: 0}}>
-                        <Stack direction={'row'} alignItems={'center'} flexWrap={'wrap'} gap={1}>
+                        <Stack
+                            direction={{xs: 'column', sm: 'row'}}
+                            alignItems={{xs: 'flex-start', sm: 'center'}}
+                            flexWrap={'wrap'}
+                            gap={{xs: 0.75, sm: 1}}>
                             <Typography
                                 variant={'h1'}
-                                sx={{overflowWrap: 'anywhere', letterSpacing: '-0.018em'}}>
+                                sx={{
+                                    overflowWrap: 'anywhere',
+                                    letterSpacing: '-0.018em',
+                                    textWrap: 'balance',
+                                    maxWidth: '100%',
+                                }}>
                                 {title}
                             </Typography>
                             {meta && (
@@ -180,8 +195,15 @@ export const PageHeader = ({
                         gap={1}
                         sx={{
                             ...headerActions,
-                            width: 'auto',
-                            flex: {xs: '1 1 auto', sm: '0 1 auto'},
+                            alignItems: 'center',
+                            justifyContent: {xs: 'flex-start', sm: 'flex-end'},
+                            flex: '0 1 auto',
+                            '& > .MuiStack-root': {flexWrap: 'wrap', rowGap: 1},
+                            '& .MuiButton-root': {
+                                maxWidth: '100%',
+                                whiteSpace: 'normal',
+                                overflowWrap: 'anywhere',
+                            },
                         }}>
                         {actions}
                     </Stack>

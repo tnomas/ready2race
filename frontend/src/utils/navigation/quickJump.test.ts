@@ -126,6 +126,23 @@ describe('rankQuickJumpCompetitions', () => {
         competition('c12', '12', 'Mixed Vierer'),
     ]
 
+    it('springt nur bei aktivem Rundenbefehl aus der Durchführung direkt in die Planung', () => {
+        expect(rankQuickJumpCompetitions('Runden 10', 'e1', list, 'Teams')).toEqual([])
+        const [hit] = rankQuickJumpCompetitions('RUNDEN   JM4x', 'e1', list, 'Teams', 'Runden')
+        expect(hit.competitionId).toBe('c10')
+        expect(quickJumpTarget(hit, {eventId: 'e1', competitionTab: 'execution'}).search).toEqual({
+            tab: 'setup',
+        })
+        const [ordinary] = rankQuickJumpCompetitions(
+            'Runden',
+            'e1',
+            [competition('race', '3', 'Drei Runden')],
+            undefined,
+            'Runden',
+        )
+        expect(ordinary.roundsLabel).toBeUndefined()
+    })
+
     it('öffnet die Besetzung nur mit freigeschaltetem Suchbefehl und passendem Rennen', () => {
         expect(rankQuickJumpCompetitions('Teams 10', 'e1', list)).toEqual([])
         const [hit] = rankQuickJumpCompetitions('TEAMS 10', 'e1', list, 'Teams')

@@ -1,3 +1,4 @@
+import {canPlanRounds} from '../../pages/event/competitionPageLogic'
 import {readRegistrationGlobal} from '@authorization/privileges'
 import type {Slug} from '../../learn/help/catalog.ts'
 import {searchHelp} from '../../learn/help/search.ts'
@@ -193,6 +194,10 @@ const QuickJump = () => {
         [eventId, user, t],
     )
 
+    const roundsLabel =
+        canPlanRounds(user, user.challengeEvent) && sectionInputs.some(s => s.key === 'planning')
+            ? t('quickJump.rounds')
+            : undefined
     const teamsLabel = sectionInputs.some(s => s.key === 'registrations.participants')
         ? t('quickJump.teams')
         : undefined
@@ -224,6 +229,7 @@ const QuickJump = () => {
                           eventId,
                           competitions.data?.data ?? [],
                           teamsLabel,
+                          roundsLabel,
                       ),
             // Nur Treffer, die zum angezeigten Suchbegriff gehören (sonst flackert beim Tippen
             // das Ergebnis des vorigen Begriffs auf).
@@ -253,6 +259,7 @@ const QuickJump = () => {
         input,
         sectionInputs,
         teamsLabel,
+        roundsLabel,
         searchSettings,
         settingsCarryHere,
         loadCompetitions,
@@ -390,7 +397,8 @@ const QuickJump = () => {
                                 {option.kind === 'competition' ? (
                                     <>
                                         <Box component={'span'} sx={{fontWeight: 600}}>
-                                            {option.teamsLabel && option.teamsLabel + ' · '}
+                                            {(option.teamsLabel || option.roundsLabel) &&
+                                                (option.teamsLabel ?? option.roundsLabel) + ' · '}
                                             {option.identifier}
                                         </Box>
                                         {option.shortName && ` · ${option.shortName}`}
@@ -427,7 +435,11 @@ const QuickJump = () => {
                     {...params}
                     inputRef={inputRef}
                     placeholder={
-                        teamsLabel && open ? t('quickJump.teamsHint') : t('quickJump.placeholder')
+                        open && roundsLabel
+                            ? t(teamsLabel ? 'quickJump.actionsHint' : 'quickJump.roundsHint')
+                            : teamsLabel && open
+                              ? t('quickJump.teamsHint')
+                              : t('quickJump.placeholder')
                     }
                     slotProps={{
                         htmlInput: {

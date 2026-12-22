@@ -80,6 +80,9 @@ export type CompetitionTabContext = {
     timingActive?: boolean
 }
 
+export const canPlanRounds = (viewer: CompetitionTabViewer, challengeEvent: boolean | undefined) =>
+    challengeEvent === false && viewer.checkPrivilege(updateCompetitionGlobal)
+
 const readRegistrationAnyScope: Privilege = {action: 'READ', resource: 'REGISTRATION', scope: 'OWN'}
 
 /**
@@ -105,7 +108,7 @@ export function visibleCompetitionTabs(
                 can(readRegistrationGlobal) ||
                 context.registrationState !== 'CLOSED'),
         teams: can(readRegistrationGlobal),
-        setup: work(updateCompetitionGlobal),
+        setup: canPlanRounds(viewer, context.challengeEvent),
         timing: work(updateTimingGlobal) && context.timingActive !== false,
         // Ersatzleute trägt man in der Durchführung ein; wer nur sie darf (Meldestelle), sieht den
         // Reiter ohne die Renntag-Aktionen (R-21, `canExecute` in der Durchführung).

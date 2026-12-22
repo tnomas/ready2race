@@ -187,3 +187,30 @@ it('meldet nur neu entstandene Überschneidungen mit festen Läufen, ohne den St
         }),
     ).toEqual([])
 })
+
+it('warnt beim Verschieben über Mitternacht vor dem ersten Lauf des Folgetags', () => {
+    const state = begin([
+        {...runs[0], time: '2027-04-04T23:55', durationMinutes: 5},
+        {...runs[1], time: '2027-04-05T00:05'},
+    ])
+    const shift = (minutes: number) =>
+        practiceHeatConflicts(exercise(state, {type: 'delay', minutes}))
+    expect(shift(5)).toEqual([])
+    expect(shift(10)).toMatchObject([{run: {id: '0'}, item: {id: '1'}}])
+})
+it('berücksichtigt eine frühere Verschiebung vor der Auswahl, ohne gemeinsam verschobene Läufe zu melden', () => {
+    const delayed = exercise(begin(runs), {type: 'delay', minutes: 15})
+    expect(practiceHeatConflicts(delayed)).toEqual([])
+    const selected = exercise(delayed, {type: 'select', index: 1})
+    expect(practiceHeatConflicts(exercise(selected, {type: 'delay', minutes: 10}))).toMatchObject([
+        {run: {id: '1'}, item: {id: '0'}},
+    ])
+})
+
+it('erkennt den Konflikt auch beim Zurücksetzen nur des zweiten Starts', () => {
+    const delayed = exercise(begin(runs), {type: 'delay', minutes: 5})
+    const selected = exercise(delayed, {type: 'select', index: 1})
+    expect(practiceHeatConflicts(exercise(selected, {type: 'delay', minutes: 0}))).toMatchObject([
+        {run: {id: '1'}, item: {id: '0'}},
+    ])
+})

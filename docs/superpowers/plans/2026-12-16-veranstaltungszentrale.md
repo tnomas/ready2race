@@ -254,3 +254,35 @@ Die Übung öffnet auf dem Handy im Vollbild mit umbrechenden Aktionen. Beim Ver
 Schließen und Neustart fragen bei Fortschritt nach, auch bei ausstehender Zielbestätigung. Der Stand ist lokal im Dialog und übersteht keinen Seitenneustart. Keine Änderung an der echten Zeitnahme oder Datenbank.
 
 3081 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Prüfung auf echten Geräten, stabile Bootskennungen und konkurrierende Schreibvorgänge bleiben offen. Weiter mit Rundenplanung (6), Suche (8) und Schnellaktionen (9).
+
+### 21.12.2026 · Rundenplanung, Suche und Schnellaktionen (6, 8, 9)
+
+„Von“ und „Nach“ filtern in derselben Auswahl nach Herkunft oder Ziel. So lässt sich zum Beispiel für das B-Finale prüfen, welche Plätze aus den Vorläufen dorthin führen. Die Reihenfolge und manuelle Setzung bleiben erhalten. Auf dem Handy stehen die beiden Rundenschaltflächen untereinander.
+
+„Runden 10“ oder „Runden JM4x“ öffnet aus dem Schnellsprung direkt die Rundenplanung. Der Befehl nutzt das Planungsrecht der Wettkampfseite und die bereits geladene Veranstaltung. Bei Challenges, unbekanntem Veranstaltungstyp und reinem Lesezugriff bleibt er aus.
+
+3084 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Migration. Eine Geräteprüfung und der Vergleich über mehr als zwei Runden bleiben offen. Weiter mit Jahresübernahme und Vorlagen (12), anschließend Hilfe und Onboarding (13).
+
+### 21.12.2026 · Jahresübernahme und Hilfe (12, 13)
+
+Die Vorlage bietet alle bisherigen Apps einzeln und zusammen an. Die Auswahl öffnet auf dem Handy im Vollbild. Im Entwurf werden Jahreszahlen der übernommenen Beschreibung zum Prüfen angezeigt. Der Text bleibt unverändert. Ein eigener durchsuchbarer Hilfeartikel erklärt die Jahresübernahme und die anschließende Einrichtung in drei Sprachen.
+
+3087 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Dialogprüfung öffnete nur einen Entwurf. Keine Migration und keine Übernahme echter Daten. Die direkte Übernahme ausgewählter Wettkämpfe und Runden aus der Vorveranstaltung bleibt offen. Weiter in der bestätigten Reihenfolge mit dem Cockpit (1) und der mobilen Prüfung der Seitenköpfe (2).
+
+### 21.12.2026 · Cockpit und Seitenköpfe (1, 2)
+
+Die Bereiche im Regattabüro folgen einem gleichmäßigen Raster. Auf schmalen Bildschirmen stehen Status und Aktionen unter dem Titel. Die Navigation wiederholt den identischen Seitentitel nicht mehr. Die Fachlogik bleibt unverändert.
+
+3087 Tests in 266 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome den gemeinsamen Seitenkopf mit langem Titel, zwei Statusanzeigen und zwei Aktionen bei 320, 375, 600, 768 und 1366 Pixeln geprüft. Kein horizontaler Überlauf, Schaltflächen mindestens 44 Pixel hoch. Keine Abnahme des gesamten Cockpits mit realen Rollen oder physischen Geräten. Weiter mit persönlichen Arbeitsplätzen (7) und Wettkampftag (10).
+
+### 22.12.2026 · Persönliche Arbeitsplätze und Wettkampftag (7, 10)
+
+Im Filter für offene Aufgaben lässt sich die zuletzt abgehakte Aufgabe direkt wieder öffnen. Der Tastaturfokus kehrt zur Aufgabe zurück. Die Aktion entfällt bei einer Änderung derselben Aufgabe in einem anderen Fenster. „Mein Event“ zeigt neben bisheriger und neuer Startzeit auch den Betrag der Verschiebung in Stunden, Minuten und Sekunden.
+
+3088 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Migration. Offen bleiben geräteübergreifende Aufgaben und die Prüfung auf physischen Geräten. Weiter mit Zuschauererlebnis (11), Generalprobe (4) und Konfliktplanung (3).
+
+### 22.12.2026 · Zuschauer, Generalprobe und Konflikte (11, 4, 3)
+
+Programm und Live-Liste übernehmen die Favoriten derselben Veranstaltung aus anderen Fenstern des Browsers. Wird der letzte Stern entfernt, zeigt der Filter wieder alle Läufe. In der Generalprobe berücksichtigt die Warnung auch unveränderte wartende Läufe vor der Auswahl und am Folgetag sowie teilweise zurückgenommene Verschiebungen. Parallel geplante Läufe bleiben zulässig.
+
+3092 Frontendtests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Fensterprüfung nutzte simulierte Speicherereignisse. Keine Änderung der echten Zeitplanung. Offen bleiben geräteübergreifende Favoriten, die Prüfung auf physischen Geräten und stabile Bootskennungen. Weiter mit Ausfallsicherheit (5), Rundenplanung (6) und Suche (8).

@@ -70,6 +70,7 @@ export type QuickJumpSettingOption = {
 
 export type QuickJumpCompetitionOption = {
     teamsLabel?: string
+    roundsLabel?: string
     kind: 'competition'
     id: string
     eventId: string
@@ -229,15 +230,14 @@ export function rankQuickJumpCompetitions(
     eventId: string,
     competitions: readonly QuickJumpCompetitionInput[],
     teamsLabel?: string,
+    roundsLabel?: string,
 ): QuickJumpCompetitionOption[] {
     if (normalizeQuickJumpText(query) === '') return []
     const words = query.trim().split(/\s+/)
-    const teamSearch =
-        teamsLabel &&
-        words.length > 1 &&
-        normalizeQuickJumpText(words[0]) === normalizeQuickJumpText(teamsLabel)
-            ? words.slice(1).join(' ')
-            : null
+    const command = [teamsLabel, roundsLabel].find(
+        label => label && normalizeQuickJumpText(words[0]) === normalizeQuickJumpText(label),
+    )
+    const term = command && words.length > 1 ? words.slice(1).join(' ') : null
     const ranked: {item: QuickJumpCompetitionOption; rank: number}[] = []
     const sorted = [...competitions].sort((a, b) =>
         compareIdentifiers(a.properties.identifier, b.properties.identifier),
@@ -252,9 +252,9 @@ export function rankQuickJumpCompetitions(
             `${identifier} ${name}`,
         ]
         const direct = quickJumpMatchRank(query, fields)
-        const actionRank = teamSearch ? quickJumpMatchRank(teamSearch, fields) : null
+        const actionRank = term ? quickJumpMatchRank(term, fields) : null
         const rank = actionRank ?? direct
-        const action = actionRank !== null ? teamsLabel : undefined
+        const action = actionRank !== null ? command : undefined
         if (rank === null) continue
         ranked.push({
             rank,
@@ -266,7 +266,11 @@ export function rankQuickJumpCompetitions(
                 identifier,
                 shortName,
                 name,
-                ...(action ? {teamsLabel: action} : {}),
+                ...(action
+                    ? action === roundsLabel
+                        ? {roundsLabel: action}
+                        : {teamsLabel: action}
+                    : {}),
                 label: [action, identifier, shortName, name].filter(Boolean).join(' · '),
             },
         })
@@ -399,11 +403,13 @@ export function quickJumpTarget(
             return {
                 to: '/event/$eventId/competition/$competitionId',
                 params: {eventId: option.eventId, competitionId: option.competitionId},
-                search: option.teamsLabel
-                    ? competitionTabSearch('teams')
-                    : context?.competitionTab !== undefined && context.eventId === option.eventId
-                      ? competitionTabSearch(context.competitionTab)
-                      : {},
+                search: option.roundsLabel
+                    ? competitionTabSearch('setup')
+                    : option.teamsLabel
+                      ? competitionTabSearch('teams')
+                      : context?.competitionTab !== undefined && context.eventId === option.eventId
+                        ? competitionTabSearch(context.competitionTab)
+                        : {},
             }
         case 'event':
             return {to: '/event/$eventId', params: {eventId: option.eventId}, search: {}}

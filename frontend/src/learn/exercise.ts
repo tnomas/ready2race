@@ -222,33 +222,41 @@ export function hasPracticeProgress(state: Exercise) {
     )
 }
 
-/** Bereits aufgerufene Läufe verschieben sich nicht mit. Nur neue Überschneidungen melden. */
+/** Auch vor der Auswahl und am Folgetag bleiben wartende Läufe an ihrer Zeit. */
 export function practiceHeatConflicts(state: Exercise) {
     const current = state.runs[state.index]
     if (current?.phase !== 'waiting') return []
-    const fixed = state.runs.flatMap(run => {
-        if (run.phase !== 'called' && run.phase !== 'running') return []
-        const start = Date.parse(run.time) + run.delay * 60000
+    const candidates = state.runs.slice(state.index).filter(run => affectedByDelay(run, current))
+    if (!state.runs.some(run => run.delay)) return []
+    const fixed = state.runs.flatMap((run, index) => {
+        const unchanged =
+            run.phase === 'waiting' && (index < state.index || !affectedByDelay(run, current))
+        if (!unchanged && run.phase !== 'called' && run.phase !== 'running') return []
+        const planned = Date.parse(run.time)
+        const start = planned + run.delay * 60000
+        const duration = Math.max(run.elapsed * 1000, (run.durationMinutes ?? 0) * 60000)
         return [
             {
                 id: run.id,
                 label: run.label,
                 start,
-                end: start + Math.max(run.elapsed * 1000, (run.durationMinutes ?? 0) * 60000),
+                end: start + duration,
+                original: {start: planned, end: planned + duration},
+                delay: run.delay,
             },
         ]
     })
     if (!fixed.length) return []
-    return state.runs.slice(state.index).flatMap(run => {
-        if (!run.delay || !affectedByDelay(run, current)) return []
+    return candidates.flatMap(run => {
         const original = Date.parse(run.time)
         const start = original + run.delay * 60000
         const duration = Math.max(0, run.durationMinutes ?? 0) * 60000
         return fixed
             .filter(
                 item =>
+                    run.delay !== item.delay &&
                     intersects({start, end: start + duration}, item) &&
-                    !intersects({start: original, end: original + duration}, item),
+                    !intersects({start: original, end: original + duration}, item.original),
             )
             .map(item => ({run, item, start}))
     })

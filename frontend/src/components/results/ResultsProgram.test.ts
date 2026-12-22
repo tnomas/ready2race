@@ -81,3 +81,29 @@ it('sucht über mehrere Felder und Pausen, ohne die Favoriten zu verändern', ()
         view.unmount()
     }
 })
+
+it('gleicht Favoriten zwischen Fenstern ab und löst den Filter nach dem letzten Stern', () => {
+    const store = browserStore()
+    const favourites = liveFavourites('fenster', store)
+    const notify = (key: string | null) =>
+        fireEvent(window, Object.assign(new Event('storage'), {key, storageArea: store}))
+    const view = render(createElement(ResultsProgram, {eventId: 'fenster'}))
+    try {
+        const stars = () => view.getAllByRole('button', {name: 'liveFavourites.star'})
+        favourites.write(new Set(['B']))
+        notify(liveFavourites('anderes', store).key)
+        expect(stars()[1].getAttribute('aria-pressed')).toBe('false')
+        notify(favourites.key)
+        expect(stars()[1].getAttribute('aria-pressed')).toBe('true')
+        favourites.write(new Set(['A', 'B']))
+        fireEvent.click(stars()[1])
+        expect(favourites.read()).toEqual(new Set(['A']))
+        fireEvent.click(view.getByRole('button', {name: 'liveFavourites.title (2)'}))
+        expect(view.queryByText('Pause')).toBeNull()
+        favourites.write(new Set())
+        notify(null)
+        expect(view.getByText('Pause')).toBeTruthy()
+    } finally {
+        view.unmount()
+    }
+})

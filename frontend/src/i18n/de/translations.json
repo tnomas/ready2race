@@ -78,6 +78,7 @@
     "hint": "Stern antippen: Der Wettkampf steht dann unter „Nur Favoriten“."
   },
   "personalChecks": {
+    "undo": "Wieder öffnen – {{task}}",
     "onlyOpen": "Nur offene Aufgaben",
     "allDone": "Alle Aufgaben erledigt.",
     "title": "Meine Checkliste · {{done}} von {{total}} erledigt",
@@ -624,6 +625,9 @@
     }
   },
   "quickJump": {
+    "rounds": "Runden",
+    "roundsHint": "Runden 10",
+    "actionsHint": "Teams 10 oder Runden 10",
     "teams": "Teams",
     "teamsHint": "Teams + Rennnummer, z. B. Teams 10",
     "label": "Schnellsprung",
@@ -7538,6 +7542,8 @@
     "probeInfo": "Was bedeutet „Zeitplan proben“?"
   },
   "progression": {
+    "fromEntry": "Von {{name}}",
+    "toEntry": "Nach {{name}}",
     "groupTitle": "Wege in die nächste Runde",
     "groupNumber": "Gruppe {{number}}",
     "allGroups": "Alle Ausgangsgruppen",
@@ -7565,7 +7571,7 @@
     "discardHint": "Alle Übungszeiten und Verschiebungen gehen verloren. Der echte Zeitplan bleibt unverändert.",
     "resume": "Übung fortsetzen",
     "end": "Übung beenden",
-    "fixedHeats": "Neue Überschneidungen mit aufgerufenen oder laufenden Läufen ({{total}})",
+    "fixedHeats": "Neue Überschneidungen mit Läufen, die ihre Startzeit behalten ({{total}})",
     "fixedHint": "Diese Läufe behalten ihre Startzeit. Prüfe, ob parallele Starts möglich sind.",
     "forecast": "Mögliche Überschneidungen mit dem Programm · {{total}}",
     "count": "{{done}} von {{total}} Läufen geübt",
