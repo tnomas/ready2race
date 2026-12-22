@@ -17,6 +17,8 @@ import de.lambda9.ready2race.backend.app.material.control.MaterialRecipientRepo.
 import de.lambda9.ready2race.backend.app.material.control.MaterialTypeRepo
 import de.lambda9.ready2race.backend.app.material.control.toRecord
 import de.lambda9.ready2race.backend.app.material.entity.MaterialError
+import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationResponseRequest
+import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDecisionRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDemandRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferOrigin
@@ -24,8 +26,10 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.app.organizer.control.OrganizerRepo
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse.Companion.noData
+import de.lambda9.ready2race.backend.database.generated.tables.records.EventHasMaterialProviderRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.MaterialOfferRecord
 import de.lambda9.tailwind.core.KIO
+import de.lambda9.ready2race.backend.kio.onFalseFail
 import de.lambda9.tailwind.core.extensions.kio.onNullFail
 import de.lambda9.tailwind.core.extensions.kio.orDie
 import de.lambda9.tailwind.core.extensions.kio.traverse
@@ -46,7 +50,7 @@ object MaterialPartiesService {
             KIO.ok(offer)
         }
 
-    /** Der Ausrichter ändert und löscht nur seinen eigenen Bedarf, solange er wartet oder abgelehnt ist. */
+    /** Der Ausrichter ändert nur seinen eigenen Bedarf, solange er wartet oder abgelehnt ist. */
     private fun demandOf(eventId: UUID, providerId: UUID, offerId: UUID): App<MaterialError, MaterialOfferRecord> =
         KIO.comprehension {
             val offer = !offerOf(eventId, providerId, offerId)
@@ -55,6 +59,126 @@ object MaterialPartiesService {
             ) { MaterialError.DemandNotChangeable }
             KIO.ok(offer)
         }
+
+    /** An einen Anbieter, der abgelehnt hat (oder nicht eingeladen ist), geht kein Bedarf. */
+    private fun requireOpenInvitation(eventId: UUID, providerId: UUID): App<MaterialError, Unit> = KIO.comprehension {
+        val invitation = !EventHasMaterialProviderRepo.get(eventId, providerId).orDie().onNullFail { MaterialError.NotInvited }
+        !KIO.failOn(invitation.status == MaterialInvitationStatus.DECLINED.name) { MaterialError.InvitationNotAccepted }
+        KIO.unit
+    }
+
+    // -------------------------------------------------------------------
+    // Einladung
+    // -------------------------------------------------------------------
+
+    /**
+     * Der Ausrichter lädt den Anbieter ein: Die Einladung wartet auf seine Antwort, er bekommt Post.
+     * Ein zweites Einladen ändert nichts, solange die Einladung wartet oder angenommen ist; nach einer
+     * Ablehnung fragt es neu (wieder `INVITED`, neuer Text, neue Mail).
+     */
+    fun invite(
+        eventId: UUID,
+        providerId: UUID,
+        message: String?,
+        userId: UUID,
+    ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
+        !EventRepo.exists(eventId).orDie().onFalseFail { MaterialError.EventNotFound }
+        // Sonst schlägt erst der Fremdschlüssel zu - als 500 statt als 404.
+        !MaterialProviderRepo.get(providerId).orDie().onNullFail { MaterialError.ProviderNotFound }
+
+        val text = message?.trim()?.takeIf { it.isNotEmpty() }
+        val now = LocalDateTime.now()
+        val existing = !EventHasMaterialProviderRepo.get(eventId, providerId).orDie()
+        when {
+            existing == null -> !EventHasMaterialProviderRepo.create(
+                EventHasMaterialProviderRecord(
+                    event = eventId,
+                    materialProvider = providerId,
+                    requestsClosed = false,
+                    status = MaterialInvitationStatus.INVITED.name,
+                    message = text,
+                    createdAt = now,
+                    createdBy = userId,
+                    updatedAt = now,
+                    updatedBy = userId,
+                )
+            ).orDie()
+
+            existing.status == MaterialInvitationStatus.DECLINED.name -> !EventHasMaterialProviderRepo.update(eventId, providerId) {
+                status = MaterialInvitationStatus.INVITED.name
+                this.message = text
+                respondedAt = null
+                respondedBy = null
+                responseNote = null
+                // Die Einladung gilt ab jetzt: "eingeladen am" und der Empfänger der Antwort.
+                createdAt = now
+                createdBy = userId
+                updatedAt = now
+                updatedBy = userId
+            }.orDie()
+
+            else -> return@comprehension noData
+        }
+
+        val provider = !MaterialProviderRepo.get(providerId).orDie()
+        val recipients = !providerRecipients(providerId)
+        !send(eventId, EmailTemplateKey.MATERIAL_INVITATION, recipients) { organizerName, eventName ->
+            listOf(
+                EmailTemplatePlaceholder.SENDER to organizerName,
+                EmailTemplatePlaceholder.PROVIDER to (provider?.name ?: "-"),
+                EmailTemplatePlaceholder.EVENT to eventName,
+                EmailTemplatePlaceholder.DETAILS to details(text),
+            )
+        }
+        noData
+    }
+
+    /**
+     * Der Anbieter nimmt die Einladung an oder lehnt sie ab. Beantwortet wird nur, was wartet. Mit der
+     * Ablehnung sind auch seine wartenden Bedarfe abgelehnt; der Ausrichter kann später erneut einladen.
+     */
+    fun answerInvitation(
+        eventId: UUID,
+        providerId: UUID,
+        request: MaterialInvitationResponseRequest,
+        userId: UUID,
+    ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
+        val invitation = !EventHasMaterialProviderRepo.get(eventId, providerId).orDie().onNullFail { MaterialError.NotInvited }
+        !KIO.failOn(invitation.status != MaterialInvitationStatus.INVITED.name) { MaterialError.InvitationAnswered }
+
+        val now = LocalDateTime.now()
+        val note = request.note?.trim()?.takeIf { it.isNotEmpty() }
+        !EventHasMaterialProviderRepo.update(eventId, providerId) {
+            status = (if (request.accept) MaterialInvitationStatus.ACCEPTED else MaterialInvitationStatus.DECLINED).name
+            respondedAt = now
+            respondedBy = userId
+            responseNote = note
+            updatedAt = now
+            updatedBy = userId
+        }.orDie()
+
+        if (request.accept) {
+            // Mit der Annahme werden Angebote sichtbar, die schon aktiv sind (Kopie in eine Testveranstaltung).
+            EventChangeMarker.bump(eventId)
+        } else {
+            !MaterialOfferRepo.declineProposed(eventId, providerId, note, userId, now).orDie()
+        }
+
+        val provider = !MaterialProviderRepo.get(providerId).orDie()
+        val recipients = !organizerRecipients(eventId, invitation.createdBy)
+        !send(
+            eventId,
+            if (request.accept) EmailTemplateKey.MATERIAL_INVITATION_ACCEPTED else EmailTemplateKey.MATERIAL_INVITATION_DECLINED,
+            recipients,
+        ) { _, eventName ->
+            listOf(
+                EmailTemplatePlaceholder.PROVIDER to (provider?.name ?: "-"),
+                EmailTemplatePlaceholder.EVENT to eventName,
+                EmailTemplatePlaceholder.DETAILS to details(note),
+            )
+        }
+        noData
+    }
 
     // -------------------------------------------------------------------
     // Bedarf des Ausrichters
@@ -66,8 +190,7 @@ object MaterialPartiesService {
         request: MaterialOfferDemandRequest,
         userId: UUID,
     ): App<MaterialError, ApiResponse.Created> = KIO.comprehension {
-        val invited = !EventHasMaterialProviderRepo.exists(eventId, providerId).orDie()
-        !KIO.failOn(!invited) { MaterialError.NotInvited }
+        !requireOpenInvitation(eventId, providerId)
         // Sonst schlägt erst der Fremdschlüssel zu - als 500 statt als 404.
         !MaterialTypeRepo.get(request.materialType).orDie().onNullFail { MaterialError.TypeNotFound }
 
@@ -93,6 +216,7 @@ object MaterialPartiesService {
         userId: UUID,
     ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
         val offer = !demandOf(eventId, providerId, offerId)
+        !requireOpenInvitation(eventId, providerId)
         !MaterialTypeRepo.get(request.materialType).orDie().onNullFail { MaterialError.TypeNotFound }
 
         val typeTaken = !MaterialOfferRepo.existsByType(eventId, providerId, request.materialType, excludingId = offerId).orDie()
@@ -118,13 +242,31 @@ object MaterialPartiesService {
         noData
     }
 
+    /**
+     * Der Ausrichter zieht seinen Bedarf zurück. Wartend oder abgelehnt: ohne Weiteres. Zugesagt (ein
+     * aktives Angebot aus seinem Bedarf): nur, solange kein Verein darauf angefragt hat - zurückgezogene
+     * Anfragen zählen nicht und fallen mit dem Angebot weg. Der Anbieter bekommt dann Post, und weil
+     * Vereine das Angebot schon sehen konnten, bumpt der Änderungsmarker.
+     */
     fun deleteDemand(
         eventId: UUID,
         providerId: UUID,
         offerId: UUID,
     ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
-        !demandOf(eventId, providerId, offerId)
+        val offer = !offerOf(eventId, providerId, offerId)
+        !KIO.failOn(offer.origin != MaterialOfferOrigin.ORGANIZER.name) { MaterialError.DemandNotChangeable }
+
+        val confirmed = offer.status == MaterialOfferStatus.ACTIVE.name
+        if (confirmed) {
+            val requested = !MaterialOfferRepo.hasLiveRequests(offerId).orDie()
+            !KIO.failOn(requested) { MaterialError.DemandHasRequests }
+        }
         !MaterialOfferRepo.delete(offerId).orDie()
+
+        if (confirmed) {
+            EventChangeMarker.bump(eventId)
+            !notifyProviderOfWithdrawnDemand(eventId, providerId, offer)
+        }
         noData
     }
 
@@ -145,6 +287,7 @@ object MaterialPartiesService {
         userId: UUID,
     ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
         val offer = !offerOf(eventId, providerId, offerId)
+        !MaterialService.requireAccepted(eventId, providerId)
         !KIO.failOn(offer.status != MaterialOfferStatus.PROPOSED.name) { MaterialError.OfferNotProposed }
 
         val now = LocalDateTime.now()
@@ -245,6 +388,24 @@ object MaterialPartiesService {
                     EmailTemplatePlaceholder.DETAILS to details(
                         demandLine(offer.requestedCount ?: offer.plannedCount ?: 0, type?.name ?: "?"),
                         offer.organizerNote,
+                    ),
+                )
+            }
+        }
+
+    private fun notifyProviderOfWithdrawnDemand(eventId: UUID, providerId: UUID, offer: MaterialOfferRecord): App<Nothing, Unit> =
+        KIO.comprehension {
+            val provider = !MaterialProviderRepo.get(providerId).orDie()
+            val type = !MaterialTypeRepo.get(offer.materialType).orDie()
+            val recipients = !providerRecipients(providerId)
+            send(eventId, EmailTemplateKey.MATERIAL_DEMAND_WITHDRAWN, recipients) { organizerName, eventName ->
+                listOf(
+                    EmailTemplatePlaceholder.SENDER to organizerName,
+                    EmailTemplatePlaceholder.PROVIDER to (provider?.name ?: "-"),
+                    EmailTemplatePlaceholder.EVENT to eventName,
+                    EmailTemplatePlaceholder.DETAILS to details(
+                        demandLine(offer.plannedCount ?: 0, type?.name ?: "?", offer.requestedCount),
+                        offer.priceText,
                     ),
                 )
             }

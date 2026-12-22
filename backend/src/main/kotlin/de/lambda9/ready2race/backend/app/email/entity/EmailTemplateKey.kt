@@ -21,5 +21,8 @@ enum class EmailTemplateKey {
     MATERIAL_DEMAND_ACCEPTED,
     MATERIAL_DEMAND_DECLINED,
 
+    /** Der Ausrichter zieht einen zugesagten Bedarf zurück; geht an den Anbieter. */
+    MATERIAL_DEMAND_WITHDRAWN,
+
     PARTICIPANT_ACCOUNT_LINK,
 }

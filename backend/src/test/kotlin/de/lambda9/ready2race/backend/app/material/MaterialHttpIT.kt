@@ -115,7 +115,7 @@ class MaterialHttpIT {
         !CompetitionPropertiesHasMaterialTypeRepo.create(
             listOf(CompetitionPropertiesHasMaterialTypeRecord(competitionProperties = seeded.propertiesId, materialType = typeBoat, count = 1))
         )
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val offerId = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeBoat, "55 €", 3, 30), userId)
                 as ApiResponse.Created
@@ -169,7 +169,7 @@ class MaterialHttpIT {
         val foreign = (!MaterialService.addProvider(provider("Fremder Anbieter"), userId) as ApiResponse.Created).id
         val typeBoat =
             (!MaterialService.addType(MaterialTypeRequest("C4x+", MaterialCategory.BOAT, null), userId) as ApiResponse.Created).id
-        listOf(own, foreign).forEach { !MaterialService.inviteProvider(seeded.eventId, it, userId) }
+        listOf(own, foreign).forEach { !inviteAccepted(seeded.eventId, it, userId) }
         val foreignItem = (
             !MaterialService.addItem(foreign, MaterialItemRequest(typeBoat, 8, "Boot 8", null, MaterialItemStatus.ACTIVE), userId)
                 as ApiResponse.Created

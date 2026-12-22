@@ -67,7 +67,10 @@ sealed interface RequestContext {
         val id: UUID,
         val organizer: UUID,
         val published: Boolean,
-        /** Materialanbieter, die die Veranstaltung eingeladen hat. */
+        /**
+         * Materialanbieter, deren Einladung wartet oder angenommen ist (ADR-0142): Dort wirkt ihr OWN,
+         * sonst könnten sie nicht antworten. Nach einer Ablehnung nicht mehr.
+         */
         val invitedProviders: Set<UUID>,
     ) : RequestContext {
         override val organizerId: UUID get() = organizer

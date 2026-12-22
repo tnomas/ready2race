@@ -1,6 +1,7 @@
 package de.lambda9.ready2race.backend.app.eventInfo
 
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
+import de.lambda9.ready2race.backend.app.material.inviteAccepted
 import de.lambda9.ready2race.backend.app.competitionProperties.control.CompetitionPropertiesHasMaterialTypeRepo
 import de.lambda9.ready2race.backend.app.eventInfo.boundary.MyEventService
 import de.lambda9.ready2race.backend.app.eventRegistration.boundary.EventRegistrationService
@@ -70,7 +71,7 @@ class MyEventMaterialTest {
             )
         )
 
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val offerBoat = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeBoat, "45 €", 5, 30), userId)
                 as ApiResponse.Created
@@ -135,7 +136,7 @@ class MyEventMaterialTest {
         !CompetitionPropertiesHasMaterialTypeRepo.create(
             listOf(CompetitionPropertiesHasMaterialTypeRecord(competitionProperties = seeded.propertiesId, materialType = typeBoat, count = 1))
         )
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val offerBoat = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeBoat, null, 5, 30), userId)
                 as ApiResponse.Created

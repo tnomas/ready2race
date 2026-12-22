@@ -4,6 +4,7 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialCategory
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferOrigin
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
+import de.lambda9.ready2race.backend.app.material.entity.MaterialRequestStatus
 import de.lambda9.ready2race.backend.database.delete
 import de.lambda9.ready2race.backend.database.exists
 import de.lambda9.ready2race.backend.database.generated.tables.records.MaterialOfferRecord
@@ -50,6 +51,35 @@ object MaterialOfferRepo {
     /** Verhindert das Löschen eines Angebots, für das schon Anfragen bestehen. */
     fun hasRequests(offerId: UUID): JIO<Boolean> = Jooq.query {
         fetchExists(MATERIAL_REQUEST, MATERIAL_REQUEST.MATERIAL_OFFER.eq(offerId))
+    }
+
+    /**
+     * Anfragen, die noch zählen: alles außer zurückgezogenen. Solange es keine gibt, darf der Ausrichter
+     * einen zugesagten Bedarf zurückziehen (ADR-0142).
+     */
+    fun hasLiveRequests(offerId: UUID): JIO<Boolean> = Jooq.query {
+        fetchExists(
+            MATERIAL_REQUEST,
+            MATERIAL_REQUEST.MATERIAL_OFFER.eq(offerId).and(MATERIAL_REQUEST.STATUS.ne(MaterialRequestStatus.WITHDRAWN.name)),
+        )
+    }
+
+    /**
+     * Lehnt der Anbieter die Einladung ab, sind seine wartenden Bedarfe an der Veranstaltung mit
+     * abgelehnt - niemand könnte sie mehr beantworten.
+     */
+    fun declineProposed(eventId: UUID, providerId: UUID, note: String?, userId: UUID, now: java.time.LocalDateTime): JIO<Int> = Jooq.query {
+        update(MATERIAL_OFFER)
+            .set(MATERIAL_OFFER.STATUS, MaterialOfferStatus.DECLINED.name)
+            .set(MATERIAL_OFFER.PROVIDER_NOTE, note)
+            .set(MATERIAL_OFFER.DECIDED_AT, now)
+            .set(MATERIAL_OFFER.DECIDED_BY, userId)
+            .set(MATERIAL_OFFER.UPDATED_AT, now)
+            .set(MATERIAL_OFFER.UPDATED_BY, userId)
+            .where(MATERIAL_OFFER.EVENT.eq(eventId))
+            .and(MATERIAL_OFFER.MATERIAL_PROVIDER.eq(providerId))
+            .and(MATERIAL_OFFER.STATUS.eq(MaterialOfferStatus.PROPOSED.name))
+            .execute()
     }
 
     fun listForEventAndProvider(eventId: UUID, providerId: UUID): JIO<List<MaterialOfferDto>> = Jooq.query {

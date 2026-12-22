@@ -42,6 +42,9 @@ class MaterialErrorTest {
         MaterialError.OfferNotActive to ErrorCode.MATERIAL_OFFER_NOT_ACTIVE,
         MaterialError.OfferNotProposed to ErrorCode.MATERIAL_OFFER_NOT_PROPOSED,
         MaterialError.DemandNotChangeable to ErrorCode.MATERIAL_DEMAND_NOT_CHANGEABLE,
+        MaterialError.InvitationNotAccepted to ErrorCode.MATERIAL_INVITATION_NOT_ACCEPTED,
+        MaterialError.InvitationAnswered to ErrorCode.MATERIAL_INVITATION_ANSWERED,
+        MaterialError.DemandHasRequests to ErrorCode.MATERIAL_DEMAND_HAS_REQUESTS,
     )
 
     private val unexplained = listOf(

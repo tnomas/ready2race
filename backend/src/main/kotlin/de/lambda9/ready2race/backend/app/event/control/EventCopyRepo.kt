@@ -6,6 +6,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode
 import de.lambda9.ready2race.backend.app.event.entity.EventCopyDates
 import de.lambda9.ready2race.backend.app.event.entity.EventCopyPart
 import de.lambda9.ready2race.backend.app.event.entity.EventCopyPart.*
+import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationStatus
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferOrigin
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.calls.serialization.jsonMapper
 import de.lambda9.ready2race.backend.database.generated.tables.references.*
 import de.lambda9.tailwind.jooq.JIO
@@ -269,10 +272,50 @@ object EventCopyRepo {
                 }
             }
             if (+MATERIAL) {
-                copy(EVENT_HAS_MATERIAL_PROVIDER, EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(source)) {
-                    requestsClosed = false
+                // In eine Testveranstaltung reisen Einladungen und Angebote mit ihrem Zustand, damit sich
+                // proben lässt. In eine echte Kopie (Folgejahr) reisen sie als Frage an den Anbieter:
+                // Einladung INVITED, Angebote als Bedarf des Ausrichters (PROPOSED) - er sagt für das neue
+                // Jahr neu zu (ADR-0142). Was abgelehnt war, bleibt zurück; verschickt wird hier nichts.
+                if (plan.test) {
+                    copy(EVENT_HAS_MATERIAL_PROVIDER, EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(source)) {
+                        requestsClosed = false
+                    }
+                    copy(MATERIAL_OFFER, MATERIAL_OFFER.EVENT.eq(source))
+                } else {
+                    val declined = MaterialInvitationStatus.DECLINED.name
+                    copy(
+                        EVENT_HAS_MATERIAL_PROVIDER,
+                        EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(source).and(EVENT_HAS_MATERIAL_PROVIDER.STATUS.ne(declined)),
+                    ) {
+                        requestsClosed = false
+                        status = MaterialInvitationStatus.INVITED.name
+                        message = null
+                        respondedAt = null
+                        respondedBy = null
+                        responseNote = null
+                    }
+                    copy(
+                        MATERIAL_OFFER,
+                        MATERIAL_OFFER.EVENT.eq(source)
+                            .and(MATERIAL_OFFER.STATUS.ne(MaterialOfferStatus.DECLINED.name))
+                            .and(
+                                MATERIAL_OFFER.MATERIAL_PROVIDER.notIn(
+                                    DSL.select(EVENT_HAS_MATERIAL_PROVIDER.MATERIAL_PROVIDER)
+                                        .from(EVENT_HAS_MATERIAL_PROVIDER)
+                                        .where(EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(source))
+                                        .and(EVENT_HAS_MATERIAL_PROVIDER.STATUS.eq(declined))
+                                )
+                            ),
+                    ) {
+                        status = MaterialOfferStatus.PROPOSED.name
+                        origin = MaterialOfferOrigin.ORGANIZER.name
+                        // Was zuletzt galt, ist der Wunsch für das neue Jahr.
+                        requestedCount = plannedCount?.takeIf { it > 0 }
+                        providerNote = null
+                        decidedAt = null
+                        decidedBy = null
+                    }
                 }
-                copy(MATERIAL_OFFER, MATERIAL_OFFER.EVENT.eq(source))
             }
             // Team: die Zuweisungen an der Veranstaltung. Die eigene des Kopierenden bleibt zurück -
             // niemand weist sich selbst eine Rolle zu, auch nicht über eine Kopie.

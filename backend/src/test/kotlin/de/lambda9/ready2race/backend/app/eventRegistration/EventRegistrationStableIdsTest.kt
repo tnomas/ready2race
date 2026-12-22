@@ -1,6 +1,7 @@
 package de.lambda9.ready2race.backend.app.eventRegistration
 
 import de.lambda9.ready2race.backend.app.competitionRegistration.control.CompetitionRegistrationRepo
+import de.lambda9.ready2race.backend.app.material.inviteAccepted
 import de.lambda9.ready2race.backend.app.eventRegistration.boundary.EventRegistrationService
 import de.lambda9.ready2race.backend.app.material.boundary.MaterialService
 import de.lambda9.ready2race.backend.app.material.control.MaterialRequestRepo
@@ -67,7 +68,7 @@ class EventRegistrationStableIdsTest {
         val providerId = (!MaterialService.addProvider(provider(), materialUser) as ApiResponse.Created).id
         val typeId =
             (!MaterialService.addType(MaterialTypeRequest("C4x+", MaterialCategory.BOAT, null), materialUser) as ApiResponse.Created).id
-        !MaterialService.inviteProvider(seeded.eventId, providerId, materialUser)
+        !inviteAccepted(seeded.eventId, providerId, materialUser)
         val offerId = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeId, "45 €", 5, 30), materialUser)
                 as ApiResponse.Created

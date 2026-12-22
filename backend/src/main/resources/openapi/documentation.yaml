@@ -5669,7 +5669,17 @@ paths:
           format: uuid
     put:
       operationId: inviteMaterialProvider
-      description: Lädt einen Anbieter zur Veranstaltung ein. Idempotent - ein zweites Mal einladen ändert nichts. Braucht UPDATE EVENT GLOBAL und READ MATERIAL GLOBAL (wer einlädt, muss die Anbieter lesen dürfen); fehlt eines, 403.
+      description: >-
+        Lädt einen Anbieter zur Veranstaltung ein (ADR-0142): Die Einladung wartet auf seine Antwort (INVITED),
+        er bekommt eine Mail an Kontaktadresse und Konten. Braucht UPDATE EVENT. Der Rumpf darf fehlen; `message`
+        ist ein Text an den Anbieter. Ein zweites Einladen ändert nichts, solange die Einladung wartet oder
+        angenommen ist; nach einer Ablehnung fragt es neu (wieder INVITED, neue Mail).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialInvitationRequest'
       responses:
         204:
           description: Anbieter erfolgreich eingeladen
@@ -5697,6 +5707,44 @@ paths:
           $ref: '#/components/responses/403'
         409:
           $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/materialProvider/{providerId}/invitation:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: answerMaterialInvitation
+      description: >-
+        Der Anbieter nimmt die Einladung an oder lehnt sie ab (ADR-0142). Braucht UPDATE MATERIAL (OWN oder
+        GLOBAL); mit OWN nur beim eigenen Anbieter. Beantwortet wird nur eine wartende Einladung
+        (409 MATERIAL_INVITATION_ANSWERED). Mit der Ablehnung sind auch die wartenden Bedarfe an diesen
+        Anbieter abgelehnt. Mail an die Konten, die die Veranstaltung einrichten, und an das Konto, das
+        eingeladen hat; in einer Testveranstaltung bleibt sie liegen.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialInvitationResponseRequest'
+      responses:
+        204:
+          description: Einladung beantwortet
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
         500:
           $ref: '#/components/responses/500'
   /event/{eventId}/materialProvider/{providerId}/requestsClosed:
@@ -5982,8 +6030,10 @@ paths:
     delete:
       operationId: deleteMaterialDemand
       description: >-
-        Zieht einen Bedarf zurück, solange er wartet oder abgelehnt ist. Braucht UPDATE EVENT; sonst
-        409 MATERIAL_DEMAND_NOT_CHANGEABLE.
+        Zieht einen Bedarf zurück. Braucht UPDATE EVENT. Wartend oder abgelehnt: ohne Weiteres. Zugesagt
+        (ACTIVE aus einem Bedarf des Ausrichters): nur, solange kein Verein darauf angefragt hat, sonst
+        409 MATERIAL_DEMAND_HAS_REQUESTS (zurückgezogene Anfragen zählen nicht); der Anbieter bekommt dann
+        eine Mail. Ein eigenes Angebot des Anbieters: 409 MATERIAL_DEMAND_NOT_CHANGEABLE.
       responses:
         204:
           description: Bedarf gelöscht
@@ -15161,6 +15211,9 @@ components:
         - MATERIAL_OFFER_NOT_ACTIVE
         - MATERIAL_OFFER_NOT_PROPOSED
         - MATERIAL_DEMAND_NOT_CHANGEABLE
+        - MATERIAL_INVITATION_NOT_ACCEPTED
+        - MATERIAL_INVITATION_ANSWERED
+        - MATERIAL_DEMAND_HAS_REQUESTS
         - CALLBACK_URL_NOT_ALLOWED
         - ORGANIZER_REQUIRED
         - ORGANIZER_SHORT_NAME_TAKEN
@@ -21493,7 +21546,7 @@ components:
     EventMaterialProviderDto:
       type: object
       description: Ein zur Veranstaltung eingeladener Anbieter, aus Sicht des Veranstalters. openRequests/openDamages werden erst mit den Anfragen und Schäden befüllt.
-      required: [materialProvider, name, requestsClosed, openRequests, openDamages, openDemands]
+      required: [materialProvider, name, requestsClosed, openRequests, openDamages, openDemands, status, invitedAt]
       properties:
         materialProvider: {type: string, format: uuid}
         name: {type: string}
@@ -21501,6 +21554,32 @@ components:
         openRequests: {type: integer}
         openDamages: {type: integer}
         openDemands: {type: integer, description: Bedarfe des Ausrichters, die auf die Zusage dieses Anbieters warten.}
+        status: {$ref: '#/components/schemas/MaterialInvitationStatus'}
+        invitedAt: {type: string, format: date-time}
+        message: {type: string, description: Text des Ausrichters zur Einladung.}
+        respondedAt: {type: string, format: date-time}
+        responseNote: {type: string, description: Notiz des Anbieters zu seiner Antwort.}
+
+    MaterialInvitationStatus:
+      type: string
+      description: >-
+        INVITED = eingeladen, noch keine Antwort; ACCEPTED = dabei (Angebote, Entscheidungen, Zuteilungen);
+        DECLINED = abgelehnt.
+      enum: [INVITED, ACCEPTED, DECLINED]
+
+    MaterialInvitationRequest:
+      type: object
+      description: Rumpf des Einladens; darf fehlen.
+      properties:
+        message: {type: string}
+
+    MaterialInvitationResponseRequest:
+      type: object
+      description: Antwort des Anbieters auf die Einladung.
+      required: [accept]
+      properties:
+        accept: {type: boolean}
+        note: {type: string}
 
     MaterialProviderEventDto:
       type: object
@@ -21508,7 +21587,7 @@ components:
         Eine Veranstaltung, zu der der eigene Anbieter eingeladen ist - Veranstaltungswahl des Anbieters, mit
         Datum (erster und letzter Tag, leer ohne Tage) und offener Arbeit. Die Liste kommt sortiert: kommende
         und laufende zuerst, danach vergangene.
-      required: [event, eventName, requestsClosed, openRequests, openDemands]
+      required: [event, eventName, requestsClosed, openRequests, openDemands, invitationStatus, invitedAt]
       properties:
         event: {type: string, format: uuid}
         eventName: {type: string}
@@ -21517,6 +21596,10 @@ components:
         dateTo: {type: string, format: date}
         openRequests: {type: integer, description: Anfragen von Vereinen, die noch keine Entscheidung haben.}
         openDemands: {type: integer, description: Bedarfe des Ausrichters, die auf die Zusage warten.}
+        invitationStatus: {$ref: '#/components/schemas/MaterialInvitationStatus'}
+        invitedAt: {type: string, format: date-time}
+        message: {type: string, description: Text des Ausrichters zur Einladung.}
+        organizerName: {type: string, description: Name des Ausrichters der Veranstaltung.}
 
     SetRequestsClosedRequest:
       type: object
@@ -25098,6 +25181,7 @@ components:
         - MATERIAL_DEMAND
         - MATERIAL_DEMAND_ACCEPTED
         - MATERIAL_DEMAND_DECLINED
+        - MATERIAL_DEMAND_WITHDRAWN
         - PARTICIPANT_ACCOUNT_LINK
 
     EmailTemplaplatePlaceholder:

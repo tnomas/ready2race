@@ -157,7 +157,8 @@ object RequestContextResolver {
     fun loadEvent(eventId: UUID): JIO<RequestContext.Event?> = Jooq.query {
         fetchOne(
             """select e.organizer, e.published,
-                      array(select material_provider from event_has_material_provider where event = e.id)
+                      array(select material_provider from event_has_material_provider
+                            where event = e.id and status in ('INVITED', 'ACCEPTED'))
                from event e where e.id = ?""",
             eventId,
         )?.let { row ->

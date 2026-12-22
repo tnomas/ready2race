@@ -208,6 +208,12 @@ enum ErrorCode {
   MATERIAL_OFFER_NOT_PROPOSED;
   // 409: der Ausrichter ändert und löscht seinen Bedarf nur, solange er wartet oder abgelehnt ist.
   MATERIAL_DEMAND_NOT_CHANGEABLE;
+  // 409: der Anbieter hat die Einladung (noch) nicht angenommen; Angebote, Zusagen, Entscheidungen und Zuteilungen gibt es erst danach.
+  MATERIAL_INVITATION_NOT_ACCEPTED;
+  // 409: beantwortet wird nur eine Einladung, die auf die Antwort wartet.
+  MATERIAL_INVITATION_ANSWERED;
+  // 409: einen zugesagten Bedarf zieht der Ausrichter nur zurück, solange kein Verein darauf angefragt hat.
+  MATERIAL_DEMAND_HAS_REQUESTS;
   CALLBACK_URL_NOT_ALLOWED;
 
   /** Kein Ausrichter bestimmbar (mehrere Ausrichter, keine Kopfzeile `X-Organizer`, Zuweisungen nicht eindeutig); 400 (ADR-0123). */

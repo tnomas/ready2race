@@ -223,6 +223,19 @@
       ]
     },
     {
+      "key": "MATERIAL_DEMAND_WITHDRAWN",
+      "subject": "Ready2Race – Materielbehov trukket tilbage",
+      "body": [
+        "Hej,",
+        "",
+        "##sender## trækker et bekræftet behov til ##provider## for arrangementet \"##event##\" tilbage:",
+        "",
+        "##details##",
+        "",
+        "Tilbuddet er dermed fjernet; ingen klub havde anmodet om det endnu."
+      ]
+    },
+    {
       "key": "PARTICIPANT_ACCOUNT_LINK",
       "subject": "Ready2Race - Bekræft forbindelsen til din konto",
       "body": [

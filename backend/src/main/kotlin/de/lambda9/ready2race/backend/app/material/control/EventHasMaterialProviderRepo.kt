@@ -1,6 +1,7 @@
 package de.lambda9.ready2race.backend.app.material.control
 
 import de.lambda9.ready2race.backend.app.material.entity.EventMaterialProviderDto
+import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderEventDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialRequestStatus
@@ -18,6 +19,7 @@ import de.lambda9.ready2race.backend.database.generated.tables.references.MATERI
 import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_OFFER
 import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_PROVIDER
 import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_REQUEST
+import de.lambda9.ready2race.backend.database.generated.tables.references.ORGANIZER
 import de.lambda9.ready2race.backend.database.insert
 import de.lambda9.ready2race.backend.database.update
 import de.lambda9.tailwind.jooq.JIO
@@ -43,6 +45,11 @@ object EventHasMaterialProviderRepo {
 
     fun delete(eventId: UUID, providerId: UUID) = EVENT_HAS_MATERIAL_PROVIDER.delete {
         EVENT.eq(eventId).and(MATERIAL_PROVIDER.eq(providerId))
+    }
+
+    /** Hat der Anbieter die Einladung angenommen? Voraussetzung für Angebote, Entscheidung und Zuteilung. */
+    fun isAccepted(eventId: UUID, providerId: UUID) = EVENT_HAS_MATERIAL_PROVIDER.exists {
+        EVENT.eq(eventId).and(MATERIAL_PROVIDER.eq(providerId)).and(STATUS.eq(MaterialInvitationStatus.ACCEPTED.name))
     }
 
     /** Die Veranstaltungen, zu denen dieser Anbieter eingeladen ist - für den Änderungsmarker. */
@@ -101,7 +108,11 @@ object EventHasMaterialProviderRepo {
                 )
         ).`as`("open_demands")
 
-        select(MATERIAL_PROVIDER.ID, MATERIAL_PROVIDER.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED, openRequests, openDamages, openDemands)
+        select(
+            MATERIAL_PROVIDER.ID, MATERIAL_PROVIDER.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED, openRequests, openDamages, openDemands,
+            EVENT_HAS_MATERIAL_PROVIDER.STATUS, EVENT_HAS_MATERIAL_PROVIDER.CREATED_AT, EVENT_HAS_MATERIAL_PROVIDER.MESSAGE,
+            EVENT_HAS_MATERIAL_PROVIDER.RESPONDED_AT, EVENT_HAS_MATERIAL_PROVIDER.RESPONSE_NOTE,
+        )
             .from(EVENT_HAS_MATERIAL_PROVIDER)
             .join(MATERIAL_PROVIDER).on(MATERIAL_PROVIDER.ID.eq(EVENT_HAS_MATERIAL_PROVIDER.MATERIAL_PROVIDER))
             .where(EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(eventId))
@@ -114,6 +125,11 @@ object EventHasMaterialProviderRepo {
                     openRequests = r[openRequests] ?: 0,
                     openDamages = r[openDamages] ?: 0,
                     openDemands = r[openDemands] ?: 0,
+                    status = MaterialInvitationStatus.valueOf(r[EVENT_HAS_MATERIAL_PROVIDER.STATUS]!!),
+                    invitedAt = r[EVENT_HAS_MATERIAL_PROVIDER.CREATED_AT]!!,
+                    message = r[EVENT_HAS_MATERIAL_PROVIDER.MESSAGE],
+                    respondedAt = r[EVENT_HAS_MATERIAL_PROVIDER.RESPONDED_AT],
+                    responseNote = r[EVENT_HAS_MATERIAL_PROVIDER.RESPONSE_NOTE],
                 )
             }
     }
@@ -121,7 +137,8 @@ object EventHasMaterialProviderRepo {
     /**
      * Veranstaltungen, zu denen ein Anbieter eingeladen ist - seine Veranstaltungswahl, mit Datum und
      * offener Arbeit je Veranstaltung. Die nächste zuerst: kommende und laufende aufsteigend nach dem
-     * ersten Tag, danach die vergangenen (jüngste zuerst), ohne Tage zuletzt.
+     * ersten Tag, danach die vergangenen (jüngste zuerst), ohne Tage zuletzt. Eine abgelehnte Einladung
+     * steht nicht in der Liste: Dort wirkt der Anbieter nicht mehr (`Access.applies`).
      */
     fun listForProvider(providerId: UUID, today: LocalDate): JIO<List<MaterialProviderEventDto>> = Jooq.query {
         val dateFrom = DSL.field(
@@ -152,10 +169,16 @@ object EventHasMaterialProviderRepo {
                 )
         ).`as`("open_demands")
 
-        select(EVENT.ID, EVENT.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED, dateFrom, dateTo, openRequests, openDemands)
+        select(
+            EVENT.ID, EVENT.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED, dateFrom, dateTo, openRequests, openDemands,
+            EVENT_HAS_MATERIAL_PROVIDER.STATUS, EVENT_HAS_MATERIAL_PROVIDER.CREATED_AT, EVENT_HAS_MATERIAL_PROVIDER.MESSAGE,
+            ORGANIZER.NAME,
+        )
             .from(EVENT_HAS_MATERIAL_PROVIDER)
             .join(EVENT).on(EVENT.ID.eq(EVENT_HAS_MATERIAL_PROVIDER.EVENT))
+            .leftJoin(ORGANIZER).on(ORGANIZER.ID.eq(EVENT.ORGANIZER))
             .where(EVENT_HAS_MATERIAL_PROVIDER.MATERIAL_PROVIDER.eq(providerId))
+            .and(EVENT_HAS_MATERIAL_PROVIDER.STATUS.`in`(MaterialInvitationStatus.OPEN))
             .fetch { r ->
                 MaterialProviderEventDto(
                     event = r[EVENT.ID]!!,
@@ -165,6 +188,10 @@ object EventHasMaterialProviderRepo {
                     dateTo = r[dateTo],
                     openRequests = r[openRequests] ?: 0,
                     openDemands = r[openDemands] ?: 0,
+                    invitationStatus = MaterialInvitationStatus.valueOf(r[EVENT_HAS_MATERIAL_PROVIDER.STATUS]!!),
+                    invitedAt = r[EVENT_HAS_MATERIAL_PROVIDER.CREATED_AT]!!,
+                    message = r[EVENT_HAS_MATERIAL_PROVIDER.MESSAGE],
+                    organizerName = r[ORGANIZER.NAME],
                 )
             }
             .sortedWith(providerEventOrder(today))

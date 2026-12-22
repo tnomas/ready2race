@@ -223,6 +223,19 @@
       ]
     },
     {
+      "key": "MATERIAL_DEMAND_WITHDRAWN",
+      "subject": "Ready2Race - Material demand withdrawn",
+      "body": [
+        "Hello,",
+        "",
+        "##sender## withdraws a confirmed demand to ##provider## for the event '##event##':",
+        "",
+        "##details##",
+        "",
+        "The offer has been removed; no club had requested it yet."
+      ]
+    },
+    {
       "key": "PARTICIPANT_ACCOUNT_LINK",
       "subject": "Ready2Race - Confirm the link to your account",
       "body": [

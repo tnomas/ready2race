@@ -223,6 +223,19 @@
       ]
     },
     {
+      "key": "MATERIAL_DEMAND_WITHDRAWN",
+      "subject": "Ready2Race - Materialbedarf zurückgezogen",
+      "body": [
+        "Hallo,",
+        "",
+        "##sender## zieht für die Veranstaltung '##event##' einen zugesagten Bedarf an ##provider## zurück:",
+        "",
+        "##details##",
+        "",
+        "Das Angebot ist damit entfernt; Vereine hatten es noch nicht angefragt."
+      ]
+    },
+    {
       "key": "PARTICIPANT_ACCOUNT_LINK",
       "subject": "Ready2Race - Verbindung mit deinem Konto bestätigen",
       "body": [

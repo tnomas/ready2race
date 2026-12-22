@@ -343,6 +343,63 @@ class EventCopyPartsTest {
         assertTrue((scalar("select config::text from board where event_id = ?", source.eventId) as String).contains(source.competitionId.toString()))
     }
 
+    /**
+     * Materialvermietung (ADR-0142): In eine echte Kopie reisen Einladungen und Angebote als Frage an den
+     * Anbieter - eingeladen, Bedarf des Ausrichters; was abgelehnt war, bleibt zurück. In eine
+     * Testveranstaltung reisen sie mit ihrem Zustand.
+     */
+    @Test
+    fun materialTravelsAsAQuestionIntoARealCopyAndWithItsStateIntoATestEvent() = testComprehension {
+        val source = seedSource()
+        val declinedProvider = UUID.randomUUID()
+        val otherType = UUID.randomUUID()
+        !Jooq.query {
+            // Die Quelle: ein angenommener Anbieter mit einem aktiven eigenen Angebot (3 Stück) und einem
+            // abgelehnten Bedarf, dazu ein Anbieter, der abgelehnt hat.
+            execute(
+                "update event_has_material_provider set message = 'Bitte', responded_at = now(), response_note = 'Gern' where event = ?",
+                source.eventId,
+            )
+            execute("update material_offer set planned_count = 3, price_text = '40 €', provider_note = 'ok', decided_at = now() where event = ?", source.eventId)
+            execute("insert into material_type (id, name, category, created_at, updated_at) values (?, 'C2x Kopie', 'BOAT', now(), now())", otherType)
+            execute(
+                """insert into material_offer (id, event, material_provider, material_type, status, origin, requested_count, created_at, updated_at)
+                   select gen_random_uuid(), event, material_provider, ?, 'DECLINED', 'ORGANIZER', 2, now(), now()
+                   from event_has_material_provider where event = ?""",
+                otherType, source.eventId,
+            )
+            execute("insert into material_provider (id, name, created_at, updated_at) values (?, 'Sagt ab', now(), now())", declinedProvider)
+            execute(
+                "insert into event_has_material_provider (event, material_provider, status, requests_closed, created_at, updated_at) values (?, ?, 'DECLINED', false, now(), now())",
+                source.eventId, declinedProvider,
+            )
+        }
+
+        val real = duplicate(source.eventId, DuplicateEventRequest(name = "Folgejahr", parts = listOf(MATERIAL)))
+        assertEquals("INVITED", scalar("select string_agg(status, ',') from event_has_material_provider where event = ?", real))
+        assertNull(scalar("select coalesce(message, response_note, responded_at::text) from event_has_material_provider where event = ?", real))
+        assertEquals(
+            "PROPOSED/ORGANIZER/3/3/40 €",
+            scalar(
+                "select string_agg(status || '/' || origin || '/' || planned_count || '/' || requested_count || '/' || price_text, ',') from material_offer where event = ?",
+                real,
+            ),
+            "nur das aktive Angebot reist, als Bedarf mit dem Stand des Vorjahrs als Wunsch",
+        )
+        assertNull(scalar("select coalesce(provider_note, decided_at::text) from material_offer where event = ?", real))
+
+        val test = duplicate(source.eventId, DuplicateEventRequest(name = "Probe", test = true, parts = listOf(MATERIAL)))
+        assertEquals(
+            "ACCEPTED,DECLINED",
+            scalar("select string_agg(status, ',' order by status) from event_has_material_provider where event = ?", test),
+        )
+        assertEquals(
+            "ACTIVE/PROVIDER,DECLINED/ORGANIZER",
+            scalar("select string_agg(status || '/' || origin, ',' order by status) from material_offer where event = ?", test),
+        )
+        assertEquals("Gern", scalar("select response_note from event_has_material_provider where event = ? and status = 'ACCEPTED'", test))
+    }
+
     @Test
     fun withoutDatesTheCopyCarriesNone() = testComprehension {
         val source = seedSource()

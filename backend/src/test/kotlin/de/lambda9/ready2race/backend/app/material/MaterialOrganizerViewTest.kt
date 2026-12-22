@@ -9,6 +9,7 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialDamageSeverity
 import de.lambda9.ready2race.backend.app.material.entity.MaterialDamageStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialItemRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialItemStatus
+import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderEventDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialTypeRequest
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
@@ -40,7 +41,7 @@ class MaterialOrganizerViewTest {
         val providerId = (!MaterialService.addProvider(provider("Bootshaus"), userId) as ApiResponse.Created).id
         val other = (!MaterialService.addProvider(provider("Nicht eingeladen"), userId) as ApiResponse.Created).id
         val type = (!MaterialService.addType(MaterialTypeRequest("C4x+", MaterialCategory.BOAT, null), userId) as ApiResponse.Created).id
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val item = (
             !MaterialService.addItem(providerId, MaterialItemRequest(type, 8, "Boot 8", null, MaterialItemStatus.ACTIVE), userId)
                 as ApiResponse.Created
@@ -101,7 +102,7 @@ class MaterialOrganizerViewTest {
         val userId = !createTestUser()
         val own = (!MaterialService.addProvider(provider("Eigener"), userId) as ApiResponse.Created).id
         val foreign = (!MaterialService.addProvider(provider("Fremder"), userId) as ApiResponse.Created).id
-        listOf(own, foreign).forEach { !MaterialService.inviteProvider(seeded.eventId, it, userId) }
+        listOf(own, foreign).forEach { !inviteAccepted(seeded.eventId, it, userId) }
 
         val session = loginAsProvider(own)
         val e = seeded.eventId
@@ -122,13 +123,66 @@ class MaterialOrganizerViewTest {
         )
     }
 
+    /**
+     * Die Einladung über die Routen (ADR-0142, Stufe 3): Der Ausrichter lädt ein (mit oder ohne Rumpf),
+     * nur der eingeladene Anbieter antwortet, vor der Annahme gibt es kein Angebot, und mit der
+     * Ablehnung endet sein Zugriff an der Veranstaltung.
+     */
+    @Test
+    fun `der Ausrichter laedt ein, nur der eingeladene Anbieter antwortet`() = testApplicationComprehension {
+        val seeded = seedOpenTeamEvent()
+        val userId = !createTestUser()
+        val own = (!MaterialService.addProvider(provider("Eingeladen"), userId) as ApiResponse.Created).id
+        val second = (!MaterialService.addProvider(provider("Sagt ab"), userId) as ApiResponse.Created).id
+        val type = (!MaterialService.addType(MaterialTypeRequest("C4x+", MaterialCategory.BOAT, null), userId) as ApiResponse.Created).id
+
+        val organizer = loginWith(listOf(Privilege.UpdateEventGlobal, Privilege.ReadEventGlobal))
+        val provider = loginAsProvider(own)
+        val decliner = loginAsProvider(second)
+        val base = "/api/event/${seeded.eventId}/materialProvider/$own"
+        val offer = """{"materialType":"$type","plannedCount":2,"changeoverMinutes":30}"""
+
+        // Vor der Einladung wirkt der Anbieter an der Veranstaltung nicht.
+        assertEquals(HttpStatusCode.Forbidden, call(provider, HttpMethod.Put, "$base/invitation", """{"accept":true}""").first)
+
+        val (invited, invitedBody) = call(organizer, HttpMethod.Put, base, """{"message":"Bitte Vierer"}""")
+        assertEquals(HttpStatusCode.NoContent, invited, invitedBody)
+        assertEquals(HttpStatusCode.NoContent, call(organizer, HttpMethod.Put, "/api/event/${seeded.eventId}/materialProvider/$second").first)
+
+        val listed = call(organizer, HttpMethod.Get, "/api/event/${seeded.eventId}/materialProvider").second
+        assertTrue(listed.contains("\"status\":\"INVITED\"") && listed.contains("\"message\":\"Bitte Vierer\""), listed)
+
+        // Eingeladen: Der Anbieter liest seine Zeile, kann aber noch nichts anbieten; antworten darf nur er.
+        assertTrue(call(provider, HttpMethod.Get, "/api/event/${seeded.eventId}/materialProvider").second.contains(own.toString()))
+        val (early, earlyBody) = call(provider, HttpMethod.Post, "$base/offer", offer)
+        assertEquals(HttpStatusCode.Conflict, early, earlyBody)
+        assertTrue(earlyBody.contains("MATERIAL_INVITATION_NOT_ACCEPTED"), earlyBody)
+        assertEquals(HttpStatusCode.Forbidden, call(organizer, HttpMethod.Put, "$base/invitation", """{"accept":true}""").first)
+        assertEquals(HttpStatusCode.Forbidden, call(decliner, HttpMethod.Put, "$base/invitation", """{"accept":true}""").first)
+
+        assertEquals(HttpStatusCode.NoContent, call(provider, HttpMethod.Put, "$base/invitation", """{"accept":true,"note":"Gern"}""").first)
+        assertEquals(HttpStatusCode.Created, call(provider, HttpMethod.Post, "$base/offer", offer).first)
+        val (again, againBody) = call(provider, HttpMethod.Put, "$base/invitation", """{"accept":false}""")
+        assertEquals(HttpStatusCode.Conflict, again, againBody)
+        assertTrue(againBody.contains("MATERIAL_INVITATION_ANSWERED"), againBody)
+
+        // Ablehnen: Danach ist die Veranstaltung für diesen Anbieter zu, der Ausrichter sieht den Grund.
+        val declinePath = "/api/event/${seeded.eventId}/materialProvider/$second"
+        assertEquals(HttpStatusCode.NoContent, call(decliner, HttpMethod.Put, "$declinePath/invitation", """{"accept":false,"note":"Ausgebucht"}""").first)
+        assertEquals(HttpStatusCode.Forbidden, call(decliner, HttpMethod.Get, "$declinePath/overview").first)
+        assertEquals(HttpStatusCode.Forbidden, call(decliner, HttpMethod.Put, "$declinePath/invitation", """{"accept":true}""").first)
+        val after = call(organizer, HttpMethod.Get, "/api/event/${seeded.eventId}/materialProvider").second
+        assertTrue(after.contains("\"status\":\"DECLINED\"") && after.contains("\"responseNote\":\"Ausgebucht\""), after)
+        assertTrue(!call(decliner, HttpMethod.Get, "/api/materialProvider/$second/event").second.contains(seeded.eventId.toString()))
+    }
+
     @Test
     fun `Bedarf meldet, wer die Veranstaltung einrichtet - zugesagt wird nur am eigenen Anbieter`() = testApplicationComprehension {
         val seeded = seedOpenTeamEvent()
         val userId = !createTestUser()
         val own = (!MaterialService.addProvider(provider("Eigener"), userId) as ApiResponse.Created).id
         val foreign = (!MaterialService.addProvider(provider("Fremder"), userId) as ApiResponse.Created).id
-        listOf(own, foreign).forEach { !MaterialService.inviteProvider(seeded.eventId, it, userId) }
+        listOf(own, foreign).forEach { !inviteAccepted(seeded.eventId, it, userId) }
         val type = (!MaterialService.addType(MaterialTypeRequest("C4x+", MaterialCategory.BOAT, null), userId) as ApiResponse.Created).id
 
         val organizer = loginWith(listOf(Privilege.UpdateEventGlobal, Privilege.ReadEventGlobal))
@@ -160,7 +214,9 @@ class MaterialOrganizerViewTest {
         assertEquals(HttpStatusCode.NoContent, decided, decidedBody)
         val offers = call(organizer, HttpMethod.Get, "$base/offer").second
         assertTrue(offers.contains("\"status\":\"ACTIVE\"") && offers.contains("\"requestedCount\":3"), offers)
-        assertEquals(HttpStatusCode.Conflict, call(organizer, HttpMethod.Delete, "$base/demand/$offerId").first)
+        // Ändern kann der Ausrichter den zugesagten Bedarf nicht mehr; zurückziehen schon, solange kein
+        // Verein angefragt hat (MaterialInvitationTest).
+        assertEquals(HttpStatusCode.Conflict, call(organizer, HttpMethod.Put, "$base/demand/$offerId", demand).first)
 
         // Ein Angebot einer anderen Veranstaltung ist über diese nicht zu erreichen.
         val elsewhere = seedOpenTeamEvent()
@@ -168,13 +224,14 @@ class MaterialOrganizerViewTest {
             HttpStatusCode.NotFound,
             call(provider, HttpMethod.Put, "/api/event/${elsewhere.eventId}/materialProvider/$own/offer/$offerId/decision", accept).first,
         )
+        assertEquals(HttpStatusCode.NoContent, call(organizer, HttpMethod.Delete, "$base/demand/$offerId").first)
     }
 
     @Test
     fun `die Veranstaltungsliste des Anbieters nennt die naechste zuerst`() {
         val today = LocalDate.of(2026, 12, 22)
         fun event(name: String, from: LocalDate?, to: LocalDate? = from) =
-            MaterialProviderEventDto(UUID.randomUUID(), name, false, from, to, 0, 0)
+            MaterialProviderEventDto(UUID.randomUUID(), name, false, from, to, 0, 0, MaterialInvitationStatus.ACCEPTED, today.atStartOfDay(), null, null)
 
         val sorted = listOf(
             event("Ohne Tage", null),

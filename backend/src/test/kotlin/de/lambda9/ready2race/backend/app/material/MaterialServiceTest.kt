@@ -68,7 +68,7 @@ class MaterialServiceTest {
             MaterialService.addOffer(eventId, providerId, MaterialOfferRequest(typeId, "45 €", 5, 30), userId)
         }
 
-        !MaterialService.inviteProvider(eventId, providerId, userId)
+        !inviteAccepted(eventId, providerId, userId)
         !MaterialService.addOffer(eventId, providerId, MaterialOfferRequest(typeId, "45 €", 5, 30), userId)
         assertKIOFails(MaterialError.OfferTypeTaken) {
             MaterialService.addOffer(eventId, providerId, MaterialOfferRequest(typeId, "50 €", 1, 30), userId)
@@ -89,8 +89,8 @@ class MaterialServiceTest {
         val typeId = (!MaterialService.addType(MaterialTypeRequest("C1x", MaterialCategory.BOAT, null), userId) as ApiResponse.Created).id
 
         // Einladen ist idempotent - ein zweites Mal einladen ändert nichts.
-        !MaterialService.inviteProvider(eventId, providerId, userId)
-        !MaterialService.inviteProvider(eventId, providerId, userId)
+        !inviteAccepted(eventId, providerId, userId)
+        !inviteAccepted(eventId, providerId, userId)
 
         !MaterialService.addOffer(eventId, providerId, MaterialOfferRequest(typeId, null, 2, 30), userId)
 
@@ -104,7 +104,7 @@ class MaterialServiceTest {
         val (eventId, userId) = !createTestEventWithAdmin()
         val providerId = (!MaterialService.addProvider(provider(), userId) as ApiResponse.Created).id
         val typeId = (!MaterialService.addType(MaterialTypeRequest("C2x", MaterialCategory.BOAT, null), userId) as ApiResponse.Created).id
-        !MaterialService.inviteProvider(eventId, providerId, userId)
+        !inviteAccepted(eventId, providerId, userId)
 
         val offerId = (!MaterialService.addOffer(
             eventId, providerId, MaterialOfferRequest(typeId, "20 €", 3, 15), userId

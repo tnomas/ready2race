@@ -62,7 +62,7 @@ class MaterialRegistrationRemovalTest {
         !CompetitionPropertiesHasMaterialTypeRepo.create(
             listOf(CompetitionPropertiesHasMaterialTypeRecord(competitionProperties = seeded.propertiesId, materialType = typeBoat, count = 1))
         )
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val offer = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeBoat, null, 3, 30), userId)
                 as ApiResponse.Created

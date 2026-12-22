@@ -131,7 +131,7 @@ class EffectiveMaterialViewTest {
             )
         )
 
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val offerBoat = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeBoat, "45 €", 5, 30), userId)
                 as ApiResponse.Created
@@ -286,7 +286,7 @@ class EffectiveMaterialViewTest {
             )
         )
 
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val offerA = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeBoatA, "45 €", 5, 30), userId)
                 as ApiResponse.Created
@@ -371,7 +371,7 @@ class EffectiveMaterialViewTest {
         !CompetitionPropertiesHasMaterialTypeRepo.create(
             listOf(CompetitionPropertiesHasMaterialTypeRecord(competitionProperties = seeded.propertiesId, materialType = typeBoat, count = 1))
         )
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val offer = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeBoat, null, 5, 30), userId)
                 as ApiResponse.Created

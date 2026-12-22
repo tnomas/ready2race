@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.eventRegistration.control
 
+import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT
 import de.lambda9.ready2race.backend.app.competitionRegistration.control.CompetitionRegistrationRepo.competitionRgistrationReferenced
@@ -568,6 +569,8 @@ object EventRegistrationRepo {
             // Nur zugesagte Angebote: Ein Bedarf des Ausrichters, der noch wartet oder abgelehnt ist,
             // ist für Vereine kein Angebot (ADR-0142).
             .and(MATERIAL_OFFER.STATUS.eq(MaterialOfferStatus.ACTIVE.name))
+            // ... und nur von Anbietern, die die Einladung angenommen haben.
+            .and(EVENT_HAS_MATERIAL_PROVIDER.STATUS.eq(MaterialInvitationStatus.ACCEPTED.name))
             .and(MATERIAL_OFFER.MATERIAL_TYPE.eq(MATERIAL_DEMAND_FOR_COMPETITION_PROPERTIES.MATERIAL_TYPE))
             .orderBy(MATERIAL_PROVIDER.NAME)
             .asMultiset("offers")

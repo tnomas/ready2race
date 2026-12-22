@@ -79,6 +79,21 @@ sealed interface MaterialError : ServiceError {
      */
     data object DemandNotChangeable : MaterialError
 
+    /**
+     * Der Anbieter hat die Einladung (noch) nicht angenommen: Angebote, Zusagen, Entscheidungen und
+     * Zuteilungen gibt es erst danach; an einen Anbieter, der abgelehnt hat, geht auch kein Bedarf.
+     */
+    data object InvitationNotAccepted : MaterialError
+
+    /** Beantwortet wird nur eine Einladung, die auf die Antwort wartet. */
+    data object InvitationAnswered : MaterialError
+
+    /**
+     * Einen zugesagten Bedarf zieht der Ausrichter nur zurück, solange kein Verein darauf angefragt hat
+     * (zurückgezogene Anfragen zählen nicht).
+     */
+    data object DemandHasRequests : MaterialError
+
     /** Meldung existiert nicht, gehört nicht zur Veranstaltung, oder (bei OWN) nicht zum eigenen Verein. */
     data object RegistrationNotFound : MaterialError
 
@@ -160,6 +175,22 @@ sealed interface MaterialError : ServiceError {
             status = HttpStatusCode.Conflict,
             message = "Material demand can no longer be changed by the organizer",
             errorCode = ErrorCode.MATERIAL_DEMAND_NOT_CHANGEABLE,
+        )
+
+        InvitationNotAccepted -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Material provider has not accepted the invitation to this event",
+            errorCode = ErrorCode.MATERIAL_INVITATION_NOT_ACCEPTED,
+        )
+        InvitationAnswered -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Invitation has already been answered",
+            errorCode = ErrorCode.MATERIAL_INVITATION_ANSWERED,
+        )
+        DemandHasRequests -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Clubs have already requested this material",
+            errorCode = ErrorCode.MATERIAL_DEMAND_HAS_REQUESTS,
         )
 
         TypeNotFound -> ApiError(status = HttpStatusCode.NotFound, message = "Material type not found")

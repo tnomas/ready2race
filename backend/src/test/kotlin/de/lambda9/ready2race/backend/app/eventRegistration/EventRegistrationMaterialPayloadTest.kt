@@ -2,6 +2,7 @@ package de.lambda9.ready2race.backend.app.eventRegistration
 
 import com.fasterxml.jackson.module.kotlin.readValue
 import de.lambda9.ready2race.backend.app.JEnv
+import de.lambda9.ready2race.backend.app.material.inviteAccepted
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
 import de.lambda9.ready2race.backend.app.competitionProperties.control.CompetitionPropertiesHasMaterialTypeRepo
 import de.lambda9.ready2race.backend.app.competitionRegistration.control.CompetitionRegistrationRepo
@@ -64,7 +65,7 @@ class EventRegistrationMaterialPayloadTest {
         !CompetitionPropertiesHasMaterialTypeRepo.create(
             listOf(CompetitionPropertiesHasMaterialTypeRecord(competitionProperties = seeded.propertiesId, materialType = typeBoat, count = 1))
         )
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val offerId = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeBoat, "55 € pro Tag", 3, 30), userId)
                 as ApiResponse.Created

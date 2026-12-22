@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.material.entity
 
+import java.time.LocalDateTime
 import java.util.UUID
 
 /**
@@ -15,4 +16,12 @@ data class EventMaterialProviderDto(
     val openDamages: Int,
     /** Bedarfe des Ausrichters, die auf die Zusage dieses Anbieters warten (ADR-0142). */
     val openDemands: Int,
+    /** Zustand der Einladung (ADR-0142): eingeladen, angenommen, abgelehnt. */
+    val status: MaterialInvitationStatus,
+    val invitedAt: LocalDateTime,
+    /** Text des Ausrichters zur Einladung. */
+    val message: String?,
+    val respondedAt: LocalDateTime?,
+    /** Notiz des Anbieters zu seiner Antwort. */
+    val responseNote: String?,
 )

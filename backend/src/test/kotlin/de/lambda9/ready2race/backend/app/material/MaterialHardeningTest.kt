@@ -68,7 +68,7 @@ class MaterialHardeningTest {
     fun invitingAnUnknownProviderIsANotFoundNotADefect() = testComprehension {
         val (eventId, userId) = !createTestEventWithAdmin()
         assertKIOFails(MaterialError.ProviderNotFound) {
-            MaterialService.inviteProvider(eventId, UUID.randomUUID(), userId)
+            de.lambda9.ready2race.backend.app.material.boundary.MaterialPartiesService.invite(eventId, UUID.randomUUID(), null, userId)
         }
     }
 
@@ -173,7 +173,7 @@ class MaterialHardeningTest {
         !CompetitionPropertiesHasMaterialTypeRepo.create(
             listOf(CompetitionPropertiesHasMaterialTypeRecord(competitionProperties = seeded.propertiesId, materialType = typeBoat, count = 1))
         )
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val offer = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeBoat, null, 3, 30), userId)
                 as ApiResponse.Created

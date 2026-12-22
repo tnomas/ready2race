@@ -75,7 +75,7 @@ class MaterialDemandTest {
         !CompetitionPropertiesHasMaterialTypeRepo.create(
             listOf(CompetitionPropertiesHasMaterialTypeRecord(competitionProperties = seeded.propertiesId, materialType = type, count = 1))
         )
-        !MaterialService.inviteProvider(seeded.eventId, providerId, organizerUser)
+        !inviteAccepted(seeded.eventId, providerId, organizerUser)
         return Scenario(seeded, teamId, providerId, contact, organizerUser, providerUser, type)
     }
 
@@ -159,12 +159,13 @@ class MaterialDemandTest {
         // Wer den Bedarf gemeldet hat, bekommt die Antwort.
         assertEquals(1, mailsTo(emailOf(s.organizerUser)))
 
-        // Ab der Zusage gehört das Angebot dem Anbieter: Der Ausrichter ändert und löscht es nicht mehr,
+        // Ab der Zusage gehört das Angebot dem Anbieter: Der Ausrichter ändert es nicht mehr,
         // entschieden wird nur einmal.
         assertKIOFails(MaterialError.DemandNotChangeable) {
             MaterialPartiesService.updateDemand(s.seeded.eventId, s.providerId, offerId, MaterialOfferDemandRequest(s.type, 9, null), s.organizerUser)
         }
-        assertKIOFails(MaterialError.DemandNotChangeable) {
+        // Zurückziehen ginge nur, solange kein Verein angefragt hat (siehe MaterialInvitationTest).
+        assertKIOFails(MaterialError.DemandHasRequests) {
             MaterialPartiesService.deleteDemand(s.seeded.eventId, s.providerId, offerId)
         }
         assertKIOFails(MaterialError.OfferNotProposed) {
@@ -279,7 +280,7 @@ class MaterialDemandTest {
         }
         // Ein Angebot wird nur über seinen Anbieter und seine Veranstaltung angesprochen.
         val offerId = demand(s)
-        !MaterialService.inviteProvider(s.seeded.eventId, other, s.organizerUser)
+        !inviteAccepted(s.seeded.eventId, other, s.organizerUser)
         assertKIOFails(MaterialError.OfferNotFound) {
             MaterialPartiesService.decideOffer(
                 s.seeded.eventId, other, offerId, MaterialOfferDecisionRequest(true, null, null, null, null), s.providerUser,

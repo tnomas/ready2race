@@ -114,6 +114,35 @@ model EventMaterialProviderDto {
   openDamages: int32;
   // Bedarfe des Ausrichters, die auf die Zusage dieses Anbieters warten (ADR-0142).
   openDemands: int32;
+  // Zustand der Einladung (ADR-0142).
+  status: MaterialInvitationStatus;
+  invitedAt: utcDateTime;
+  // Text des Ausrichters zur Einladung.
+  message?: string;
+  respondedAt?: utcDateTime;
+  // Notiz des Anbieters zu seiner Antwort.
+  responseNote?: string;
+}
+
+// Zustand der Einladung eines Anbieters an eine Veranstaltung (ADR-0142). INVITED: eingeladen, noch keine
+// Antwort. Erst ACCEPTED trägt Angebote, Zusagen, Entscheidungen und Zuteilungen
+// (sonst 409 MATERIAL_INVITATION_NOT_ACCEPTED), und nur dann sehen Vereine die Angebote. OWN des Anbieters
+// wirkt an der Veranstaltung bei INVITED und ACCEPTED, nach DECLINED nicht mehr.
+enum MaterialInvitationStatus {
+  INVITED,
+  ACCEPTED,
+  DECLINED,
+}
+
+// Rumpf des Einladens; darf fehlen.
+model MaterialInvitationRequest {
+  message?: string;
+}
+
+// Antwort des Anbieters auf die Einladung.
+model MaterialInvitationResponseRequest {
+  accept: boolean;
+  note?: string;
 }
 
 // Eine Veranstaltung, zu der der eigene Anbieter eingeladen ist - Veranstaltungswahl des Anbieters,
@@ -129,6 +158,12 @@ model MaterialProviderEventDto {
   openRequests: int32;
   // Bedarfe des Ausrichters, die auf die Zusage warten (ADR-0142).
   openDemands: int32;
+  // Zustand der Einladung; eine abgelehnte Einladung steht nicht in der Liste.
+  invitationStatus: MaterialInvitationStatus;
+  invitedAt: utcDateTime;
+  message?: string;
+  // Name des Ausrichters der Veranstaltung: wer einlädt.
+  organizerName?: string;
 }
 
 model SetRequestsClosedRequest {
@@ -632,6 +667,22 @@ interface EventMaterialRoutes {
   inviteMaterialProvider(
     @path eventId: string, // UUID
     @path providerId: string, // UUID
+    // Darf fehlen. Die Einladung wartet danach auf die Antwort des Anbieters (INVITED), er bekommt eine
+    // Mail. Erneutes Einladen ändert nichts, außer nach einer Ablehnung: Dann fragt es neu.
+    @body request?: MaterialInvitationRequest,
+  ): void;
+
+  // Der Anbieter nimmt die Einladung an oder lehnt sie ab (UPDATE MATERIAL, mit OWN nur beim eigenen
+  // Anbieter). Nur eine wartende Einladung (409 MATERIAL_INVITATION_ANSWERED). Mit der Ablehnung sind auch
+  // die wartenden Bedarfe an diesen Anbieter abgelehnt. Mail an die Konten, die die Veranstaltung
+  // einrichten, und an das Konto, das eingeladen hat.
+  @put
+  @route("/{providerId}/invitation")
+  @operationId("")
+  answerMaterialInvitation(
+    @path eventId: string, // UUID
+    @path providerId: string, // UUID
+    @body request: MaterialInvitationResponseRequest,
   ): void;
 
   // Einladung zurückziehen. Braucht nur UPDATE EVENT GLOBAL (Veranstalter-Sache).
@@ -734,7 +785,9 @@ interface EventMaterialRoutes {
     @body request: MaterialOfferDemandRequest,
   ): void;
 
-  // Bedarf zurückziehen, solange er wartet oder abgelehnt ist.
+  // Bedarf zurückziehen. Wartend oder abgelehnt: ohne Weiteres. Zugesagt (ACTIVE aus einem Bedarf des
+  // Ausrichters): nur, solange kein Verein darauf angefragt hat (409 MATERIAL_DEMAND_HAS_REQUESTS;
+  // zurückgezogene Anfragen zählen nicht); dann Mail an den Anbieter und Änderungsmarker.
   @delete
   @route("/{providerId}/demand/{offerId}")
   @operationId("")

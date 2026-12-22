@@ -10,6 +10,8 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialDamageRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialDamageSort
 import de.lambda9.ready2race.backend.app.material.entity.MaterialDecisionRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialError
+import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationRequest
+import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationResponseRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialItemRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialItemSort
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDecisionRequest
@@ -30,6 +32,7 @@ import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
+import de.lambda9.ready2race.backend.calls.requests.receiveNullableKIO
 import de.lambda9.ready2race.backend.calls.requests.requireInContext
 import de.lambda9.ready2race.backend.calls.requests.receiveUploads
 import de.lambda9.ready2race.backend.calls.responses.ToApiError
@@ -37,6 +40,7 @@ import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWithPrivilegesRecord
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.uuid
 import de.lambda9.tailwind.core.KIO
+import io.ktor.http.HttpHeaders
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
@@ -339,7 +343,10 @@ fun Route.eventMaterial() {
                     val user = !authenticate(Privilege.UpdateEventGlobal)
                     val eventId = !pathParam("eventId", uuid)
                     val providerId = !pathParam("providerId", uuid)
-                    MaterialService.inviteProvider(eventId, providerId, user.id!!)
+                    // Der Rumpf darf fehlen: nur der optionale Text an den Anbieter (ADR-0142).
+                    val hasBody = call.request.headers[HttpHeaders.ContentType] != null
+                    val body = if (hasBody) !receiveNullableKIO(MaterialInvitationRequest.example) else null
+                    MaterialPartiesService.invite(eventId, providerId, body?.message, user.id!!)
                 }
             }
 
@@ -349,6 +356,19 @@ fun Route.eventMaterial() {
                     val eventId = !pathParam("eventId", uuid)
                     val providerId = !pathParam("providerId", uuid)
                     MaterialService.uninviteProvider(eventId, providerId)
+                }
+            }
+
+            // Der Anbieter beantwortet die Einladung: annehmen oder ablehnen (ADR-0142). OWN wirkt hier,
+            // solange die Einladung wartet oder angenommen ist (`Access.applies`).
+            put("/invitation") {
+                call.respondComprehension {
+                    val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
+                    val eventId = !pathParam("eventId", uuid)
+                    val providerId = !pathParam("providerId", uuid)
+                    !OwnAccess.requireProvider(user, scope, providerId)
+                    val body = !receiveKIO(MaterialInvitationResponseRequest.example)
+                    MaterialPartiesService.answerInvitation(eventId, providerId, body, user.id!!)
                 }
             }
 

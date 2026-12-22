@@ -31,6 +31,8 @@ enum EmailTemplateKey {
   MATERIAL_DEMAND;
   MATERIAL_DEMAND_ACCEPTED;
   MATERIAL_DEMAND_DECLINED;
+  // Der Ausrichter zieht einen zugesagten Bedarf zurück; geht an den Anbieter.
+  MATERIAL_DEMAND_WITHDRAWN;
   /** Einladung des Vereins, eine Person mit einem Konto zu verbinden (ADR-0129). */
   PARTICIPANT_ACCOUNT_LINK;
 }

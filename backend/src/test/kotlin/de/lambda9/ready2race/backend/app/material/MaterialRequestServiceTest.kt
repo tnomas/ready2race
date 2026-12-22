@@ -72,7 +72,7 @@ class MaterialRequestServiceTest {
             )
         )
 
-        !MaterialService.inviteProvider(seeded.eventId, providerId, userId)
+        !inviteAccepted(seeded.eventId, providerId, userId)
         val offerBoat = (
             !MaterialService.addOffer(seeded.eventId, providerId, MaterialOfferRequest(typeBoat, "45 €", 5, 30), userId)
                 as ApiResponse.Created

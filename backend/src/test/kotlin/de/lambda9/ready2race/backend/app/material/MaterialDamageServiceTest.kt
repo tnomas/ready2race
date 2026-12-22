@@ -221,7 +221,7 @@ class MaterialDamageServiceTest {
             listOf(teamDto(teamId, seeded.namedParticipantId, listOf(seeded.participant1, seeded.participant2))),
         )
         !EventRegistrationService.upsertRegistrationForEvent(seeded.eventId, dto, seeded.user)
-        !MaterialService.inviteProvider(seeded.eventId, s.providerId, s.userId)
+        !inviteAccepted(seeded.eventId, s.providerId, s.userId)
 
         val damageId = (
             !MaterialService.addDamage(s.providerId, damageRequest(s, causedByRegistration = teamId), s.userId)
@@ -340,7 +340,7 @@ class MaterialDamageServiceTest {
             listOf(teamDto(teamId, seeded.namedParticipantId, listOf(seeded.participant1, seeded.participant2))),
         )
         !EventRegistrationService.upsertRegistrationForEvent(seeded.eventId, dto, seeded.user)
-        !MaterialService.inviteProvider(seeded.eventId, s.providerId, s.userId)
+        !inviteAccepted(seeded.eventId, s.providerId, s.userId)
 
         !MaterialService.addDamage(s.providerId, damageRequest(s, causedByRegistration = teamId), s.userId)
 
@@ -381,7 +381,7 @@ class MaterialDamageServiceTest {
     fun eventListKeepsOpenDamagesAndOutagesTouchingTheEvent() = testComprehension {
         val s = setupScenario()
         val seeded = seedOpenTeamEvent()
-        !MaterialService.inviteProvider(seeded.eventId, s.providerId, s.userId)
+        !inviteAccepted(seeded.eventId, s.providerId, s.userId)
         val day = seedTime.toLocalDate()
         !EVENT_DAY.insert(EventDayRecord(id = UUID.randomUUID(), event = seeded.eventId, date = day, createdAt = seedTime, updatedAt = seedTime))
 
