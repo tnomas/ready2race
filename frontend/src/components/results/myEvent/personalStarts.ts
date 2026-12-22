@@ -74,3 +74,20 @@ export function compareStarts(previous: Map<string, string>, upcoming: MyEventMa
     }
     return {baseline, changes}
 }
+
+export function startInterval(
+    seconds: number,
+    units: {hours: string; minutes: string; seconds: string},
+) {
+    const total = Math.floor(Math.abs(seconds))
+    const hours = Math.floor(total / 3600),
+        minutes = Math.floor(total / 60) % 60,
+        rest = total % 60
+    return [
+        hours && hours + ' ' + units.hours,
+        minutes && minutes + ' ' + units.minutes,
+        rest && rest + ' ' + units.seconds,
+    ]
+        .filter(Boolean)
+        .join(' ')
+}

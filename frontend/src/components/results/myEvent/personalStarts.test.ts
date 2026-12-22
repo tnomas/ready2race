@@ -1,6 +1,6 @@
 import {expect, test} from 'vitest'
 import type {MyEventMatchDto} from '@api/types.gen'
-import {personalStarts, compareStarts, shiftDirection} from './personalStarts'
+import {startInterval, personalStarts, compareStarts, shiftDirection} from './personalStarts'
 const race = (id: string, startTime: string): MyEventMatchDto => ({
     matchId: id,
     competitionName: id,
@@ -69,4 +69,11 @@ test('unterscheidet frühere und spätere Starts auch über Mitternacht', () => 
         second = '2027-06-02T00:00:10'
     expect(shiftDirection(first, second)).toBe('later')
     expect(shiftDirection(second, first)).toBe('earlier')
+})
+
+test('zeigt den Betrag einer Vorverlegung oder Verspätung sekundengenau', () => {
+    const units = {hours: 'h', minutes: 'min', seconds: 's'}
+    expect(startInterval(-3661, units)).toBe('1 h 1 min 1 s')
+    expect(startInterval(45, units)).toBe('45 s')
+    expect(startInterval(3600, units)).toBe('1 h')
 })

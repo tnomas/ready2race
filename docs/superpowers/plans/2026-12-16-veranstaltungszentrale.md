@@ -274,3 +274,9 @@ Die Vorlage bietet alle bisherigen Apps einzeln und zusammen an. Die Auswahl öf
 Die Bereiche im Regattabüro folgen einem gleichmäßigen Raster. Auf schmalen Bildschirmen stehen Status und Aktionen unter dem Titel. Die Navigation wiederholt den identischen Seitentitel nicht mehr. Die Fachlogik bleibt unverändert.
 
 3087 Tests in 266 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome den gemeinsamen Seitenkopf mit langem Titel, zwei Statusanzeigen und zwei Aktionen bei 320, 375, 600, 768 und 1366 Pixeln geprüft. Kein horizontaler Überlauf, Schaltflächen mindestens 44 Pixel hoch. Keine Abnahme des gesamten Cockpits mit realen Rollen oder physischen Geräten. Weiter mit persönlichen Arbeitsplätzen (7) und Wettkampftag (10).
+
+### 22.12.2026 · Persönliche Arbeitsplätze und Wettkampftag (7, 10)
+
+Im Filter für offene Aufgaben lässt sich die zuletzt abgehakte Aufgabe direkt wieder öffnen. Der Tastaturfokus kehrt zur Aufgabe zurück. Die Aktion entfällt bei einer Änderung derselben Aufgabe in einem anderen Fenster. „Mein Event“ zeigt neben bisheriger und neuer Startzeit auch den Betrag der Verschiebung in Stunden, Minuten und Sekunden.
+
+3088 Tests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Migration. Offen bleiben geräteübergreifende Aufgaben und die Prüfung auf physischen Geräten. Weiter mit Zuschauererlebnis (11), Generalprobe (4) und Konfliktplanung (3).

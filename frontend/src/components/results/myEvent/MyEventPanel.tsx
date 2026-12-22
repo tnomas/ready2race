@@ -1,4 +1,4 @@
-import {personalStarts, compareStarts, shiftDirection} from './personalStarts'
+import {startInterval, personalStarts, compareStarts, shiftDirection} from './personalStarts'
 import {formatClockTimeWithSeconds} from '@components/event/info/athleteBoard/common'
 import {Fragment, useCallback, useEffect, useState} from 'react'
 import {Alert, Box, Button, Stack, Typography} from '@mui/material'
@@ -25,8 +25,19 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {useLocation} from '@tanstack/react-router'
 import {ButtonLink} from '@components/ui'
 
+function useStartInterval() {
+    const {t} = useTranslation()
+    return (seconds: number) =>
+        startInterval(seconds, {
+            hours: t('event.info.athleteBoard.hoursUnit'),
+            minutes: t('event.info.athleteBoard.minutesUnit'),
+            seconds: t('event.info.athleteBoard.secondsUnit'),
+        })
+}
+
 function StartChanges({upcoming, stale}: {upcoming: MyEventDto['upcoming']; stale: boolean}) {
     const {t, i18n} = useTranslation()
+    const interval = useStartInterval()
     const [baseline, setBaseline] = useState(() => new Map<string, string>())
     useEffect(() => {
         if (!stale) setBaseline(previous => compareStarts(previous, upcoming).baseline)
@@ -45,7 +56,10 @@ function StartChanges({upcoming, stale}: {upcoming: MyEventDto['upcoming']; stal
         <Alert severity="warning" role="status" sx={{overflowWrap: 'anywhere'}}>
             {changes.map(c => (
                 <div key={c.id}>
-                    <strong>{t(`myEvent.${shiftDirection(c.before, c.after)}`)}</strong>
+                    <strong>
+                        {t(`myEvent.${shiftDirection(c.before, c.after)}`)}{' '}
+                        {interval((Date.parse(c.after) - Date.parse(c.before)) / 1000)}
+                    </strong>
                     {' · '}
                     {t('myEvent.changedStart', {
                         name: c.name,
@@ -94,6 +108,7 @@ type MyEventContentProps = {
  * läuft, solange kein Code hinterlegt ist.
  */
 const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventContentProps) => {
+    const interval = useStartInterval()
     const {t} = useTranslation()
     const sourceKey = source.kind === 'code' ? source.qrCode : source.participantId
 
@@ -186,22 +201,7 @@ const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventConte
                                     : t('myEvent.follow', {
                                           name: follow.name,
                                           time: formatClockTimeWithSeconds(follow.time),
-                                          gap: [
-                                              Math.floor(follow.gapSeconds / 3600) &&
-                                                  Math.floor(follow.gapSeconds / 3600) +
-                                                      ' ' +
-                                                      t('event.info.athleteBoard.hoursUnit'),
-                                              Math.floor(follow.gapSeconds / 60) % 60 &&
-                                                  (Math.floor(follow.gapSeconds / 60) % 60) +
-                                                      ' ' +
-                                                      t('event.info.athleteBoard.minutesUnit'),
-                                              follow.gapSeconds % 60 &&
-                                                  (follow.gapSeconds % 60) +
-                                                      ' ' +
-                                                      t('event.info.athleteBoard.secondsUnit'),
-                                          ]
-                                              .filter(Boolean)
-                                              .join(' '),
+                                          gap: interval(follow.gapSeconds),
                                       })}
                             </Alert>
                         )}

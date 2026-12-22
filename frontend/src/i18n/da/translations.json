@@ -31,6 +31,7 @@
     "reset": "Vis alle løb"
   },
   "personalChecks": {
+    "undo": "Åbn igen – {{task}}",
     "onlyOpen": "Kun åbne opgaver",
     "allDone": "Alle opgaver er udført.",
     "title": "Min tjekliste · {{done}} af {{total}} udført",

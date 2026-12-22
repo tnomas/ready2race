@@ -31,6 +31,7 @@
     "reset": "Alle Läufe anzeigen"
   },
   "personalChecks": {
+    "undo": "Wieder öffnen – {{task}}",
     "onlyOpen": "Nur offene Aufgaben",
     "allDone": "Alle Aufgaben erledigt.",
     "title": "Meine Checkliste · {{done}} von {{total}} erledigt",
