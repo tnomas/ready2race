@@ -18,6 +18,8 @@
     "band": "{{label}} – Daten können jederzeit gelöscht werden"
   },
   "duplicateEvent": {
+    "guide": "Anleitung in neuem Tab öffnen",
+    "keepDates": "Ohne neuen ersten Tag bleiben die bisherigen Termine erhalten. Für eine Kopie ohne Termine wählen Sie „Termine nicht übernehmen“.",
     "pastDay": "Termine der Kopie liegen in der Vergangenheit. Für die nächste Ausgabe einen späteren ersten Tag wählen; zum reinen Üben darf es so bleiben.",
     "success": "„{{name}}“ ist angelegt. Bitte Termine und Meldezeitraum prüfen.",
     "excludedTitle": "Bleibt bei der Quelle",

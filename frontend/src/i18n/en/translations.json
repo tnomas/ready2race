@@ -18,6 +18,8 @@
     "band": "{{label}} – data may be deleted at any time"
   },
   "duplicateEvent": {
+    "guide": "Open guide in a new tab",
+    "keepDates": "Leaving the first day blank keeps the original dates. To remove them, select the option to copy without dates.",
     "pastDay": "Some dates of the copy are in the past. Choose a later first day for the next edition; for pure practice it may stay as it is.",
     "success": "“{{name}}” has been created. Please check the dates and the entry period.",
     "excludedTitle": "Stays with the source",

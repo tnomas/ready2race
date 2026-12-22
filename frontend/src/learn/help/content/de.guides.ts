@@ -83,6 +83,7 @@ export const guides: HelpContent['guides'] = {
             'Tippen Sie mindestens zwei Zeichen: den Namen eines Bereichs, eine Rennnummer, den Namen eines Wettkampfs oder einer Einstellung.',
             'Wählen Sie mit den Pfeiltasten und bestätigen Sie mit Enter. Esc schließt den [[quickJump.label]].',
             'Mit „[[quickJump.teams]]“ und einer Rennnummer, zum Beispiel „[[quickJump.teams]] 10“, öffnen Sie direkt die Besetzung dieses Rennens.',
+            'Mit Planungsrecht öffnen Sie über „[[quickJump.rounds]] #10“ direkt die Rundenplanung für Rennen 10. Das funktioniert auch ohne Leerzeichen vor der Raute. Bei Challenges gibt es keine Rundenplanung.',
         ],
         notes: [
             'Der [[quickJump.label]] durchsucht auch diese Hilfe. Treffer stehen unter „Hilfe“.',
@@ -386,7 +387,8 @@ export const guides: HelpContent['guides'] = {
             'Personen gehören Ihrem Verein, nicht einer Veranstaltung. Sie stehen bei der nächsten Meldung wieder bereit.',
             'Beim Import fragt der Dialog nach den Namen Ihrer Spalten und dem Trennzeichen der Datei.',
         ],
-        keywords: 'mitglieder personen athleten sportler teilnehmer importieren csv liste stammdaten',
+        keywords:
+            'mitglieder personen athleten sportler teilnehmer importieren csv liste stammdaten',
     },
     'club-entry': {
         title: 'Als Verein melden',

@@ -82,6 +82,7 @@ export const guides: HelpContent['guides'] = {
             'Type at least two characters: the name of an area, a race number, the name of a competition or of a setting.',
             'Choose with the arrow keys and confirm with Enter. Esc closes the [[quickJump.label]].',
             'With “[[quickJump.teams]]” and a race number, for example “[[quickJump.teams]] 10”, you open the crews of this race directly.',
+            'With planning permission, enter “[[quickJump.rounds]] #10” to open round planning for race 10. The space before the number sign is optional. Challenges have no rounds.',
         ],
         notes: [
             'The [[quickJump.label]] also searches this help. Hits are listed under “Help”.',

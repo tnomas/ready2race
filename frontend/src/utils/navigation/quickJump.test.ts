@@ -135,6 +135,10 @@ describe('rankQuickJumpCompetitions', () => {
         expect(quickJumpTarget(hit, null).search).toEqual({tab: 'setup'})
     })
     it('springt nur bei aktivem Rundenbefehl aus der Durchführung direkt in die Planung', () => {
+        expect(
+            rankQuickJumpCompetitions('Runden#10', 'e1', list, 'Teams', 'Runden')[0].roundsLabel,
+        ).toBe('Runden')
+        expect(rankQuickJumpCompetitions('Runden#10', 'e1', list, 'Teams')).toEqual([])
         expect(rankQuickJumpCompetitions('Runden 10', 'e1', list, 'Teams')).toEqual([])
         const [hit] = rankQuickJumpCompetitions('RUNDEN   JM4x', 'e1', list, 'Teams', 'Runden')
         expect(hit.competitionId).toBe('c10')

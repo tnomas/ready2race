@@ -234,7 +234,10 @@ export function rankQuickJumpCompetitions(
     roundsLabel?: string,
 ): QuickJumpCompetitionOption[] {
     if (normalizeQuickJumpText(query) === '') return []
-    const words = query.trim().split(/\s+/)
+    const words = query
+        .trim()
+        .replace(/^(\S+?)#(?=\d)/, '$1 #')
+        .split(/\s+/)
     const command = [teamsLabel, roundsLabel].find(
         label => label && normalizeQuickJumpText(words[0]) === normalizeQuickJumpText(label),
     )

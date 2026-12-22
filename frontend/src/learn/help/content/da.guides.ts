@@ -84,6 +84,7 @@ export const guides: HelpContent['guides'] = {
             'Skriv mindst to tegn: navnet på et område, et løbsnummer, navnet på en konkurrence eller en indstilling.',
             'Vælg med piletasterne, og bekræft med Enter. Esc lukker [[quickJump.label]].',
             'Med ”[[quickJump.teams]]” og et løbsnummer, for eksempel ”[[quickJump.teams]] 10”, åbner du direkte besætningen for det løb.',
+            'Med adgang til planlægning åbner ”[[quickJump.rounds]] #10” rundeplanen for løb 10. Mellemrummet før nummertegnet er valgfrit. Challenges har ingen runder.',
         ],
         notes: [
             '[[quickJump.label]] søger også i denne hjælp. Resultaterne står under ”Hjælp”.',

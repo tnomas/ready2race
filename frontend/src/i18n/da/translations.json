@@ -18,6 +18,8 @@
     "band": "{{label}} – data kan slettes når som helst"
   },
   "duplicateEvent": {
+    "guide": "Åbn vejledningen i en ny fane",
+    "keepDates": "Hvis du lader den første dag stå tom, beholdes de oprindelige datoer. Vælg kopiering uden datoer for at fjerne dem.",
     "pastDay": "Nogle af kopiens datoer ligger i fortiden. Vælg en senere første dag til næste udgave; til ren øvelse kan det blive stående.",
     "success": "„{{name}}“ er oprettet. Tjek venligst datoer og tilmeldingsperiode.",
     "excludedTitle": "Bliver ved kilden",

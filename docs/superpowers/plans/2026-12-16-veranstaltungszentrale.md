@@ -292,3 +292,9 @@ Programm und Live-Liste übernehmen die Favoriten derselben Veranstaltung aus an
 Der Arbeitszweig enthält den bereits ausgerollten Stand c2c6f9a6a einschließlich der neuen Veranstaltungsduplikation. Hängende Lesezugriffe über usePolledEndpoint enden nach 30 Sekunden. Der letzte gute Stand bleibt sichtbar, verspätete Antworten werden ignoriert. In der Rundenvorschau lässt sich direkt am Warnhinweis auf problematische Zuordnungen umschalten. Der Schnellsprung ignoriert beim Veranstaltungswechsel fremde Wettkämpfe und versteht auch „Runden #10“.
 
 3394 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Zeitüberschreitung und verspätete Antwort mit simulierter Uhr geprüft. Keine Geräteprüfung oder Migration. Weiter mit Schnellaktionen (9), Abgleich der neuen Duplikation (12) und Hilfe (13).
+
+### 22.12.2026 · Schnellaktionen, Duplizieren und Hilfe (9, 12, 13)
+
+Der Schnellsprung versteht „Runden#10“ und „Teams#10“ mit denselben Rechten wie bisher. Die Anleitung erklärt die Rundenplanung in drei Sprachen. Beim Duplizieren öffnet ein Link je nach Testmodus die passende Anleitung in einem eigenen Tab. Ein leerer erster Tag erklärt jetzt, dass bisherige Termine erhalten bleiben. Auf dem Handy nutzt der Dialog das Vollbild und die Terminvorschau zeigt Datum und Bezeichnung untereinander.
+
+3395 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Veranstaltung angelegt, keine Migration. Offen bleiben die Prüfung auf physischen Geräten und die Rollenprüfung im vollständigen Ablauf. Weiter mit Cockpit (1) und mobiler Bedienung (2).
