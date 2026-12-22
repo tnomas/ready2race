@@ -18,26 +18,117 @@
     "band": "{{label}} – data kan slettes når som helst"
   },
   "duplicateEvent": {
-    "pastDay": "Denne dag ligger i fortiden: Kopiens tilmeldingsperiode og tidsplan ville allerede være udløbet. Vælg den nye dato til næste udgave; til ren øvelse kan den blive stående.",
+    "pastDay": "Nogle af kopiens datoer ligger i fortiden. Vælg en senere første dag til næste udgave; til ren øvelse kan det blive stående.",
     "success": "„{{name}}“ er oprettet. Tjek venligst datoer og tilmeldingsperiode.",
-    "excludedWithRegistrations": "Løb og resultater, fakturaer, arrangementets team, enhedslinks, materielforespørgsler og dokumenter.",
-    "includedWithRegistrations": "Indstillinger og apps, dage, konkurrencer med gebyrer og rundeopbygning, alle tilmeldinger, tidsplan, tidtagning, boards, livestream-scener, opgaver, vagter og materieltilbud.",
-    "included": "Indstillinger og apps, dage, konkurrencer med gebyrer og rundeopbygning, tidsplan, tidtagning, boards, livestream-scener, opgaver, vagter og materieltilbud.",
     "excludedTitle": "Bliver ved kilden",
     "includedTitle": "Kopieres",
     "action": "Dupliker",
     "title": "Dupliker arrangement",
     "intro": "Kopi af „{{name}}“ hos samme arrangør. Den er først ikke offentliggjort.",
+    "purposeTitle": "Hvad skal kopien bruges til?",
+    "purpose": {
+      "nextYear": {
+        "label": "Til næste år",
+        "hint": "Hele opbygningen uden tilmeldinger, et år senere på samme ugedag."
+      },
+      "rehearsal": {
+        "label": "Til øvelse",
+        "hint": "Et testarrangement med alt inklusive tilmeldinger. Det bliver aldrig offentligt og sender ingen mails."
+      },
+      "custom": {
+        "label": "Eget valg",
+        "hint": "Du bestemmer selv, hvad der kommer med, og hvorhen datoerne flytter."
+      }
+    },
     "name": "Kopiens navn",
+    "datesTitle": "Hvad sker der med datoerne?",
+    "dates": {
+      "shift": "Flyt datoerne",
+      "none": "Overtag ikke datoer",
+      "noneHint": "Kopien får ingen arrangementsdage, ingen tidsplan og ingen vagter. Tilmeldingsperiode, betalingsfrister og opgavernes frister forbliver tomme; du indtaster alt på ny."
+    },
     "firstDay": "Ny første arrangementsdag",
-    "firstDayHint": "Hidtil {{date}}. Alle datoer flytter med: dage, tilmeldingsperiode, betalingsfrister, tidsplan, vagter.",
+    "firstDayHint": "Hidtil {{date}}. Alle datoer flytter med samme afstand: dage, tilmeldingsperiode, betalingsfrister, tidsplan, vagter.",
     "firstDayNone": "Kilden har endnu ingen arrangementsdage; datoerne forbliver, som de er.",
+    "quick": {
+      "nextYear": "Et år senere, samme ugedag: {{date}}",
+      "today": "Fra i dag",
+      "same": "Som hidtil"
+    },
+    "previewTitle": "Sådan ligger kopiens datoer",
+    "preview": {
+      "firstDay": "Første dag",
+      "lastDay": "Sidste dag",
+      "registrationFrom": "Tilmelding fra",
+      "registrationTo": "Tilmeldingsfrist",
+      "lateRegistrationTo": "Frist for eftertilmelding",
+      "paymentDueBy": "Betalingsfrist",
+      "latePaymentDueBy": "Betalingsfrist eftertilmelding"
+    },
+    "previewPast": "allerede forbi",
+    "descriptionYears": "Beskrivelsen indeholder årstal. Tjek dem venligst efter oprettelsen: {{years}}.",
+    "detailsToggle": "Vælg enkeltvis, hvad der kommer med",
     "asTest": "Som testarrangement",
     "withRegistrations": "Kopier tilmeldinger med",
-    "withRegistrationsHint": "Kun muligt til et testarrangement. Klubber og deltagere får ingen mail om det.",
-    "excluded": "Tilmeldinger, løb og resultater, fakturaer, arrangementets team, enhedslinks, materielforespørgsler og dokumenter.",
+    "registrations": "Tilmeldinger",
+    "withRegistrationsHint": "Kun muligt til et testarrangement.",
+    "withRegistrationsTestHint": "Klubtilmeldinger, både og besætning. Klubber og deltagere får ingen mail om det.",
+    "registrationsNeedCompetitions": "Tilmeldinger kræver konkurrencerne.",
+    "part": {
+      "DAYS": {
+        "label": "Arrangementsdage",
+        "hint": "Dagene med driftsstart, og hvilken konkurrence der ligger på hvilken dag."
+      },
+      "COMPETITIONS": {
+        "label": "Konkurrencer",
+        "hint": "Med gebyrer, besætning, rundeopbygning og kontrol af betingelser."
+      },
+      "SCHEDULE": {
+        "label": "Tidsplan",
+        "hint": "Løb og pauser med deres klokkeslæt. Kræver dagene og konkurrencerne."
+      },
+      "TIMING": {
+        "label": "Tidtagning",
+        "hint": "Poster, forløb med toner og tidtagningsprofiler. Enhedslinks oprettes på ny."
+      },
+      "BOARDS": {
+        "label": "Visninger",
+        "hint": "Boards med deres felter. Enhedslinks oprettes på ny."
+      },
+      "STREAM": {
+        "label": "Livestream",
+        "hint": "Scener og grafikker. Banebilledet kommer kun med sammen med dokumenterne."
+      },
+      "TASKS": {
+        "label": "Opgaver",
+        "hint": "Alle opgaver, åbne igen og uden ansvarlige."
+      },
+      "SHIFTS": {
+        "label": "Vagter",
+        "hint": "Alle vagter, uden de tildelte hjælpere."
+      },
+      "MATERIAL": {
+        "label": "Materieludlejning",
+        "hint": "Inviterede udbydere og deres tilbud; tildelingen er åben igen."
+      },
+      "DOCUMENTS": {
+        "label": "Dokumenter",
+        "hint": "Alle uploadede filer, også sidste års indbydelse."
+      },
+      "TEAM": {
+        "label": "Team",
+        "hint": "Hvem der har hvilken rolle ved arrangementet. Din egen rolle dér kommer ikke med."
+      }
+    },
+    "blocked": {
+      "dates": "Består af datoer og bortfalder med „Overtag ikke datoer“.",
+      "team": "Du mangler retten til at administrere teamet."
+    },
+    "always": "Stamdata, indstillinger og apps",
+    "never": "Løb og resultater, fakturaer, enhedslinks, materielforespørgsler",
     "submit": "Dupliker",
     "error": "Arrangementet kunne ikke dupliceres.",
+    "errorTeam": "Arrangementet kunne ikke dupliceres. Teamet indeholder en rolle, som du ikke må tildele; uden teamet går det.",
     "copyName": "{{name}} (kopi)",
     "testName": "{{name}} (test)"
   },

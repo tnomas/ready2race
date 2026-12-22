@@ -4,35 +4,124 @@ import {
     Box,
     Button,
     Checkbox,
+    Chip,
+    Collapse,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
     FormControlLabel,
     FormHelperText,
+    Radio,
+    RadioGroup,
     Stack,
     Switch,
     TextField,
     Typography,
 } from '@mui/material'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import {useTranslation} from 'react-i18next'
 import {useNavigate} from '@tanstack/react-router'
 import {duplicateEvent} from '@api/sdk.gen.ts'
-import {EventDto} from '@api/types.gen.ts'
+import {EventCopyPart, EventDto} from '@api/types.gen.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {useFeedback} from '@utils/hooks.ts'
-import {isPastDay} from './eventListLogic.ts'
+import {useUser} from '@contexts/user/UserContext'
+import {updateStaffGlobal} from '@authorization/privileges.ts'
 import {formatEventDateRange} from '@components/dashboard/currentEventsLogic.ts'
 import {
+    applyPurpose,
     canDuplicate,
+    COPY_PARTS,
+    copiesRegistrations,
+    defaultPurpose,
+    DuplicateDates,
     duplicateEventRequest,
     DuplicateEventForm,
-    nameAfterToggle,
+    DuplicatePurpose,
+    effectiveParts,
+    partBlock,
+    previewDates,
+    PreviewKey,
+    sameWeekdayNextYear,
+    suggestedName,
+    todayIso,
+    togglePart,
+    yearsToCheck,
 } from './duplicateEventLogic.ts'
 
+const PURPOSES: DuplicatePurpose[] = ['nextYear', 'rehearsal', 'custom']
+
+const PURPOSE_TEXT = {
+    nextYear: {
+        label: 'duplicateEvent.purpose.nextYear.label',
+        hint: 'duplicateEvent.purpose.nextYear.hint',
+    },
+    rehearsal: {
+        label: 'duplicateEvent.purpose.rehearsal.label',
+        hint: 'duplicateEvent.purpose.rehearsal.hint',
+    },
+    custom: {
+        label: 'duplicateEvent.purpose.custom.label',
+        hint: 'duplicateEvent.purpose.custom.hint',
+    },
+} as const satisfies Record<DuplicatePurpose, unknown>
+
+const PART_TEXT = {
+    DAYS: {label: 'duplicateEvent.part.DAYS.label', hint: 'duplicateEvent.part.DAYS.hint'},
+    COMPETITIONS: {
+        label: 'duplicateEvent.part.COMPETITIONS.label',
+        hint: 'duplicateEvent.part.COMPETITIONS.hint',
+    },
+    SCHEDULE: {
+        label: 'duplicateEvent.part.SCHEDULE.label',
+        hint: 'duplicateEvent.part.SCHEDULE.hint',
+    },
+    TIMING: {label: 'duplicateEvent.part.TIMING.label', hint: 'duplicateEvent.part.TIMING.hint'},
+    BOARDS: {label: 'duplicateEvent.part.BOARDS.label', hint: 'duplicateEvent.part.BOARDS.hint'},
+    STREAM: {label: 'duplicateEvent.part.STREAM.label', hint: 'duplicateEvent.part.STREAM.hint'},
+    TASKS: {label: 'duplicateEvent.part.TASKS.label', hint: 'duplicateEvent.part.TASKS.hint'},
+    SHIFTS: {label: 'duplicateEvent.part.SHIFTS.label', hint: 'duplicateEvent.part.SHIFTS.hint'},
+    MATERIAL: {
+        label: 'duplicateEvent.part.MATERIAL.label',
+        hint: 'duplicateEvent.part.MATERIAL.hint',
+    },
+    DOCUMENTS: {
+        label: 'duplicateEvent.part.DOCUMENTS.label',
+        hint: 'duplicateEvent.part.DOCUMENTS.hint',
+    },
+    TEAM: {label: 'duplicateEvent.part.TEAM.label', hint: 'duplicateEvent.part.TEAM.hint'},
+} as const satisfies Record<EventCopyPart, unknown>
+
+const PREVIEW_TEXT = {
+    firstDay: 'duplicateEvent.preview.firstDay',
+    lastDay: 'duplicateEvent.preview.lastDay',
+    registrationFrom: 'duplicateEvent.preview.registrationFrom',
+    registrationTo: 'duplicateEvent.preview.registrationTo',
+    lateRegistrationTo: 'duplicateEvent.preview.lateRegistrationTo',
+    paymentDueBy: 'duplicateEvent.preview.paymentDueBy',
+    latePaymentDueBy: 'duplicateEvent.preview.latePaymentDueBy',
+} as const satisfies Record<PreviewKey, unknown>
+
+const BLOCK_TEXT = {
+    dates: 'duplicateEvent.blocked.dates',
+    team: 'duplicateEvent.blocked.team',
+} as const
+
+/** Ein Tag (`YYYY-MM-DD`) mit Wochentag, in der Sprache der Oberfläche. */
+const dayWithWeekday = (day: string, locale: string): string =>
+    new Date(`${day}T00:00:00`).toLocaleDateString(locale, {
+        weekday: 'short',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+    })
+
 /**
- * „Veranstaltung duplizieren“ (ADR-0135): Name, neuer erster Tag, wahlweise als Testveranstaltung –
- * und nur dann mit Meldungen. Der Server kopiert den Aufbau; danach öffnen sich die Stammdaten der Kopie.
+ * „Veranstaltung duplizieren“ (ADR-0135, ADR-0141): erst die Frage, wofür die Kopie ist, dann Name
+ * und Termine; was im Einzelnen mitkommt, lässt sich aufklappen. Der Server kopiert; danach öffnet
+ * sich die Startseite der Kopie.
  */
 export const DuplicateEventDialog = ({
     source,
@@ -44,26 +133,54 @@ export const DuplicateEventDialog = ({
     const {t, i18n} = useTranslation()
     const navigate = useNavigate()
     const feedback = useFeedback()
-    const suggestions = {
-        copy: t('duplicateEvent.copyName', {name: source.name}),
-        test: t('duplicateEvent.testName', {name: source.name}),
+    const user = useUser()
+    const context = {mayAssignTeam: user.checkPrivilege(updateStaffGlobal)}
+    const labels = {
+        copy: (name: string) => t('duplicateEvent.copyName', {name}),
+        test: (name: string) => t('duplicateEvent.testName', {name}),
     }
-    const [form, setForm] = useState<DuplicateEventForm>({
-        name: suggestions.copy,
-        firstDay: source.firstEventDay ?? '',
-        test: false,
-        withRegistrations: false,
+
+    const [purpose, setPurpose] = useState<DuplicatePurpose>(() => defaultPurpose(source))
+    const [form, setForm] = useState<DuplicateEventForm>(() => {
+        const preset = applyPurpose(defaultPurpose(source), source, context)
+        return {...preset, name: suggestedName(source, {...preset, name: ''}, labels)}
     })
+    // Der Vorschlag für den Namen folgt Zweck und Datum, bis jemand ihn selbst ändert.
+    const [nameTouched, setNameTouched] = useState(false)
+    const [details, setDetails] = useState(false)
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
+    const change = (patch: Partial<DuplicateEventForm>) =>
+        setForm(old => {
+            const next = {...old, ...patch}
+            return nameTouched || patch.name !== undefined
+                ? next
+                : {...next, name: suggestedName(source, next, labels)}
+        })
+
+    const choosePurpose = (next: DuplicatePurpose) => {
+        setPurpose(next)
+        change(applyPurpose(next, source, context))
+        if (next === 'custom') setDetails(true)
+    }
+
     const submit = async () => {
         setError(null)
+        const request = duplicateEventRequest(form, context)
         const {data, error} = await runRequest(setBusy, () =>
-            duplicateEvent({path: {eventId: source.id}, body: duplicateEventRequest(form)}),
+            duplicateEvent({path: {eventId: source.id}, body: request}),
         )
         if (isRequestNetworkError(error)) setError(t('common.error.network'))
-        else if (error || data === undefined) setError(t('duplicateEvent.error'))
+        else if (error || data === undefined)
+            // Mit dem Team prüft der Server zusätzlich, ob man jede seiner Rollen vergeben darf.
+            setError(
+                t(
+                    request.parts?.includes('TEAM') && error?.status.value !== 422
+                        ? 'duplicateEvent.errorTeam'
+                        : 'duplicateEvent.error',
+                ),
+            )
         else {
             onClose()
             feedback.success(t('duplicateEvent.success', {name: form.name.trim()}))
@@ -77,6 +194,38 @@ export const DuplicateEventDialog = ({
         source.lastEventDay,
         i18n.language,
     )
+    const nextYearDay = source.firstEventDay ? sameWeekdayNextYear(source.firstEventDay) : null
+    const quickDays: {label: string; day: string}[] = source.firstEventDay
+        ? [
+              ...(nextYearDay
+                  ? [
+                        {
+                            label: t('duplicateEvent.quick.nextYear', {
+                                date: dayWithWeekday(nextYearDay, i18n.language),
+                            }),
+                            day: nextYearDay,
+                        },
+                    ]
+                  : []),
+              {label: t('duplicateEvent.quick.today'), day: todayIso()},
+              {label: t('duplicateEvent.quick.same'), day: source.firstEventDay},
+          ]
+        : []
+
+    const preview = previewDates(source, form, context)
+    const checkYears = yearsToCheck(source, form)
+    const chosen = effectiveParts(form, context)
+    const withRegistrations = copiesRegistrations(form, context)
+    const included = [
+        t('duplicateEvent.always'),
+        ...chosen.map(part => t(PART_TEXT[part].label)),
+        ...(withRegistrations ? [t('duplicateEvent.registrations')] : []),
+    ]
+    const excluded = [
+        ...COPY_PARTS.filter(part => !chosen.includes(part)).map(part => t(PART_TEXT[part].label)),
+        ...(withRegistrations ? [] : [t('duplicateEvent.registrations')]),
+        t('duplicateEvent.never'),
+    ]
 
     return (
         <Dialog
@@ -91,87 +240,229 @@ export const DuplicateEventDialog = ({
                     <Typography sx={{overflowWrap: 'anywhere'}}>
                         {t('duplicateEvent.intro', {name: source.name})}
                     </Typography>
+
+                    <div>
+                        <Typography variant="subtitle2" id="duplicate-event-purpose">
+                            {t('duplicateEvent.purposeTitle')}
+                        </Typography>
+                        <RadioGroup
+                            aria-labelledby="duplicate-event-purpose"
+                            value={purpose}
+                            onChange={(_, value) => choosePurpose(value as DuplicatePurpose)}>
+                            {PURPOSES.map(option => (
+                                <FormControlLabel
+                                    key={option}
+                                    value={option}
+                                    sx={{alignItems: 'flex-start', m: 0, py: 0.5}}
+                                    control={<Radio sx={{mt: -0.5}} />}
+                                    label={
+                                        <>
+                                            <Typography>{t(PURPOSE_TEXT[option].label)}</Typography>
+                                            <Typography variant="body2" color="text.secondary">
+                                                {t(PURPOSE_TEXT[option].hint)}
+                                            </Typography>
+                                        </>
+                                    }
+                                />
+                            ))}
+                        </RadioGroup>
+                    </div>
+
                     <TextField
                         label={t('duplicateEvent.name')}
                         value={form.name}
                         required
                         fullWidth
-                        onChange={e => setForm(old => ({...old, name: e.target.value}))}
+                        onChange={e => {
+                            setNameTouched(true)
+                            change({name: e.target.value})
+                        }}
                     />
-                    <TextField
-                        label={t('duplicateEvent.firstDay')}
-                        type="date"
-                        value={form.firstDay}
-                        disabled={!source.firstEventDay}
-                        fullWidth
-                        slotProps={{inputLabel: {shrink: true}}}
-                        helperText={
-                            sourceDays
-                                ? t('duplicateEvent.firstDayHint', {date: sourceDays})
-                                : t('duplicateEvent.firstDayNone')
-                        }
-                        onChange={e => setForm(old => ({...old, firstDay: e.target.value}))}
-                    />
-                    {/* Wer das Datum der Quelle stehen lässt, bekommt eine Kopie in der Vergangenheit:
-                        Meldezeitraum und Zeitplan liegen dann schon hinter ihm. */}
-                    {isPastDay(form.firstDay) && (
-                        <Alert severity={'warning'}>{t('duplicateEvent.pastDay')}</Alert>
-                    )}
+
                     <div>
-                        <FormControlLabel
-                            sx={{m: 0, minHeight: 44}}
-                            control={
-                                <Switch
-                                    checked={form.test}
-                                    onChange={(_, test) =>
-                                        setForm(old => ({
-                                            ...old,
-                                            test,
-                                            name: nameAfterToggle(old.name, suggestions, test),
-                                        }))
-                                    }
-                                />
-                            }
-                            label={t('duplicateEvent.asTest')}
-                        />
-                        <FormHelperText sx={{ml: 0}}>{t('testEvent.createHint')}</FormHelperText>
-                    </div>
-                    {form.test && (
-                        <div>
+                        <Typography variant="subtitle2" id="duplicate-event-dates">
+                            {t('duplicateEvent.datesTitle')}
+                        </Typography>
+                        <RadioGroup
+                            aria-labelledby="duplicate-event-dates"
+                            value={form.dates}
+                            onChange={(_, value) => change({dates: value as DuplicateDates})}>
                             <FormControlLabel
-                                sx={{m: 0, minHeight: 44}}
-                                control={
-                                    <Checkbox
-                                        checked={form.withRegistrations}
-                                        onChange={(_, withRegistrations) =>
-                                            setForm(old => ({...old, withRegistrations}))
-                                        }
-                                    />
-                                }
-                                label={t('duplicateEvent.withRegistrations')}
+                                value="SHIFT"
+                                sx={{m: 0}}
+                                control={<Radio />}
+                                label={t('duplicateEvent.dates.shift')}
                             />
+                            <FormControlLabel
+                                value="NONE"
+                                sx={{m: 0}}
+                                control={<Radio />}
+                                label={t('duplicateEvent.dates.none')}
+                            />
+                        </RadioGroup>
+                        {form.dates === 'NONE' && (
                             <FormHelperText sx={{ml: 0}}>
-                                {t('duplicateEvent.withRegistrationsHint')}
+                                {t('duplicateEvent.dates.noneHint')}
                             </FormHelperText>
-                        </div>
+                        )}
+                    </div>
+
+                    {form.dates === 'SHIFT' && (
+                        <Stack spacing={1.5}>
+                            <TextField
+                                label={t('duplicateEvent.firstDay')}
+                                type="date"
+                                value={form.firstDay}
+                                disabled={!source.firstEventDay}
+                                fullWidth
+                                slotProps={{inputLabel: {shrink: true}}}
+                                helperText={
+                                    sourceDays
+                                        ? t('duplicateEvent.firstDayHint', {date: sourceDays})
+                                        : t('duplicateEvent.firstDayNone')
+                                }
+                                onChange={e => change({firstDay: e.target.value})}
+                            />
+                            {quickDays.length > 0 && (
+                                <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 1}}>
+                                    {quickDays.map(quick => (
+                                        <Chip
+                                            key={quick.label}
+                                            label={quick.label}
+                                            clickable
+                                            color={
+                                                form.firstDay === quick.day ? 'primary' : 'default'
+                                            }
+                                            variant={
+                                                form.firstDay === quick.day ? 'filled' : 'outlined'
+                                            }
+                                            onClick={() => change({firstDay: quick.day})}
+                                        />
+                                    ))}
+                                </Box>
+                            )}
+                            {preview.length > 0 && (
+                                <div>
+                                    <Typography variant="subtitle2">
+                                        {t('duplicateEvent.previewTitle')}
+                                    </Typography>
+                                    <Box
+                                        component="dl"
+                                        sx={{
+                                            display: 'grid',
+                                            gridTemplateColumns: 'auto 1fr',
+                                            columnGap: 2,
+                                            rowGap: 0.25,
+                                            m: 0,
+                                            mt: 0.5,
+                                        }}>
+                                        {preview.map(entry => (
+                                            <Box key={entry.key} sx={{display: 'contents'}}>
+                                                <Typography
+                                                    component="dt"
+                                                    variant="body2"
+                                                    color="text.secondary">
+                                                    {t(PREVIEW_TEXT[entry.key])}
+                                                </Typography>
+                                                <Typography
+                                                    component="dd"
+                                                    variant="body2"
+                                                    sx={{m: 0}}
+                                                    color={
+                                                        entry.past ? 'warning.main' : 'text.primary'
+                                                    }>
+                                                    {dayWithWeekday(entry.day, i18n.language)}
+                                                    {entry.past &&
+                                                        ` – ${t('duplicateEvent.previewPast')}`}
+                                                </Typography>
+                                            </Box>
+                                        ))}
+                                    </Box>
+                                </div>
+                            )}
+                            {/* Wer das Datum der Quelle stehen lässt, bekommt eine Kopie in der Vergangenheit:
+                                Meldezeitraum und Zeitplan liegen dann schon hinter ihm. */}
+                            {preview.some(entry => entry.past) && (
+                                <Alert severity={'warning'}>{t('duplicateEvent.pastDay')}</Alert>
+                            )}
+                        </Stack>
                     )}
+
+                    {checkYears.length > 0 && (
+                        <Alert severity="info">
+                            {t('duplicateEvent.descriptionYears', {years: checkYears.join(', ')})}
+                        </Alert>
+                    )}
+                    {form.test && <Alert severity="info">{t('testEvent.createHint')}</Alert>}
+
+                    <div>
+                        <Button
+                            size="small"
+                            aria-expanded={details}
+                            aria-controls="duplicate-event-details"
+                            endIcon={details ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                            onClick={() => setDetails(open => !open)}
+                            sx={{ml: -0.5}}>
+                            {t('duplicateEvent.detailsToggle')}
+                        </Button>
+                        <Collapse in={details} id="duplicate-event-details">
+                            <Stack spacing={0.5} sx={{pt: 1}}>
+                                <FormControlLabel
+                                    sx={{m: 0, minHeight: 44}}
+                                    control={
+                                        <Switch
+                                            checked={form.test}
+                                            onChange={(_, test) => change({test})}
+                                        />
+                                    }
+                                    label={t('duplicateEvent.asTest')}
+                                />
+                                <PartRow
+                                    label={t('duplicateEvent.withRegistrations')}
+                                    hint={t(
+                                        !form.test
+                                            ? 'duplicateEvent.withRegistrationsHint'
+                                            : chosen.includes('COMPETITIONS')
+                                              ? 'duplicateEvent.withRegistrationsTestHint'
+                                              : 'duplicateEvent.registrationsNeedCompetitions',
+                                    )}
+                                    checked={withRegistrations}
+                                    disabled={!form.test || !chosen.includes('COMPETITIONS')}
+                                    onChange={withRegistrations => change({withRegistrations})}
+                                />
+                                {COPY_PARTS.map(part => {
+                                    const block = partBlock(part, form.dates, context)
+                                    return (
+                                        <PartRow
+                                            key={part}
+                                            label={t(PART_TEXT[part].label)}
+                                            hint={t(
+                                                block ? BLOCK_TEXT[block] : PART_TEXT[part].hint,
+                                            )}
+                                            checked={chosen.includes(part)}
+                                            disabled={block !== null}
+                                            onChange={on =>
+                                                change({parts: togglePart(form.parts, part, on)})
+                                            }
+                                        />
+                                    )
+                                })}
+                            </Stack>
+                        </Collapse>
+                    </div>
+
                     <Box
                         sx={{
                             display: 'grid',
                             gridTemplateColumns: {xs: '1fr', sm: '1fr 1fr'},
                             gap: 2,
-                            pt: 0.5,
                         }}>
                         <div>
                             <Typography variant="subtitle2">
                                 {t('duplicateEvent.includedTitle')}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                                {t(
-                                    form.test && form.withRegistrations
-                                        ? 'duplicateEvent.includedWithRegistrations'
-                                        : 'duplicateEvent.included',
-                                )}
+                                {included.join(', ')}
                             </Typography>
                         </div>
                         <div>
@@ -179,11 +470,7 @@ export const DuplicateEventDialog = ({
                                 {t('duplicateEvent.excludedTitle')}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                                {t(
-                                    form.test && form.withRegistrations
-                                        ? 'duplicateEvent.excludedWithRegistrations'
-                                        : 'duplicateEvent.excluded',
-                                )}
+                                {excluded.join(', ')}
                             </Typography>
                         </div>
                     </Box>
@@ -204,3 +491,38 @@ export const DuplicateEventDialog = ({
         </Dialog>
     )
 }
+
+/** Eine Zeile der Einzelwahl: Haken, Bezeichnung und ein Satz, der auch den Grund einer Sperre nennt. */
+const PartRow = ({
+    label,
+    hint,
+    checked,
+    disabled,
+    onChange,
+}: {
+    label: string
+    hint: string
+    checked: boolean
+    disabled: boolean
+    onChange: (checked: boolean) => void
+}) => (
+    <FormControlLabel
+        sx={{alignItems: 'flex-start', m: 0, py: 0.25}}
+        disabled={disabled}
+        control={
+            <Checkbox
+                checked={checked}
+                onChange={(_, value) => onChange(value)}
+                sx={{mt: -0.75, ml: -1}}
+            />
+        }
+        label={
+            <>
+                <Typography>{label}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                    {hint}
+                </Typography>
+            </>
+        }
+    />
+)

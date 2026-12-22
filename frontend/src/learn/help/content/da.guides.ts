@@ -109,33 +109,38 @@ export const guides: HelpContent['guides'] = {
         keywords: 'ny nyt regatta stævne opret oprette lav begivenhed event',
     },
     'reuse-event': {
-        title: 'Dupliker et arrangement',
+        title: 'Brug sidste års regatta som grundlag',
         summary:
-            'Brug et tidligere arrangement som udgangspunkt for den næste udgave – alle datoer flytter med.',
+            'Dupliker et tidligere arrangement: Du vælger, hvad der kommer med, og alle datoer flytter til det nye år.',
         steps: [
             'Åbn listen over arrangementer.',
             'Vælg ”[[duplicateEvent.action]]” i rækken for det arrangement, der skal være forbillede.',
-            'Giv kopien et navn, og angiv den nye dato under ”[[duplicateEvent.firstDay]]”. Alle datoer flytter med: dage, tilmeldingsperiode, betalingsfrister, tidsplan, vagter.',
-            'Skal kopien kun bruges til at øve, så vælg ”[[duplicateEvent.asTest]]”. Til den rigtige næste udgave lader du feltet stå tomt.',
-            'Vælg ”[[duplicateEvent.submit]]”. Du lander på kopiens startside. Tjek dér årstal i navn og beskrivelse, og sammensæt teamet på ny.',
+            'Vælg formålet ”[[duplicateEvent.purpose.nextYear.label]]” under ”[[duplicateEvent.purposeTitle]]”. Dialogen foreslår den første dag et år senere på samme ugedag og tæller et årstal i navnet med.',
+            'Tjek under ”[[duplicateEvent.previewTitle]]”, hvorhen tilmeldingsperiode, tilmeldingsfrist og betalingsfrist flytter. Passer dagen ikke, så angiv en anden under ”[[duplicateEvent.firstDay]]”. Ligger datoerne endnu ikke fast, så vælg ”[[duplicateEvent.dates.none]]”.',
+            'Åbn om nødvendigt ”[[duplicateEvent.detailsToggle]]”, og fravælg det, du vil bygge op på ny, eller tilvælg det, der ellers bliver tilbage: ”[[duplicateEvent.part.DOCUMENTS.label]]” og ”[[duplicateEvent.part.TEAM.label]]”.',
+            'Vælg ”[[duplicateEvent.submit]]”. Du lander på kopiens startside. Tjek dér de årstal i beskrivelsen, som dialogen nævnte.',
         ],
         notes: [
-            'Ikke kopieret bliver løb og resultater, fakturaer, teamtildelinger, enhedslinks, materielanmodninger og dokumenter. Tilmeldinger kommer kun med til et testarrangement.',
+            'Aldrig kopieret bliver løb og resultater, fakturaer, enhedslinks og materielanmodninger. Tilmeldinger kommer kun med til et testarrangement.',
+            'Det, du fravælger, efterlader intet hul: Tidsplanen kommer kun med sammen med dage og konkurrencer, og en visning, der viser en konkurrence, som ikke er kopieret, er tom på det sted.',
+            'Uden datoer har kopien ingen arrangementsdage, ingen tidsplan og ingen vagter. Du opretter dagene senere under planlægning.',
+            'Teamet kommer kun med, hvis du må administrere teamet. Hvem der var ansvarlig for opgaver eller tildelt vagter, bliver altid tilbage.',
             'Kopien tilhører samme arrangør og er ikke offentliggjort, før du selv slår det til.',
         ],
-        keywords: 'kopiere kopi skabelon sidste år genbruge klone duplikat overføre',
+        keywords:
+            'kopiere kopi skabelon sidste år næste år genbruge klone duplikat overføre flytte datoer',
     },
     'test-event': {
         title: 'Prøv uden risiko: testarrangementet',
         summary: 'Øv forløb, uden at klubber får mails, eller noget bliver offentligt.',
         steps: [
-            'Dupliker et arrangement, og vælg ”[[duplicateEvent.asTest]]”; med ”[[duplicateEvent.withRegistrations]]” kommer tilmeldingerne med. Eller opret et nyt arrangement, og vælg ”[[testEvent.createLabel]]”.',
+            'Dupliker et arrangement, og vælg formålet ”[[duplicateEvent.purpose.rehearsal.label]]”: Kopien er et testarrangement, og tilmeldingerne kommer med. Eller opret et nyt arrangement, og vælg ”[[testEvent.createLabel]]”.',
             'Arbejd i testarrangementet som i et rigtigt: tilmeld, færdiggør, opret runder, kald løb frem, tag tider. Det bærer overalt mærket ”[[testEvent.chip]]”.',
             'Tjek enheder, boards og roller med dit team i testarrangementet.',
             'Slet testarrangementet, når du er færdig. Det kan slettes med alle data, også med tilmeldinger.',
         ],
         notes: [
-            'Et testarrangement bliver aldrig offentligt, opretter ingen fakturaer og sender ingen mails. Det bliver aldrig til et rigtigt: Til den rigtige regatta duplikerer du uden ”[[duplicateEvent.asTest]]”.',
+            'Et testarrangement bliver aldrig offentligt, opretter ingen fakturaer og sender ingen mails. Det bliver aldrig til et rigtigt: Til den rigtige regatta duplikerer du med formålet ”[[duplicateEvent.purpose.nextYear.label]]” eller ”[[duplicateEvent.purpose.custom.label]]”.',
             'Tidsplanen for et rigtigt arrangement kan du desuden gennemspille med ”[[operations.try]]”: Det ændrer intet i den rigtige tilstand.',
             'Et testsystem kender du på det farvede bånd øverst. Der kan data slettes når som helst – planlæg ikke en rigtig regatta dér.',
         ],

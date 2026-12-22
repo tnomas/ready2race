@@ -18,26 +18,117 @@
     "band": "{{label}} – data may be deleted at any time"
   },
   "duplicateEvent": {
-    "pastDay": "This day is in the past: the entry period and schedule of the copy would already be over. Choose the new date for the next edition; for pure practice it may stay as it is.",
+    "pastDay": "Some dates of the copy are in the past. Choose a later first day for the next edition; for pure practice it may stay as it is.",
     "success": "“{{name}}” has been created. Please check the dates and the entry period.",
-    "excludedWithRegistrations": "Races and results, invoices, the event's team, device links, equipment requests and documents.",
-    "includedWithRegistrations": "Settings and apps, days, competitions with fees and round structure, all entries, schedule, timing, boards, livestream scenes, tasks, shifts and equipment offers.",
-    "included": "Settings and apps, days, competitions with fees and round structure, schedule, timing, boards, livestream scenes, tasks, shifts and equipment offers.",
     "excludedTitle": "Stays with the source",
     "includedTitle": "Copied",
     "action": "Duplicate",
     "title": "Duplicate event",
     "intro": "Copy of “{{name}}” for the same organizer. It starts unpublished.",
+    "purposeTitle": "What is the copy for?",
+    "purpose": {
+      "nextYear": {
+        "label": "For next year",
+        "hint": "The whole set-up without entries, one year later on the same weekday."
+      },
+      "rehearsal": {
+        "label": "For rehearsal",
+        "hint": "A test event with everything including entries. It never becomes public and sends no e-mails."
+      },
+      "custom": {
+        "label": "Custom selection",
+        "hint": "You decide what comes along and where the dates move."
+      }
+    },
     "name": "Name of the copy",
+    "datesTitle": "What happens to the dates?",
+    "dates": {
+      "shift": "Move the dates",
+      "none": "Do not carry over dates",
+      "noneHint": "The copy gets no event days, no schedule and no shifts. Entry period, payment terms and task due dates stay empty; you enter everything anew."
+    },
     "firstDay": "New first event day",
-    "firstDayHint": "Currently {{date}}. All dates move along: days, entry period, payment terms, schedule, shifts.",
+    "firstDayHint": "Currently {{date}}. All dates move by the same distance: days, entry period, payment terms, schedule, shifts.",
     "firstDayNone": "The source has no event days yet; dates stay as they are.",
+    "quick": {
+      "nextYear": "One year later, same weekday: {{date}}",
+      "today": "From today",
+      "same": "As before"
+    },
+    "previewTitle": "Dates of the copy",
+    "preview": {
+      "firstDay": "First day",
+      "lastDay": "Last day",
+      "registrationFrom": "Entries open",
+      "registrationTo": "Entry deadline",
+      "lateRegistrationTo": "Late entry deadline",
+      "paymentDueBy": "Payment due",
+      "latePaymentDueBy": "Payment due (late entries)"
+    },
+    "previewPast": "already over",
+    "descriptionYears": "The description contains years. Please check them after creating: {{years}}.",
+    "detailsToggle": "Select individually what comes along",
     "asTest": "As test event",
     "withRegistrations": "Copy entries as well",
-    "withRegistrationsHint": "Only possible for a test event. Clubs and participants get no e-mail about it.",
-    "excluded": "Entries, races and results, invoices, the event's team, device links, equipment requests and documents.",
+    "registrations": "Entries",
+    "withRegistrationsHint": "Only possible for a test event.",
+    "withRegistrationsTestHint": "Club entries, boats and crews. Clubs and participants get no e-mail about it.",
+    "registrationsNeedCompetitions": "Entries need the competitions.",
+    "part": {
+      "DAYS": {
+        "label": "Event days",
+        "hint": "The days with their start of operations and which competition takes place on which day."
+      },
+      "COMPETITIONS": {
+        "label": "Competitions",
+        "hint": "With fees, crews, round structure and requirement checks."
+      },
+      "SCHEDULE": {
+        "label": "Schedule",
+        "hint": "Races and breaks with their times. Needs the days and the competitions."
+      },
+      "TIMING": {
+        "label": "Timing",
+        "hint": "Stations, start procedures with tones and timing profiles. Device links are created anew."
+      },
+      "BOARDS": {
+        "label": "Displays",
+        "hint": "The boards with their tiles. Device links are created anew."
+      },
+      "STREAM": {
+        "label": "Livestream",
+        "hint": "Scenes and graphics. The course image only comes along with the documents."
+      },
+      "TASKS": {
+        "label": "Tasks",
+        "hint": "All tasks, open again and without assignees."
+      },
+      "SHIFTS": {
+        "label": "Shifts",
+        "hint": "All shifts, without the helpers assigned to them."
+      },
+      "MATERIAL": {
+        "label": "Equipment rental",
+        "hint": "Invited providers and their offers; allocation is open again."
+      },
+      "DOCUMENTS": {
+        "label": "Documents",
+        "hint": "All uploaded files, including last year’s notice of race."
+      },
+      "TEAM": {
+        "label": "Team",
+        "hint": "Who holds which role at the event. Your own role there does not come along."
+      }
+    },
+    "blocked": {
+      "dates": "Consists of dates and is dropped with “Do not carry over dates”.",
+      "team": "You lack the right to manage the team."
+    },
+    "always": "Master data, settings and apps",
+    "never": "Races and results, invoices, device links, equipment requests",
     "submit": "Duplicate",
     "error": "The event could not be duplicated.",
+    "errorTeam": "The event could not be duplicated. The team contains a role you may not assign; without the team it works.",
     "copyName": "{{name}} (copy)",
     "testName": "{{name}} (test)"
   },

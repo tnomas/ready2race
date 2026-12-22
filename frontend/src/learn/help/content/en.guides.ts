@@ -106,33 +106,38 @@ export const guides: HelpContent['guides'] = {
         keywords: 'new regatta create add event set up',
     },
     'reuse-event': {
-        title: 'Duplicating an event',
+        title: 'Using last year’s regatta as the basis',
         summary:
-            'Take an earlier event as the starting point for the next edition – all dates move along.',
+            'Duplicate an earlier event: you choose what comes along, and all dates move into the new year.',
         steps: [
             'Open the list of events.',
             'In the row of the event that serves as the model, choose “[[duplicateEvent.action]]”.',
-            'Give the copy a name and enter the new date under “[[duplicateEvent.firstDay]]”. All dates move along: days, entry period, payment terms, schedule, shifts.',
-            'If the copy is only for practising, choose “[[duplicateEvent.asTest]]”. For the real next edition, leave the box empty.',
-            'Choose “[[duplicateEvent.submit]]”. You land on the start page of the copy. Check years in the name and description and put the team together again.',
+            'Under “[[duplicateEvent.purposeTitle]]”, choose the purpose “[[duplicateEvent.purpose.nextYear.label]]”. The dialog suggests the first day one year later on the same weekday and moves a year in the name along.',
+            'Check under “[[duplicateEvent.previewTitle]]” where the entry period, entry deadline and payment date move. If the day does not fit, enter another one under “[[duplicateEvent.firstDay]]”. If the dates are not fixed yet, choose “[[duplicateEvent.dates.none]]”.',
+            'If needed, open “[[duplicateEvent.detailsToggle]]” and deselect what you want to build anew, or add what otherwise stays behind: “[[duplicateEvent.part.DOCUMENTS.label]]” and “[[duplicateEvent.part.TEAM.label]]”.',
+            'Choose “[[duplicateEvent.submit]]”. You land on the start page of the copy. Check the years in the description that the dialog pointed out.',
         ],
         notes: [
-            'Not copied: races and results, invoices, team assignments, device links, equipment requests and documents. Entries only come along into a test event.',
+            'Never copied: races and results, invoices, device links and equipment requests. Entries only come along into a test event.',
+            'What you deselect leaves no gap: the schedule only comes along together with days and competitions, and a display that shows a competition that was not copied is empty at that place.',
+            'Without dates the copy has no event days, no schedule and no shifts. You create the days later under planning.',
+            'The team only comes along if you may manage the team. Who was responsible for tasks or assigned to shifts always stays behind.',
             'The copy belongs to the same organizer and is not published until you switch that on yourself.',
         ],
-        keywords: 'copy clone template last year previous year reuse duplicate carry over',
+        keywords:
+            'copy clone template last year previous year next year following year reuse duplicate carry over move dates',
     },
     'test-event': {
         title: 'Trying things out safely: the test event',
         summary: 'Practise procedures without clubs getting mails or anything becoming public.',
         steps: [
-            'Duplicate an event and choose “[[duplicateEvent.asTest]]”; with “[[duplicateEvent.withRegistrations]]” the entries come along. Or create a new event and choose “[[testEvent.createLabel]]”.',
+            'Duplicate an event and choose the purpose “[[duplicateEvent.purpose.rehearsal.label]]”: the copy is a test event, and the entries come along. Or create a new event and choose “[[testEvent.createLabel]]”.',
             'Work in the test event as in a real one: enter, finalize, create rounds, call races, take times. It carries the mark “[[testEvent.chip]]” everywhere.',
             'Check devices, boards and roles with your team in the test event.',
             'Delete the test event when you are done. It can be deleted with all its data, including entries.',
         ],
         notes: [
-            'A test event never becomes public, produces no invoices and sends no mails. It never turns into a real one: for the real regatta, duplicate without “[[duplicateEvent.asTest]]”.',
+            'A test event never becomes public, produces no invoices and sends no mails. It never turns into a real one: for the real regatta, duplicate with the purpose “[[duplicateEvent.purpose.nextYear.label]]” or “[[duplicateEvent.purpose.custom.label]]”.',
             'In addition, you can run through the schedule of a real event with “[[operations.try]]”: nothing changes in the real state.',
             'You recognize a test system by the colored band at the top. Data there can be deleted at any time – do not plan a real regatta there.',
         ],

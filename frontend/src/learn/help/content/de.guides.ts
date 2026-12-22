@@ -107,33 +107,38 @@ export const guides: HelpContent['guides'] = {
         keywords: 'neu neue regatta erstellen anlegen event',
     },
     'reuse-event': {
-        title: 'Veranstaltung duplizieren',
+        title: 'Regatta des Vorjahres als Grundlage nehmen',
         summary:
-            'Eine frühere Veranstaltung als Ausgangspunkt für die nächste Ausgabe nehmen – alle Termine wandern mit.',
+            'Eine frühere Veranstaltung duplizieren: Sie wählen, was mitkommt, und alle Termine wandern ins neue Jahr.',
         steps: [
             'Öffnen Sie die Liste der Veranstaltungen.',
             'Wählen Sie in der Zeile der Veranstaltung, die als Vorbild dient, „[[duplicateEvent.action]]“.',
-            'Geben Sie der Kopie einen Namen und unter „[[duplicateEvent.firstDay]]“ das neue Datum. Alle Termine wandern mit: Tage, Meldezeitraum, Zahlungsziele, Zeitplan, Schichten.',
-            'Soll die Kopie nur zum Üben dienen, wählen Sie „[[duplicateEvent.asTest]]“. Für die echte nächste Ausgabe lassen Sie das Feld leer.',
-            'Wählen Sie „[[duplicateEvent.submit]]“. Sie landen auf der Startseite der Kopie. Prüfen Sie dort Jahreszahlen in Name und Beschreibung und stellen Sie das Team neu zusammen.',
+            'Wählen Sie unter „[[duplicateEvent.purposeTitle]]“ den Zweck „[[duplicateEvent.purpose.nextYear.label]]“. Der Dialog schlägt den ersten Tag ein Jahr später am selben Wochentag vor und zählt eine Jahreszahl im Namen mit.',
+            'Prüfen Sie unter „[[duplicateEvent.previewTitle]]“, wohin Meldezeitraum, Meldeschluss und Zahlungsziel wandern. Passt der Tag nicht, tragen Sie unter „[[duplicateEvent.firstDay]]“ einen anderen ein. Stehen die Termine noch nicht fest, wählen Sie „[[duplicateEvent.dates.none]]“.',
+            'Öffnen Sie bei Bedarf „[[duplicateEvent.detailsToggle]]“ und wählen Sie ab, was Sie neu aufbauen wollen, oder dazu, was sonst zurückbleibt: „[[duplicateEvent.part.DOCUMENTS.label]]“ und „[[duplicateEvent.part.TEAM.label]]“.',
+            'Wählen Sie „[[duplicateEvent.submit]]“. Sie landen auf der Startseite der Kopie. Prüfen Sie dort die Jahreszahlen in der Beschreibung, die der Dialog genannt hat.',
         ],
         notes: [
-            'Nicht kopiert werden Läufe und Ergebnisse, Rechnungen, Team-Zuweisungen, Geräte-Links, Materialanfragen und Dokumente. Meldungen kommen nur in eine Testveranstaltung mit.',
+            'Nie kopiert werden Läufe und Ergebnisse, Rechnungen, Geräte-Links und Materialanfragen. Meldungen kommen nur in eine Testveranstaltung mit.',
+            'Was Sie abwählen, hinterlässt keine Lücke: Der Zeitplan kommt nur zusammen mit Tagen und Wettkämpfen mit, und eine Anzeige, die einen nicht kopierten Wettkampf zeigt, ist an dieser Stelle leer.',
+            'Ohne Termine hat die Kopie keine Veranstaltungstage, keinen Zeitplan und keine Schichten. Sie legen die Tage später unter Planung an.',
+            'Das Team kommt nur mit, wenn Sie das Team verwalten dürfen. Wer für Aufgaben zuständig oder in Schichten eingeteilt war, bleibt immer zurück.',
             'Die Kopie gehört demselben Ausrichter und ist nicht veröffentlicht, bis Sie es selbst einschalten.',
         ],
-        keywords: 'kopieren kopie vorlage vorjahr jahresübernahme wiederverwenden klonen duplikat',
+        keywords:
+            'kopieren kopie duplizieren vorlage vorjahr folgejahr nächstes jahr jahresübernahme wiederverwenden klonen duplikat termine verschieben',
     },
     'test-event': {
         title: 'Gefahrlos ausprobieren: die Testveranstaltung',
         summary: 'Abläufe üben, ohne dass Vereine Mails bekommen oder etwas öffentlich wird.',
         steps: [
-            'Duplizieren Sie eine Veranstaltung und wählen Sie dabei „[[duplicateEvent.asTest]]“; mit „[[duplicateEvent.withRegistrations]]“ kommen die Meldungen mit. Oder legen Sie eine neue Veranstaltung an und wählen Sie „[[testEvent.createLabel]]“.',
+            'Duplizieren Sie eine Veranstaltung und wählen Sie dabei den Zweck „[[duplicateEvent.purpose.rehearsal.label]]“: Die Kopie ist eine Testveranstaltung, und die Meldungen kommen mit. Oder legen Sie eine neue Veranstaltung an und wählen Sie „[[testEvent.createLabel]]“.',
             'Arbeiten Sie in der Testveranstaltung wie in einer echten: melden, fixieren, Runden anlegen, Läufe aufrufen, Zeiten nehmen. Sie trägt überall die Marke „[[testEvent.chip]]“.',
             'Prüfen Sie Geräte, Boards und Rollen mit Ihrem Team in der Testveranstaltung.',
             'Löschen Sie die Testveranstaltung, wenn Sie fertig sind. Sie lässt sich mit allen Daten löschen, auch mit Meldungen.',
         ],
         notes: [
-            'Eine Testveranstaltung erscheint nie öffentlich, erzeugt keine Rechnungen und verschickt keine Mails. Aus ihr wird später keine echte: Für die echte Regatta duplizieren Sie ohne „[[duplicateEvent.asTest]]“.',
+            'Eine Testveranstaltung erscheint nie öffentlich, erzeugt keine Rechnungen und verschickt keine Mails. Aus ihr wird später keine echte: Für die echte Regatta duplizieren Sie mit dem Zweck „[[duplicateEvent.purpose.nextYear.label]]“ oder „[[duplicateEvent.purpose.custom.label]]“.',
             'Den Zeitplan einer echten Veranstaltung können Sie zusätzlich mit „[[operations.try]]“ durchspielen: Dabei ändert sich nichts am echten Stand.',
             'Ein Testsystem erkennen Sie an dem farbigen Band am oberen Rand. Dort können Daten jederzeit gelöscht werden – planen Sie dort keine echte Regatta.',
         ],

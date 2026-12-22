@@ -18,26 +18,117 @@
     "band": "{{label}} – Daten können jederzeit gelöscht werden"
   },
   "duplicateEvent": {
-    "pastDay": "Dieser Tag liegt in der Vergangenheit: Meldezeitraum und Zeitplan der Kopie wären schon abgelaufen. Für die nächste Ausgabe das neue Datum wählen; zum reinen Üben darf es so bleiben.",
+    "pastDay": "Termine der Kopie liegen in der Vergangenheit. Für die nächste Ausgabe einen späteren ersten Tag wählen; zum reinen Üben darf es so bleiben.",
     "success": "„{{name}}“ ist angelegt. Bitte Termine und Meldezeitraum prüfen.",
-    "excludedWithRegistrations": "Läufe und Ergebnisse, Rechnungen, das Team der Veranstaltung, Geräte-Links, Materialanfragen und Dokumente.",
-    "includedWithRegistrations": "Einstellungen und Apps, Tage, Wettkämpfe mit Gebühren und Rundenaufbau, alle Meldungen, Zeitplan, Zeitnahme, Boards, Livestream-Szenen, Aufgaben, Schichten und Materialangebote.",
-    "included": "Einstellungen und Apps, Tage, Wettkämpfe mit Gebühren und Rundenaufbau, Zeitplan, Zeitnahme, Boards, Livestream-Szenen, Aufgaben, Schichten und Materialangebote.",
     "excludedTitle": "Bleibt bei der Quelle",
     "includedTitle": "Wird kopiert",
     "action": "Duplizieren",
     "title": "Veranstaltung duplizieren",
     "intro": "Kopie von „{{name}}“ beim selben Ausrichter. Sie ist zunächst unveröffentlicht.",
+    "purposeTitle": "Wofür ist die Kopie?",
+    "purpose": {
+      "nextYear": {
+        "label": "Für das Folgejahr",
+        "hint": "Der ganze Aufbau ohne Meldungen, ein Jahr später am selben Wochentag."
+      },
+      "rehearsal": {
+        "label": "Zum Proben",
+        "hint": "Eine Testveranstaltung mit allem samt Meldungen. Sie wird nie öffentlich und verschickt keine Mails."
+      },
+      "custom": {
+        "label": "Eigene Auswahl",
+        "hint": "Sie bestimmen selbst, was mitkommt und wohin die Termine wandern."
+      }
+    },
     "name": "Name der Kopie",
+    "datesTitle": "Was geschieht mit den Terminen?",
+    "dates": {
+      "shift": "Termine verschieben",
+      "none": "Termine nicht übernehmen",
+      "noneHint": "Die Kopie bekommt keine Veranstaltungstage, keinen Zeitplan und keine Schichten. Meldezeitraum, Zahlungsziele und Fälligkeiten der Aufgaben bleiben leer; Sie tragen alles neu ein."
+    },
     "firstDay": "Neuer erster Veranstaltungstag",
-    "firstDayHint": "Bisher {{date}}. Alle Termine wandern mit: Tage, Meldezeitraum, Zahlungsziele, Zeitplan, Schichten.",
+    "firstDayHint": "Bisher {{date}}. Alle Termine wandern um denselben Abstand mit: Tage, Meldezeitraum, Zahlungsziele, Zeitplan, Schichten.",
     "firstDayNone": "Die Quelle hat noch keine Veranstaltungstage; die Termine bleiben, wie sie sind.",
+    "quick": {
+      "nextYear": "Ein Jahr später, gleicher Wochentag: {{date}}",
+      "today": "Ab heute",
+      "same": "Wie bisher"
+    },
+    "previewTitle": "So liegen die Termine der Kopie",
+    "preview": {
+      "firstDay": "Erster Tag",
+      "lastDay": "Letzter Tag",
+      "registrationFrom": "Meldung ab",
+      "registrationTo": "Meldeschluss",
+      "lateRegistrationTo": "Nachmeldeschluss",
+      "paymentDueBy": "Zahlungsziel",
+      "latePaymentDueBy": "Zahlungsziel Nachmeldung"
+    },
+    "previewPast": "schon vorbei",
+    "descriptionYears": "In der Beschreibung stehen Jahreszahlen. Bitte nach dem Anlegen prüfen: {{years}}.",
+    "detailsToggle": "Einzeln auswählen, was mitkommt",
     "asTest": "Als Testveranstaltung",
     "withRegistrations": "Meldungen mitkopieren",
-    "withRegistrationsHint": "Geht nur in eine Testveranstaltung. Vereine und Teilnehmende bekommen davon keine Mail.",
-    "excluded": "Meldungen, Läufe und Ergebnisse, Rechnungen, das Team der Veranstaltung, Geräte-Links, Materialanfragen und Dokumente.",
+    "registrations": "Meldungen",
+    "withRegistrationsHint": "Geht nur in eine Testveranstaltung.",
+    "withRegistrationsTestHint": "Vereinsmeldungen, Boote und Besetzung. Vereine und Teilnehmende bekommen davon keine Mail.",
+    "registrationsNeedCompetitions": "Meldungen brauchen die Wettkämpfe.",
+    "part": {
+      "DAYS": {
+        "label": "Veranstaltungstage",
+        "hint": "Die Tage mit „Betrieb ab“ und welcher Wettkampf an welchem Tag liegt."
+      },
+      "COMPETITIONS": {
+        "label": "Wettkämpfe",
+        "hint": "Mit Gebühren, Besetzung, Rundenaufbau und Prüfung der Bedingungen."
+      },
+      "SCHEDULE": {
+        "label": "Zeitplan",
+        "hint": "Läufe und Pausen mit ihren Uhrzeiten. Braucht die Tage und die Wettkämpfe."
+      },
+      "TIMING": {
+        "label": "Zeitnahme",
+        "hint": "Posten, Abläufe mit Tönen und Zeitnahmeprofile. Geräte-Links entstehen neu."
+      },
+      "BOARDS": {
+        "label": "Anzeigen",
+        "hint": "Die Boards mit ihren Kacheln. Geräte-Links entstehen neu."
+      },
+      "STREAM": {
+        "label": "Livestream",
+        "hint": "Szenen und Grafiken. Das Streckenbild kommt nur mit den Dokumenten mit."
+      },
+      "TASKS": {
+        "label": "Aufgaben",
+        "hint": "Alle Aufgaben, wieder offen und ohne Zuständige."
+      },
+      "SHIFTS": {
+        "label": "Schichten",
+        "hint": "Alle Schichten, ohne die eingeteilten Helfer."
+      },
+      "MATERIAL": {
+        "label": "Materialvermietung",
+        "hint": "Eingeladene Anbieter und ihre Angebote; die Vergabe ist wieder offen."
+      },
+      "DOCUMENTS": {
+        "label": "Dokumente",
+        "hint": "Alle hochgeladenen Dateien, auch die Ausschreibung des Vorjahres."
+      },
+      "TEAM": {
+        "label": "Team",
+        "hint": "Wer an der Veranstaltung welche Rolle hat. Ihre eigene Rolle dort kommt nicht mit."
+      }
+    },
+    "blocked": {
+      "dates": "Besteht aus Terminen und entfällt mit „Termine nicht übernehmen“.",
+      "team": "Dafür fehlt Ihnen das Recht, das Team zu verwalten."
+    },
+    "always": "Stammdaten, Einstellungen und Apps",
+    "never": "Läufe und Ergebnisse, Rechnungen, Geräte-Links, Materialanfragen",
     "submit": "Duplizieren",
     "error": "Die Veranstaltung ließ sich nicht duplizieren.",
+    "errorTeam": "Die Veranstaltung ließ sich nicht duplizieren. Im Team gibt es eine Rolle, die Sie nicht vergeben dürfen; ohne das Team geht es.",
     "copyName": "{{name}} (Kopie)",
     "testName": "{{name}} (Test)"
   },
