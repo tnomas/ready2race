@@ -418,23 +418,23 @@ Helfer-App mit Band, Geräte verbinden, Boards einrichten, alle Anleitungen für
 |---|---|---|---|
 | N-26 | hinderlich | Eine Kopie mit Meldungen trägt Meldungsnummern, gilt aber als „nicht fixiert“; zwei Seiten widersprechen sich | Backend (L-2), dort bearbeitet; nicht nachgeprüft |
 | N-27 | hinderlich | Testveranstaltung: Startseite sagt „Meldung offen“, das Meldeformular ist geschlossen; Vereine sehen sie nicht | Backend (L-1), dort bearbeitet; nicht nachgeprüft |
-| N-28 | hinderlich | Zuteilung bietet ein schon vergebenes Stück ohne Kennzeichen an; zwei Boote eines Wettkampfs bekamen dasselbe Stück, die Seite sagt „keine Konflikte“ | offen |
-| N-29 | hinderlich | Wettkampf › Meldungen verweist nach der Rundenanlage auf „Abmelden in der Zeile“; solange der Meldezeitraum läuft, gibt es dort weder Löschen noch Abmelden | offen |
+| N-28 | hinderlich | Zuteilung bietet ein schon vergebenes Stück ohne Kennzeichen an; zwei Boote eines Wettkampfs bekamen dasselbe Stück, die Seite sagt „keine Konflikte“ | behoben, 7fcc9319a: Auswahl in „Frei“ und „Schon vergeben“ mit „vergeben an …“; zwei Boote an einem Stück ohne prüfbare Zeiten gelten als „nicht prüfbar“ statt konfliktfrei; nur durch Tests belegt, in der laufenden App noch nicht gesehen |
+| N-29 | hinderlich | Wettkampf › Meldungen verweist nach der Rundenanlage auf „Abmelden in der Zeile“; solange der Meldezeitraum läuft, gibt es dort weder Löschen noch Abmelden | behoben, 4d37681f1: mit Runden lässt sich ein Boot in jeder Meldephase abmelden; nur durch Tests belegt, in der laufenden App noch nicht gesehen |
 | N-30 | klein | Leitstand › Ergebnisse führt ein abgemeldetes Boot ohne Kennzeichen | offen |
 | N-31 | klein | Leitstand-Spalte „Effektiv“ zeigt drei verschiedene Zeiten als 4:00.0 | offen |
 | N-32 | klein | Lauftitel doppelt („Finale · Finale“) im Zeitplan, Band, Dashboard, Ergebnissen | behoben, 34c12487e |
-| N-33 | falsch, Renntag | Gleichstand sperrt die nächste Runde, die Automatik legt still nichts an, die Meldung spricht von fehlenden Platzierungen | Hinweis mit Lauf und Platz, 4e81a4823; Ursache im Backend offen (L-4) |
+| N-33 | falsch, Renntag | Gleichstand sperrt die nächste Runde, die Automatik legt still nichts an, die Meldung spricht von fehlenden Platzierungen | behoben, 0f2735631 (ADR-0140): eigener Grund „Gleichstand“, gesperrt wird nur an der Rundengrenze, Ausweg Plätze von Hand; nur durch Tests belegt, in der laufenden App noch nicht gesehen |
 | N-34 | falsch, Renntag hoch | Lauf mit einem Platzhalter eines ausgeschiedenen Boots: jedes Speichern im Ergebnisdialog endet mit „Inzwischen geändert“ | Notbremse im Dialog (zweites Speichern schreibt), 4e81a4823; Ursache im Backend offen (L-5) |
-| N-35 | falsch | Platzierungen: Reiter zeigt Platz 5, das Ergebnis-PDF für dasselbe Boot „4.“ | offen, Backend (L-6) |
-| N-36 | klein | Disqualifiziertes Boot steht in den Platzierungen ohne Grund, DNF und DNS mit | offen, Backend (L-6) |
-| N-37 | Frage | Ergebnis-PDF lässt Boote ohne Wertung ganz weg | offen |
-| N-38 | Frage | Das interne Ergebnis-PDF enthält nicht freigegebene Läufe ohne Kennzeichen | offen, Entscheidung |
+| N-35 | falsch | Platzierungen: Reiter zeigt Platz 5, das Ergebnis-PDF für dasselbe Boot „4.“ | behoben, 0f2735631: eine Zählung ohne Lücken für Reiter, PDF, Urkunden; nur durch Tests belegt, in der laufenden App noch nicht gesehen |
+| N-36 | klein | Disqualifiziertes Boot steht in den Platzierungen ohne Grund, DNF und DNS mit | behoben, 0f2735631: der Grund reist auf den Platzhalter der Folgerunde mit; nur durch Tests belegt, in der laufenden App noch nicht gesehen |
+| N-37 | Frage | Ergebnis-PDF lässt Boote ohne Wertung ganz weg | behoben, 9441244b5: Boote ohne Wertung stehen am Ende mit „Ohne Platz: Grund“; nur durch Tests belegt, in der laufenden App noch nicht gesehen |
+| N-38 | Frage | Das interne Ergebnis-PDF enthält nicht freigegebene Läufe ohne Kennzeichen | behoben, 9441244b5: Kopfzeile „NOCH NICHT FREIGEGEBEN: Läufe“, wenn die Veranstaltung Freigaben verlangt; nur durch Tests belegt, in der laufenden App noch nicht gesehen |
 | N-39 | klein | Helfer-App: „Im Betrieb“ listet eine Veranstaltung nicht, deren erster Tag heute ist | offen, nicht untersucht |
 | N-40 | hinderlich | Ältere Runde: „Ergebnis eintragen“ und „Beenden zurücknehmen“ fehlen ohne ein Wort | Satz unter dem Rundentitel, e72b90b79 |
 | N-41 | hinderlich | Die Hilfe versprach einen Haken je Person in „Teilnehmende“; den gibt es nicht | Hilfe berichtigt, 66f1c6bf9 |
 | N-42 | klein | Eintrag von Hand: Das Zeitfeld hieß „Letzter Scan am“ | heißt „Zeitpunkt“, 66f1c6bf9 |
-| N-43 | klein | Wettkampf › Meldungen: Das Kennzeichen „Meldungsnr. 4“ ist bei 1200 px Breite zu „Meldung…“ gekürzt, die Zahl fehlt | offen |
-| N-44 | klein | Zeiten uneinheitlich: von Hand eingetragene stehen als „0:03:31.0“ neben „3:34.0“ | offen |
+| N-43 | klein | Wettkampf › Meldungen: Das Kennzeichen „Meldungsnr. 4“ ist bei 1200 px Breite zu „Meldung…“ gekürzt, die Zahl fehlt | behoben, 85df30e26: Spalte mit Mindestbreite, Kennzeichen schrumpft nicht; nicht in der App nachgemessen |
+| N-44 | klein | Zeiten uneinheitlich: von Hand eingetragene stehen als „0:03:31.0“ neben „3:34.0“ | behoben, ef52748ef: beim Speichern von Hand fällt die leere Stunde weg; schon gespeicherte Zeiten erst beim nächsten Speichern; nur durch Tests belegt, in der laufenden App noch nicht gesehen |
 | N-45 | klein | Start nachgetragen, ohne den Lauf je aufzurufen: Sprecher führt ihn als „Anstehend“, das Band „Jetzt“ gar nicht | offen, Randfall |
 
 ### Offene Handtests aus diesem Durchlauf
