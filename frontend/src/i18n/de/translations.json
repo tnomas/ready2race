@@ -883,6 +883,7 @@
       "certificate": {
         "error": {
           "noResults": "Für diese Person ist in dieser Veranstaltung kein Ergebnis hinterlegt. Eine Teilnahmeurkunde gibt es erst, wenn ein Ergebnis erfasst und — falls erforderlich — bestätigt ist.",
+          "noClub": "Dieses Konto gehört zu keinem Verein. Den Sammel-Download der Teilnahmeurkunden gibt es je Verein; einzelne Urkunden stehen an der Person.",
           "missingTemplate": "Für Teilnahmeurkunden ist keine Vorlage hinterlegt. Bitte unter Konfiguration → Veranstaltungselemente eine Vorlage zuweisen.",
           "unreadableTemplate": "Die hinterlegte Vorlage für Teilnahmeurkunden lässt sich nicht lesen. Bitte die PDF-Datei prüfen und neu hochladen.",
           "notAChallengeEvent": "Teilnahmeurkunden gibt es nur bei Challenge-Veranstaltungen.",

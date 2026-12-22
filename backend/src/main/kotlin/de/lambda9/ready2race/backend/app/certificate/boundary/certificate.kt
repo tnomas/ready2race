@@ -35,7 +35,9 @@ fun Route.certificate() {
                 if (club != null) {
                     CertificateService.downloadCertificatesOfParticipation(eventId, club, format)
                 } else {
-                    KIO.fail(CertificateError.NoResults) // TODO: better typed error please
+                    // Der Sammel-Download gilt dem eigenen Verein; ein Konto ohne Verein (etwa die
+                    // Wettkampfleitung) hat keinen - das ist nicht „keine Ergebnisse“ (Befund L-7).
+                    KIO.fail(CertificateError.NoClub)
                 }
             }
         }

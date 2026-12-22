@@ -883,6 +883,7 @@
       "certificate": {
         "error": {
           "noResults": "Der er ikke registreret et resultat for denne person i dette arrangement. Et deltagerdiplom kan først udstedes, når et resultat er registreret og — om nødvendigt — bekræftet.",
+          "noClub": "Denne konto hører ikke til nogen klub. Den samlede download af deltagerbeviser findes pr. klub; enkelte beviser findes ved personen.",
           "missingTemplate": "Der er ikke tilknyttet en skabelon til deltagerdiplomer. Tilknyt en skabelon under Konfiguration → Arrangementselementer.",
           "unreadableTemplate": "Den tilknyttede skabelon til deltagerdiplomer kan ikke læses. Kontrollér PDF-filen, og upload den igen.",
           "notAChallengeEvent": "Deltagerdiplomer findes kun ved challenge-arrangementer.",

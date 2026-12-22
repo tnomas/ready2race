@@ -23,6 +23,7 @@ const lookup = (translations: object, key: string): unknown =>
 describe('participationCertificateErrorKey', () => {
     it.each([
         ['CERTIFICATE_NO_RESULTS', 'club.participant.certificate.error.noResults'],
+        ['CERTIFICATE_NO_CLUB', 'club.participant.certificate.error.noClub'],
         ['CERTIFICATE_MISSING_TEMPLATE', 'club.participant.certificate.error.missingTemplate'],
         ['CERTIFICATE_UNREADABLE_TEMPLATE', 'club.participant.certificate.error.unreadableTemplate'],
         ['CERTIFICATE_NOT_A_CHALLENGE_EVENT', 'club.participant.certificate.error.notAChallengeEvent'],

@@ -23,6 +23,8 @@ class CertificateErrorTest {
         assertTrue(codes.all { it != null }, "Jeder Grund braucht einen Code: $codes")
         assertEquals(CertificateError.entries.size, codes.toSet().size, "Codes müssen eindeutig sein")
         assertEquals(ErrorCode.CERTIFICATE_NO_RESULTS, CertificateError.NoResults.respond().errorCode)
+        // Befund L-7 vom 22.12.2026: „Konto ohne Verein“ hieß bis dahin „keine Ergebnisse“.
+        assertEquals(ErrorCode.CERTIFICATE_NO_CLUB, CertificateError.NoClub.respond().errorCode)
     }
 
     @Test

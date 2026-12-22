@@ -17,6 +17,7 @@ import {useUser} from '@contexts/user/UserContext.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {useFeedback} from '@utils/hooks.ts'
 import {runDownload} from '@utils/download.ts'
+import {participationCertificateErrorKey} from '@components/certificate/certificateError.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {ButtonLink, SectionHeader} from '@components/ui'
 import SplitButton from '@components/SplitButton.tsx'
@@ -92,7 +93,11 @@ const ResultsTab = ({event}: Props) => {
         )
         if (isRequestNetworkError(error)) {
             feedback.error(t('common.error.network'))
-        } else if (error || !downloaded) {
+        } else if (error) {
+            // Der Grund statt „unerwarteter Fehler“: keine Vorlage, Challenge läuft noch, Konto
+            // ohne Verein (Befund L-7).
+            feedback.error(t(participationCertificateErrorKey(error)))
+        } else if (!downloaded) {
             feedback.error(t('common.error.unexpected'))
         }
     }

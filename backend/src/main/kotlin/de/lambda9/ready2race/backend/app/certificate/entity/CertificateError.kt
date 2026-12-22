@@ -12,6 +12,7 @@ import io.ktor.http.HttpStatusCode
  */
 enum class CertificateError : ServiceError {
     NoResults,
+    NoClub,
     MissingTemplate,
     NotAChallengeEvent,
     ChallengeStillInProgress,
@@ -34,6 +35,12 @@ enum class CertificateError : ServiceError {
             status = HttpStatusCode.BadRequest,
             message = "No results in this event for this participant",
             errorCode = ErrorCode.CERTIFICATE_NO_RESULTS,
+        )
+
+        NoClub -> ApiError(
+            status = HttpStatusCode.BadRequest,
+            message = "This account belongs to no club, so there are no certificates of a club to download",
+            errorCode = ErrorCode.CERTIFICATE_NO_CLUB,
         )
 
         MissingTemplate -> ApiError(

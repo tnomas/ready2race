@@ -7798,6 +7798,9 @@ export const downloadCertificateOfParticipation = <ThrowOnError extends boolean 
     })
 }
 
+/**
+ * Teilnahmeurkunden des eigenen Vereins als Sammel-Download (nur Challenge-Veranstaltungen). Ein Konto ohne Verein bekommt 400 CERTIFICATE_NO_CLUB.
+ */
 export const downloadCertificatesOfParticipation = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DownloadCertificatesOfParticipationData, ThrowOnError>,
 ) => {

@@ -883,6 +883,7 @@
       "certificate": {
         "error": {
           "noResults": "There is no result for this person in this event. A certificate of participation is only available once a result has been recorded and — where required — confirmed.",
+          "noClub": "This account belongs to no club. The collective download of participation certificates exists per club; single certificates are available at the person.",
           "missingTemplate": "No template is configured for certificates of participation. Please assign one under Configuration → Event elements.",
           "unreadableTemplate": "The template configured for certificates of participation cannot be read. Please check the PDF file and upload it again.",
           "notAChallengeEvent": "Certificates of participation only exist for challenge events.",

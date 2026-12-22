@@ -10,6 +10,7 @@ import {ErrorCode} from '@api/types.gen.ts'
 // Teilnahmeurkunde (CertificateError) - Download aus der Teilnehmerliste.
 const participationKeys = {
     noResults: 'club.participant.certificate.error.noResults',
+    noClub: 'club.participant.certificate.error.noClub',
     missingTemplate: 'club.participant.certificate.error.missingTemplate',
     unreadableTemplate: 'club.participant.certificate.error.unreadableTemplate',
     notAChallengeEvent: 'club.participant.certificate.error.notAChallengeEvent',
@@ -63,6 +64,8 @@ export const participationCertificateErrorKey = (
     switch (error.errorCode) {
         case 'CERTIFICATE_NO_RESULTS':
             return participationKeys.noResults
+        case 'CERTIFICATE_NO_CLUB':
+            return participationKeys.noClub
         case 'CERTIFICATE_MISSING_TEMPLATE':
             return participationKeys.missingTemplate
         case 'CERTIFICATE_UNREADABLE_TEMPLATE':
