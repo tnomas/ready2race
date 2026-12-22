@@ -167,8 +167,7 @@ Jede Stufe ist für sich nutzbar. Stufe 1 behebt schon, dass der Ausrichter nich
 
 ## 11. Umsetzungsstand am 22.12.2026
 
-Gebaut sind Stufe 1 und Stufe 2. **Stufe 3 (Einladung mit Zustand, Duplizieren) und Stufe 4 sind offen**, ebenso die
-Hilfe-Anleitungen; bis dahin gilt jede Einladung wie bisher sofort.
+Gebaut sind die Stufen 1 bis 3 samt den Hilfe-Anleitungen. **Stufe 4 ist offen.**
 
 Regeln, die beim Bauen entschieden wurden:
 
@@ -194,3 +193,45 @@ Regeln, die beim Bauen entschieden wurden:
 - Die Schäden-Routen des Ausrichters (`GET …/materialProvider/{providerId}/damage`, `…/damagePhoto/{photoId}`)
   verlangen, dass der Anbieter an der Veranstaltung eingeladen ist, und zeigen nur Schäden mit Bezug zu ihr.
 
+### Stufe 3: Einladung mit Zustand (Migration `V202612221300`)
+
+- `event_has_material_provider` trägt `status` (`INVITED`, `ACCEPTED`, `DECLINED`), `message`, `responded_at`,
+  `responded_by` und zusätzlich `response_note` (die Notiz des Anbieters; Abschnitt 3 nennt sie nicht). Der Vorgabewert
+  der Spalte ist `ACCEPTED`: Der Bestand und Seeds, die die Spalte nicht kennen, bleiben benutzbar; jeder Schreibweg
+  der App setzt den Zustand ausdrücklich.
+- Der Anbieter antwortet über `PUT /event/{eventId}/materialProvider/{providerId}/invitation` (`accept`, `note`), nur
+  im Zustand `INVITED` (sonst 409 `MATERIAL_INVITATION_ANSWERED`). Nach einer Ablehnung lädt der Ausrichter mit
+  demselben `PUT …/materialProvider/{providerId}` erneut ein (wieder `INVITED`, neue Mail); bei `INVITED` und
+  `ACCEPTED` ändert ein zweites `PUT` nichts.
+- OWN des Anbieters gilt bei `INVITED` und `ACCEPTED`. Angebot anlegen/ändern/löschen, Bedarf beantworten, Anfragen
+  entscheiden, zuteilen und „Vergabe geschlossen“ verlangen `ACCEPTED` (409 `MATERIAL_INVITATION_NOT_ACCEPTED`).
+  Nach der Ablehnung endet der Zugriff, und die Veranstaltung verschwindet aus der Liste des Anbieters.
+- Bedarf meldet der Ausrichter bei `INVITED` und `ACCEPTED`, nicht bei `DECLINED`. Lehnt der Anbieter die Einladung
+  ab, gilt wartender Bedarf als abgelehnt (mit derselben Notiz).
+- Vereine sehen Angebote nur bei `ACTIVE` und Einladung `ACCEPTED`.
+- Mails: Einladung an Kontaktadresse und Konten des Anbieters (mit der Nachricht), Annahme und Ablehnung an die Seite
+  des Ausrichters, alle über `enqueueForEvent`.
+- Duplizieren: In eine echte Veranstaltung reisen Anbieter als `INVITED` (ohne Nachricht und Antwort) und ihre
+  Angebote, aktiv oder wartend, als Bedarf (`PROPOSED`, `origin = ORGANIZER`, Wunsch = bisherige Anzahl); abgelehnte Einladungen
+  und abgelehnter Bedarf reisen nicht mit. Die Kopie verschickt keine Einladungs-Mails. In eine Testveranstaltung
+  reist alles mit seinem Zustand.
+- Oberfläche: Einstellungen › Anbieter zeigt je Anbieter den Zustand in Worten, Nachricht und Notiz, „Erneut
+  einladen“ und Ausladen; der Anbieter sieht den Abschnitt ebenfalls (lesend, mit seiner Antwort). `/material` führt
+  offene Einladungen unter „Braucht eine Antwort“ mit Annehmen und Ablehnen; dieselbe Antwort steht in der App und
+  unter „Bedarf und Angebote“. Das Zahnrad führt den Anbieter nach „Bedarf und Angebote“.
+
+### Entschieden von Thomas am 22.12.2026 (nach Stufe 2)
+
+- (a) Die App ist in der Oberfläche für Konten mit UPDATE EVENT sichtbar: bleibt.
+- (b) Die Mail-Empfänger wie gebaut: bleibt.
+- (c) Die Zusage hat keine Obergrenze und darf auch null sein: bleibt.
+- (d) Der Ausrichter darf einen zugesagten Bedarf (`ACTIVE`, `origin = ORGANIZER`) zurückziehen, solange kein Verein
+  ihn angefragt hat: gebaut. `DELETE …/demand/{offerId}` löscht die Zeile, der Anbieter bekommt die Mail
+  `MATERIAL_DEMAND_WITHDRAWN`; mit lebenden Anfragen 409 `MATERIAL_DEMAND_HAS_REQUESTS`. Ein eigenes Angebot des
+  Anbieters (`origin = PROVIDER`) zieht der Ausrichter nicht zurück.
+
+### Offen für Thomas
+
+- Soll das Duplizieren in eine echte Veranstaltung die Anbieter benachrichtigen? Heute geht keine Mail hinaus; die
+  Einladung steht nur unter „Braucht eine Antwort“.
+- Die Mails tragen weiter keinen Link.

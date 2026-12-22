@@ -95,30 +95,52 @@ Am Endstand per Abruf gesehen: Platzierungen lückenlos (Platz 4 statt 5), DSQ m
 | R7 | Öffentliche Seiten im Dunkelmodus | bewusst hell oder dunkel, nicht halb |
 | R8 | Englisch und Dänisch von Sprachkundigen lesen lassen | – |
 
-### Block S – Materialvermietung zwischen Ausrichter und Anbieter (Stufen 1 und 2, ADR-0142)
+### Block S – Materialvermietung zwischen Ausrichter und Anbieter (Stufen 1 bis 3, ADR-0142)
 
-Nichts davon wurde in der laufenden App gesehen; belegt ist es nur durch Tests (Backend `MaterialDemandTest`,
-`MaterialOrganizerViewTest`; Frontend `materialPartiesLogic.test.ts`, `eventApps.test.ts`).
+Durchlauf am 22.12.2026 in der laufenden App auf einer echten Kopie der „DM Coastal Rowing 2026“ („DM Coastal Rowing
+2027 (Materialprobe)“), Leitung, zwei Anbieter-Konten und ein Vereinskonto je in eigenem Tab.
 
-- S1 Leitung (UPDATE EVENT) öffnet in einer Veranstaltung die App Materialvermietung: Anfragen, Zuteilung und Schäden
-  des Anbieters sind lesbar, kein Schreibknopf; bei mehreren Anbietern erst die Auswahl, im Kopf „Anbieter wechseln“.
-- S2 Leitung sieht unter Schäden die Fotos (Streifen an der Zeile, Klick öffnet das Bild); kein CSV-Menü.
+**Gesehen:**
+
+- S1 Leitung öffnet die App Materialvermietung: Anfragen, Zuteilung und Schäden des Anbieters lesbar, kein
+  Schreibknopf; bei mehreren Anbietern die Auswahl, im Kopf „Anbieter wechseln“. (Die Auswahl entfällt jetzt, wenn
+  nur einer nicht abgelehnt hat – das ist nur durch Test belegt.)
+- S2 Leitung sieht unter Schäden das Foto als Streifen an der Zeile (Bild geladen, 64×64 Testbild); kein
+  Schreibknopf. Das Öffnen des Bildes per Klick wurde nicht geprüft.
+- S4 „Bedarf melden“ als Leitung im Dialog; Zeile „Bedarf: 3 Stück · wartet auf Zusage“.
+- S5 Zusage als Anbieter mit geänderter Anzahl und Preis: „zugesagt: 2 von 3 gewünschten · 55 € pro Tag ·
+  Wechselzeit 30 min“.
+- S6 Ablehnen mit Notiz: „abgelehnt: Zweier sind alle verliehen.“, Leitung sieht „Neu anfragen“ und den Papierkorb.
+- S7 Meldeassistent des Vereins zeigt das zugesagte Material („mieten bei Bootshaus Nord · verfügbar · 55 € pro
+  Tag“); Meldung mit Anfrage abgesendet. Der Anbieter bestätigt die Anfrage und teilt ein Stück zu („Vierer 2 #2“).
+- S10 Mails in der Dev-Mailansicht und in der Tabelle `email`: Einladung (mit Nachricht), Annahme, Ablehnung der
+  Einladung, neuer Bedarf, Zusage, Ablehnung, Rückzug des zugesagten Bedarfs – je an die richtige Seite.
+- S12 Kopie in eine echte Veranstaltung: beide Anbieter „eingeladen …, noch keine Antwort“, ihre Angebote als Bedarf;
+  keine Mail durch die Kopie.
+- S13 Einstellungen › Anbieter als Leitung: Zustand in Worten, Ausladen mit Rückfrage, Einladen mit Nachricht,
+  „Erneut einladen“ nach einer Ablehnung; Zeile der Übersicht „0 dabei · 2 Einladungen ohne Antwort“.
+- S14 `/material` als Anbieter: Einladung unter „Braucht eine Antwort“ mit Nachricht; Annehmen in der App, Ablehnen
+  mit Notiz im Dialog; nach der Ablehnung ist die Veranstaltung aus der Liste verschwunden, nach „Erneut einladen“
+  wieder da.
+- S15 Leitung zieht einen zugesagten Bedarf zurück (Rückfrage, „Bedarf zurückgezogen“, Mail an den Anbieter); mit
+  einer Anfrage eines Vereins erscheint stattdessen der Satz „Zu diesem Material haben Vereine schon angefragt …“.
+- S16 Hilfe „Einladung und Bedarf beantworten“ unter `/help/material-answer`; `/structure` nennt die
+  Materialvermietung an der Veranstaltung.
+
+**Offen (nur durch Tests belegt oder gar nicht):**
+
 - S3 Ein Konto ohne UPDATE EVENT und ohne Anbieter (Kasse, Zeitnahme) sieht die App Materialvermietung nicht.
-- S4 Einstellungen › Bedarf und Angebote als Leitung: je Anbieter eine Liste, Hauptaktion „Bedarf melden“; Dialog mit
-  Materialart, Anzahl, Notiz; danach Zeile „Bedarf: 8 Stück · wartet auf Zusage“ mit Stift und Papierkorb.
-- S5 Dasselbe als Anbieter-Konto: nur der eigene Anbieter, Hauptaktion „Angebot anlegen“; am wartenden Bedarf „Zusagen“
-  und „Ablehnen“. Zusage mit geänderter Anzahl und Preis: Zeile „zugesagt: 6 von 8 gewünschten · 55 € pro Tag ·
-  Wechselzeit 20 min“, ab jetzt Stift und Papierkorb des Anbieters, bei der Leitung keine Handgriffe mehr.
-- S6 Ablehnen mit Notiz: Zeile „Bedarf: 8 Stück · abgelehnt: …“; Leitung sieht „Neu anfragen“ und den Papierkorb.
-- S7 Meldeassistent eines Vereins: Ein wartender oder abgelehnter Bedarf erscheint nicht als Leihmaterial, nach der
-  Zusage erscheint er.
-- S8 Startseite der Veranstaltung (Leitung): „2 Bedarfe warten auf Zusage · 3 Anfragen offen“; ohne Anbieter der
-  Hinweis auf das Einladen.
-- S9 `/material` als Anbieter: Veranstaltung mit wartendem Bedarf steht unter „Braucht eine Antwort“ und führt in
-  „Bedarf und Angebote“; vergangene Veranstaltungen stehen getrennt.
-- S10 Mails in der Dev-Mailansicht: Bedarf an Kontaktadresse und Konten des Anbieters, Zusage/Ablehnung an die Leitung;
-  in einer Testveranstaltung keine Mail.
-- S11 Mailvorlagen des Ausrichters: die sechs neuen Vorlagen (Einladung, Bedarf, je Zusage/Ablehnung) sind wählbar.
+- S8 Startseite der Veranstaltung: Zustandssatz der Materialvermietung in allen Lagen (gesehen nur „1 Einladung ohne
+  Antwort · Keine offenen Anfragen“).
+- S9 `/material`: Veranstaltung mit wartendem Bedarf unter „Braucht eine Antwort“; vergangene getrennt.
+- S11 Mailvorlagen des Ausrichters: die neuen Vorlagen (Einladung, Annahme, Ablehnung, Bedarf, Zusage, Ablehnung,
+  Rückzug) sind wählbar.
+- S17 In einer Testveranstaltung geht keine dieser Mails hinaus; Kopie in eine Testveranstaltung behält die Zustände.
+- S18 Nach den vier Korrekturen aus dem Durchlauf nicht erneut gesehen: „Ihre Nachricht: …“ bei der Leitung, kein
+  „Nichts zu tun“ bei wartender Einladung. Gesehen ist das Zahnrad des Anbieters nach „Bedarf und Angebote“.
+- S19 Englisch und Dänisch der neuen Texte und Mails (Dänisch nie mit Sprachkenntnis gegengelesen).
+- Hinweis: Die Meldung eines Vereins lässt sich nur von einer in `FRONTEND_ORIGINS` freigegebenen Adresse absenden
+  (`localhost:5180`, nicht von Unteradressen wie `verein.localhost`).
 
 ## 4. Offene Befunde
 
@@ -137,6 +159,11 @@ Nichts davon wurde in der laufenden App gesehen; belegt ist es nur durch Tests (
 - Deutsche Reste „Partie“, „Rennen“, „Anmeldung“; mehrere dänische Rollenbeschreibungen sind englisch.
 - Der Body des Commits `82f317193` enthält einen Hinweis auf die Arbeitsweise; die Historie wurde nicht umgeschrieben.
   Beim Zusammenfassen der Commits fällt er weg.
+
+- Materialvermietung (Durchlauf 22.12.): „offene Schäden: 1“ steht in Einstellungen › Anbieter auch an einer frischen
+  Kopie (die Zahl zählt Schäden des Anbieters ohne Bezug zur Veranstaltung); die Navigation zeigt der Leitung
+  „Bedarf und Angebote – nur lesen“, obwohl sie dort Bedarf meldet; der Abschnitt „Anbieter“ wiederholt mit
+  „Materialanbieter“ fast den Seitentitel; in der Angebotsliste des Anbieters stehen mehrere gefüllte Knöpfe.
 
 ## 5. Entscheidungen, die anstehen
 
