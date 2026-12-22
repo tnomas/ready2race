@@ -232,9 +232,14 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Verein sieht nur den Zustand; der Einladungsweg fragt nie nach Konten. Wie weit ein Konto in den Personenbestand
   eines Vereins sieht, entscheidet `OwnAccess.seesWholeClub` (sonst `PersonReach.RegisteredAt`: nur Personen mit
   Meldung zu Veranstaltungen des Ausrichters der Anfrage); neue Personen-Routen unter `/club/{clubId}` nutzen das.
-- **Duplizieren und Testveranstaltung (ADR-0135):** `POST /event/{id}/duplicate` kopiert den Aufbau einer Veranstaltung
+- **Duplizieren und Testveranstaltung (ADR-0135, ADR-0141):** `POST /event/{id}/duplicate` kopiert den Aufbau einer Veranstaltung
   serverseitig; was kopiert wird, steht nur in `EventCopyRepo` (eine neue Tabelle des Aufbaus dort eintragen, hängt sie
-  ohne Kaskade an der Veranstaltung, auch in `EventPurgeRepo`). `event.test` steht nach dem Anlegen fest: nie
+  ohne Kaskade an der Veranstaltung, auch in `EventPurgeRepo`). Stammdaten und Einstellungen reisen immer mit, alles
+  Weitere in Teilen (`EventCopyPart`, Anfragefeld `parts`; ohne Angabe wie früher, Dokumente und Team nur auf Wunsch);
+  `dates: NONE` kopiert ohne Termine. Abhängigkeiten prüft nur `EventCopyLogic.check` (422), gespiegelt in
+  `components/event/duplicateEventLogic.ts`. Kein Verweis der Kopie zeigt in die Quelle: Was zwei Teile verbindet, reist
+  nur mit beiden, und eine JSON-Spalte, die auf einen abwählbaren Teil zeigt, meldet dessen Kennungen in `dropped`.
+  Das Team reist nur mit UPDATE STAFF an der Quelle und den Regeln der Vergabe (`RoleService.checkAssignableIn`). `event.test` steht nach dem Anlegen fest: nie
   veröffentlicht (Bedingung an der Tabelle, 409 `EVENT_IS_TEST`), kein Rechnungslauf, mit allen Daten löschbar; eine
   echte Veranstaltung mit Meldungen löscht niemand (409 `EVENT_HAS_REGISTRATIONS`). **Mails einer Veranstaltung** reiht
   nur `EmailService.enqueueForEvent` ein (dort bleibt die Mail einer Testveranstaltung liegen); `EmailService.enqueue`
@@ -634,7 +639,7 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Ausrichter (`organizer`) | Mandant: richtet Veranstaltungen aus und besitzt Kataloge, Vorlagen, Standards, eigene Rollen, Mailvorlagen, Rechnungen und den Rechnungszähler; Konten, Vereine, Personen und Materialanbieter gehören keinem Ausrichter. Der Bestand ist der erste Ausrichter (`FIRST_ORGANIZER`, ADR-0113) |
 | Veranstaltung (`event`) | Regatta/Wettkampftage mit Wettkämpfen, Meldungen, Dokumenten, Boards |
 | Testveranstaltung | Veranstaltung mit `event.test`: zum Proben, nie öffentlich, ohne Rechnungen und Mails, mit allem löschbar; entsteht beim Anlegen oder Duplizieren und wird nie zur echten; Kennzeichnung `TestEventChip` (ADR-0135) |
-| Duplizieren | Kopie des Aufbaus einer Veranstaltung beim selben Ausrichter mit verschobenen Terminen; Meldungen reisen nur in eine Testveranstaltung (ADR-0135) |
+| Duplizieren | Kopie des Aufbaus einer Veranstaltung beim selben Ausrichter, als Probe oder als Grundlage des Folgejahres: wählbare Teile, Termine verschoben („ein Jahr später, gleicher Wochentag“) oder nicht übernommen; Meldungen reisen nur in eine Testveranstaltung (ADR-0135, ADR-0141) |
 | App | Arbeitsplatz in der Veranstaltung (Regattabüro, Zeitnahme, Schiedsrichter …); App-Verzeichnis `pages/event/eventApps.ts` (ADR-0112); je Veranstaltung aktiviert (`event.apps`, ADR-0125): eine abgeschaltete App erscheint nirgends, ihre Geräte-Links ruhen, ihre Daten bleiben |
 | Startseite der Veranstaltung | Einstieg in eine Veranstaltung mit Zustand je App (`EventStartPage`); „Betrieb“ gibt es nur noch als „Betrieb ab“ je Tag |
 | Zuweisung / Geltungsbereich | Konto + Rolle, plattformweit, beim Ausrichter oder an einer Veranstaltung; wirksamer Bereich = Minimum aus Privileg und Kontext: eigener (OWN) · Veranstaltung · Ausrichter · Plattform (ADR-0115) |

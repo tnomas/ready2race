@@ -40,6 +40,7 @@ Die lokale Übungsregatta (ADR-0133) lief nur im Browser und kannte weder die ei
 - `.env.example` trägt `INSTANCE_LABEL` noch nicht; `backend/template.env`, `docker-compose.yml` und `docs/docker.md` nennen den Schlüssel.
 - Der Dialog „Als Vorlage verwenden“ (`ReuseDialog`, `eventDraft`) ist entfernt.
 - Melden in der Testveranstaltung und der Stand kopierter Meldungen: ADR-0139.
+- Auswahl der Teile, Kopie ohne Termine, Dokumente und Team auf Wunsch: ADR-0141 (ergänzt Punkt 1 und 2).
 - Migration `V202612212300` ist additiv (Spalte mit Default, Bedingung): Ein älteres Backend läuft gegen dieselbe Datenbank weiter.
 
 ## Quellen
