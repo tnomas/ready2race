@@ -329,8 +329,9 @@ const UserProvider = ({children}: PropsWithChildren) => {
             token = (JSON.parse(sessionHeader) as Session).token
             writeSessionToken(token, isInApp)
             // Eine echte Anmeldung: Meldeentwürfe eines anderen Kontos (liegen geblieben, weil
-            // dessen Sitzung nur abgelaufen ist) verschwinden, die eigenen bleiben.
-            clearDrafts(localStorage, data.id)
+            // dessen Sitzung nur abgelaufen ist) verschwinden, die eigenen bleiben. Die Helfer-App
+            // hat eine eigene Sitzung und keine Entwürfe: Ihre Anmeldung räumt nichts der Verwaltung.
+            if (!isInApp) clearDrafts(localStorage, data.id)
         }
         if (!token) {
             throw Error('Missing session token on login')
@@ -424,8 +425,9 @@ const UserProvider = ({children}: PropsWithChildren) => {
             userInitiatedRef.current = true
             // Wer sich selbst abmeldet, lässt keine Meldeentwürfe (Namen, Jahrgänge) auf dem Gerät.
             // Bewusst nur hier und nicht in `logout`: Eine abgelaufene Sitzung ist genau der Fall,
-            // für den es den Entwurf gibt.
-            clearDrafts(localStorage)
+            // für den es den Entwurf gibt. Nicht beim Abmelden aus der Helfer-App: Sie teilt sich das
+            // Gerät, aber nicht die Sitzung mit der Verwaltung.
+            if (!isInApp) clearDrafts(localStorage)
             return logout(isInApp)
         },
         [logout],

@@ -417,6 +417,9 @@ const EventRegistrationCreatePage = () => {
             timer = setTimeout(() => {
                 const fresh = freshRef.current
                 if (!fresh || draftCleared.current) return
+                // In einem anderen Tab abgemeldet: Dort sind die Entwürfe gelöscht worden, und dieses
+                // Fenster schreibt sie nicht zurück (Namen und Jahrgänge blieben sonst auf dem Gerät).
+                if (readSessionToken(false, Date.now(), undefined, {migrate: false}) === null) return
                 const values = formContext.getValues()
                 if (draftDiffers(values, fresh)) {
                     writeStored(draftStorageKey, serializeDraft(values, new Date(), draftOwner))
