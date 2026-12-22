@@ -43,6 +43,23 @@ describe('eventProviderId', () => {
         expect(eventProviderId({...base, searchProvider: 'b', eventProviders})).toBe('b')
     })
 
+    test('wer abgelehnt hat, zwingt nicht zur Wahl, bleibt aber wählbar', () => {
+        const eventProviders = [
+            {materialProvider: 'a', status: 'ACCEPTED' as const},
+            {materialProvider: 'b', status: 'DECLINED' as const},
+        ]
+        expect(eventProviderId({...base, eventProviders})).toBe('a')
+        expect(eventProviderId({...base, searchProvider: 'b', eventProviders})).toBe('b')
+        // Der Kopf bietet den Wechsel weiter an.
+        expect(eventProviderSwitchable({...base, eventProviders})).toBe(true)
+        expect(
+            eventProviderId({
+                ...base,
+                eventProviders: [...eventProviders, {materialProvider: 'c', status: 'INVITED'}],
+            }),
+        ).toBeUndefined()
+    })
+
     test('ein Anbieter, der nicht zur Veranstaltung gehört, zählt nicht', () => {
         expect(
             eventProviderId({...base, searchProvider: 'x', eventProviders: providers('a', 'b')}),

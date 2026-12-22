@@ -6509,7 +6509,8 @@
         "inviteAgainNamed": "Invite {{name}} again",
         "inviteMessage": "Message to the provider (optional)",
         "inviteHint": "The provider receives an email and accepts or declines. You can report demand right away.",
-        "answerHere": "Answer invitation"
+        "answerHere": "Answer invitation",
+        "messageOwn": "Your message: {{message}}"
       }
     }
   },

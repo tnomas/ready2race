@@ -211,9 +211,13 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
                                                 variant={'body2'}
                                                 color={'text.secondary'}
                                                 sx={{overflowWrap: 'anywhere'}}>
-                                                {t('material.parties.invitation.message', {
-                                                    message: provider.message,
-                                                })}
+                                                {mayManage
+                                                    ? t('material.parties.invitation.messageOwn', {
+                                                          message: provider.message,
+                                                      })
+                                                    : t('material.parties.invitation.message', {
+                                                          message: provider.message,
+                                                      })}
                                             </Typography>
                                         )}
                                         {provider.responseNote &&

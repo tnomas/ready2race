@@ -6508,7 +6508,8 @@
         "inviteAgainNamed": "{{name}} erneut einladen",
         "inviteMessage": "Nachricht an den Anbieter (optional)",
         "inviteHint": "Der Anbieter bekommt eine Mail und nimmt an oder lehnt ab. Bedarf können Sie sofort melden.",
-        "answerHere": "Einladung beantworten"
+        "answerHere": "Einladung beantworten",
+        "messageOwn": "Ihre Nachricht: {{message}}"
       }
     }
   },

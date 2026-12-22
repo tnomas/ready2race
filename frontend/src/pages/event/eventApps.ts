@@ -917,7 +917,8 @@ export function resolveSettingsSection(
 
 /**
  * Das Zahnrad der Kopfleiste (Spec 4.1): in den Abschnitt des Bereichs, in dem man ist
- * (Regattabüro › Kasse → „Kasse“), sonst in den ersten sichtbaren; sieht die Person nur Einträge
+ * (Regattabüro › Kasse → „Kasse“; bei mehreren den, den die Person ändert), sonst in den ersten
+ * sichtbaren; sieht die Person nur Einträge
  * „… einrichten ↗“, auf die Übersicht. `null` ⇒ kein Zahnrad.
  */
 export function settingsLinkFor(
@@ -929,11 +930,15 @@ export function settingsLinkFor(
     if (nav.length === 0) return null
     const sections = visibleSettingsSectionIds(access)
     const settings = place?.app.settings
-    const ofArea =
-        settings?.kind === 'sheet' && place?.area
-            ? settings.sections.find(s => s.area === place.area?.id && sections.includes(s.id))?.id
-            : undefined
-    const section = ofArea ?? sections[0]
+    // Mehrere Abschnitte am selben Bereich (Materialvermietung): zuerst der, den die Person ändert –
+    // der Anbieter landet in „Bedarf und Angebote“, nicht in der Liste, die er nur liest.
+    const ofApp =
+        settings?.kind === 'sheet' ? settings.sections.filter(s => sections.includes(s.id)) : []
+    const ofAreaAll = place?.area ? ofApp.filter(s => s.area === place.area?.id) : []
+    const ofArea = (ofAreaAll.find(s => s.edit(access)) ?? ofAreaAll[0])?.id
+    // Ein Bereich ohne eigenen Abschnitt (Zuteilung, Schäden): der Abschnitt der App, den die Person
+    // ändert, statt des ersten sichtbaren.
+    const section = ofArea ?? ofApp.find(s => s.edit(access))?.id ?? sections[0]
     return section === undefined
         ? {to: '/event/$eventId/settings', params: {eventId}}
         : {to: '/event/$eventId/settings/$section', params: {eventId, section}}

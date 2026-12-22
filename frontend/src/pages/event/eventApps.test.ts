@@ -1000,6 +1000,22 @@ describe('Einstellungsseite: Abschnitt auflösen und Zahnrad', () => {
             eventId: 'e1',
             section: 'checks',
         })
+        // Materialvermietung, zwei Abschnitte am selben Bereich: jeder landet in dem, den er ändert.
+        const requests = (access: EventAppAccess) =>
+            locateInEvent({segment: 'material', tab: 'requests'}, access)
+        expect(settingsLinkFor('e1', requests(materialProvider), materialProvider)?.params).toEqual(
+            {eventId: 'e1', section: 'offers'},
+        )
+        expect(settingsLinkFor('e1', requests(admin), admin)?.params).toEqual({
+            eventId: 'e1',
+            section: 'providers',
+        })
+        // Zuteilung hat keinen eigenen Abschnitt: der der App, den die Person ändert.
+        const assignment = locateInEvent({segment: 'material', tab: 'assignment'}, materialProvider)
+        expect(settingsLinkFor('e1', assignment, materialProvider)?.params).toEqual({
+            eventId: 'e1',
+            section: 'offers',
+        })
         // Zeitnahme: nicht mehr in den Arbeitsplatz, sondern auf die Seite (Übersicht).
         const leitstand = locateInEvent({segment: 'timing', tab: null}, timekeeper)
         expect(settingsLinkFor('e1', leitstand, timekeeper)).toEqual({

@@ -123,7 +123,9 @@ const MaterialDashboardPage = () => {
                                     sx={{cursor: 'pointer'}}
                                 />
                             )}
+                            {/* „Nichts zu tun“ stimmt nicht, solange die Einladung auf Antwort wartet. */}
                             {overview !== undefined &&
+                                invitation !== 'INVITED' &&
                                 openRequests === 0 &&
                                 assignmentOpen === 0 && (
                                     <Chip

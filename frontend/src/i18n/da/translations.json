@@ -6509,7 +6509,8 @@
         "inviteAgainNamed": "Invitér {{name}} igen",
         "inviteMessage": "Besked til udbyderen (valgfri)",
         "inviteHint": "Udbyderen får en mail og accepterer eller afviser. Du kan melde behov med det samme.",
-        "answerHere": "Besvar invitation"
+        "answerHere": "Besvar invitation",
+        "messageOwn": "Din besked: {{message}}"
       }
     }
   },

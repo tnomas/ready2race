@@ -24,20 +24,27 @@ export type EventProviderChoice = {
     /** `?provider=` der Adresse. */
     searchProvider: string | undefined
     /** Die Anbieter der Veranstaltung; `undefined`, solange sie laden. */
-    eventProviders: readonly Pick<EventMaterialProviderDto, 'materialProvider'>[] | undefined
+    eventProviders:
+        | readonly (Pick<EventMaterialProviderDto, 'materialProvider'> &
+              Partial<Pick<EventMaterialProviderDto, 'status'>>)[]
+        | undefined
 }
 
 /**
  * Der Anbieter, dessen Daten die Veranstaltung zeigt: der eigene; sonst für alle, die die
  * Veranstaltung lesen, der über `?provider=` gewählte, wenn er dazugehört, und bei genau einem
- * Anbieter dieser. `undefined` heißt: es ist zu wählen (oder es gibt keinen).
+ * Anbieter (oder genau einem, der nicht abgelehnt hat) dieser. `undefined` heißt: es ist zu wählen
+ * (oder es gibt keinen).
  */
 export const eventProviderId = (c: EventProviderChoice): string | undefined => {
     if (c.ownProviderId !== undefined) return c.ownProviderId
     if (!c.readsEvent || c.eventProviders === undefined) return undefined
     const ids = c.eventProviders.map(p => p.materialProvider)
     if (c.searchProvider !== undefined && ids.includes(c.searchProvider)) return c.searchProvider
-    return ids.length === 1 ? ids[0] : undefined
+    if (ids.length === 1) return ids[0]
+    // Wer abgelehnt hat, zwingt niemanden zur Wahl: Bleibt genau einer übrig, gilt dieser.
+    const open = c.eventProviders.filter(p => p.status !== 'DECLINED')
+    return open.length === 1 ? open[0].materialProvider : undefined
 }
 
 /** Zeigt der Kopf „Anbieter wechseln“? Nur, wer unter mehreren Anbietern gewählt hat. */
