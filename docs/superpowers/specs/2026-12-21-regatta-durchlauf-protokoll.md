@@ -8,7 +8,7 @@ Format je Schritt: Rolle · Weg · was passierte · ok/Befund. Befunde **N-n** m
 hinderlich). „per API“ heißt: derselbe Aufruf, den die Oberfläche macht, wurde direkt gesendet (Grund steht dabei);
 alles andere lief in der Oberfläche im Browser-Pane. Sitzungs- und Geräte-Tokens stehen bewusst nicht hier.
 
-**Zur Umgebung:** Im selben Worktree arbeiteten in dieser Nacht mehrere Agenten am Quelltext; der Dev-Server lud die
+**Zur Umgebung:** Am Quelltext wurde während des Durchlaufs parallel gearbeitet; der Dev-Server lud die
 Seite deshalb immer wieder mitten in einer Handlung neu (Formulareingaben weg, Dialoge zu). Das ist kein App-Fehler
 und steht nur dort im Protokoll, wo es eine Beobachtung erklärt. Das Pane war zeitweise verdeckt: Dialog-Übergänge
 frieren dann ein, Bildschirmfotos von Dialogen taugen nichts; geprüft wurde in dem Fall der Text der Seite.

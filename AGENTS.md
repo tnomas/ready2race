@@ -240,6 +240,11 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   nur `EmailService.enqueueForEvent` ein (dort bleibt die Mail einer Testveranstaltung liegen); `EmailService.enqueue`
   unmittelbar rufen nur Konto-Mails (`EventMailGateTest`). `INSTANCE_LABEL` kennzeichnet ein Testsystem
   (`GET /instance`, Band `InstanceBand`).
+- **Melden (ADR-0139):** Wer für wen meldet, entscheidet `RegisterForClubLogic.actingClub`: Vereine für sich (CREATE
+  REGISTRATION, OWN), das Regattabüro mit `?clubId=` für jeden Verein (UPDATE REGISTRATION im Kontext der Veranstaltung).
+  Ob gemeldet werden kann, sagt `EventService.getOpenForRegistrationType`; nur die beiden Wege des Meldeassistenten
+  setzen `rehearsal` (Büro in einer Testveranstaltung), jeder andere Aufrufer bleibt bei „unveröffentlicht =
+  geschlossen“. Kopierte Meldungen kommen ohne Meldungsnummer an; fixiert wird in der Kopie.
 - **Hintergrundjobs:** DB-Tabellen als Warteschlangen, Scheduler in `Application.kt`
   (E-Mail, Rechnungen, Urkunden, WebDAV, Startsequenzen, RaceClocker-Poll, Aufräumen).
 - **Auftritt und Absender (ADR-0126, ADR-0128):** `app/organizer/boundary/organizer.kt` (READ/UPDATE TEMPLATE beim
@@ -317,6 +322,23 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
     den Schalter der Veranstaltung: mit Stempel ist die Startnummer die Bootsnummer, kein Bahnplatz, und Positionen
     1..n dürfen sie nicht überschreiben. `event.team_numbers_as_start_numbers` gilt nur beim Anlegen neuer Runden
     (`StartNumberAssignment`); Meldungen in Läufen behalten beim Fixieren ihre Meldungsnummer (ADR-0111).
+  - Ergebnis von Hand speichern: `updateMatchResult` sperrt zuerst die Zeile des Laufs (`CompetitionMatchRepo.lock`),
+    liest dann und vergleicht `basedOnVersion` mit `MatchResultVersion.of(...)` (abgeleitet aus Platz, Zeit,
+    Ausscheidung, Strafe je Boot; abweichend 409 `EXECUTION_MATCH_RESULT_CHANGED`). Ein neues Ergebnisfeld gehört in
+    diese Ableitung; die Sperre steht vor dem Lesen, sonst überschreibt das zweite von zwei gleichzeitigen Fenstern doch.
+  - Ohne Wertung (DNF/DSQ/DNS, `failed`) steht ein Boot wie ein abgemeldetes ohne Platzzahl am Ende
+    (`TeamPlacement.unranked`/`unrankedLabel`); der rechnerische Platz bleibt intern.
+  - Rang folgt der Messung, nicht der Anzeige: Fallen Boote eines Laufs auf der eingestellten Genauigkeit zusammen,
+    obwohl sie verschieden gemessen sind, bekommt genau diese Gruppe eine feinere Stufe
+    (`TimingPrecisionLogic.refineCloseFinishes`); nur dieselbe Messung ist ein Gleichstand.
+  - Start nachtragen: `POST …/timing/matches/{id}/manualStart` (UPDATE TIMING, nur Sitzung) legt gewöhnliche
+    Startmarken mit Herkunft `MANUAL` an und protokolliert in `timing_manual_start`; ein gemessener Start wird nie
+    überschrieben. `timing_time_mark.source` kennt damit drei Werte (`APP_USER`, `HARDWARE`, `MANUAL`).
+  - Beenden zurücknehmen hat eine Stelle und eine Sperre: `CompetitionExecutionService.reopenMatch` (nur in der
+    jüngsten Runde, nimmt die Freigabe mit zurück); das Dashboard ruft sie über
+    `DELETE …/liveDashboard/match/{id}/finish` mit dem Recht des Beendens (ADR-0138).
+  - Freigabe über die ganze Veranstaltung: `GET/PUT /event/{id}/resultRelease` (`ResultReleaseService.pending`/
+    `releaseAll`); beide lesen dieselbe Bedingung wie `ResultRelease.releaseFinishedOfEvent`.
   - `page { }` im PDF-Baukasten ist keine harte Seitengrenze; wer „eine Seite je X" zusagt, misst die Seitenzahl.
 
 ## 5. Frontend-Architektur

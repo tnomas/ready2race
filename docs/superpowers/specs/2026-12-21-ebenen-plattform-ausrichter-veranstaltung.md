@@ -99,7 +99,7 @@ Spalte „Zeigt die Ebene“: vorher → nachher. „–“ heißt: stand nirgen
 | A9 | Englisch: „organiser“ und „organizer“ gemischt. | Durchgehend „organizer“ (auch in Hilfetexten). |
 | A10 | Hilfetexte (en) sagen „Platform administrators“, die App „operators“. | Gemeldet, nicht geändert (Hilfe gehört einem anderen Arbeitspaket). |
 | A11 | Rolle „Admin“ beschrieb sich als „Alles außer Superadmin-Konten“, ohne zu sagen, dass sie Betreiber macht. | „Betreiber der Plattform: alles außer Superadmin-Konten.“ |
-| A12 | `GET /invoice?event=<eigene>` liefert einem Konto nur an einer Veranstaltung die Rechnungen aller Veranstaltungen des Ausrichters. | Nicht behoben (Backend); Befund 1 in der Gegenprobe. |
+| A12 | `GET /invoice?event=<eigene>` liefert einem Konto nur an einer Veranstaltung die Rechnungen aller Veranstaltungen des Ausrichters. | Behoben am 22.12.2026: Die Liste folgt dem Veranstaltungskontext (`InvoiceContextTest`). |
 
 ## 5. Was sich in der Oberfläche geändert hat
 
@@ -127,7 +127,6 @@ man herabstuft, und ein Ziel für Vereinskonten (eigener Verein); das ist nachge
 
 ## 7. Offen
 
-- Thema `levels` in der Hilfe (Link fällt bis dahin auf die Startseite der Hilfe).
-- A4 (Recht von „Daten“), A12 (Rechnungsliste), Befund 2 (Konten-Liste) brauchen eine Entscheidung im Backend.
+- A4 (Recht von „Daten“) und die Konten-Liste mit `?event=` (jede Leitung einer Veranstaltung sieht alle Konten der Plattform) brauchen eine Entscheidung im Backend; A12 (Rechnungsliste) ist behoben.
 - Umschalter bei mehreren Ausrichtern: nur Logik getestet, nicht im Browser gesehen.
 - Dänische Texte ohne Sprachkenntnis gegengelesen.

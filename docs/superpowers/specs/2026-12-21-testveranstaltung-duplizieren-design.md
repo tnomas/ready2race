@@ -49,6 +49,5 @@ Regeln der Kopie: neue Kennung je Zeile; Verweise auf kopierte Zeilen werden umg
 
 ## Offen
 
-- `.env.example` um `INSTANCE_LABEL` ergänzen (Datei war gesperrt).
-- `ReuseDialog`/`eventDraft` entfernen.
+- `.env.example` um `INSTANCE_LABEL` ergänzen.
 - Handtests: Duplizieren einer Regatta mit Zeitnahmeprofilen je Runde und Gruppenphasen; Probe an Posten mit neuen Geräte-Links; dänische Texte gegenlesen.

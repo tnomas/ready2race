@@ -51,19 +51,19 @@ stand über beiden Bereichen, obwohl sie dem Ausrichter gehören. Die Bestandsau
 - **Rechnungen nach `/organizer/invoices` verschieben.** Bringt eine Weiterleitung und geänderte Links in Mails
   und Lesezeichen, ohne dass jemand die Adresse liest; der Platz im Menü genügt.
 - **Einen zweiten Ausrichter in der Entwicklungsdatenbank anlegen**, um den Umschalter zu zeigen. Ein Ausrichter
-  lässt sich nicht löschen und hätte jede parallele Sitzung in die Auswahl gezwungen.
+  lässt sich nicht löschen und hätte jedes Konto der Entwicklungsdatenbank in die Auswahl gezwungen.
 
 ## Konsequenzen
 
 - Neue Seiten der Verwaltung setzen `scope`; neue Einträge der Verwaltung brauchen eine Zeile in `ENTRY_LEVEL`
   (der Typ erzwingt sie) und, wenn sie eine Pflegestelle sind, eine Zeile in `structureLogic.ts`.
 - Ändert sich `Resource.level` im Backend, ändern sich `ENTRY_LEVEL` und die Tabelle der Spec mit.
-- Die Hilfe braucht ein Thema `levels`; solange es fehlt, fällt der Link auf die Startseite der Hilfe.
+- Die Hilfe trägt dafür das Thema `levels` (ADR-0136).
 - Englisch heißt der Ausrichter durchgehend „organizer“ (vorher gemischt mit „organiser“).
 - Der Umschalter für mehrere Ausrichter in der Bereichsüberschrift ist nur durch Tests der Logik belegt, nicht im
   Browser gesehen.
-- Offen bleibt, was die Oberfläche nicht lösen kann: `GET /invoice?event=` zeigt einem Konto an einer Veranstaltung
-  die Rechnungen aller Veranstaltungen des Ausrichters (Befund der Gegenprobe, nicht behoben).
+- `GET /invoice?event=` zeigte einem Konto an einer Veranstaltung die Rechnungen aller Veranstaltungen des
+  Ausrichters; seit dem 22.12.2026 folgt die Liste dem Veranstaltungskontext (`InvoiceContextTest`).
 
 ## Quellen
 
