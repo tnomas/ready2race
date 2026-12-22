@@ -5639,7 +5639,13 @@
         "CLUB_REPRESENTATIVE_APPROVAL_REQUESTED": "Club Manager Request",
         "COMPETITION_REGISTRATION_EDITED": "Entry edited",
         "MATERIAL_REQUEST_WITHDRAWN": "Material Request Withdrawn",
-        "PARTICIPANT_ACCOUNT_LINK": "Person–account link"
+        "PARTICIPANT_ACCOUNT_LINK": "Person–account link",
+        "MATERIAL_INVITATION": "Material provider invited",
+        "MATERIAL_INVITATION_ACCEPTED": "Material provider accepted",
+        "MATERIAL_INVITATION_DECLINED": "Material provider declined",
+        "MATERIAL_DEMAND": "Material demand reported",
+        "MATERIAL_DEMAND_ACCEPTED": "Material demand accepted",
+        "MATERIAL_DEMAND_DECLINED": "Material demand declined"
       },
       "requiredPlaceholders": "Required Placeholders:",
       "optionalPlaceholders": "Optional Placeholders:",
@@ -6377,7 +6383,11 @@
       "itemTypeLocked": "The item is assigned, so its equipment type is fixed. Remove the assignments first.",
       "itemHasDamages": "This item has damage records and cannot be deleted. Edit it and switch on “retired” instead.",
       "itemRetired": "The item is retired and cannot be newly assigned. The overview has been reloaded.",
-      "duplicateAssignment": "This item is already assigned for this race. The overview has been reloaded."
+      "duplicateAssignment": "This item is already assigned for this race. The overview has been reloaded.",
+      "offerNotActive": "This demand has not been confirmed yet. Answer it with “Confirm” or “Decline”.",
+      "offerNotProposed": "This demand has already been answered. Please reload the page.",
+      "demandNotChangeable": "The provider has already confirmed. From now on they maintain the offer.",
+      "offerTypeTaken": "This provider already has a demand or an offer for this equipment type."
     },
     "number": {
       "team": "Entry no. {{number}}",
@@ -6396,16 +6406,27 @@
         "closed": "Allocation closed"
       },
       "offer": {
-        "own": "{{count}} planned · changeover {{minutes}} min",
-        "ownPriced": "{{count}} planned · {{price}} · changeover {{minutes}} min",
+        "own": "provider's own offer: {{count}} items",
         "add": "Add offer",
-        "none": "No offers yet",
-        "noneProvider": "Add the material you offer for this event. Only then can clubs send requests.",
-        "noneOrganizer": "The provider has not offered anything for this event yet.",
+        "none": "No demand and no offers yet",
+        "noneProvider": "Add the equipment you offer for this event. Only then can clubs send requests.",
+        "noneOrganizer": "Tell the provider what the event needs. They confirm or decline; clubs can only request what has been confirmed.",
         "editNamed": "Edit offer {{type}}",
         "deleteNamed": "Delete offer {{type}}",
         "deleteTitle": "Delete offer {{type}}?",
-        "deleteConfirm": "Clubs can no longer request this material afterwards. This only works while nobody has requested it."
+        "deleteConfirm": "Clubs can no longer request this material afterwards. This only works while nobody has requested it.",
+        "demand_one": "Demand: {{count}} item",
+        "demand_other": "Demand: {{count}} items",
+        "waiting": "waiting for confirmation",
+        "accepted": "confirmed: {{count}} items",
+        "acceptedOf": "confirmed: {{count}} of {{requested}} requested",
+        "price": "{{price}}",
+        "changeover": "changeover {{minutes}} min",
+        "declined": "declined",
+        "declinedNote": "declined: {{note}}",
+        "organizerNote": "Organiser: {{note}}",
+        "providerNote": "Provider: {{note}}",
+        "noneReader": "Nothing has been requested from or offered by this provider yet."
       },
       "events": {
         "current": "Running and upcoming",
@@ -6413,8 +6434,45 @@
         "noDays": "No date yet",
         "dateRange": "{{from}} – {{to}}",
         "openRequests_one": "{{count}} request awaits a decision",
-        "openRequests_other": "{{count}} requests await a decision"
-      }
+        "openRequests_other": "{{count}} requests await a decision",
+        "needsAnswer": "Needs an answer"
+      },
+      "demand": {
+        "add": "Report demand",
+        "entity": "Demand",
+        "addTitle": "Report demand to {{provider}}",
+        "editTitle": "Change demand {{type}}",
+        "askAgainTitle": "Ask again for {{type}}",
+        "askAgain": "Ask again",
+        "send": "Report demand",
+        "count": "Number wanted",
+        "note": "Note to the provider",
+        "hint": "The provider receives an email and confirms or declines. Clubs can only request the equipment after confirmation.",
+        "editNamed": "Change demand {{type}}",
+        "deleteNamed": "Withdraw demand {{type}}",
+        "deleteTitle": "Withdraw demand {{type}}?",
+        "deleteConfirm": "The provider will no longer see this demand.",
+        "withdraw": "Withdraw",
+        "withdrawn": "Demand withdrawn"
+      },
+      "decision": {
+        "accept": "Confirm",
+        "decline": "Decline",
+        "acceptNamed": "Confirm demand {{type}}",
+        "declineNamed": "Decline demand {{type}}",
+        "acceptTitle": "Confirm {{type}}",
+        "declineTitle": "Decline {{type}}",
+        "wished_one": "The organiser would like {{count}} item.",
+        "wished_other": "The organiser would like {{count}} items.",
+        "acceptHint": "Once confirmed, clubs can request this equipment. Count, price and changeover time can still be changed afterwards.",
+        "declineHint": "The organiser sees that you declined, with your note, and can ask again.",
+        "count": "Number confirmed",
+        "note": "Note to the organiser",
+        "error": "The answer could not be saved.",
+        "entity": "Answer"
+      },
+      "openDemands_one": "{{count}} demand waiting for confirmation",
+      "openDemands_other": "{{count}} demands waiting for confirmation"
     }
   },
   "apps": {

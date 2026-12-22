@@ -112,6 +112,8 @@ model EventMaterialProviderDto {
   requestsClosed: boolean;
   openRequests: int32;
   openDamages: int32;
+  // Bedarfe des Ausrichters, die auf die Zusage dieses Anbieters warten (ADR-0142).
+  openDemands: int32;
 }
 
 // Eine Veranstaltung, zu der der eigene Anbieter eingeladen ist - Veranstaltungswahl des Anbieters,
@@ -125,12 +127,17 @@ model MaterialProviderEventDto {
   dateTo?: plainDate;
   // Anfragen von Vereinen ohne Entscheidung (REQUESTED).
   openRequests: int32;
+  // Bedarfe des Ausrichters, die auf die Zusage warten (ADR-0142).
+  openDemands: int32;
 }
 
 model SetRequestsClosedRequest {
   requestsClosed: boolean;
 }
 
+// Ein Angebot eines Anbieters an einer Veranstaltung. Ein Bedarf des Ausrichters ist dasselbe im Zustand
+// PROPOSED (origin ORGANIZER): Mit der Zusage wird dieselbe Zeile ACTIVE, und alles, was an Angeboten
+// hängt (Anfragen, Auslastung, Wechselzeit), gilt ohne Übersetzung. Vereine sehen und fragen nur ACTIVE an.
 model MaterialOfferDto {
   id: uuid;
   event: uuid;
@@ -141,6 +148,43 @@ model MaterialOfferDto {
   priceText?: string;
   plannedCount: int32;
   changeoverMinutes: int32;
+  status: MaterialOfferStatus;
+  origin: MaterialOfferOrigin;
+  // Was der Ausrichter gewünscht hat; bleibt nach der Zusage stehen ("6 von 8 gewünschten").
+  requestedCount?: int32;
+  organizerNote?: string;
+  providerNote?: string;
+  decidedAt?: plainDateTime;
+}
+
+enum MaterialOfferStatus {
+  // Bedarf des Ausrichters, wartet auf die Zusage des Anbieters.
+  PROPOSED,
+  // Vereine können anfragen.
+  ACTIVE,
+  // Vom Anbieter abgelehnt; bleibt mit dessen Notiz sichtbar und lässt sich neu stellen.
+  DECLINED,
+}
+
+enum MaterialOfferOrigin {
+  PROVIDER,
+  ORGANIZER,
+}
+
+// Bedarf des Ausrichters an einen Anbieter: Materialart, gewünschte Anzahl (mindestens 1), ein Satz dazu.
+model MaterialOfferDemandRequest {
+  materialType: uuid;
+  count: int32;
+  note?: string;
+}
+
+// Antwort des Anbieters auf einen Bedarf. Fehlende Zahlen heißen "wie gewünscht"; note geht an den Ausrichter.
+model MaterialOfferDecisionRequest {
+  accept: boolean;
+  plannedCount?: int32;
+  priceText?: string;
+  changeoverMinutes?: int32;
+  note?: string;
 }
 
 model MaterialOfferRequest {
@@ -508,8 +552,8 @@ interface MaterialRoutes {
 @route("/materialType")
 @tag("Material")
 interface MaterialTypeRoutes {
-  // Get paginated material types. READ MATERIAL (OWN or GLOBAL) or UPDATE COMPETITION (the demand in
-  // the competition dialog); from within an event with `?event=<id>` like the other catalogs.
+  // Get paginated material types. READ MATERIAL (OWN or GLOBAL), UPDATE COMPETITION (the demand in
+  // the competition dialog) or UPDATE EVENT (reporting demand to a provider, ADR-0142); from within an event with `?event=<id>` like the other catalogs.
   @get
   @operationId("")
   getMaterialTypes(
@@ -628,7 +672,8 @@ interface EventMaterialRoutes {
     @body request: MaterialOfferRequest,
   ): uuid;
 
-  // Angebot aktualisieren. Die Materialart bleibt fest, sobald das Angebot Anfragen hat (409,
+  // Angebot aktualisieren (nur ACTIVE; ein wartender oder abgelehnter Bedarf: 409
+  // MATERIAL_OFFER_NOT_ACTIVE, dafür gibt es die Entscheidung). Die Materialart bleibt fest, sobald das Angebot Anfragen hat (409,
   // MATERIAL_OFFER_TYPE_LOCKED); Preis, geplante Anzahl und Wechselzeit bleiben änderbar.
   @put
   @route("/{providerId}/offer/{offerId}")
@@ -645,6 +690,55 @@ interface EventMaterialRoutes {
   @route("/{providerId}/offer/{offerId}")
   @operationId("")
   deleteMaterialOffer(
+    @path eventId: string, // UUID
+    @path providerId: string, // UUID
+    @path offerId: string, // UUID
+  ): void;
+
+  // Der Anbieter beantwortet einen Bedarf des Ausrichters (ADR-0142): Zusage macht das Angebot ACTIVE
+  // und bumpt den Änderungsmarker (erst jetzt sehen Vereine es), Ablehnung lässt es als DECLINED stehen.
+  // Nur ein wartender Bedarf wird entschieden (409 MATERIAL_OFFER_NOT_PROPOSED). UPDATE MATERIAL, mit OWN
+  // nur beim eigenen Anbieter. Mail an die Konten, die die Veranstaltung einrichten, und an das Konto, das
+  // den Bedarf gemeldet hat; in einer Testveranstaltung bleibt sie liegen.
+  @put
+  @route("/{providerId}/offer/{offerId}/decision")
+  @operationId("")
+  decideMaterialOffer(
+    @path eventId: string, // UUID
+    @path providerId: string, // UUID
+    @path offerId: string, // UUID
+    @body request: MaterialOfferDecisionRequest,
+  ): void;
+
+  // Der Ausrichter meldet einem eingeladenen Anbieter Bedarf (UPDATE EVENT im Kontext): ein Angebot im
+  // Zustand PROPOSED. Ändert keine Anzeige, also kein Änderungsmarker. Mail an Kontaktadresse und Konten
+  // des Anbieters.
+  @post
+  @route("/{providerId}/demand")
+  @operationId("")
+  addMaterialDemand(
+    @path eventId: string, // UUID
+    @path providerId: string, // UUID
+    @body request: MaterialOfferDemandRequest,
+  ): uuid;
+
+  // Bedarf ändern, solange er wartet, oder einen abgelehnten neu stellen (danach wieder PROPOSED, erneute
+  // Mail). Ein zugesagtes oder eigenes Angebot des Anbieters: 409 MATERIAL_DEMAND_NOT_CHANGEABLE.
+  @put
+  @route("/{providerId}/demand/{offerId}")
+  @operationId("")
+  updateMaterialDemand(
+    @path eventId: string, // UUID
+    @path providerId: string, // UUID
+    @path offerId: string, // UUID
+    @body request: MaterialOfferDemandRequest,
+  ): void;
+
+  // Bedarf zurückziehen, solange er wartet oder abgelehnt ist.
+  @delete
+  @route("/{providerId}/demand/{offerId}")
+  @operationId("")
+  deleteMaterialDemand(
     @path eventId: string, // UUID
     @path providerId: string, // UUID
     @path offerId: string, // UUID

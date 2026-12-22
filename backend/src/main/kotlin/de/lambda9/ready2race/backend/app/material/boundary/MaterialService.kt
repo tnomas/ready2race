@@ -43,6 +43,7 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialItemSort
 import de.lambda9.ready2race.backend.app.material.entity.MaterialItemStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferRequest
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOverviewDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderEventDto
@@ -459,6 +460,10 @@ object MaterialService {
         val offer = !MaterialOfferRepo.get(offerId).orDie().onNullFail { MaterialError.OfferNotFound }
         !KIO.ok(offer.event == eventId && offer.materialProvider == providerId).onFalseFail { MaterialError.OfferNotFound }
 
+        // Einen Bedarf des Ausrichters (wartend oder abgelehnt) beantwortet der Anbieter über die
+        // Entscheidung; geändert wird hier nur, was aktiv ist (ADR-0142).
+        !KIO.failOn(offer.status != MaterialOfferStatus.ACTIVE.name) { MaterialError.OfferNotActive }
+
         val typeTaken = !MaterialOfferRepo.existsByType(eventId, providerId, request.materialType, excludingId = offerId).orDie()
         !KIO.failOn(typeTaken) { MaterialError.OfferTypeTaken }
 
@@ -492,6 +497,8 @@ object MaterialService {
     ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
         val offer = !MaterialOfferRepo.get(offerId).orDie().onNullFail { MaterialError.OfferNotFound }
         !KIO.ok(offer.event == eventId && offer.materialProvider == providerId).onFalseFail { MaterialError.OfferNotFound }
+        // Den Bedarf des Ausrichters löscht der Ausrichter; der Anbieter lehnt ihn ab (ADR-0142).
+        !KIO.failOn(offer.status != MaterialOfferStatus.ACTIVE.name) { MaterialError.OfferNotActive }
 
         val hasRequests = !MaterialOfferRepo.hasRequests(offerId).orDie()
         !KIO.failOn(hasRequests) { MaterialError.OfferInUse }
@@ -542,6 +549,9 @@ object MaterialService {
             KIO.comprehension {
                 val offer = !MaterialOfferRepo.get(offerId).orDie().onNullFail { MaterialError.OfferNotFound }
                 !KIO.failOn(offer.event != eventId) { MaterialError.OfferNotFound }
+                // Vereine fragen nur an, was der Anbieter zugesagt hat (ADR-0142): Ein wartender oder
+                // abgelehnter Bedarf ist für sie kein Angebot.
+                !KIO.failOn(offer.status != MaterialOfferStatus.ACTIVE.name) { MaterialError.OfferNotFound }
                 !KIO.failOn(!demand.containsKey(offer.materialType)) { MaterialError.TypeNotDemanded }
                 KIO.ok(offer)
             }
@@ -634,7 +644,7 @@ object MaterialService {
 
     /** GREEN wenn (CONFIRMED+REQUESTED Mengen) < planned_count, sonst YELLOW. */
     fun capacityLevels(eventId: UUID): App<Nothing, Map<UUID, MaterialCapacityLevel>> = KIO.comprehension {
-        val offers = !MaterialOfferRepo.forEvent(eventId).orDie()
+        val offers = (!MaterialOfferRepo.forEvent(eventId).orDie()).filter { it.status == MaterialOfferStatus.ACTIVE.name }
         val requested = !MaterialRequestRepo.capacityForOffers(eventId).orDie()
 
         KIO.ok(
@@ -768,7 +778,10 @@ object MaterialService {
         providerId: UUID,
     ): App<MaterialError, ApiResponse.Dto<MaterialOverviewDto>> = KIO.comprehension {
         val invitation = !EventHasMaterialProviderRepo.get(eventId, providerId).orDie().onNullFail { MaterialError.NotInvited }
+        // Das Dashboard rechnet Anfragen gegen Angebote: nur, was zugesagt ist. Bedarf und Abgelehntes
+        // stehen in der Angebotsliste (Einstellungen › Bedarf und Angebote).
         val offers = !MaterialOfferRepo.listForEventAndProvider(eventId, providerId).orDie()
+            .map { list -> list.filter { it.status == MaterialOfferStatus.ACTIVE } }
         val items = !MaterialOverviewRepo.itemsForProvider(providerId).orDie()
         val requests = !MaterialOverviewRepo.requestsForEventAndProvider(eventId, providerId).orDie()
         val matches = !MaterialOverviewRepo.matchesForEventAndProvider(eventId, providerId).orDie()

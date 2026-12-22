@@ -646,6 +646,18 @@ import type {
     DeleteMaterialOfferData,
     DeleteMaterialOfferError,
     DeleteMaterialOfferResponse,
+    DecideMaterialOfferData,
+    DecideMaterialOfferError,
+    DecideMaterialOfferResponse,
+    AddMaterialDemandData,
+    AddMaterialDemandError,
+    AddMaterialDemandResponse,
+    UpdateMaterialDemandData,
+    UpdateMaterialDemandError,
+    UpdateMaterialDemandResponse,
+    DeleteMaterialDemandData,
+    DeleteMaterialDemandError,
+    DeleteMaterialDemandResponse,
     GetMaterialOverviewData,
     GetMaterialOverviewError,
     GetMaterialOverviewResponse,
@@ -4419,7 +4431,7 @@ export const addMaterialOffer = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Aktualisiert ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, sobald das Angebot Anfragen hat (409 MATERIAL_OFFER_TYPE_LOCKED).
+ * Aktualisiert ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, sobald das Angebot Anfragen hat (409 MATERIAL_OFFER_TYPE_LOCKED). Ein Bedarf des Ausrichters, der wartet oder abgelehnt ist, wird über die Entscheidung beantwortet, nicht hier geändert (409 MATERIAL_OFFER_NOT_ACTIVE).
  */
 export const updateMaterialOffer = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<UpdateMaterialOfferData, ThrowOnError>,
@@ -4435,7 +4447,7 @@ export const updateMaterialOffer = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Löscht ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Angebote mit Anfragen können nicht gelöscht werden.
+ * Löscht ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Angebote mit Anfragen können nicht gelöscht werden; einen wartenden oder abgelehnten Bedarf löscht der Ausrichter (409 MATERIAL_OFFER_NOT_ACTIVE).
  */
 export const deleteMaterialOffer = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DeleteMaterialOfferData, ThrowOnError>,
@@ -4447,6 +4459,70 @@ export const deleteMaterialOffer = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/event/{eventId}/materialProvider/{providerId}/offer/{offerId}',
+    })
+}
+
+/**
+ * Der Anbieter beantwortet einen Bedarf des Ausrichters (Angebot im Zustand PROPOSED). Mit accept wird das Angebot ACTIVE - mit plannedCount, priceText und changeoverMinutes des Anbieters, wo er sie nennt, sonst mit den gewünschten Werten -, ohne accept DECLINED; note ist die Notiz an den Ausrichter. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Ein Angebot, das nicht wartet, ergibt 409 MATERIAL_OFFER_NOT_PROPOSED. Die Konten, die die Veranstaltung einrichten, bekommen eine Mail.
+ */
+export const decideMaterialOffer = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<DecideMaterialOfferData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        DecideMaterialOfferResponse,
+        DecideMaterialOfferError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/{providerId}/offer/{offerId}/decision',
+    })
+}
+
+/**
+ * Der Ausrichter meldet einem eingeladenen Anbieter, was die Veranstaltung braucht: ein Angebot im Zustand PROPOSED (origin ORGANIZER), das Vereine erst nach der Zusage sehen. Braucht UPDATE EVENT im Kontext der Veranstaltung. Je Anbieter und Materialart gibt es höchstens ein Angebot (409 MATERIAL_OFFER_TYPE_TAKEN). Kontaktadresse und Konten des Anbieters bekommen eine Mail.
+ */
+export const addMaterialDemand = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<AddMaterialDemandData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        AddMaterialDemandResponse,
+        AddMaterialDemandError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/{providerId}/demand',
+    })
+}
+
+/**
+ * Ändert einen Bedarf, solange er wartet, oder stellt einen abgelehnten neu (danach wieder PROPOSED, die Notiz des Anbieters fällt weg, der Anbieter bekommt erneut eine Mail). Braucht UPDATE EVENT. Ein zugesagtes oder vom Anbieter selbst angelegtes Angebot gehört dem Anbieter (409 MATERIAL_DEMAND_NOT_CHANGEABLE).
+ */
+export const updateMaterialDemand = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<UpdateMaterialDemandData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).put<
+        UpdateMaterialDemandResponse,
+        UpdateMaterialDemandError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/{providerId}/demand/{offerId}',
+    })
+}
+
+/**
+ * Zieht einen Bedarf zurück, solange er wartet oder abgelehnt ist. Braucht UPDATE EVENT; sonst 409 MATERIAL_DEMAND_NOT_CHANGEABLE.
+ */
+export const deleteMaterialDemand = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<DeleteMaterialDemandData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        DeleteMaterialDemandResponse,
+        DeleteMaterialDemandError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/{providerId}/demand/{offerId}',
     })
 }
 
@@ -4840,7 +4916,7 @@ export const deleteMaterialDamagePhoto = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Alle Materialarten, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL) oder UPDATE COMPETITION (Bedarf im Wettkampf-Dialog; aus einer Veranstaltung mit `event`).
+ * Alle Materialarten, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL), UPDATE COMPETITION (Bedarf im Wettkampf-Dialog) oder UPDATE EVENT (Bedarf an einen Anbieter melden); aus einer Veranstaltung mit `event`.
  */
 export const getMaterialTypes = <ThrowOnError extends boolean = false>(
     options?: OptionsLegacyParser<GetMaterialTypesData, ThrowOnError>,

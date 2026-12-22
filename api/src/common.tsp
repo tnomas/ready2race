@@ -202,6 +202,12 @@ enum ErrorCode {
   MATERIAL_ITEM_RETIRED;
   // 422: dasselbe Paar aus Stück und Lauf zweimal in einer Zuteilung.
   MATERIAL_DUPLICATE_ASSIGNMENT;
+  // 409: das Angebot ist ein Bedarf, der noch wartet oder abgelehnt ist; der Anbieter beantwortet ihn über die Entscheidung.
+  MATERIAL_OFFER_NOT_ACTIVE;
+  // 409: entschieden wird nur ein Bedarf, der auf die Zusage wartet.
+  MATERIAL_OFFER_NOT_PROPOSED;
+  // 409: der Ausrichter ändert und löscht seinen Bedarf nur, solange er wartet oder abgelehnt ist.
+  MATERIAL_DEMAND_NOT_CHANGEABLE;
   CALLBACK_URL_NOT_ALLOWED;
 
   /** Kein Ausrichter bestimmbar (mehrere Ausrichter, keine Kopfzeile `X-Organizer`, Zuweisungen nicht eindeutig); 400 (ADR-0123). */

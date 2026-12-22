@@ -5802,7 +5802,7 @@ paths:
           format: uuid
     put:
       operationId: updateMaterialOffer
-      description: Aktualisiert ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, sobald das Angebot Anfragen hat (409 MATERIAL_OFFER_TYPE_LOCKED).
+      description: Aktualisiert ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, sobald das Angebot Anfragen hat (409 MATERIAL_OFFER_TYPE_LOCKED). Ein Bedarf des Ausrichters, der wartet oder abgelehnt ist, wird über die Entscheidung beantwortet, nicht hier geändert (409 MATERIAL_OFFER_NOT_ACTIVE).
       requestBody:
         required: true
         content:
@@ -5828,7 +5828,7 @@ paths:
           $ref: '#/components/responses/500'
     delete:
       operationId: deleteMaterialOffer
-      description: Löscht ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Angebote mit Anfragen können nicht gelöscht werden.
+      description: Löscht ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Angebote mit Anfragen können nicht gelöscht werden; einen wartenden oder abgelehnten Bedarf löscht der Ausrichter (409 MATERIAL_OFFER_NOT_ACTIVE).
       responses:
         204:
           description: Angebot erfolgreich gelöscht
@@ -5842,6 +5842,163 @@ paths:
           $ref: '#/components/responses/404'
         409:
           $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/materialProvider/{providerId}/offer/{offerId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: offerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: decideMaterialOffer
+      description: >-
+        Der Anbieter beantwortet einen Bedarf des Ausrichters (Angebot im Zustand PROPOSED). Mit accept wird
+        das Angebot ACTIVE - mit plannedCount, priceText und changeoverMinutes des Anbieters, wo er sie nennt,
+        sonst mit den gewünschten Werten -, ohne accept DECLINED; note ist die Notiz an den Ausrichter. Braucht
+        UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Ein Angebot, das nicht wartet,
+        ergibt 409 MATERIAL_OFFER_NOT_PROPOSED. Die Konten, die die Veranstaltung einrichten, bekommen eine Mail.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialOfferDecisionRequest'
+      responses:
+        204:
+          description: Bedarf entschieden
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/materialProvider/{providerId}/demand:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: addMaterialDemand
+      description: >-
+        Der Ausrichter meldet einem eingeladenen Anbieter, was die Veranstaltung braucht: ein Angebot im
+        Zustand PROPOSED (origin ORGANIZER), das Vereine erst nach der Zusage sehen. Braucht UPDATE EVENT im
+        Kontext der Veranstaltung. Je Anbieter und Materialart gibt es höchstens ein Angebot
+        (409 MATERIAL_OFFER_TYPE_TAKEN). Kontaktadresse und Konten des Anbieters bekommen eine Mail.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialOfferDemandRequest'
+      responses:
+        201:
+          description: Bedarf gemeldet
+          content:
+            application/json:
+              schema:
+                type: string
+                format: uuid
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/materialProvider/{providerId}/demand/{offerId}:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: offerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: updateMaterialDemand
+      description: >-
+        Ändert einen Bedarf, solange er wartet, oder stellt einen abgelehnten neu (danach wieder PROPOSED, die
+        Notiz des Anbieters fällt weg, der Anbieter bekommt erneut eine Mail). Braucht UPDATE EVENT. Ein
+        zugesagtes oder vom Anbieter selbst angelegtes Angebot gehört dem Anbieter
+        (409 MATERIAL_DEMAND_NOT_CHANGEABLE).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialOfferDemandRequest'
+      responses:
+        204:
+          description: Bedarf geändert
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+    delete:
+      operationId: deleteMaterialDemand
+      description: >-
+        Zieht einen Bedarf zurück, solange er wartet oder abgelehnt ist. Braucht UPDATE EVENT; sonst
+        409 MATERIAL_DEMAND_NOT_CHANGEABLE.
+      responses:
+        204:
+          description: Bedarf gelöscht
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
         500:
           $ref: '#/components/responses/500'
   /event/{eventId}/materialProvider/{providerId}/overview:
@@ -6622,8 +6779,9 @@ paths:
     get:
       operationId: getMaterialTypes
       description: >-
-        Alle Materialarten, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL) oder UPDATE
-        COMPETITION (Bedarf im Wettkampf-Dialog; aus einer Veranstaltung mit `event`).
+        Alle Materialarten, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL), UPDATE
+        COMPETITION (Bedarf im Wettkampf-Dialog) oder UPDATE EVENT (Bedarf an einen Anbieter
+        melden); aus einer Veranstaltung mit `event`.
       parameters:
         - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
@@ -15000,6 +15158,9 @@ components:
         - MATERIAL_ITEM_HAS_DAMAGES
         - MATERIAL_ITEM_RETIRED
         - MATERIAL_DUPLICATE_ASSIGNMENT
+        - MATERIAL_OFFER_NOT_ACTIVE
+        - MATERIAL_OFFER_NOT_PROPOSED
+        - MATERIAL_DEMAND_NOT_CHANGEABLE
         - CALLBACK_URL_NOT_ALLOWED
         - ORGANIZER_REQUIRED
         - ORGANIZER_SHORT_NAME_TAKEN
@@ -21332,13 +21493,14 @@ components:
     EventMaterialProviderDto:
       type: object
       description: Ein zur Veranstaltung eingeladener Anbieter, aus Sicht des Veranstalters. openRequests/openDamages werden erst mit den Anfragen und Schäden befüllt.
-      required: [materialProvider, name, requestsClosed, openRequests, openDamages]
+      required: [materialProvider, name, requestsClosed, openRequests, openDamages, openDemands]
       properties:
         materialProvider: {type: string, format: uuid}
         name: {type: string}
         requestsClosed: {type: boolean}
         openRequests: {type: integer}
         openDamages: {type: integer}
+        openDemands: {type: integer, description: Bedarfe des Ausrichters, die auf die Zusage dieses Anbieters warten.}
 
     MaterialProviderEventDto:
       type: object
@@ -21346,7 +21508,7 @@ components:
         Eine Veranstaltung, zu der der eigene Anbieter eingeladen ist - Veranstaltungswahl des Anbieters, mit
         Datum (erster und letzter Tag, leer ohne Tage) und offener Arbeit. Die Liste kommt sortiert: kommende
         und laufende zuerst, danach vergangene.
-      required: [event, eventName, requestsClosed, openRequests]
+      required: [event, eventName, requestsClosed, openRequests, openDemands]
       properties:
         event: {type: string, format: uuid}
         eventName: {type: string}
@@ -21354,6 +21516,7 @@ components:
         dateFrom: {type: string, format: date}
         dateTo: {type: string, format: date}
         openRequests: {type: integer, description: Anfragen von Vereinen, die noch keine Entscheidung haben.}
+        openDemands: {type: integer, description: Bedarfe des Ausrichters, die auf die Zusage warten.}
 
     SetRequestsClosedRequest:
       type: object
@@ -21363,7 +21526,10 @@ components:
 
     MaterialOfferDto:
       type: object
-      required: [id, event, materialProvider, materialType, materialTypeName, category, plannedCount, changeoverMinutes]
+      description: >-
+        Ein Angebot eines Anbieters an einer Veranstaltung. Ein Bedarf des Ausrichters ist dasselbe im Zustand
+        PROPOSED (origin ORGANIZER); Vereine sehen und fragen nur ACTIVE an.
+      required: [id, event, materialProvider, materialType, materialTypeName, category, plannedCount, changeoverMinutes, status, origin]
       properties:
         id: {type: string, format: uuid}
         event: {type: string, format: uuid}
@@ -21374,6 +21540,42 @@ components:
         priceText: {type: string}
         plannedCount: {type: integer}
         changeoverMinutes: {type: integer}
+        status: {$ref: '#/components/schemas/MaterialOfferStatus'}
+        origin: {$ref: '#/components/schemas/MaterialOfferOrigin'}
+        requestedCount: {type: integer, description: Was der Ausrichter gewünscht hat; fehlt bei einem eigenen Angebot des Anbieters.}
+        organizerNote: {type: string}
+        providerNote: {type: string}
+        decidedAt: {type: string, format: date-time}
+
+    MaterialOfferStatus:
+      type: string
+      description: PROPOSED = Bedarf, wartet auf Zusage; ACTIVE = Vereine können anfragen; DECLINED = vom Anbieter abgelehnt.
+      enum: [PROPOSED, ACTIVE, DECLINED]
+
+    MaterialOfferOrigin:
+      type: string
+      description: Wer das Angebot angelegt hat - der Anbieter selbst oder der Ausrichter als Bedarf.
+      enum: [PROVIDER, ORGANIZER]
+
+    MaterialOfferDemandRequest:
+      type: object
+      description: Bedarf des Ausrichters an einen Anbieter.
+      required: [materialType, count]
+      properties:
+        materialType: {type: string, format: uuid}
+        count: {type: integer, minimum: 1}
+        note: {type: string}
+
+    MaterialOfferDecisionRequest:
+      type: object
+      description: Antwort des Anbieters auf einen Bedarf; fehlende Zahlen heißen "wie gewünscht".
+      required: [accept]
+      properties:
+        accept: {type: boolean}
+        plannedCount: {type: integer, minimum: 0}
+        priceText: {type: string}
+        changeoverMinutes: {type: integer, minimum: 0}
+        note: {type: string}
 
     MaterialOfferRequest:
       type: object
@@ -24890,6 +25092,12 @@ components:
         - CLUB_REPRESENTATIVE_APPROVAL_REQUESTED
         - COMPETITION_REGISTRATION_EDITED
         - MATERIAL_REQUEST_WITHDRAWN
+        - MATERIAL_INVITATION
+        - MATERIAL_INVITATION_ACCEPTED
+        - MATERIAL_INVITATION_DECLINED
+        - MATERIAL_DEMAND
+        - MATERIAL_DEMAND_ACCEPTED
+        - MATERIAL_DEMAND_DECLINED
         - PARTICIPANT_ACCOUNT_LINK
 
     EmailTemplaplatePlaceholder:

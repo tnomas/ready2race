@@ -1,6 +1,7 @@
 package de.lambda9.ready2race.backend.app.material.control
 
 import de.lambda9.ready2race.backend.app.material.entity.EventMaterialProviderDto
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderEventDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialRequestStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialDamageStatus
@@ -90,7 +91,17 @@ object EventHasMaterialProviderRepo {
                 )
         ).`as`("open_damages")
 
-        select(MATERIAL_PROVIDER.ID, MATERIAL_PROVIDER.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED, openRequests, openDamages)
+        val openDemands = DSL.field(
+            DSL.select(DSL.count())
+                .from(MATERIAL_OFFER)
+                .where(
+                    MATERIAL_OFFER.EVENT.eq(eventId)
+                        .and(MATERIAL_OFFER.MATERIAL_PROVIDER.eq(MATERIAL_PROVIDER.ID))
+                        .and(MATERIAL_OFFER.STATUS.eq(MaterialOfferStatus.PROPOSED.name))
+                )
+        ).`as`("open_demands")
+
+        select(MATERIAL_PROVIDER.ID, MATERIAL_PROVIDER.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED, openRequests, openDamages, openDemands)
             .from(EVENT_HAS_MATERIAL_PROVIDER)
             .join(MATERIAL_PROVIDER).on(MATERIAL_PROVIDER.ID.eq(EVENT_HAS_MATERIAL_PROVIDER.MATERIAL_PROVIDER))
             .where(EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(eventId))
@@ -102,6 +113,7 @@ object EventHasMaterialProviderRepo {
                     requestsClosed = r[EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED]!!,
                     openRequests = r[openRequests] ?: 0,
                     openDamages = r[openDamages] ?: 0,
+                    openDemands = r[openDemands] ?: 0,
                 )
             }
     }
@@ -130,7 +142,17 @@ object EventHasMaterialProviderRepo {
                 )
         ).`as`("open_requests")
 
-        select(EVENT.ID, EVENT.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED, dateFrom, dateTo, openRequests)
+        val openDemands = DSL.field(
+            DSL.select(DSL.count())
+                .from(MATERIAL_OFFER)
+                .where(
+                    MATERIAL_OFFER.EVENT.eq(EVENT.ID)
+                        .and(MATERIAL_OFFER.MATERIAL_PROVIDER.eq(providerId))
+                        .and(MATERIAL_OFFER.STATUS.eq(MaterialOfferStatus.PROPOSED.name))
+                )
+        ).`as`("open_demands")
+
+        select(EVENT.ID, EVENT.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED, dateFrom, dateTo, openRequests, openDemands)
             .from(EVENT_HAS_MATERIAL_PROVIDER)
             .join(EVENT).on(EVENT.ID.eq(EVENT_HAS_MATERIAL_PROVIDER.EVENT))
             .where(EVENT_HAS_MATERIAL_PROVIDER.MATERIAL_PROVIDER.eq(providerId))
@@ -142,6 +164,7 @@ object EventHasMaterialProviderRepo {
                     dateFrom = r[dateFrom],
                     dateTo = r[dateTo],
                     openRequests = r[openRequests] ?: 0,
+                    openDemands = r[openDemands] ?: 0,
                 )
             }
             .sortedWith(providerEventOrder(today))

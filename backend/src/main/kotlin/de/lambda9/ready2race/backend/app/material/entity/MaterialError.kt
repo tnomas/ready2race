@@ -64,6 +64,21 @@ sealed interface MaterialError : ServiceError {
      */
     data object OfferTypeLocked : MaterialError
 
+    /**
+     * Das Angebot ist (noch) nicht aktiv: ein Bedarf, der auf die Zusage wartet, oder ein abgelehnter.
+     * Der Anbieter beantwortet ihn über die Entscheidung, statt ihn wie ein eigenes Angebot zu ändern.
+     */
+    data object OfferNotActive : MaterialError
+
+    /** Entschieden wird nur ein Bedarf, der auf die Zusage wartet. */
+    data object OfferNotProposed : MaterialError
+
+    /**
+     * Der Ausrichter ändert und löscht nur seinen Bedarf, solange er wartet oder abgelehnt ist; ein
+     * zugesagtes oder vom Anbieter selbst angelegtes Angebot gehört dem Anbieter.
+     */
+    data object DemandNotChangeable : MaterialError
+
     /** Meldung existiert nicht, gehört nicht zur Veranstaltung, oder (bei OWN) nicht zum eigenen Verein. */
     data object RegistrationNotFound : MaterialError
 
@@ -129,6 +144,22 @@ sealed interface MaterialError : ServiceError {
             status = HttpStatusCode.Conflict,
             message = "Material provider still has assigned users",
             errorCode = ErrorCode.MATERIAL_PROVIDER_HAS_USERS,
+        )
+
+        OfferNotActive -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Material offer is not active",
+            errorCode = ErrorCode.MATERIAL_OFFER_NOT_ACTIVE,
+        )
+        OfferNotProposed -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Material offer is not awaiting a decision",
+            errorCode = ErrorCode.MATERIAL_OFFER_NOT_PROPOSED,
+        )
+        DemandNotChangeable -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Material demand can no longer be changed by the organizer",
+            errorCode = ErrorCode.MATERIAL_DEMAND_NOT_CHANGEABLE,
         )
 
         TypeNotFound -> ApiError(status = HttpStatusCode.NotFound, message = "Material type not found")

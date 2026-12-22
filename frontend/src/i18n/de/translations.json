@@ -5638,7 +5638,13 @@
         "CLUB_REPRESENTATIVE_APPROVAL_REQUESTED": "Verwalter-Anfrage für Verein",
         "COMPETITION_REGISTRATION_EDITED": "Meldung bearbeitet",
         "MATERIAL_REQUEST_WITHDRAWN": "Materialanfrage zurückgezogen",
-        "PARTICIPANT_ACCOUNT_LINK": "Verbindung Person–Konto"
+        "PARTICIPANT_ACCOUNT_LINK": "Verbindung Person–Konto",
+        "MATERIAL_INVITATION": "Materialanbieter eingeladen",
+        "MATERIAL_INVITATION_ACCEPTED": "Materialanbieter hat zugesagt",
+        "MATERIAL_INVITATION_DECLINED": "Materialanbieter hat abgesagt",
+        "MATERIAL_DEMAND": "Materialbedarf gemeldet",
+        "MATERIAL_DEMAND_ACCEPTED": "Materialbedarf zugesagt",
+        "MATERIAL_DEMAND_DECLINED": "Materialbedarf abgelehnt"
       },
       "requiredPlaceholders": "Benötigte Platzhalter:",
       "optionalPlaceholders": "Optionale Platzhalter:",
@@ -6376,7 +6382,11 @@
       "itemTypeLocked": "Das Stück ist zugeteilt; seine Materialart bleibt deshalb fest. Erst die Zuteilungen lösen.",
       "itemHasDamages": "Zu diesem Stück gibt es eine Schadensakte; es kann nicht gelöscht werden. Stattdessen bearbeiten und „ausgemustert“ einschalten.",
       "itemRetired": "Das Stück ist ausgemustert und kann nicht neu zugeteilt werden. Die Übersicht wurde neu geladen.",
-      "duplicateAssignment": "Dieses Stück steht für diesen Lauf schon in der Zuteilung. Die Übersicht wurde neu geladen."
+      "duplicateAssignment": "Dieses Stück steht für diesen Lauf schon in der Zuteilung. Die Übersicht wurde neu geladen.",
+      "offerNotActive": "Dieser Bedarf ist noch nicht zugesagt. Beantworten Sie ihn mit „Zusagen“ oder „Ablehnen“.",
+      "offerNotProposed": "Dieser Bedarf ist schon beantwortet. Bitte laden Sie die Seite neu.",
+      "demandNotChangeable": "Der Anbieter hat schon zugesagt. Ab jetzt pflegt er das Angebot.",
+      "offerTypeTaken": "Für diese Materialart gibt es bei diesem Anbieter schon einen Bedarf oder ein Angebot."
     },
     "number": {
       "team": "Meldungsnr. {{number}}",
@@ -6395,16 +6405,27 @@
         "closed": "Vergabe geschlossen"
       },
       "offer": {
-        "own": "{{count}} Stück geplant · Wechselzeit {{minutes}} min",
-        "ownPriced": "{{count}} Stück geplant · {{price}} · Wechselzeit {{minutes}} min",
+        "own": "eigenes Angebot des Anbieters: {{count}} Stück",
         "add": "Angebot anlegen",
-        "none": "Noch keine Angebote",
+        "none": "Noch kein Bedarf und keine Angebote",
         "noneProvider": "Legen Sie an, welches Material Sie für diese Veranstaltung anbieten. Erst dann können Vereine anfragen.",
-        "noneOrganizer": "Der Anbieter hat für diese Veranstaltung noch nichts angeboten.",
+        "noneOrganizer": "Melden Sie dem Anbieter, was die Veranstaltung braucht. Er sagt zu oder lehnt ab; Vereine können erst Zugesagtes anfragen.",
         "editNamed": "Angebot {{type}} bearbeiten",
         "deleteNamed": "Angebot {{type}} löschen",
         "deleteTitle": "Angebot {{type}} löschen?",
-        "deleteConfirm": "Vereine können dieses Material danach nicht mehr anfragen. Das geht nur, solange noch niemand angefragt hat."
+        "deleteConfirm": "Vereine können dieses Material danach nicht mehr anfragen. Das geht nur, solange noch niemand angefragt hat.",
+        "demand_one": "Bedarf: {{count}} Stück",
+        "demand_other": "Bedarf: {{count}} Stück",
+        "waiting": "wartet auf Zusage",
+        "accepted": "zugesagt: {{count}} Stück",
+        "acceptedOf": "zugesagt: {{count}} von {{requested}} gewünschten",
+        "price": "{{price}}",
+        "changeover": "Wechselzeit {{minutes}} min",
+        "declined": "abgelehnt",
+        "declinedNote": "abgelehnt: {{note}}",
+        "organizerNote": "Ausrichter: {{note}}",
+        "providerNote": "Anbieter: {{note}}",
+        "noneReader": "Für diesen Anbieter ist noch nichts gemeldet oder angeboten."
       },
       "events": {
         "current": "Laufend und kommend",
@@ -6412,8 +6433,45 @@
         "noDays": "Noch ohne Termin",
         "dateRange": "{{from}} – {{to}}",
         "openRequests_one": "{{count}} Anfrage wartet auf Entscheidung",
-        "openRequests_other": "{{count}} Anfragen warten auf Entscheidung"
-      }
+        "openRequests_other": "{{count}} Anfragen warten auf Entscheidung",
+        "needsAnswer": "Braucht eine Antwort"
+      },
+      "demand": {
+        "add": "Bedarf melden",
+        "entity": "Bedarf",
+        "addTitle": "Bedarf an {{provider}} melden",
+        "editTitle": "Bedarf {{type}} ändern",
+        "askAgainTitle": "Bedarf {{type}} neu anfragen",
+        "askAgain": "Neu anfragen",
+        "send": "Bedarf melden",
+        "count": "Gewünschte Anzahl",
+        "note": "Notiz an den Anbieter",
+        "hint": "Der Anbieter bekommt eine Mail und sagt zu oder lehnt ab. Vereine können das Material erst nach der Zusage anfragen.",
+        "editNamed": "Bedarf {{type}} ändern",
+        "deleteNamed": "Bedarf {{type}} zurückziehen",
+        "deleteTitle": "Bedarf {{type}} zurückziehen?",
+        "deleteConfirm": "Der Anbieter sieht den Bedarf danach nicht mehr.",
+        "withdraw": "Zurückziehen",
+        "withdrawn": "Bedarf zurückgezogen"
+      },
+      "decision": {
+        "accept": "Zusagen",
+        "decline": "Ablehnen",
+        "acceptNamed": "Bedarf {{type}} zusagen",
+        "declineNamed": "Bedarf {{type}} ablehnen",
+        "acceptTitle": "{{type}} zusagen",
+        "declineTitle": "{{type}} ablehnen",
+        "wished_one": "Der Ausrichter wünscht {{count}} Stück.",
+        "wished_other": "Der Ausrichter wünscht {{count}} Stück.",
+        "acceptHint": "Mit der Zusage können Vereine dieses Material anfragen. Anzahl, Preis und Wechselzeit lassen sich danach weiter ändern.",
+        "declineHint": "Der Ausrichter sieht die Ablehnung mit Ihrer Notiz und kann den Bedarf neu stellen.",
+        "count": "Zugesagte Anzahl",
+        "note": "Notiz an den Ausrichter",
+        "error": "Die Antwort konnte nicht gespeichert werden.",
+        "entity": "Antwort"
+      },
+      "openDemands_one": "{{count}} Bedarf wartet auf Zusage",
+      "openDemands_other": "{{count}} Bedarfe warten auf Zusage"
     }
   },
   "apps": {

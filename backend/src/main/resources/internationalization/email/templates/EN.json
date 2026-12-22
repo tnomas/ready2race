@@ -145,6 +145,84 @@
       ]
     },
     {
+      "key": "MATERIAL_INVITATION",
+      "subject": "Ready2Race - Invitation as material provider",
+      "body": [
+        "Hello,",
+        "",
+        "##sender## invites ##provider## to offer material at the event '##event##'.",
+        "",
+        "##details##",
+        "",
+        "Please answer in Ready2Race under \"Material rental\": there you accept or decline."
+      ]
+    },
+    {
+      "key": "MATERIAL_INVITATION_ACCEPTED",
+      "subject": "Ready2Race - Material provider accepted",
+      "body": [
+        "Hello,",
+        "",
+        "##provider## has accepted the invitation to the event '##event##'.",
+        "",
+        "##details##",
+        "",
+        "You report your demand in Ready2Race under Settings › Material rental › Demand and offers."
+      ]
+    },
+    {
+      "key": "MATERIAL_INVITATION_DECLINED",
+      "subject": "Ready2Race - Material provider declined",
+      "body": [
+        "Hello,",
+        "",
+        "##provider## has declined the invitation to the event '##event##'.",
+        "",
+        "##details##",
+        "",
+        "You can invite another provider in Ready2Race under Settings › Material rental › Providers."
+      ]
+    },
+    {
+      "key": "MATERIAL_DEMAND",
+      "subject": "Ready2Race - New material demand",
+      "body": [
+        "Hello,",
+        "",
+        "##sender## reports demand to ##provider## for the event '##event##' (quantity and type):",
+        "",
+        "##details##",
+        "",
+        "Please accept or decline in Ready2Race under \"Material rental\". Clubs can only send requests after you accept."
+      ]
+    },
+    {
+      "key": "MATERIAL_DEMAND_ACCEPTED",
+      "subject": "Ready2Race - Material demand accepted",
+      "body": [
+        "Hello,",
+        "",
+        "##provider## has accepted for the event '##event##' (quantity and type, the requested number in brackets):",
+        "",
+        "##details##",
+        "",
+        "Clubs can now request this material when registering."
+      ]
+    },
+    {
+      "key": "MATERIAL_DEMAND_DECLINED",
+      "subject": "Ready2Race - Material demand declined",
+      "body": [
+        "Hello,",
+        "",
+        "##provider## has declined a demand for the event '##event##':",
+        "",
+        "##details##",
+        "",
+        "You can change the demand and ask again in Ready2Race under Settings › Material rental › Demand and offers."
+      ]
+    },
+    {
       "key": "PARTICIPANT_ACCOUNT_LINK",
       "subject": "Ready2Race - Confirm the link to your account",
       "body": [

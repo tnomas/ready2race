@@ -460,6 +460,38 @@ object EmailService {
                 EmailTemplatePlaceholder.EVENT.name.lowercase(),
                 EmailTemplatePlaceholder.COMPETITIONS.name.lowercase())
         ),
+        EmailTemplateKey.MATERIAL_INVITATION to EmailPlaceholders(
+            optional = listOf(EmailTemplatePlaceholder.SENDER.name.lowercase(),
+                EmailTemplatePlaceholder.PROVIDER.name.lowercase(),
+                EmailTemplatePlaceholder.EVENT.name.lowercase(),
+                EmailTemplatePlaceholder.DETAILS.name.lowercase())
+        ),
+        EmailTemplateKey.MATERIAL_INVITATION_ACCEPTED to EmailPlaceholders(
+            optional = listOf(EmailTemplatePlaceholder.PROVIDER.name.lowercase(),
+                EmailTemplatePlaceholder.EVENT.name.lowercase(),
+                EmailTemplatePlaceholder.DETAILS.name.lowercase())
+        ),
+        EmailTemplateKey.MATERIAL_INVITATION_DECLINED to EmailPlaceholders(
+            optional = listOf(EmailTemplatePlaceholder.PROVIDER.name.lowercase(),
+                EmailTemplatePlaceholder.EVENT.name.lowercase(),
+                EmailTemplatePlaceholder.DETAILS.name.lowercase())
+        ),
+        EmailTemplateKey.MATERIAL_DEMAND to EmailPlaceholders(
+            optional = listOf(EmailTemplatePlaceholder.SENDER.name.lowercase(),
+                EmailTemplatePlaceholder.PROVIDER.name.lowercase(),
+                EmailTemplatePlaceholder.EVENT.name.lowercase(),
+                EmailTemplatePlaceholder.DETAILS.name.lowercase())
+        ),
+        EmailTemplateKey.MATERIAL_DEMAND_ACCEPTED to EmailPlaceholders(
+            optional = listOf(EmailTemplatePlaceholder.PROVIDER.name.lowercase(),
+                EmailTemplatePlaceholder.EVENT.name.lowercase(),
+                EmailTemplatePlaceholder.DETAILS.name.lowercase())
+        ),
+        EmailTemplateKey.MATERIAL_DEMAND_DECLINED to EmailPlaceholders(
+            optional = listOf(EmailTemplatePlaceholder.PROVIDER.name.lowercase(),
+                EmailTemplatePlaceholder.EVENT.name.lowercase(),
+                EmailTemplatePlaceholder.DETAILS.name.lowercase())
+        ),
         EmailTemplateKey.PARTICIPANT_ACCOUNT_LINK to EmailPlaceholders(
             required = listOf(EmailTemplatePlaceholder.LINK.name.lowercase()),
             optional = listOf(EmailTemplatePlaceholder.RECIPIENT.name.lowercase(),

@@ -145,6 +145,84 @@
       ]
     },
     {
+      "key": "MATERIAL_INVITATION",
+      "subject": "Ready2Race - Einladung als Materialanbieter",
+      "body": [
+        "Hallo,",
+        "",
+        "##sender## lädt ##provider## ein, bei der Veranstaltung '##event##' Material anzubieten.",
+        "",
+        "##details##",
+        "",
+        "Bitte antwortet in Ready2Race unter „Materialvermietung“: Dort sagt ihr zu oder ab."
+      ]
+    },
+    {
+      "key": "MATERIAL_INVITATION_ACCEPTED",
+      "subject": "Ready2Race - Materialanbieter hat zugesagt",
+      "body": [
+        "Hallo,",
+        "",
+        "##provider## hat die Einladung zur Veranstaltung '##event##' angenommen.",
+        "",
+        "##details##",
+        "",
+        "Den Bedarf melden Sie in Ready2Race unter Einstellungen › Materialvermietung › Bedarf und Angebote."
+      ]
+    },
+    {
+      "key": "MATERIAL_INVITATION_DECLINED",
+      "subject": "Ready2Race - Materialanbieter hat abgesagt",
+      "body": [
+        "Hallo,",
+        "",
+        "##provider## hat die Einladung zur Veranstaltung '##event##' abgelehnt.",
+        "",
+        "##details##",
+        "",
+        "Einen anderen Anbieter laden Sie in Ready2Race unter Einstellungen › Materialvermietung › Anbieter ein."
+      ]
+    },
+    {
+      "key": "MATERIAL_DEMAND",
+      "subject": "Ready2Race - Neuer Materialbedarf",
+      "body": [
+        "Hallo,",
+        "",
+        "##sender## meldet für die Veranstaltung '##event##' Bedarf an ##provider## (Anzahl und Art):",
+        "",
+        "##details##",
+        "",
+        "Bitte sagt in Ready2Race unter „Materialvermietung“ zu oder lehnt ab. Erst nach der Zusage können Vereine anfragen."
+      ]
+    },
+    {
+      "key": "MATERIAL_DEMAND_ACCEPTED",
+      "subject": "Ready2Race - Materialbedarf zugesagt",
+      "body": [
+        "Hallo,",
+        "",
+        "##provider## hat für die Veranstaltung '##event##' zugesagt (Anzahl und Art, gewünscht waren die Zahlen in Klammern):",
+        "",
+        "##details##",
+        "",
+        "Vereine können dieses Material jetzt bei der Meldung anfragen."
+      ]
+    },
+    {
+      "key": "MATERIAL_DEMAND_DECLINED",
+      "subject": "Ready2Race - Materialbedarf abgelehnt",
+      "body": [
+        "Hallo,",
+        "",
+        "##provider## hat für die Veranstaltung '##event##' einen Bedarf abgelehnt:",
+        "",
+        "##details##",
+        "",
+        "Den Bedarf können Sie in Ready2Race unter Einstellungen › Materialvermietung › Bedarf und Angebote ändern und neu stellen."
+      ]
+    },
+    {
       "key": "PARTICIPANT_ACCOUNT_LINK",
       "subject": "Ready2Race - Verbindung mit deinem Konto bestätigen",
       "body": [

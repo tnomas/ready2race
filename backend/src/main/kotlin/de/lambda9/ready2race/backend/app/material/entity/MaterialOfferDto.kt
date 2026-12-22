@@ -1,5 +1,6 @@
 package de.lambda9.ready2race.backend.app.material.entity
 
+import java.time.LocalDateTime
 import java.util.UUID
 
 data class MaterialOfferDto(
@@ -12,4 +13,12 @@ data class MaterialOfferDto(
     val priceText: String?,
     val plannedCount: Int,
     val changeoverMinutes: Int,
+    /** `PROPOSED` (Bedarf, wartet auf Zusage), `ACTIVE` (Vereine können anfragen) oder `DECLINED`. */
+    val status: MaterialOfferStatus,
+    val origin: MaterialOfferOrigin,
+    /** Was der Ausrichter gewünscht hat; `null` bei einem eigenen Angebot des Anbieters. */
+    val requestedCount: Int?,
+    val organizerNote: String?,
+    val providerNote: String?,
+    val decidedAt: LocalDateTime?,
 )

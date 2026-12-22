@@ -13,4 +13,6 @@ data class EventMaterialProviderDto(
     val requestsClosed: Boolean,
     val openRequests: Int,
     val openDamages: Int,
+    /** Bedarfe des Ausrichters, die auf die Zusage dieses Anbieters warten (ADR-0142). */
+    val openDemands: Int,
 )

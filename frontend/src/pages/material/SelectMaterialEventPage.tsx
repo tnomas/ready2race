@@ -12,6 +12,7 @@ import {getMaterialProviderEvents} from '@api/sdk.gen.ts'
 import {MaterialProviderEventDto} from '@api/types.gen.ts'
 import {format} from 'date-fns'
 import {groupProviderEvents, providerEventWork} from '@components/material/materialPartiesLogic.ts'
+import {settingsSectionLink} from '../event/eventSettingsPageLogic.ts'
 import {useSentence} from '@components/material/useSentence.ts'
 import {
     ButtonLink,
@@ -123,6 +124,7 @@ const SelectMaterialEventPage = () => {
                 <Stack spacing={3} sx={{maxWidth: 720}}>
                     {(
                         [
+                            ['needsAnswer', groups.needsAnswer],
                             ['current', groups.current],
                             ['past', groups.past],
                         ] as const
@@ -134,18 +136,24 @@ const SelectMaterialEventPage = () => {
                                         variant={'subtitle2'}
                                         color={'text.secondary'}
                                         sx={{mb: 1}}>
-                                        {group === 'current'
-                                            ? t('material.parties.events.current')
-                                            : t('material.parties.events.past')}
+                                        {group === 'needsAnswer'
+                                            ? t('material.parties.events.needsAnswer')
+                                            : group === 'current'
+                                              ? t('material.parties.events.current')
+                                              : t('material.parties.events.past')}
                                     </Typography>
                                     <Paper variant={'outlined'}>
                                         <Stack divider={<Divider flexItem />}>
                                             {list.map(event => (
                                                 <ListItemButtonLink
                                                     key={event.event}
-                                                    to={'/event/$eventId/material'}
-                                                    params={{eventId: event.event}}
-                                                    search={providerSearch}
+                                                    {...(group === 'needsAnswer'
+                                                        ? settingsSectionLink(event.event, 'offers')
+                                                        : {
+                                                              to: '/event/$eventId/material',
+                                                              params: {eventId: event.event},
+                                                              search: providerSearch,
+                                                          })}
                                                     sx={{cursor: 'pointer', py: 1.5, gap: 1}}>
                                                     <Stack sx={{flex: 1, minWidth: 0}}>
                                                         <Typography

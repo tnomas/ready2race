@@ -22,6 +22,10 @@ export type MaterialErrorKey =
     | 'material.error.itemHasDamages'
     | 'material.error.itemRetired'
     | 'material.error.duplicateAssignment'
+    | 'material.error.offerNotActive'
+    | 'material.error.offerNotProposed'
+    | 'material.error.demandNotChangeable'
+    | 'material.error.offerTypeTaken'
     | 'material.provider.hasUsers'
     | 'material.damage.photoTooLarge'
     | 'material.damage.photoInvalidType'
@@ -43,6 +47,10 @@ const KEYS: Partial<Record<ErrorCode, MaterialErrorKey>> = {
     MATERIAL_ITEM_HAS_DAMAGES: 'material.error.itemHasDamages',
     MATERIAL_ITEM_RETIRED: 'material.error.itemRetired',
     MATERIAL_DUPLICATE_ASSIGNMENT: 'material.error.duplicateAssignment',
+    MATERIAL_OFFER_NOT_ACTIVE: 'material.error.offerNotActive',
+    MATERIAL_OFFER_NOT_PROPOSED: 'material.error.offerNotProposed',
+    MATERIAL_DEMAND_NOT_CHANGEABLE: 'material.error.demandNotChangeable',
+    MATERIAL_OFFER_TYPE_TAKEN: 'material.error.offerTypeTaken',
     MATERIAL_PROVIDER_HAS_USERS: 'material.provider.hasUsers',
     MATERIAL_PHOTO_TOO_LARGE: 'material.damage.photoTooLarge',
     MATERIAL_PHOTO_INVALID_TYPE: 'material.damage.photoInvalidType',

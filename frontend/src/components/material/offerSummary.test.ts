@@ -11,6 +11,8 @@ const offer = (overrides: Partial<MaterialOfferDto> = {}): MaterialOfferDto => (
     category: 'BOAT',
     plannedCount: 2,
     changeoverMinutes: 10,
+    status: 'ACTIVE',
+    origin: 'PROVIDER',
     ...overrides,
 })
 

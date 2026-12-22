@@ -145,6 +145,84 @@
       ]
     },
     {
+      "key": "MATERIAL_INVITATION",
+      "subject": "Ready2Race – Invitation som materieludbyder",
+      "body": [
+        "Hej,",
+        "",
+        "##sender## inviterer ##provider## til at tilbyde materiel ved arrangementet \"##event##\".",
+        "",
+        "##details##",
+        "",
+        "Svar venligst i Ready2Race under \"Materieludlejning\": der siger I ja eller nej."
+      ]
+    },
+    {
+      "key": "MATERIAL_INVITATION_ACCEPTED",
+      "subject": "Ready2Race – Materieludbyder har sagt ja",
+      "body": [
+        "Hej,",
+        "",
+        "##provider## har accepteret invitationen til arrangementet \"##event##\".",
+        "",
+        "##details##",
+        "",
+        "Behovet melder De i Ready2Race under Indstillinger › Materieludlejning › Behov og tilbud."
+      ]
+    },
+    {
+      "key": "MATERIAL_INVITATION_DECLINED",
+      "subject": "Ready2Race – Materieludbyder har sagt nej",
+      "body": [
+        "Hej,",
+        "",
+        "##provider## har afslået invitationen til arrangementet \"##event##\".",
+        "",
+        "##details##",
+        "",
+        "En anden udbyder inviterer De i Ready2Race under Indstillinger › Materieludlejning › Udbydere."
+      ]
+    },
+    {
+      "key": "MATERIAL_DEMAND",
+      "subject": "Ready2Race – Nyt materielbehov",
+      "body": [
+        "Hej,",
+        "",
+        "##sender## melder behov til ##provider## for arrangementet \"##event##\" (antal og type):",
+        "",
+        "##details##",
+        "",
+        "Sig venligst ja eller nej i Ready2Race under \"Materieludlejning\". Først efter tilsagnet kan klubber forespørge."
+      ]
+    },
+    {
+      "key": "MATERIAL_DEMAND_ACCEPTED",
+      "subject": "Ready2Race – Materielbehov bekræftet",
+      "body": [
+        "Hej,",
+        "",
+        "##provider## har givet tilsagn for arrangementet \"##event##\" (antal og type, det ønskede antal i parentes):",
+        "",
+        "##details##",
+        "",
+        "Klubber kan nu forespørge dette materiel ved tilmeldingen."
+      ]
+    },
+    {
+      "key": "MATERIAL_DEMAND_DECLINED",
+      "subject": "Ready2Race – Materielbehov afslået",
+      "body": [
+        "Hej,",
+        "",
+        "##provider## har afslået et behov for arrangementet \"##event##\":",
+        "",
+        "##details##",
+        "",
+        "De kan ændre behovet og stille det igen i Ready2Race under Indstillinger › Materieludlejning › Behov og tilbud."
+      ]
+    },
+    {
       "key": "PARTICIPANT_ACCOUNT_LINK",
       "subject": "Ready2Race - Bekræft forbindelsen til din konto",
       "body": [

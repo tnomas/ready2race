@@ -12,6 +12,8 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialDecisionRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialError
 import de.lambda9.ready2race.backend.app.material.entity.MaterialItemRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialItemSort
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDecisionRequest
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDemandRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderSort
@@ -251,8 +253,9 @@ fun Route.material() {
         get {
             call.respondComprehension {
                 // Lesen der Arten auch mit dem Recht der Planung (Bedarf im Wettkampf-Dialog,
-                // Befund R-45) - wie andere Kataloge im Veranstaltungskontext über `?event=`.
-                !authenticateAny(Privilege.ReadMaterialOwn, Privilege.UpdateCompetitionGlobal)
+                // Befund R-45) und mit „Veranstaltung einrichten“ (Bedarf an einen Anbieter melden,
+                // ADR-0142) - wie andere Kataloge im Veranstaltungskontext über `?event=`.
+                !authenticateAny(Privilege.ReadMaterialOwn, Privilege.UpdateCompetitionGlobal, Privilege.UpdateEventGlobal)
                 val params = !pagination<MaterialTypeSort>()
                 MaterialService.pageTypes(params)
             }
@@ -408,6 +411,60 @@ fun Route.eventMaterial() {
                             !OwnAccess.requireProvider(user, scope, providerId)
                             val offerId = !pathParam("offerId", uuid)
                             MaterialService.deleteOffer(eventId, providerId, offerId)
+                        }
+                    }
+
+                    // Der Anbieter beantwortet einen Bedarf des Ausrichters: Zusage (mit eigenen Zahlen)
+                    // oder Ablehnung (ADR-0142).
+                    put("/decision") {
+                        call.respondComprehension {
+                            val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
+                            val eventId = !pathParam("eventId", uuid)
+                            val providerId = !pathParam("providerId", uuid)
+                            !OwnAccess.requireProvider(user, scope, providerId)
+                            val offerId = !pathParam("offerId", uuid)
+                            val body = !receiveKIO(MaterialOfferDecisionRequest.example)
+                            MaterialPartiesService.decideOffer(eventId, providerId, offerId, body, user.id!!)
+                        }
+                    }
+                }
+            }
+
+            // Bedarf des Ausrichters an diesen Anbieter (ADR-0142): ein Angebot im Zustand PROPOSED, das
+            // der Anbieter zusagt oder ablehnt. Melden, ändern und löschen ist eine Entscheidung über die
+            // Veranstaltung wie das Einladen: UPDATE EVENT.
+            route("/demand") {
+
+                post {
+                    call.respondComprehension {
+                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val eventId = !pathParam("eventId", uuid)
+                        val providerId = !pathParam("providerId", uuid)
+                        val body = !receiveKIO(MaterialOfferDemandRequest.example)
+                        MaterialPartiesService.addDemand(eventId, providerId, body, user.id!!)
+                    }
+                }
+
+                route("/{offerId}") {
+
+                    put {
+                        call.respondComprehension {
+                            val user = !authenticate(Privilege.UpdateEventGlobal)
+                            val eventId = !pathParam("eventId", uuid)
+                            val providerId = !pathParam("providerId", uuid)
+                            val offerId = !pathParam("offerId", uuid)
+                            val body = !receiveKIO(MaterialOfferDemandRequest.example)
+                            MaterialPartiesService.updateDemand(eventId, providerId, offerId, body, user.id!!)
+                        }
+                    }
+
+                    delete {
+                        call.respondComprehension {
+                            !authenticate(Privilege.UpdateEventGlobal)
+                            val eventId = !pathParam("eventId", uuid)
+                            val providerId = !pathParam("providerId", uuid)
+                            val offerId = !pathParam("offerId", uuid)
+                            MaterialPartiesService.deleteDemand(eventId, providerId, offerId)
                         }
                     }
                 }

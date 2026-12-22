@@ -1748,6 +1748,12 @@ export type EmailTemplateKey =
     | 'CLUB_REPRESENTATIVE_APPROVAL_REQUESTED'
     | 'COMPETITION_REGISTRATION_EDITED'
     | 'MATERIAL_REQUEST_WITHDRAWN'
+    | 'MATERIAL_INVITATION'
+    | 'MATERIAL_INVITATION_ACCEPTED'
+    | 'MATERIAL_INVITATION_DECLINED'
+    | 'MATERIAL_DEMAND'
+    | 'MATERIAL_DEMAND_ACCEPTED'
+    | 'MATERIAL_DEMAND_DECLINED'
     | 'PARTICIPANT_ACCOUNT_LINK'
 
 export type EmailTemplateRequest = {
@@ -1928,6 +1934,9 @@ export type ErrorCode =
     | 'MATERIAL_ITEM_HAS_DAMAGES'
     | 'MATERIAL_ITEM_RETIRED'
     | 'MATERIAL_DUPLICATE_ASSIGNMENT'
+    | 'MATERIAL_OFFER_NOT_ACTIVE'
+    | 'MATERIAL_OFFER_NOT_PROPOSED'
+    | 'MATERIAL_DEMAND_NOT_CHANGEABLE'
     | 'CALLBACK_URL_NOT_ALLOWED'
     | 'ORGANIZER_REQUIRED'
     | 'ORGANIZER_SHORT_NAME_TAKEN'
@@ -2168,6 +2177,10 @@ export type EventMaterialProviderDto = {
     requestsClosed: boolean
     openRequests: number
     openDamages: number
+    /**
+     * Bedarfe des Ausrichters
+     */
+    openDemands: number
 }
 
 /**
@@ -3552,6 +3565,29 @@ export type MaterialItemRequest = {
 
 export type MaterialItemStatus = 'ACTIVE' | 'RETIRED'
 
+/**
+ * Antwort des Anbieters auf einen Bedarf; fehlende Zahlen heißen "wie gewünscht".
+ */
+export type MaterialOfferDecisionRequest = {
+    accept: boolean
+    plannedCount?: number
+    priceText?: string
+    changeoverMinutes?: number
+    note?: string
+}
+
+/**
+ * Bedarf des Ausrichters an einen Anbieter.
+ */
+export type MaterialOfferDemandRequest = {
+    materialType: string
+    count: number
+    note?: string
+}
+
+/**
+ * Ein Angebot eines Anbieters an einer Veranstaltung. Ein Bedarf des Ausrichters ist dasselbe im Zustand PROPOSED (origin ORGANIZER); Vereine sehen und fragen nur ACTIVE an.
+ */
 export type MaterialOfferDto = {
     id: string
     event: string
@@ -3562,7 +3598,21 @@ export type MaterialOfferDto = {
     priceText?: string
     plannedCount: number
     changeoverMinutes: number
+    status: MaterialOfferStatus
+    origin: MaterialOfferOrigin
+    /**
+     * Was der Ausrichter gewünscht hat; fehlt bei einem eigenen Angebot des Anbieters.
+     */
+    requestedCount?: number
+    organizerNote?: string
+    providerNote?: string
+    decidedAt?: string
 }
+
+/**
+ * Wer das Angebot angelegt hat - der Anbieter selbst oder der Ausrichter als Bedarf.
+ */
+export type MaterialOfferOrigin = 'PROVIDER' | 'ORGANIZER'
 
 export type MaterialOfferRequest = {
     materialType: string
@@ -3570,6 +3620,11 @@ export type MaterialOfferRequest = {
     plannedCount: number
     changeoverMinutes: number
 }
+
+/**
+ * PROPOSED = Bedarf, wartet auf Zusage; ACTIVE = Vereine können anfragen; DECLINED = vom Anbieter abgelehnt.
+ */
+export type MaterialOfferStatus = 'PROPOSED' | 'ACTIVE' | 'DECLINED'
 
 /**
  * Ausfallfenster eines Schadens (status REPORTED, out_of_service_from gesetzt).
@@ -3691,6 +3746,10 @@ export type MaterialProviderEventDto = {
      * Anfragen von Vereinen
      */
     openRequests: number
+    /**
+     * Bedarfe des Ausrichters
+     */
+    openDemands: number
 }
 
 export type MaterialProviderRequest = {
@@ -9499,6 +9558,56 @@ export type DeleteMaterialOfferData = {
 export type DeleteMaterialOfferResponse = void
 
 export type DeleteMaterialOfferError = BadRequestError | ApiError
+
+export type DecideMaterialOfferData = {
+    body: MaterialOfferDecisionRequest
+    path: {
+        eventId: string
+        offerId: string
+        providerId: string
+    }
+}
+
+export type DecideMaterialOfferResponse = void
+
+export type DecideMaterialOfferError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type AddMaterialDemandData = {
+    body: MaterialOfferDemandRequest
+    path: {
+        eventId: string
+        providerId: string
+    }
+}
+
+export type AddMaterialDemandResponse = string
+
+export type AddMaterialDemandError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type UpdateMaterialDemandData = {
+    body: MaterialOfferDemandRequest
+    path: {
+        eventId: string
+        offerId: string
+        providerId: string
+    }
+}
+
+export type UpdateMaterialDemandResponse = void
+
+export type UpdateMaterialDemandError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type DeleteMaterialDemandData = {
+    path: {
+        eventId: string
+        offerId: string
+        providerId: string
+    }
+}
+
+export type DeleteMaterialDemandResponse = void
+
+export type DeleteMaterialDemandError = BadRequestError | ApiError | UnprocessableEntityError
 
 export type GetMaterialOverviewData = {
     path: {

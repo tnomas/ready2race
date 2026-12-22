@@ -11,5 +11,15 @@ enum class EmailTemplateKey {
     CLUB_REPRESENTATIVE_APPROVAL_REQUESTED,
     COMPETITION_REGISTRATION_EDITED,
     MATERIAL_REQUEST_WITHDRAWN,
+
+    // Materialvermietung zwischen Ausrichter und Anbieter (ADR-0142): Einladung und Bedarf an den
+    // Anbieter, Antwort und Entscheidung an den Ausrichter.
+    MATERIAL_INVITATION,
+    MATERIAL_INVITATION_ACCEPTED,
+    MATERIAL_INVITATION_DECLINED,
+    MATERIAL_DEMAND,
+    MATERIAL_DEMAND_ACCEPTED,
+    MATERIAL_DEMAND_DECLINED,
+
     PARTICIPANT_ACCOUNT_LINK,
 }

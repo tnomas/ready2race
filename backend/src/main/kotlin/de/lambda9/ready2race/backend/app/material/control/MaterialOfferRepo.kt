@@ -2,6 +2,8 @@ package de.lambda9.ready2race.backend.app.material.control
 
 import de.lambda9.ready2race.backend.app.material.entity.MaterialCategory
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDto
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferOrigin
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.database.delete
 import de.lambda9.ready2race.backend.database.exists
 import de.lambda9.ready2race.backend.database.generated.tables.records.MaterialOfferRecord
@@ -67,6 +69,12 @@ object MaterialOfferRepo {
                     priceText = r[MATERIAL_OFFER.PRICE_TEXT],
                     plannedCount = r[MATERIAL_OFFER.PLANNED_COUNT]!!,
                     changeoverMinutes = r[MATERIAL_OFFER.CHANGEOVER_MINUTES]!!,
+                    status = MaterialOfferStatus.valueOf(r[MATERIAL_OFFER.STATUS]!!),
+                    origin = MaterialOfferOrigin.valueOf(r[MATERIAL_OFFER.ORIGIN]!!),
+                    requestedCount = r[MATERIAL_OFFER.REQUESTED_COUNT],
+                    organizerNote = r[MATERIAL_OFFER.ORGANIZER_NOTE],
+                    providerNote = r[MATERIAL_OFFER.PROVIDER_NOTE],
+                    decidedAt = r[MATERIAL_OFFER.DECIDED_AT],
                 )
             }
     }

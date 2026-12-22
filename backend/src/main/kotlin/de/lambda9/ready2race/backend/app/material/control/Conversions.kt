@@ -10,7 +10,10 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialForTeamDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialItemDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialItemRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialItemStatus
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDemandRequest
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferOrigin
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferRequest
+import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialTypeDto
@@ -144,6 +147,8 @@ fun MaterialOfferRequest.toRecord(eventId: UUID, providerId: UUID, userId: UUID)
             priceText = priceText,
             plannedCount = plannedCount,
             changeoverMinutes = changeoverMinutes,
+            status = MaterialOfferStatus.ACTIVE.name,
+            origin = MaterialOfferOrigin.PROVIDER.name,
             createdAt = now,
             createdBy = userId,
             updatedAt = now,
@@ -151,6 +156,32 @@ fun MaterialOfferRequest.toRecord(eventId: UUID, providerId: UUID, userId: UUID)
         )
     }
 )
+
+/**
+ * Ein Bedarf des Ausrichters als Angebot im Zustand `PROPOSED` (ADR-0142): Die gewünschte Anzahl ist
+ * zugleich die vorgeschlagene geplante Anzahl, die Wechselzeit die Vorgabe der Tabelle; Preis und
+ * endgültige Zahlen legt der Anbieter mit der Zusage fest.
+ */
+fun MaterialOfferDemandRequest.toRecord(eventId: UUID, providerId: UUID, userId: UUID): MaterialOfferRecord =
+    LocalDateTime.now().let { now ->
+        MaterialOfferRecord(
+            id = UUID.randomUUID(),
+            event = eventId,
+            materialProvider = providerId,
+            materialType = materialType,
+            priceText = null,
+            plannedCount = count,
+            changeoverMinutes = MaterialOfferDemandRequest.DEFAULT_CHANGEOVER_MINUTES,
+            status = MaterialOfferStatus.PROPOSED.name,
+            origin = MaterialOfferOrigin.ORGANIZER.name,
+            requestedCount = count,
+            organizerNote = note?.trim()?.takeIf { it.isNotEmpty() },
+            createdAt = now,
+            createdBy = userId,
+            updatedAt = now,
+            updatedBy = userId,
+        )
+    }
 
 /** Eine Zeile der Sicht `effective_material_for_match_team` als Anzeige-DTO (Task 6.1). */
 fun EffectiveMaterialForMatchTeamRecord.toMaterialForTeamDto(): MaterialForTeamDto =

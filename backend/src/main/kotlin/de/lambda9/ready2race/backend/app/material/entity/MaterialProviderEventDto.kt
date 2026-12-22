@@ -14,4 +14,6 @@ data class MaterialProviderEventDto(
     val dateFrom: LocalDate?,
     val dateTo: LocalDate?,
     val openRequests: Int,
+    /** Bedarfe des Ausrichters, die auf die Zusage warten (ADR-0142). */
+    val openDemands: Int,
 )

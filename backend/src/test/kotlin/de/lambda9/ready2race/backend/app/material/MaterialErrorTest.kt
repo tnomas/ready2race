@@ -39,6 +39,9 @@ class MaterialErrorTest {
         MaterialError.ItemHasDamages to ErrorCode.MATERIAL_ITEM_HAS_DAMAGES,
         MaterialError.ItemRetired to ErrorCode.MATERIAL_ITEM_RETIRED,
         MaterialError.DuplicateAssignment to ErrorCode.MATERIAL_DUPLICATE_ASSIGNMENT,
+        MaterialError.OfferNotActive to ErrorCode.MATERIAL_OFFER_NOT_ACTIVE,
+        MaterialError.OfferNotProposed to ErrorCode.MATERIAL_OFFER_NOT_PROPOSED,
+        MaterialError.DemandNotChangeable to ErrorCode.MATERIAL_DEMAND_NOT_CHANGEABLE,
     )
 
     private val unexplained = listOf(

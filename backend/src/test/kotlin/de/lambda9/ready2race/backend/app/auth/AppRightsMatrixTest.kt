@@ -183,7 +183,9 @@ class AppRightsMatrixTest {
                 // Veranstaltung einrichten: Abschnitt Einrichten, Dokumente, Anbieter einladen/ausladen und ihre
                 // Auswahl; Kataloge lesen (Dokumenttypen).
                 "eventDocument/boundary/eventDocument.kt" to 3,
-                "material/boundary/material.kt" to 3,
+                // Anbieter einladen/ausladen und ihre Auswahl; Bedarf melden, ändern, löschen und dafür die
+                // Materialarten lesen (ADR-0142).
+                "material/boundary/material.kt" to 7,
                 "eventDocumentType/boundary/eventDocumentType.kt" to 1,
                 // Veranstaltung einrichten: PUT /event/{id}/setup und die Rückfrage vor dem Abschalten
                 // einer App (GET /event/{id}/appUsage, ADR-0125).

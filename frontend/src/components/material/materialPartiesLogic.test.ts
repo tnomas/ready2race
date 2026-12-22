@@ -1,14 +1,18 @@
 import {describe, expect, test} from 'vitest'
-import {MaterialProviderEventDto} from '@api/types.gen.ts'
+import {MaterialOfferDto, MaterialProviderEventDto} from '@api/types.gen.ts'
 import {
     actsForProvider,
     eventMaterialStatus,
     eventProviderId,
     eventProviderSwitchable,
     groupProviderEvents,
+    offerActions,
     offerSentence,
+    offerState,
+    providerEventNeedsAnswer,
     providerEventWork,
     providerSentence,
+    sortOffers,
 } from './materialPartiesLogic.ts'
 
 const providers = (...ids: string[]) => ids.map(materialProvider => ({materialProvider}))
@@ -103,24 +107,118 @@ describe('actsForProvider', () => {
 })
 
 describe('Zustandssätze', () => {
-    test('ein Angebot nennt Anzahl, Preis und Wechselzeit', () => {
-        expect(offerSentence({plannedCount: 6, priceText: '55 €', changeoverMinutes: 30})).toEqual({
-            key: 'material.parties.offer.ownPriced',
-            values: {count: 6, price: '55 €', minutes: 30},
+    const offer = (over: Partial<MaterialOfferDto>): MaterialOfferDto => ({
+        id: 'o',
+        event: 'e',
+        materialProvider: 'p',
+        materialType: 't',
+        materialTypeName: 'C4x+',
+        category: 'BOAT',
+        plannedCount: 8,
+        changeoverMinutes: 30,
+        status: 'ACTIVE',
+        origin: 'PROVIDER',
+        ...over,
+    })
+    const keys = (o: MaterialOfferDto) => offerSentence(o).map(s => s.key)
+
+    test('ein Bedarf wartet auf die Zusage', () => {
+        const waiting = offer({status: 'PROPOSED', origin: 'ORGANIZER', requestedCount: 8})
+        expect(offerState(waiting)).toBe('waiting')
+        expect(offerSentence(waiting)).toEqual([
+            {key: 'material.parties.offer.demand', values: {count: 8}},
+            {key: 'material.parties.offer.waiting'},
+        ])
+    })
+
+    test('die Zusage nennt, wie viele von den gewünschten es gibt, und den Preis', () => {
+        const accepted = offer({
+            origin: 'ORGANIZER',
+            plannedCount: 6,
+            requestedCount: 8,
+            priceText: '55 € pro Tag',
+            changeoverMinutes: 20,
         })
-        expect(offerSentence({plannedCount: 2, priceText: ' ', changeoverMinutes: 0})).toEqual({
-            key: 'material.parties.offer.own',
-            values: {count: 2, minutes: 0},
-        })
+        expect(offerState(accepted)).toBe('accepted')
+        expect(offerSentence(accepted)).toEqual([
+            {key: 'material.parties.offer.acceptedOf', values: {count: 6, requested: 8}},
+            {key: 'material.parties.offer.price', values: {price: '55 € pro Tag'}},
+            {key: 'material.parties.offer.changeover', values: {minutes: 20}},
+        ])
+        // Wie gewünscht zugesagt: ohne „von“.
+        expect(keys(offer({origin: 'ORGANIZER', requestedCount: 8, priceText: ' '}))).toEqual([
+            'material.parties.offer.accepted',
+            'material.parties.offer.changeover',
+        ])
+    })
+
+    test('ein eigenes Angebot des Anbieters heißt so', () => {
+        expect(offerState(offer({}))).toBe('own')
+        expect(offerSentence(offer({plannedCount: 5, priceText: '45 €'}))).toEqual([
+            {key: 'material.parties.offer.own', values: {count: 5}},
+            {key: 'material.parties.offer.price', values: {price: '45 €'}},
+            {key: 'material.parties.offer.changeover', values: {minutes: 30}},
+        ])
+    })
+
+    test('eine Ablehnung nennt die Notiz des Anbieters', () => {
+        const declined = offer({status: 'DECLINED', origin: 'ORGANIZER', requestedCount: 4})
+        expect(offerState(declined)).toBe('declined')
+        expect(offerSentence({...declined, providerNote: 'Alle verliehen'})).toEqual([
+            {key: 'material.parties.offer.demand', values: {count: 4}},
+            {key: 'material.parties.offer.declinedNote', values: {note: 'Alle verliehen'}},
+        ])
+        expect(keys(declined)).toEqual([
+            'material.parties.offer.demand',
+            'material.parties.offer.declined',
+        ])
+    })
+
+    test('der Anbieter beantwortet den Bedarf, der Ausrichter ändert nur seinen', () => {
+        const provider = {actsForProvider: true, managesEvent: false}
+        const organizer = {actsForProvider: false, managesEvent: true}
+        const waiting = offer({status: 'PROPOSED', origin: 'ORGANIZER'})
+        const accepted = offer({origin: 'ORGANIZER'})
+        const declined = offer({status: 'DECLINED', origin: 'ORGANIZER'})
+
+        expect(offerActions(waiting, provider)).toEqual(['accept', 'decline'])
+        expect(offerActions(waiting, organizer)).toEqual(['editDemand', 'deleteDemand'])
+        // Ab der Zusage gehört das Angebot dem Anbieter.
+        expect(offerActions(accepted, provider)).toEqual(['editOffer', 'deleteOffer'])
+        expect(offerActions(accepted, organizer)).toEqual([])
+        expect(offerActions(offer({}), organizer)).toEqual([])
+        // Abgelehntes stellt der Ausrichter neu oder zieht es zurück; der Anbieter tut nichts mehr.
+        expect(offerActions(declined, provider)).toEqual([])
+        expect(offerActions(declined, organizer)).toEqual(['askAgain', 'deleteDemand'])
+        // Wer nur liest, tut nichts; wer beides ist, bekommt beides.
+        expect(offerActions(waiting, {actsForProvider: false, managesEvent: false})).toEqual([])
+        expect(offerActions(waiting, {actsForProvider: true, managesEvent: true})).toEqual([
+            'accept',
+            'decline',
+            'editDemand',
+            'deleteDemand',
+        ])
+    })
+
+    test('oben steht, was auf eine Antwort wartet, unten das Abgelehnte', () => {
+        const sorted = sortOffers([
+            offer({id: '1', materialTypeName: 'Zubehör', status: 'DECLINED', origin: 'ORGANIZER'}),
+            offer({id: '2', materialTypeName: 'C2x'}),
+            offer({id: '3', materialTypeName: 'C4x+', status: 'PROPOSED', origin: 'ORGANIZER'}),
+            offer({id: '4', materialTypeName: 'C1x', origin: 'ORGANIZER'}),
+        ])
+        expect(sorted.map(o => o.id)).toEqual(['3', '4', '2', '1'])
     })
 
     test('ein Anbieter nennt offene Anfragen und die geschlossene Vergabe', () => {
-        expect(providerSentence({openRequests: 3, requestsClosed: true}).map(s => s.key)).toEqual([
-            'material.parties.provider.openRequests',
-            'material.parties.provider.closed',
-        ])
-        expect(providerSentence({openRequests: 0, requestsClosed: false}).map(s => s.key)).toEqual([
-            'material.parties.provider.noOpenRequests',
+        expect(
+            providerSentence({openRequests: 3, requestsClosed: true, openDemands: 0}).map(
+                s => s.key,
+            ),
+        ).toEqual(['material.parties.provider.openRequests', 'material.parties.provider.closed'])
+        expect(providerSentence({openRequests: 0, requestsClosed: false, openDemands: 2})).toEqual([
+            {key: 'material.parties.openDemands', values: {count: 2}},
+            {key: 'material.parties.provider.noOpenRequests'},
         ])
     })
 
@@ -128,14 +226,16 @@ describe('Zustandssätze', () => {
         expect(eventMaterialStatus([])).toEqual([{key: 'apps.status.material.noProvider'}])
         expect(
             eventMaterialStatus([
-                {openRequests: 2, requestsClosed: true},
-                {openRequests: 1, requestsClosed: false},
+                {openRequests: 2, requestsClosed: true, openDemands: 2},
+                {openRequests: 1, requestsClosed: false, openDemands: 0},
             ]),
-        ).toEqual([{key: 'apps.status.material.open', values: {count: 3}}])
-        expect(eventMaterialStatus([{openRequests: 0, requestsClosed: true}])).toEqual([
-            {key: 'apps.status.material.none'},
-            {key: 'apps.status.material.closed'},
+        ).toEqual([
+            {key: 'material.parties.openDemands', values: {count: 2}},
+            {key: 'apps.status.material.open', values: {count: 3}},
         ])
+        expect(
+            eventMaterialStatus([{openRequests: 0, requestsClosed: true, openDemands: 0}]),
+        ).toEqual([{key: 'apps.status.material.none'}, {key: 'apps.status.material.closed'}])
     })
 })
 
@@ -147,6 +247,7 @@ describe('Veranstaltungsliste des Anbieters', () => {
         dateFrom: dateTo,
         dateTo,
         openRequests,
+        openDemands: 0,
     })
 
     test('vergangene Veranstaltungen stehen getrennt, ohne Tage gilt keine als vorbei', () => {
@@ -156,6 +257,21 @@ describe('Veranstaltungsliste des Anbieters', () => {
         )
         expect(groups.current.map(e => e.eventName)).toEqual(['heute', 'ohne'])
         expect(groups.past.map(e => e.eventName)).toEqual(['gestern'])
+        expect(groups.needsAnswer).toEqual([])
+    })
+
+    test('was eine Antwort braucht, steht in einer eigenen Gruppe oben und nur dort', () => {
+        const groups = groupProviderEvents(
+            [
+                {...event('fragt', '2027-01-10'), openDemands: 1},
+                event('ruhig', '2027-01-11'),
+                {...event('vorbei', '2026-12-01'), openDemands: 1},
+            ],
+            '2026-12-22',
+        )
+        expect(groups.needsAnswer.map(e => e.eventName)).toEqual(['fragt'])
+        expect(groups.current.map(e => e.eventName)).toEqual(['ruhig'])
+        expect(groups.past.map(e => e.eventName)).toEqual(['vorbei'])
     })
 
     test('offene Arbeit wird nur genannt, wenn es welche gibt', () => {
@@ -163,5 +279,12 @@ describe('Veranstaltungsliste des Anbieters', () => {
         expect(providerEventWork(event('a', undefined, 2))).toEqual([
             {key: 'material.parties.events.openRequests', values: {count: 2}},
         ])
+        const asked = {...event('a', undefined, 1), openDemands: 2}
+        expect(providerEventWork(asked)).toEqual([
+            {key: 'material.parties.openDemands', values: {count: 2}},
+            {key: 'material.parties.events.openRequests', values: {count: 1}},
+        ])
+        expect(providerEventNeedsAnswer(asked)).toBe(true)
+        expect(providerEventNeedsAnswer(event('a', undefined, 5))).toBe(false)
     })
 })

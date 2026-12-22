@@ -5639,7 +5639,13 @@
         "CLUB_REPRESENTATIVE_APPROVAL_REQUESTED": "Anmodning om administratoradgang",
         "COMPETITION_REGISTRATION_EDITED": "Tilmelding ændret",
         "MATERIAL_REQUEST_WITHDRAWN": "Materialanmodning trukket tilbage",
-        "PARTICIPANT_ACCOUNT_LINK": "Forbindelse person–konto"
+        "PARTICIPANT_ACCOUNT_LINK": "Forbindelse person–konto",
+        "MATERIAL_INVITATION": "Materieludbyder inviteret",
+        "MATERIAL_INVITATION_ACCEPTED": "Materieludbyder har sagt ja",
+        "MATERIAL_INVITATION_DECLINED": "Materieludbyder har sagt nej",
+        "MATERIAL_DEMAND": "Materielbehov meldt",
+        "MATERIAL_DEMAND_ACCEPTED": "Materielbehov bekræftet",
+        "MATERIAL_DEMAND_DECLINED": "Materielbehov afslået"
       },
       "requiredPlaceholders": "Påkrævede pladsholdere:",
       "optionalPlaceholders": "Valgfrie pladsholdere:",
@@ -6377,7 +6383,11 @@
       "itemTypeLocked": "Stykket er tildelt; dets materieltype ligger derfor fast. Fjern først tildelingerne.",
       "itemHasDamages": "Der findes en skadesjournal for dette stykke; det kan ikke slettes. Rediger det i stedet og slå „udrangeret“ til.",
       "itemRetired": "Stykket er udrangeret og kan ikke tildeles på ny. Oversigten er genindlæst.",
-      "duplicateAssignment": "Dette stykke er allerede tildelt til dette løb. Oversigten er genindlæst."
+      "duplicateAssignment": "Dette stykke er allerede tildelt til dette løb. Oversigten er genindlæst.",
+      "offerNotActive": "Dette behov er endnu ikke tilsagt. Besvar det med „Giv tilsagn“ eller „Afvis“.",
+      "offerNotProposed": "Dette behov er allerede besvaret. Genindlæs venligst siden.",
+      "demandNotChangeable": "Udbyderen har allerede givet tilsagn. Fra nu af vedligeholder udbyderen tilbuddet.",
+      "offerTypeTaken": "Der findes allerede et behov eller et tilbud for denne materieltype hos denne udbyder."
     },
     "number": {
       "team": "Tilmeldingsnr. {{number}}",
@@ -6396,16 +6406,27 @@
         "closed": "Tildeling lukket"
       },
       "offer": {
-        "own": "{{count}} stk. planlagt · skiftetid {{minutes}} min",
-        "ownPriced": "{{count}} stk. planlagt · {{price}} · skiftetid {{minutes}} min",
+        "own": "udbyderens eget tilbud: {{count}} stk.",
         "add": "Opret tilbud",
-        "none": "Ingen tilbud endnu",
-        "noneProvider": "Opret det materiel, De tilbyder til dette arrangement. Først derefter kan klubber forespørge.",
-        "noneOrganizer": "Udbyderen har endnu ikke tilbudt noget til dette arrangement.",
+        "none": "Endnu intet behov og ingen tilbud",
+        "noneProvider": "Opret det materiel, De tilbyder til dette arrangement. Først derefter kan klubber sende forespørgsler.",
+        "noneOrganizer": "Meld udbyderen, hvad arrangementet har brug for. Udbyderen giver tilsagn eller afviser; klubber kan kun forespørge på det tilsagte.",
         "editNamed": "Redigér tilbud {{type}}",
         "deleteNamed": "Slet tilbud {{type}}",
         "deleteTitle": "Slet tilbud {{type}}?",
-        "deleteConfirm": "Klubber kan derefter ikke længere forespørge dette materiel. Det går kun, så længe ingen har forespurgt."
+        "deleteConfirm": "Klubber kan derefter ikke længere forespørge dette materiel. Det går kun, så længe ingen har forespurgt.",
+        "demand_one": "Behov: {{count}} stk.",
+        "demand_other": "Behov: {{count}} stk.",
+        "waiting": "venter på tilsagn",
+        "accepted": "tilsagt: {{count}} stk.",
+        "acceptedOf": "tilsagt: {{count}} af {{requested}} ønskede",
+        "price": "{{price}}",
+        "changeover": "skiftetid {{minutes}} min",
+        "declined": "afvist",
+        "declinedNote": "afvist: {{note}}",
+        "organizerNote": "Arrangør: {{note}}",
+        "providerNote": "Udbyder: {{note}}",
+        "noneReader": "Der er endnu ikke meldt eller tilbudt noget for denne udbyder."
       },
       "events": {
         "current": "Igangværende og kommende",
@@ -6413,8 +6434,45 @@
         "noDays": "Endnu uden dato",
         "dateRange": "{{from}} – {{to}}",
         "openRequests_one": "{{count}} forespørgsel venter på afgørelse",
-        "openRequests_other": "{{count}} forespørgsler venter på afgørelse"
-      }
+        "openRequests_other": "{{count}} forespørgsler venter på afgørelse",
+        "needsAnswer": "Kræver et svar"
+      },
+      "demand": {
+        "add": "Meld behov",
+        "entity": "Behov",
+        "addTitle": "Meld behov til {{provider}}",
+        "editTitle": "Ændr behov {{type}}",
+        "askAgainTitle": "Spørg igen om {{type}}",
+        "askAgain": "Spørg igen",
+        "send": "Meld behov",
+        "count": "Ønsket antal",
+        "note": "Note til udbyderen",
+        "hint": "Udbyderen får en mail og giver tilsagn eller afviser. Klubber kan først forespørge på materiellet efter tilsagnet.",
+        "editNamed": "Ændr behov {{type}}",
+        "deleteNamed": "Træk behov {{type}} tilbage",
+        "deleteTitle": "Træk behov {{type}} tilbage?",
+        "deleteConfirm": "Udbyderen ser derefter ikke længere behovet.",
+        "withdraw": "Træk tilbage",
+        "withdrawn": "Behov trukket tilbage"
+      },
+      "decision": {
+        "accept": "Giv tilsagn",
+        "decline": "Afvis",
+        "acceptNamed": "Giv tilsagn til behov {{type}}",
+        "declineNamed": "Afvis behov {{type}}",
+        "acceptTitle": "Giv tilsagn til {{type}}",
+        "declineTitle": "Afvis {{type}}",
+        "wished_one": "Arrangøren ønsker {{count}} stk.",
+        "wished_other": "Arrangøren ønsker {{count}} stk.",
+        "acceptHint": "Med tilsagnet kan klubber forespørge på dette materiel. Antal, pris og skiftetid kan stadig ændres bagefter.",
+        "declineHint": "Arrangøren ser afvisningen med Deres note og kan spørge igen.",
+        "count": "Tilsagt antal",
+        "note": "Note til arrangøren",
+        "error": "Svaret kunne ikke gemmes.",
+        "entity": "Svar"
+      },
+      "openDemands_one": "{{count}} behov venter på tilsagn",
+      "openDemands_other": "{{count}} behov venter på tilsagn"
     }
   },
   "apps": {

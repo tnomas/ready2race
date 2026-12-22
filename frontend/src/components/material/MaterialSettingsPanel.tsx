@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {
     Box,
     Button,
@@ -16,21 +16,31 @@ import EditIcon from '@mui/icons-material/Edit'
 import {useTranslation} from 'react-i18next'
 import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
-import {deleteMaterialOffer, getMaterialOffers, setMaterialRequestsClosed} from '@api/sdk.gen.ts'
+import {
+    deleteMaterialDemand,
+    deleteMaterialOffer,
+    getMaterialOffers,
+    setMaterialRequestsClosed,
+} from '@api/sdk.gen.ts'
 import {EventMaterialProviderDto, MaterialOfferDto} from '@api/types.gen.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {EmptyState, ErrorState, LoadingState, SettingRow, SettingStatus} from '@components/ui'
 import {useSettingText} from '@components/event/settings/useSettingText.ts'
 import MaterialOfferDialog from '@components/material/MaterialOfferDialog.tsx'
+import MaterialDemandDialog from '@components/material/MaterialDemandDialog.tsx'
+import MaterialOfferDecisionDialog from '@components/material/MaterialOfferDecisionDialog.tsx'
 import {useMaterialDeleteError} from './useMaterialDeleteError.ts'
-import {offerSentence} from './materialPartiesLogic.ts'
+import {materialErrorKey} from './materialErrors.ts'
+import {offerActions, offerSentence, offerState, sortOffers} from './materialPartiesLogic.ts'
 import {useSentence} from './useSentence.ts'
 
 type Props = {
     eventId: string
     provider: EventMaterialProviderDto
-    /** Schreibt das Konto für diesen Anbieter (Angebote, Vergabe)? Sonst reine Lesesicht. */
+    /** Schreibt das Konto für diesen Anbieter (Angebote, Zusage, Vergabe)? */
     actsForProvider: boolean
+    /** Richtet das Konto die Veranstaltung ein (Bedarf melden)? */
+    managesEvent: boolean
     /** Den Namen des Anbieters als Zwischenzeile zeigen (Sicht des Ausrichters). */
     showName: boolean
     /** Lädt die Anbieter der Veranstaltung neu (Zustand der Vergabe). */
@@ -39,10 +49,18 @@ type Props = {
 
 /**
  * „Bedarf und Angebote“ eines Anbieters an der Veranstaltung (ADR-0142): die Vergabe (offen oder
- * geschlossen) und seine Angebote als Zeilen mit Zustand in Worten. Der Anbieter legt an, ändert
- * und löscht; der Ausrichter liest. Der Schalter schaltet sofort und springt bei Fehler zurück.
+ * geschlossen) und eine Liste mit Zustand je Zeile. Der Ausrichter meldet Bedarf und ändert ihn,
+ * solange er nicht zugesagt ist; der Anbieter sagt zu oder lehnt ab und pflegt, was Vereine
+ * anfragen können. Welche Handgriffe eine Zeile zeigt, sagt `offerActions`.
  */
-const MaterialSettingsPanel = ({eventId, provider, actsForProvider, showName, reload}: Props) => {
+const MaterialSettingsPanel = ({
+    eventId,
+    provider,
+    actsForProvider,
+    managesEvent,
+    showName,
+    reload,
+}: Props) => {
     const {t} = useTranslation()
     const text = useSettingText()
     const feedback = useFeedback()
@@ -82,14 +100,30 @@ const MaterialSettingsPanel = ({eventId, provider, actsForProvider, showName, re
     }
 
     const administration = useEntityAdministration<MaterialOfferDto>(t('material.offer.offer'))
+    const demand = useEntityAdministration<MaterialOfferDto>(t('material.parties.demand.entity'))
+    const accept = useEntityAdministration<MaterialOfferDto>(t('material.parties.decision.entity'))
+    const decline = useEntityAdministration<MaterialOfferDto>(t('material.parties.decision.entity'))
     const {
         data: offers,
         pending,
         error,
         reload: reloadOffers,
     } = useFetch(signal => getMaterialOffers({signal, path: {eventId, providerId}}), {
-        deps: [eventId, providerId, administration.table.lastRequested],
+        deps: [
+            eventId,
+            providerId,
+            administration.table.lastRequested,
+            demand.table.lastRequested,
+            accept.table.lastRequested,
+            decline.table.lastRequested,
+        ],
     })
+    // Zähler der Anbieterzeile (wartende Bedarfe) nachziehen, sobald eine Zeile ihren Zustand wechselt.
+    const mounted = useRef(false)
+    useEffect(() => {
+        if (mounted.current) reload()
+        mounted.current = true
+    }, [demand.table.lastRequested, accept.table.lastRequested, decline.table.lastRequested])
     const onDeleteError = useMaterialDeleteError(t('material.offer.offer'))
     const [busy, setBusy] = useState(false)
 
@@ -118,9 +152,42 @@ const MaterialSettingsPanel = ({eventId, provider, actsForProvider, showName, re
             },
         )
 
-    const sorted = [...(offers ?? [])].sort((a, b) =>
-        a.materialTypeName.localeCompare(b.materialTypeName),
-    )
+    const handleWithdraw = (offer: MaterialOfferDto) =>
+        confirmAction(
+            async () => {
+                const {error} = await runRequest(setBusy, () =>
+                    deleteMaterialDemand({path: {eventId, providerId, offerId: offer.id}}),
+                )
+                if (isRequestNetworkError(error)) {
+                    feedback.error(t('common.error.network'))
+                } else if (error) {
+                    const key = materialErrorKey(error)
+                    feedback.error(
+                        key
+                            ? t(key)
+                            : t('entity.delete.error', {
+                                  entity: t('material.parties.demand.entity'),
+                              }),
+                    )
+                    reloadOffers()
+                } else {
+                    feedback.success(t('material.parties.demand.withdrawn'))
+                    reloadOffers()
+                    reload()
+                }
+            },
+            {
+                title: t('material.parties.demand.deleteTitle', {type: offer.materialTypeName}),
+                content: t('material.parties.demand.deleteConfirm'),
+                okText: t('material.parties.demand.withdraw'),
+                destructive: true,
+            },
+        )
+
+    const actor = {actsForProvider, managesEvent}
+    const sorted = sortOffers(offers ?? [])
+    // Wer nur Bedarf meldet, hat „Bedarf melden“ als Hauptaktion; der Anbieter „Angebot anlegen“.
+    const demandIsMain = managesEvent && !actsForProvider
 
     return (
         <Stack spacing={2}>
@@ -147,16 +214,27 @@ const MaterialSettingsPanel = ({eventId, provider, actsForProvider, showName, re
                     ) : undefined
                 }
             />
-            {actsForProvider && (
-                <Box>
-                    <Button
-                        variant={'contained'}
-                        startIcon={<AddIcon />}
-                        onClick={() => administration.table.openDialog()}
-                        sx={{cursor: 'pointer'}}>
-                        {t('material.parties.offer.add')}
-                    </Button>
-                </Box>
+            {(actsForProvider || managesEvent) && (
+                <Stack direction={'row'} gap={1} flexWrap={'wrap'}>
+                    {actsForProvider && (
+                        <Button
+                            variant={'contained'}
+                            startIcon={<AddIcon />}
+                            onClick={() => administration.table.openDialog()}
+                            sx={{cursor: 'pointer'}}>
+                            {t('material.parties.offer.add')}
+                        </Button>
+                    )}
+                    {managesEvent && (
+                        <Button
+                            variant={demandIsMain ? 'contained' : 'outlined'}
+                            startIcon={<AddIcon />}
+                            onClick={() => demand.table.openDialog()}
+                            sx={{cursor: 'pointer'}}>
+                            {t('material.parties.demand.add')}
+                        </Button>
+                    )}
+                </Stack>
             )}
             {error && !offers ? (
                 <ErrorState
@@ -175,70 +253,186 @@ const MaterialSettingsPanel = ({eventId, provider, actsForProvider, showName, re
                     description={
                         actsForProvider
                             ? t('material.parties.offer.noneProvider')
-                            : t('material.parties.offer.noneOrganizer')
+                            : managesEvent
+                              ? t('material.parties.offer.noneOrganizer')
+                              : t('material.parties.offer.noneReader')
                     }
                 />
             ) : (
                 <Paper variant={'outlined'}>
                     <Stack divider={<Divider flexItem />}>
-                        {sorted.map(offer => (
-                            <Stack
-                                key={offer.id}
-                                direction={'row'}
-                                alignItems={'center'}
-                                gap={1}
-                                sx={{px: {xs: 1.5, sm: 2}, py: 1.25}}>
-                                <Box sx={{flex: 1, minWidth: 0}}>
-                                    <Typography fontWeight={600} sx={{overflowWrap: 'anywhere'}}>
-                                        {offer.materialTypeName}
-                                    </Typography>
-                                    <Typography
-                                        variant={'body2'}
-                                        color={'text.secondary'}
-                                        sx={{overflowWrap: 'anywhere'}}>
-                                        {sentence.one(offerSentence(offer))}
-                                    </Typography>
-                                </Box>
-                                {actsForProvider && (
-                                    <>
+                        {sorted.map(offer => {
+                            const actions = offerActions(offer, actor)
+                            const state = offerState(offer)
+                            const type = offer.materialTypeName
+                            return (
+                                <Stack
+                                    key={offer.id}
+                                    direction={'row'}
+                                    alignItems={'center'}
+                                    flexWrap={'wrap'}
+                                    gap={1}
+                                    sx={{px: {xs: 1.5, sm: 2}, py: 1.25}}>
+                                    <Box sx={{flex: 1, minWidth: 200}}>
+                                        <Typography
+                                            fontWeight={600}
+                                            sx={{overflowWrap: 'anywhere'}}>
+                                            {type}
+                                        </Typography>
+                                        <Typography
+                                            variant={'body2'}
+                                            color={
+                                                state === 'waiting'
+                                                    ? 'text.primary'
+                                                    : 'text.secondary'
+                                            }
+                                            sx={{overflowWrap: 'anywhere'}}>
+                                            {sentence.join(offerSentence(offer))}
+                                        </Typography>
+                                        {offer.organizerNote && (
+                                            <Typography
+                                                variant={'body2'}
+                                                color={'text.secondary'}
+                                                sx={{overflowWrap: 'anywhere'}}>
+                                                {t('material.parties.offer.organizerNote', {
+                                                    note: offer.organizerNote,
+                                                })}
+                                            </Typography>
+                                        )}
+                                        {offer.providerNote && state !== 'declined' && (
+                                            <Typography
+                                                variant={'body2'}
+                                                color={'text.secondary'}
+                                                sx={{overflowWrap: 'anywhere'}}>
+                                                {t('material.parties.offer.providerNote', {
+                                                    note: offer.providerNote,
+                                                })}
+                                            </Typography>
+                                        )}
+                                    </Box>
+                                    {actions.includes('accept') && (
+                                        <Button
+                                            variant={'contained'}
+                                            size={'small'}
+                                            aria-label={t('material.parties.decision.acceptNamed', {
+                                                type,
+                                            })}
+                                            onClick={() => accept.table.openDialog(offer)}
+                                            sx={{cursor: 'pointer'}}>
+                                            {t('material.parties.decision.accept')}
+                                        </Button>
+                                    )}
+                                    {actions.includes('decline') && (
+                                        <Button
+                                            size={'small'}
+                                            aria-label={t(
+                                                'material.parties.decision.declineNamed',
+                                                {type},
+                                            )}
+                                            onClick={() => decline.table.openDialog(offer)}
+                                            sx={{cursor: 'pointer'}}>
+                                            {t('material.parties.decision.decline')}
+                                        </Button>
+                                    )}
+                                    {actions.includes('askAgain') && (
+                                        <Button
+                                            variant={'outlined'}
+                                            size={'small'}
+                                            onClick={() => demand.table.openDialog(offer)}
+                                            sx={{cursor: 'pointer'}}>
+                                            {t('material.parties.demand.askAgain')}
+                                        </Button>
+                                    )}
+                                    {(actions.includes('editOffer') ||
+                                        actions.includes('editDemand')) && (
                                         <Tooltip title={t('common.edit')}>
                                             <IconButton
-                                                aria-label={t('material.parties.offer.editNamed', {
-                                                    type: offer.materialTypeName,
-                                                })}
+                                                aria-label={
+                                                    actions.includes('editOffer')
+                                                        ? t('material.parties.offer.editNamed', {
+                                                              type,
+                                                          })
+                                                        : t('material.parties.demand.editNamed', {
+                                                              type,
+                                                          })
+                                                }
                                                 onClick={() =>
-                                                    administration.table.openDialog(offer)
+                                                    actions.includes('editOffer')
+                                                        ? administration.table.openDialog(offer)
+                                                        : demand.table.openDialog(offer)
                                                 }
                                                 sx={{cursor: 'pointer'}}>
                                                 <EditIcon />
                                             </IconButton>
                                         </Tooltip>
-                                        <Tooltip title={t('common.delete')}>
+                                    )}
+                                    {(actions.includes('deleteOffer') ||
+                                        actions.includes('deleteDemand')) && (
+                                        <Tooltip
+                                            title={
+                                                actions.includes('deleteOffer')
+                                                    ? t('common.delete')
+                                                    : t('material.parties.demand.withdraw')
+                                            }>
                                             <span>
                                                 <IconButton
-                                                    aria-label={t(
-                                                        'material.parties.offer.deleteNamed',
-                                                        {type: offer.materialTypeName},
-                                                    )}
+                                                    aria-label={
+                                                        actions.includes('deleteOffer')
+                                                            ? t(
+                                                                  'material.parties.offer.deleteNamed',
+                                                                  {type},
+                                                              )
+                                                            : t(
+                                                                  'material.parties.demand.deleteNamed',
+                                                                  {type},
+                                                              )
+                                                    }
                                                     disabled={busy}
-                                                    onClick={() => handleDelete(offer)}
+                                                    onClick={() =>
+                                                        actions.includes('deleteOffer')
+                                                            ? handleDelete(offer)
+                                                            : handleWithdraw(offer)
+                                                    }
                                                     sx={{cursor: 'pointer'}}>
                                                     <DeleteIcon />
                                                 </IconButton>
                                             </span>
                                         </Tooltip>
-                                    </>
-                                )}
-                            </Stack>
-                        ))}
+                                    )}
+                                </Stack>
+                            )
+                        })}
                     </Stack>
                 </Paper>
             )}
             {actsForProvider && (
-                <MaterialOfferDialog
+                <>
+                    <MaterialOfferDialog
+                        eventId={eventId}
+                        providerId={providerId}
+                        {...administration.dialog}
+                    />
+                    <MaterialOfferDecisionDialog
+                        eventId={eventId}
+                        providerId={providerId}
+                        accept
+                        {...accept.dialog}
+                    />
+                    <MaterialOfferDecisionDialog
+                        eventId={eventId}
+                        providerId={providerId}
+                        accept={false}
+                        {...decline.dialog}
+                    />
+                </>
+            )}
+            {managesEvent && (
+                <MaterialDemandDialog
                     eventId={eventId}
                     providerId={providerId}
-                    {...administration.dialog}
+                    providerName={provider.name}
+                    takenTypeIds={(offers ?? []).map(o => o.materialType)}
+                    {...demand.dialog}
                 />
             )}
         </Stack>

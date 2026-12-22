@@ -8,7 +8,13 @@ enum class EmailTemplatePlaceholder {
     CLUB,
     PARTICIPANTS,
     COMPETITIONS,
-    DATE;
+    DATE,
+
+    /** Name des Materialanbieters (Mails der Materialvermietung, ADR-0142). */
+    PROVIDER,
+
+    /** Sprachneutrale Einzelheiten: Zeilen wie „8 × C4x+“ und die Notiz der Gegenseite. */
+    DETAILS;
 
     val key get() = "##${name.lowercase()}##"
 }

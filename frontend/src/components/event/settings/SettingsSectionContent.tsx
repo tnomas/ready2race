@@ -132,7 +132,7 @@ const OffersSection = ({eventId, readOnlyNote}: {eventId: string; readOnlyNote: 
         <SettingSection
             title={t('settings.sections.offers')}
             description={t('settings.material.roles')}
-            readOnly={shown !== undefined && shown.length > 0 && !actsForAny}
+            readOnly={shown !== undefined && shown.length > 0 && !actsForAny && !party.managesEvent}
             readOnlyNote={readOnlyNote}>
             <SettingAnchor settingId={'offers.offers'}>
                 {error && !providers ? (
@@ -168,6 +168,7 @@ const OffersSection = ({eventId, readOnlyNote}: {eventId: string; readOnlyNote: 
                                 eventId={eventId}
                                 provider={provider}
                                 actsForProvider={actsForProvider(party, provider.materialProvider)}
+                                managesEvent={party.managesEvent}
                                 showName={party.ownProviderId === undefined}
                                 reload={reload}
                             />
