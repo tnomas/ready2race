@@ -60,6 +60,8 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 
 - [ADR-0133](0133-einstieg-und-uebungsregatta.md) Einstieg, lokale Übungsregatta und Farbauswahl in der Verwaltung (ergänzt ADR-0104)
 - [ADR-0134](0134-eine-designsprache-in-zwei-dichten.md) Eine Designsprache in zwei Dichten (Schreibtisch, Touch); Regie und Sprecher bleiben zugeschnitten (ergänzt ADR-0104)
+- [ADR-0136](0136-hilfe-zentrum-als-typisierter-inhalt.md) Hilfe-Zentrum unter `/help` als typisierter Inhalt (ersetzt die Hilfe aus ADR-0133)
+- [ADR-0137](0137-jede-verwaltungsseite-nennt-ihre-ebene.md) Jede Verwaltungsseite nennt ihre Ebene: Plattform, Ausrichter, Veranstaltung
 
 ### Domäne: Veranstaltung, Meldung, Wettkampf
 
@@ -77,6 +79,8 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 - [ADR-0049](0049-challenge-events-teilnehmer-ohne-konto.md) Challenge-Veranstaltungen mit Selbsteinreichung; Teilnehmer ohne Konto per E-Mail-Token; Selbstregistrierung; globale Konfiguration als Singleton-Zeile
 - [ADR-0084](0084-bedingungen-geltungsbereich-und-protokoll.md) Teilnahmebedingungen mit Geltungsbereich je Tag und je Wettkampf; additive Scan-Bestätigung; Revisionsprotokoll
 - [ADR-0085](0085-betrieb-ab-je-veranstaltungstag.md) „Betrieb ab" je Veranstaltungstag, Fenster auf dem Gerät ausgewertet
+- [ADR-0135](0135-veranstaltung-duplizieren-und-testveranstaltung.md) Veranstaltung duplizieren; geübt wird an einer Testveranstaltung (ersetzt die Übungsregatta aus ADR-0133)
+- [ADR-0139](0139-melden-proben-in-der-testveranstaltung.md) In einer Testveranstaltung meldet das Regattabüro; kopierte Meldungen werden in der Kopie fixiert (ergänzt ADR-0135)
 
 ### Domäne: Durchführung, Laufzustände, Zeitplan
 
@@ -92,6 +96,7 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 - [ADR-0072](0072-ergebnisse-nach-wertungskategorien-und-partie.md) Ergebnisse nach Wertungskategorien mit einer Rechenstelle; Wertung je Partie; der Urkundenplatz bleibt wettkampfweit
 - [ADR-0073](0073-folgerunden-automatik-erstellt-aktiviert-nicht.md) Folgerunden-Automatik erstellt Runden, aktiviert aber nichts; Korrekturen laufen über Löschen
 - [ADR-0074](0074-freilos-ableitung-kein-zustand.md) Freilos ist eine Ableitung, kein Zustand; Freilos-Name wird am Lauf materialisiert; „Freilos muss fahren"; „Freilos ohne Start" gebaut und ausgebaut
+- [ADR-0138](0138-schiedsrichter-nimmt-beenden-selbst-zurueck.md) Wer einen Lauf am Steg beendet, nimmt das Beenden dort auch zurück
 
 ### Domäne: Vereine, Check-in, Bedingungen
 
@@ -316,3 +321,4 @@ ADR-0001 bis ADR-0101 wurden am 2026-09-07 aus der Commit-Historie (seit 2024-12
 | [0136](0136-hilfe-zentrum-als-typisierter-inhalt.md) | 2026-12-21 | Hilfe-Zentrum unter `/help`, öffentlich und nach Rollen geordnet: sprachneutraler Katalog plus typisierte Texte je Sprache, Bezeichnungen der Oberfläche als Marke `[[schlüssel]]`, „Dorthin“ als typisiertes Ziel in der zuletzt geöffneten Veranstaltung; die Schublade bleibt kontextbezogen | angenommen |
 | [0137](0137-jede-verwaltungsseite-nennt-ihre-ebene.md) | 2026-12-21 | Jede Verwaltungsseite nennt ihre Ebene (Plattform, Ausrichter, Veranstaltung) über `scope` am `PageHeader`; Ebene je Menüeintrag in `ENTRY_LEVEL`; Rechnungen im Bereich „Ausrichter“; Seite „Die drei Ebenen“ (`/structure`) | angenommen |
 | [0138](0138-schiedsrichter-nimmt-beenden-selbst-zurueck.md) | 2026-12-22 | Wer einen Lauf am Steg beendet, nimmt das Beenden dort auch zurück: `DELETE …/liveDashboard/match/{id}/finish` mit `UPDATE LIVE_DASHBOARD`, dieselbe Sperre wie in der Durchführung (keine Rücknahme nach angelegter Folgerunde), Rückfrage in Klartext vor dem Beenden | angenommen |
+| [0139](0139-melden-proben-in-der-testveranstaltung.md) | 2026-12-22 | In einer Testveranstaltung gilt der Meldezeitraum für das Regattabüro (`rehearsal`, nur mit UPDATE REGISTRATION im Kontext); kopierte Meldungen kommen ohne Meldungsnummer an, fixiert wird in der Kopie; `RegisterForClubLogic` entscheidet, wer für wen meldet (ergänzt ADR-0135) | angenommen |

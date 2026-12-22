@@ -123,10 +123,12 @@ object EventRegistrationService {
             .map { ApiResponse.ListDto(it) }
 
     fun getEventRegistrationTemplate(
-        eventId: UUID, clubId: UUID
+        eventId: UUID, clubId: UUID,
+        // Das Regattabüro fragt: Dann zählt der Meldezeitraum auch in einer Testveranstaltung (ADR-0139).
+        rehearsal: Boolean = false,
     ): App<ServiceError, ApiResponse.Dto<EventRegistrationTemplateDto>> = KIO.comprehension {
 
-        val type = !EventService.getOpenForRegistrationType(eventId)
+        val type = !EventService.getOpenForRegistrationType(eventId, rehearsal)
 
         val info = !EventRegistrationRepo.getEventRegistrationInfo(eventId, type).orDie()
             .onNullFail { EventRegistrationError.EventNotFound }
@@ -199,9 +201,11 @@ object EventRegistrationService {
         // Der Verein, für den gemeldet wird: der eigene oder - für das Regattabüro, das die Route
         // schon mit UPDATE REGISTRATION GLOBAL geprüft hat - ein beliebiger.
         actingClub: UUID? = user.club,
+        // Das Regattabüro meldet: Dann zählt der Meldezeitraum auch in einer Testveranstaltung (ADR-0139).
+        rehearsal: Boolean = false,
     ): App<ServiceError, ApiResponse.Created> = KIO.comprehension {
 
-        val type = !EventService.getOpenForRegistrationType(eventId).failIf({
+        val type = !EventService.getOpenForRegistrationType(eventId, rehearsal).failIf({
             it == OpenForRegistrationType.CLOSED || actingClub == null
         }) { EventRegistrationError.RegistrationClosed }
 

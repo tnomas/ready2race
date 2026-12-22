@@ -143,11 +143,14 @@ fun Route.eventRegistration() {
             // Das Regattabüro öffnet das Meldeformular für einen Verein (`?clubId=`); Konten ohne
             // Verein und ohne diese Angabe bekommen einen sprechenden Fehler statt 500.
             val forClub = !optionalQueryParam("clubId", uuid)
-            !KIO.failOn(forClub != null && forClub != user.club && !user.hasPrivilege(Privilege.UpdateRegistrationGlobal)) {
+            val office = user.hasPrivilege(Privilege.UpdateRegistrationGlobal)
+            // Lesen darf jedes Konto die Vorlage seines Vereins; einen fremden nur das Regattabüro.
+            val decision = RegisterForClubLogic.actingClub(forClub, user.club, mayOwn = true, mayOffice = office)
+            val acting = !KIO.failOnNull(decision as? RegisterForClubLogic.Decision.For) {
                 EventRegistrationError.ForeignClubNotAllowed
             }
-            val clubId = !KIO.failOnNull(forClub ?: user.club) { EventRegistrationError.OnlyAvailableForClubUsers }
-            EventRegistrationService.getEventRegistrationTemplate(eventId, clubId)
+            val clubId = !KIO.failOnNull(acting.club) { EventRegistrationError.OnlyAvailableForClubUsers }
+            EventRegistrationService.getEventRegistrationTemplate(eventId, clubId, rehearsal = office)
         }
     }
 
@@ -161,19 +164,18 @@ fun Route.eventRegistration() {
             val payload = !receiveKIO(EventRegistrationUpsertDto.example)
             !checkCallbackUrl(payload.callbackUrl)
 
-            val actingClub = if (forClub != null && forClub != user.club) {
-                !KIO.failOn(!user.hasPrivilege(Privilege.UpdateRegistrationGlobal)) {
-                    EventRegistrationError.ForeignClubNotAllowed
-                }
-                forClub
-            } else {
-                !KIO.failOn(!user.hasPrivilege(Privilege.CreateRegistrationOwn)) {
-                    EventRegistrationError.ForeignClubNotAllowed
-                }
-                user.club
+            val office = user.hasPrivilege(Privilege.UpdateRegistrationGlobal)
+            val decision = RegisterForClubLogic.actingClub(
+                requested = forClub,
+                own = user.club,
+                mayOwn = user.hasPrivilege(Privilege.CreateRegistrationOwn),
+                mayOffice = office,
+            )
+            val acting = !KIO.failOnNull(decision as? RegisterForClubLogic.Decision.For) {
+                EventRegistrationError.ForeignClubNotAllowed
             }
 
-            EventRegistrationService.upsertRegistrationForEvent(eventId, payload, user, actingClub)
+            EventRegistrationService.upsertRegistrationForEvent(eventId, payload, user, acting.club, rehearsal = office)
         }
     }
 

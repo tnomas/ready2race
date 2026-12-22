@@ -11,6 +11,7 @@ import de.lambda9.ready2race.backend.app.event.boundary.EventSettingsService
 import de.lambda9.ready2race.backend.app.event.entity.DuplicateEventRequest
 import de.lambda9.ready2race.backend.app.event.entity.EventError
 import de.lambda9.ready2race.backend.app.event.entity.EventSetupRequest
+import de.lambda9.ready2race.backend.app.eventRegistration.entity.OpenForRegistrationType
 import de.lambda9.ready2race.backend.app.invoice.boundary.InvoiceService
 import de.lambda9.ready2race.backend.app.invoice.entity.ProduceInvoicesRequest
 import de.lambda9.ready2race.backend.app.invoice.entity.RegistrationInvoiceType
@@ -206,6 +207,70 @@ class EventDuplicateTest {
             "die Besetzung reist mit",
         )
         assertEquals(0, !count(COMPETITION_MATCH, COMPETITION_MATCH.COMPETITION_SETUP_MATCH.`in`(!setupMatchesOf(testId))))
+    }
+
+    /**
+     * Die Fixierung reist nicht mit: Mitgereiste Meldungen kommen ohne Meldungsnummer an, und die Regel
+     * „Startnummer = Meldungsnummer“ entsteht erst mit der Fixierung in der Kopie. Vorher trug die Kopie
+     * Nummern, galt aber als nicht fixiert und ließ sich nicht fixieren (nichts zu vergeben).
+     */
+    @Test
+    fun copiedRegistrationsArriveUnfinalized() = testComprehension {
+        val source = seedSource()
+        !Jooq.query {
+            update(EVENT).set(EVENT.TEAM_NUMBERS_AS_START_NUMBERS, true).where(EVENT.ID.eq(source.eventId)).execute()
+            update(COMPETITION_REGISTRATION).set(COMPETITION_REGISTRATION.TEAM_NUMBER, 7)
+                .where(COMPETITION_REGISTRATION.COMPETITION.eq(source.competitionId)).execute()
+            update(TIMING_STATION).set(TIMING_STATION.ARMED, true).where(TIMING_STATION.EVENT.eq(source.eventId)).execute()
+        }
+
+        val testId = duplicate(source.eventId, DuplicateEventRequest(name = "Probe", test = true, withRegistrations = true))
+
+        val numbers = !Jooq.query {
+            select(COMPETITION_REGISTRATION.TEAM_NUMBER).from(COMPETITION_REGISTRATION)
+                .where(COMPETITION_REGISTRATION.COMPETITION.`in`(!competitionsOf(testId))).fetch { it.value1() }
+        }
+        assertEquals(listOf<Int?>(null), numbers, "Meldungsnummern vergibt die Fixierung in der Kopie")
+        val copy = (!Jooq.query { selectFrom(EVENT).where(EVENT.ID.eq(testId)).fetchOne() })!!
+        assertEquals(false, copy.teamNumbersAsStartNumbers)
+        assertEquals(
+            0, !count(TIMING_STATION, TIMING_STATION.EVENT.eq(testId).and(TIMING_STATION.ARMED.isTrue)),
+            "kein Posten der Kopie ist scharf",
+        )
+        // Die Quelle behält, was sie hatte.
+        assertEquals(1, !count(COMPETITION_REGISTRATION, COMPETITION_REGISTRATION.COMPETITION.eq(source.competitionId).and(COMPETITION_REGISTRATION.TEAM_NUMBER.eq(7))))
+    }
+
+    /**
+     * Melden proben (ADR-0139): Eine Testveranstaltung ist nie veröffentlicht. Für das Regattabüro gilt ihr
+     * Meldezeitraum trotzdem, für alle anderen bleibt sie geschlossen wie jede unveröffentlichte.
+     */
+    @Test
+    fun theOfficeRegistersInATestEventNobodyElse() = testComprehension {
+        val source = seedSource()
+        val testId = duplicate(source.eventId, DuplicateEventRequest(name = "Probe", test = true))
+        val now = LocalDateTime.now()
+        !Jooq.query {
+            update(EVENT)
+                .set(EVENT.REGISTRATION_AVAILABLE_FROM, now.minusDays(1))
+                .set(EVENT.REGISTRATION_AVAILABLE_TO, now.plusDays(1))
+                .set(EVENT.LATE_REGISTRATION_AVAILABLE_TO, now.plusDays(2))
+                .where(EVENT.ID.`in`(testId, source.eventId)).execute()
+            // Die Gegenprobe: eine echte, unveröffentlichte Veranstaltung.
+            update(EVENT).set(EVENT.PUBLISHED, false).where(EVENT.ID.eq(source.eventId)).execute()
+        }
+
+        assertEquals(OpenForRegistrationType.REGULAR, !EventService.getOpenForRegistrationType(testId, rehearsal = true))
+        assertEquals(OpenForRegistrationType.CLOSED, !EventService.getOpenForRegistrationType(testId))
+        assertEquals(
+            OpenForRegistrationType.CLOSED, !EventService.getOpenForRegistrationType(source.eventId, rehearsal = true),
+            "eine echte unveröffentlichte Veranstaltung bleibt auch für das Büro geschlossen",
+        )
+
+        !Jooq.query {
+            update(EVENT).set(EVENT.REGISTRATION_AVAILABLE_TO, now.minusHours(1)).where(EVENT.ID.eq(testId)).execute()
+        }
+        assertEquals(OpenForRegistrationType.LATE, !EventService.getOpenForRegistrationType(testId, rehearsal = true))
     }
 
     @Test

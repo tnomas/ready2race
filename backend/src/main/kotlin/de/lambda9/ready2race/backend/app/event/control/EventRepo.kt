@@ -187,7 +187,14 @@ object EventRepo {
         id: UUID,
     ): JIO<String?> = EVENT.selectOne({ NAME }) { ID.eq(id) }
 
-    fun isOpenForRegistration(id: UUID, at: LocalDateTime): JIO<Boolean> = Jooq.query {
+    /**
+     * Veröffentlicht - oder, mit [rehearsal], eine Testveranstaltung: Sie ist nie veröffentlicht
+     * (ADR-0135), und doch soll das Regattabüro in ihr das Melden proben können (ADR-0139).
+     */
+    private fun reachable(rehearsal: Boolean) =
+        if (rehearsal) EVENT.PUBLISHED.isTrue.or(EVENT.TEST.isTrue) else EVENT.PUBLISHED.isTrue
+
+    fun isOpenForRegistration(id: UUID, at: LocalDateTime, rehearsal: Boolean = false): JIO<Boolean> = Jooq.query {
         with(EVENT) {
             fetchExists(
                 this.where(
@@ -199,19 +206,27 @@ object EventRepo {
                                 REGISTRATION_AVAILABLE_TO.ge(at)
                             )
                         )
-                        .and(PUBLISHED.isTrue)
+                        .and(reachable(rehearsal))
                 )
             )
         }
     }
 
-    fun isOpenForLateRegistration(id: UUID, at: LocalDateTime) = EVENT.exists {
+    fun isOpenForLateRegistration(id: UUID, at: LocalDateTime, rehearsal: Boolean = false) = EVENT.exists {
         DSL.and(
             ID.eq(id),
             REGISTRATION_AVAILABLE_TO.le(at),
             LATE_REGISTRATION_AVAILABLE_TO.ge(at),
-            PUBLISHED.isTrue
+            reachable(rehearsal)
         )
+    }
+
+    /**
+     * Sperrt die Zeile der Veranstaltung bis zum Ende der Transaktion. Eine Meldung, die im selben
+     * Moment entsteht, wartet an ihrem Fremdschlüssel auf diese Sperre (Löschen, ADR-0135).
+     */
+    fun lock(id: UUID): JIO<Boolean> = Jooq.query {
+        select(EVENT.ID).from(EVENT).where(EVENT.ID.eq(id)).forUpdate().fetchOne() != null
     }
 
     fun isChallengeEvent(id: UUID) = EVENT.selectOne({ CHALLENGE_EVENT }) { ID.eq(id) }

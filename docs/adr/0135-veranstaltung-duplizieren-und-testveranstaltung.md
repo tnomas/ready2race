@@ -37,8 +37,9 @@ Die lokale Übungsregatta (ADR-0133) lief nur im Browser und kannte weder die ei
 - Eine neue Mail einer Veranstaltung ruft `enqueueForEvent`; der `EventMailGateTest` schlägt an, wenn außerhalb der Konto-Mails jemand `EmailService.enqueue` unmittelbar ruft.
 - Die öffentliche Live-Seite, „Mein Event“ ohne Konto und die Vereinssicht lassen sich an einer Testveranstaltung nicht proben; Boards und Stream-Szenen über Geräte-Links schon.
 - Die Rundmail zählt in einer Testveranstaltung 0 eingereihte Mails.
-- `.env.example` trägt `INSTANCE_LABEL` noch nicht (die Datei war für die Sitzung gesperrt); `backend/template.env`, `docker-compose.yml` und `docs/docker.md` nennen den Schlüssel.
-- Der Dialog „Als Vorlage verwenden“ (`ReuseDialog` in `EventDialog.tsx`, `eventDraft`) ist nicht mehr erreichbar und kann entfallen.
+- `.env.example` trägt `INSTANCE_LABEL` noch nicht; `backend/template.env`, `docker-compose.yml` und `docs/docker.md` nennen den Schlüssel.
+- Der Dialog „Als Vorlage verwenden“ (`ReuseDialog`, `eventDraft`) ist entfernt.
+- Melden in der Testveranstaltung und der Stand kopierter Meldungen: ADR-0139.
 - Migration `V202612212300` ist additiv (Spalte mit Default, Bedingung): Ein älteres Backend läuft gegen dieselbe Datenbank weiter.
 
 ## Quellen

@@ -6,6 +6,17 @@ using TypeSpec.Rest;
 
 namespace Ready2Race;
 
+// ----------------------------------------------------------------------------
+// Melden für einen Verein (documentation.yaml: getEventRegistrationTemplate, addEventRegistration).
+// GET /event/{eventId}/registrationTemplate und POST /event/{eventId}/register nehmen optional
+// `?clubId=<uuid>`. Ohne die Angabe gilt der Verein des Kontos (CREATE REGISTRATION, OWN). Mit ihr
+// meldet das Regattabüro für diesen Verein: nur mit UPDATE REGISTRATION im Kontext der
+// Veranstaltung, sonst 403 – auch der eigene Verein des Büro-Kontos braucht dann kein zweites Recht.
+// Die Dokumente gelten nur als vom Verein bestätigt, wenn das Konto dem Verein angehört.
+// Für das Regattabüro zählt der Meldezeitraum auch in einer Testveranstaltung (ADR-0139); für alle
+// anderen ist eine unveröffentlichte Veranstaltung geschlossen.
+// ----------------------------------------------------------------------------
+
 model EventRegistrationDto {
   // Event registration information
 }

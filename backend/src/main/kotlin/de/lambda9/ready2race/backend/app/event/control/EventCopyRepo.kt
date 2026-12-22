@@ -114,8 +114,9 @@ object EventCopyRepo {
                 noticeText = null
                 noticeSeverity = null
                 raceclockerAutoPull = false
-                // Die Regel entsteht mit der Fixierung der Meldungen; ohne Meldungen gibt es keine.
-                if (!plan.withRegistrations) teamNumbersAsStartNumbers = false
+                // Die Regel entsteht mit der Fixierung der Meldungen, und fixiert wird in der Kopie neu
+                // (auch mitgereiste Meldungen kommen ohne Meldungsnummer an, siehe unten).
+                teamNumbersAsStartNumbers = false
                 registrationAvailableFrom = registrationAvailableFrom?.shifted()
                 registrationAvailableTo = registrationAvailableTo?.shifted()
                 lateRegistrationAvailableTo = lateRegistrationAvailableTo?.shifted()
@@ -191,7 +192,10 @@ object EventCopyRepo {
             // Marken und die Rennen des angebundenen Dienstes gehören zur Quelle.
             copy(TIMING_TONE_SET, TIMING_TONE_SET.EVENT.eq(source))
             copy(TIMING_MODE, TIMING_MODE.EVENT.eq(source))
-            copy(TIMING_STATION, TIMING_STATION.EVENT.eq(source), selfReference = TIMING_STATION.LINKED_STATION)
+            copy(TIMING_STATION, TIMING_STATION.EVENT.eq(source), selfReference = TIMING_STATION.LINKED_STATION) {
+                // Scharf geschaltet wird am Renntag; das ist Stand, kein Aufbau.
+                armed = false
+            }
             copy(COMPETITION_TIMING_STATION, COMPETITION_TIMING_STATION.COMPETITION.`in`(competitions))
             copy(
                 TIMING_PROFILE_ASSIGNMENT,
@@ -200,7 +204,12 @@ object EventCopyRepo {
 
             // Anzeigen und Livestream, ohne Geräte-Links
             copy(BOARD, BOARD.EVENT_ID.eq(source))
-            val scenes = copy(STREAM_SCENE, STREAM_SCENE.EVENT.eq(source))
+            val scenes = copy(STREAM_SCENE, STREAM_SCENE.EVENT.eq(source)) {
+                // Der Probemodus und seine Phase gehören zum Betrieb der Quelle.
+                trialMode = false
+                trialPhase = "PREPARING"
+                trialPhaseSince = null
+            }
             copy(STREAM_SCENE_GRAPHIC, STREAM_SCENE_GRAPHIC.SCENE.`in`(scenes))
 
             // Zeitplan, Helfer und Materialangebote
@@ -224,8 +233,13 @@ object EventCopyRepo {
 
             if (plan.withRegistrations) {
                 copy(EVENT_REGISTRATION, EVENT_REGISTRATION.EVENT.eq(source))
+                // Ohne Meldungsnummer: Die Fixierung (ihr Bericht) reist nicht mit, und Nummern ohne
+                // Fixierung ließen die Kopie in einem Zustand zurück, den es sonst nicht gibt - „nicht
+                // fixiert“, aber nichts zu vergeben. In der Kopie wird regulär fixiert; das gehört zur Probe.
                 val registrations =
-                    copy(COMPETITION_REGISTRATION, COMPETITION_REGISTRATION.COMPETITION.`in`(competitions))
+                    copy(COMPETITION_REGISTRATION, COMPETITION_REGISTRATION.COMPETITION.`in`(competitions)) {
+                        teamNumber = null
+                    }
                 copy(
                     COMPETITION_REGISTRATION_NAMED_PARTICIPANT,
                     COMPETITION_REGISTRATION_NAMED_PARTICIPANT.COMPETITION_REGISTRATION.`in`(registrations),

@@ -135,6 +135,9 @@ object EventService {
     fun deleteEvent(
         id: UUID,
     ): App<EventError, ApiResponse.NoData> = KIO.comprehension {
+        // Erst sperren, dann prüfen: Eine Meldung, die im selben Moment eingeht, wartet an der
+        // Sperre und scheitert danach am Fremdschlüssel, statt nach der Prüfung mit gelöscht zu werden.
+        !EventRepo.lock(id).orDie()
         val event = !EventRepo.get(id).orDie().onNullFail { EventError.NotFound }
         if (event.test != true) {
             val registered = !EventRepo.hasRegistrations(id).orDie()
@@ -189,17 +192,24 @@ object EventService {
         .failIf({ it != true }) { EventError.NotFound }
         .discard()
 
+    /**
+     * [rehearsal]: Die Anfrage kommt vom Regattabüro (UPDATE REGISTRATION im Kontext der
+     * Veranstaltung). Nur dann gilt der Meldezeitraum auch in einer Testveranstaltung - sie ist nie
+     * veröffentlicht, und ohne diese Ausnahme ließe sich das Melden in ihr nicht proben (ADR-0139).
+     * Für alle anderen bleibt eine unveröffentlichte Veranstaltung geschlossen.
+     */
     fun getOpenForRegistrationType(
         eventId: UUID,
+        rehearsal: Boolean = false,
     ): App<EventError, OpenForRegistrationType> = KIO.comprehension {
 
         !checkEventExisting(eventId)
 
-        val isRegular = !EventRepo.isOpenForRegistration(eventId, LocalDateTime.now()).orDie()
+        val isRegular = !EventRepo.isOpenForRegistration(eventId, LocalDateTime.now(), rehearsal).orDie()
         val type = if (isRegular) {
             OpenForRegistrationType.REGULAR
         } else {
-            val isLate = !EventRepo.isOpenForLateRegistration(eventId, LocalDateTime.now()).orDie()
+            val isLate = !EventRepo.isOpenForLateRegistration(eventId, LocalDateTime.now(), rehearsal).orDie()
             if (isLate) {
                 OpenForRegistrationType.LATE
             } else {
