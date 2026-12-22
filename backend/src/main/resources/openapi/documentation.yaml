@@ -2591,6 +2591,8 @@ paths:
           $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
         500:
           $ref: '#/components/responses/500'
   /event/{eventId}/competition/{competitionId}/competitionExecution/{competitionMatchId}/data:
@@ -14846,6 +14848,7 @@ components:
         - EXECUTION_MATCH_RESULT_CHANGED
         - EXECUTION_MATCH_IS_BYE
         - EXECUTION_PLACES_NOT_CONTINUOUS
+        - EXECUTION_TIED_PLACES
         - EXECUTION_START_TIME_MANAGED_BY_SCHEDULE
         - EXECUTION_RESET_BLOCKED_BY_NEXT_ROUND
         - COMPETITION_EXECUTION_DUPLICATE_PLACES
@@ -19198,6 +19201,7 @@ components:
         - rounds
         - canNotCreateRoundReasons
         - isChallengeEvent
+        - tiedPlaces
       properties:
         rounds:
           type: array
@@ -19209,9 +19213,34 @@ components:
             $ref: '#/components/schemas/CompetitionExecutionCanNotCreateRoundReason'
         isChallengeEvent:
           type: boolean
+        tiedPlaces:
+          description: "The matches of the current round in which a shared place decides a seat of the
+            next round - the details of the reason TIED_PLACES (ADR-0140). Empty otherwise."
+          type: array
+          items:
+            $ref: '#/components/schemas/TiedPlacesDto'
+
+    TiedPlacesDto:
+      type: object
+      required:
+        - matchId
+        - places
+      properties:
+        matchId:
+          type: string
+          format: uuid
+        places:
+          description: "The places given more than once, ascending."
+          type: array
+          items:
+            type: integer
+            format: int32
 
     CompetitionExecutionCanNotCreateRoundReason:
       type: string
+      description: "TIED_PLACES: a tie is a valid sequence of places (1, 2, 2), but it holds the next
+        round back where it would decide a seat of that round. The office resolves it by setting the
+        places by hand."
       enum:
         - ALL_ROUNDS_CREATED
         - NO_ROUNDS_IN_SETUP
@@ -19220,6 +19249,7 @@ components:
         - REGISTRATIONS_NOT_FINALIZED
         - NOT_ENOUGH_TEAM_SPACE
         - NOT_ALL_PLACES_SET
+        - TIED_PLACES
 
     CompetitionRoundDto:
       type: object

@@ -8,4 +8,7 @@ enum class CompetitionExecutionCanNotCreateRoundReason {
     REGISTRATIONS_NOT_FINALIZED,
     NOT_ENOUGH_TEAM_SPACE,
     NOT_ALL_PLACES_SET,
+
+    /** Ein Gleichstand berührt einen Setzplatz der Folgerunde (ADR-0140). */
+    TIED_PLACES,
 }

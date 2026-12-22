@@ -1437,6 +1437,7 @@
             "confirm": "Create anyway"
           },
           "error": "Next round could not be created.",
+          "tiedError": "The next round was not created: a tie decides a starting place. The note names the race and the place.",
           "success": "Next round created",
           "reasons": {
             "noRoundsInSetup": "Plan your first round with at least one race.",
@@ -1448,7 +1449,8 @@
               "textEnd": "."
             },
             "notEnoughTeamSpace": "More teams entered than there are places. Add places or races in round one.",
-            "notAllPlacesSet": "Enter the missing places before creating the next round."
+            "notAllPlacesSet": "Enter the missing places before creating the next round.",
+            "tiedPlaces": "A tie decides who starts in the next round."
           }
         },
         "roundProgression": {
@@ -1575,9 +1577,9 @@
           "penaltyNoteShort": "Reason",
           "validation": {
             "duplicates": {
-              "single": "The place: {{places}} is used several times.",
-              "multiple": "The places: {{places}} are used several times.",
-              "message": "Please select each place only once per race."
+              "single": "Place {{places}} is used more than once, but the times differ.",
+              "multiple": "Places {{places}} are used more than once, but the times differ.",
+              "message": "Boats share a place only with the same time or without any time (dead heat)."
             },
             "noResultsEntered": "Please enter at least all places or all times for the teams in this race.",
             "partialHint": "Partial results are allowed: rows without a place and without a time stay open and can be completed later.",
@@ -1762,7 +1764,7 @@
           "hint": "The next round has already been created from this one. Changing results and “Undo finish” are available here again only once the newer round has been deleted."
         },
         "tiedMatches": {
-          "hint": "In {{match}}, boats share place {{places}}. The next round needs a clear order in every race: decide the tie (photo finish, draw) and enter the places one after another via “Enter results”."
+          "hint": "In {{match}}, boats share place {{places}}. Decide the tie (photo finish, draw): open “Enter results” at the race and set the places by hand, for example 2 and 3 instead of 2 twice. The times stay as they are."
         },
         "soloMatches": {
           "hint_one": "Only one boat starts in one race ({{matches}}). Place 1 is missing there as well.",

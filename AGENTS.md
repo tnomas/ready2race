@@ -306,6 +306,11 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
     steht in jeder Liste mit, ohne Platz, am Ende, den Grund nur in Verwaltungssichten; Starter (Posten, Sequenz,
     Dashboard) bleiben nur fahrende Zeilen. Abgemeldet wird erst, wenn die Meldung nicht mehr änderbar ist
     (`CompetitionDeregistrationLogic.stillChangeable`), sonst gelöscht; Gebühren bleiben.
+  - Gleichstand und Platzzählung (ADR-0140): Ob die Plätze eines Laufs vollständig sind und ob ein geteilter Platz die
+    nächste Runde trifft, sagt nur `RoundPlacesLogic` (Grund `TIED_PLACES`, 409 `EXECUTION_TIED_PLACES`); die App
+    entscheidet einen Gleichstand nie selbst. Plätze zählt nur `RatingCategoryRanking.groupAndRank`: Ein Boot ohne
+    Wertung (`TeamPlacement.unranked`) hat keinen Platz und zählt für die anderen nicht mit; wer Plätze anzeigt oder
+    druckt, nimmt `computeCompetitionPlaces` und rechnet nicht selbst.
   - Ergebnis-Freigabe (ADR-0122): „öffentlich freigegeben“ nur über `ResultRelease` (SQL in `getMatchResults`, View
     `competition_having_results`). Neue Schreibwege eines Ergebnisses rufen `CompetitionMatchRepo.revokeResultRelease`,
     im Takt laufende (RaceClocker-Abruf) nur bei echter Änderung. Öffentliche Sichten wählen `ResultReleaseView`:

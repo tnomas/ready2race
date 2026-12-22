@@ -16,6 +16,13 @@ sealed interface CompetitionExecutionError : ServiceError {
     data object RegistrationsNotFinalized : CompetitionExecutionError
     data object NotEnoughTeamSpace : CompetitionExecutionError
     data object NotAllPlacesSet : CompetitionExecutionError
+
+    /**
+     * In der aktuellen Runde teilen sich Boote einen Platz, an dem ein Setzplatz der Folgerunde
+     * hängt. Die Runde entsteht erst, wenn das Regattabüro die Plätze von Hand gesetzt hat
+     * (ADR-0140).
+     */
+    data class TiedPlaces(val ties: List<TiedPlacesDto>) : CompetitionExecutionError
     data object TeamsNotMatching : CompetitionExecutionError
     data object RoundNotFound : CompetitionExecutionError
     data object MatchResultsLocked : CompetitionExecutionError
@@ -181,6 +188,13 @@ sealed interface CompetitionExecutionError : ServiceError {
         NotAllPlacesSet -> ApiError(
             status = HttpStatusCode.BadRequest,
             message = "Not all places are set in the current round",
+        )
+
+        is TiedPlaces -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Tied places decide who moves on to the next round. Set the places of these matches by hand.",
+            errorCode = ErrorCode.EXECUTION_TIED_PLACES,
+            details = mapOf("ties" to ties.map { mapOf("matchId" to it.matchId.toString(), "places" to it.places) }),
         )
 
         TeamsNotMatching -> ApiError(

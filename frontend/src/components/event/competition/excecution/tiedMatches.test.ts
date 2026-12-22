@@ -1,51 +1,33 @@
 import {describe, expect, it} from 'vitest'
-import {CompetitionMatchDto, CompetitionMatchTeamDto} from '@api/types.gen.ts'
-import {matchesWithTiedPlaces} from './tiedMatches.ts'
+import {CompetitionMatchDto} from '@api/types.gen.ts'
+import {tiedMatchesOf} from './tiedMatches.ts'
 
-const team = (id: string, patch: Partial<CompetitionMatchTeamDto> = {}): CompetitionMatchTeamDto =>
-    ({
-        registrationId: id,
-        deregistered: false,
-        failed: false,
-        startNumber: 1,
-        ...patch,
-    }) as CompetitionMatchTeamDto
+const match = (id: string): CompetitionMatchDto =>
+    ({id, teams: []}) as unknown as CompetitionMatchDto
 
-const match = (id: string, teams: CompetitionMatchTeamDto[]): CompetitionMatchDto =>
-    ({id, teams}) as CompetitionMatchDto
-
-describe('matchesWithTiedPlaces', () => {
-    it('findet den Lauf mit geteiltem Platz und nennt den Platz', () => {
-        const result = matchesWithTiedPlaces([
-            match('gleich', [team('a', {place: 1}), team('b', {place: 2}), team('c', {place: 2})]),
-            match('klar', [team('d', {place: 1}), team('e', {place: 2})]),
-        ])
-        expect(result.map(entry => [entry.match.id, entry.places])).toEqual([['gleich', [2]]])
+describe('tiedMatchesOf', () => {
+    it('nennt den Lauf, den der Server meldet, mit seinen Plätzen aufsteigend', () => {
+        const result = tiedMatchesOf([{matchId: 'b', places: [3, 1]}], [match('a'), match('b')])
+        expect(result.map(entry => [entry.match.id, entry.places])).toEqual([['b', [1, 3]]])
     })
 
-    it('nennt mehrere geteilte Plätze aufsteigend', () => {
-        const [entry] = matchesWithTiedPlaces([
-            match('m', [
-                team('a', {place: 3}),
-                team('b', {place: 3}),
-                team('c', {place: 1}),
-                team('d', {place: 1}),
-            ]),
-        ])
-        expect(entry.places).toEqual([1, 3])
+    it('hält die Reihenfolge der Läufe der Seite', () => {
+        const result = tiedMatchesOf(
+            [
+                {matchId: 'b', places: [2]},
+                {matchId: 'a', places: [1]},
+            ],
+            [match('a'), match('b')],
+        )
+        expect(result.map(entry => entry.match.id)).toEqual(['a', 'b'])
     })
 
-    it('zählt Boote ohne Wertung, abgemeldete und offene Zeilen nicht', () => {
-        expect(
-            matchesWithTiedPlaces([
-                match('m', [
-                    team('a', {place: 1}),
-                    team('b', {place: 1, deregistered: true}),
-                    team('c', {place: 1, failed: true}),
-                    team('e'),
-                    team('f'),
-                ]),
-            ]),
-        ).toEqual([])
+    it('rechnet nicht selbst: ohne Angabe des Servers gibt es keinen Hinweis', () => {
+        expect(tiedMatchesOf([], [match('a')])).toEqual([])
+        expect(tiedMatchesOf(undefined, [match('a')])).toEqual([])
+    })
+
+    it('übergeht einen Lauf, der nicht zur gezeigten Runde gehört', () => {
+        expect(tiedMatchesOf([{matchId: 'fremd', places: [2]}], [match('a')])).toEqual([])
     })
 })

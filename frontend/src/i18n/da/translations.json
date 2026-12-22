@@ -1437,6 +1437,7 @@
             "confirm": "Opret alligevel"
           },
           "error": "Næste runde kunne ikke oprettes",
+          "tiedError": "Næste runde blev ikke oprettet: Et dødt løb afgør en startplads. Bemærkningen nævner løb og plads.",
           "success": "Næste runde oprettet",
           "reasons": {
             "noRoundsInSetup": "Planlæg første runde med mindst ét løb.",
@@ -1448,7 +1449,8 @@
               "textEnd": " færdiggøres."
             },
             "notEnoughTeamSpace": "Der er flere hold end pladser. Tilføj pladser eller løb i første runde.",
-            "notAllPlacesSet": "Angiv de manglende placeringer før næste runde."
+            "notAllPlacesSet": "Angiv de manglende placeringer før næste runde.",
+            "tiedPlaces": "Et dødt løb afgør, hvem der starter i næste runde."
           }
         },
         "roundProgression": {
@@ -1575,9 +1577,9 @@
           "penaltyNoteShort": "Årsag",
           "validation": {
             "duplicates": {
-              "single": "Placeringen: {{places}} bruges flere gange.",
-              "multiple": "Placeringerne: {{places}} bruges flere gange.",
-              "message": "Vælg venligst unikke placeringer pr. løb."
+              "single": "Plads {{places}} er brugt flere gange, men tiderne er forskellige.",
+              "multiple": "Pladserne {{places}} er brugt flere gange, men tiderne er forskellige.",
+              "message": "Både deler kun en plads med samme tid eller helt uden tid (dødt løb)."
             },
             "noResultsEntered": "Angiv venligst mindst enten alle placeringer eller alle tider for alle hold i dette løb.",
             "partialHint": "Delresultater er tilladt: rækker uden placering og uden tid forbliver åbne og kan udfyldes senere.",
@@ -1762,7 +1764,7 @@
           "hint": "Den næste runde er allerede oprettet ud fra denne. Ændring af resultater og ”Fortryd afslutning” findes først her igen, når den nyere runde er slettet."
         },
         "tiedMatches": {
-          "hint": "I {{match}} deler både plads {{places}}. Næste runde kræver en entydig rækkefølge i hvert løb: Afgør dødt løb (målfoto, lodtrækning), og indtast pladserne i rækkefølge via „Indtast resultat“."
+          "hint": "I {{match}} deler både plads {{places}}. Afgør det døde løb (målfoto, lodtrækning): Åbn „Indtast resultat“ ved løbet, og sæt pladserne manuelt, f.eks. 2 og 3 i stedet for to gange 2. Tiderne forbliver uændrede."
         },
         "soloMatches": {
           "hint_one": "I ét løb starter kun én båd ({{matches}}). Også dér mangler plads 1.",

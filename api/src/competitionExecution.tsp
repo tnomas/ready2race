@@ -12,8 +12,22 @@ namespace Ready2Race;
 
 model CompetitionExecutionProgressDto {
   rounds: CompetitionRoundDto[];
-  canNotCreateRoundReasons: string[]; // CompetitionExecutionCanNotCreateRoundReason enum
+  // CompetitionExecutionCanNotCreateRoundReason enum: ALL_ROUNDS_CREATED, NO_ROUNDS_IN_SETUP,
+  // NO_SETUP_MATCHES, NO_REGISTRATIONS, REGISTRATIONS_NOT_FINALIZED, NOT_ENOUGH_TEAM_SPACE,
+  // NOT_ALL_PLACES_SET, TIED_PLACES.
+  canNotCreateRoundReasons: string[];
   isChallengeEvent: boolean;
+  // The matches of the current round in which a shared place decides a seat of the next round -
+  // the details of the reason TIED_PLACES (ADR-0140). Empty otherwise.
+  tiedPlaces: TiedPlacesDto[];
+}
+
+// A tie is a valid sequence of places (1, 2, 2 - the next would be 4). It only holds the next round
+// back where one of the tied boats would take a seat of that round: who moves on, or who races
+// whom, is never decided by start number. The office sets the places by hand in the result dialog.
+model TiedPlacesDto {
+  matchId: string; // UUID
+  places: int32[]; // the places given more than once, ascending
 }
 
 model CompetitionRoundDto {
@@ -61,7 +75,10 @@ model CompetitionTeamPlaceDto {
   /**
    * Competition-wide place. Null for a team without a result - deregistered, or out with
    * DNF/DSQ/DNS (finding N-25 of 21.12.2026: two such boats used to share "place 5"): listed,
-   * marked, without a place, at the end.
+   * marked, without a place, at the end. A team without a result does not count for the places of
+   * the others (ADR-0140): behind a final with four seats of which only three were scored, the best
+   * boat of the heats is fourth, not fifth - the same number as `categoryPlace` in a competition
+   * without rating categories, and the one certificates and the CSV carry.
    */
   place: int32 | null;
   /** Name of the match the place was scored in. Only set when the round scores places separately per match. */
@@ -183,7 +200,8 @@ interface CompetitionExecutionRoutes {
     @query competitionId: string, // UUID - from pathParam
   ): void;
 
-  // Create next round
+  // Create next round. 400 if places are missing; 409 EXECUTION_TIED_PLACES (details.ties:
+  // [{matchId, places}]) if a tie touches a seat of the next round.
   @post
   @route("/createNextRound")
   createNextRound(

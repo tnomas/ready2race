@@ -295,3 +295,62 @@ fun TestComprehensionScope<JEnv>.finishFirstRound(seed: SeededRoundProgression, 
         )
     }
 }
+
+/**
+ * Ein drittes Boot im ersten Vorlauf (Startnummer 3, ohne Platz) - nur so gibt es dort einen
+ * Platz, der nicht ins Finale führt. Liefert die Meldung des Boots.
+ */
+fun TestComprehensionScope<JEnv>.addThirdBoatToFirstHeat(seed: SeededRoundProgression): UUID {
+    val existing = (!COMPETITION_REGISTRATION.select { COMPETITION.eq(seed.competitionId) }).first()
+    val registrationId = UUID.randomUUID()
+    !COMPETITION_REGISTRATION.insert(
+        CompetitionRegistrationRecord(
+            id = registrationId,
+            eventRegistration = existing.eventRegistration,
+            competition = seed.competitionId,
+            club = existing.club,
+            name = "Boot 5",
+            createdAt = ROUND_PROGRESSION_SEED_TIME,
+            updatedAt = ROUND_PROGRESSION_SEED_TIME,
+            teamNumber = 5,
+        )
+    )
+    !COMPETITION_MATCH_TEAM.insert(
+        CompetitionMatchTeamRecord(
+            id = UUID.randomUUID(),
+            competitionMatch = seed.firstRoundMatchIds.first(),
+            competitionRegistration = registrationId,
+            startNumber = 3,
+            place = null,
+            createdAt = ROUND_PROGRESSION_SEED_TIME,
+            updatedAt = ROUND_PROGRESSION_SEED_TIME,
+        )
+    )
+    return registrationId
+}
+
+/**
+ * Macht aus dem Finale der Vorrichtung eines mit vier Setzplätzen, nach Einlauf gewertet
+ * (ASCENDING) - so bekommt auch ein im Vorlauf ausgeschiedenes Boot einen Setzplatz und steht im
+ * Finale als `out`-Platzhalter.
+ */
+fun TestComprehensionScope<JEnv>.widenFinalToFourSeats(seed: SeededRoundProgression) {
+    !COMPETITION_SETUP_MATCH.update(
+        f = { teams = 4 },
+        condition = { ID.eq(seed.secondRoundSetupMatchId) },
+    )
+    !COMPETITION_SETUP_ROUND.update(
+        f = { placesOption = CompetitionSetupPlacesOption.ASCENDING.name },
+        condition = { ID.eq(seed.secondRoundId) },
+    )
+    (3..4).forEach { seat ->
+        !COMPETITION_SETUP_PARTICIPANT.insert(
+            CompetitionSetupParticipantRecord(
+                id = UUID.randomUUID(),
+                competitionSetupMatch = seed.secondRoundSetupMatchId,
+                seed = seat,
+                ranking = seat,
+            )
+        )
+    }
+}

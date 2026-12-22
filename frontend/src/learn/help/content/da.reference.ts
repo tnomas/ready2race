@@ -177,7 +177,7 @@ export const incidents: HelpContent['incidents'] = {
         now: [
             'Læs beskeden i fanen ”[[event.competition.page.tabs.execution]]”.',
             'Indtast manglende resultater, og ophæv afklaringer.',
-            'Står to både på samme plads, tæller det som manglende placering: Beskeden nævner løb og plads. Indtast forskellige pladser i resultatet.',
+            'En delt plads stopper kun runden, hvis den afgør, hvem der går videre: Beskeden nævner løb og plads. Afgør det døde løb (målfoto, lodtrækning), og sæt pladserne manuelt i resultatet.',
             'Starter der kun én båd i et løb, mangler plads 1 også dér: Beskeden tilbyder ”[[event.competition.execution.soloMatches.name]]”.',
             'Er tilmeldingerne ikke færdiggjort: færdiggør dem under [[apps.areas.registrations]].',
             'Vælg derefter ”[[event.competition.execution.nextRound.create]]”.',

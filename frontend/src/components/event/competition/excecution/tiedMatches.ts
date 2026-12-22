@@ -1,30 +1,28 @@
-import {CompetitionMatchDto} from '@api/types.gen.ts'
+import {CompetitionMatchDto, TiedPlacesDto} from '@api/types.gen.ts'
 
 /**
- * Läufe, in denen sich Boote einen Platz teilen (Befund N-33 vom 22.12.2026): Die nächste Runde
- * verlangt in jedem Lauf die Plätze 1..n der gewerteten Boote
- * (`CompetitionExecutionService`, Grund `NOT_ALL_PLACES_SET`). Bei einem Gleichstand – 1., 2., 2. –
- * hat jedes Boot einen Platz, und doch fehlt die 3: Die Runde lässt sich nicht anlegen, und der
- * Satz „fehlende Platzierungen“ führt in die Irre. Die Durchführung nennt deshalb diese Läufe und
- * den geteilten Platz.
- *
- * Gewertet ist ein Boot, das fährt und nicht ausgeschieden ist (nicht abgemeldet, nicht `failed`).
+ * Gleichstand an der Rundengrenze (ADR-0140, Befund N-33 vom 22.12.2026): Ein geteilter Platz ist
+ * ein gültiges Ergebnis. Die nächste Runde hält er nur auf, wenn von ihm abhängt, wer dort startet
+ * – der Server nennt dann den Grund `TIED_PLACES` und in `tiedPlaces` Lauf und Platz. Diese Stelle
+ * ordnet die Angabe dem Lauf der aktuellen Runde zu, damit der Hinweis ihn beim Namen nennt; sie
+ * rechnet nicht selbst, welcher Gleichstand zählt.
  */
 export type TiedMatch = {
     match: CompetitionMatchDto
-    /** Die mehrfach vergebenen Plätze, aufsteigend. */
+    /** Die geteilten Plätze, von denen die nächste Runde abhängt, aufsteigend. */
     places: number[]
 }
 
-export function matchesWithTiedPlaces(matches: CompetitionMatchDto[]): TiedMatch[] {
+export function tiedMatchesOf(
+    tiedPlaces: TiedPlacesDto[] | undefined,
+    matches: CompetitionMatchDto[],
+): TiedMatch[] {
+    const byMatch = new Map((tiedPlaces ?? []).map(tied => [tied.matchId, tied.places]))
+    // In der Reihenfolge der Läufe, wie die Seite sie zeigt.
     return matches.flatMap(match => {
-        const seen = new Set<number>()
-        const tied = new Set<number>()
-        for (const team of match.teams) {
-            if (team.deregistered || team.failed || team.place == null) continue
-            if (seen.has(team.place)) tied.add(team.place)
-            seen.add(team.place)
-        }
-        return tied.size > 0 ? [{match, places: [...tied].sort((a, b) => a - b)}] : []
+        const places = byMatch.get(match.id)
+        return places && places.length > 0
+            ? [{match, places: [...places].sort((a, b) => a - b)}]
+            : []
     })
 }

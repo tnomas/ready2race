@@ -175,7 +175,7 @@ export const incidents: HelpContent['incidents'] = {
         now: [
             'Read the notice in the tab “[[event.competition.page.tabs.execution]]”.',
             'Enter missing results, resolve reviews.',
-            'Two boats on the same place count as a missing place: the notice names the race and the place. Enter different places in the result.',
+            'A shared place only blocks the round if it decides who advances: the notice names the race and the place. Decide the tie (photo finish, draw) and set the places by hand in the result.',
             'If only one boat starts in a race, place 1 is missing there too: the notice offers “[[event.competition.execution.soloMatches.name]]”.',
             'If the entries are not finalized: finalize them under [[apps.areas.registrations]].',
             'Then choose “[[event.competition.execution.nextRound.create]]”.',

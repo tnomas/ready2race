@@ -77,15 +77,13 @@ object AutoRoundProgressionLogic {
     /**
      * Ob in einem Lauf alle Plätze vergeben sind — dieselbe Bedingung wie in
      * `CompetitionExecutionService.checkRoundCreation`, der Prüfung hinter dem Knopf „Nächste Runde
-     * erstellen": die Plätze müssen die Folge `1..n` über alle Boote enthalten, die überhaupt
-     * gewertet werden. Abgemeldete, ausgeschiedene und ausgefallene Boote (DNF, Disqualifikation,
-     * Nichtantritt) zählen nicht mit — für sie kommt kein Ergebnis mehr. Für einen Lauf ganz ohne
-     * wertbares Boot ist die Bedingung damit trivial erfüllt: `1..0` ist die leere Folge.
+     * erstellen", und an derselben Stelle gerechnet ([RoundPlacesLogic.placesAreSet]): Jedes
+     * gewertete Boot hat einen Platz, ein Gleichstand (1, 2, 2) ist eine gültige Platzfolge.
+     * Abgemeldete, ausgeschiedene und ausgefallene Boote (DNF, Disqualifikation, Nichtantritt)
+     * zählen nicht mit. Ob ein Gleichstand die Folgerunde aufhält, prüft die Rundenanlage selbst
+     * (`TIED_PLACES`, ADR-0140) — die Automatik läuft dort hinein und legt dann nichts an.
      */
-    private fun placesAreSet(match: CompetitionMatchWithTeams): Boolean {
-        val scoring = match.teams.filter { !it.deregistered && !it.failed && !it.out }
-        return match.teams.map { it.place }.containsAll((1..scoring.size).toList())
-    }
+    private fun placesAreSet(match: CompetitionMatchWithTeams): Boolean = RoundPlacesLogic.placesAreSet(match)
 
     /**
      * Ob die Runde als Ganzes durch ist — die Bedingung, die die Folgerunde auslöst.

@@ -1055,6 +1055,9 @@ export type CompetitionDto = {
     roundsExisting?: boolean
 }
 
+/**
+ * TIED_PLACES: a tie is a valid sequence of places (1, 2, 2), but it holds the next round back where it would decide a seat of that round. The office resolves it by setting the places by hand.
+ */
 export type CompetitionExecutionCanNotCreateRoundReason =
     | 'ALL_ROUNDS_CREATED'
     | 'NO_ROUNDS_IN_SETUP'
@@ -1063,11 +1066,16 @@ export type CompetitionExecutionCanNotCreateRoundReason =
     | 'REGISTRATIONS_NOT_FINALIZED'
     | 'NOT_ENOUGH_TEAM_SPACE'
     | 'NOT_ALL_PLACES_SET'
+    | 'TIED_PLACES'
 
 export type CompetitionExecutionProgressDto = {
     rounds: Array<CompetitionRoundDto>
     canNotCreateRoundReasons: Array<CompetitionExecutionCanNotCreateRoundReason>
     isChallengeEvent: boolean
+    /**
+     * The matches of the current round in which a shared place decides a seat of the next round - the details of the reason TIED_PLACES (ADR-0140). Empty otherwise.
+     */
+    tiedPlaces: Array<TiedPlacesDto>
 }
 
 export type CompetitionForExportDto = {
@@ -1858,6 +1866,7 @@ export type ErrorCode =
     | 'EXECUTION_MATCH_RESULT_CHANGED'
     | 'EXECUTION_MATCH_IS_BYE'
     | 'EXECUTION_PLACES_NOT_CONTINUOUS'
+    | 'EXECUTION_TIED_PLACES'
     | 'EXECUTION_START_TIME_MANAGED_BY_SCHEDULE'
     | 'EXECUTION_RESET_BLOCKED_BY_NEXT_ROUND'
     | 'COMPETITION_EXECUTION_DUPLICATE_PLACES'
@@ -5662,6 +5671,14 @@ export type ThemeConfigDto = {
     backgroundColor: string
     customFont: CustomFontDto
     customLogo: CustomLogoDto
+}
+
+export type TiedPlacesDto = {
+    matchId: string
+    /**
+     * The places given more than once, ascending.
+     */
+    places: Array<number>
 }
 
 export type TimeCheckDto = {

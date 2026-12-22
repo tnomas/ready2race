@@ -38,7 +38,8 @@ import {
 } from '@mui/material'
 import {isResultChanged, standingOf, versionToSend} from './resultConflict.ts'
 import {soloMatchesWithoutResult} from './soloMatches.ts'
-import {matchesWithTiedPlaces} from './tiedMatches.ts'
+import {tiedMatchesOf} from './tiedMatches.ts'
+import {sharedPlacesWithDifferentTimes} from './resultPlaces.ts'
 import PendingReleaseNotice from './PendingReleaseNotice.tsx'
 import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
@@ -472,6 +473,10 @@ const CompetitionExecution = ({
         )
         if (isRequestNetworkError(error)) {
             feedback.error(t('common.error.network'))
+        } else if (error?.errorCode === 'EXECUTION_TIED_PLACES') {
+            // Zwischen Anzeige und Klick kam ein Gleichstand dazu: Der neu geladene Hinweis
+            // nennt Lauf und Platz.
+            feedback.error(t('event.competition.execution.nextRound.tiedError'))
         } else if (error) {
             feedback.error(t('event.competition.execution.nextRound.error'))
         } else {
@@ -512,9 +517,9 @@ const CompetitionExecution = ({
         rules: {
             validate: values => {
                 const validValues = values.filter(val => val.failed === false)
-                const duplicatePlaces = Array.from(groupBy(validValues, val => val.place))
-                    .filter(([val, items]) => items.length > 1 && val !== '')
-                    .map(([place]) => place)
+                // Ein geteilter Platz ist als totes Rennen erlaubt (gleiche Zeit oder keine) -
+                // dieselbe Regel wie am Server (ADR-0140).
+                const duplicatePlaces = sharedPlacesWithDifferentTimes(values)
                 // Teilergebnisse sind erlaubt: Zeilen ohne Platz und ohne Zeit bleiben offen und
                 // werden nicht übertragen. Nur eine komplett leere Eingabe ist sinnlos.
                 const neitherPlaceNorTimeFilled =
@@ -1094,9 +1099,9 @@ const CompetitionExecution = ({
     // Läufe mit nur einem Boot ohne Ergebnis halten die nächste Runde auf (Befund N-21): nennen
     // und mit einem Klick werten, statt jeden Lauf einzeln zu öffnen.
     const soloMatches = soloMatchesWithoutResult(currentRoundMatches ?? [])
-    // Gleichstand in einem Lauf (1., 2., 2.) hält die nächste Runde ebenso auf (Befund N-33): Jedes
-    // Boot hat einen Platz, der Satz „fehlende Platzierungen“ allein führte in die Irre.
-    const tiedMatches = matchesWithTiedPlaces(currentRoundMatches ?? [])
+    // Ein Gleichstand hält die nächste Runde nur auf, wenn von ihm abhängt, wer dort startet
+    // (ADR-0140, Befund N-33): Der Server nennt Lauf und Platz, der Hinweis sagt, was zu tun ist.
+    const tiedMatches = tiedMatchesOf(progressDto?.tiedPlaces, currentRoundMatches ?? [])
     const [scoringSolo, setScoringSolo] = useState(false)
     const scoreSoloMatches = () =>
         confirmAction(
@@ -1177,7 +1182,9 @@ const CompetitionExecution = ({
                   ? t('event.competition.execution.nextRound.reasons.notEnoughTeamSpace')
                   : reason === 'NOT_ALL_PLACES_SET'
                     ? t('event.competition.execution.nextRound.reasons.notAllPlacesSet')
-                    : ''
+                    : reason === 'TIED_PLACES'
+                      ? t('event.competition.execution.nextRound.reasons.tiedPlaces')
+                      : ''
     }
 
     return progressDto && sortedRounds ? (
@@ -1271,7 +1278,7 @@ const CompetitionExecution = ({
                                         {t('event.competition.page.tabs.registrations')}
                                     </InlineLink>
                                 )}
-                            {reason === 'NOT_ALL_PLACES_SET' &&
+                            {reason === 'TIED_PLACES' &&
                                 tiedMatches.map(tied => (
                                     <Box key={tied.match.id} sx={{mt: 1}}>
                                         {t('event.competition.execution.tiedMatches.hint', {

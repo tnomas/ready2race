@@ -306,30 +306,13 @@ object CompetitionExecutionService {
 
                 // --- Collect current round data
 
-                val currentRoundMatches = currentRound.setupMatches
-                    .sortedBy { it.weighting }
-                    .map { setupMatch ->
-                        setupMatch to currentRound.matches.find { match -> match.competitionSetupMatch == setupMatch.id }
-                    }
                 val nextRoundSetupMatches =
                     nextRound!!.setupMatches.sortedBy { it.weighting }
 
-                val currentRoundOutcomes =
-                    getSeedingList(
-                        currentRoundMatches.map { it.second?.teams?.size },
-                        nextRoundSetupMatches.sumOf { it.teams ?: 0 }
-                    )
-
+                // Ein Rundenergebnis fehlt nur, wenn ein Lauf voller ist, als die Rechnung
+                // hergibt - das war schon immer ein Defekt und bleibt einer.
                 val currentTeamsWithOutcome =
-                    currentRoundMatches.filter { it.second != null }.mapIndexed { matchIdx, match ->
-                        match.second!!.teams
-                            .sortedWith(compareBy<CompetitionMatchTeamWithRegistration> { team ->
-                                team.place ?: Int.MAX_VALUE
-                            }.thenBy { team -> team.startNumber }) // This is required for teams that are deregistered but would still move on to the next round (f.e. losers bracket / both teams deregistered)
-                            .mapIndexed { teamIdx, team ->
-                                team to currentRoundOutcomes[matchIdx][teamIdx]
-                            }
-                    }.flatten()
+                    teamsWithRoundOutcome(currentRound, nextRound).map { (team, outcome) -> team to outcome!! }
 
                 // --- Create next round
 
@@ -515,6 +498,9 @@ object CompetitionExecutionService {
                 registrations,
             )
 
+            // Welche Läufe und Plätze der Grund TIED_PLACES meint - die Oberfläche nennt sie.
+            val tiedPlaces = !tiedPlacesBlockingNextRound(currentAndNextRound.first, currentAndNextRound.second)
+
             val sortedRounds = sortRounds(setupRounds)
 
             val event = !EventRepo.get(eventId).orDie().onNullFail { EventError.NotFound }
@@ -554,7 +540,8 @@ object CompetitionExecutionService {
                     CompetitionExecutionProgressDto(
                         rounds = it,
                         canNotCreateRoundReasons,
-                        isChallengeEvent = event.challengeEvent!!
+                        isChallengeEvent = event.challengeEvent!!,
+                        tiedPlaces = tiedPlaces,
                     )
                 )
             }
@@ -646,6 +633,70 @@ object CompetitionExecutionService {
         return sortedRounds
     }
 
+    /**
+     * Das Rundenergebnis ("roundOutcome") je Lauf-Team der aktuellen Runde - die Zahl, über die
+     * die Rundenanlage ein Boot auf einen Setzplatz der Folgerunde abbildet (`seed` des
+     * Setup-Platzes). Innerhalb eines Laufs zählt der Platz, bei gleichem oder fehlendem Platz die
+     * Startnummer; genau deshalb darf ein Gleichstand keinen Setzplatz berühren
+     * ([RoundPlacesLogic.tiesTouchingNextRound]).
+     *
+     * `null`, wenn die Verteilung für diesen Platz kein Ergebnis hergibt. Die Rundenanlage und die
+     * Prüfung davor rufen beide hier, damit sie nie verschieden rechnen.
+     */
+    internal fun teamsWithRoundOutcome(
+        currentRound: CompetitionSetupRoundWithMatches,
+        nextRound: CompetitionSetupRoundWithMatches,
+    ): List<Pair<CompetitionMatchTeamWithRegistration, Int?>> {
+        val currentRoundMatches = currentRound.setupMatches
+            .sortedBy { it.weighting }
+            .map { setupMatch ->
+                setupMatch to currentRound.matches.find { match -> match.competitionSetupMatch == setupMatch.id }
+            }
+
+        val currentRoundOutcomes =
+            getSeedingList(
+                currentRoundMatches.map { it.second?.teams?.size },
+                nextRound.setupMatches.sumOf { it.teams ?: 0 }
+            )
+
+        return currentRoundMatches.filter { it.second != null }.mapIndexed { matchIdx, match ->
+            match.second!!.teams
+                .sortedWith(compareBy<CompetitionMatchTeamWithRegistration> { team ->
+                    team.place ?: Int.MAX_VALUE
+                }.thenBy { team -> team.startNumber }) // This is required for teams that are deregistered but would still move on to the next round (f.e. losers bracket / both teams deregistered)
+                .mapIndexed { teamIdx, team ->
+                    team to currentRoundOutcomes.getOrNull(matchIdx)?.getOrNull(teamIdx)
+                }
+        }.flatten()
+    }
+
+    /**
+     * Die Gleichstände der aktuellen Runde, die das Regattabüro auflösen muss, bevor die nächste
+     * Runde entsteht (ADR-0140). Leer, solange es keine aktuelle oder keine nächste Runde gibt.
+     */
+    fun tiedPlacesBlockingNextRound(
+        currentRound: CompetitionSetupRoundWithMatches?,
+        nextRound: CompetitionSetupRoundWithMatches?,
+    ): App<Nothing, List<TiedPlacesDto>> = KIO.comprehension {
+        if (currentRound == null || nextRound == null) return@comprehension KIO.ok(emptyList())
+        // Erst die billige Frage: Ohne geteilten Platz braucht es die Setzplätze nicht.
+        val anyTie = currentRound.matches.any { match ->
+            RoundPlacesLogic.scoringTeams(match).mapNotNull { it.place }.let { it.size != it.distinct().size }
+        }
+        if (!anyTie) return@comprehension KIO.ok(emptyList())
+
+        val seeds = !CompetitionSetupParticipantRepo.get(nextRound.setupMatches.map { it.id }).orDie()
+            .map { participants -> participants.mapNotNull { it.seed }.toSet() }
+
+        KIO.ok(
+            RoundPlacesLogic.tiesTouchingNextRound(
+                matches = currentRound.matches,
+                outcomeByTeam = teamsWithRoundOutcome(currentRound, nextRound).associate { (team, outcome) -> team.id to outcome },
+                nextRoundSeeds = seeds,
+            )
+        )
+    }
+
     private fun checkRoundCreation(
         failOnError: Boolean,
         rounds: List<CompetitionSetupRoundWithMatches>,
@@ -694,13 +745,17 @@ object CompetitionExecutionService {
 
         } else {
 
-            val placesAreMissing = currentRound.matches.any { match ->
-                !match.teams.map { it.place }
-                    .containsAll((1..match.teams.filter { !it.deregistered && !it.failed && !it.out }.size).toList())
-            }
+            val placesAreMissing = currentRound.matches.any { match -> !RoundPlacesLogic.placesAreSet(match) }
 
             if (placesAreMissing)
                 reasons.add(CompetitionExecutionCanNotCreateRoundReason.NOT_ALL_PLACES_SET to CompetitionExecutionError.NotAllPlacesSet)
+
+            // Ein Gleichstand ist eine gültige Platzfolge (1, 2, 2). Er hält die Runde nur auf, wo
+            // er über einen Setzplatz der Folgerunde entscheiden würde - das entscheidet das
+            // Regattabüro im Ergebnisdialog, nicht die Startnummer (ADR-0140).
+            val tied = !tiedPlacesBlockingNextRound(currentRound, nextRound)
+            if (tied.isNotEmpty())
+                reasons.add(CompetitionExecutionCanNotCreateRoundReason.TIED_PLACES to CompetitionExecutionError.TiedPlaces(tied))
         }
 
         if (failOnError && reasons.isNotEmpty()) {
@@ -2486,7 +2541,58 @@ object CompetitionExecutionService {
             }
 
 
-        return roundsWithTeamsToPlaces.flatten()
+        return closePlaceGaps(withReasonOfElimination(setupRounds, roundsWithTeamsToPlaces.flatten()))
+    }
+
+    /**
+     * Ein Boot, das in einer früheren Runde ausschied (DNF, DSQ, DNS) und in der Folgerunde nur
+     * noch als `out`-Platzhalter auf einem Setzplatz steht, trägt den Grund an der Zeile der Runde
+     * des Ausscheidens - der Platzhalter kennt ihn nicht. Die Platzierung liest die letzte Zeile
+     * des Boots; ohne diesen Schritt stand ein disqualifiziertes Boot ohne Grund in der Liste,
+     * während DNF und DNS ihren trugen (Befund N-36 vom 22.12.2026).
+     */
+    internal fun withReasonOfElimination(
+        setupRounds: List<CompetitionSetupRoundWithMatches>,
+        places: List<TeamPlacement>,
+    ): List<TeamPlacement> {
+        // Die Runden sind sortiert: die spätere Zeile gewinnt.
+        val failedRowByRegistration = setupRounds
+            .flatMap { round -> round.matches.flatMap { it.teams } }
+            .filter { it.failed }
+            .associateBy { it.competitionRegistration }
+
+        return places.map { placement ->
+            val team = placement.team
+            if (team.out && !team.failed && !team.deregistered) {
+                failedRowByRegistration[team.competitionRegistration]
+                    ?.let { placement.copy(team = team.copy(failed = true, failedReason = it.failedReason)) }
+                    ?: placement
+            } else placement
+        }
+    }
+
+    /**
+     * Die eine Zählung der Plätze (ADR-0140): Ein Boot ohne Wertung - abgemeldet, ausgeschieden,
+     * Platzhalter - zählt für die Plätze der anderen nicht mit. Die Rundenlogik oben rechnet mit
+     * allen Booten einer Runde und vergab deshalb „Platz 5“ an das beste Boot hinter einem Finale
+     * mit vier Startern, von denen eines nicht ins Ziel kam; Ergebnisliste und Platzierungsansicht
+     * zählten dasselbe Boot als Viertes (Befund N-35 vom 22.12.2026).
+     *
+     * Gezählt wird an derselben Stelle wie überall, [RatingCategoryRanking.groupAndRank], hier über
+     * das ganze Feld ohne Trennung nach Wertungskategorie: Gleichstände bleiben und reißen danach
+     * eine Lücke, bei Wertung je Partie zählt jede Partie für sich. Boote ohne Wertung behalten
+     * ihren rechnerischen Platz - er ordnet sie nur noch untereinander und wird nie angezeigt.
+     */
+    internal fun closePlaceGaps(places: List<TeamPlacement>): List<TeamPlacement> {
+        val placeByTeam = RatingCategoryRanking.groupAndRank(
+            items = places,
+            category = { null },
+            place = { it.place.takeUnless { _ -> it.unranked } },
+            tieBreak = { it.team.startNumber },
+            subgroup = { it.matchWeighting },
+        ).flatMap { it.entries }.associate { it.item.team.id to it.categoryPlace }
+
+        return places.map { placement -> placeByTeam[placement.team.id]?.let { placement.copy(place = it) } ?: placement }
     }
 
     /**

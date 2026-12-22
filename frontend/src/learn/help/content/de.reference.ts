@@ -174,7 +174,7 @@ export const incidents: HelpContent['incidents'] = {
         now: [
             'Den Hinweis im Reiter „[[event.competition.page.tabs.execution]]“ lesen.',
             'Fehlende Ergebnisse eintragen, Klärungen aufheben.',
-            'Stehen zwei Boote auf demselben Platz, gilt das als fehlende Platzierung: Der Hinweis nennt Lauf und Platz. Im Ergebnis verschiedene Plätze eintragen.',
+            'Ein geteilter Platz hält die Runde nur auf, wenn von ihm abhängt, wer weiterkommt: Der Hinweis nennt Lauf und Platz. Gleichstand entscheiden (Zielfoto, Los) und im Ergebnis die Plätze von Hand setzen.',
             'Startet in einem Lauf nur ein Boot, fehlt auch dort Platz 1: Der Hinweis bietet „[[event.competition.execution.soloMatches.name]]“ an.',
             'Sind die Meldungen nicht fixiert: unter [[apps.areas.registrations]] fixieren.',
             'Danach „[[event.competition.execution.nextRound.create]]“.',
