@@ -348,3 +348,99 @@ frieren dann ein, Bildschirmfotos von Dialogen taugen nichts; geprüft wurde in 
 | R-43 | Einstieg „Meine Einsätze“ ist da; Inhalt nicht geprüft |
 | R-44 | erledigt: „Code von Hand eingeben“; siehe N-24 |
 | R-9, R-29, R-35, R-36, R-41, R-42 | nicht nachgeprüft |
+
+## Zweiter Durchlauf (22.12.)
+
+Gespielt an einer Kopie der Generalprobe („L Zweiter Durchlauf (Test)“, Testveranstaltung, Tage 22./23.12., mit
+Meldungen dupliziert) im Browser, wo nicht anders vermerkt. Öffentliche Sicht, Kasse und Vereinssicht an der echten
+„Generalprobe 22.12.“, weil eine Testveranstaltung nie öffentlich ist und keinen Rechnungslauf hat. „Gesehen“ heißt:
+in der laufenden App am Bildschirm gelesen (`document.visibilityState` war `visible`); „per API“ heißt: nur die
+Antwort des Servers gelesen. Befunde laufen ab N-26 weiter. Die Backend-Befunde L-1 bis L-7 stehen mit Route, Rumpf
+und Antwort im Bericht der Nachtschicht und sind hier nur genannt.
+
+### Regression der Renntag-Korrekturen (ADR-0138)
+
+| Teil | Gesehen | Befund |
+|---|---|---|
+| Start nachtragen (Leitstand › Ergebnisse) | Dialog; leer, „abc“, „4:45“, Uhrzeit nach der ersten Zielzeit, Uhrzeit in der Zukunft je mit eigenem Satz abgelehnt; gültige Uhrzeit mit Grund rechnet die drei Zielzeiten sofort | N-31 |
+| Beenden und „Wieder öffnen“ (Dashboard) | Rückfrage im Klartext, Hinweis „Versehentlich?“, Lauf steht wieder unter „Läuft“ | – |
+| „Beenden zurücknehmen“ bei bestehender Folgerunde | Die ältere Runde bietet es nicht mehr an, ebenso „Ergebnis eintragen“ | N-40 |
+| Zwei Fenster am selben Lauf | Dialog offen, zweites Speichern per API; der Dialog meldet „Inzwischen geändert“, nennt den Stand am Lauf, behält die Eingabe; zweites Speichern schreibt | – |
+| Enger Zieleinlauf, Gleichstand | Plätze 1/2/2 bei gleicher Zeit; nächste Runde gesperrt | N-33 |
+| DNS, DNF, DSQ | im Dialog je ohne Platz; Folgerunde ohne diese Boote | N-34, N-36 |
+| Freigabe | je Lauf und „Alle 7 freigeben“ mit Rückfrage; Board und öffentliche Liste vorher „Noch kein Ergebnis“ bzw. „Ergebnis folgt“, Sprecher „nicht freigegeben“; danach Plätze, DNF „–“, abgemeldetes Boot am Ende | – |
+| Ergebnis-PDF | heruntergeladen, neun Seiten gelesen, eine als Bild angesehen | N-35, N-37, N-38 |
+
+### Bisher nicht gespielte Teile
+
+| Teil | Gesehen | Nicht gesehen | Befund |
+|---|---|---|---|
+| Duplizieren | Dialog, Kopie mit Meldungen, Landung auf der Startseite der Kopie | – | N-26, N-27 |
+| Ummeldung | nach der Rundenanlage: Dialog, Lauf und Posten zeigen die neue Person | **vor** der Rundenanlage (in der Kopie hatte am Ende jeder Wettkampf Runden) | – |
+| Abmeldung nach Rundenanlage | Zeile „Abgemeldet (Grund)“, Lauf „1 abgemeldet“, Boot am Ende ohne Platz | Zurücknehmen | N-29, N-30 |
+| Wertungskategorien | Reiter Platzierungen mit eigenen Abschnitten, PDF getrennt | – | – |
+| Materialvermietung | Anfrage (per API), Entscheidung, Warteliste, Zuteilung, Stück am Lauf („abweichend“) in Durchführung und Dashboard | Konfliktanzeige nach der Rundenanlage, Schaden, Nachrücken der abgemeldeten Meldung | N-28 |
+| Nachmeldung, Rechnungen | Vereinskarte „175,00 € regulär + 35,00 € nachgemeldet“; Kasse mit Zustandssatz, drei Rechnungen, Menü „Rechnungen erstellen“ mit beiden Arten und ihrem Sperrgrund | Nachmelde-Rechnungslauf (Nachmeldeschluss lief noch), Rechnungs-PDF, Mail | – |
+| Büroprüfung | „Manuell prüfen …“: zwei Personen abgehakt, Haken an der Person danach grün | Abgleich per Datei, Protokoll, Export | N-41 |
+| Check-in | Eintrag von Hand mit Pflichtbegründung, Verlauf und Änderungsverlauf | Scan mit Band in der Helfer-App | N-42 |
+| Zeitplan, Generalprobe | Band „Jetzt“, Zeitplan; „Zeitplan proben“: Aufruf üben, Start simulieren, Übungsuhr | Verschieben von Läufen | N-32 |
+| Urkunden | Siegerurkunden: Dialog, PDF gelesen | Teilnahmeurkunden (gibt es nur bei einer Challenge, das ist die Ursache von `CERTIFICATE_NO_RESULTS`, Backend L-7) | – |
+| Siegerehrungsbogen | Dialog, PDF sieben Seiten gelesen | Ausdruck | – |
+| Daten (Export/Import) | Seite beim Ausrichter, Dialog „Daten exportieren“ bis Schritt 1 | Export und Import selbst (brauchen ein WebDAV-Ziel) | – |
+| Regie | Probemodus ein (Rückfrage), Phase „Einlauf“: Programm und Uhr „ON AIR“; Szene über „Link für Wirecast“ geöffnet: Uhr läuft; Probemodus wieder aus | übrige Phasen, echte Daten auf der Bühne, Wirecast | – |
+| Posten in der Helfer-App | Veranstaltung, Posten Ziel, zwei Zeiten durch Antippen der Boote, „2/2 im Ziel“ | ohne Netz, Zeit ohne Zuordnung | N-39 |
+| Mein Event per Konto | Übersicht der eigenen Person, Ergebnisse ohne Code | – | – |
+
+### Rahmen
+
+- **N-19 (behoben, 4b7b16e08):** Eine Seite ohne Recht führt weiter auf die Übersicht, sagt das aber in einer
+  Einblendung. Gesehen mit einem Vereinskonto am Leitstand und an der Plattform, und mit der Leitung an „Daten“.
+- **N-20 (behoben bis auf einen Rest, 4b7b16e08):** Nach abgelaufener Sitzung steht auf der Anmeldeseite, was
+  geschehen ist und dass es danach auf derselben Seite weitergeht; die Adresse trägt den Rückweg. Offen: Die
+  Einblendung in der alten Seite verschwindet beim Seitenwechsel sofort wieder; begonnene Eingaben gehen weiter
+  verloren (die Hilfe sagt das). Die Anmeldung selbst wurde nicht gespielt.
+
+### Hilfe als Neuling
+
+Wörtlich befolgt: „Meldungen und Nachweise prüfen“, „Nachmelden, ummelden, abmelden“, „Als Verein melden“ (nur
+gelesen und mit der Karte verglichen), „Einen Lauf durch den Regattatag führen“, „Ergebnisse eintragen“,
+„Ergebnisse freigeben“, „Folgerunden anlegen“, „Das Schiedsrichter-Dashboard“, „Einen Zeitnahme-Posten besetzen“
+(ohne Scharfschalten), „Das Sprecher-Board“, „Livestream: Szenen und Regie“, „Rechnungen erstellen“, „Ergebnisse,
+Urkunden und Listen“, „Mein Event“, dazu die Störfälle „Start nicht erfasst“, „versehentlich beendet“, „nächste
+Runde lässt sich nicht anlegen“, „Kein Zugriff“, „Anmeldung abgelaufen“. Vier Stellen stimmten nicht und sind in
+de, en und da berichtigt (66f1c6bf9): Nachweise abhaken (es gibt keinen Haken je Person, der Weg ist „Manuell
+prüfen …“), Teilnahmeurkunden (nur Challenge), Gleichstand als Sperrgrund, Verhalten ohne Recht. Nicht geprüft:
+Helfer-App mit Band, Geräte verbinden, Boards einrichten, alle Anleitungen für Ausrichter und Plattform.
+
+### Befunde
+
+| Nr. | Schwere | Befund | Stand |
+|---|---|---|---|
+| N-26 | hinderlich | Eine Kopie mit Meldungen trägt Meldungsnummern, gilt aber als „nicht fixiert“; zwei Seiten widersprechen sich | Backend (L-2), dort bearbeitet; nicht nachgeprüft |
+| N-27 | hinderlich | Testveranstaltung: Startseite sagt „Meldung offen“, das Meldeformular ist geschlossen; Vereine sehen sie nicht | Backend (L-1), dort bearbeitet; nicht nachgeprüft |
+| N-28 | hinderlich | Zuteilung bietet ein schon vergebenes Stück ohne Kennzeichen an; zwei Boote eines Wettkampfs bekamen dasselbe Stück, die Seite sagt „keine Konflikte“ | offen |
+| N-29 | hinderlich | Wettkampf › Meldungen verweist nach der Rundenanlage auf „Abmelden in der Zeile“; solange der Meldezeitraum läuft, gibt es dort weder Löschen noch Abmelden | offen |
+| N-30 | klein | Leitstand › Ergebnisse führt ein abgemeldetes Boot ohne Kennzeichen | offen |
+| N-31 | klein | Leitstand-Spalte „Effektiv“ zeigt drei verschiedene Zeiten als 4:00.0 | offen |
+| N-32 | klein | Lauftitel doppelt („Finale · Finale“) im Zeitplan, Band, Dashboard, Ergebnissen | behoben, 34c12487e |
+| N-33 | falsch, Renntag | Gleichstand sperrt die nächste Runde, die Automatik legt still nichts an, die Meldung spricht von fehlenden Platzierungen | Hinweis mit Lauf und Platz, 4e81a4823; Ursache im Backend offen (L-4) |
+| N-34 | falsch, Renntag hoch | Lauf mit einem Platzhalter eines ausgeschiedenen Boots: jedes Speichern im Ergebnisdialog endet mit „Inzwischen geändert“ | Notbremse im Dialog (zweites Speichern schreibt), 4e81a4823; Ursache im Backend offen (L-5) |
+| N-35 | falsch | Platzierungen: Reiter zeigt Platz 5, das Ergebnis-PDF für dasselbe Boot „4.“ | offen, Backend (L-6) |
+| N-36 | klein | Disqualifiziertes Boot steht in den Platzierungen ohne Grund, DNF und DNS mit | offen, Backend (L-6) |
+| N-37 | Frage | Ergebnis-PDF lässt Boote ohne Wertung ganz weg | offen |
+| N-38 | Frage | Das interne Ergebnis-PDF enthält nicht freigegebene Läufe ohne Kennzeichen | offen, Entscheidung |
+| N-39 | klein | Helfer-App: „Im Betrieb“ listet eine Veranstaltung nicht, deren erster Tag heute ist | offen, nicht untersucht |
+| N-40 | hinderlich | Ältere Runde: „Ergebnis eintragen“ und „Beenden zurücknehmen“ fehlen ohne ein Wort | Satz unter dem Rundentitel, e72b90b79 |
+| N-41 | hinderlich | Die Hilfe versprach einen Haken je Person in „Teilnehmende“; den gibt es nicht | Hilfe berichtigt, 66f1c6bf9 |
+| N-42 | klein | Eintrag von Hand: Das Zeitfeld hieß „Letzter Scan am“ | heißt „Zeitpunkt“, 66f1c6bf9 |
+| N-43 | klein | Wettkampf › Meldungen: Das Kennzeichen „Meldungsnr. 4“ ist bei 1200 px Breite zu „Meldung…“ gekürzt, die Zahl fehlt | offen |
+| N-44 | klein | Zeiten uneinheitlich: von Hand eingetragene stehen als „0:03:31.0“ neben „3:34.0“ | offen |
+| N-45 | klein | Start nachgetragen, ohne den Lauf je aufzurufen: Sprecher führt ihn als „Anstehend“, das Band „Jetzt“ gar nicht | offen, Randfall |
+
+### Offene Handtests aus diesem Durchlauf
+
+- Anmeldung nach abgelaufener Sitzung: Führt sie wirklich auf die Seite zurück?
+- Ummeldung vor der Rundenanlage; Abmeldung zurücknehmen.
+- Nachmelde-Rechnungslauf nach dem Nachmeldeschluss, Rechnungs-PDF, Mail.
+- Regie: die übrigen Phasen des Probemodus und die Bühne mit echten Daten in Wirecast.
+- Der Satz der älteren Runde (N-40) am Tablet des Stegs.
