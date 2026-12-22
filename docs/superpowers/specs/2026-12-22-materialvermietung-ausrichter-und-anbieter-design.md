@@ -1,6 +1,6 @@
 # Materialvermietung: Ausrichter meldet Bedarf, Anbieter sagt zu – Design
 
-Stand 22.12.2026, Entwurf zur Entscheidung (ADR-0142, Status offen). Nichts davon ist gebaut.
+Stand 22.12.2026, entschieden (ADR-0142).
 
 ## 1. Anlass
 
@@ -38,7 +38,7 @@ Drei Rollen, ein Weg:
    Angebote legt der Anbieter weiter selbst an; sie gelten sofort.
 4. **Vereine fragen an, der Anbieter entscheidet und teilt zu** – unverändert.
 5. **Der Ausrichter sieht alles, was seine Veranstaltung betrifft** (Angebote, Anfragen, Zuteilungen, Schäden),
-   lesend. Entscheiden und Zuteilen bleibt beim Anbieter: Es ist sein Material.
+   und darf im Zweifel selbst entscheiden und zuteilen (Abschnitt 9).
 
 Der Anbieter bleibt ein Gegenstand der Plattform und ist für viele Veranstaltungen vieler Ausrichter tätig; seine
 Flotte gibt es einmal.
@@ -135,23 +135,27 @@ Testveranstaltung reisen sie mit ihrem Zustand, damit sich proben lässt.
 | 1 | Lesende Sicht des Ausrichters (App, Angebote), ein Einstieg in den Einstellungen, Satz zur Rollenteilung, Liste des Anbieters mit Datum und offener Arbeit | nein |
 | 2 | Bedarf melden und zusagen (`material_offer.status`/`origin`), Mails dazu | ja |
 | 3 | Einladung mit Zusage (`event_has_material_provider.status`), Mail, Duplizieren nach Abschnitt 7 | ja |
-| 4 | Neue Anbieter und Materialarten ohne Betreiber (siehe offene Fragen) | offen |
+| 4 | Neue Anbieter durch den Ausrichter, Materialarten durch Ausrichter und Anbieter, Abrechnungs-Export, Schäden mit Fotos und Entscheiden/Zuteilen für den Ausrichter (Abschnitt 9) | ja |
 
 Jede Stufe ist für sich nutzbar. Stufe 1 behebt schon, dass der Ausrichter nichts sieht.
 
-## 9. Offene Fragen
+## 9. Entschieden am 22.12.2026
 
-1. **Neuer Anbieter:** Darf ein Ausrichter einen Anbieter, den es auf der Plattform noch nicht gibt, selbst anlegen
-   (Name, Kontaktadresse; der Kontakt bekommt einen Link und legt sein Konto an), oder bleibt das beim Betreiber?
-   Vorschlag: selbst anlegen, sichtbar zunächst nur für diesen Ausrichter und die Betreiber, bis der Kontakt
-   bestätigt hat; Betreiber führen Dubletten zusammen.
-2. **Materialarten:** Bleiben sie ein Katalog der Plattform, den nur der Betreiber pflegt? Vorschlag: Anbieter dürfen
-   Arten anlegen (es ist ihr Material), Ausrichter wählen aus dem Katalog; der Betreiber räumt auf.
-3. **Preis:** Bleibt er ein freier Text ohne Abrechnung (ADR-0109), auch wenn der Ausrichter eine Preisvorstellung
-   nennt? Vorschlag: ja.
-4. **Sicht des Ausrichters auf Schäden:** lesen ja, mit Fotos? Vorschlag: Liste ohne Fotos.
-5. **Darf der Ausrichter im Notfall selbst entscheiden und zuteilen** (Anbieter am Regattatag nicht erreichbar)?
-   Vorschlag: nein; der Betreiber kann es mit dem plattformweiten Recht.
+1. **Neuer Anbieter:** Ein Ausrichter legt einen Anbieter, den es auf der Plattform noch nicht gibt, selbst an (Name,
+   Kontaktadresse). Der Kontakt bekommt einen Link und legt sein Konto an bzw. verbindet ein bestehendes. Bis dahin
+   ist der Anbieter nur für diesen Ausrichter und die Betreiber sichtbar; Betreiber führen Dubletten zusammen.
+2. **Materialarten:** Der Katalog bleibt einer für die ganze Plattform; anlegen dürfen Betreiber, Anbieter und
+   Ausrichter (UPDATE EVENT bzw. UPDATE TEMPLATE beim Ausrichter). Ändern und löschen darf, wer die Art angelegt hat,
+   solange niemand sonst sie nutzt, sonst der Betreiber.
+3. **Abrechnung:** Das System rechnet nicht ab und schreibt keine Rechnungen. Es bietet einen Export (CSV) je
+   Veranstaltung und Anbieter: bestätigte Anfragen mit Verein, Meldung, Art, Stück, Preisangabe und Tagen, als
+   Grundlage für die Rechnung des Anbieters. Der Preis bleibt dafür ein Text; ein optionaler Betrag je Tag
+   (`price_per_day`, Zahl) macht den Export rechenbar.
+4. **Schäden:** Der Ausrichter sieht die Schäden seiner Veranstaltung mit Fotos.
+5. **Der Ausrichter darf entscheiden und zuteilen:** Anfragen entscheiden, Stücke zuteilen, Ausnahmen je Lauf und
+   „Vergabe geschlossen“ stehen an seiner Veranstaltung auch dem Ausrichter offen (UPDATE EVENT im Kontext). Jede
+   solche Handlung nennt in der Oberfläche, wer sie vorgenommen hat (Ausrichter oder Anbieter); die Flotte und die
+   Schadensakte selbst pflegt weiter nur der Anbieter. Abschnitt 4 gilt mit dieser Erweiterung.
 
 ## 10. Tests und Abnahme
 
