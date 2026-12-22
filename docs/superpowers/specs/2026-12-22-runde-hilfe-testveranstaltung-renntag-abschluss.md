@@ -1,0 +1,133 @@
+# Abschluss der Runde 21./22.12.2026: Testveranstaltung, Hilfe, Ebenen, Renntag
+
+Zweig `claude/ready2race-improvements-ux-4ba43e`, Ausgangspunkt `9cde185b0`. Dieses Dokument sagt, was die Runde
+gebaut hat, was davon in der laufenden App gesehen wurde, was offen ist und was entschieden werden muss. Der
+Durchlauf der Regatta steht im [Protokoll](2026-12-21-regatta-durchlauf-protokoll.md) (Befunde N-1 bis N-45).
+
+Stand der Prüfung am Endstand: Backend `Tests run: 2290, Failures: 0, Errors: 0, Skipped: 0`; Frontend `tsc -b` ohne
+Fehler, Lint `72 problems (0 errors, 72 warnings)`, `Test Files 287 passed (287)`, `Tests 3357 passed (3357)`,
+Build erfolgreich, generierter Client ohne Diff.
+
+## 1. Was gebaut wurde
+
+| Thema | Ergebnis | Entscheidung |
+|---|---|---|
+| Testveranstaltung und Duplizieren | Veranstaltung serverseitig duplizieren (`POST /event/{id}/duplicate`), wahlweise als Testveranstaltung und mit Meldungen; eine Testveranstaltung wird nie öffentlich, erzeugt keine Rechnungen, verschickt keine Mails und ist mit allen Daten löschbar; das Regattabüro kann in ihr melden; Kennzeichnung eines Testsystems über `INSTANCE_LABEL` | ADR-0135, ADR-0139, [Spec](2026-12-21-testveranstaltung-duplizieren-design.md) |
+| Übungsregatta | entfernt; die Generalprobe des Zeitplans bleibt | ADR-0136 |
+| Meldung | Regattabüro meldet für einen Verein („Für einen Verein melden“, `?clubId=`) und bearbeitet Meldungen; leere Meldung lässt sich nicht mehr anlegen, wo sie nicht mehr löschbar wäre; eine Person nur einmal je Boot; Nachmeldung nur, wo erlaubt; Entwurf des Meldeassistenten gehört dem Konto und verschwindet beim Abmelden | – |
+| Hilfe | Hilfe-Zentrum `/help` und Schublade hinter dem Fragezeichen: 15 Rollen, 44 Anleitungen, 16 Störfälle, 11 Checklisten zum Drucken, Glossar, häufige Fragen; in de, en, da; Hilfe in der Helfer-App (`/app/hilfe`) | ADR-0136 |
+| Ebenen | Jede Seite der Verwaltung nennt ihre Ebene (Plattform, Ausrichter, Veranstaltung); Seite „Die drei Ebenen“ (`/structure`); Rechnungen im Bereich „Ausrichter“; die Wörter „global“, „System“, „Installation“ sind aus der Oberfläche verschwunden | ADR-0137, [Spec](2026-12-21-ebenen-plattform-ausrichter-veranstaltung.md) |
+| Renntag | Start nachtragen; Schiedsrichter nimmt „Beenden“ selbst zurück; Ergebnis speichern prüft den Stand (zweites Fenster bekommt 409 statt still zu überschreiben); Rang nach voller Messauflösung; DNF/DSQ/DNS ohne Platz; Ergebnisse gesammelt freigeben; ein abgewiesener Bildschirm kommt von selbst zurück | ADR-0138, ADR-0140, Regeln in `AGENTS.md` Abschnitt 4 |
+| Gleichstand und Platzierungen | Ein Gleichstand hält die nächste Runde nur auf, wenn er die Rundengrenze berührt (Grund `TIED_PLACES`, das Regattabüro setzt die Plätze von Hand); Plätze werden an einer Stelle lückenlos gezählt (Reiter und PDF stimmen überein); die Ergebnisliste führt Boote ohne Wertung am Ende mit Grund und kennzeichnet offene Freigaben; ein Boot in Läufen lässt sich in jeder Meldephase abmelden; die Material-Zuteilung nennt, bei wem ein Stück schon steht | ADR-0140 |
+| Oberflächen je Rolle | Verein (Zustandskarte, „Am Renntag“), Regattabüro (Vorbereitungsschritte, Kasse, Stand je Wettkampf), Publikum und Athlet:innen (Einstieg, Mein Event, Einladung), Helfer-App, Anzeigen (Board-Vorlagen), Sprecher, Regie, Materialanbieter | – |
+| Rahmen | Fehlendes Recht und abgelaufene Sitzung sagen, was geschehen ist; Lauftitel ohne Dopplung | – |
+| Sprachen | Englisch und Dänisch auf ein Wort je Sache gebracht, Richtschnur `docs/glossar-uebersetzung.md` | – |
+
+Migrationen der Runde: `V202612212300__testveranstaltung.sql`, `V202612220100__zeitnahme_start_nachtragen.sql`.
+
+## 2. Was in der laufenden App gesehen wurde
+
+Zwei Durchläufe einer vollständigen Regatta (Vorbereitung, Meldung, Planung, Renntag, Störfälle, Danach), jede
+Handlung in der Rolle, die sie im Betrieb ausführt; Einzelheiten im Protokoll. Im zweiten Durchlauf gesehen:
+Duplizieren; Start nachtragen mit Fehlerfällen; Beenden zurücknehmen; zwei Fenster am selben Lauf; Gleichstand;
+DNS/DNF/DSQ; Freigabe einzeln und gesammelt mit Board, Sprecher und öffentlicher Sicht davor und danach;
+Ergebnis-PDF; Ummeldung und Abmeldung nach der Rundenanlage; Wertungskategorien; Material bis zum Stück am Lauf;
+Büroprüfung von Hand; Check-in von Hand; Kasse; Zeitplan proben; Siegerurkunden; Siegerehrungsbogen;
+Regie-Probemodus mit Szene über Geräte-Link; Posten „Ziel“ in der Helfer-App; Mein Event per Konto; rund 15
+Anleitungen und 5 Störfälle der Hilfe.
+
+## 3. Offene Handtests (nicht verifiziert)
+
+Was hier steht, hat niemand in der laufenden App gesehen; es ist höchstens durch Tests belegt.
+
+### P – Renntag und Zeitnahme
+
+| Nr. | Fall | Erwartung |
+|---|---|---|
+| P1 | Start nachtragen für einen Lauf ganz ohne Zielzeiten | Knopf erscheint, sobald der Steg einen Start erfasst hat |
+| P2 | „Wieder öffnen“ im Modus „nur das Regattabüro beendet“ | Schiedsrichter sieht den Knopf nicht |
+| P3 | Dialoge des Renntags auf Englisch und Dänisch, an Telefon und Tablet | lesbar, nichts abgeschnitten |
+| P4 | Stream-Szene und Posten nach 401/403 | erholen sich ohne Neuladen (bei Boards gesehen) |
+| P5 | Start nachgetragen, ohne den Lauf je aufzurufen (N-45) | Sprecher und Band „Jetzt“ führen den Lauf als laufend |
+| P6 | Scan mit Band in der Helfer-App, echte Kamera, echtes Telefon | Scan öffnet die Aufgabe |
+| P7 | Helfer-App installiert, gegen einen gebauten Stand | Service Worker lädt, App startet ohne Netz |
+| P8 | Übrige Phasen der Regie, Wirecast/OBS | Grafik on air wie in der Vorschau |
+
+### P (Fortsetzung) – nach dem zweiten Durchlauf gebaut, nur durch Tests belegt
+
+Am Endstand per Abruf gesehen: Platzierungen lückenlos (Platz 4 statt 5), DSQ mit Grund, Ergebnisliste als PDF mit
+„Ohne Platz: DSQ/DNF/DNS“. In der Oberfläche hat diese Punkte niemand gesehen.
+
+| Nr. | Fall | Erwartung |
+|---|---|---|
+| P9 | Gleichstand an der Rundengrenze | Durchführung nennt Lauf und Platz; nach Plätzen von Hand entsteht die Runde, und das nächste Speichern rechnet sie nicht zurück |
+| P10 | Gleichstand abseits der Rundengrenze | nächste Runde entsteht ohne Rückfrage |
+| P11 | Reiter „Platzierungen“, Siegerurkunden, Siegerehrungsbogen | dieselben Plätze wie die Ergebnisliste |
+| P12 | Ergebnisliste mit offener Freigabe | Kopfzeile „noch nicht freigegeben“, nur wenn die Veranstaltung Freigaben verlangt |
+| P13 | Abmelden in der Zeile bei laufendem Meldezeitraum und angelegten Runden | Boot steht abgemeldet am Ende |
+| P14 | Material-Zuteilung: schon vergebenes Stück | Auswahl zeigt „Schon vergeben“ mit Boot; Warnung, falls die Läufe sich nicht prüfen lassen |
+| P15 | Teilnahmeurkunden mit einem Konto ohne Verein | Seite nennt den Grund |
+| P16 | Zeit von Hand, Kennzeichen „Meldungsnr.“ bei 1200 px | „3:31.0“ statt „0:03:31.0“; Zahl sichtbar |
+
+### Q – Meldung, Kasse, Material
+
+| Nr. | Fall | Erwartung |
+|---|---|---|
+| Q1 | Ummeldung vor der Rundenanlage; Abmeldung zurücknehmen | Boot fährt wieder, Listen stimmen |
+| Q2 | Nachmeldung und Rechnungslauf der Nachmeldungen, Rechnungs-PDF, Mails | Rechnung trägt die Nachmeldegebühr |
+| Q3 | Kasse in den Zuständen „bereit“ und „fertig“ mit Rückfrage | Rückfrage nennt Anzahl und Empfänger |
+| Q4 | Melden in einer Testveranstaltung als Regattabüro (ADR-0139) | geht; ein Vereinskonto bleibt draußen |
+| Q5 | Materialanfrage: bestätigt, Warteliste, Konflikt nach der Rundenanlage, Schaden | Verein sieht den Zustand, Anbieter den Konflikt |
+| Q6 | Personen-Import, Einladung versenden, Boot mit Personen anderer Vereine | Vereinskette stimmt |
+| Q7 | Abgleich der Bedingungen per Datei, Export/Import („Daten“, WebDAV), WebDAV einer Kopie | Auftrag läuft durch |
+| Q8 | „Am Renntag“ beim Verein in den Stufen „in Kürze“, „vorbei“, „Ergebnis folgt“ | Satz passt zum Zustand |
+
+### R – Hilfe, Ebenen, Einstieg
+
+| Nr. | Fall | Erwartung |
+|---|---|---|
+| R1 | Checklisten wirklich drucken | ein Bogen je Liste, ohne Rahmen und Knöpfe |
+| R2 | Hilfe für Ausrichter, Plattform, Boards, Geräte Schritt für Schritt folgen | jeder Schritt und jedes „Dorthin“ stimmt |
+| R3 | Zwei Ausrichter: Umschalter, Namensanzeige, `OrganizerCatalogNotice`, Marke der Testveranstaltung im Umschalter | richtige Ebene, richtiger Ausrichter |
+| R4 | `/platform/organizers`, `/material/admin`, `/invoices`, `/club` nach dem Umbau; mobile Seitenleiste | Ebene am Seitenkopf, nichts leer |
+| R5 | Einstellungsseite bei etwa 1200 px (Abschnitt Ergebnisse) | Inhalt neben der Navigation sichtbar |
+| R6 | Anmeldefehler, Passwort-Link, Einladung nach dem Absenden, Anmeldung nach abgelaufener Sitzung | verständlicher Satz, Rückweg an den Ort |
+| R7 | Öffentliche Seiten im Dunkelmodus | bewusst hell oder dunkel, nicht halb |
+| R8 | Englisch und Dänisch von Sprachkundigen lesen lassen | – |
+
+## 4. Offene Befunde
+
+- Ummelden und Abmelden kann der Verein nach Meldeschluss nicht selbst; einen Weg „Regattabüro anfragen“ gibt es
+  nicht, nur den Kontakt des Ausrichters.
+- Nach Meldeschluss liefert die Meldevorlage Einträge ohne Namen und ohne Stand der Leihmaterial-Anfrage.
+- Sprecher-Arbeitsplatz hat vier Zahnräder (Arbeitsplatz und je Panel).
+- Veranstaltungsliste des Materialanbieters ohne Datum und ohne offene Anfragen je Veranstaltung.
+- Einladungsseite zeigt das Formular auch bei ungültigem Link; „Mein Event“ sortiert Veranstaltungen alphabetisch
+  (das Datum fehlt in der Antwort); der Zeitplan ist nicht nach Verein oder Person durchsuchbar.
+- Start nachgetragen, ohne den Lauf je aufzurufen: Sprecher führt ihn als „Anstehend“, das Band „Jetzt“ gar nicht (N-45).
+- Einige Hilfe-Stellen sind überholt (`de.guides.ts` um Zeile 131, 514, 590–606 samt en/da); `getClub` aus einer
+  Veranstaltung sendet kein `?event=`.
+- Ein Hinweis am Posten fehlt, wenn eine Zielmarke vor dem Start erfasst wird (der Leitstand zeigt es).
+- Nach abgelaufener Sitzung gehen Formulareingaben weiter verloren; die Einblendung verschwindet beim Seitenwechsel.
+- Deutsche Reste „Partie“, „Rennen“, „Anmeldung“; mehrere dänische Rollenbeschreibungen sind englisch.
+- Der Body des Commits `82f317193` enthält einen Hinweis auf die Arbeitsweise; die Historie wurde nicht umgeschrieben.
+  Beim Zusammenfassen der Commits fällt er weg.
+
+## 5. Entscheidungen, die anstehen
+
+1. `INSTANCE_LABEL=` in `.env.example` nachtragen (die Datei war in der Runde nicht beschreibbar).
+2. Testveranstaltungen sind nie öffentlich, also lassen sich Live-Seite und „Mein Event“ an ihnen nicht proben:
+   Vorschau-Link für Konten mit Recht?
+3. Gleichstand an der Rundengrenze: Die App entscheidet ihn nie selbst, das Regattabüro setzt die Plätze von Hand
+   (ADR-0140). Eine Regel (etwa Zeit der Vorrunde) wäre eine eigene Entscheidung.
+4. „Daten“ (Export/Import) gehört dem Ausrichter, prüft aber das Plattform-Recht WEB_DAV; die Leitung eines
+   Ausrichters sieht den Eintrag nicht. Empfehlung: in den Bereich „Plattform“ oder eigenes Recht; braucht ein ADR.
+5. Löschen einer echten Veranstaltung ohne Meldungen nimmt jetzt auch Caterer-Buchungen und Protokolle mit: gewollt?
+6. Wettkampfleitung ohne CREATE INVOICE: gewollt?
+7. Anrede: „Mein Event“ und Favoriten duzen, alles andere siezt.
+8. Begriffe: „Mitglieder“ → „Personen“, „Externer Verein“ → „Startet für“, „Benutzer:innen“ → „Konten“.
+9. Vereinskonten landen immer auf der Übersicht statt in der zuletzt geöffneten Veranstaltung.
+10. Der Schiedsrichter öffnet einen selbst beendeten Lauf wieder (ADR-0138); das „Rückgängig“ mit fünf Sekunden ist weg.
+11. Plätze sind jetzt überall lückenlos gezählt; ein Nachdruck älterer Urkunden kann hinter einem Boot ohne Wertung
+    um eins abweichen.
+12. Sobald Runden existieren, ist Abmelden in jeder Meldephase möglich (vorher nur nach Meldeschluss).
