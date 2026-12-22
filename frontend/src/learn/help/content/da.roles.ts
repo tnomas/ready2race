@@ -255,7 +255,7 @@ export const roles: HelpContent['roles'] = {
         lead: 'Du udlejer både og udstyr. Du vedligeholder din flåde, laver tilbud til hvert arrangement, afgør klubbernes forespørgsler, tildeler stykker og registrerer skader.',
         before: [
             'Vedligehold din flåde.',
-            'Opret dine tilbud, så snart arrangementet har inviteret dig.',
+            'Acceptér arrangementets invitation, og giv tilsagn om det meldte behov, eller opret dine egne tilbud.',
             'Afgør forespørgslerne, og luk tildelingen, før tilmeldingerne bliver færdiggjort.',
             'Tildel stykkerne.',
         ],

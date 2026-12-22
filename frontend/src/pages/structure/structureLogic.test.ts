@@ -83,13 +83,14 @@ describe('Die drei Ebenen', () => {
             'event.team',
             'event.own',
             'event.apps',
+            'event.material',
         ])
     })
 
     test('jede Zeile steht auf genau einer Ebene', () => {
         const all = DATA_LEVELS.flatMap(level => structureRows(level, everything, true))
         expect(new Set(all.map(r => r.id)).size).toBe(all.length)
-        expect(all.length).toBe(21)
+        expect(all.length).toBe(22)
     })
 })
 

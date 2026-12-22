@@ -7370,7 +7370,7 @@
       "accounts": "Konti",
       "operators": "Operatører og tildelinger på hele platformen",
       "clubs": "Klubber og deres personer",
-      "material": "Materieludbydere, materieltyper og enheder",
+      "material": "Materieludbydere og deres flåder: materieltyper og enheder",
       "organizers": "Opret og navngiv arrangører",
       "system": "Platformens mailserver og udseende"
     },
@@ -7396,6 +7396,7 @@
       "team": "Arrangementets team",
       "own": "Egen bankforbindelse og egen kontakt i stedet for arrangørens standard",
       "apps": "Tidtagning, visninger, livestream, hjælpere, materieludlejning",
+      "material": "Materieludlejning: inviterede udbydere, meldt behov og tilbud (Indstillinger › Udbydere, › Behov og tilbud)",
       "where": "Alt dette står i arrangementet under Indstillinger (tandhjulet øverst til højre).",
       "open": "Til arrangementerne"
     },

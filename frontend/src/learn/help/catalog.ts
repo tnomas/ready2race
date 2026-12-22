@@ -81,6 +81,7 @@ export const HELP_ROUTES = {
     '/platform/organizers': {labelKey: 'platform.organizers.title', public: false},
     '/user': {labelKey: 'navigation.titles.users', public: false},
     '/club': {labelKey: 'navigation.titles.clubs', public: false},
+    '/material': {labelKey: 'navigation.titles.material', public: false},
     '/material/admin': {labelKey: 'navigation.titles.materialAdmin', public: false},
     '/material/fleet': {labelKey: 'apps.areas.fleet', public: false},
     '/administration': {labelKey: 'navigation.titles.administration', public: false},
@@ -115,7 +116,8 @@ export const GUIDES = {
     boards: {group: 'planning', to: [area('boards')]},
     livestream: {group: 'planning', to: [area('director')]},
     helpers: {group: 'planning', to: [area('team'), route('/organizer/templates/helpers')]},
-    'material-event': {group: 'planning', to: [settings('providers')]},
+    'material-event': {group: 'planning', to: [settings('providers'), settings('offers')]},
+    'material-answer': {group: 'planning', to: [route('/material'), settings('offers')]},
     // Meldungen
     'club-account': {group: 'entries', to: [route('/registration')]},
     'club-entry': {group: 'entries', to: [area('clubRegistration')]},
@@ -228,7 +230,7 @@ export const ROLES = {
     },
     displays: {account: true, guides: ['boards', 'delay', 'release'], checklist: 'desk-displays'},
     cash: {account: true, guides: ['invoices', 'check-entries', 'find-settings']},
-    provider: {account: true, guides: ['material-provider', 'material-event', 'account']},
+    provider: {account: true, guides: ['material-answer', 'material-provider', 'account']},
     organizerLead: {
         account: true,
         guides: ['organizer-setup', 'create-event', 'reuse-event', 'test-event', 'team-roles'],

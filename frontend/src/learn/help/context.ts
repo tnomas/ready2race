@@ -97,6 +97,8 @@ export function contextSlug(path: string, search: ContextSearch, facts: ContextF
         case 'club':
             return facts.clubView ? 'club-people' : 'platform'
         case 'material':
+            // `/material` ist die Auswahl des Anbieters: Dort stehen die offenen Einladungen.
+            if (parts[1] === undefined) return 'material-answer'
             return parts[1] === 'admin' ? 'platform' : 'material-provider'
         case 'invoices':
             return 'invoices'

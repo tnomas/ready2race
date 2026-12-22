@@ -337,23 +337,48 @@ export const guides: HelpContent['guides'] = {
         keywords: 'shift plan rota roster volunteers volunteering tasks assignment staff',
     },
     'material-event': {
-        title: 'Equipment rental at the event',
-        summary:
-            'Invite providers so that clubs can request boats and accessories when they enter.',
+        title: 'Getting equipment for the regatta',
+        summary: 'As the organizer: invite providers, report demand and see what is confirmed.',
         steps: [
             'Switch on the app “[[apps.ids.material.name]]” under [[apps.frame.settings]] › [[settings.sections.apps]].',
-            'Open [[apps.frame.settings]] › [[settings.sections.providers]] and invite the provider.',
-            'The provider then creates its offers itself: equipment type, price, planned quantity.',
-            'As soon as there are offers, clubs can request equipment when they enter.',
+            'Open [[apps.frame.settings]] › [[settings.sections.providers]], choose the provider and select “[[event.material.invite]]”. You can add a message.',
+            'The provider gets an email and accepts or declines. The list shows its state: invited, taking part or declined.',
+            'Open [[apps.frame.settings]] › [[settings.sections.offers]] and select “[[material.parties.demand.add]]”: equipment type, quantity wanted, note. This works even before the provider has answered.',
+            'The provider confirms – possibly with a different quantity – or declines. You get an email; the row then reads, for example, “confirmed: 2 of 3 wanted”.',
+            'Once confirmed, clubs can request the equipment when they enter. The provider decides the requests.',
             'Finalize entries only once the provider has decided the requests.',
         ],
         notes: [
+            'Ask again for a declined demand with “[[material.parties.demand.askAgain]]”; invite a provider that declined again with “[[material.parties.invitation.inviteAgain]]”.',
+            'You can withdraw a confirmed demand as long as no club has requested that equipment. The provider gets an email.',
+            'In the app [[apps.ids.material.name]] you see requests, assignment and damage per provider – read-only.',
             'Providers are created by the operator of the platform. The event only invites them.',
             'The app does not bill rental equipment. The provider settles price and payment with the club.',
+            'When an event is duplicated, its providers travel as new invitations and their offers as demand. No emails are sent in the process.',
             'With the rule “[[settings.raceOffice.teamNumbers.label]]”, a rental boat gets its boat number as its entry number.',
         ],
         keywords:
-            'rental boat hire boat borrow rent hire lending provider supplier accessories equipment',
+            'rental boat hire boat borrow rent hire lending provider supplier accessories equipment demand invite invitation confirm',
+    },
+    'material-answer': {
+        title: 'Answering an invitation and demand',
+        summary: 'As a provider: say whether you take part and what you supply.',
+        steps: [
+            'When an organizer invites you, you get an email. Open “[[navigation.titles.material]]”: the event is listed under “[[material.parties.events.needsAnswer]]”.',
+            'Select “[[material.parties.invitation.accept]]” or “[[material.parties.invitation.decline]]”. When declining you can add a note.',
+            'After accepting, open the event and there [[apps.frame.settings]] › [[settings.sections.offers]]. It shows what the organizer needs.',
+            'For each demand select “[[material.parties.decision.accept]]”: you set quantity, price and changeover time. The quantity may differ from what was wanted.',
+            'Decline with a note what you cannot supply. The organizer can then ask again.',
+            'With “[[material.parties.offer.add]]” you additionally offer what nobody asked for.',
+        ],
+        notes: [
+            'Before you accept, clubs see nothing of you, and you can neither confirm demand nor create offers.',
+            'If you decline the invitation, demand already reported counts as declined too. The event disappears from your list until the organizer invites you again.',
+            'Once you confirm, clubs can request the equipment when they enter. You decide every request.',
+            'The organizer can withdraw a confirmed demand as long as no club has requested it. You then get an email.',
+        ],
+        keywords:
+            'invitation accept decline confirm demand offer rental hire provider request organizer',
     },
     'club-account': {
         title: 'Creating an account as a club',
@@ -683,7 +708,7 @@ export const guides: HelpContent['guides'] = {
         summary: 'From the offer to the boat on the pontoon.',
         steps: [
             'Under “[[apps.areas.fleet]]”, maintain your equipment types and items with their numbers.',
-            'Create your offers in the event: [[apps.frame.settings]] › [[settings.sections.offers]].',
+            'Accept the invitation of the event and confirm the reported demand under [[apps.frame.settings]] › [[settings.sections.offers]]. You also create your own offers there.',
             'Open [[apps.ids.material.name]] › [[apps.areas.requests]] and decide every request: confirm, put on the waiting list or decline.',
             'Switch on “[[material.settings.requestsClosed]]” when nothing more should be added.',
             'Under “[[apps.areas.assignment]]”, assign an item to every confirmed team. “[[material.assignment.assignByTeamNumber]]” suggests items whose number matches the entry number.',

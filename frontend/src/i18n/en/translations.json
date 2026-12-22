@@ -7370,7 +7370,7 @@
       "accounts": "Accounts",
       "operators": "Operators and platform-wide assignments",
       "clubs": "Clubs and their people",
-      "material": "Equipment providers, equipment types and items",
+      "material": "Equipment providers and their fleets: equipment types and items",
       "organizers": "Create and name organizers",
       "system": "Mail server and appearance of the platform"
     },
@@ -7396,6 +7396,7 @@
       "team": "Team of the event",
       "own": "Own bank account and own contact instead of the organizer's default",
       "apps": "Timing, displays, livestream, helpers, equipment rental",
+      "material": "Equipment rental: invited providers, reported demand and offers (Settings › Providers, › Demand and offers)",
       "where": "All of this is in the event under Settings (cog at the top right).",
       "open": "Go to events"
     },

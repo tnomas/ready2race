@@ -7369,7 +7369,7 @@
       "accounts": "Konten",
       "operators": "Betreiber und plattformweite Zuweisungen",
       "clubs": "Vereine und ihre Personen",
-      "material": "Materialanbieter, Materialarten und Stücke",
+      "material": "Materialanbieter und ihre Flotten: Materialarten und Stücke",
       "organizers": "Ausrichter anlegen und benennen",
       "system": "Mailserver und Erscheinungsbild der Plattform"
     },
@@ -7395,6 +7395,7 @@
       "team": "Team der Veranstaltung",
       "own": "Eigene Bankverbindung und eigener Kontakt statt der Vorgabe des Ausrichters",
       "apps": "Zeitnahme, Anzeigen, Livestream, Helfer, Materialvermietung",
+      "material": "Materialvermietung: eingeladene Anbieter, gemeldeter Bedarf und Angebote (Einstellungen › Anbieter, › Bedarf und Angebote)",
       "where": "Alles davon steht in der Veranstaltung unter Einstellungen (Zahnrad oben rechts).",
       "open": "Zu den Veranstaltungen"
     },

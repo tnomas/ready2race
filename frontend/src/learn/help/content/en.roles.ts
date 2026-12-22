@@ -255,7 +255,7 @@ export const roles: HelpContent['roles'] = {
         lead: 'You rent out boats and accessories. You maintain your fleet, make offers per event, decide requests from the clubs, assign items and record damage.',
         before: [
             'Maintain your fleet.',
-            'Create your offers as soon as the event has invited you.',
+            'Accept the invitation of the event and confirm the reported demand, or create offers of your own.',
             'Decide the requests and close requests before the entries are finalized.',
             'Assign the items.',
         ],

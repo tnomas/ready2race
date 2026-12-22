@@ -259,7 +259,7 @@ export const roles: HelpContent['roles'] = {
         lead: 'Sie verleihen Boote und Zubehör. Sie pflegen Ihre Flotte, machen je Veranstaltung Angebote, entscheiden Anfragen der Vereine, teilen Stücke zu und halten Schäden fest.',
         before: [
             'Pflegen Sie Ihre Flotte.',
-            'Legen Sie Ihre Angebote an, sobald die Veranstaltung Sie eingeladen hat.',
+            'Nehmen Sie die Einladung der Veranstaltung an und sagen Sie den gemeldeten Bedarf zu oder legen Sie eigene Angebote an.',
             'Entscheiden Sie die Anfragen und schließen Sie die Vergabe vor dem Fixieren der Meldungen.',
             'Teilen Sie die Stücke zu.',
         ],

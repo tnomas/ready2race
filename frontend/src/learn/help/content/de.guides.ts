@@ -339,22 +339,48 @@ export const guides: HelpContent['guides'] = {
         keywords: 'schichtplan dienstplan ehrenamt freiwillige aufgaben einteilung volunteers',
     },
     'material-event': {
-        title: 'Materialvermietung an der Veranstaltung',
-        summary:
-            'Anbieter einladen, damit Vereine bei der Meldung Boote und Zubehör anfragen können.',
+        title: 'Material für die Regatta besorgen',
+        summary: 'Als Ausrichter: Anbieter einladen, Bedarf melden und sehen, was zugesagt ist.',
         steps: [
             'Schalten Sie die App „[[apps.ids.material.name]]“ unter [[apps.frame.settings]] › [[settings.sections.apps]] ein.',
-            'Öffnen Sie [[apps.frame.settings]] › [[settings.sections.providers]] und laden Sie den Anbieter ein.',
-            'Der Anbieter legt danach selbst seine Angebote an: Materialart, Preisangabe, geplante Anzahl.',
-            'Sobald Angebote da sind, können Vereine bei der Meldung Material anfragen.',
+            'Öffnen Sie [[apps.frame.settings]] › [[settings.sections.providers]], wählen Sie den Anbieter und wählen Sie „[[event.material.invite]]“. Eine Nachricht können Sie mitgeben.',
+            'Der Anbieter bekommt eine E-Mail und nimmt an oder lehnt ab. In der Liste steht sein Zustand: eingeladen, dabei oder abgelehnt.',
+            'Öffnen Sie [[apps.frame.settings]] › [[settings.sections.offers]] und wählen Sie „[[material.parties.demand.add]]“: Materialart, gewünschte Anzahl, Notiz. Das geht schon, bevor der Anbieter geantwortet hat.',
+            'Der Anbieter sagt zu – auch mit anderer Anzahl – oder lehnt ab. Sie bekommen eine E-Mail; an der Zeile steht etwa „zugesagt: 2 von 3 gewünschten“.',
+            'Ab der Zusage können Vereine das Material bei der Meldung anfragen. Über die Anfragen entscheidet der Anbieter.',
             'Fixieren Sie Meldungen erst, wenn der Anbieter die Anfragen entschieden hat.',
         ],
         notes: [
+            'Einen abgelehnten Bedarf stellen Sie mit „[[material.parties.demand.askAgain]]“ neu, einen abgelehnten Anbieter laden Sie mit „[[material.parties.invitation.inviteAgain]]“ erneut ein.',
+            'Einen zugesagten Bedarf können Sie zurückziehen, solange kein Verein dieses Material angefragt hat. Der Anbieter bekommt eine E-Mail.',
+            'In der App [[apps.ids.material.name]] sehen Sie Anfragen, Zuteilung und Schäden je Anbieter – nur lesend.',
             'Anbieter legt der Betreiber der Plattform an. Die Veranstaltung lädt sie nur ein.',
             'Die App rechnet Leihmaterial nicht ab. Preis und Bezahlung klärt der Anbieter mit dem Verein.',
+            'Beim Duplizieren reisen die Anbieter als neue Einladungen und ihre Angebote als Bedarf mit. E-Mails gehen dabei nicht hinaus.',
             'Mit der Regel „[[settings.raceOffice.teamNumbers.label]]“ bekommt ein Leihboot seine Bootsnummer als Meldungsnummer.',
         ],
-        keywords: 'leihboot boot leihen mieten verleih anbieter ausleihe zubehör',
+        keywords:
+            'leihboot boot leihen mieten verleih anbieter ausleihe zubehör bedarf einladen einladung zusage',
+    },
+    'material-answer': {
+        title: 'Einladung und Bedarf beantworten',
+        summary: 'Als Anbieter: zusagen, ob Sie dabei sind und was Sie stellen.',
+        steps: [
+            'Lädt ein Ausrichter Sie ein, bekommen Sie eine E-Mail. Öffnen Sie „[[navigation.titles.material]]“: Die Veranstaltung steht unter „[[material.parties.events.needsAnswer]]“.',
+            'Wählen Sie „[[material.parties.invitation.accept]]“ oder „[[material.parties.invitation.decline]]“. Beim Ablehnen können Sie eine Notiz mitgeben.',
+            'Nach der Annahme öffnen Sie die Veranstaltung und dort [[apps.frame.settings]] › [[settings.sections.offers]]. Dort steht, was der Ausrichter braucht.',
+            'Wählen Sie je Bedarf „[[material.parties.decision.accept]]“: Anzahl, Preisangabe und Wechselzeit legen Sie fest. Die Anzahl darf vom Wunsch abweichen.',
+            'Was Sie nicht stellen können, lehnen Sie mit einer Notiz ab. Der Ausrichter kann den Bedarf dann neu stellen.',
+            'Mit „[[material.parties.offer.add]]“ bieten Sie zusätzlich an, wonach niemand gefragt hat.',
+        ],
+        notes: [
+            'Vor der Annahme sehen Vereine nichts von Ihnen, und Sie können weder zusagen noch Angebote anlegen.',
+            'Lehnen Sie die Einladung ab, gilt auch der schon gemeldete Bedarf als abgelehnt. Die Veranstaltung verschwindet aus Ihrer Liste, bis der Ausrichter Sie erneut einlädt.',
+            'Mit der Zusage können Vereine das Material bei der Meldung anfragen. Über jede Anfrage entscheiden Sie.',
+            'Der Ausrichter kann einen zugesagten Bedarf zurückziehen, solange kein Verein angefragt hat. Sie bekommen dann eine E-Mail.',
+        ],
+        keywords:
+            'einladung annehmen ablehnen zusagen bedarf angebot verleih anbieter anfrage ausrichter',
     },
     'club-account': {
         title: 'Als Verein ein Konto anlegen',
@@ -386,7 +412,8 @@ export const guides: HelpContent['guides'] = {
             'Personen gehören Ihrem Verein, nicht einer Veranstaltung. Sie stehen bei der nächsten Meldung wieder bereit.',
             'Beim Import fragt der Dialog nach den Namen Ihrer Spalten und dem Trennzeichen der Datei.',
         ],
-        keywords: 'mitglieder personen athleten sportler teilnehmer importieren csv liste stammdaten',
+        keywords:
+            'mitglieder personen athleten sportler teilnehmer importieren csv liste stammdaten',
     },
     'club-entry': {
         title: 'Als Verein melden',
@@ -687,7 +714,7 @@ export const guides: HelpContent['guides'] = {
         summary: 'Vom Angebot bis zum Boot am Steg.',
         steps: [
             'Pflegen Sie unter „[[apps.areas.fleet]]“ Ihre Materialarten und Stücke mit ihren Nummern.',
-            'Legen Sie in der Veranstaltung Ihre Angebote an: [[apps.frame.settings]] › [[settings.sections.offers]].',
+            'Nehmen Sie die Einladung der Veranstaltung an und sagen Sie unter [[apps.frame.settings]] › [[settings.sections.offers]] den gemeldeten Bedarf zu. Eigene Angebote legen Sie dort ebenfalls an.',
             'Öffnen Sie [[apps.ids.material.name]] › [[apps.areas.requests]] und entscheiden Sie jede Anfrage: bestätigen, auf die Warteliste setzen oder ablehnen.',
             'Schalten Sie „[[material.settings.requestsClosed]]“ ein, wenn nichts mehr dazukommen soll.',
             'Teilen Sie unter „[[apps.areas.assignment]]“ jedem bestätigten Team ein Stück zu. „[[material.assignment.assignByTeamNumber]]“ schlägt Stücke vor, deren Nummer zur Meldungsnummer passt.',

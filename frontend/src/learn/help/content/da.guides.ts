@@ -346,22 +346,48 @@ export const guides: HelpContent['guides'] = {
             'vagtplan vagtskema vagter frivillig frivillige opgaver bemanding officials volunteers',
     },
     'material-event': {
-        title: 'Materieludlejning på arrangementet',
-        summary:
-            'Invitér udbydere, så klubberne kan forespørge på både og udstyr ved tilmeldingen.',
+        title: 'Skaf materiel til regattaen',
+        summary: 'Som arrangør: invitér udbydere, meld behov, og se, hvad der er givet tilsagn om.',
         steps: [
             'Slå appen ”[[apps.ids.material.name]]” til under [[apps.frame.settings]] › [[settings.sections.apps]].',
-            'Åbn [[apps.frame.settings]] › [[settings.sections.providers]], og invitér udbyderen.',
-            'Udbyderen opretter derefter selv sine tilbud: materieltype, prisangivelse, planlagt antal.',
-            'Så snart der er tilbud, kan klubberne forespørge på materiel ved tilmeldingen.',
+            'Åbn [[apps.frame.settings]] › [[settings.sections.providers]], vælg udbyderen, og vælg ”[[event.material.invite]]”. Du kan sende en besked med.',
+            'Udbyderen får en e-mail og accepterer eller afviser. På listen står tilstanden: inviteret, med eller afvist.',
+            'Åbn [[apps.frame.settings]] › [[settings.sections.offers]], og vælg ”[[material.parties.demand.add]]”: materieltype, ønsket antal, note. Det kan du gøre, allerede før udbyderen har svaret.',
+            'Udbyderen giver tilsagn – eventuelt med et andet antal – eller afviser. Du får en e-mail, og på linjen står for eksempel, at der er givet tilsagn om 2 af 3 ønskede.',
+            'Fra tilsagnet kan klubberne forespørge på materiellet ved tilmeldingen. Udbyderen afgør forespørgslerne.',
             'Færdiggør først tilmeldingerne, når udbyderen har afgjort forespørgslerne.',
         ],
         notes: [
+            'Et afvist behov stiller du igen med ”[[material.parties.demand.askAgain]]”, og en udbyder, der har afvist, inviterer du igen med ”[[material.parties.invitation.inviteAgain]]”.',
+            'Du kan trække et behov med tilsagn tilbage, så længe ingen klub har forespurgt på materiellet. Udbyderen får en e-mail.',
+            'I appen [[apps.ids.material.name]] ser du forespørgsler, tildeling og skader pr. udbyder – kun til læsning.',
             'Udbydere opretter platformens operatør. Arrangementet inviterer dem kun.',
             'Appen afregner ikke lejet materiel. Pris og betaling aftaler udbyderen med klubben.',
+            'Når et arrangement duplikeres, følger udbyderne med som nye invitationer og deres tilbud som behov. Der sendes ingen e-mails i den forbindelse.',
             'Med reglen ”[[settings.raceOffice.teamNumbers.label]]” får en lånebåd sit bådnummer som tilmeldingsnummer.',
         ],
-        keywords: 'lånebåd lejebåd båd låne leje udlejning udlejer udbyder udlån udstyr tilbehør',
+        keywords:
+            'lånebåd lejebåd båd låne leje udlejning udlejer udbyder udlån udstyr tilbehør behov invitere invitation tilsagn',
+    },
+    'material-answer': {
+        title: 'Besvar invitation og behov',
+        summary: 'Som udbyder: sig til, om du er med, og hvad du stiller til rådighed.',
+        steps: [
+            'Når en arrangør inviterer dig, får du en e-mail. Åbn ”[[navigation.titles.material]]”: Arrangementet står under ”[[material.parties.events.needsAnswer]]”.',
+            'Vælg ”[[material.parties.invitation.accept]]” eller ”[[material.parties.invitation.decline]]”. Når du afviser, kan du tilføje en note.',
+            'Når du har accepteret, åbner du arrangementet og dér [[apps.frame.settings]] › [[settings.sections.offers]]. Dér står, hvad arrangøren har brug for.',
+            'Vælg ”[[material.parties.decision.accept]]” for hvert behov: Du fastsætter antal, prisangivelse og skiftetid. Antallet må afvige fra ønsket.',
+            'Det, du ikke kan stille til rådighed, afviser du med en note. Arrangøren kan så stille behovet igen.',
+            'Med ”[[material.parties.offer.add]]” tilbyder du derudover det, ingen har spurgt efter.',
+        ],
+        notes: [
+            'Før du accepterer, ser klubberne intet fra dig, og du kan hverken give tilsagn eller oprette tilbud.',
+            'Afviser du invitationen, gælder det allerede meldte behov også som afvist. Arrangementet forsvinder fra din liste, indtil arrangøren inviterer dig igen.',
+            'Med tilsagnet kan klubberne forespørge på materiellet ved tilmeldingen. Du afgør hver forespørgsel.',
+            'Arrangøren kan trække et behov med tilsagn tilbage, så længe ingen klub har forespurgt. Du får så en e-mail.',
+        ],
+        keywords:
+            'invitation acceptere afvise tilsagn behov tilbud udlejning udbyder forespørgsel arrangør',
     },
     'club-account': {
         title: 'Opret en konto som klub',
@@ -698,7 +724,7 @@ export const guides: HelpContent['guides'] = {
         summary: 'Fra tilbuddet til båden ved broen.',
         steps: [
             'Vedligehold dine materieltyper og stykker med deres numre under ”[[apps.areas.fleet]]”.',
-            'Opret dine tilbud i arrangementet: [[apps.frame.settings]] › [[settings.sections.offers]].',
+            'Acceptér arrangementets invitation, og giv tilsagn om det meldte behov under [[apps.frame.settings]] › [[settings.sections.offers]]. Dine egne tilbud opretter du samme sted.',
             'Åbn [[apps.ids.material.name]] › [[apps.areas.requests]], og afgør hver forespørgsel: bekræft, sæt på venteliste eller afvis.',
             'Slå ”[[material.settings.requestsClosed]]” til, når der ikke skal komme flere til.',
             'Tildel under ”[[apps.areas.assignment]]” hvert bekræftet hold et stykke. ”[[material.assignment.assignByTeamNumber]]” foreslår stykker, hvis nummer passer til tilmeldingsnummeret.',

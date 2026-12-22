@@ -47,6 +47,7 @@ export type StructureRowId =
     | 'event.team'
     | 'event.own'
     | 'event.apps'
+    | 'event.material'
 
 type RowSpec = {
     id: StructureRowId
@@ -91,6 +92,7 @@ const ROWS: readonly RowSpec[] = [
     {id: 'event.team'},
     {id: 'event.own'},
     {id: 'event.apps'},
+    {id: 'event.material'},
 ]
 
 export type StructureRow = {

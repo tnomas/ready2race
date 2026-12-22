@@ -407,7 +407,7 @@ export const concepts: HelpContent['concepts'] = {
                     'Boards, livestreamens scener, vagter og opgaver.',
                     'Resultater og diplomer.',
                     'Arrangementets team: roller, der kun gælder her.',
-                    'Inviterede udbydere og deres tilbud.',
+                    'Materieludlejning: inviterede udbydere, meldt behov og tilbud.',
                 ],
                 paragraphs: ['Alt dette står i selve arrangementet og bag dets tandhjul.'],
             },

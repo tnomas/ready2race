@@ -405,7 +405,7 @@ export const concepts: HelpContent['concepts'] = {
                     'Boards, scenes of the livestream, shifts and tasks.',
                     'Results and certificates.',
                     'The team of the event: roles that apply only here.',
-                    'Invited providers and their offers.',
+                    'Equipment rental: invited providers, reported demand and offers.',
                 ],
                 paragraphs: ['All of this is in the event itself and behind its gear.'],
             },
