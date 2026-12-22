@@ -6361,7 +6361,7 @@ export type UpdateCompetitionMatchTeamResultRequest = {
     registrationId: string
     place?: number
     timeString?: string
-    failed?: boolean
+    failed: boolean
     failedReason?: string
     /**
      * Time penalty in seconds; the reported result time already includes it
@@ -7333,7 +7333,7 @@ export type UpdateEventSetupData = {
 
 export type UpdateEventSetupResponse = void
 
-export type UpdateEventSetupError = BadRequestError | ApiError | UnprocessableEntityError
+export type UpdateEventSetupError = BadRequestError | ApiError | unknown | UnprocessableEntityError
 
 export type GetEventAppUsageData = {
     path: {
@@ -12995,7 +12995,7 @@ export type RecordManualStartData = {
 
 export type RecordManualStartResponse = void
 
-export type RecordManualStartError = unknown
+export type RecordManualStartError = BadRequestError | ApiError | unknown
 
 export type FalseStartMatchData = {
     path: {

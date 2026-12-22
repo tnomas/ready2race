@@ -1602,6 +1602,8 @@ paths:
           $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
+        409:
+          description: 'EVENT_IS_TEST: a test event is never published (ADR-0135)'
         422:
           $ref: '#/components/responses/422'
         500:
@@ -9178,6 +9180,10 @@ paths:
 
   /invoice:
     get:
+      description: >-
+        Invoices of the organizer of the request. Checked in the context of an event
+        (`?event=<id>`, an account assigned only at that event) the list contains only the invoices
+        of that event.
       parameters:
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
@@ -10128,6 +10134,8 @@ paths:
                 $ref: '#/components/schemas/PendingResultReleaseDto'
         401:
           $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
         500:
@@ -10144,6 +10152,8 @@ paths:
                 $ref: '#/components/schemas/ReleasedResultsDto'
         401:
           $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
         404:
           $ref: '#/components/responses/404'
         500:
@@ -13343,8 +13353,17 @@ paths:
       responses:
         '204':
           description: 'There is no content to send for this request, but the headers may be useful. '
+        '400':
+          $ref: '#/components/responses/400'
+        '401':
+          $ref: '#/components/responses/401'
+        '403':
+          $ref: '#/components/responses/403'
         '404':
           description: The match is not in the timing start list of this event.
+        '422':
+          description: >-
+            timestampMillis is more than 24 hours away from the server clock, or reason is blank.
         '409':
           description: >-
             TIMING_MANUAL_START_NOT_NEEDED (every boat already has a start time),
@@ -19725,7 +19744,7 @@ components:
       type: object
       required:
         - registrationId
-        - deregistered
+        - failed
       properties:
         registrationId:
           type: string

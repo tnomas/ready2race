@@ -6036,6 +6036,9 @@ export const updateClubRepresentativeApproval = <ThrowOnError extends boolean = 
     })
 }
 
+/**
+ * Invoices of the organizer of the request. Checked in the context of an event (`?event=<id>`, an account assigned only at that event) the list contains only the invoices of that event.
+ */
 export const getInvoices = <ThrowOnError extends boolean = false>(
     options?: OptionsLegacyParser<GetInvoicesData, ThrowOnError>,
 ) => {

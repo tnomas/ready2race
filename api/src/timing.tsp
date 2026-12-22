@@ -843,6 +843,7 @@ interface TimingRoutes {
   // measured start is never overwritten (retract its mark first). Logged with user, time and
   // optional reason. Session with UpdateTimingGlobal only - no device token.
   // 409 TIMING_MANUAL_START_NOT_NEEDED | TIMING_MANUAL_START_NO_STATION | TIMING_MANUAL_START_IN_FUTURE.
+  // 422: timestampMillis more than 24 h away from the server clock, or a blank reason.
   @post
   @route("/matches/{matchId}/manualStart")
   @operationId("recordManualStart")

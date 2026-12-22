@@ -62,6 +62,14 @@ model InstanceDto {
   label?: string;
 }
 
+@route("/instance")
+interface InstanceRoutes {
+  // Ohne Anmeldung: Das Band steht auch auf der Anmeldeseite und auf öffentlichen Seiten.
+  @get
+  @operationId("getInstance")
+  getInstance(): InstanceDto;
+}
+
 // Abschnitte der Veranstaltung (ADR-0119). Teil-Update: fehlend oder null = unverändert; nullbare Felder leert
 // nur `clear` (gesetzt und zugleich in clear: 422). Jeder Abschnitt schreibt nur seine Spalten und bumpt den
 // Änderungsmarker.
@@ -155,6 +163,7 @@ interface EventRoutes {
     @path eventId: string, // UUID
   ): EventDto;
 
+  // 409 EVENT_IS_TEST: Eine Testveranstaltung wird nie veröffentlicht (published = true, ADR-0135).
   @put @route("/{eventId}/setup") updateEventSetup(@path eventId: string, @body request: EventSetupRequest): void;
   // Was an den Apps mit Geräte-Links hängt (ADR-0125), UPDATE EVENT: gültige Geräte-Links je App
   // (Zeitnahme, Anzeigen, Livestream) und davon offene Verbindungen; die Rückfrage vor dem Abschalten.

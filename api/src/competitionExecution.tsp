@@ -135,7 +135,12 @@ model UpdateCompetitionMatchTeamResultRequest {
   registrationId: string; // UUID
   place?: int32;
   timeString?: string;
-  failed?: boolean;
+  // Pflicht: true = ohne Wertung (dann failedReason, kein Platz und keine Zeit nötig), false = gewertet.
+  failed: boolean;
+  failedReason?: string;
+  // Zeitstrafe in Sekunden; die gemeldete Zeit enthält sie bereits.
+  penaltySeconds?: int32;
+  penaltyNote?: string;
 }
 
 model UpdateCompetitionMatchRunningStateRequest {
