@@ -24,5 +24,11 @@ enum class EmailTemplateKey {
     /** Der Ausrichter zieht einen zugesagten Bedarf zurück; geht an den Anbieter. */
     MATERIAL_DEMAND_WITHDRAWN,
 
+    /** Der Ausrichter hat an seiner Veranstaltung für den Anbieter über eine Anfrage entschieden. */
+    MATERIAL_REQUEST_DECIDED_BY_ORGANIZER,
+
+    /** Der Kontakt eines vom Ausrichter angelegten Anbieters übernimmt ihn mit seinem Konto (Konto-Mail). */
+    MATERIAL_PROVIDER_CLAIM,
+
     PARTICIPANT_ACCOUNT_LINK,
 }

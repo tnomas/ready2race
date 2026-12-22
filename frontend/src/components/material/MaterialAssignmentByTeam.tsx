@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import TaskAltOutlined from '@mui/icons-material/TaskAltOutlined'
 import CancelIcon from '@mui/icons-material/Cancel'
+import {actedByOrganizer} from './materialPartiesLogic.ts'
 import {useTranslation} from 'react-i18next'
 import {
     MaterialOverviewItemDto,
@@ -293,6 +294,17 @@ const MaterialAssignmentByTeam = ({
                                                         color: theme =>
                                                             statusTextColor(theme, 'warning'),
                                                     }}
+                                                />
+                                            )}
+                                        {actedByOrganizer(request.assignedBy) &&
+                                            request.assignments.length > 0 && (
+                                                <Chip
+                                                    size={'small'}
+                                                    variant={'outlined'}
+                                                    label={t(
+                                                        'material.dashboard.assignedByOrganizer',
+                                                    )}
+                                                    data-material-assigned-by={'ORGANIZER'}
                                                 />
                                             )}
                                         {deviatingMatches > 0 && (

@@ -498,6 +498,19 @@ object EmailService {
                 EmailTemplatePlaceholder.EVENT.name.lowercase(),
                 EmailTemplatePlaceholder.DETAILS.name.lowercase())
         ),
+        EmailTemplateKey.MATERIAL_REQUEST_DECIDED_BY_ORGANIZER to EmailPlaceholders(
+            optional = listOf(EmailTemplatePlaceholder.SENDER.name.lowercase(),
+                EmailTemplatePlaceholder.PROVIDER.name.lowercase(),
+                EmailTemplatePlaceholder.EVENT.name.lowercase(),
+                EmailTemplatePlaceholder.DETAILS.name.lowercase())
+        ),
+        EmailTemplateKey.MATERIAL_PROVIDER_CLAIM to EmailPlaceholders(
+            required = listOf(EmailTemplatePlaceholder.LINK.name.lowercase()),
+            optional = listOf(EmailTemplatePlaceholder.RECIPIENT.name.lowercase(),
+                EmailTemplatePlaceholder.SENDER.name.lowercase(),
+                EmailTemplatePlaceholder.PROVIDER.name.lowercase(),
+                EmailTemplatePlaceholder.EVENT.name.lowercase())
+        ),
         EmailTemplateKey.PARTICIPANT_ACCOUNT_LINK to EmailPlaceholders(
             required = listOf(EmailTemplatePlaceholder.LINK.name.lowercase()),
             optional = listOf(EmailTemplatePlaceholder.RECIPIENT.name.lowercase(),

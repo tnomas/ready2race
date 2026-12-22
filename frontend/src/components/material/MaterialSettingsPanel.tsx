@@ -48,7 +48,7 @@ type Props = {
     provider: EventMaterialProviderDto
     /** Schreibt das Konto für diesen Anbieter (Angebote, Zusage, Vergabe)? */
     actsForProvider: boolean
-    /** Richtet das Konto die Veranstaltung ein (Bedarf melden)? */
+    /** Richtet das Konto die Veranstaltung ein (Bedarf melden, Vergabe schließen)? */
     managesEvent: boolean
     /** Den Namen des Anbieters als Zwischenzeile zeigen (Sicht des Ausrichters). */
     showName: boolean
@@ -257,7 +257,7 @@ const MaterialSettingsPanel = ({
                     status={status}
                     value={checked ? t('settings.value.on') : t('settings.value.off')}
                     control={
-                        actsForProvider ? (
+                        actsForProvider || managesEvent ? (
                             <Switch
                                 checked={checked}
                                 disabled={submitting}

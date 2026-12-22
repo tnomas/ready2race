@@ -16,6 +16,7 @@ import {
 import {format} from 'date-fns'
 import CheckIcon from '@mui/icons-material/Check'
 import InboxOutlined from '@mui/icons-material/InboxOutlined'
+import {actedByOrganizer} from './materialPartiesLogic.ts'
 import {useTranslation} from 'react-i18next'
 import {
     MaterialOverviewDto,
@@ -436,6 +437,17 @@ const RequestRow = ({
                         variant={look.variant}
                         label={t(`material.requestStatus.${request.status}`)}
                     />
+                    {actedByOrganizer(request.decidedBy) &&
+                        (request.status === 'CONFIRMED' ||
+                            request.status === 'WAITLISTED' ||
+                            request.status === 'DECLINED') && (
+                            <Chip
+                                size={'small'}
+                                variant={'outlined'}
+                                label={t('material.dashboard.decidedByOrganizer')}
+                                data-material-decided-by={'ORGANIZER'}
+                            />
+                        )}
                     {highlighted && (
                         <Chip
                             size={'small'}

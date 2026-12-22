@@ -236,6 +236,35 @@
       ]
     },
     {
+      "key": "MATERIAL_REQUEST_DECIDED_BY_ORGANIZER",
+      "subject": "Ready2Race - Der Ausrichter hat eine Materialanfrage entschieden",
+      "body": [
+        "Hallo,",
+        "",
+        "##sender## hat an der Veranstaltung '##event##' für ##provider## über eine Anfrage entschieden:",
+        "",
+        "##details##",
+        "",
+        "Den Stand sehen Sie in der Materialvermietung der Veranstaltung. Dort können Sie die Entscheidung auch ändern."
+      ]
+    },
+    {
+      "key": "MATERIAL_PROVIDER_CLAIM",
+      "subject": "Ready2Race - ##provider## als Materialanbieter übernehmen",
+      "body": [
+        "Hallo ##recipient##,",
+        "",
+        "##sender## hat ##provider## in Ready2Race als Materialanbieter für die Veranstaltung '##event##' angelegt und diese Adresse als Kontakt eingetragen.",
+        "Bis Sie den Anbieter übernehmen, pflegt der Ausrichter Angebote und Anfragen an der Veranstaltung für Sie.",
+        "",
+        "Öffnen Sie den Link, melden Sie sich an oder legen Sie ein Konto an und bestätigen Sie die Übernahme. Danach verwalten Sie Flotte, Angebote und Anfragen selbst. Ohne Ihre Bestätigung wird kein Konto verbunden.",
+        "",
+        "##link##",
+        "",
+        "Der Link gilt 14 Tage. Wenn Sie damit nichts zu tun haben, ignorieren Sie diese E-Mail einfach."
+      ]
+    },
+    {
       "key": "PARTICIPANT_ACCOUNT_LINK",
       "subject": "Ready2Race - Verbindung mit deinem Konto bestätigen",
       "body": [

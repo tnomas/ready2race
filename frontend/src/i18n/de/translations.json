@@ -5646,7 +5646,9 @@
         "MATERIAL_DEMAND": "Materialbedarf gemeldet",
         "MATERIAL_DEMAND_ACCEPTED": "Materialbedarf zugesagt",
         "MATERIAL_DEMAND_DECLINED": "Materialbedarf abgelehnt",
-        "MATERIAL_DEMAND_WITHDRAWN": "Materialbedarf zurückgezogen"
+        "MATERIAL_DEMAND_WITHDRAWN": "Materialbedarf zurückgezogen",
+        "MATERIAL_REQUEST_DECIDED_BY_ORGANIZER": "Materialanfrage vom Ausrichter entschieden",
+        "MATERIAL_PROVIDER_CLAIM": "Materialanbieter übernehmen"
       },
       "requiredPlaceholders": "Benötigte Platzhalter:",
       "optionalPlaceholders": "Optionale Platzhalter:",
@@ -6111,7 +6113,11 @@
       "subtitle": "Anfragen, Zuteilung und Schäden dieser Veranstaltung",
       "providerShown": "Anbieter: {{name}}",
       "switchProvider": "Anbieter wechseln",
-      "subtitleReadOnly": "{{name}} · Lesesicht: Anfragen entscheidet und Material teilt der Anbieter zu"
+      "subtitleReadOnly": "{{name}} · Lesesicht: Anfragen entscheidet und Material teilt der Anbieter zu",
+      "subtitleOrganizer": "{{name}} · Sie entscheiden und teilen für den Anbieter zu; Flotte und Schäden pflegt der Anbieter",
+      "closedByOrganizer": "Vergabe vom Ausrichter geschlossen",
+      "decidedByOrganizer": "vom Ausrichter entschieden",
+      "assignedByOrganizer": "vom Ausrichter zugeteilt"
     },
     "offer": {
       "offer": "Angebot",

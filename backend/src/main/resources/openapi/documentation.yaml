@@ -5758,7 +5758,7 @@ paths:
           format: uuid
     put:
       operationId: setMaterialRequestsClosed
-      description: Öffnet oder schließt die Materialanfragen des Anbieters für diese Veranstaltung. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter.
+      description: Öffnet oder schließt die Materialanfragen des Anbieters für diese Veranstaltung. Braucht UPDATE MATERIAL (mit OWN nur beim eigenen Anbieter) oder UPDATE EVENT an der Veranstaltung - auch der Ausrichter handelt hier (ADR-0142); wer es war, steht in der Übersicht (MaterialParty).
       requestBody:
         required: true
         content:
@@ -6100,7 +6100,7 @@ paths:
           format: uuid
     put:
       operationId: decideMaterialRequest
-      description: Bestätigt, setzt auf Warteliste oder lehnt eine Anfrage ab, mit optionaler Notiz. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Eine zurückgezogene Anfrage kann nicht mehr entschieden werden. Warteliste oder Ablehnung entfernen die Zuteilungen der Anfrage.
+      description: Bestätigt, setzt auf Warteliste oder lehnt eine Anfrage ab, mit optionaler Notiz. Braucht UPDATE MATERIAL (mit OWN nur beim eigenen Anbieter) oder UPDATE EVENT an der Veranstaltung - auch der Ausrichter handelt hier (ADR-0142); wer es war, steht in der Übersicht (MaterialParty). Entscheidet der Ausrichter, bekommt der Anbieter eine Mail. Eine zurückgezogene Anfrage kann nicht mehr entschieden werden. Warteliste oder Ablehnung entfernen die Zuteilungen der Anfrage.
       requestBody:
         required: true
         content:
@@ -6139,7 +6139,7 @@ paths:
           format: uuid
     put:
       operationId: setMaterialAssignments
-      description: Ersetzt die Zuteilung einer bestätigten Anfrage vollständig. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Anfrage muss bestätigt sein, jedes Stück muss dem Anbieter und der Art des Angebots gehören, ein genannter Lauf muss die Meldung enthalten. Dasselbe Paar aus Stück und Lauf zweimal ergibt 422 MATERIAL_DUPLICATE_ASSIGNMENT. Ein ausgemustertes Stück (RETIRED) wird nicht neu zugeteilt (409 MATERIAL_ITEM_RETIRED), darf aber bei dieser Anfrage stehen bleiben.
+      description: Ersetzt die Zuteilung einer bestätigten Anfrage vollständig. Braucht UPDATE MATERIAL (mit OWN nur beim eigenen Anbieter) oder UPDATE EVENT an der Veranstaltung - auch der Ausrichter handelt hier (ADR-0142); wer es war, steht in der Übersicht (MaterialParty). Die Anfrage muss bestätigt sein, jedes Stück muss dem Anbieter und der Art des Angebots gehören, ein genannter Lauf muss die Meldung enthalten. Dasselbe Paar aus Stück und Lauf zweimal ergibt 422 MATERIAL_DUPLICATE_ASSIGNMENT. Ein ausgemustertes Stück (RETIRED) wird nicht neu zugeteilt (409 MATERIAL_ITEM_RETIRED), darf aber bei dieser Anfrage stehen bleiben.
       requestBody:
         required: true
         content:
@@ -21640,6 +21640,13 @@ components:
       description: Wer das Angebot angelegt hat - der Anbieter selbst oder der Ausrichter als Bedarf.
       enum: [PROVIDER, ORGANIZER]
 
+    MaterialParty:
+      type: string
+      description: >-
+        Wer an der Veranstaltung gehandelt hat. Anfragen entscheiden, Stücke zuteilen und die Vergabe schließen
+        dürfen der Anbieter (UPDATE MATERIAL am eigenen Anbieter) und der Ausrichter der Veranstaltung (UPDATE EVENT).
+      enum: [PROVIDER, ORGANIZER]
+
     MaterialOfferDemandRequest:
       type: object
       description: Bedarf des Ausrichters an einen Anbieter.
@@ -21769,6 +21776,12 @@ components:
         decisionNote: {type: string}
         requestedAt: {type: string, format: date-time}
         decidedAt: {type: string, format: date-time}
+        decidedBy:
+          $ref: '#/components/schemas/MaterialParty'
+          description: Wer entschieden hat - der Anbieter oder der Ausrichter für ihn.
+        assignedBy:
+          $ref: '#/components/schemas/MaterialParty'
+          description: Wer die Stücke zuletzt zugeteilt hat.
         competitionRegistration: {type: string, format: uuid}
         competition: {type: string, format: uuid}
         competitionIdentifier: {type: string}
@@ -21824,6 +21837,9 @@ components:
       required: [requestsClosed, offers, items, requests, matches]
       properties:
         requestsClosed: {type: boolean}
+        requestsClosedBy:
+          $ref: '#/components/schemas/MaterialParty'
+          description: Wer die Vergabe zuletzt geschlossen oder geöffnet hat.
         offers:
           type: array
           items:
@@ -25182,6 +25198,8 @@ components:
         - MATERIAL_DEMAND_ACCEPTED
         - MATERIAL_DEMAND_DECLINED
         - MATERIAL_DEMAND_WITHDRAWN
+        - MATERIAL_REQUEST_DECIDED_BY_ORGANIZER
+        - MATERIAL_PROVIDER_CLAIM
         - PARTICIPANT_ACCOUNT_LINK
 
     EmailTemplaplatePlaceholder:

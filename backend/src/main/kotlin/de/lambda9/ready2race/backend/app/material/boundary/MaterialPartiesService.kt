@@ -12,7 +12,13 @@ import de.lambda9.ready2race.backend.app.eventInfo.boundary.EventChangeMarker
 import de.lambda9.ready2race.backend.app.material.control.EventHasMaterialProviderRepo
 import de.lambda9.ready2race.backend.app.material.control.MaterialOfferRepo
 import de.lambda9.ready2race.backend.app.material.control.MaterialProviderRepo
+import de.lambda9.ready2race.backend.app.club.control.ClubRepo
+import de.lambda9.ready2race.backend.app.competition.control.CompetitionRepo
 import de.lambda9.ready2race.backend.app.material.control.MaterialRecipientRepo
+import de.lambda9.ready2race.backend.app.material.control.MaterialRequestRepo
+import de.lambda9.ready2race.backend.app.material.entity.MaterialDecisionRequest
+import de.lambda9.ready2race.backend.app.material.entity.MaterialRequestStatus
+import de.lambda9.ready2race.backend.database.generated.tables.records.MaterialRequestRecord
 import de.lambda9.ready2race.backend.app.material.control.MaterialRecipientRepo.Recipient
 import de.lambda9.ready2race.backend.app.material.control.MaterialTypeRepo
 import de.lambda9.ready2race.backend.app.material.control.toRecord
@@ -354,16 +360,27 @@ object MaterialPartiesService {
         key: EmailTemplateKey,
         recipients: List<Recipient>,
         replacements: (organizerName: String, eventName: String) -> List<Pair<EmailTemplatePlaceholder, String>>,
+    ): App<Nothing, Unit> = sendLocalized(eventId, key, recipients) { organizerName, eventName, _ ->
+        replacements(organizerName, eventName)
+    }
+
+    /** Wie [send]; die Ersetzungen kennen die Sprache des Empfängers (für Wörter, die übersetzt werden müssen). */
+    internal fun sendLocalized(
+        eventId: UUID,
+        key: EmailTemplateKey,
+        recipients: List<Recipient>,
+        replacements: (organizerName: String, eventName: String, language: EmailLanguage) -> List<Pair<EmailTemplatePlaceholder, String>>,
     ): App<Nothing, Unit> = KIO.comprehension {
         val event = !EventRepo.get(eventId).orDie()
         val organizer = event?.organizer
         val organizerRecord = if (organizer == null) null else !OrganizerRepo.get(organizer).orDie()
         val organizerName = organizerRecord?.name ?: "-"
-        val values = replacements(organizerName, event?.name ?: "-").toTypedArray()
 
         !recipients.distinctBy { it.email.lowercase() }.traverse { recipient ->
             KIO.comprehension {
-                val template = !EmailService.getTemplate(key, EmailLanguage.fromStored(recipient.language), organizer)
+                val language = EmailLanguage.fromStored(recipient.language)
+                val values = replacements(organizerName, event?.name ?: "-", language).toTypedArray()
+                val template = !EmailService.getTemplate(key, language, organizer)
                 EmailService.enqueueForEvent(
                     eventId = eventId,
                     recipient = recipient.email,
@@ -373,6 +390,67 @@ object MaterialPartiesService {
             }
         }
         KIO.unit
+    }
+
+    /** Status einer Anfrage in der Sprache des Empfängers - für die Mail an den Anbieter. */
+    internal fun requestStatusLabel(status: MaterialRequestStatus, language: EmailLanguage): String = when (language) {
+        EmailLanguage.DE -> when (status) {
+            MaterialRequestStatus.CONFIRMED -> "bestätigt"
+            MaterialRequestStatus.WAITLISTED -> "auf die Warteliste gesetzt"
+            MaterialRequestStatus.DECLINED -> "abgelehnt"
+            MaterialRequestStatus.REQUESTED -> "wieder offen"
+            MaterialRequestStatus.WITHDRAWN -> "zurückgezogen"
+        }
+        EmailLanguage.EN -> when (status) {
+            MaterialRequestStatus.CONFIRMED -> "confirmed"
+            MaterialRequestStatus.WAITLISTED -> "put on the waiting list"
+            MaterialRequestStatus.DECLINED -> "declined"
+            MaterialRequestStatus.REQUESTED -> "open again"
+            MaterialRequestStatus.WITHDRAWN -> "withdrawn"
+        }
+        EmailLanguage.DA -> when (status) {
+            MaterialRequestStatus.CONFIRMED -> "bekræftet"
+            MaterialRequestStatus.WAITLISTED -> "sat på venteliste"
+            MaterialRequestStatus.DECLINED -> "afvist"
+            MaterialRequestStatus.REQUESTED -> "åben igen"
+            MaterialRequestStatus.WITHDRAWN -> "trukket tilbage"
+        }
+    }
+
+    /**
+     * Der Ausrichter hat an seiner Veranstaltung für den Anbieter über eine Anfrage entschieden (ADR-0142):
+     * Der Anbieter erfährt es per Mail, mit Team, Art, Entscheidung und Notiz.
+     */
+    internal fun notifyProviderOfDecisionByOrganizer(
+        eventId: UUID,
+        providerId: UUID,
+        request: MaterialRequestRecord,
+        decision: MaterialDecisionRequest,
+    ): App<Nothing, Unit> = KIO.comprehension {
+        val provider = !MaterialProviderRepo.get(providerId).orDie()
+        val offer = !MaterialOfferRepo.get(request.materialOffer).orDie()
+        val type = if (offer == null) null else !MaterialTypeRepo.get(offer.materialType).orDie()
+        val ref = !MaterialRequestRepo.registrationRef(request.competitionRegistration).orDie()
+        val club = if (ref == null) null else !ClubRepo.getName(ref.club).orDie()
+        val competition = if (ref == null) null else !CompetitionRepo.getById(ref.competition).orDie()
+        val line = MaterialService.withdrawalLine(
+            competition = listOfNotNull(competition?.identifier, competition?.name).joinToString(" ").ifBlank { "?" },
+            team = club ?: "?",
+            count = request.count,
+            type = type?.name ?: "?",
+        )
+        val recipients = !providerRecipients(providerId)
+        sendLocalized(eventId, EmailTemplateKey.MATERIAL_REQUEST_DECIDED_BY_ORGANIZER, recipients) { organizerName, eventName, language ->
+            listOf(
+                EmailTemplatePlaceholder.SENDER to organizerName,
+                EmailTemplatePlaceholder.PROVIDER to (provider?.name ?: "-"),
+                EmailTemplatePlaceholder.EVENT to eventName,
+                EmailTemplatePlaceholder.DETAILS to details(
+                    "$line: ${requestStatusLabel(decision.status, language)}",
+                    decision.decisionNote,
+                ),
+            )
+        }
     }
 
     private fun notifyProviderOfDemand(eventId: UUID, providerId: UUID, offer: MaterialOfferRecord): App<Nothing, Unit> =

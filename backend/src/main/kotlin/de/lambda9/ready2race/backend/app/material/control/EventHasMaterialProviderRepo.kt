@@ -10,10 +10,12 @@ import de.lambda9.ready2race.backend.database.delete
 import de.lambda9.ready2race.backend.database.exists
 import de.lambda9.ready2race.backend.database.findOneBy
 import de.lambda9.ready2race.backend.database.generated.tables.records.EventHasMaterialProviderRecord
+import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_REGISTRATION
 import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT
 import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT_DAY
 import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT_HAS_MATERIAL_PROVIDER
+import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_ASSIGNMENT
 import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_DAMAGE
 import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_ITEM
 import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_OFFER
@@ -95,6 +97,27 @@ object EventHasMaterialProviderRepo {
                 .where(
                     MATERIAL_ITEM.MATERIAL_PROVIDER.eq(MATERIAL_PROVIDER.ID)
                         .and(MATERIAL_DAMAGE.STATUS.eq(MaterialDamageStatus.REPORTED.name))
+                        // Nur Schäden mit Bezug zu dieser Veranstaltung: verursacht von einer ihrer
+                        // Meldungen oder an einem Stück, das hier zugeteilt ist. Die offenen Schäden der
+                        // ganzen Flotte stehen in der Akte des Anbieters, nicht an der Veranstaltung.
+                        .and(
+                            DSL.exists(
+                                DSL.selectOne()
+                                    .from(COMPETITION_REGISTRATION)
+                                    .join(COMPETITION).on(COMPETITION.ID.eq(COMPETITION_REGISTRATION.COMPETITION))
+                                    .where(COMPETITION_REGISTRATION.ID.eq(MATERIAL_DAMAGE.CAUSED_BY_REGISTRATION))
+                                    .and(COMPETITION.EVENT.eq(eventId))
+                            ).or(
+                                DSL.exists(
+                                    DSL.selectOne()
+                                        .from(MATERIAL_ASSIGNMENT)
+                                        .join(MATERIAL_REQUEST).on(MATERIAL_REQUEST.ID.eq(MATERIAL_ASSIGNMENT.MATERIAL_REQUEST))
+                                        .join(MATERIAL_OFFER).on(MATERIAL_OFFER.ID.eq(MATERIAL_REQUEST.MATERIAL_OFFER))
+                                        .where(MATERIAL_ASSIGNMENT.MATERIAL_ITEM.eq(MATERIAL_DAMAGE.MATERIAL_ITEM))
+                                        .and(MATERIAL_OFFER.EVENT.eq(eventId))
+                                )
+                            )
+                        )
                 )
         ).`as`("open_damages")
 

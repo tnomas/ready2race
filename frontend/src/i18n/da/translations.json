@@ -5647,7 +5647,9 @@
         "MATERIAL_DEMAND": "Materielbehov meldt",
         "MATERIAL_DEMAND_ACCEPTED": "Materielbehov bekræftet",
         "MATERIAL_DEMAND_DECLINED": "Materielbehov afslået",
-        "MATERIAL_DEMAND_WITHDRAWN": "Materielbehov trukket tilbage"
+        "MATERIAL_DEMAND_WITHDRAWN": "Materielbehov trukket tilbage",
+        "MATERIAL_REQUEST_DECIDED_BY_ORGANIZER": "Materielanmodning afgjort af arrangøren",
+        "MATERIAL_PROVIDER_CLAIM": "Overtag materieludbyder"
       },
       "requiredPlaceholders": "Påkrævede pladsholdere:",
       "optionalPlaceholders": "Valgfrie pladsholdere:",
@@ -6112,7 +6114,11 @@
       "subtitle": "Forespørgsler, tildeling og skader for dette arrangement",
       "providerShown": "Udbyder: {{name}}",
       "switchProvider": "Skift udbyder",
-      "subtitleReadOnly": "{{name}} · Kun læsning: udbyderen afgør forespørgsler og tildeler materiel"
+      "subtitleReadOnly": "{{name}} · Kun læsning: udbyderen afgør forespørgsler og tildeler materiel",
+      "subtitleOrganizer": "{{name}} · De afgør og tildeler på udbyderens vegne; udbyderen passer flåde og skader",
+      "closedByOrganizer": "Tildeling lukket af arrangøren",
+      "decidedByOrganizer": "afgjort af arrangøren",
+      "assignedByOrganizer": "tildelt af arrangøren"
     },
     "offer": {
       "offer": "Tilbud",

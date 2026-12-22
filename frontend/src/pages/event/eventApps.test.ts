@@ -819,7 +819,7 @@ describe('Einstellungsseite: Navigation je Rolle (Spec 4.2)', () => {
         p('READ', 'ROLE'),
     ])
 
-    test('Leitung sieht die Materialvermietung als eigene Gruppe: Anbieter ändern, Angebote lesen', () => {
+    test('Leitung sieht die Materialvermietung als eigene Gruppe und ändert beide Abschnitte', () => {
         expect(nav(leitung)).toEqual([
             ['event', ['basics', 'publication', 'apps', 'team']],
             ['raceOffice', ['planning', 'registrations', 'raceDay', 'results', 'cash']],
@@ -842,22 +842,24 @@ describe('Einstellungsseite: Navigation je Rolle (Spec 4.2)', () => {
             'checks',
             'displays',
             'providers',
+            'offers',
             'device',
         ])
-        // Angebote pflegt der Anbieter: Der Ausrichter liest sie mit dem Hinweis, wer ändert.
+        // Unter „Bedarf und Angebote“ meldet der Ausrichter Bedarf und schließt die Vergabe: kein
+        // „nur lesen“ in der Navigation (ADR-0142, Stufe 4).
         const offers = settingsNav(leitung)
             .flatMap(g => g.entries)
             .find(e => e.kind === 'section' && e.id === 'offers')
-        expect(offers).toMatchObject({
-            editable: false,
-            readOnlyNoteKey: 'settings.section.readOnlyBy.provider',
-        })
+        expect(offers).toEqual({kind: 'section', id: 'offers', editable: true})
     })
 
-    test('Leitung liest die Bereiche der Materialvermietung, die Flotte gehört dem Anbieter', () => {
+    test('Leitung bedient Anfragen und Zuteilung, liest die Schäden, die Flotte gehört dem Anbieter', () => {
         const material = visibleEventApps(leitung).find(a => a.id === 'material')
         expect(material?.visibleAreas.map(a => a.id)).toEqual(['requests', 'assignment', 'damages'])
-        expect(material && appReadOnly(material, leitung)).toBe(true)
+        expect(material && appReadOnly(material, leitung)).toBe(false)
+        expect(
+            material?.visibleAreas.filter(a => areaReadOnly(a, leitung)).map(a => a.id),
+        ).toEqual(['damages'])
         // Der Anbieter bedient dieselben Bereiche und hat zusätzlich die Flotte.
         const own = visibleEventApps(materialProvider).find(a => a.id === 'material')
         expect(own?.visibleAreas.map(a => a.id)).toEqual([

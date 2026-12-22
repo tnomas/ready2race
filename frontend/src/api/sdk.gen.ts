@@ -4402,7 +4402,7 @@ export const answerMaterialInvitation = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Öffnet oder schließt die Materialanfragen des Anbieters für diese Veranstaltung. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter.
+ * Öffnet oder schließt die Materialanfragen des Anbieters für diese Veranstaltung. Braucht UPDATE MATERIAL (mit OWN nur beim eigenen Anbieter) oder UPDATE EVENT an der Veranstaltung - auch der Ausrichter handelt hier (ADR-0142); wer es war, steht in der Übersicht (MaterialParty).
  */
 export const setMaterialRequestsClosed = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<SetMaterialRequestsClosedData, ThrowOnError>,
@@ -4562,7 +4562,7 @@ export const getMaterialOverview = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Bestätigt, setzt auf Warteliste oder lehnt eine Anfrage ab, mit optionaler Notiz. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Eine zurückgezogene Anfrage kann nicht mehr entschieden werden. Warteliste oder Ablehnung entfernen die Zuteilungen der Anfrage.
+ * Bestätigt, setzt auf Warteliste oder lehnt eine Anfrage ab, mit optionaler Notiz. Braucht UPDATE MATERIAL (mit OWN nur beim eigenen Anbieter) oder UPDATE EVENT an der Veranstaltung - auch der Ausrichter handelt hier (ADR-0142); wer es war, steht in der Übersicht (MaterialParty). Entscheidet der Ausrichter, bekommt der Anbieter eine Mail. Eine zurückgezogene Anfrage kann nicht mehr entschieden werden. Warteliste oder Ablehnung entfernen die Zuteilungen der Anfrage.
  */
 export const decideMaterialRequest = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DecideMaterialRequestData, ThrowOnError>,
@@ -4578,7 +4578,7 @@ export const decideMaterialRequest = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Ersetzt die Zuteilung einer bestätigten Anfrage vollständig. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Anfrage muss bestätigt sein, jedes Stück muss dem Anbieter und der Art des Angebots gehören, ein genannter Lauf muss die Meldung enthalten. Dasselbe Paar aus Stück und Lauf zweimal ergibt 422 MATERIAL_DUPLICATE_ASSIGNMENT. Ein ausgemustertes Stück (RETIRED) wird nicht neu zugeteilt (409 MATERIAL_ITEM_RETIRED), darf aber bei dieser Anfrage stehen bleiben.
+ * Ersetzt die Zuteilung einer bestätigten Anfrage vollständig. Braucht UPDATE MATERIAL (mit OWN nur beim eigenen Anbieter) oder UPDATE EVENT an der Veranstaltung - auch der Ausrichter handelt hier (ADR-0142); wer es war, steht in der Übersicht (MaterialParty). Die Anfrage muss bestätigt sein, jedes Stück muss dem Anbieter und der Art des Angebots gehören, ein genannter Lauf muss die Meldung enthalten. Dasselbe Paar aus Stück und Lauf zweimal ergibt 422 MATERIAL_DUPLICATE_ASSIGNMENT. Ein ausgemustertes Stück (RETIRED) wird nicht neu zugeteilt (409 MATERIAL_ITEM_RETIRED), darf aber bei dieser Anfrage stehen bleiben.
  */
 export const setMaterialAssignments = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<SetMaterialAssignmentsData, ThrowOnError>,

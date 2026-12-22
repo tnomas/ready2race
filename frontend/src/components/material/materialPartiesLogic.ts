@@ -70,6 +70,32 @@ export type MaterialParty = {
 export const actsForProvider = (party: MaterialParty, providerId: string): boolean =>
     party.updatesMaterialGlobal || (party.updatesMaterialOwn && party.ownProviderId === providerId)
 
+/**
+ * Als wer das Konto an der Veranstaltung über Anfragen entscheidet, Stücke zuteilt und die Vergabe
+ * schließt (Spiegel von `authenticateActing` im Server): das Konto des Anbieters als Anbieter; wer
+ * die Veranstaltung einrichtet, als Ausrichter – auch ein Betreiber, der beides dürfte; ein
+ * plattformweites UPDATE MATERIAL ohne Recht an der Veranstaltung zählt zur Seite des Anbieters.
+ * `undefined`: Das Konto handelt hier nicht. Flotte, Angebote und Schadensakte bleiben bei
+ * `actsForProvider`.
+ */
+export const actsAtEventAs = (
+    party: MaterialParty,
+    providerId: string | undefined,
+): 'PROVIDER' | 'ORGANIZER' | undefined => {
+    if (providerId === undefined) return undefined
+    if (party.updatesMaterialOwn && party.ownProviderId === providerId) return 'PROVIDER'
+    if (party.managesEvent) return 'ORGANIZER'
+    if (party.updatesMaterialGlobal) return 'PROVIDER'
+    return undefined
+}
+
+/**
+ * Der Hinweis, wer gehandelt hat – nur, wenn es der Ausrichter war: Dass der Anbieter über seine
+ * Anfragen entscheidet, ist der Normalfall und braucht kein Wort.
+ */
+export const actedByOrganizer = (by: 'PROVIDER' | 'ORGANIZER' | undefined): boolean =>
+    by === 'ORGANIZER'
+
 // --- Einladung -----------------------------------------------------------------------------------
 
 type InvitationFacts = Pick<EventMaterialProviderDto, 'status' | 'invitedAt' | 'responseNote'>

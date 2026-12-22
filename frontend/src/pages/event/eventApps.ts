@@ -330,9 +330,11 @@ const readsEvent = can(readEventGlobal)
 
 /**
  * Der Ausrichter in der Materialvermietung (ADR-0142): wer die Veranstaltung einrichtet, lädt
- * Anbieter ein und sieht deren Arbeit lesend. Der Server lässt jeden lesen, der die Veranstaltung
- * voll liest; die Oberfläche zeigt die App nur dem, der dort auch etwas zu tun hat – Zeitnahme,
- * Sprecher oder Kasse bekommen keine weitere App.
+ * Anbieter ein, meldet Bedarf und entscheidet und teilt an seiner Veranstaltung auch selbst zu
+ * (Stufe 4) – Anfragen und Zuteilung bedient er, die Schäden liest er (die Akte gehört dem
+ * Anbieter). Der Server lässt jeden lesen, der die Veranstaltung voll liest; die Oberfläche zeigt
+ * die App nur dem, der dort auch etwas zu tun hat – Zeitnahme, Sprecher oder Kasse bekommen keine
+ * weitere App.
  */
 const arrangesMaterial = can(updateEventGlobal)
 
@@ -567,22 +569,20 @@ export const EVENT_APPS: readonly EventApp[] = [
         'material',
         SailingOutlined,
         [
-            // READ MATERIAL OWN ist auch mit GLOBAL erfüllt (GLOBAL schließt OWN ein). Der Anbieter
-            // bedient die Bereiche; der Ausrichter sieht Anfragen, Zuteilung und Schäden lesend
-            // (ADR-0142, `arrangesMaterial`). Die Flotte gehört allein dem Anbieter.
+            // READ MATERIAL OWN ist auch mit GLOBAL erfüllt (GLOBAL schließt OWN ein). Anbieter und
+            // Ausrichter bedienen Anfragen und Zuteilung (ADR-0142, `arrangesMaterial`); die Schäden
+            // liest der Ausrichter nur, und die Flotte gehört allein dem Anbieter.
             area(
                 'requests',
                 InboxOutlined,
                 {kind: 'page', page: 'material', materialTab: 'requests'},
-                can(readMaterialOwn),
-                {read: arrangesMaterial},
+                any(can(readMaterialOwn), arrangesMaterial),
             ),
             area(
                 'assignment',
                 SwapHorizOutlined,
                 {kind: 'page', page: 'material', materialTab: 'assignment'},
-                can(readMaterialOwn),
-                {read: arrangesMaterial},
+                any(can(readMaterialOwn), arrangesMaterial),
             ),
             area(
                 'damages',
@@ -600,8 +600,7 @@ export const EVENT_APPS: readonly EventApp[] = [
         ],
         // Ein Einstieg für beide Seiten (ADR-0142): „Anbieter“ (einladen: UPDATE EVENT; der Anbieter
         // sieht dort seine Einladung und beantwortet sie) und „Bedarf und Angebote“ (der Anbieter
-        // pflegt seine Angebote und die Vergabe). Der Ausrichter sieht beide Abschnitte, ohne die
-        // Bereiche zu bedienen.
+        // pflegt seine Angebote; Bedarf melden und die Vergabe schließen kann auch der Ausrichter).
         {
             kind: 'sheet',
             sections: [
@@ -616,10 +615,8 @@ export const EVENT_APPS: readonly EventApp[] = [
                 section(
                     'offers',
                     'requests',
-                    can(readMaterialOwn),
+                    any(can(readMaterialOwn), arrangesMaterial),
                     'provider',
-                    undefined,
-                    arrangesMaterial,
                 ),
             ],
         },

@@ -16,7 +16,11 @@ import MaterialProviderSwitch from '@components/material/MaterialProviderSwitch.
 import {useEventProvider} from '@components/material/useEventMaterialProviders.ts'
 import {useMaterialWrite} from '@components/material/useMaterialWrite.ts'
 import MaterialInvitationAnswer from '@components/material/MaterialInvitationAnswer.tsx'
-import {invitationSentence} from '@components/material/materialPartiesLogic.ts'
+import {
+    actedByOrganizer,
+    actsAtEventAs,
+    invitationSentence,
+} from '@components/material/materialPartiesLogic.ts'
 import {useFormatDate, useSentence} from '@components/material/useSentence.ts'
 import {useMaterialOverview} from '@components/material/useMaterialOverview.ts'
 import {useMaterialConflicts} from '@components/material/useMaterialConflicts.ts'
@@ -46,13 +50,17 @@ const MaterialDashboardPage = () => {
     const activeTab = resolveMaterialTab(search.tab)
 
     // Der Anbieter der Fläche: der eigene, sonst (Ausrichter, Betreiber) einer der Anbieter der
-    // Veranstaltung (ADR-0142). Ohne Schreibrecht beim Anbieter ist die Seite eine reine Lesesicht.
+    // Veranstaltung (ADR-0142). Über Anfragen entscheidet und Stücke teilt zu, wer für den Anbieter
+    // schreibt oder die Veranstaltung einrichtet (`actsAtEventAs`); die Schadensakte pflegt nur
+    // der Anbieter. Wer keines von beidem darf, liest.
     const eventProvider = useEventProvider(eventId, search.provider)
     const {providerId, provider, switchable} = eventProvider
     // Gearbeitet wird erst nach der Annahme der Einladung; bis dahin steht sie über den Bereichen.
     const actsHere = useMaterialWrite(providerId)
     const invitation = provider?.status
+    const actingAs = actsAtEventAs(eventProvider.party, providerId)
     const canWrite = actsHere && invitation === 'ACCEPTED'
+    const canDecide = actingAs !== undefined && invitation === 'ACCEPTED'
     const sentence = useSentence()
     const formatDate = useFormatDate()
 
@@ -77,9 +85,13 @@ const MaterialDashboardPage = () => {
             <PageHeader
                 title={title}
                 subtitle={
-                    !actsHere && providerId !== undefined
-                        ? t('material.dashboard.subtitleReadOnly', {name: provider?.name ?? '…'})
-                        : provider?.name
+                    actingAs === 'ORGANIZER'
+                        ? t('material.dashboard.subtitleOrganizer', {name: provider?.name ?? '…'})
+                        : actingAs === undefined && providerId !== undefined
+                          ? t('material.dashboard.subtitleReadOnly', {
+                                name: provider?.name ?? '…',
+                            })
+                          : provider?.name
                           ? t('material.dashboard.subtitleProvider', {name: provider.name})
                           : t('material.dashboard.subtitle')
                 }
@@ -135,7 +147,14 @@ const MaterialDashboardPage = () => {
                                     />
                                 )}
                             {overview?.requestsClosed && (
-                                <Chip size={'small'} label={t('material.dashboard.closed')} />
+                                <Chip
+                                    size={'small'}
+                                    label={
+                                        actedByOrganizer(overview.requestsClosedBy)
+                                            ? t('material.dashboard.closedByOrganizer')
+                                            : t('material.dashboard.closed')
+                                    }
+                                />
                             )}
                         </Stack>
                     )
@@ -227,7 +246,7 @@ const MaterialDashboardPage = () => {
                             eventId={eventId}
                             providerId={providerId}
                             overview={overview}
-                            canWrite={canWrite}
+                            canWrite={canDecide}
                             reload={reload}
                         />
                     )}
@@ -238,7 +257,7 @@ const MaterialDashboardPage = () => {
                             overview={overview}
                             conflicts={conflicts}
                             pending={pending}
-                            canWrite={canWrite}
+                            canWrite={canDecide}
                             reload={reload}
                         />
                     )}

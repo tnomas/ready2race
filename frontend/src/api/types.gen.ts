@@ -1755,6 +1755,8 @@ export type EmailTemplateKey =
     | 'MATERIAL_DEMAND_ACCEPTED'
     | 'MATERIAL_DEMAND_DECLINED'
     | 'MATERIAL_DEMAND_WITHDRAWN'
+    | 'MATERIAL_REQUEST_DECIDED_BY_ORGANIZER'
+    | 'MATERIAL_PROVIDER_CLAIM'
     | 'PARTICIPANT_ACCOUNT_LINK'
 
 export type EmailTemplateRequest = {
@@ -3675,6 +3677,10 @@ export type MaterialOutageDto = {
  */
 export type MaterialOverviewDto = {
     requestsClosed: boolean
+    /**
+     * Wer die Vergabe zuletzt geschlossen oder geöffnet hat.
+     */
+    requestsClosedBy?: MaterialParty
     offers: Array<MaterialOfferDto>
     items: Array<MaterialOverviewItemDto>
     requests: Array<MaterialOverviewRequestDto>
@@ -3734,6 +3740,14 @@ export type MaterialOverviewRequestDto = {
     decisionNote?: string
     requestedAt: string
     decidedAt?: string
+    /**
+     * Wer entschieden hat - der Anbieter oder der Ausrichter für ihn.
+     */
+    decidedBy?: MaterialParty
+    /**
+     * Wer die Stücke zuletzt zugeteilt hat.
+     */
+    assignedBy?: MaterialParty
     competitionRegistration: string
     competition: string
     competitionIdentifier: string
@@ -3752,6 +3766,11 @@ export type MaterialOverviewRequestDto = {
     clubContactEmail?: string
     assignments: Array<MaterialAssignmentDto>
 }
+
+/**
+ * Wer an der Veranstaltung gehandelt hat. Anfragen entscheiden, Stücke zuteilen und die Vergabe schließen dürfen der Anbieter (UPDATE MATERIAL am eigenen Anbieter) und der Ausrichter der Veranstaltung (UPDATE EVENT).
+ */
+export type MaterialParty = 'PROVIDER' | 'ORGANIZER'
 
 export type MaterialProviderCandidateDto = {
     id: string

@@ -46,6 +46,7 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOverviewDto
+import de.lambda9.ready2race.backend.app.material.entity.MaterialParty
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderEventDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderRequest
@@ -397,10 +398,12 @@ object MaterialService {
         providerId: UUID,
         closed: Boolean,
         userId: UUID,
+        party: MaterialParty = MaterialParty.PROVIDER,
     ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
         !requireAccepted(eventId, providerId)
         !EventHasMaterialProviderRepo.update(eventId, providerId) {
             requestsClosed = closed
+            requestsClosedAs = party.name
             updatedAt = LocalDateTime.now()
             updatedBy = userId
         }.orDie().onNullFail { MaterialError.NotInvited }
@@ -778,6 +781,7 @@ object MaterialService {
             ApiResponse.Dto(
                 MaterialOverviewDto(
                     requestsClosed = invitation.requestsClosed!!,
+                    requestsClosedBy = invitation.requestsClosedAs?.let { MaterialParty.valueOf(it) },
                     offers = offers,
                     items = items,
                     requests = requests,
@@ -804,22 +808,28 @@ object MaterialService {
         KIO.ok(request)
     }
 
-    /** Bestätigen, Warteliste oder Ablehnen mit Notiz (Spec Abschnitt 9). */
+    /**
+     * Bestätigen, Warteliste oder Ablehnen mit Notiz (Spec Abschnitt 9). Entscheidet der Ausrichter für den
+     * Anbieter ([party], ADR-0142), steht das an der Anfrage, und der Anbieter bekommt Post.
+     */
     fun decideRequest(
         eventId: UUID,
         providerId: UUID,
         requestId: UUID,
         request: MaterialDecisionRequest,
         userId: UUID,
+        party: MaterialParty = MaterialParty.PROVIDER,
     ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
         !requireAccepted(eventId, providerId)
-        !requestOfProvider(eventId, providerId, requestId)
+        val before = !requestOfProvider(eventId, providerId, requestId)
 
         val now = LocalDateTime.now()
         !MaterialRequestRepo.update(requestId) {
             status = request.status.name
             decisionNote = request.decisionNote
             decidedAt = now
+            decidedBy = userId
+            decidedAs = party.name
             updatedAt = now
             updatedBy = userId
         }.orDie().onNullFail { MaterialError.RequestNotFound }
@@ -834,6 +844,10 @@ object MaterialService {
         // Mein Event zeigt den Status; die Rücknahme einer Bestätigung nimmt das Boot von allen
         // Anzeigen.
         EventChangeMarker.bump(eventId)
+
+        if (party == MaterialParty.ORGANIZER) {
+            !MaterialPartiesService.notifyProviderOfDecisionByOrganizer(eventId, providerId, before, request)
+        }
         noData
     }
 
@@ -849,6 +863,7 @@ object MaterialService {
         requestId: UUID,
         request: MaterialAssignmentsRequest,
         userId: UUID,
+        party: MaterialParty = MaterialParty.PROVIDER,
     ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
         !requireAccepted(eventId, providerId)
         val materialRequest = !requestOfProvider(eventId, providerId, requestId)
@@ -905,6 +920,15 @@ object MaterialService {
                 }
             ).orDie()
         }
+
+        // Wer zuletzt zugeteilt hat, steht an der Anfrage (ADR-0142).
+        val assignedNow = LocalDateTime.now()
+        !MaterialRequestRepo.update(requestId) {
+            assignedAs = party.name
+            assignedAt = assignedNow
+            updatedAt = assignedNow
+            updatedBy = userId
+        }.orDie()
 
         // Grundzuteilung, Ausnahme je Lauf und Ersatzwahl nach einem Schaden - das wirksame Boot.
         EventChangeMarker.bump(eventId)

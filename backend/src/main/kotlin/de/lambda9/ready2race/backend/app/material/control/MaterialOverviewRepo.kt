@@ -9,6 +9,7 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialOverviewItemDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOverviewMatchDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOverviewMatchTeamDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOverviewRequestDto
+import de.lambda9.ready2race.backend.app.material.entity.MaterialParty
 import de.lambda9.ready2race.backend.app.material.entity.MaterialRequestStatus
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION
 import de.lambda9.ready2race.backend.database.generated.tables.references.COMPETITION_MATCH
@@ -114,6 +115,8 @@ object MaterialOverviewRepo {
             MATERIAL_REQUEST_VIEW.DECISION_NOTE,
             MATERIAL_REQUEST_VIEW.REQUESTED_AT,
             MATERIAL_REQUEST_VIEW.DECIDED_AT,
+            MATERIAL_REQUEST_VIEW.DECIDED_AS,
+            MATERIAL_REQUEST_VIEW.ASSIGNED_AS,
             MATERIAL_REQUEST_VIEW.COMPETITION_REGISTRATION,
             MATERIAL_REQUEST_VIEW.COMPETITION,
             MATERIAL_REQUEST_VIEW.COMPETITION_IDENTIFIER,
@@ -142,6 +145,8 @@ object MaterialOverviewRepo {
                     decisionNote = r[MATERIAL_REQUEST_VIEW.DECISION_NOTE],
                     requestedAt = r[MATERIAL_REQUEST_VIEW.REQUESTED_AT]!!,
                     decidedAt = r[MATERIAL_REQUEST_VIEW.DECIDED_AT],
+                    decidedBy = r[MATERIAL_REQUEST_VIEW.DECIDED_AS]?.let { MaterialParty.valueOf(it) },
+                    assignedBy = r[MATERIAL_REQUEST_VIEW.ASSIGNED_AS]?.let { MaterialParty.valueOf(it) },
                     competitionRegistration = r[MATERIAL_REQUEST_VIEW.COMPETITION_REGISTRATION]!!,
                     competition = r[MATERIAL_REQUEST_VIEW.COMPETITION]!!,
                     competitionIdentifier = r[MATERIAL_REQUEST_VIEW.COMPETITION_IDENTIFIER]!!,

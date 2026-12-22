@@ -70,6 +70,10 @@ object RouteRights {
         Entry("POST /event/{eventId}/materialProvider/{providerId}/demand", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
         Entry("PUT /event/{eventId}/materialProvider/{providerId}/demand/{offerId}", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
         Entry("DELETE /event/{eventId}/materialProvider/{providerId}/demand/{offerId}", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
+        // Der Ausrichter entscheidet, teilt zu und schließt die Vergabe an seiner Veranstaltung (ADR-0142, Stufe 4).
+        Entry("PUT /event/{eventId}/materialProvider/{providerId}/requestsClosed", listOf(UpdateMaterialOwn), listOf(UpdateMaterialOwn, UpdateEventGlobal)),
+        Entry("PUT /event/{eventId}/materialProvider/{providerId}/request/{requestId}/decision", listOf(UpdateMaterialOwn), listOf(UpdateMaterialOwn, UpdateEventGlobal)),
+        Entry("PUT /event/{eventId}/materialProvider/{providerId}/request/{requestId}/assignments", listOf(UpdateMaterialOwn), listOf(UpdateMaterialOwn, UpdateEventGlobal)),
         Entry("DELETE /event/{eventId}/participantRequirement/namedParticipant/{namedParticipantId}", listOf(UpdateEventGlobal), listOf(UpdateRegistrationGlobal)),
         Entry("DELETE /event/{eventId}/participantRequirement/{participantRequirementId}", listOf(UpdateEventGlobal), listOf(UpdateRegistrationGlobal)),
         Entry("DELETE /event/{eventId}/raceclocker-race/{raceId}", listOf(UpdateEventGlobal), listOf(UpdateTimingGlobal)),

@@ -236,6 +236,35 @@
       ]
     },
     {
+      "key": "MATERIAL_REQUEST_DECIDED_BY_ORGANIZER",
+      "subject": "Ready2Race – Arrangøren har afgjort en materielanmodning",
+      "body": [
+        "Hej,",
+        "",
+        "##sender## har ved arrangementet \"##event##\" afgjort en anmodning på vegne af ##provider##:",
+        "",
+        "##details##",
+        "",
+        "Du kan se status i materieludlejningen for arrangementet og ændre afgørelsen der."
+      ]
+    },
+    {
+      "key": "MATERIAL_PROVIDER_CLAIM",
+      "subject": "Ready2Race – Overtag ##provider## som materieludbyder",
+      "body": [
+        "Hej ##recipient##,",
+        "",
+        "##sender## har oprettet ##provider## i Ready2Race som materieludbyder til arrangementet \"##event##\" og angivet denne adresse som kontakt.",
+        "Indtil du overtager udbyderen, passer arrangøren tilbud og anmodninger ved arrangementet på dine vegne.",
+        "",
+        "Åbn linket, log ind eller opret en konto, og bekræft overtagelsen. Derefter styrer du selv flåde, tilbud og anmodninger. Uden din bekræftelse bliver ingen konto forbundet.",
+        "",
+        "##link##",
+        "",
+        "Linket gælder i 14 dage. Hvis det ikke vedrører dig, kan du blot ignorere denne e-mail."
+      ]
+    },
+    {
       "key": "PARTICIPANT_ACCOUNT_LINK",
       "subject": "Ready2Race - Bekræft forbindelsen til din konto",
       "body": [

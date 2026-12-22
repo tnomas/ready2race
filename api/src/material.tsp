@@ -206,6 +206,15 @@ enum MaterialOfferOrigin {
   ORGANIZER,
 }
 
+// Wer an der Veranstaltung gehandelt hat (ADR-0142): Anfragen entscheiden, Stücke zuteilen, Ausnahmen je
+// Lauf setzen und die Vergabe schließen dürfen der Anbieter (UPDATE MATERIAL am eigenen Anbieter) und der
+// Ausrichter der Veranstaltung (UPDATE EVENT im Kontext). Das Konto des Anbieters handelt immer als
+// PROVIDER; wer die Veranstaltung einrichtet, als ORGANIZER. Die Oberfläche nennt die Seite, keinen Namen.
+enum MaterialParty {
+  PROVIDER,
+  ORGANIZER,
+}
+
 // Bedarf des Ausrichters an einen Anbieter: Materialart, gewünschte Anzahl (mindestens 1), ein Satz dazu.
 model MaterialOfferDemandRequest {
   materialType: uuid;
@@ -307,6 +316,11 @@ model MaterialOverviewRequestDto {
   decisionNote?: string;
   requestedAt: utcDateTime;
   decidedAt?: utcDateTime;
+  // Wer entschieden hat. Entscheidet der Ausrichter, bekommt der Anbieter eine Mail
+  // (MATERIAL_REQUEST_DECIDED_BY_ORGANIZER) mit Team, Art, Entscheidung und Notiz.
+  decidedBy?: MaterialParty;
+  // Wer die Stücke zuletzt zugeteilt hat.
+  assignedBy?: MaterialParty;
   competitionRegistration: uuid;
   competition: uuid;
   competitionIdentifier: string;
@@ -351,6 +365,8 @@ model MaterialOverviewMatchTeamDto {
 // Alles für ein Dashboard-Laden - Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu.
 model MaterialOverviewDto {
   requestsClosed: boolean;
+  // Wer die Vergabe zuletzt geschlossen oder geöffnet hat.
+  requestsClosedBy?: MaterialParty;
   offers: MaterialOfferDto[];
   items: MaterialOverviewItemDto[];
   requests: MaterialOverviewRequestDto[];
@@ -694,7 +710,8 @@ interface EventMaterialRoutes {
     @path providerId: string, // UUID
   ): void;
 
-  // Materialanfragen des Anbieters öffnen/schließen
+  // Materialanfragen des Anbieters öffnen/schließen. UPDATE MATERIAL (OWN am eigenen Anbieter) oder UPDATE
+  // EVENT an der Veranstaltung: Auch der Ausrichter schließt die Vergabe (ADR-0142). Setzt ACCEPTED voraus.
   @put
   @route("/{providerId}/requestsClosed")
   @operationId("")
@@ -811,7 +828,9 @@ interface EventMaterialRoutes {
   // Entscheidet über eine Anfrage (bestätigen, Warteliste, ablehnen). Bumpt den Änderungsmarker der
   // Veranstaltung: Mein Event zeigt den Status, eine zurückgenommene Bestätigung nimmt das Boot
   // von allen Anzeigen. Warteliste und Ablehnung entfernen die Zuteilungen der Anfrage - eine
-  // spätere Bestätigung beginnt ohne Stück.
+  // spätere Bestätigung beginnt ohne Stück. UPDATE MATERIAL (OWN am eigenen Anbieter) oder UPDATE EVENT an
+  // der Veranstaltung (ADR-0142): Entscheidet der Ausrichter, steht decidedBy = ORGANIZER an der Anfrage,
+  // und der Anbieter bekommt eine Mail. Flotte und Schadensakte pflegt weiter nur der Anbieter.
   @put
   @route("/{providerId}/request/{requestId}/decision")
   @operationId("")
@@ -826,6 +845,7 @@ interface EventMaterialRoutes {
   // Ausnahme je Lauf, Ersatzwahl nach Schaden). Bumpt den Änderungsmarker der Veranstaltung.
   // Dasselbe Paar aus Stück und Lauf zweimal: 422 MATERIAL_DUPLICATE_ASSIGNMENT. Ein ausgemustertes
   // Stück (RETIRED) wird nicht neu zugeteilt (409 MATERIAL_ITEM_RETIRED), darf aber stehen bleiben.
+  // Rechte wie die Entscheidung; assignedBy nennt, wer zuletzt zugeteilt hat.
   @put
   @route("/{providerId}/request/{requestId}/assignments")
   @operationId("")

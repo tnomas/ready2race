@@ -5647,7 +5647,9 @@
         "MATERIAL_DEMAND": "Material demand reported",
         "MATERIAL_DEMAND_ACCEPTED": "Material demand accepted",
         "MATERIAL_DEMAND_DECLINED": "Material demand declined",
-        "MATERIAL_DEMAND_WITHDRAWN": "Material demand withdrawn"
+        "MATERIAL_DEMAND_WITHDRAWN": "Material demand withdrawn",
+        "MATERIAL_REQUEST_DECIDED_BY_ORGANIZER": "Material request decided by the organiser",
+        "MATERIAL_PROVIDER_CLAIM": "Take over material provider"
       },
       "requiredPlaceholders": "Required Placeholders:",
       "optionalPlaceholders": "Optional Placeholders:",
@@ -6112,7 +6114,11 @@
       "subtitle": "Requests, assignment and damages for this event",
       "providerShown": "Provider: {{name}}",
       "switchProvider": "Switch provider",
-      "subtitleReadOnly": "{{name}} · Read-only: the provider decides requests and assigns material"
+      "subtitleReadOnly": "{{name}} · Read-only: the provider decides requests and assigns material",
+      "subtitleOrganizer": "{{name}} · You decide and assign on behalf of the provider; the provider maintains fleet and damages",
+      "closedByOrganizer": "Allocation closed by the organiser",
+      "decidedByOrganizer": "decided by the organiser",
+      "assignedByOrganizer": "assigned by the organiser"
     },
     "offer": {
       "offer": "Offer",

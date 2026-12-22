@@ -11,6 +11,8 @@ import java.util.UUID
  */
 data class MaterialOverviewDto(
     val requestsClosed: Boolean,
+    /** Wer die Vergabe zuletzt geschlossen oder geöffnet hat; `null`, solange niemand sie angefasst hat. */
+    val requestsClosedBy: MaterialParty?,
     val offers: List<MaterialOfferDto>,
     val items: List<MaterialOverviewItemDto>,
     val requests: List<MaterialOverviewRequestDto>,
@@ -51,6 +53,10 @@ data class MaterialOverviewRequestDto(
     val decisionNote: String?,
     val requestedAt: LocalDateTime,
     val decidedAt: LocalDateTime?,
+    /** Wer entschieden hat: der Anbieter oder der Ausrichter für ihn (ADR-0142). */
+    val decidedBy: MaterialParty?,
+    /** Wer die Stücke zuletzt zugeteilt hat. */
+    val assignedBy: MaterialParty?,
     val competitionRegistration: UUID,
     val competition: UUID,
     val competitionIdentifier: String,

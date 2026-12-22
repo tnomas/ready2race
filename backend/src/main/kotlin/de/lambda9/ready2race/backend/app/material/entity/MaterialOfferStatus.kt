@@ -11,6 +11,16 @@ enum class MaterialOfferStatus {
     DECLINED,
 }
 
+/**
+ * Wer an der Veranstaltung gehandelt hat (ADR-0142): Anfragen entscheiden, Stücke zuteilen und die Vergabe
+ * schließen darf der Anbieter und, an seiner Veranstaltung, der Ausrichter. Die Oberfläche nennt die Seite,
+ * keinen Namen.
+ */
+enum class MaterialParty {
+    PROVIDER,
+    ORGANIZER,
+}
+
 /** Wer das Angebot angelegt hat: der Anbieter selbst oder der Ausrichter als Bedarf. */
 enum class MaterialOfferOrigin {
     PROVIDER,

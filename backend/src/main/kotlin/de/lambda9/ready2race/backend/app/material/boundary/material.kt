@@ -17,6 +17,7 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialItemSort
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDecisionRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDemandRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferRequest
+import de.lambda9.ready2race.backend.app.material.entity.MaterialParty
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderSort
 import de.lambda9.ready2race.backend.app.material.entity.MaterialRequestsUpsertRequest
@@ -40,7 +41,9 @@ import de.lambda9.ready2race.backend.calls.responses.respondComprehension
 import de.lambda9.ready2race.backend.database.generated.tables.records.AppUserWithPrivilegesRecord
 import de.lambda9.ready2race.backend.parsing.Parser.Companion.uuid
 import de.lambda9.tailwind.core.KIO
+import de.lambda9.tailwind.core.extensions.kio.andThen
 import io.ktor.http.HttpHeaders
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
@@ -305,6 +308,24 @@ private fun requireOwnProviderUnlessEventReader(user: AppUserWithPrivilegesRecor
     else OwnAccess.requireProvider(user, Privilege.Scope.OWN, providerId)
 
 /**
+ * Wer an der Veranstaltung für diesen Anbieter handelt (ADR-0142, Stufe 4): Anfragen entscheiden, Stücke
+ * zuteilen und die Vergabe schließen dürfen der Anbieter selbst (UPDATE MATERIAL, OWN am eigenen Anbieter)
+ * und der Ausrichter der Veranstaltung (UPDATE EVENT im Kontext). Das eigene Konto des Anbieters handelt
+ * immer als Anbieter; wer die Veranstaltung einrichtet, als Ausrichter - auch ein Betreiber, der beides
+ * dürfte. Ein plattformweites UPDATE MATERIAL ohne Recht an der Veranstaltung zählt zur Seite des Anbieters.
+ */
+private fun ApplicationCall.authenticateActing(providerId: UUID): App<AuthError, Pair<AppUserWithPrivilegesRecord, MaterialParty>> =
+    authenticateAny(Privilege.UpdateMaterialOwn, Privilege.UpdateEventGlobal).andThen { user ->
+        when {
+            user.hasPrivilege(Privilege.UpdateMaterialOwn) && user.materialProvider == providerId ->
+                KIO.ok(user to MaterialParty.PROVIDER)
+            user.hasPrivilege(Privilege.UpdateEventGlobal) -> KIO.ok(user to MaterialParty.ORGANIZER)
+            user.hasPrivilege(Privilege.UpdateMaterialGlobal) -> KIO.ok(user to MaterialParty.PROVIDER)
+            else -> KIO.fail(AuthError.PrivilegeMissing)
+        }
+    }
+
+/**
  * Einladung, Freigabe und Angebote je Veranstaltung - eingehängt in `event.kt` unter
  * `route("/{eventId}")`, Muster `eventDocument()`.
  */
@@ -372,14 +393,14 @@ fun Route.eventMaterial() {
                 }
             }
 
+            // Die Vergabe schließt der Anbieter oder, an seiner Veranstaltung, der Ausrichter (ADR-0142).
             put("/requestsClosed") {
                 call.respondComprehension {
-                    val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                     val eventId = !pathParam("eventId", uuid)
                     val providerId = !pathParam("providerId", uuid)
-                    !OwnAccess.requireProvider(user, scope, providerId)
+                    val (user, party) = !call.authenticateActing(providerId)
                     val body = !receiveKIO(SetRequestsClosedRequest.example)
-                    MaterialService.setRequestsClosed(eventId, providerId, body.requestsClosed, user.id!!)
+                    MaterialService.setRequestsClosed(eventId, providerId, body.requestsClosed, user.id!!, party)
                 }
             }
 
@@ -529,29 +550,29 @@ fun Route.eventMaterial() {
 
             route("/request/{requestId}") {
 
+                // Entscheiden und zuteilen: der Anbieter oder der Ausrichter für ihn (ADR-0142). Wer es
+                // war, steht an der Anfrage.
                 put("/decision") {
                     call.respondComprehension {
-                        val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                         val eventId = !pathParam("eventId", uuid)
                         val providerId = !pathParam("providerId", uuid)
-                        !OwnAccess.requireProvider(user, scope, providerId)
+                        val (user, party) = !call.authenticateActing(providerId)
                         val requestId = !pathParam("requestId", uuid)
                         val body = !receiveKIO(MaterialDecisionRequest.example)
-                        MaterialService.decideRequest(eventId, providerId, requestId, body, user.id!!)
+                        MaterialService.decideRequest(eventId, providerId, requestId, body, user.id!!, party)
                     }
                 }
 
                 put("/assignments") {
                     call.respondComprehension {
-                        val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                         val eventId = !pathParam("eventId", uuid)
                         val providerId = !pathParam("providerId", uuid)
-                        !OwnAccess.requireProvider(user, scope, providerId)
+                        val (user, party) = !call.authenticateActing(providerId)
                         val requestId = !pathParam("requestId", uuid)
                         val body = !receiveKIO(MaterialAssignmentsRequest.example)
                         // Objekte im Rumpf gehören zur Veranstaltung des Pfads (ADR-0115).
                         !requireInContext("matchId" to body.assignments.mapNotNull { it.competitionMatch })
-                        MaterialService.setAssignments(eventId, providerId, requestId, body, user.id!!)
+                        MaterialService.setAssignments(eventId, providerId, requestId, body, user.id!!, party)
                     }
                 }
             }

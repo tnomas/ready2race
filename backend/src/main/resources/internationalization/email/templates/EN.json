@@ -236,6 +236,35 @@
       ]
     },
     {
+      "key": "MATERIAL_REQUEST_DECIDED_BY_ORGANIZER",
+      "subject": "Ready2Race - The organiser decided on a material request",
+      "body": [
+        "Hello,",
+        "",
+        "##sender## decided on a request on behalf of ##provider## at the event '##event##':",
+        "",
+        "##details##",
+        "",
+        "You can see the current state in the material rental of the event, and change the decision there."
+      ]
+    },
+    {
+      "key": "MATERIAL_PROVIDER_CLAIM",
+      "subject": "Ready2Race - Take over ##provider## as material provider",
+      "body": [
+        "Hello ##recipient##,",
+        "",
+        "##sender## has added ##provider## to Ready2Race as a material provider for the event '##event##' and entered this address as its contact.",
+        "Until you take over the provider, the organiser maintains offers and requests at the event on your behalf.",
+        "",
+        "Open the link, sign in or create an account and confirm the takeover. After that you manage fleet, offers and requests yourself. Without your confirmation no account is connected.",
+        "",
+        "##link##",
+        "",
+        "The link is valid for 14 days. If this does not concern you, simply ignore this e-mail."
+      ]
+    },
+    {
       "key": "PARTICIPANT_ACCOUNT_LINK",
       "subject": "Ready2Race - Confirm the link to your account",
       "body": [

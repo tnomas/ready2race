@@ -279,6 +279,7 @@ object EventCopyRepo {
                 if (plan.test) {
                     copy(EVENT_HAS_MATERIAL_PROVIDER, EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(source)) {
                         requestsClosed = false
+                        requestsClosedAs = null
                     }
                     copy(MATERIAL_OFFER, MATERIAL_OFFER.EVENT.eq(source))
                 } else {
@@ -288,6 +289,7 @@ object EventCopyRepo {
                         EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(source).and(EVENT_HAS_MATERIAL_PROVIDER.STATUS.ne(declined)),
                     ) {
                         requestsClosed = false
+                        requestsClosedAs = null
                         status = MaterialInvitationStatus.INVITED.name
                         message = null
                         respondedAt = null

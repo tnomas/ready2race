@@ -1,6 +1,8 @@
 import {describe, expect, test} from 'vitest'
 import {MaterialOfferDto, MaterialProviderEventDto} from '@api/types.gen.ts'
 import {
+    actedByOrganizer,
+    actsAtEventAs,
     actsForProvider,
     eventMaterialStatus,
     eventProviderId,
@@ -416,5 +418,36 @@ describe('Veranstaltungsliste des Anbieters', () => {
         expect(
             groupProviderEvents([invited, event('ruhig', '2027-03-02')], '2026-12-22').needsAnswer,
         ).toEqual([invited])
+    })
+})
+
+describe('actsAtEventAs', () => {
+    const none = {
+        managesEvent: false,
+        updatesMaterialGlobal: false,
+        updatesMaterialOwn: false,
+        ownProviderId: undefined,
+    }
+    test('das Konto des Anbieters handelt als Anbieter, auch wenn es die Veranstaltung einrichtet', () => {
+        const own = {...none, updatesMaterialOwn: true, ownProviderId: 'p1'}
+        expect(actsAtEventAs(own, 'p1')).toBe('PROVIDER')
+        expect(actsAtEventAs({...own, managesEvent: true}, 'p1')).toBe('PROVIDER')
+        // Bei einem fremden Anbieter handelt es nur, wenn es die Veranstaltung einrichtet.
+        expect(actsAtEventAs(own, 'p2')).toBeUndefined()
+        expect(actsAtEventAs({...own, managesEvent: true}, 'p2')).toBe('ORGANIZER')
+    })
+    test('wer die Veranstaltung einrichtet, handelt als Ausrichter – auch der Betreiber', () => {
+        expect(actsAtEventAs({...none, managesEvent: true}, 'p1')).toBe('ORGANIZER')
+        expect(actsAtEventAs({...none, managesEvent: true, updatesMaterialGlobal: true}, 'p1')).toBe(
+            'ORGANIZER',
+        )
+        expect(actsAtEventAs({...none, updatesMaterialGlobal: true}, 'p1')).toBe('PROVIDER')
+    })
+    test('ohne Recht oder ohne Anbieter handelt niemand', () => {
+        expect(actsAtEventAs(none, 'p1')).toBeUndefined()
+        expect(actsAtEventAs({...none, managesEvent: true}, undefined)).toBeUndefined()
+        expect(actedByOrganizer('ORGANIZER')).toBe(true)
+        expect(actedByOrganizer('PROVIDER')).toBe(false)
+        expect(actedByOrganizer(undefined)).toBe(false)
     })
 })
