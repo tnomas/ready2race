@@ -45,3 +45,32 @@ export function standingOf(teams: TeamLike[]): StandingRow[] {
                 (b.startNumber ?? Number.MAX_SAFE_INTEGER),
         )
 }
+
+/**
+ * Welche Kennung das Speichern mitschickt (`basedOnVersion`).
+ *
+ * Ohne Ablehnung die beim Öffnen geladene. Nach einer Ablehnung die frisch geladene: Wer dann
+ * noch einmal speichert, schreibt bewusst über den Stand, den der Hinweis zeigt - und nur über
+ * diesen.
+ *
+ * Notbremse (Befund N-34 vom 22.12.2026): Lehnt der Server eine Kennung ab und trägt der danach
+ * frisch geladene Stand genau diese Kennung, dann hat niemand etwas geändert - Sicht und Prüfung
+ * rechnen die Kennung verschieden, und kein weiterer Versuch käme je durch. Der Lauf ließe sich
+ * am Renntag nicht mehr werten. Dann, und nur dann, geht das bewusste zweite Speichern ohne
+ * Kennung hinaus. `freshConfirmed` verlangt, dass der frische Stand wirklich nach der Ablehnung
+ * vom Server kam; sonst gälte ein noch nicht nachgeladener Stand als „unverändert“.
+ */
+export function versionToSend(input: {
+    conflict: boolean
+    loaded: string | undefined
+    fresh: string | undefined
+    rejected: string | undefined
+    freshConfirmed: boolean
+}): string | undefined {
+    if (!input.conflict) return input.loaded
+    const version = input.fresh ?? input.loaded
+    if (input.freshConfirmed && input.rejected !== undefined && version === input.rejected) {
+        return undefined
+    }
+    return version
+}

@@ -36,8 +36,9 @@ import {
     useMediaQuery,
     useTheme,
 } from '@mui/material'
-import {isResultChanged, standingOf} from './resultConflict.ts'
+import {isResultChanged, standingOf, versionToSend} from './resultConflict.ts'
 import {soloMatchesWithoutResult} from './soloMatches.ts'
+import {matchesWithTiedPlaces} from './tiedMatches.ts'
 import PendingReleaseNotice from './PendingReleaseNotice.tsx'
 import {roundMatchLabel} from '@utils/roundMatchLabel.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
@@ -276,9 +277,17 @@ const CompetitionExecution = ({
     const anyDialogOpen = resultsDialogOpen || editMatchDialogOpen || resultImportMatch !== null
     const workingIntervalMs = refreshIntervalMs(autoRefresh, anyDialogOpen)
 
+    /**
+     * Startzeitpunkt (`performance.now()`) des Abrufs, dessen Antwort zuletzt ankam - auch wenn sie
+     * „unverändert“ lautete. Daran erkennt die Ergebnis-Eingabe, ob der Stand nach einer Ablehnung
+     * wirklich neu vom Server kam (`versionToSend`).
+     */
+    const lastAnsweredFetchStartRef = useRef(0)
+
     const {pending: progressDtoPending, reload: reloadProgress} = useFetch(
-        signal =>
-            getCompetitionExecutionProgress({
+        async signal => {
+            const startedAt = performance.now()
+            const result = await getCompetitionExecutionProgress({
                 signal,
                 path: {
                     eventId: eventId,
@@ -289,7 +298,12 @@ const CompetitionExecution = ({
                 // heraus, sonst beantwortet er sie selbst.
                 headers: etagRef.current ? {'If-None-Match': etagRef.current} : undefined,
                 cache: 'no-store',
-            }),
+            })
+            if (!signal.aborted && (result.response.ok || result.response.status === 304)) {
+                lastAnsweredFetchStartRef.current = startedAt
+            }
+            return result
+        },
         {
             onResponse: ({data, error, response}) => {
                 if (response.status === 304) {
@@ -485,6 +499,8 @@ const CompetitionExecution = ({
     // Der Server hat ein Speichern abgelehnt, weil am Lauf inzwischen ein anderes Ergebnis steht
     // (Befund N-18). Der Dialog bleibt mit der eigenen Eingabe offen und zeigt den neuen Stand.
     const [resultConflict, setResultConflict] = useState(false)
+    /** Die Kennung, die der Server zuletzt abgelehnt hat, und wann (`performance.now()`). */
+    const rejectedResultRef = useRef<{version: string | undefined; at: number} | null>(null)
     const freshResultsMatch =
         resultConflict && selectedResultsMatch !== null
             ? currentRoundMatches?.find(match => match.id === selectedResultsMatch.id)
@@ -862,6 +878,15 @@ const CompetitionExecution = ({
         } else {
             const selectedMatchId = formData.selectedMatchDto.id
             const loadedVersion = formData.selectedMatchDto.resultVersion
+            const rejected = rejectedResultRef.current
+            const sentVersion = versionToSend({
+                conflict: resultConflict,
+                loaded: loadedVersion,
+                fresh: freshResultsMatch?.resultVersion,
+                rejected: rejected?.version,
+                freshConfirmed:
+                    rejected !== null && lastAnsweredFetchStartRef.current > rejected.at,
+            })
             const {error} = await runRequest(setSubmitting, () =>
                 updateMatchResults({
                     path: {
@@ -872,9 +897,7 @@ const CompetitionExecution = ({
                     body: {
                         // Der Stand, auf dem die Eingabe beruht. Nach einer Ablehnung ist es der
                         // frisch geladene: Wer dann noch einmal speichert, schreibt bewusst darüber.
-                        basedOnVersion:
-                            (resultConflict ? freshResultsMatch?.resultVersion : undefined) ??
-                            loadedVersion,
+                        basedOnVersion: sentVersion,
                         // Offene Zeilen (kein Platz, keine Zeit, nicht ausgeschieden) bleiben ohne
                         // Ergebnis: das Backend verlangt je übertragenem Team Platz, Zeit oder Grund.
                         teamResults: formData.teamResults
@@ -917,6 +940,7 @@ const CompetitionExecution = ({
             } else if (isResultChanged(error)) {
                 // Jemand anderes war schneller: nichts überschreiben, nichts verlieren. Der Dialog
                 // bleibt offen, die Daten werden neu geladen, der Hinweis nennt den neuen Stand.
+                rejectedResultRef.current = {version: sentVersion, at: performance.now()}
                 setResultConflict(true)
                 setReloadData(!reloadData)
                 return
@@ -1070,6 +1094,9 @@ const CompetitionExecution = ({
     // Läufe mit nur einem Boot ohne Ergebnis halten die nächste Runde auf (Befund N-21): nennen
     // und mit einem Klick werten, statt jeden Lauf einzeln zu öffnen.
     const soloMatches = soloMatchesWithoutResult(currentRoundMatches ?? [])
+    // Gleichstand in einem Lauf (1., 2., 2.) hält die nächste Runde ebenso auf (Befund N-33): Jedes
+    // Boot hat einen Platz, der Satz „fehlende Platzierungen“ allein führte in die Irre.
+    const tiedMatches = matchesWithTiedPlaces(currentRoundMatches ?? [])
     const [scoringSolo, setScoringSolo] = useState(false)
     const scoreSoloMatches = () =>
         confirmAction(
@@ -1244,6 +1271,18 @@ const CompetitionExecution = ({
                                         {t('event.competition.page.tabs.registrations')}
                                     </InlineLink>
                                 )}
+                            {reason === 'NOT_ALL_PLACES_SET' &&
+                                tiedMatches.map(tied => (
+                                    <Box key={tied.match.id} sx={{mt: 1}}>
+                                        {t('event.competition.execution.tiedMatches.hint', {
+                                            match: roundMatchLabel(
+                                                currentRound?.name,
+                                                tied.match.name,
+                                            ),
+                                            places: tied.places.join(', '),
+                                        })}
+                                    </Box>
+                                ))}
                             {reason === 'NOT_ALL_PLACES_SET' && soloMatches.length > 0 && (
                                 <Box sx={{mt: 1}}>
                                     {t('event.competition.execution.soloMatches.hint', {

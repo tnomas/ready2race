@@ -1756,6 +1756,9 @@
           "resetBlockedByNextRound": "Der Lauf lässt sich nicht mehr zurücksetzen: Aus den Ergebnissen wurde bereits die nächste Runde erstellt. Zuerst die neuere Runde löschen, dann den Lauf zurücksetzen.",
           "teamsNotMatching": "Die übertragenen Boote passen nicht zu den Booten dieses Laufs — vermutlich hat sich die Aufstellung zwischenzeitlich geändert (Ummeldung oder Abmeldung). Bitte die Ansicht neu laden und erneut speichern."
         },
+        "tiedMatches": {
+          "hint": "In {{match}} teilen sich Boote Platz {{places}}. Die nächste Runde braucht in jedem Lauf eine eindeutige Reihenfolge: Entscheiden Sie den Gleichstand (Zielfoto, Los) und tragen Sie die Plätze über „Ergebnis eintragen“ der Reihe nach ein."
+        },
         "soloMatches": {
           "hint_one": "In einem Lauf startet nur ein Boot ({{matches}}). Auch dort fehlt Platz 1.",
           "hint_other": "In {{count}} Läufen startet nur ein Boot ({{matches}}). Auch dort fehlt Platz 1.",

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {isResultChanged, standingOf} from './resultConflict.ts'
+import {isResultChanged, standingOf, versionToSend} from './resultConflict.ts'
 
 describe('isResultChanged', () => {
     it('erkennt nur den Fehlercode des veralteten Stands', () => {
@@ -33,5 +33,53 @@ describe('standingOf', () => {
                 failed: false,
             },
         ])
+    })
+})
+
+describe('versionToSend', () => {
+    const base = {loaded: 'a', fresh: undefined, rejected: undefined, freshConfirmed: false}
+
+    it('schickt ohne Ablehnung die beim Öffnen geladene Kennung', () => {
+        expect(versionToSend({...base, conflict: false})).toBe('a')
+    })
+
+    it('schickt nach einer Ablehnung die frisch geladene Kennung', () => {
+        expect(
+            versionToSend({
+                conflict: true,
+                loaded: 'a',
+                fresh: 'b',
+                rejected: 'a',
+                freshConfirmed: true,
+            }),
+        ).toBe('b')
+    })
+
+    it('bleibt bei der geladenen Kennung, solange der frische Stand fehlt', () => {
+        expect(versionToSend({...base, conflict: true, rejected: 'a'})).toBe('a')
+    })
+
+    it('speichert ohne Kennung, wenn der Server genau den frisch bestätigten Stand ablehnt', () => {
+        expect(
+            versionToSend({
+                conflict: true,
+                loaded: 'a',
+                fresh: 'a',
+                rejected: 'a',
+                freshConfirmed: true,
+            }),
+        ).toBeUndefined()
+    })
+
+    it('nimmt die Notbremse nicht, bevor der Stand nach der Ablehnung neu vom Server kam', () => {
+        expect(
+            versionToSend({
+                conflict: true,
+                loaded: 'a',
+                fresh: 'a',
+                rejected: 'a',
+                freshConfirmed: false,
+            }),
+        ).toBe('a')
     })
 })

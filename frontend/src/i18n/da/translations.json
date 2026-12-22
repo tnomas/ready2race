@@ -1756,6 +1756,9 @@
           "resetBlockedByNextRound": "Løbet kan ikke længere nulstilles: Den næste runde er allerede oprettet ud fra resultaterne. Slet først den nyere runde, og nulstil derefter løbet.",
           "teamsNotMatching": "De indsendte både passer ikke til bådene i dette løb — opstillingen er sandsynligvis ændret i mellemtiden (ombytning eller afmelding). Genindlæs visningen, og gem igen."
         },
+        "tiedMatches": {
+          "hint": "I {{match}} deler både plads {{places}}. Næste runde kræver en entydig rækkefølge i hvert løb: Afgør dødt løb (målfoto, lodtrækning), og indtast pladserne i rækkefølge via „Indtast resultat“."
+        },
         "soloMatches": {
           "hint_one": "I ét løb starter kun én båd ({{matches}}). Også dér mangler plads 1.",
           "hint_other": "I {{count}} løb starter kun én båd ({{matches}}). Også dér mangler plads 1.",
