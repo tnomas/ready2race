@@ -127,7 +127,7 @@ export const incidents: HelpContent['incidents'] = {
     },
     forbidden: {
         title: '”Ingen adgang” – et menupunkt mangler, eller en handling bliver afvist',
-        cause: 'Du mangler rollen til dette sted. Eller din rolle gælder på et andet arrangement. Eller appen er slået fra for dette arrangement.',
+        cause: 'Du mangler rollen til dette sted. Eller din rolle gælder på et andet arrangement. Eller appen er slået fra for dette arrangement. Åbner du en side, du mangler retten til, fører appen dig til din oversigt og siger det i en kort besked.',
         now: [
             'Tjek øverst, hvilket arrangement du er i.',
             'Bed ledelsen om at tjekke din rolle under [[apps.frame.settings]] › [[settings.sections.team]].',
@@ -177,6 +177,7 @@ export const incidents: HelpContent['incidents'] = {
         now: [
             'Læs beskeden i fanen ”[[event.competition.page.tabs.execution]]”.',
             'Indtast manglende resultater, og ophæv afklaringer.',
+            'Står to både på samme plads, tæller det som manglende placering: Beskeden nævner løb og plads. Indtast forskellige pladser i resultatet.',
             'Starter der kun én båd i et løb, mangler plads 1 også dér: Beskeden tilbyder ”[[event.competition.execution.soloMatches.name]]”.',
             'Er tilmeldingerne ikke færdiggjort: færdiggør dem under [[apps.areas.registrations]].',
             'Vælg derefter ”[[event.competition.execution.nextRound.create]]”.',

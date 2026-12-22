@@ -126,7 +126,7 @@ export const incidents: HelpContent['incidents'] = {
     },
     forbidden: {
         title: '“No access” – a menu item is missing or an action is rejected',
-        cause: 'You lack the role for this place. Or your role applies at a different event. Or the app is switched off for this event.',
+        cause: 'You lack the role for this place. Or your role applies at a different event. Or the app is switched off for this event. If you open a page you lack the right for, the app takes you to your overview and says so in a brief notice.',
         now: [
             'Check at the top which event you are in.',
             'Ask the management to check your role under [[apps.frame.settings]] › [[settings.sections.team]].',
@@ -175,6 +175,7 @@ export const incidents: HelpContent['incidents'] = {
         now: [
             'Read the notice in the tab “[[event.competition.page.tabs.execution]]”.',
             'Enter missing results, resolve reviews.',
+            'Two boats on the same place count as a missing place: the notice names the race and the place. Enter different places in the result.',
             'If only one boat starts in a race, place 1 is missing there too: the notice offers “[[event.competition.execution.soloMatches.name]]”.',
             'If the entries are not finalized: finalize them under [[apps.areas.registrations]].',
             'Then choose “[[event.competition.execution.nextRound.create]]”.',

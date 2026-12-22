@@ -439,7 +439,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Åbn [[apps.ids.raceOffice.name]] › [[apps.areas.registrations]]. Visningen ”[[apps.views.registrations]]” viser tilmeldingerne pr. klub.',
             'Åbn en konkurrence og dér fanen ”[[event.competition.page.tabs.teams]]”: Du ser for hvert hold besætningen og manglende dokumentation.',
-            'Skift til visningen ”[[apps.views.participants]]” for at krydse dokumentation af pr. person.',
+            'Skift til visningen ”[[apps.views.participants]]”. Pilen ved siden af ”[[event.participantRequirement.checkUpload]]” åbner ”[[event.participantRequirement.checkManuallyAction]]”: Vælg dokumentationen dér, og kryds de personer af, som har den.',
             'Afklar mangler med den tilmeldende klub. Dens kontaktoplysninger står ved tilmeldingen.',
         ],
         notes: [
@@ -714,7 +714,7 @@ export const guides: HelpContent['guides'] = {
             'Åbn [[apps.ids.raceOffice.name]] › [[apps.areas.results]], og tjek, om alle løb er afsluttet og – hvis nødvendigt – frigivet.',
             'Åbn en konkurrence, fanen ”[[event.competition.page.tabs.places]]”: Der står ranglisten, også pr. rangeringskategori.',
             'Vælg ”[[awardCertificate.download.button]]”. Fastlæg, til og med hvilken placering, og om det er pr. person eller pr. båd.',
-            'Deltagelsesbeviser sender du pr. e-mail under [[apps.areas.results]] med ”[[event.action.sendCertificates]]”.',
+            'Kun ved en challenge: Når den er slut, sender du deltagelsesbeviser pr. e-mail under [[apps.areas.results]] med ”[[event.action.sendCertificates]]”. Ved en regatta findes knappen ikke.',
             'Tjek til sidst den offentlige resultatside, sådan som tilskuerne ser den.',
         ],
         notes: [

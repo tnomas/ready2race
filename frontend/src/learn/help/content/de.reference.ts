@@ -125,7 +125,7 @@ export const incidents: HelpContent['incidents'] = {
     },
     forbidden: {
         title: '„Kein Zugriff“ – ein Menüpunkt fehlt oder eine Aktion wird abgelehnt',
-        cause: 'Für diese Stelle fehlt Ihnen die Rolle. Oder Ihre Rolle gilt an einer anderen Veranstaltung. Oder die App ist für diese Veranstaltung ausgeschaltet.',
+        cause: 'Für diese Stelle fehlt Ihnen die Rolle. Oder Ihre Rolle gilt an einer anderen Veranstaltung. Oder die App ist für diese Veranstaltung ausgeschaltet. Öffnen Sie eine Seite, für die das Recht fehlt, führt die App auf Ihre Übersicht und sagt das in einer Einblendung.',
         now: [
             'Prüfen Sie oben, in welcher Veranstaltung Sie sind.',
             'Bitten Sie die Leitung, unter [[apps.frame.settings]] › [[settings.sections.team]] Ihre Rolle zu prüfen.',
@@ -174,6 +174,7 @@ export const incidents: HelpContent['incidents'] = {
         now: [
             'Den Hinweis im Reiter „[[event.competition.page.tabs.execution]]“ lesen.',
             'Fehlende Ergebnisse eintragen, Klärungen aufheben.',
+            'Stehen zwei Boote auf demselben Platz, gilt das als fehlende Platzierung: Der Hinweis nennt Lauf und Platz. Im Ergebnis verschiedene Plätze eintragen.',
             'Startet in einem Lauf nur ein Boot, fehlt auch dort Platz 1: Der Hinweis bietet „[[event.competition.execution.soloMatches.name]]“ an.',
             'Sind die Meldungen nicht fixiert: unter [[apps.areas.registrations]] fixieren.',
             'Danach „[[event.competition.execution.nextRound.create]]“.',

@@ -322,7 +322,7 @@ const ParticipantTrackingDialog = ({
                                         </ToggleButtonGroup>
                                         <DateTimePicker
                                             ampm={false}
-                                            label={t('club.participant.tracking.lastScan.at')}
+                                            label={t('club.participant.tracking.manual.at')}
                                             value={scannedAt}
                                             onChange={setScannedAt}
                                         />

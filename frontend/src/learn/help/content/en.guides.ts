@@ -428,7 +428,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Open [[apps.ids.raceOffice.name]] › [[apps.areas.registrations]]. The view “[[apps.views.registrations]]” shows the entries per club.',
             'Open a competition and there the tab “[[event.competition.page.tabs.teams]]”: for each team you see the crew and open requirements.',
-            'Switch to the view “[[apps.views.participants]]” to tick off requirements per person.',
+            'Switch to the view “[[apps.views.participants]]”. The arrow next to “[[event.participantRequirement.checkUpload]]” opens “[[event.participantRequirement.checkManuallyAction]]”: choose the requirement there and tick the people who have met it.',
             'Clear up gaps with the entering club. Its contact details are on the entry.',
         ],
         notes: [
@@ -699,7 +699,7 @@ export const guides: HelpContent['guides'] = {
             'Open [[apps.ids.raceOffice.name]] › [[apps.areas.results]] and check whether all races are finished and – if required – released.',
             'Open a competition, tab “[[event.competition.page.tabs.places]]”: the ranking is there, also per rating category.',
             'Choose “[[awardCertificate.download.button]]”. Set down to which place, and whether per person or per boat.',
-            'You send certificates of participation by email under [[apps.areas.results]] with “[[event.action.sendCertificates]]”.',
+            'Challenges only: after the challenge has ended, you send certificates of participation by email under [[apps.areas.results]] with “[[event.action.sendCertificates]]”. A regatta does not have this button.',
             'Finally check the public results page the way spectators see it.',
         ],
         notes: [

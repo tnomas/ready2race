@@ -431,7 +431,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Öffnen Sie [[apps.ids.raceOffice.name]] › [[apps.areas.registrations]]. Die Ansicht „[[apps.views.registrations]]“ zeigt die Meldungen je Verein.',
             'Öffnen Sie einen Wettkampf und dort den Reiter „[[event.competition.page.tabs.teams]]“: Sie sehen je Team die Besetzung und offene Nachweise.',
-            'Wechseln Sie in die Ansicht „[[apps.views.participants]]“, um Nachweise je Person abzuhaken.',
+            'Wechseln Sie in die Ansicht „[[apps.views.participants]]“. Der Pfeil neben „[[event.participantRequirement.checkUpload]]“ öffnet „[[event.participantRequirement.checkManuallyAction]]“: Dort wählen Sie den Nachweis und haken die Personen ab, für die er vorliegt.',
             'Klären Sie Lücken mit dem meldenden Verein. Seine Kontaktdaten stehen an der Meldung.',
         ],
         notes: [
@@ -703,7 +703,7 @@ export const guides: HelpContent['guides'] = {
             'Öffnen Sie [[apps.ids.raceOffice.name]] › [[apps.areas.results]] und prüfen Sie, ob alle Läufe beendet und – wenn nötig – freigegeben sind.',
             'Öffnen Sie einen Wettkampf, Reiter „[[event.competition.page.tabs.places]]“: Dort steht die Rangliste, auch je Wertungskategorie.',
             'Wählen Sie „[[awardCertificate.download.button]]“. Legen Sie fest, bis zu welchem Platz und ob je Person oder je Boot.',
-            'Teilnahmeurkunden verschicken Sie unter [[apps.areas.results]] mit „[[event.action.sendCertificates]]“ per E-Mail.',
+            'Nur bei einer Challenge: Nach ihrem Ende verschicken Sie Teilnahmeurkunden unter [[apps.areas.results]] mit „[[event.action.sendCertificates]]“ per E-Mail. Bei einer Regatta gibt es diesen Knopf nicht.',
             'Prüfen Sie zum Schluss die öffentliche Ergebnisseite so, wie Zuschauer sie sehen.',
         ],
         notes: [

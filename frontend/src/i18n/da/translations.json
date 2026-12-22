@@ -865,6 +865,7 @@
           "noEntries": "Der er endnu ikke registreret noget for denne person.",
           "add": "Tilføj post manuelt",
           "correct": "Ret post",
+          "at": "Tidspunkt",
           "reason": "Begrundelse",
           "reasonHint": "Hvorfor indtastes dette manuelt? Teksten bliver permanent i loggen.",
           "trail": "Ændringshistorik",

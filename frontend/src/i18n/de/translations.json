@@ -865,6 +865,7 @@
           "noEntries": "Für diese Person ist bisher nichts erfasst.",
           "add": "Eintrag von Hand ergänzen",
           "correct": "Eintrag berichtigen",
+          "at": "Zeitpunkt",
           "reason": "Begründung",
           "reasonHint": "Warum wird von Hand eingetragen? Der Text bleibt dauerhaft im Protokoll.",
           "trail": "Änderungsverlauf",
