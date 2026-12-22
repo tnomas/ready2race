@@ -6,6 +6,7 @@ import {
 } from '@api/types.gen.ts'
 import {failedLabel} from '@utils/matchResultStatus.ts'
 import {formatPlaceOrdinal} from '@utils/placeOrdinal.ts'
+import {roundMatchLabel as sharedRoundMatchLabel} from '@utils/roundMatchLabel.ts'
 
 /**
  * Reine Anzeige-Helfer der Stream-Overlay-Panels — ohne React, damit sie einzeln
@@ -201,17 +202,14 @@ export const formatCountdownClock = (remainingMs: number): string => {
 }
 
 /**
- * Runde + Lauf, dedupliziert: ein Laufname, der nur die Runde wiederholt (z. B. beide
- * "Vorlauf 1"), entfällt — dieselbe Regel wie ResultsMatchCard und die bisherige
- * Lower-Third-Kopfzeile.
+ * Runde + Lauf für die Stream-Grafiken: dieselbe Regel wie überall (`utils/roundMatchLabel.ts` –
+ * ein Laufname, der die Runde schon trägt, steht allein), hier nur mit `null` statt Leerstring,
+ * weil die Grafiken eine fehlende Zeile weglassen.
  */
 export const roundMatchLabel = (
     roundName: string | null | undefined,
     matchName: string | null | undefined,
-): string | null => {
-    const showMatchName = matchName != null && matchName !== roundName
-    return [roundName, showMatchName ? matchName : null].filter(Boolean).join(' · ') || null
-}
+): string | null => sharedRoundMatchLabel(roundName, matchName) || null
 
 /**
  * Badge des laufenden Lower-Thirds nach Laufzustand. Der Slot 0 trägt nicht nur fahrende

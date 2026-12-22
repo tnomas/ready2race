@@ -181,6 +181,10 @@ describe('roundMatchLabel', () => {
         expect(roundMatchLabel('Vorlauf', 'Lauf 2')).toBe('Vorlauf · Lauf 2')
     })
 
+    it('lässt die Runde weg, wenn der Laufname sie schon trägt – wie überall', () => {
+        expect(roundMatchLabel('Vorlauf', 'Vorlauf 1')).toBe('Vorlauf 1')
+    })
+
     it('leer ohne beides', () => {
         expect(roundMatchLabel(null, null)).toBeNull()
     })

@@ -16,7 +16,7 @@ const EventsPage = () => {
 
     return (
         <Box>
-            <PageHeader title={t('event.events')} />
+            <PageHeader title={t('event.events')} scope={'organizer'} />
             {/* Ohne Tabellentitel: der Seitenkopf trägt ihn bereits. */}
             <EventTable {...administrationProps.table} />
             <EventDialog {...administrationProps.dialog} />

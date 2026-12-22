@@ -228,6 +228,7 @@ const UserPage = () => {
             <PageHeader
                 title={fullName || t('user.user')}
                 subtitle={userData?.email}
+                scope={'platform'}
                 // Die Kontenliste gibt es nur mit dem Recht dazu; wer nur das eigene Konto sieht,
                 // bekäme sonst einen Weg nach oben, der auf „kein Zugriff“ endet.
                 breadcrumbs={
