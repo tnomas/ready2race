@@ -286,3 +286,9 @@ Im Filter für offene Aufgaben lässt sich die zuletzt abgehakte Aufgabe direkt 
 Programm und Live-Liste übernehmen die Favoriten derselben Veranstaltung aus anderen Fenstern des Browsers. Wird der letzte Stern entfernt, zeigt der Filter wieder alle Läufe. In der Generalprobe berücksichtigt die Warnung auch unveränderte wartende Läufe vor der Auswahl und am Folgetag sowie teilweise zurückgenommene Verschiebungen. Parallel geplante Läufe bleiben zulässig.
 
 3092 Frontendtests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Fensterprüfung nutzte simulierte Speicherereignisse. Keine Änderung der echten Zeitplanung. Offen bleiben geräteübergreifende Favoriten, die Prüfung auf physischen Geräten und stabile Bootskennungen. Weiter mit Ausfallsicherheit (5), Rundenplanung (6) und Suche (8).
+
+### 22.12.2026 · Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8)
+
+Der Arbeitszweig enthält den bereits ausgerollten Stand c2c6f9a6a einschließlich der neuen Veranstaltungsduplikation. Hängende Lesezugriffe über usePolledEndpoint enden nach 30 Sekunden. Der letzte gute Stand bleibt sichtbar, verspätete Antworten werden ignoriert. In der Rundenvorschau lässt sich direkt am Warnhinweis auf problematische Zuordnungen umschalten. Der Schnellsprung ignoriert beim Veranstaltungswechsel fremde Wettkämpfe und versteht auch „Runden #10“.
+
+3394 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Zeitüberschreitung und verspätete Antwort mit simulierter Uhr geprüft. Keine Geräteprüfung oder Migration. Weiter mit Schnellaktionen (9), Abgleich der neuen Duplikation (12) und Hilfe (13).

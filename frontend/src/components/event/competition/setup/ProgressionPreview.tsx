@@ -134,6 +134,24 @@ export function ProgressionPreview({
                             {view.issues > 0 && (
                                 <Alert severity="warning">
                                     {t('progression.issues', {total: view.issues})}
+                                    <Box>
+                                        <Button
+                                            type="button"
+                                            color="inherit"
+                                            variant="outlined"
+                                            sx={{mt: 1, minHeight: 44, overflowWrap: 'anywhere'}}
+                                            onClick={() =>
+                                                setFilter(filtered.filter === -2 ? -1 : -2)
+                                            }>
+                                            {filtered.filter === -2
+                                                ? t(
+                                                      from.isGroupRound
+                                                          ? 'progression.allGroups'
+                                                          : 'progression.all',
+                                                  )
+                                                : t('progression.issuesOnly')}
+                                        </Button>
+                                    </Box>
                                 </Alert>
                             )}
                             <Box

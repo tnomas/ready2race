@@ -221,4 +221,35 @@ describe('usePolledEndpoint', () => {
         })
         expect(load).toHaveBeenCalledTimes(1)
     })
+
+    it('behält bei hängendem Abruf den letzten Stand und ignoriert die verspätete Antwort', async () => {
+        const slow = deferred()
+        const load = vi
+            .fn<(signal: AbortSignal) => Promise<Loaded>>()
+            .mockResolvedValueOnce(loaded('alt'))
+            .mockReturnValueOnce(slow.promise)
+            .mockResolvedValue(loaded('neu'))
+        const {result, unmount} = renderHook(() => usePolledEndpoint<Dto>(load, () => 5, []))
+        try {
+            await act(async () => {
+                await vi.advanceTimersByTimeAsync(35_000)
+            })
+            expect(load.mock.calls[1][0].aborted).toBe(true)
+            expect(result.current.data?.id).toBe('alt')
+            expect(result.current.loadFailed).toBe(true)
+            await act(async () => {
+                await vi.advanceTimersByTimeAsync(5000)
+            })
+            expect(result.current.data?.id).toBe('neu')
+            expect(result.current.loadFailed).toBe(false)
+            await act(async () => {
+                slow.resolve(status(404))
+                await slow.promise
+            })
+            expect(result.current.notFound).toBe(false)
+            expect(result.current.data?.id).toBe('neu')
+        } finally {
+            unmount()
+        }
+    })
 })
