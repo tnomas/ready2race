@@ -6050,6 +6050,15 @@
     "type": {
       "type": "Materialart",
       "types": "Materialarten",
+      "owner": "Angelegt von",
+      "ownerPlatform": "Plattform",
+      "quickAdd": {
+        "open": "Materialart anlegen",
+        "name": "Name der neuen Materialart",
+        "create": "Anlegen",
+        "duplicate": "„{{name}}“ gibt es schon. Der Katalog gilt für alle – bitte diese Art nehmen.",
+        "useExisting": "Diese Art nehmen"
+      },
       "name": "Name",
       "category": "Kategorie",
       "description": "Beschreibung"
@@ -6378,6 +6387,9 @@
       "typeNotDemanded": "Diese Materialart ist für den Wettkampf nicht vorgesehen. Bitte die Seite neu laden und die Auswahl prüfen.",
       "providerInUse": "Der Anbieter hat noch Materialstücke oder ist zu Veranstaltungen eingeladen. Bitte erst Stücke entfernen und Einladungen zurücknehmen.",
       "typeInUse": "Die Materialart wird noch verwendet (Stücke, Bedarf eines Wettkampfs oder Angebote) und kann nicht gelöscht werden.",
+      "typeNameTaken": "Eine Materialart mit diesem Namen gibt es schon (Groß- und Kleinschreibung zählt nicht).",
+      "typeForeign": "Diese Materialart hat jemand anderes angelegt. Ändern und löschen kann sie, wer sie angelegt hat, oder der Betreiber.",
+      "typeUsedByOthers": "Diese Materialart nutzen inzwischen auch andere. Ändern kann sie jetzt nur noch der Betreiber.",
       "itemInUse": "Das Stück ist noch zugeteilt und kann nicht gelöscht werden. Stattdessen ausmustern oder erst die Zuteilung lösen.",
       "offerInUse": "Zu diesem Angebot gibt es schon Anfragen; es kann nicht mehr gelöscht werden. Stattdessen die Vergabe schließen.",
       "notInvited": "Der Anbieter ist zu dieser Veranstaltung nicht (mehr) eingeladen. Angebote sind erst nach einer Einladung möglich.",

@@ -25,6 +25,12 @@ sealed interface MaterialError : ServiceError {
     /** Materialart mit Stücken, Wettkampf-Bedarf oder Angeboten kann nicht gelöscht werden. */
     data object TypeInUse : MaterialError
 
+    /** Die Materialart hat jemand anderes angelegt: Ändern und Löschen bleibt bei ihm oder beim Betreiber. */
+    data object TypeForeign : MaterialError
+
+    /** Die eigene Materialart nutzt inzwischen jemand anderes (Stück, Angebot, Bedarf): Ändern nur noch durch den Betreiber. */
+    data object TypeUsedByOthers : MaterialError
+
     data object ItemNotFound : MaterialError
 
     /** Nummer ist innerhalb desselben Anbieters und derselben Materialart bereits vergeben. */
@@ -203,6 +209,17 @@ sealed interface MaterialError : ServiceError {
             status = HttpStatusCode.Conflict,
             message = "Material type is in use",
             errorCode = ErrorCode.MATERIAL_TYPE_IN_USE,
+        )
+
+        TypeForeign -> ApiError(
+            status = HttpStatusCode.Forbidden,
+            message = "Material type was created by someone else",
+            errorCode = ErrorCode.MATERIAL_TYPE_FOREIGN,
+        )
+        TypeUsedByOthers -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Material type is used by others",
+            errorCode = ErrorCode.MATERIAL_TYPE_USED_BY_OTHERS,
         )
 
         ItemNotFound -> ApiError(status = HttpStatusCode.NotFound, message = "Material item not found")

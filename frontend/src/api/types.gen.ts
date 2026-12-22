@@ -1943,6 +1943,8 @@ export type ErrorCode =
     | 'MATERIAL_INVITATION_NOT_ACCEPTED'
     | 'MATERIAL_INVITATION_ANSWERED'
     | 'MATERIAL_DEMAND_HAS_REQUESTS'
+    | 'MATERIAL_TYPE_FOREIGN'
+    | 'MATERIAL_TYPE_USED_BY_OTHERS'
     | 'CALLBACK_URL_NOT_ALLOWED'
     | 'ORGANIZER_REQUIRED'
     | 'ORGANIZER_SHORT_NAME_TAKEN'
@@ -3862,7 +3864,21 @@ export type MaterialTypeDto = {
     name: string
     category: MaterialCategory
     description?: string
+    owner: MaterialTypeOwner
+    /**
+     * Name des Anbieters bzw. Ausrichters
+     */
+    ownerName?: string
+    /**
+     * Ob das anfragende Konto die Art ändern darf.
+     */
+    editable: boolean
 }
+
+/**
+ * Wer die Materialart angelegt hat - der Betreiber (Plattform), ein Anbieter oder ein Ausrichter.
+ */
+export type MaterialTypeOwner = 'PLATFORM' | 'PROVIDER' | 'ORGANIZER'
 
 export type MaterialTypeRequest = {
     name: string
@@ -10072,6 +10088,12 @@ export type GetMaterialTypesError = BadRequestError | ApiError | UnprocessableEn
 
 export type AddMaterialTypeData = {
     body: MaterialTypeRequest
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
 }
 
 export type AddMaterialTypeResponse = string

@@ -13,6 +13,7 @@ import FormInputSwitch from '@components/form/input/FormInputSwitch.tsx'
 import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {materialErrorKey} from './materialErrors.ts'
+import MaterialTypeQuickAdd from './MaterialTypeQuickAdd.tsx'
 
 type MaterialItemForm = {
     materialType: AutocompleteOption
@@ -38,9 +39,11 @@ const MaterialItemDialog = ({providerId, ...props}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
 
-    const {data: types, pending: typesPending} = useFetch(signal =>
-        getMaterialTypes({signal, query: {limit: 200}}),
-    )
+    const {
+        data: types,
+        pending: typesPending,
+        reload: reloadTypes,
+    } = useFetch(signal => getMaterialTypes({signal, query: {limit: 200}}))
 
     const typeOptions: AutocompleteOption[] =
         types?.data.map(dto => ({id: dto.id, label: dto.name})) ?? []
@@ -87,6 +90,11 @@ const MaterialItemDialog = ({providerId, ...props}: Props) => {
                     autocompleteProps={{getOptionKey: option => option.id}}
                     loading={typesPending}
                     required
+                />
+                <MaterialTypeQuickAdd
+                    types={types?.data ?? []}
+                    onCreated={reloadTypes}
+                    onPicked={type => formContext.setValue('materialType', type)}
                 />
                 <FormInputNumber name="number" label={t('material.item.number')} integer />
                 <FormInputText

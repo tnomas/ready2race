@@ -45,6 +45,8 @@ class MaterialErrorTest {
         MaterialError.InvitationNotAccepted to ErrorCode.MATERIAL_INVITATION_NOT_ACCEPTED,
         MaterialError.InvitationAnswered to ErrorCode.MATERIAL_INVITATION_ANSWERED,
         MaterialError.DemandHasRequests to ErrorCode.MATERIAL_DEMAND_HAS_REQUESTS,
+        MaterialError.TypeForeign to ErrorCode.MATERIAL_TYPE_FOREIGN,
+        MaterialError.TypeUsedByOthers to ErrorCode.MATERIAL_TYPE_USED_BY_OTHERS,
     )
 
     private val unexplained = listOf(

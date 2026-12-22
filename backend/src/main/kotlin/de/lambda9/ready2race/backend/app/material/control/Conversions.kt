@@ -17,6 +17,7 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialTypeDto
+import de.lambda9.ready2race.backend.app.material.entity.MaterialTypeOwner
 import de.lambda9.ready2race.backend.app.material.entity.MaterialTypeRequest
 import de.lambda9.ready2race.backend.database.generated.tables.records.EffectiveMaterialForMatchTeamRecord
 import de.lambda9.ready2race.backend.database.generated.tables.records.MaterialDamageViewRecord
@@ -57,13 +58,19 @@ fun MaterialProviderRecord.toDto(): App<Nothing, MaterialProviderDto> = KIO.ok(
     )
 )
 
-fun MaterialTypeRequest.toRecord(userId: UUID): App<Nothing, MaterialTypeRecord> = KIO.ok(
+fun MaterialTypeRequest.toRecord(
+    userId: UUID,
+    ownerProvider: UUID? = null,
+    ownerOrganizer: UUID? = null,
+): App<Nothing, MaterialTypeRecord> = KIO.ok(
     LocalDateTime.now().let { now ->
         MaterialTypeRecord(
             id = UUID.randomUUID(),
-            name = name,
+            name = name.trim(),
             category = category.name,
             description = description,
+            ownerProvider = ownerProvider,
+            ownerOrganizer = ownerOrganizer,
             createdAt = now,
             createdBy = userId,
             updatedAt = now,
@@ -72,14 +79,20 @@ fun MaterialTypeRequest.toRecord(userId: UUID): App<Nothing, MaterialTypeRecord>
     }
 )
 
-fun MaterialTypeRecord.toDto(): App<Nothing, MaterialTypeDto> = KIO.ok(
+fun MaterialTypeRecord.toDto(ownerName: String?, editable: Boolean): MaterialTypeDto =
     MaterialTypeDto(
         id = id,
         name = name,
         category = MaterialCategory.valueOf(category),
         description = description,
+        owner = when {
+            ownerProvider != null -> MaterialTypeOwner.PROVIDER
+            ownerOrganizer != null -> MaterialTypeOwner.ORGANIZER
+            else -> MaterialTypeOwner.PLATFORM
+        },
+        ownerName = ownerName,
+        editable = editable,
     )
-)
 
 fun MaterialItemRequest.toRecord(providerId: UUID, userId: UUID): App<Nothing, MaterialItemRecord> = KIO.ok(
     LocalDateTime.now().let { now ->

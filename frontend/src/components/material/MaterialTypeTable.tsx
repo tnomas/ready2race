@@ -44,6 +44,16 @@ const MaterialTypeTable = (props: BaseEntityTableProps<MaterialTypeDto>) => {
                 valueGetter: (v: MaterialTypeDto['category']) => t(`material.category.${v}`),
             },
             {
+                field: 'owner',
+                headerName: t('material.type.owner'),
+                minWidth: 160,
+                sortable: false,
+                valueGetter: (_: unknown, row: MaterialTypeDto) =>
+                    row.owner === 'PLATFORM'
+                        ? t('material.type.ownerPlatform')
+                        : (row.ownerName ?? '–'),
+            },
+            {
                 field: 'description',
                 headerName: t('material.type.description'),
                 minWidth: 150,

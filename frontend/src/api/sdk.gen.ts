@@ -4935,7 +4935,7 @@ export const deleteMaterialDamagePhoto = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Alle Materialarten, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL), UPDATE COMPETITION (Bedarf im Wettkampf-Dialog) oder UPDATE EVENT (Bedarf an einen Anbieter melden); aus einer Veranstaltung mit `event`.
+ * Alle Materialarten des einen Katalogs, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL), UPDATE COMPETITION (Bedarf im Wettkampf-Dialog), UPDATE EVENT (Bedarf an einen Anbieter melden) oder UPDATE TEMPLATE; aus einer Veranstaltung mit `event`. Jede Zeile nennt, wem die Art gehört, und ob das anfragende Konto sie ändern darf.
  */
 export const getMaterialTypes = <ThrowOnError extends boolean = false>(
     options?: OptionsLegacyParser<GetMaterialTypesData, ThrowOnError>,
@@ -4951,7 +4951,7 @@ export const getMaterialTypes = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Legt eine Materialart an. Braucht UPDATE MATERIAL GLOBAL.
+ * Legt eine Materialart an. Ein Katalog für alle - anlegen dürfen Betreiber (UPDATE MATERIAL GLOBAL, die Art gehört der Plattform), Anbieter (UPDATE MATERIAL OWN, die Art gehört dem Anbieter) und Ausrichter (UPDATE EVENT an einer Veranstaltung über `event` oder UPDATE TEMPLATE beim Ausrichter, die Art gehört dem Ausrichter). Gleicher Name ohne Rücksicht auf Groß- und Kleinschreibung ergibt 409 MATERIAL_TYPE_NAME_TAKEN.
  */
 export const addMaterialType = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<AddMaterialTypeData, ThrowOnError>,
@@ -4967,7 +4967,7 @@ export const addMaterialType = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Aktualisiert eine Materialart. Braucht UPDATE MATERIAL GLOBAL.
+ * Aktualisiert eine Materialart. Der Betreiber (UPDATE MATERIAL GLOBAL) immer; sonst nur, wer sie angelegt hat (403 MATERIAL_TYPE_FOREIGN), und nur, solange niemand sonst sie nutzt - kein Stück oder Angebot eines anderen Anbieters, kein Bedarf eines anderen Ausrichters (409 MATERIAL_TYPE_USED_BY_OTHERS).
  */
 export const updateMaterialType = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<UpdateMaterialTypeData, ThrowOnError>,
@@ -4983,7 +4983,7 @@ export const updateMaterialType = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Löscht eine Materialart. Braucht UPDATE MATERIAL GLOBAL. Materialarten mit Stücken, Wettkampf-Bedarf oder Angeboten können nicht gelöscht werden.
+ * Löscht eine Materialart. Der Betreiber oder wer sie angelegt hat (sonst 403 MATERIAL_TYPE_FOREIGN). Materialarten mit Stücken, Wettkampf-Bedarf oder Angeboten können nicht gelöscht werden (409 MATERIAL_TYPE_IN_USE).
  */
 export const deleteMaterialType = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DeleteMaterialTypeData, ThrowOnError>,

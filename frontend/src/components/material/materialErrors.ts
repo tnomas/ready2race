@@ -29,6 +29,9 @@ export type MaterialErrorKey =
     | 'material.error.invitationNotAccepted'
     | 'material.error.invitationAnswered'
     | 'material.error.demandHasRequests'
+    | 'material.error.typeNameTaken'
+    | 'material.error.typeForeign'
+    | 'material.error.typeUsedByOthers'
     | 'material.provider.hasUsers'
     | 'material.damage.photoTooLarge'
     | 'material.damage.photoInvalidType'
@@ -57,6 +60,9 @@ const KEYS: Partial<Record<ErrorCode, MaterialErrorKey>> = {
     MATERIAL_INVITATION_NOT_ACCEPTED: 'material.error.invitationNotAccepted',
     MATERIAL_INVITATION_ANSWERED: 'material.error.invitationAnswered',
     MATERIAL_DEMAND_HAS_REQUESTS: 'material.error.demandHasRequests',
+    MATERIAL_TYPE_NAME_TAKEN: 'material.error.typeNameTaken',
+    MATERIAL_TYPE_FOREIGN: 'material.error.typeForeign',
+    MATERIAL_TYPE_USED_BY_OTHERS: 'material.error.typeUsedByOthers',
     MATERIAL_PROVIDER_HAS_USERS: 'material.provider.hasUsers',
     MATERIAL_PHOTO_TOO_LARGE: 'material.damage.photoTooLarge',
     MATERIAL_PHOTO_INVALID_TYPE: 'material.damage.photoInvalidType',

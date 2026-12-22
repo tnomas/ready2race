@@ -47,6 +47,8 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationStatu
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOverviewDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialParty
+import de.lambda9.ready2race.backend.app.material.entity.MaterialTypeActor
+import de.lambda9.ready2race.backend.database.generated.tables.records.MaterialTypeRecord
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderEventDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderRequest
@@ -188,33 +190,87 @@ object MaterialService {
     // Materialarten
     // -------------------------------------------------------------------
 
+    /**
+     * Ein Katalog für alle (ADR-0142, Stufe 4): Anlegen dürfen Betreiber, Anbieter und Ausrichter; die Art
+     * gehört, wer sie angelegt hat ([actor]). Der Name ist ohne Groß- und Kleinschreibung eindeutig.
+     */
     fun addType(
         request: MaterialTypeRequest,
         userId: UUID,
+        actor: MaterialTypeActor = MaterialTypeActor.Operator,
     ): App<MaterialError, ApiResponse.Created> = KIO.comprehension {
+        !KIO.failOn(actor == MaterialTypeActor.None) { MaterialError.TypeForeign }
         val nameTaken = !MaterialTypeRepo.existsByName(request.name).orDie()
         !KIO.failOn(nameTaken) { MaterialError.TypeNameTaken }
 
-        val record = !request.toRecord(userId)
+        val record = !request.toRecord(
+            userId,
+            ownerProvider = (actor as? MaterialTypeActor.Provider)?.id,
+            ownerOrganizer = (actor as? MaterialTypeActor.Organizer)?.id,
+        )
         MaterialTypeRepo.create(record).orDie().createdResponse()
+    }
+
+    /** Die Arten aus [types], die [actor] ändern darf: der Betreiber alle, sonst die eigenen, die niemand sonst nutzt. */
+    private fun editableTypes(types: List<MaterialTypeRecord>, actor: MaterialTypeActor): App<Nothing, Set<UUID>> = KIO.comprehension {
+        when (actor) {
+            MaterialTypeActor.Operator -> KIO.ok(types.map { it.id }.toSet())
+            MaterialTypeActor.None -> KIO.ok(emptySet())
+            is MaterialTypeActor.Provider -> {
+                val own = types.filter { it.ownerProvider == actor.id }.map { it.id }
+                val used = !MaterialTypeRepo.usedBeyondProvider(own, actor.id).orDie()
+                KIO.ok(own.toSet() - used)
+            }
+            is MaterialTypeActor.Organizer -> {
+                val own = types.filter { it.ownerOrganizer == actor.id }.map { it.id }
+                val used = !MaterialTypeRepo.usedBeyondOrganizer(own, actor.id).orDie()
+                KIO.ok(own.toSet() - used)
+            }
+        }
     }
 
     fun pageTypes(
         params: PaginationParameters<MaterialTypeSort>,
+        actor: MaterialTypeActor = MaterialTypeActor.Operator,
     ): App<Nothing, ApiResponse.Page<MaterialTypeDto, MaterialTypeSort>> = KIO.comprehension {
-        MaterialTypeRepo.page(params).orDie().pageResponse { !it.toDto() }
+        val page = !MaterialTypeRepo.page(params).orDie()
+        val names = !MaterialTypeRepo.ownerNames(page.data).orDie()
+        val editable = !editableTypes(page.data, actor)
+        KIO.ok(page).pageResponse {
+            it.toDto(ownerName = names[it.ownerProvider ?: it.ownerOrganizer], editable = it.id in editable)
+        }
+    }
+
+    /**
+     * Ändern und Löschen: der Betreiber immer; sonst nur, wer die Art angelegt hat ([MaterialError.TypeForeign]),
+     * und nur, solange niemand sonst sie nutzt ([MaterialError.TypeUsedByOthers]).
+     */
+    private fun requireTypeEditable(id: UUID, actor: MaterialTypeActor): App<MaterialError, Unit> = KIO.comprehension {
+        val type = !MaterialTypeRepo.get(id).orDie().onNullFail { MaterialError.TypeNotFound }
+        val own = when (actor) {
+            MaterialTypeActor.Operator -> return@comprehension KIO.unit
+            MaterialTypeActor.None -> false
+            is MaterialTypeActor.Provider -> type.ownerProvider == actor.id
+            is MaterialTypeActor.Organizer -> type.ownerOrganizer == actor.id
+        }
+        !KIO.failOn(!own) { MaterialError.TypeForeign }
+        val editable = !editableTypes(listOf(type), actor)
+        !KIO.failOn(id !in editable) { MaterialError.TypeUsedByOthers }
+        KIO.unit
     }
 
     fun updateType(
         id: UUID,
         request: MaterialTypeRequest,
         userId: UUID,
+        actor: MaterialTypeActor = MaterialTypeActor.Operator,
     ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
+        !requireTypeEditable(id, actor)
         val nameTaken = !MaterialTypeRepo.existsByName(request.name, excludingId = id).orDie()
         !KIO.failOn(nameTaken) { MaterialError.TypeNameTaken }
 
         !MaterialTypeRepo.update(id) {
-            name = request.name
+            name = request.name.trim()
             category = request.category.name
             description = request.description
             updatedAt = LocalDateTime.now()
@@ -228,7 +284,9 @@ object MaterialService {
 
     fun deleteType(
         id: UUID,
+        actor: MaterialTypeActor = MaterialTypeActor.Operator,
     ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
+        !requireTypeEditable(id, actor)
         val hasItems = !MaterialTypeRepo.hasItems(id).orDie()
         !KIO.failOn(hasItems) { MaterialError.TypeInUse }
         val hasDemand = !MaterialTypeRepo.hasCompetitionDemand(id).orDie()

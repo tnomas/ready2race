@@ -6051,6 +6051,15 @@
     "type": {
       "type": "Materieltype",
       "types": "Materieltyper",
+      "owner": "Oprettet af",
+      "ownerPlatform": "Platform",
+      "quickAdd": {
+        "open": "Opret materieltype",
+        "name": "Navn på den nye materieltype",
+        "create": "Opret",
+        "duplicate": "“{{name}}” findes allerede. Kataloget gælder for alle – brug venligst denne type.",
+        "useExisting": "Brug denne type"
+      },
       "name": "Navn",
       "category": "Kategori",
       "description": "Beskrivelse"
@@ -6379,6 +6388,9 @@
       "typeNotDemanded": "Denne materieltype er ikke en del af konkurrencens behov. Genindlæs siden og kontrollér dit valg.",
       "providerInUse": "Udbyderen har stadig materiel eller er inviteret til arrangementer. Fjern først materiellet og træk invitationerne tilbage.",
       "typeInUse": "Materieltypen er stadig i brug (materiel, en konkurrences behov eller tilbud) og kan ikke slettes.",
+      "typeNameTaken": "Der findes allerede en materieltype med dette navn (store og små bogstaver tæller ikke).",
+      "typeForeign": "En anden har oprettet denne materieltype. Kun opretteren eller platformens operatør kan ændre eller slette den.",
+      "typeUsedByOthers": "Andre bruger nu også denne materieltype. Nu kan kun platformens operatør ændre den.",
       "itemInUse": "Materiellet er stadig tildelt og kan ikke slettes. Udfas det i stedet, eller fjern først tildelingen.",
       "offerInUse": "Der er allerede forespørgsler på dette tilbud, så det kan ikke længere slettes. Luk i stedet for forespørgsler.",
       "notInvited": "Udbyderen er ikke (længere) inviteret til dette arrangement. Tilbud kræver en invitation.",

@@ -17,6 +17,7 @@ import FormInputAutocomplete from '@components/form/input/FormInputAutocomplete.
 import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {materialErrorKey} from './materialErrors.ts'
+import MaterialTypeQuickAdd from './MaterialTypeQuickAdd.tsx'
 
 type MaterialOfferForm = {
     materialType: AutocompleteOption
@@ -41,9 +42,12 @@ const MaterialOfferDialog = ({eventId, providerId, ...props}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
 
-    const {data: types, pending: typesPending} = useFetch(signal =>
-        getMaterialTypes({signal, query: {limit: 200}}),
-    )
+    // Mit `event`: Auch der Ausrichter, der einen Anbieter vertritt, liest den Katalog (ADR-0117).
+    const {
+        data: types,
+        pending: typesPending,
+        reload: reloadTypes,
+    } = useFetch(signal => getMaterialTypes({signal, query: {limit: 200, event: eventId}}))
 
     const {data: offers, pending: offersPending} = useFetch(
         signal => getMaterialOffers({signal, path: {eventId, providerId}}),
@@ -116,6 +120,12 @@ const MaterialOfferDialog = ({eventId, providerId, ...props}: Props) => {
                     autocompleteProps={{getOptionKey: option => option.id}}
                     loading={typesPending || offersPending}
                     required
+                />
+                <MaterialTypeQuickAdd
+                    types={types?.data ?? []}
+                    eventId={eventId}
+                    onCreated={reloadTypes}
+                    onPicked={type => formContext.setValue('materialType', type)}
                 />
                 <FormInputText name="priceText" label={t('material.offer.priceText')} />
                 <FormInputNumber

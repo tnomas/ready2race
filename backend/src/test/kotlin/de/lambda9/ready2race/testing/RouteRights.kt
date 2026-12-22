@@ -186,7 +186,12 @@ object RouteRights {
         Entry("GET /event/{eventId}/timing/tone-sets", listOf(UpdateAppTimingGlobal, UpdateEventGlobal, ReadEventGlobal), listOf(UpdateAppTimingGlobal, UpdateTimingGlobal, ReadEventGlobal)),
         Entry("GET /event/{eventId}/workshift", listOf(ReadEventGlobal), listOf(ReadEventGlobal)),
         Entry("GET /eventDocumentType", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateEventGlobal)),
-        Entry("GET /materialType", listOf(ReadMaterialOwn), listOf(ReadMaterialOwn, UpdateCompetitionGlobal, UpdateEventGlobal)),
+        Entry("GET /materialType", listOf(ReadMaterialOwn), listOf(ReadMaterialOwn, UpdateCompetitionGlobal, UpdateEventGlobal, UpdateTemplateGlobal)),
+        // Ein Katalog für alle (ADR-0142, Stufe 4): Arten legen Betreiber, Anbieter und Ausrichter an; ändern und
+        // löschen prüft der Dienst am Besitzer (403 MATERIAL_TYPE_FOREIGN erst nach dem Lesen der Art).
+        Entry("POST /materialType", listOf(UpdateMaterialGlobal), listOf(UpdateMaterialOwn, UpdateEventGlobal, UpdateTemplateGlobal)),
+        Entry("PUT /materialType/{typeId}", listOf(UpdateMaterialGlobal), listOf(UpdateMaterialOwn, UpdateEventGlobal, UpdateTemplateGlobal)),
+        Entry("DELETE /materialType/{typeId}", listOf(UpdateMaterialGlobal), listOf(UpdateMaterialOwn, UpdateEventGlobal, UpdateTemplateGlobal)),
         Entry("GET /fee", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateCompetitionGlobal, UpdateRegistrationGlobal, UpdateInvoiceGlobal)),
         Entry("GET /gapDocumentTemplate", listOf(UpdateEventGlobal), listOf(ReadTemplateGlobal, UpdateResultGlobal)),
         Entry("GET /gapDocumentTemplate/{gapDocumentTemplateId}", listOf(ReadEventGlobal), listOf(ReadTemplateGlobal, UpdateResultGlobal)),

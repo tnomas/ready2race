@@ -57,11 +57,29 @@ model MaterialProviderRequest {
   note?: string;
 }
 
+// Eine Materialart des einen Plattform-Katalogs (ADR-0142, Stufe 4). Der Name ist ohne Groß- und
+// Kleinschreibung eindeutig.
 model MaterialTypeDto {
   id: uuid;
   name: string;
   category: MaterialCategory;
   description?: string;
+  // Wer die Art angelegt hat.
+  owner: MaterialTypeOwner;
+  // Name des Anbieters bzw. Ausrichters; fehlt bei der Plattform.
+  ownerName?: string;
+  // Ob das anfragende Konto die Art ändern darf: der Betreiber immer; sonst, wer sie angelegt hat,
+  // solange niemand sonst sie nutzt.
+  editable: boolean;
+}
+
+enum MaterialTypeOwner {
+  // Vom Betreiber angelegt (UPDATE MATERIAL plattformweit).
+  PLATFORM,
+  // Von einem Anbieter angelegt (UPDATE MATERIAL am eigenen Anbieter).
+  PROVIDER,
+  // Von einem Ausrichter angelegt (UPDATE EVENT an einer Veranstaltung oder UPDATE TEMPLATE).
+  ORGANIZER,
 }
 
 model MaterialTypeRequest {
@@ -604,7 +622,7 @@ interface MaterialRoutes {
 @tag("Material")
 interface MaterialTypeRoutes {
   // Get paginated material types. READ MATERIAL (OWN or GLOBAL), UPDATE COMPETITION (the demand in
-  // the competition dialog) or UPDATE EVENT (reporting demand to a provider, ADR-0142); from within an event with `?event=<id>` like the other catalogs.
+  // the competition dialog), UPDATE EVENT (reporting demand to a provider, ADR-0142) or UPDATE TEMPLATE; from within an event with `?event=<id>` like the other catalogs.
   @get
   @operationId("")
   getMaterialTypes(
@@ -612,14 +630,20 @@ interface MaterialTypeRoutes {
     // Pagination parameters
   ): MaterialTypeDto[];
 
-  // Add material type
+  // Legt eine Materialart an. Ein Katalog für alle: Betreiber (UPDATE MATERIAL GLOBAL, Besitzer Plattform),
+  // Anbieter (UPDATE MATERIAL OWN, Besitzer der Anbieter), Ausrichter (UPDATE EVENT an einer Veranstaltung
+  // über `?event=<id>` oder UPDATE TEMPLATE beim Ausrichter, Besitzer der Ausrichter). Wer Anbieter und
+  // Ausrichter zugleich ist, legt als Anbieter an. Gleicher Name ohne Groß/Klein: 409 MATERIAL_TYPE_NAME_TAKEN.
   @post
   @operationId("")
   addMaterialType(
+    @query event?: string, // UUID
     @body request: MaterialTypeRequest,
   ): uuid;
 
-  // Update material type
+  // Ändern: der Betreiber immer; sonst nur, wer die Art angelegt hat (403 MATERIAL_TYPE_FOREIGN), solange
+  // niemand sonst sie nutzt (409 MATERIAL_TYPE_USED_BY_OTHERS): kein Stück oder Angebot eines anderen
+  // Anbieters, kein Bedarf an einem Wettkampf bzw. kein Bedarf eines anderen Ausrichters.
   @put
   @route("/{typeId}")
   @operationId("")
@@ -628,7 +652,8 @@ interface MaterialTypeRoutes {
     @body request: MaterialTypeRequest,
   ): void;
 
-  // Delete material type
+  // Löschen: der Betreiber oder wer die Art angelegt hat; nie, solange Stücke, Bedarf oder Angebote daran
+  // hängen (409 MATERIAL_TYPE_IN_USE).
   @delete
   @route("/{typeId}")
   @operationId("")

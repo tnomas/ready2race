@@ -12,6 +12,7 @@ import FormInputAutocomplete from '@components/form/input/FormInputAutocomplete.
 import {takeIfNotEmpty} from '@utils/ApiUtils.ts'
 import {useFeedback, useFetch} from '@utils/hooks.ts'
 import {materialErrorKey} from './materialErrors.ts'
+import MaterialTypeQuickAdd from './MaterialTypeQuickAdd.tsx'
 
 type DemandForm = {
     materialType: AutocompleteOption
@@ -44,7 +45,11 @@ const MaterialDemandDialog = ({
     const entity = props.entity
     const askAgain = entity?.status === 'DECLINED'
 
-    const {data: types, pending} = useFetch(
+    const {
+        data: types,
+        pending,
+        reload: reloadTypes,
+    } = useFetch(
         signal => getMaterialTypes({signal, query: {limit: 200, event: eventId}}),
         {preCondition: () => props.dialogIsOpen, deps: [props.dialogIsOpen, eventId]},
     )
@@ -125,6 +130,14 @@ const MaterialDemandDialog = ({
                     loading={pending}
                     required
                 />
+                {entity === undefined && (
+                    <MaterialTypeQuickAdd
+                        types={types?.data ?? []}
+                        eventId={eventId}
+                        onCreated={reloadTypes}
+                        onPicked={type => formContext.setValue('materialType', type)}
+                    />
+                )}
                 <FormInputNumber
                     name="count"
                     label={t('material.parties.demand.count')}

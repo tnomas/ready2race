@@ -6829,9 +6829,10 @@ paths:
     get:
       operationId: getMaterialTypes
       description: >-
-        Alle Materialarten, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL), UPDATE
-        COMPETITION (Bedarf im Wettkampf-Dialog) oder UPDATE EVENT (Bedarf an einen Anbieter
-        melden); aus einer Veranstaltung mit `event`.
+        Alle Materialarten des einen Katalogs, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL), UPDATE
+        COMPETITION (Bedarf im Wettkampf-Dialog), UPDATE EVENT (Bedarf an einen Anbieter
+        melden) oder UPDATE TEMPLATE; aus einer Veranstaltung mit `event`. Jede Zeile nennt, wem die Art
+        gehört, und ob das anfragende Konto sie ändern darf.
       parameters:
         - $ref: '#/components/parameters/catalogEvent'
         - $ref: '#/components/parameters/limit'
@@ -6865,7 +6866,13 @@ paths:
           $ref: '#/components/responses/500'
     post:
       operationId: addMaterialType
-      description: Legt eine Materialart an. Braucht UPDATE MATERIAL GLOBAL.
+      description: >-
+        Legt eine Materialart an. Ein Katalog für alle - anlegen dürfen Betreiber (UPDATE MATERIAL GLOBAL, die Art
+        gehört der Plattform), Anbieter (UPDATE MATERIAL OWN, die Art gehört dem Anbieter) und Ausrichter (UPDATE EVENT
+        an einer Veranstaltung über `event` oder UPDATE TEMPLATE beim Ausrichter, die Art gehört dem Ausrichter).
+        Gleicher Name ohne Rücksicht auf Groß- und Kleinschreibung ergibt 409 MATERIAL_TYPE_NAME_TAKEN.
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       requestBody:
         required: true
         content:
@@ -6897,7 +6904,10 @@ paths:
           format: uuid
     put:
       operationId: updateMaterialType
-      description: Aktualisiert eine Materialart. Braucht UPDATE MATERIAL GLOBAL.
+      description: >-
+        Aktualisiert eine Materialart. Der Betreiber (UPDATE MATERIAL GLOBAL) immer; sonst nur, wer sie angelegt hat
+        (403 MATERIAL_TYPE_FOREIGN), und nur, solange niemand sonst sie nutzt - kein Stück oder Angebot eines anderen
+        Anbieters, kein Bedarf eines anderen Ausrichters (409 MATERIAL_TYPE_USED_BY_OTHERS).
       requestBody:
         required: true
         content:
@@ -6923,7 +6933,9 @@ paths:
           $ref: '#/components/responses/500'
     delete:
       operationId: deleteMaterialType
-      description: Löscht eine Materialart. Braucht UPDATE MATERIAL GLOBAL. Materialarten mit Stücken, Wettkampf-Bedarf oder Angeboten können nicht gelöscht werden.
+      description: >-
+        Löscht eine Materialart. Der Betreiber oder wer sie angelegt hat (sonst 403 MATERIAL_TYPE_FOREIGN).
+        Materialarten mit Stücken, Wettkampf-Bedarf oder Angeboten können nicht gelöscht werden (409 MATERIAL_TYPE_IN_USE).
       responses:
         204:
           description: Materialart erfolgreich gelöscht
@@ -15214,6 +15226,8 @@ components:
         - MATERIAL_INVITATION_NOT_ACCEPTED
         - MATERIAL_INVITATION_ANSWERED
         - MATERIAL_DEMAND_HAS_REQUESTS
+        - MATERIAL_TYPE_FOREIGN
+        - MATERIAL_TYPE_USED_BY_OTHERS
         - CALLBACK_URL_NOT_ALLOWED
         - ORGANIZER_REQUIRED
         - ORGANIZER_SHORT_NAME_TAKEN
@@ -21502,12 +21516,20 @@ components:
 
     MaterialTypeDto:
       type: object
-      required: [id, name, category]
+      required: [id, name, category, owner, editable]
       properties:
         id: {type: string, format: uuid}
         name: {type: string}
         category: {$ref: '#/components/schemas/MaterialCategory'}
         description: {type: string}
+        owner: {$ref: '#/components/schemas/MaterialTypeOwner'}
+        ownerName: {type: string, description: Name des Anbieters bzw. Ausrichters, der die Art angelegt hat; fehlt bei der Plattform.}
+        editable: {type: boolean, description: Ob das anfragende Konto die Art ändern darf.}
+
+    MaterialTypeOwner:
+      type: string
+      description: Wer die Materialart angelegt hat - der Betreiber (Plattform), ein Anbieter oder ein Ausrichter.
+      enum: [PLATFORM, PROVIDER, ORGANIZER]
 
     MaterialTypeRequest:
       type: object

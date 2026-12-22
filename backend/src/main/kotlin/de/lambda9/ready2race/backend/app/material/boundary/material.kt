@@ -18,6 +18,8 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDecisionRe
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferDemandRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialParty
+import de.lambda9.ready2race.backend.app.material.entity.MaterialTypeActor
+import de.lambda9.ready2race.backend.app.organizer.boundary.OrganizerContext
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderSort
 import de.lambda9.ready2race.backend.app.material.entity.MaterialRequestsUpsertRequest
@@ -262,17 +264,19 @@ fun Route.material() {
                 // Lesen der Arten auch mit dem Recht der Planung (Bedarf im Wettkampf-Dialog,
                 // Befund R-45) und mit „Veranstaltung einrichten“ (Bedarf an einen Anbieter melden,
                 // ADR-0142) - wie andere Kataloge im Veranstaltungskontext über `?event=`.
-                !authenticateAny(Privilege.ReadMaterialOwn, Privilege.UpdateCompetitionGlobal, Privilege.UpdateEventGlobal)
+                val user = !authenticateAny(Privilege.ReadMaterialOwn, Privilege.UpdateCompetitionGlobal, Privilege.UpdateEventGlobal, Privilege.UpdateTemplateGlobal)
                 val params = !pagination<MaterialTypeSort>()
-                MaterialService.pageTypes(params)
+                MaterialService.pageTypes(params, !typeActor(user))
             }
         }
 
+        // Ein Katalog für alle (ADR-0142, Stufe 4): Anlegen dürfen Betreiber, Anbieter und Ausrichter
+        // (UPDATE EVENT an der Veranstaltung über `?event=`, UPDATE TEMPLATE beim Ausrichter).
         post {
             call.respondComprehension {
-                val user = !authenticate(Privilege.UpdateMaterialGlobal)
+                val user = !authenticateAny(*typeWriters)
                 val body = !receiveKIO(MaterialTypeRequest.example)
-                MaterialService.addType(body, user.id!!)
+                MaterialService.addType(body, user.id!!, !typeActor(user))
             }
         }
 
@@ -280,21 +284,43 @@ fun Route.material() {
 
             put {
                 call.respondComprehension {
-                    val user = !authenticate(Privilege.UpdateMaterialGlobal)
+                    val user = !authenticateAny(*typeWriters)
                     val id = !pathParam("typeId", uuid)
                     val body = !receiveKIO(MaterialTypeRequest.example)
-                    MaterialService.updateType(id, body, user.id!!)
+                    MaterialService.updateType(id, body, user.id!!, !typeActor(user))
                 }
             }
 
             delete {
                 call.respondComprehension {
-                    !authenticate(Privilege.UpdateMaterialGlobal)
+                    val user = !authenticateAny(*typeWriters)
                     val id = !pathParam("typeId", uuid)
-                    MaterialService.deleteType(id)
+                    MaterialService.deleteType(id, !typeActor(user))
                 }
             }
         }
+    }
+}
+
+/** Wer Materialarten anlegt: Anbieter (und Betreiber), wer eine Veranstaltung einrichtet, wer die Kataloge des Ausrichters pflegt. */
+private val typeWriters = arrayOf(Privilege.UpdateMaterialOwn, Privilege.UpdateEventGlobal, Privilege.UpdateTemplateGlobal)
+
+/**
+ * Als wer das Konto im Katalog der Materialarten handelt: Betreiber (UPDATE MATERIAL plattformweit),
+ * Anbieter (UPDATE MATERIAL am eigenen Anbieter), Ausrichter (UPDATE EVENT an der Veranstaltung der
+ * Anfrage oder UPDATE TEMPLATE beim Ausrichter), sonst niemand. Wer Anbieter und Ausrichter zugleich
+ * ist, legt als Anbieter an - die Art reist dann mit seiner Flotte.
+ */
+private fun typeActor(user: AppUserWithPrivilegesRecord): App<Nothing, MaterialTypeActor> = KIO.comprehension {
+    val provider = user.materialProvider
+    when {
+        user.hasPrivilege(Privilege.UpdateMaterialGlobal) -> KIO.ok(MaterialTypeActor.Operator)
+        user.hasPrivilege(Privilege.UpdateMaterialOwn) && provider != null -> KIO.ok(MaterialTypeActor.Provider(provider))
+        user.hasPrivilege(Privilege.UpdateEventGlobal) || user.hasPrivilege(Privilege.UpdateTemplateGlobal) -> {
+            val organizer = !OrganizerContext.ofRequestOrNull()
+            KIO.ok(organizer?.let { MaterialTypeActor.Organizer(it) } ?: MaterialTypeActor.None)
+        }
+        else -> KIO.ok(MaterialTypeActor.None)
     }
 }
 

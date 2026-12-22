@@ -6051,6 +6051,15 @@
     "type": {
       "type": "Equipment type",
       "types": "Equipment types",
+      "owner": "Created by",
+      "ownerPlatform": "Platform",
+      "quickAdd": {
+        "open": "Add material type",
+        "name": "Name of the new material type",
+        "create": "Create",
+        "duplicate": "“{{name}}” already exists. The catalogue is shared by everyone – please use this type.",
+        "useExisting": "Use this type"
+      },
       "name": "Name",
       "category": "Category",
       "description": "Description"
@@ -6379,6 +6388,9 @@
       "typeNotDemanded": "This material type is not part of the competition’s demand. Please reload the page and check your selection.",
       "providerInUse": "The provider still has items or is invited to events. Remove the items and withdraw the invitations first.",
       "typeInUse": "The material type is still in use (items, a competition’s demand or offers) and cannot be deleted.",
+      "typeNameTaken": "A material type with this name already exists (case is ignored).",
+      "typeForeign": "Someone else created this material type. Only its creator or the platform operator can change or delete it.",
+      "typeUsedByOthers": "Others are now using this material type as well. Only the platform operator can change it now.",
       "itemInUse": "The item is still assigned and cannot be deleted. Retire it instead, or remove the assignment first.",
       "offerInUse": "This offer already has requests and can no longer be deleted. Close requests instead.",
       "notInvited": "The provider is not (or no longer) invited to this event. Offers require an invitation.",

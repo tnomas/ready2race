@@ -214,6 +214,10 @@ enum ErrorCode {
   MATERIAL_INVITATION_ANSWERED;
   // 409: einen zugesagten Bedarf zieht der Ausrichter nur zurück, solange kein Verein darauf angefragt hat.
   MATERIAL_DEMAND_HAS_REQUESTS;
+  // 403: die Materialart hat jemand anderes angelegt; ändern und löschen kann sie, wer sie angelegt hat, oder der Betreiber.
+  MATERIAL_TYPE_FOREIGN;
+  // 409: die eigene Materialart nutzt inzwischen jemand anderes (Stück, Angebot, Bedarf); ändern kann sie nur noch der Betreiber.
+  MATERIAL_TYPE_USED_BY_OTHERS;
   CALLBACK_URL_NOT_ALLOWED;
 
   /** Kein Ausrichter bestimmbar (mehrere Ausrichter, keine Kopfzeile `X-Organizer`, Zuweisungen nicht eindeutig); 400 (ADR-0123). */
