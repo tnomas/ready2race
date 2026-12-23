@@ -159,6 +159,8 @@
   },
   "liveFavourites": {
     "noFavouriteMatches": "Kein Favorit passt zur Suche. Schalte „Nur Favoriten“ aus, um alle Treffer zu sehen.",
+    "hideFinished": "Beendete ausblenden",
+    "allHidden": "Alle Treffer sind beendet. Schalte den Filter aus, um sie anzuzeigen.",
     "searchProgram": "Wettkampf, Runde oder Pause suchen",
     "noMatches": "Keine passenden Programmpunkte.",
     "clearSearch": "Suche löschen",
@@ -7668,6 +7670,8 @@
     "discardHint": "Alle Übungszeiten und Verschiebungen gehen verloren. Der echte Zeitplan bleibt unverändert.",
     "resume": "Übung fortsetzen",
     "end": "Übung beenden",
+    "tryLater": "In der Übung auf insgesamt {{minutes}} min Verzögerung setzen",
+    "noLater": "Keine spätere Option bis 60 min vermeidet alle angezeigten Überschneidungen.",
     "fixedHeats": "Neue Überschneidungen mit Läufen, die ihre Startzeit behalten ({{total}})",
     "fixedHint": "Diese Läufe behalten ihre Startzeit. Prüfe, ob parallele Starts möglich sind.",
     "forecast": "Mögliche Überschneidungen mit dem Programm · {{total}}",

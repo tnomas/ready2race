@@ -159,6 +159,8 @@
   },
   "liveFavourites": {
     "noFavouriteMatches": "No favourites match your search. Turn off the favourites filter to see all matches.",
+    "hideFinished": "Hide finished entries",
+    "allHidden": "All matches have finished. Turn off the filter to show them.",
     "searchProgram": "Search competitions, rounds or breaks",
     "noMatches": "No matching programme entries.",
     "clearSearch": "Clear search",
@@ -7669,6 +7671,8 @@
     "discardHint": "All practice times and delays will be lost. The real schedule stays unchanged.",
     "resume": "Continue practice",
     "end": "End practice",
+    "tryLater": "Try a total delay of {{minutes}} min in practice",
+    "noLater": "No later option up to 60 min avoids all the overlaps shown.",
     "fixedHeats": "New overlaps with called or running races ({{total}})",
     "fixedHint": "These races keep their start times. Check whether parallel starts are possible.",
     "forecast": "Possible overlaps with the programme · {{total}}",

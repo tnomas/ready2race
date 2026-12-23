@@ -159,6 +159,8 @@
   },
   "liveFavourites": {
     "noFavouriteMatches": "Ingen favoritter matcher din søgning. Slå favoritfilteret fra for at se alle resultater.",
+    "hideFinished": "Skjul afsluttede",
+    "allHidden": "Alle søgeresultater er afsluttet. Slå filteret fra for at se dem.",
     "searchProgram": "Søg efter løb, runder eller pauser",
     "noMatches": "Ingen matchende programpunkter.",
     "clearSearch": "Ryd søgning",
@@ -7669,6 +7671,8 @@
     "discardHint": "Alle øvelsestider og forskydninger går tabt. Den rigtige tidsplan ændres ikke.",
     "resume": "Fortsæt øvelsen",
     "end": "Afslut øvelsen",
+    "tryLater": "Prøv en samlet forsinkelse på {{minutes}} min i øvelsen",
+    "noLater": "Ingen senere mulighed op til 60 min undgår alle viste overlap.",
     "fixedHeats": "Nye overlap med løb, der beholder deres starttid ({{total}})",
     "fixedHint": "Disse løb beholder deres starttid. Tjek, om parallelle starter er mulige.",
     "forecast": "Mulige overlap med programmet · {{total}}",

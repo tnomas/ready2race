@@ -310,3 +310,9 @@ Die Büroprüfung nennt den ältesten bestätigten Datenstand der sichtbaren Ber
 Die persönliche Checkliste lässt sich nach einer sichtbaren App und offenen Aufgaben filtern. Der Gesamtfortschritt bleibt erhalten. Bei einem Rollenwechsel fällt die Auswahl auf die verbleibenden sichtbaren Bereiche zurück. „Mein Event“ gruppiert alle zeitgleichen bevorstehenden Starts mit Datum, Uhrzeit und Laufnamen. Abgemeldete, gestartete, überfällige und doppelte Läufe sowie veraltete Daten lösen keinen neuen Hinweis aus.
 
 3399 Tests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Prüfung umfasst simulierte Rollenwechsel und Dreifachstarts. Keine Migration und keine Abnahme auf physischen Geräten. Geräteübergreifende Aufgaben bleiben offen. Weiter mit Zuschauererlebnis (11), Generalprobe (4) und Konfliktplanung (3).
+
+### 23.12.2026 · Zuschauererlebnis, Generalprobe und Konflikte (11, 4, 3)
+
+Das öffentliche Programm kann beendete Einträge ausblenden. Suche und Favoriten bleiben kombinierbar und die Leiste bricht auf schmalen Bildschirmen um. Bei Überschneidungen prüft die Generalprobe die späteren angebotenen Verzögerungen bis 60 Minuten gegen feste Läufe und Programmpunkte. Nur eine ausdrückliche Auswahl verändert die lokale Übung.
+
+3401 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Änderung der echten Zeitplanung, keine Abnahme auf physischen Geräten. Weiter mit Ausfallsicherheit (5), Rundenplanung (6) und Suche (8).
