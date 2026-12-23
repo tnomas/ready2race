@@ -304,3 +304,9 @@ Der Schnellsprung versteht „Runden#10“ und „Teams#10“ mit denselben Rech
 Die Büroprüfung nennt den ältesten bestätigten Datenstand der sichtbaren Bereiche. Bei unvollständigen Daten lassen sich die fehlgeschlagenen Abfragen zusammen wiederholen. Gemeinsam verwendete Quellen werden nur einmal geladen. Auf dem Handy nutzt die Aktion die volle Breite, die weiterführenden Links sind mindestens 44 Pixel hoch.
 
 3397 Tests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Prüfung mit simulierten Rollen und ausgefallener Bankabfrage bestätigte, dass der Kontakt nicht doppelt und fremde Meldedaten gar nicht geladen werden. Keine Migration oder Prüfung auf physischen Geräten. Weiter mit persönlichen Arbeitsplätzen (7) und Wettkampftag (10).
+
+### 23.12.2026 · Persönliche Arbeitsplätze und Wettkampftag (7, 10)
+
+Die persönliche Checkliste lässt sich nach einer sichtbaren App und offenen Aufgaben filtern. Der Gesamtfortschritt bleibt erhalten. Bei einem Rollenwechsel fällt die Auswahl auf die verbleibenden sichtbaren Bereiche zurück. „Mein Event“ gruppiert alle zeitgleichen bevorstehenden Starts mit Datum, Uhrzeit und Laufnamen. Abgemeldete, gestartete, überfällige und doppelte Läufe sowie veraltete Daten lösen keinen neuen Hinweis aus.
+
+3399 Tests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Prüfung umfasst simulierte Rollenwechsel und Dreifachstarts. Keine Migration und keine Abnahme auf physischen Geräten. Geräteübergreifende Aufgaben bleiben offen. Weiter mit Zuschauererlebnis (11), Generalprobe (4) und Konfliktplanung (3).

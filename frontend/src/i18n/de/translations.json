@@ -172,6 +172,9 @@
   },
   "personalChecks": {
     "undo": "Wieder öffnen – {{task}}",
+    "scope": "Aufgaben nach App",
+    "allApps": "Alle Apps",
+    "appDone": "Alle Aufgaben in „{{app}}“ sind erledigt.",
     "onlyOpen": "Nur offene Aufgaben",
     "allDone": "Alle Aufgaben erledigt.",
     "title": "Meine Checkliste · {{done}} von {{total}} erledigt",
@@ -5830,6 +5833,7 @@
     "later": "Späterer Start",
     "changedStart": "{{name}} startet jetzt um {{after}} statt um {{before}}.",
     "dismissChanges": "Änderungen ausblenden",
+    "parallelStarts": "Mehrere deiner Läufe starten gleichzeitig. Bitte prüfe deinen Zeitplan.",
     "simultaneous": "Gleiche Startzeit wie {{name}}. Bitte prüfe deinen Zeitplan.",
     "tab": "Mein Event",
     "emptyTitle": "Dein persönlicher Zeitplan",

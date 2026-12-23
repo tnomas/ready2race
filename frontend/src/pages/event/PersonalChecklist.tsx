@@ -1,6 +1,16 @@
 import {useDisclosureState} from '@components/ui/useDisclosureState'
 import {useEffect, useMemo, useState, useRef} from 'react'
-import {Alert, Box, Button, Checkbox, FormControlLabel, Stack, Typography} from '@mui/material'
+import {
+    Alert,
+    Box,
+    Button,
+    TextField,
+    MenuItem,
+    Checkbox,
+    FormControlLabel,
+    Stack,
+    Typography,
+} from '@mui/material'
 import {useTranslation} from 'react-i18next'
 import AreaButton from '@components/event/apps/AreaButton'
 import {DisclosurePanel} from '@components/ui/DisclosurePanel'
@@ -55,7 +65,10 @@ export function PersonalChecklist({
         return () => window.removeEventListener('storage', refresh)
     }, [areas, checks])
     const done = (id: EventAreaId) => changes[id] ?? checks.read(id)
-    const remaining = areas.filter(a => !done(a.id))
+    const [selectedApp, selectApp] = useState('')
+    const active = apps.find(app => app.id === selectedApp && app.visibleAreas.length)
+    const visible = active?.visibleAreas ?? areas
+    const remaining = visible.filter(a => !done(a.id))
     const filter = onlyOpen && areas.length > 1
     const update = (id: EventAreaId, checked: boolean) => {
         setChanges(prev => ({...prev, [id]: checked}))
@@ -66,7 +79,7 @@ export function PersonalChecklist({
     return (
         <DisclosurePanel
             title={t('personalChecks.title', {
-                done: areas.length - remaining.length,
+                done: areas.filter(a => done(a.id)).length,
                 total: areas.length,
             })}
             open={open}
@@ -76,21 +89,47 @@ export function PersonalChecklist({
                     {t('personalChecks.hint')}
                 </Typography>
                 {failed && <Alert severity="warning">{t('personalChecks.failed')}</Alert>}
-                {areas.length > 1 && (
-                    <Button
-                        type="button"
-                        ref={filterButton}
-                        aria-pressed={filter}
-                        variant={filter ? 'contained' : 'outlined'}
-                        sx={{minHeight: 44, alignSelf: 'flex-start'}}
-                        onClick={() => {
-                            setLastDone(null)
-                            setOnlyOpen(!filter)
-                        }}>
-                        {t('personalChecks.onlyOpen')} ({remaining.length})
-                    </Button>
-                )}
-                {filter && lastDone && areas.some(a => a.id === lastDone) && done(lastDone) && (
+                <Stack
+                    direction={{xs: 'column', sm: 'row'}}
+                    gap={1}
+                    alignItems={{xs: 'stretch', sm: 'center'}}>
+                    {apps.length > 1 && (
+                        <TextField
+                            select
+                            size="small"
+                            label={t('personalChecks.scope')}
+                            value={active?.id ?? 'all'}
+                            onChange={e => {
+                                selectApp(e.target.value)
+                                setLastDone(null)
+                            }}
+                            sx={{minWidth: 0, flex: 1, '& .MuiSelect-select': {py: 1.25}}}>
+                            <MenuItem value="all">{t('personalChecks.allApps')}</MenuItem>
+                            {apps
+                                .filter(app => app.visibleAreas.length)
+                                .map(app => (
+                                    <MenuItem key={app.id} value={app.id}>
+                                        {t(app.nameKey)}
+                                    </MenuItem>
+                                ))}
+                        </TextField>
+                    )}
+                    {areas.length > 1 && (
+                        <Button
+                            type="button"
+                            ref={filterButton}
+                            aria-pressed={filter}
+                            variant={filter ? 'contained' : 'outlined'}
+                            sx={{minHeight: 44}}
+                            onClick={() => {
+                                setLastDone(null)
+                                setOnlyOpen(!filter)
+                            }}>
+                            {t('personalChecks.onlyOpen')} ({remaining.length})
+                        </Button>
+                    )}
+                </Stack>
+                {filter && lastDone && visible.some(a => a.id === lastDone) && done(lastDone) && (
                     <Button
                         type="button"
                         sx={{
@@ -107,9 +146,13 @@ export function PersonalChecklist({
                     </Button>
                 )}
                 {filter && !remaining.length && (
-                    <Typography role="status">{t('personalChecks.allDone')}</Typography>
+                    <Typography role="status">
+                        {active
+                            ? t('personalChecks.appDone', {app: t(active.nameKey)})
+                            : t('personalChecks.allDone')}
+                    </Typography>
                 )}
-                {(filter ? remaining : areas).map(({id, target, labelKey}, index) => (
+                {(filter ? remaining : visible).map(({id, target, labelKey}, index) => (
                     <Box
                         key={id}
                         sx={{

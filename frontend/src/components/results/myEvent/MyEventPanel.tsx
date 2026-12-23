@@ -1,4 +1,10 @@
-import {startInterval, personalStarts, compareStarts, shiftDirection} from './personalStarts'
+import {
+    simultaneousStarts,
+    startInterval,
+    personalStarts,
+    compareStarts,
+    shiftDirection,
+} from './personalStarts'
 import {formatClockTimeWithSeconds} from '@components/event/info/athleteBoard/common'
 import {Fragment, useCallback, useEffect, useState} from 'react'
 import {Alert, Box, Button, Stack, Typography} from '@mui/material'
@@ -106,7 +112,7 @@ type MyEventContentProps = {
  */
 const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventContentProps) => {
     const interval = useStartInterval()
-    const {t} = useTranslation()
+    const {t, i18n} = useTranslation()
     const sourceKey = source.kind === 'code' ? source.qrCode : source.participantId
 
     const {data, lastUpdated, notFound, initialLoad, loadFailed, stale} =
@@ -165,6 +171,7 @@ const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventConte
     const scheduled = [...data.running, ...data.upcoming]
     // Läuft der eigene Lauf bereits, ist er das, was oben stehen muss — sonst der nächste.
     const {highlight, live, follow} = personalStarts(data.running, data.upcoming, stale)
+    const collisions = simultaneousStarts(data.upcoming, stale)
     const highlightTitle = highlight?.deregistered
         ? t('myEvent.deregistered')
         : live
@@ -188,7 +195,7 @@ const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventConte
                             serverTime={data.serverTime}
                             variant="next"
                         />
-                        {follow && (
+                        {follow && (follow.gapSeconds !== 0 || !collisions.length) && (
                             <Alert
                                 sx={{mt: 1}}
                                 role="note"
@@ -286,6 +293,27 @@ const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventConte
                 )}
             </Stack>
 
+            {collisions.length > 0 && (
+                <Alert severity="warning" role="status" sx={{overflowWrap: 'anywhere'}}>
+                    <strong>{t('myEvent.parallelStarts')}</strong>
+                    {collisions.map(([time, runs]) => (
+                        <Box key={time} sx={{mt: 1}}>
+                            <Typography variant="subtitle2">
+                                {new Date(time).toLocaleString(i18n.language)}
+                            </Typography>
+                            <Box component="ul" sx={{m: 0, pl: 2.5}}>
+                                {runs.map(run => (
+                                    <li key={run.matchId}>
+                                        {[run.competitionName, run.roundName, run.matchName]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </li>
+                                ))}
+                            </Box>
+                        </Box>
+                    ))}
+                </Alert>
+            )}
             <StartChanges upcoming={data.upcoming} stale={stale} />
             {/* Steht überhaupt nichts an und ist auch nichts gelaufen, trägt eine ruhige
                 Leermeldung die ganze Ansicht — der Satz gehört nicht unter eine Überschrift,

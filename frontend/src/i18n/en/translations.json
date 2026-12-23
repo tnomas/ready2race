@@ -172,6 +172,9 @@
   },
   "personalChecks": {
     "undo": "Reopen – {{task}}",
+    "scope": "Tasks by app",
+    "allApps": "All apps",
+    "appDone": "All tasks in “{{app}}” are complete.",
     "onlyOpen": "Open tasks only",
     "allDone": "All tasks completed.",
     "title": "My checklist · {{done}} of {{total}} done",
@@ -5831,6 +5834,7 @@
     "later": "Later start",
     "changedStart": "{{name}} now starts at {{after}} instead of {{before}}.",
     "dismissChanges": "Dismiss changes",
+    "parallelStarts": "Several of your races start at the same time. Please check your schedule.",
     "simultaneous": "Same start time as {{name}}. Please check your schedule.",
     "tab": "My Event",
     "emptyTitle": "Your personal schedule",

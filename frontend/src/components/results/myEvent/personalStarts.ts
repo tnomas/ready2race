@@ -91,3 +91,27 @@ export function startInterval(
         .filter(Boolean)
         .join(' ')
 }
+
+/** Auch spätere zeitgleiche Starts im Tagesplan erkennen. Ein Lauf zählt nur einmal. */
+export function simultaneousStarts(upcoming: MyEventMatchDto[], stale: boolean) {
+    if (stale) return []
+    const groups = new Map<number, MyEventMatchDto[]>()
+    const seen = new Set<string>()
+    for (const run of upcoming) {
+        if (
+            !run.startTime ||
+            run.actualStartTime ||
+            run.deregistered ||
+            run.startState === 'OVERDUE' ||
+            seen.has(run.matchId)
+        )
+            continue
+        const time = Date.parse(run.startTime)
+        if (!Number.isFinite(time)) continue
+        seen.add(run.matchId)
+        const group = groups.get(time)
+        if (group) group.push(run)
+        else groups.set(time, [run])
+    }
+    return [...groups].filter(([, runs]) => runs.length > 1)
+}
