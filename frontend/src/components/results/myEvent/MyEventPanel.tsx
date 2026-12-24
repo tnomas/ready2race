@@ -262,7 +262,7 @@ const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventConte
     }
 
     return (
-        <Stack gap={2}>
+        <Stack gap={{xs: 1.5, sm: 2}} sx={{minWidth: 0, overflowWrap: 'anywhere'}}>
             {/* Der veranstaltungsweite Hinweis (z.B. Wetterwarnung) kommt eingebettet mit dem
                 ohnehin laufenden Poll — ganz oben, noch vor dem eigenen Namen. */}
             <EventNoticeBanner notice={data.notice} />
@@ -270,7 +270,8 @@ const MyEventContent = ({eventId, source, onDisplayName, onForget}: MyEventConte
                 direction="row"
                 justifyContent="space-between"
                 alignItems="baseline"
-                gap={1}
+                columnGap={1}
+                rowGap={0.5}
                 flexWrap="wrap">
                 <Box sx={{minWidth: 0}}>
                     <Typography variant="h6" sx={{fontWeight: 700}}>

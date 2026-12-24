@@ -15,37 +15,37 @@ type Props = {
 
 /**
  * Seitenkopf der Ergebnisseiten (Auswahl und Ergebnisseite) unter dem gemeinsamen Kopf der
- * öffentlichen Seiten (`PublicAppBar`, dort stehen Logo, Sprache und Anmelden): Zurück und die
- * kleine Zeile in einer Leiste, darunter ein großer, immer sichtbarer Titel. Früher stand der
- * Veranstaltungsname nur ab `sm` mittig in der Leiste – auf dem Telefon, mit dem die meisten
- * Zuschauer per QR-Code kommen, fehlte er ganz.
+ * öffentlichen Seiten (`PublicAppBar`, dort stehen Logo, Sprache und Anmelden): Der Zurück-Knopf steht neben dem Titel. Datum und Ort nutzen mobil die ganze Breite.
  */
 const PublicPageHeader = ({back, overline, title, meta}: Props) => (
-    <Box component={'header'} sx={{mb: {xs: 2, sm: 2.5}}}>
-        <Box
-            sx={{
-                display: 'flex',
-                alignItems: 'center',
-                minHeight: 48,
-                mx: -1,
-            }}>
-            <Box>{back}</Box>
+    <Box
+        component="header"
+        sx={{
+            mb: {xs: 1.5, sm: 2},
+            display: 'grid',
+            gridTemplateColumns: back ? '44px minmax(0,1fr)' : 'minmax(0,1fr)',
+            columnGap: 1,
+            rowGap: 1,
+            alignItems: 'center',
+            overflowWrap: 'anywhere',
+        }}>
+        {back && (
+            <Box
+                sx={{
+                    alignSelf: overline ? 'start' : 'center',
+                    '& .MuiIconButton-root': {width: 44, height: 44},
+                }}>
+                {back}
+            </Box>
+        )}
+        <Stack sx={{minWidth: 0}}>
             {overline && (
                 <Typography
                     variant="body2"
-                    sx={{
-                        flex: 1,
-                        minWidth: 0,
-                        fontWeight: 600,
-                        overflowWrap: 'anywhere',
-                        color: theme => primaryTextColor(theme),
-                        px: 1,
-                    }}>
+                    sx={{fontWeight: 600, color: theme => primaryTextColor(theme)}}>
                     {overline}
                 </Typography>
             )}
-        </Box>
-        <Stack spacing={0.5} sx={{mt: 0.5}}>
             <Typography
                 variant={'h1'}
                 sx={{
@@ -56,20 +56,21 @@ const PublicPageHeader = ({back, overline, title, meta}: Props) => (
                 }}>
                 {title}
             </Typography>
-            {meta && (
-                <Box
-                    sx={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        columnGap: 2,
-                        rowGap: 0.5,
-                        pt: 0.5,
-                        color: 'text.secondary',
-                    }}>
-                    {meta}
-                </Box>
-            )}
         </Stack>
+        {meta && (
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    columnGap: 2,
+                    rowGap: 0.5,
+                    gridColumn: {xs: '1 / -1', sm: back ? '2 / -1' : '1 / -1'},
+                    minWidth: 0,
+                    color: 'text.secondary',
+                }}>
+                {meta}
+            </Box>
+        )}
     </Box>
 )
 

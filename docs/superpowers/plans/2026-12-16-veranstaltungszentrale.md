@@ -334,3 +334,9 @@ ESLint und Produktionsbuild erfolgreich. Nach Zeitlimits beim Start der Testproz
 Der Fortschritt im Cockpit öffnet die vollständige Schrittliste. Der nächste Schritt bleibt direkt erreichbar. Die Arbeitsplätze halten die Bedienelemente neben dem Titel zusammen und ordnen die Statusanzeigen auf schmalen Geräten darunter an.
 
 3406 Frontendtests in 288 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb der isolierte Arbeitsplatzkopf bei 320, 390, 768, 1024 und 1440 Pixeln mit langen Testdaten ohne horizontalen Überlauf. Keine Migration. Offen bleiben physische Geräte und die vollständigen Arbeitsplätze unter realen Rollen. Weiter mit den mobilen Ansichten für Wettkampftag (10) und Publikum (11).
+
+### 24.12.2026 · Wettkampftag und Publikum (10, 11)
+
+Der öffentliche Seitenkopf stellt den Zurück-Knopf neben den Titel. Datum und Ort nutzen mobil die ganze Breite. In „Mein Event“ brechen lange Namen um und das Entfernen eines Bandes bleibt neben der Personenauswahl erreichbar.
+
+3369 Tests in 284 Dateien und nach Zeitlimits separat 38 Tests in 5 Dateien bestanden, ESLint und Produktionsbuild erfolgreich. In Chrome blieben Kopf und Personenauswahl mit langen Testnamen bei 320, 390, 768, 1024 und 1440 Pixeln ohne horizontalen Überlauf. Keine Migration oder Prüfung auf physischen Geräten. Weiter mit Generalprobe und Konfliktplanung (4, 3).
