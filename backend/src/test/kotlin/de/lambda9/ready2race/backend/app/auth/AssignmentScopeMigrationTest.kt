@@ -33,6 +33,7 @@ class AssignmentScopeMigrationTest {
         "V202611210752__ergebnis_freigabe.sql",
         "V202611221100__event_apps.sql",
         "V202612212300__testveranstaltung.sql",
+        "V202612221400__material_wer_gehandelt_hat.sql",
     )
 
     private val eventId = UUID.randomUUID()
