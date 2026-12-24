@@ -316,3 +316,9 @@ Die persönliche Checkliste lässt sich nach einer sichtbaren App und offenen Au
 Das öffentliche Programm kann beendete Einträge ausblenden. Suche und Favoriten bleiben kombinierbar und die Leiste bricht auf schmalen Bildschirmen um. Bei Überschneidungen prüft die Generalprobe die späteren angebotenen Verzögerungen bis 60 Minuten gegen feste Läufe und Programmpunkte. Nur eine ausdrückliche Auswahl verändert die lokale Übung.
 
 3401 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Änderung der echten Zeitplanung, keine Abnahme auf physischen Geräten. Weiter mit Ausfallsicherheit (5), Rundenplanung (6) und Suche (8).
+
+### 23.12.2026 · Mobile Seitenköpfe, Ausfallsicherheit, Runden und Suche (2, 5, 6, 8)
+
+Seiten und Abschnitte haben ein gemeinsames Abstandsraster. Auch Tabellen nutzen dieselben Regeln für umbrechende Aktionen. Die Rundenübersicht lässt mehr Platz für lange Zielbezeichnungen und der Schnellsprung zeigt lange Treffer mehrzeilig. Wenn das Netz zurückkehrt, ziehen sichtbare Anzeigen den nächsten regulären Abruf vor. Laufende Anfragen und Wartezeiten nach abgelehntem Zugriff bleiben erhalten.
+
+3405 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Netzrückkehr simuliert, keine Migration. Offen sind Sichtprüfung auf physischen Geräten und weitere individuelle Kopfzeilen. Weiter mit Schnellaktionen (9), Jahresübernahme (12) und Hilfe (13).

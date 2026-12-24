@@ -78,7 +78,7 @@ export const PageHeader = ({
     return (
         <Box
             component={'header'}
-            sx={{mb: {xs: 2, sm: 2.5}, minWidth: 0, '&:has(+ .MuiTabs-root)': {mb: 1}}}>
+            sx={{mb: {xs: 1.5, sm: 2}, minWidth: 0, '&:has(+ .MuiTabs-root)': {mb: 1}}}>
             {crumbs.length > 1 && (
                 <Breadcrumbs
                     aria-label={t('pageHeader.breadcrumbs')}
@@ -120,7 +120,7 @@ export const PageHeader = ({
                 alignItems={{xs: 'stretch', sm: 'center'}}
                 direction={{xs: 'column', sm: 'row'}}
                 justifyContent={'space-between'}
-                gap={1.5}>
+                gap={{xs: 1, sm: 1.5}}>
                 <Stack
                     direction={'row'}
                     alignItems={'flex-start'}
@@ -189,22 +189,7 @@ export const PageHeader = ({
                     </Box>
                 </Stack>
                 {actions && (
-                    <Stack
-                        direction="row"
-                        flexWrap="wrap"
-                        gap={1}
-                        sx={{
-                            ...headerActions,
-                            alignItems: 'center',
-                            justifyContent: {xs: 'flex-start', sm: 'flex-end'},
-                            flex: '0 1 auto',
-                            '& > .MuiStack-root': {flexWrap: 'wrap', rowGap: 1},
-                            '& .MuiButton-root': {
-                                maxWidth: '100%',
-                                whiteSpace: 'normal',
-                                overflowWrap: 'anywhere',
-                            },
-                        }}>
+                    <Stack direction="row" flexWrap="wrap" gap={1} sx={headerActions}>
                         {actions}
                     </Stack>
                 )}

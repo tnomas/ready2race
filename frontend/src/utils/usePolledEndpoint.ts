@@ -312,8 +312,22 @@ export const usePolledEndpoint = <T>(
             }
         }
 
+        // Nur den wartenden normalen Takt vorziehen. Laufende Anfragen und die
+        // längere Wartezeit nach einer Ablehnung bleiben unberührt.
+        const onOnline = () => {
+            if (
+                !document.hidden &&
+                timerRef.current !== null &&
+                rejectedRetryMsRef.current === null &&
+                !stopPollingRef.current
+            ) {
+                void runLoad()
+            }
+        }
+        window.addEventListener('online', onOnline)
         document.addEventListener('visibilitychange', onVisibilityChange)
         return () => {
+            window.removeEventListener('online', onOnline)
             document.removeEventListener('visibilitychange', onVisibilityChange)
             clearTimer()
             abortRef.current?.abort()

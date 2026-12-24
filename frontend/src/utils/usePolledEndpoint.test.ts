@@ -252,4 +252,43 @@ describe('usePolledEndpoint', () => {
             unmount()
         }
     })
+
+    it('holt nach einem Funkloch einmal sofort nach und räumt den Listener auf', async () => {
+        const next = deferred()
+        const load = vi
+            .fn()
+            .mockResolvedValueOnce(loaded('alt'))
+            .mockRejectedValueOnce(new Error('offline'))
+            .mockReturnValue(next.promise)
+        const {result, unmount} = renderHook(() => usePolledEndpoint<Dto>(load, () => 15, []))
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(15000)
+        })
+        expect(result.current.loadFailed).toBe(true)
+        expect(result.current.data).toEqual({id: 'alt'})
+        const online = () => window.dispatchEvent(new Event('online'))
+        await act(async () => {
+            online()
+            online()
+            next.resolve(loaded('neu'))
+            await next.promise
+        })
+        expect(load).toHaveBeenCalledTimes(3)
+        expect(result.current.data).toEqual({id: 'neu'})
+        expect(result.current.loadFailed).toBe(false)
+        unmount()
+        online()
+        expect(load).toHaveBeenCalledTimes(3)
+    })
+
+    it.each([401, 403, 404])('wartet nach %i auch bei Netzrückkehr', async code => {
+        const load = vi.fn().mockResolvedValue(status(code))
+        const {unmount} = renderHook(() => usePolledEndpoint<Dto>(load, () => 15, []))
+        await act(async () => {
+            await Promise.resolve()
+        })
+        window.dispatchEvent(new Event('online'))
+        expect(load).toHaveBeenCalledTimes(1)
+        unmount()
+    })
 })

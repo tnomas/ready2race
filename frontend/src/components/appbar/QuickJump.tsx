@@ -390,10 +390,19 @@ const QuickJump = () => {
             renderOption={(props, option) => {
                 const {key, ...rest} = props
                 return (
-                    <Box component={'li'} key={key} {...rest} sx={{gap: 1.5, cursor: 'pointer'}}>
+                    <Box
+                        component={'li'}
+                        key={key}
+                        {...rest}
+                        sx={{
+                            gap: {xs: 1, sm: 1.5},
+                            minHeight: 44,
+                            overflowWrap: 'anywhere',
+                            cursor: 'pointer',
+                        }}>
                         <OptionIcon option={option} />
-                        <Box sx={{minWidth: 0}}>
-                            <Typography variant={'body2'} noWrap>
+                        <Box sx={{minWidth: 0, display: 'grid', gap: 0.25}}>
+                            <Typography variant={'body2'}>
                                 {option.kind === 'competition' ? (
                                     <>
                                         <Box component={'span'} sx={{fontWeight: 600}}>
@@ -408,17 +417,17 @@ const QuickJump = () => {
                                 )}
                             </Typography>
                             {option.kind === 'competition' && (
-                                <Typography variant={'caption'} color={'text.secondary'} noWrap>
+                                <Typography variant={'caption'} color={'text.secondary'}>
                                     {option.name}
                                 </Typography>
                             )}
                             {option.kind === 'setting' && (
-                                <Typography variant={'caption'} color={'text.secondary'} noWrap>
+                                <Typography variant={'caption'} color={'text.secondary'}>
                                     {option.place}
                                 </Typography>
                             )}
                             {option.kind === 'event' && (
-                                <Typography variant={'caption'} color={'text.secondary'} noWrap>
+                                <Typography variant={'caption'} color={'text.secondary'}>
                                     {formatEventDateRange(
                                         option.firstEventDay,
                                         option.lastEventDay,

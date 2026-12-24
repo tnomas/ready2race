@@ -45,7 +45,14 @@ export function ProgressionPreview({
             open={expanded}
             onChange={setExpanded}>
             {expanded && (
-                <Stack spacing={1.5} sx={{p: 2, pt: 1}}>
+                <Stack
+                    spacing={1.5}
+                    sx={{
+                        p: {xs: 1.5, sm: 2},
+                        pt: 1,
+                        minWidth: 0,
+                        '& .MuiSelect-select': {whiteSpace: 'normal', overflowWrap: 'anywhere'},
+                    }}>
                     <TextField
                         select
                         size="small"
@@ -157,7 +164,7 @@ export function ProgressionPreview({
                             <Box
                                 sx={{
                                     display: 'grid',
-                                    gap: 2,
+                                    gap: {xs: 1.5, sm: 2},
                                     gridTemplateColumns:
                                         'repeat(auto-fit,minmax(min(100%, 340px),1fr))',
                                     alignItems: 'start',
@@ -170,7 +177,7 @@ export function ProgressionPreview({
                                             overflowWrap: 'anywhere',
                                             borderLeft: 3,
                                             borderColor: 'primary.main',
-                                            pl: 1.5,
+                                            pl: {xs: 1, sm: 1.5},
                                         }}>
                                         <Typography fontWeight={700}>
                                             {heatLabel(targets[i], i)}
@@ -185,8 +192,10 @@ export function ProgressionPreview({
                                                 key={j}
                                                 sx={{
                                                     display: 'grid',
-                                                    gridTemplateColumns:
-                                                        'minmax(0,1fr) 22px minmax(0,0.64fr)',
+                                                    gridTemplateColumns: {
+                                                        xs: 'minmax(0,1fr) 20px minmax(0,0.85fr)',
+                                                        sm: 'minmax(0,1fr) 22px minmax(0,0.64fr)',
+                                                    },
                                                     gap: 1,
                                                     alignItems: 'center',
                                                     borderBottom: 1,
