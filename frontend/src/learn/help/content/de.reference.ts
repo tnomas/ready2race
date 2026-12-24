@@ -194,6 +194,20 @@ export const incidents: HelpContent['incidents'] = {
         card: 'Spam prüfen, Adresse prüfen, erneut senden.',
         keywords: 'email mail kommt nicht einladung rechnung nicht erhalten spam',
     },
+    'provider-away': {
+        title: 'Der Materialanbieter ist nicht erreichbar',
+        cause: 'Anfragen sind offen, ein Boot ist ausgefallen oder ein Team steht ohne Stück da, und beim Anbieter geht niemand ans Telefon.',
+        now: [
+            'Öffnen Sie [[apps.ids.material.name]] und wählen Sie den Anbieter. Wer die Veranstaltung einrichtet, darf dort für ihn handeln.',
+            'Unter „[[apps.areas.requests]]“ die offenen Anfragen entscheiden, mit Rücksicht auf die geplante Anzahl.',
+            'Unter „[[apps.areas.assignment]]“ ein freies Stück zuteilen; fällt ein Boot nur für einen Lauf aus, dort eine „[[material.assignment.exception]]“ eintragen.',
+            'Einen Schaden auf Papier notieren: Die Schadensakte pflegt nur der Anbieter.',
+            'Den Anbieter danach informieren. An jeder Zeile steht, dass der Ausrichter gehandelt hat.',
+        ],
+        card: 'Materialvermietung öffnen, für den Anbieter entscheiden und zuteilen, Schäden auf Papier, danach informieren.',
+        keywords:
+            'anbieter verleiher leihboot nicht erreichbar telefon ausfall ersatzboot zuteilen vertreten',
+    },
 }
 
 export const checklists: HelpContent['checklists'] = {
@@ -368,7 +382,7 @@ export const concepts: HelpContent['concepts'] = {
                 list: [
                     'Konten. Eine Person hat ein Konto, gleich für wie viele Ausrichter oder Vereine sie arbeitet.',
                     'Vereine und ihre Personen. Ein Verein pflegt seine Athletinnen und Athleten einmal und meldet sie bei jedem Ausrichter.',
-                    'Materialanbieter und ihre Flotten. Jede Veranstaltung kann einen Anbieter einladen.',
+                    'Materialanbieter und ihre Flotten. Jede Veranstaltung kann Anbieter einladen oder einen neuen anlegen.',
                     'Die festen Rollen wie „[[job.COMPETITION_MANAGEMENT.name]]“ oder „[[job.TIMEKEEPER.name]]“. Sie heißen überall gleich und bedeuten überall dasselbe.',
                     'Das Erscheinungsbild der Plattform und der Mailserver.',
                 ],

@@ -197,6 +197,20 @@ export const incidents: HelpContent['incidents'] = {
         card: 'Tjek spam, tjek adressen, send igen.',
         keywords: 'email e-mail mail kommer ikke invitation faktura ikke modtaget spam',
     },
+    'provider-away': {
+        title: 'Materieludbyderen kan ikke træffes',
+        cause: 'Forespørgsler er åbne, en båd er faldet ud, eller et hold står uden stykke, og ingen tager telefonen hos udbyderen.',
+        now: [
+            'Åbn [[apps.ids.material.name]], og vælg udbyderen. Den, der opsætter arrangementet, må handle for udbyderen dér.',
+            'Afgør de åbne forespørgsler under ”[[apps.areas.requests]]” med blik for det planlagte antal.',
+            'Tildel et ledigt stykke under ”[[apps.areas.assignment]]”; mangler en båd kun i ét løb, indtaster du en ”[[material.assignment.exception]]” dér.',
+            'Notér en skade på papir: Kun udbyderen fører skadessagerne.',
+            'Giv udbyderen besked bagefter. På hver linje står, at arrangøren har handlet.',
+        ],
+        card: 'Åbn materieludlejning, afgør og tildel for udbyderen, skader på papir, giv besked bagefter.',
+        keywords:
+            'udbyder udlejer lånebåd kan ikke træffes telefon erstatningsbåd tildele repræsentere',
+    },
 }
 
 export const checklists: HelpContent['checklists'] = {
@@ -371,7 +385,7 @@ export const concepts: HelpContent['concepts'] = {
                 list: [
                     'Konti. En person har én konto, uanset hvor mange arrangører eller klubber personen arbejder for.',
                     'Klubber og deres personer. En klub vedligeholder sine atleter én gang og tilmelder dem hos enhver arrangør.',
-                    'Materieludbydere og deres flåder. Ethvert arrangement kan invitere en udbyder.',
+                    'Materieludbydere og deres flåder. Ethvert arrangement kan invitere udbydere eller oprette en ny.',
                     'De faste roller som ”[[job.COMPETITION_MANAGEMENT.name]]” eller ”[[job.TIMEKEEPER.name]]”. De hedder det samme overalt og betyder det samme overalt.',
                     'Platformens udseende og mailserveren.',
                 ],

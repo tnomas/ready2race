@@ -260,6 +260,7 @@ export const INCIDENTS = {
     'club-cannot-enter': {guide: 'publish-period', card: false},
     'next-round-blocked': {guide: 'next-rounds', card: true},
     'mail-missing': {guide: 'account', card: false},
+    'provider-away': {guide: 'material-event', card: true},
 } as const satisfies Record<string, IncidentEntry>
 export type IncidentId = keyof typeof INCIDENTS
 export const INCIDENT_IDS = Object.keys(INCIDENTS) as IncidentId[]

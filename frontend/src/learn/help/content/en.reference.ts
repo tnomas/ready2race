@@ -195,6 +195,19 @@ export const incidents: HelpContent['incidents'] = {
         card: 'Check spam, check the address, send again.',
         keywords: 'email mail not arriving invitation invoice not received spam junk',
     },
+    'provider-away': {
+        title: 'The equipment provider cannot be reached',
+        cause: 'Requests are open, a boat is out of service or a team has no item, and nobody answers the phone at the provider.',
+        now: [
+            'Open [[apps.ids.material.name]] and choose the provider. Whoever sets up the event may act for them there.',
+            'Under “[[apps.areas.requests]]”, decide the open requests, keeping an eye on the planned quantity.',
+            'Under “[[apps.areas.assignment]]”, assign a free item; if a boat is only missing for one race, enter an “[[material.assignment.exception]]” there.',
+            'Note damage on paper: only the provider maintains the damage records.',
+            'Inform the provider afterwards. Every row says that the organizer acted.',
+        ],
+        card: 'Open equipment rental, decide and assign for the provider, damage on paper, inform them afterwards.',
+        keywords: 'provider lender rental boat unreachable phone replacement boat assign represent',
+    },
 }
 
 export const checklists: HelpContent['checklists'] = {
@@ -369,7 +382,7 @@ export const concepts: HelpContent['concepts'] = {
                 list: [
                     'Accounts. A person has one account, no matter how many organizers or clubs they work for.',
                     'Clubs and their people. A club maintains its athletes once and enters them with every organizer.',
-                    'Equipment providers and their fleets. Every event can invite a provider.',
+                    'Equipment providers and their fleets. Every event can invite providers or add a new one.',
                     'The fixed roles such as “[[job.COMPETITION_MANAGEMENT.name]]” or “[[job.TIMEKEEPER.name]]”. They have the same name everywhere and mean the same everywhere.',
                     'The appearance of the platform and the mail server.',
                 ],

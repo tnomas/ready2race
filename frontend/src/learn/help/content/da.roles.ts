@@ -246,7 +246,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'Fakturaen går til klubbens konti, ikke til en særskilt fakturaadresse.',
             'Afmeldinger ændrer ikke fakturaen.',
-            'Appen afregner ikke lejet materiel.',
+            'Appen skriver ikke fakturaer for lejet materiel. Der er kun en eksport pr. udbyder.',
         ],
         keywords: 'kasserer økonomi økonomiansvarlig regnskab bogholderi faktura',
     },
@@ -264,7 +264,7 @@ export const roles: HelpContent['roles'] = {
             'Indtast en undtagelse for det berørte løb, hvis et stykke falder ud.',
             'Registrér skader med det samme.',
         ],
-        after: ['Afslut skadessagerne.'],
+        after: ['Afslut skadessagerne.', 'Hent afregningen pr. klub som CSV-fil.'],
         pitfalls: [
             'Ingen rykker op af sig selv.',
             'En skade, der sætter et stykke ud af drift, ændrer ingen tildeling. Det gør du med en undtagelse pr. løb.',
@@ -285,7 +285,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'Kataloger og skabeloner tilhører arrangøren, ikke et arrangement.',
             'Konti og klubber tilhører platformen. Du ser dem, men det gør andre arrangører også.',
-            'Du har ingen rettigheder på platformen: Nye arrangører og udbydere opretter operatøren.',
+            'Du har ingen rettigheder på platformen: Nye arrangører opretter operatøren, nye udbydere også et arrangement.',
         ],
         keywords: 'arrangør vært værtsklub bestyrelse forbund forening formand stævnearrangør ejer',
     },
@@ -295,7 +295,7 @@ export const roles: HelpContent['roles'] = {
         before: [
             'Opret arrangøren, og indsæt arrangørens første ledelse.',
             'Godkend nyregistrerede klubber.',
-            'Opret materieludbydere, og tilknyt konti til dem.',
+            'Opret materieludbydere, og tilknyt konti til dem. Læg dobbelte udbydere sammen.',
         ],
         during: ['Hold dig klar: Du kan arbejde i ethvert arrangement hos enhver arrangør.'],
         after: [

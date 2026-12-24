@@ -250,7 +250,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'Die Rechnung geht an die Konten des Vereins, nicht an eine eigene Rechnungsadresse.',
             'Abmeldungen ändern die Rechnung nicht.',
-            'Leihmaterial rechnet die App nicht ab.',
+            'Für Leihmaterial schreibt die App keine Rechnungen. Es gibt nur einen Export je Anbieter.',
         ],
         keywords: 'kassenwart kassiererin finanzen buchhaltung schatzmeister rechnung',
     },
@@ -268,7 +268,10 @@ export const roles: HelpContent['roles'] = {
             'Tragen Sie bei einem Ausfall eine Ausnahme für den betroffenen Lauf ein.',
             'Erfassen Sie Schäden sofort.',
         ],
-        after: ['Schließen Sie die Schadensakten ab.'],
+        after: [
+            'Schließen Sie die Schadensakten ab.',
+            'Laden Sie die Abrechnung je Verein als CSV-Datei herunter.',
+        ],
         pitfalls: [
             'Niemand rückt von selbst nach.',
             'Ein Schaden mit Ausfall ändert keine Zuteilung. Das tun Sie mit einer Ausnahme je Lauf.',
@@ -291,7 +294,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'Kataloge und Vorlagen gehören dem Ausrichter, nicht einer Veranstaltung.',
             'Konten und Vereine gehören der Plattform. Sie sehen sie, aber andere Ausrichter auch.',
-            'Sie haben keine Rechte der Plattform: Neue Ausrichter und Anbieter legt der Betreiber an.',
+            'Sie haben keine Rechte der Plattform: Neue Ausrichter legt der Betreiber an, neue Anbieter auch eine Veranstaltung.',
         ],
         keywords: 'veranstalter vorstand verband mandant organisator inhaber',
     },
@@ -301,7 +304,7 @@ export const roles: HelpContent['roles'] = {
         before: [
             'Legen Sie den Ausrichter an und setzen Sie seine erste Leitung ein.',
             'Geben Sie neu registrierte Vereine frei.',
-            'Legen Sie Materialanbieter an und ordnen Sie ihnen Konten zu.',
+            'Legen Sie Materialanbieter an und ordnen Sie ihnen Konten zu. Doppelte Anbieter führen Sie zusammen.',
         ],
         during: [
             'Halten Sie sich bereit: Sie können in jeder Veranstaltung jedes Ausrichters arbeiten.',

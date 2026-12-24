@@ -246,7 +246,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'The invoice goes to the accounts of the club, not to a separate billing address.',
             'Withdrawals do not change the invoice.',
-            'The app does not bill rental equipment.',
+            'The app does not write invoices for rental equipment. There is only an export per provider.',
         ],
         keywords: 'treasurer cashier finances accounting bookkeeping invoice billing',
     },
@@ -264,7 +264,7 @@ export const roles: HelpContent['roles'] = {
             'If an item is out of service, enter an exception for the race concerned.',
             'Record damage at once.',
         ],
-        after: ['Close the damage records.'],
+        after: ['Close the damage records.', 'Download the billing per club as a CSV file.'],
         pitfalls: [
             'Nobody moves up automatically.',
             'Damage that takes an item out of service does not change any assignment. You do that with an exception per race.',
@@ -285,7 +285,7 @@ export const roles: HelpContent['roles'] = {
         pitfalls: [
             'Catalogs and templates belong to the organizer, not to an event.',
             'Accounts and clubs belong to the platform. You see them, but so do other organizers.',
-            'You have no platform rights: new organizers and providers are created by the operator.',
+            'You have no platform rights: new organizers are created by the operator; providers can also be added by an event.',
         ],
         keywords: 'host promoter board association federation tenant organiser owner',
     },
@@ -295,7 +295,7 @@ export const roles: HelpContent['roles'] = {
         before: [
             'Create the organizer and appoint its first management.',
             'Approve newly registered clubs.',
-            'Create equipment providers and assign accounts to them.',
+            'Create equipment providers and assign accounts to them. Merge duplicate providers.',
         ],
         during: ['Stand by: you can work in every event of every organizer.'],
         after: ['Check platform-wide assignments and demote whoever no longer needs them.'],
