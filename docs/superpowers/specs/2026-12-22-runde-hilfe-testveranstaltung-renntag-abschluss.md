@@ -95,7 +95,9 @@ Am Endstand per Abruf gesehen: Platzierungen lückenlos (Platz 4 statt 5), DSQ m
 | R7 | Öffentliche Seiten im Dunkelmodus | bewusst hell oder dunkel, nicht halb |
 | R8 | Englisch und Dänisch von Sprachkundigen lesen lassen | – |
 
-### Block S – Materialvermietung zwischen Ausrichter und Anbieter (Stufen 1 bis 3, ADR-0142)
+### Block S – Materialvermietung zwischen Ausrichter und Anbieter (ADR-0142)
+
+#### Stufen 1 bis 3
 
 Durchlauf am 22.12.2026 in der laufenden App auf einer echten Kopie der „DM Coastal Rowing 2026“ („DM Coastal Rowing
 2027 (Materialprobe)“), Leitung, zwei Anbieter-Konten und ein Vereinskonto je in eigenem Tab.
@@ -141,6 +143,44 @@ Durchlauf am 22.12.2026 in der laufenden App auf einer echten Kopie der „DM Co
 - S19 Englisch und Dänisch der neuen Texte und Mails (Dänisch nie mit Sprachkenntnis gegengelesen).
 - Hinweis: Die Meldung eines Vereins lässt sich nur von einer in `FRONTEND_ORIGINS` freigegebenen Adresse absenden
   (`localhost:5180`, nicht von Unteradressen wie `verein.localhost`).
+
+#### Stufe 4: Handeln, Materialarten, Abrechnung, neuer Anbieter
+
+Durchlauf am 24.12.2026 in der laufenden App auf derselben Veranstaltung, nacheinander als Leitung, Verein, Kontakt des
+Anbieters und Betreiber in einem Tab.
+
+**Gesehen:**
+
+- S20 Einstellungen › Anbieter als Leitung: „Neuen Anbieter anlegen“ (Ruderwerkstatt); danach „dabei, noch kein Konto
+  verbunden“ und „Link zur Übernahme an …, gültig bis …“. Die Mail mit Link steht in der Tabelle `email`. Der Durchlauf
+  fand hier einen Absturz der Seite (Zugriff auf einen fehlenden Kontext); behoben und erneut gesehen.
+- S21 Link erneut senden mit berichtigter Adresse, Link zurückziehen mit Rückfrage („Zurzeit gilt kein Link zur
+  Übernahme“).
+- S22 Bedarf und Angebote für den vertretenen Anbieter: „Angebot anlegen“ mit Betrag 42,50, Stück anlegen; die
+  Fläche zum Anlegen einer Materialart bietet bei gleichem Namen die vorhandene Art an.
+- S23 Verein fragt das Angebot im Meldeassistenten an und sendet ab.
+- S24 Leitung bestätigt die Anfrage („vom Ausrichter entschieden“) und teilt ein Stück zu („vom Ausrichter zugeteilt“);
+  der Anbieter bekommt die Mail über die Entscheidung.
+- S25 Abrechnungs-Export: Semikolon, UTF-8 mit Kennung, 1 Stück × 42,50 × 3 Tage = 127,50, Summe je Verein und gesamt.
+  Nicht in einer Tabellenkalkulation geöffnet.
+- S26 Übernahme: abgemeldet nur „Anmelden“/„Konto anlegen“ ohne Namen des Anbieters; angemeldet mit Name und Ausrichter;
+  nach „Anbieter übernehmen“ steht „Material“ sofort im Menü, `/material` führt die Veranstaltung, das Angebot ist
+  bedienbar. Derselbe Link ein zweites Mal: „ungültig, abgelaufen oder schon eingelöst“.
+- S27 Betreiber: Chip „Noch nicht übernommen“; Zusammenführen nennt, was wandert, und sperrt bei gemeinsamer
+  Veranstaltung mit Begründung; nach dem Ausladen gelingt es, das Stück ist gewandert, der Kontakt steht in der Notiz.
+- S28 Hilfe „Material für die Regatta besorgen“, `/structure` und der Störfall „Der Materialanbieter ist nicht
+  erreichbar“.
+
+**Offen (nur durch Tests belegt oder gar nicht):**
+
+- S29 Übernahme mit einem neu angelegten Konto; ein Konto, das schon einen Anbieter führt; abgelaufener Link.
+- S30 Neue Materialart wirklich anlegen, als Ausrichter und als Anbieter; ändern und löschen nach fremder Nutzung.
+- S31 „Vergabe geschlossen“ durch den Ausrichter; Ausnahme je Lauf durch den Ausrichter.
+- S32 Ein zweiter Ausrichter sieht den nicht übernommenen Anbieter nicht; Flotte erst ab Annahme; Schäden ohne fremden
+  Verursacher.
+- S33 In einer Testveranstaltung geht kein Link hinaus, die Oberfläche sagt es.
+- S34 Zusammenführen mit Konten, Anfragen, Zuteilungen und Schäden.
+- S35 Englisch und Dänisch der neuen Texte und der Mail (Dänisch nie mit Sprachkenntnis gegengelesen).
 
 ## 4. Offene Befunde
 

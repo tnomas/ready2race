@@ -499,8 +499,8 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   Nachbauten. Pfad-Aliase `@api/*`, `@components/*`, `@contexts/*`, `@utils/*`, `@routes` usw.
 - **Stil:** Prettier (`tabWidth 4`, keine Semikolons, `singleQuote`, `printWidth 100`). Klickbare
   Elemente bekommen `cursor-pointer`.
-- **Material zwischen Ausrichter und Anbieter (ADR-0142, Stufen 1 bis 3 gebaut):** Wer die Veranstaltung einrichtet,
-  lädt Anbieter ein, sieht die App Materialvermietung lesend (Anbieter über `useEventProvider`, bei mehreren die
+- **Material zwischen Ausrichter und Anbieter (ADR-0142):** Wer die Veranstaltung einrichtet,
+  lädt Anbieter ein, entscheidet Anfragen und teilt zu, liest Schäden (Anbieter über `useEventProvider`, bei mehreren die
   Auswahl; wer abgelehnt hat, zwingt nicht zur Wahl) und meldet Bedarf; der Anbieter beantwortet die Einladung, sagt
   Bedarf zu, lehnt ab und pflegt Angebote. Die Einladung trägt einen Zustand (`event_has_material_provider.status`:
   `INVITED`, `ACCEPTED`, `DECLINED`): OWN des Anbieters gilt bei `INVITED` und `ACCEPTED`
@@ -511,8 +511,22 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
   `invitationActions`, `invitationAllows`, `eventMaterialStatus`), die Antwort auf die Einladung ist überall der
   Baustein `MaterialInvitationAnswer`; Schreibwege von Einladung und Bedarf in `MaterialPartiesService`. Jede Stelle,
   die Angebote für Vereine liest, filtert `ACTIVE` **und** Einladung `ACCEPTED`. Tests laden über
-  `MaterialFixture.inviteAccepted` ein. Stufe 4 (Anbieter und Materialarten durch den Ausrichter, Abrechnungs-Export,
-  Entscheiden und Zuteilen durch den Ausrichter) ist offen.
+  `MaterialFixture.inviteAccepted` ein.
+- **Der Ausrichter handelt für den Anbieter (ADR-0142):** Entscheiden, Zuteilen und „Vergabe geschlossen“ prüft
+  `authenticateActing` in `material.kt` (Anbieter mit eigenem Anbieter oder UPDATE EVENT); wer gehandelt hat, steht als
+  Seite an der Zeile (`decided_as`, `assigned_as`, `requests_closed_as`, `MaterialParty`), nie als Name. Flotte und
+  Schadensakte pflegt nur der Anbieter. Was der Ausrichter liest, ist enger als die Sicht des Anbieters: Flotte erst ab
+  Annahme, Schäden nur mit Bezug zu seiner Veranstaltung und ohne fremden Verursacher (`readsAsProvider`); eine neue
+  Lese-Route entscheidet das ebenso.
+- **Neuer Anbieter durch den Ausrichter (ADR-0142):** Ohne bestätigten Kontakt ist ein Anbieter nur für seinen
+  Ausrichter und die Betreiber sichtbar und wird vom Ausrichter vertreten (`authenticateRepresenting`: Angebote und
+  Stücke). Die Übernahme läuft über einen Link mit Ablauf, einmalig, bestätigt nur vom angemeldeten Konto; der Weg fragt
+  nie nach Konten, aus einer Testveranstaltung geht kein Link hinaus. Betreiber führen zwei Anbieter zusammen (eine
+  Transaktion, unlösbare Konflikte 409); eine neue Tabelle mit Verweis auf den Anbieter gehört dort hinein.
+- **Materialarten und Abrechnung (ADR-0142):** Der Katalog bleibt einer für die Plattform; anlegen dürfen Betreiber,
+  Anbieter und Ausrichter, ändern der Besitzer, solange niemand sonst die Art nutzt. Die Abrechnung ist nur ein
+  CSV-Export; gerechnet wird nur mit `price_per_day`, die freie Preisangabe wird nie gedeutet. Freie Texte in CSV-Exporten
+  laufen durch `forSpreadsheet` (`csv/CSV.kt`), sonst führt eine Tabellenkalkulation sie als Formel aus.
 - **Material-Oberflächen:** Das Anbieter-Dashboard lädt die Übersicht einmal und reicht sie an alle Reiter
   (`useMaterialOverview`); Schreibaktionen prüft `useMaterialWrite` (GLOBAL überall, OWN beim eigenen Anbieter),
   nach jeder Mutation lädt die Übersicht neu (`reloadGate` sperrt bis dahin). Zwei Zahlen nie vermischen:
@@ -692,9 +706,9 @@ die `.tsp`-Dateien sind Dokumentation und Zweitbeschreibung, nicht die Quelle vo
 | Schiedsrichter-Dashboard (`liveDashboard`) | die mitlaufende Arbeitsansicht am Steg mit eigenem Recht `LIVE_DASHBOARD`; kein Board |
 | Stream-Szene | Livestream-Overlay als Browserquelle (`app/stream`), Server entscheidet „on air", Regie-Board mit Probemodus |
 | Helfer-App | PWA unter `/app/` für Scannen, Zeitnahme-Posten, Check-in; Scannen zuerst |
-| Materialvermietung | Vereine mieten Boote/Zubehör bei Anbietern (`app/material`); Meldung → Anfrage → Entscheidung → Zuteilung; keine Abrechnung, kein automatisches Nachrücken |
-| Anbieter (`material_provider`) | verleihende Organisation; Konten sind per Anbieter-Zuordnung verbunden und tragen die systemverwaltete Rolle „Materialanbieter“ (`…0040`, ADR-0110); OWN meint den eigenen Anbieter |
-| Materialart / Stück / Angebot | Art (Kategorie `BOAT` oder `OTHER`, Zubehör erscheint auf keiner Anzeige) / einzelnes Ding mit Nummer und Status / Art eines Anbieters je Veranstaltung mit Preis, geplanter Anzahl und Wechselzeit |
+| Materialvermietung | Vereine mieten Boote/Zubehör bei Anbietern (`app/material`); Meldung → Anfrage → Entscheidung → Zuteilung; keine Rechnungen, nur ein Abrechnungs-Export je Anbieter, kein automatisches Nachrücken |
+| Anbieter (`material_provider`) | verleihende Organisation; Konten sind per Anbieter-Zuordnung verbunden und tragen die systemverwaltete Rolle „Materialanbieter“ (`…0040`, ADR-0110); OWN meint den eigenen Anbieter. Angelegt vom Betreiber oder von einem Ausrichter (`created_by_organizer`; bis `confirmed_at` nur für ihn und die Betreiber sichtbar) |
+| Materialart / Stück / Angebot | Art (Kategorie `BOAT` oder `OTHER`, Zubehör erscheint auf keiner Anzeige) / einzelnes Ding mit Nummer und Status / Art eines Anbieters je Veranstaltung mit Preisangabe (freier Text), Betrag je Tag (nur für den Export), geplanter Anzahl und Wechselzeit |
 | Bedarf | Angebot im Zustand `PROPOSED` mit `origin = ORGANIZER`: Der Ausrichter meldet einem eingeladenen Anbieter, was die Veranstaltung braucht (UPDATE EVENT, `…/demand`); der Anbieter sagt zu (`ACTIVE`, mit eigenen Zahlen) oder lehnt ab (`DECLINED`) über `…/offer/{offerId}/decision`. Vereine sehen und fragen nur `ACTIVE` an. Einen zugesagten Bedarf zieht der Ausrichter zurück, solange kein Verein ihn angefragt hat (sonst 409 `MATERIAL_DEMAND_HAS_REQUESTS`) (ADR-0142) |
 | Einladung (Material) | Zeile `event_has_material_provider` mit Zustand `INVITED`, `ACCEPTED`, `DECLINED`, Nachricht des Ausrichters und Notiz des Anbieters; nur der Anbieter beantwortet sie (`PUT …/materialProvider/{providerId}/invitation`), erneut einladen geht nach einer Ablehnung; beim Duplizieren in eine echte Veranstaltung wird sie wieder `INVITED`, die Angebote werden Bedarf (ADR-0142) |
 | Anfrage (`material_request`) | Wunsch einer Meldung nach einem Angebot (`REQUESTED`, `CONFIRMED`, `WAITLISTED`, `DECLINED`, `WITHDRAWN`); ohne Fremdschlüssel auf die Meldung; Anbieter schließt die Vergabe mit „Vergabe geschlossen“ |

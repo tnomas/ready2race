@@ -167,7 +167,7 @@ Jede Stufe ist für sich nutzbar. Stufe 1 behebt schon, dass der Ausrichter nich
 
 ## 11. Umsetzungsstand am 22.12.2026
 
-Gebaut sind die Stufen 1 bis 3 samt den Hilfe-Anleitungen. **Stufe 4 ist offen.**
+Gebaut sind alle vier Stufen samt den Hilfe-Anleitungen (Stufe 4 am 23./24.12.2026).
 
 Regeln, die beim Bauen entschieden wurden:
 
@@ -219,6 +219,38 @@ Regeln, die beim Bauen entschieden wurden:
   einladen“ und Ausladen; der Anbieter sieht den Abschnitt ebenfalls (lesend, mit seiner Antwort). `/material` führt
   offene Einladungen unter „Braucht eine Antwort“ mit Annehmen und Ablehnen; dieselbe Antwort steht in der App und
   unter „Bedarf und Angebote“. Das Zahnrad führt den Anbieter nach „Bedarf und Angebote“.
+
+### Stufe 4: Handeln, Materialarten, Abrechnung, neuer Anbieter (Migrationen `V202612221400` bis `V202612221430`)
+
+**Entscheiden und Zuteilen durch den Ausrichter (`…1400`).** Anfragen entscheiden, Stücke zuteilen (auch je Lauf) und
+„Vergabe geschlossen“ stehen neben dem Anbieter dem offen, der die Veranstaltung einrichtet. An der Zeile steht nur die
+Seite, die gehandelt hat, kein Name. Entscheidet der Ausrichter, bekommt der Anbieter eine Mail; Zuteilungen und das
+Schließen verschicken nichts. Flotte und Schadensakte bleiben beim Anbieter.
+
+**Was der Ausrichter liest.** Die Flotte sieht er erst, wenn der Anbieter die Einladung angenommen hat. Schäden sieht er
+nur mit Bezug zu seiner Veranstaltung und ohne Verursacher aus anderen Veranstaltungen.
+
+**Materialarten (`…1410`).** Ein Katalog für die Plattform. Anlegen dürfen Betreiber, Anbieter und Ausrichter; ändern
+und löschen darf der Besitzer, solange niemand sonst die Art nutzt, danach nur der Betreiber.
+
+**Abrechnung (`…1420`).** CSV je Veranstaltung und Anbieter mit einer Zeile je bestätigter Anfrage und Summen je
+Verein. Gerechnet wird nur mit dem freiwilligen Betrag je Tag; die Preisangabe für die Vereine bleibt freier Text und
+wird nie gedeutet. Freie Texte sind gegen die Ausführung als Formel geschützt (Abrechnung und Schäden; der
+Zeitnahme-Export ist davon unberührt).
+
+**Neuer Anbieter (`…1430`).**
+
+- Anlegen mit Name, Ansprechperson und Kontaktadresse; die Einladung an diese Veranstaltung gilt sofort, denn es gibt
+  noch niemanden, der sie annehmen könnte. Bis zur Übernahme sehen ihn nur dieser Ausrichter und die Betreiber.
+- Der Ausrichter vertritt ihn: Angebote und Stücke anlegen, Stücke löschen. Stücke bearbeiten geht erst nach der
+  Übernahme, weil die Übersicht ihre Notiz nicht trägt und ein Speichern sie leeren würde.
+- Der Link gilt 14 Tage und einmal, lässt sich erneut senden (höchstens drei in zehn Minuten) und zurückziehen. Nur das
+  angemeldete Konto bestätigt; der Weg sagt nie, ob es zu einer Adresse ein Konto gibt. Ein Konto führt höchstens einen
+  Anbieter. Ordnet der Betreiber ein Konto zu, gilt der Anbieter ebenfalls als übernommen.
+- Aus einer Testveranstaltung geht kein Link hinaus.
+- Betreiber führen zwei Anbieter zusammen, in einer Transaktion und mit einer Vorschau, die nennt, was wandert. Was sich
+  nicht vereinen lässt, ergibt einen 409. Kontakt und Notiz der Quelle landen in der Notiz des Ziels. Das Ziel gilt
+  danach als bestätigt, wenn die Quelle ein Konto hat, von der Plattform stammt oder einem anderen Ausrichter gehörte.
 
 ### Entschieden von Thomas am 22.12.2026 (nach Stufe 2)
 
