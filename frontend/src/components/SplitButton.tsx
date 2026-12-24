@@ -20,12 +20,20 @@ const SplitButton = ({main, options}: {main: SplitButtonOption; options: SplitBu
     const close = () => setAnchor(null)
     return (
         <>
-            <ButtonGroup variant="outlined" sx={{maxWidth: '100%', minWidth: 0}}>
+            <ButtonGroup
+                variant="outlined"
+                sx={{maxWidth: '100%', width: {xs: '100%', sm: 'auto'}, minWidth: 0}}>
                 <Button
                     type="button"
                     startIcon={main.icon}
                     onClick={main.onClick}
-                    sx={{overflowWrap: 'anywhere', minHeight: 44}}>
+                    sx={{
+                        overflowWrap: 'anywhere',
+                        whiteSpace: 'normal',
+                        flex: '1 1 auto',
+                        minWidth: 0,
+                        minHeight: 44,
+                    }}>
                     {main.label}
                 </Button>
                 {options.length > 0 && (
@@ -36,7 +44,7 @@ const SplitButton = ({main, options}: {main: SplitButtonOption; options: SplitBu
                         aria-controls={anchor ? id + '-menu' : undefined}
                         aria-expanded={!!anchor}
                         aria-haspopup="menu"
-                        sx={{minWidth: 44, flexShrink: 0}}
+                        sx={{minWidth: 44, minHeight: 44, px: 1, flexShrink: 0}}
                         onKeyDown={event => {
                             if (event.key === 'ArrowDown') {
                                 event.preventDefault()

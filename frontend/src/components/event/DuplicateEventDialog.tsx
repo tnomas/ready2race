@@ -239,8 +239,8 @@ export const DuplicateEventDialog = ({
             }}
             aria-labelledby="duplicate-event-title">
             <DialogTitle id="duplicate-event-title">{t('duplicateEvent.title')}</DialogTitle>
-            <DialogContent>
-                <Stack spacing={{xs: 2, sm: 2.5}} sx={{pt: 0.5, overflowWrap: 'anywhere'}}>
+            <DialogContent dividers>
+                <Stack spacing={2} sx={{overflowWrap: 'anywhere'}}>
                     <Typography sx={{overflowWrap: 'anywhere'}}>
                         {t('duplicateEvent.intro', {name: source.name})}{' '}
                         <TextLink
@@ -301,13 +301,13 @@ export const DuplicateEventDialog = ({
                             onChange={(_, value) => change({dates: value as DuplicateDates})}>
                             <FormControlLabel
                                 value="SHIFT"
-                                sx={{m: 0}}
+                                sx={{m: 0, minHeight: 44}}
                                 control={<Radio />}
                                 label={t('duplicateEvent.dates.shift')}
                             />
                             <FormControlLabel
                                 value="NONE"
-                                sx={{m: 0}}
+                                sx={{m: 0, minHeight: 44}}
                                 control={<Radio />}
                                 label={t('duplicateEvent.dates.none')}
                             />
@@ -482,7 +482,7 @@ export const DuplicateEventDialog = ({
                         sx={{
                             display: 'grid',
                             gridTemplateColumns: {xs: '1fr', sm: '1fr 1fr'},
-                            gap: 2,
+                            gap: {xs: 1, sm: 2},
                         }}>
                         <div>
                             <Typography variant="subtitle2">
@@ -508,6 +508,7 @@ export const DuplicateEventDialog = ({
                 disableSpacing
                 sx={{
                     flexWrap: 'wrap',
+                    pb: {xs: 'max(12px, env(safe-area-inset-bottom))', sm: 1.5},
                     gap: 1,
                     '& button': {
                         minHeight: 44,

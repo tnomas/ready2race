@@ -322,3 +322,9 @@ Das öffentliche Programm kann beendete Einträge ausblenden. Suche und Favorite
 Seiten und Abschnitte haben ein gemeinsames Abstandsraster. Auch Tabellen nutzen dieselben Regeln für umbrechende Aktionen. Die Rundenübersicht lässt mehr Platz für lange Zielbezeichnungen und der Schnellsprung zeigt lange Treffer mehrzeilig. Wenn das Netz zurückkehrt, ziehen sichtbare Anzeigen den nächsten regulären Abruf vor. Laufende Anfragen und Wartezeiten nach abgelehntem Zugriff bleiben erhalten.
 
 3405 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Netzrückkehr simuliert, keine Migration. Offen sind Sichtprüfung auf physischen Geräten und weitere individuelle Kopfzeilen. Weiter mit Schnellaktionen (9), Jahresübernahme (12) und Hilfe (13).
+
+### 24.12.2026 · Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13)
+
+Geteilte Schaltflächen nutzen auf dem Handy die ganze Zeile. Der Schließen-Knopf in Dialogen hat 44 Pixel Platz. Beim Duplizieren trennen Linien den scrollbaren Inhalt vom Titel und den Aktionen. Die Hilfe hat kompaktere Abstände, umbrechende Aktionen und flexible Rollenkarten.
+
+ESLint und Produktionsbuild erfolgreich. Nach Zeitlimits beim Start der Testprozesse 3397 Tests in 284 Dateien und separat die verbleibenden 8 Tests in 3 Dateien bestanden. Im lokalen Chrome mit simulierter abgemeldeter Sitzung blieben Hilfe, Jahresübernahme-Anleitung und Testanleitung bei 320, 390, 768 und 1440 Pixeln ohne horizontalen Überlauf. Keine Migration. Offen bleiben echte Geräte, angemeldete Dialoge und die individuellen Kopfzeilen der Arbeitsplätze. Nächster Durchgang ab Cockpit und mobiler Bedienung.

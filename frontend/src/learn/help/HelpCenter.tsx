@@ -270,8 +270,9 @@ function RoleTile({id, content, compact}: {id: RoleId; content: HelpContent; com
                 display: 'block',
                 textAlign: 'left',
                 textTransform: 'none',
-                px: 2,
-                py: compact ? 1.25 : 2,
+                px: {xs: 1.5, sm: 2},
+                py: compact ? 1.25 : {xs: 1.5, sm: 2},
+                minHeight: 44,
                 bgcolor: 'background.paper',
                 borderColor: 'divider',
                 height: '100%',
@@ -328,8 +329,12 @@ function Home({content, index}: {content: HelpContent; index: SearchDoc[]}) {
     const searching = query.trim().length >= 2
     const tileGrid = {
         display: 'grid',
-        gap: 1.5,
-        gridTemplateColumns: {xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)'},
+        gap: {xs: 1, sm: 1.5},
+        gridTemplateColumns: {
+            xs: 'minmax(0,1fr)',
+            sm: 'repeat(2, minmax(0,1fr))',
+            lg: 'repeat(3, minmax(0,1fr))',
+        },
     }
     const pageRow = (id: PageId) => (
         <EntryRow
@@ -340,7 +345,15 @@ function Home({content, index}: {content: HelpContent; index: SearchDoc[]}) {
         />
     )
     return (
-        <Stack spacing={5} sx={{maxWidth: HOME_WIDTH, mx: 'auto', width: '100%'}}>
+        <Stack
+            spacing={{xs: 2.5, sm: 3, md: 4}}
+            sx={{
+                minWidth: 0,
+                overflowWrap: 'anywhere',
+                maxWidth: HOME_WIDTH,
+                mx: 'auto',
+                width: '100%',
+            }}>
             <Box>
                 <PageHeader title={t('help.center')} subtitle={t('help.lead')} />
                 <Box sx={{maxWidth: READING_WIDTH}}>
@@ -433,7 +446,19 @@ function Home({content, index}: {content: HelpContent; index: SearchDoc[]}) {
                                 </HelpLink>
                             ))}
                         </Box>
-                        <Stack direction={{xs: 'column', sm: 'row'}} spacing={1.5} sx={{mt: 2.5}}>
+                        <Stack
+                            direction={{xs: 'column', sm: 'row'}}
+                            useFlexGap
+                            flexWrap="wrap"
+                            gap={1}
+                            sx={{
+                                mt: 2,
+                                '& .MuiButton-root': {
+                                    minHeight: 44,
+                                    maxWidth: '100%',
+                                    overflowWrap: 'anywhere',
+                                },
+                            }}>
                             <ButtonLink
                                 to={'/help/$topic'}
                                 params={{topic: 'emergency-card'}}
@@ -1080,7 +1105,14 @@ function EntryPage({entry, content}: {entry: Entry; content: HelpContent}) {
     crumbs.push({label: head.title})
 
     return (
-        <Box sx={{maxWidth: READING_WIDTH, mx: 'auto', width: '100%'}}>
+        <Box
+            sx={{
+                maxWidth: READING_WIDTH,
+                mx: 'auto',
+                width: '100%',
+                minWidth: 0,
+                overflowWrap: 'anywhere',
+            }}>
             <PageHeader
                 title={head.title}
                 subtitle={head.summary}
