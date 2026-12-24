@@ -1,6 +1,7 @@
 package de.lambda9.ready2race.backend.app.material
 
 import de.lambda9.ready2race.backend.app.auth.entity.Privilege
+import de.lambda9.ready2race.backend.app.eventRegistration.boundary.EventRegistrationService
 import de.lambda9.ready2race.backend.app.material.boundary.MaterialService
 import de.lambda9.ready2race.backend.app.material.control.EventHasMaterialProviderRepo
 import de.lambda9.ready2race.backend.app.material.entity.MaterialCategory
@@ -22,6 +23,7 @@ import java.time.LocalDateTime
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -46,10 +48,16 @@ class MaterialOrganizerViewTest {
             !MaterialService.addItem(providerId, MaterialItemRequest(type, 8, "Boot 8", null, MaterialItemStatus.ACTIVE), userId)
                 as ApiResponse.Created
             ).id
+        val teamId = UUID.randomUUID()
+        !EventRegistrationService.upsertRegistrationForEvent(
+            seeded.eventId,
+            upsertDto(seeded, listOf(teamDto(teamId, seeded.namedParticipantId, listOf(seeded.participant1, seeded.participant2)))),
+            seeded.user,
+        )
         val damage = (
             !MaterialService.addDamage(
                 providerId,
-                MaterialDamageRequest(item, now, "Leck", MaterialDamageSeverity.MAJOR, MaterialDamageStatus.REPORTED, null, now, null, null),
+                MaterialDamageRequest(item, now, "Leck", MaterialDamageSeverity.MAJOR, MaterialDamageStatus.REPORTED, teamId, now, null, null),
                 userId,
             ) as ApiResponse.Created
             ).id
@@ -65,6 +73,31 @@ class MaterialOrganizerViewTest {
         assertEquals(HttpStatusCode.OK, status, body)
         assertTrue(body.contains("Leck") && body.contains(photo.toString()), "Schaden mit Foto: $body")
         assertEquals(HttpStatusCode.OK, call(reader, HttpMethod.Get, "$base/damagePhoto/$photo").first)
+
+        // Ein Schaden desselben Anbieters ohne Bezug zur Veranstaltung: Der Anbieter sieht ihn hier (offen), der
+        // Ausrichter weder in der Liste noch über das Foto.
+        val elsewhere = (
+            !MaterialService.addDamage(
+                providerId,
+                MaterialDamageRequest(item, now, "Kratzer vom Training", MaterialDamageSeverity.MINOR, MaterialDamageStatus.REPORTED, null, null, null, null),
+                userId,
+            ) as ApiResponse.Created
+            ).id
+        !MaterialService.addPhotos(providerId, elsewhere, listOf(File("kratzer.jpg", jpeg)))
+        val elsewherePhoto = (!MaterialService.getDamage(providerId, elsewhere)).dto.photos.single().id
+        assertFalse(call(reader, HttpMethod.Get, "$base/damage").second.contains("Kratzer"))
+        assertEquals(HttpStatusCode.NotFound, call(reader, HttpMethod.Get, "$base/damagePhoto/$elsewherePhoto").first)
+        val account = loginAsProvider(providerId)
+        assertTrue(call(account, HttpMethod.Get, "$base/damage").second.contains("Kratzer"))
+        assertEquals(HttpStatusCode.OK, call(account, HttpMethod.Get, "$base/damagePhoto/$elsewherePhoto").first)
+
+        // Die Flotte sieht der Ausrichter erst mit der Annahme: Einladen kann er jeden Anbieter.
+        assertTrue(call(reader, HttpMethod.Get, "$base/overview").second.contains("Boot 8"))
+        for (status in listOf(MaterialInvitationStatus.INVITED, MaterialInvitationStatus.DECLINED)) {
+            !EventHasMaterialProviderRepo.update(seeded.eventId, providerId) { this.status = status.name }
+            assertFalse(call(reader, HttpMethod.Get, "$base/overview").second.contains("Boot 8"), "$status")
+        }
+        !EventHasMaterialProviderRepo.update(seeded.eventId, providerId) { this.status = MaterialInvitationStatus.ACCEPTED.name }
 
         // Lesen heißt nicht schreiben, und die Akte außerhalb der Veranstaltung gehört dem Anbieter.
         assertEquals(

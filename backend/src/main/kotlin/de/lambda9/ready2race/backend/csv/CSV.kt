@@ -36,6 +36,11 @@ object CSV {
          * Exporte, die jemand dort weiterrechnet (Abrechnung), nehmen deshalb `;`.
          */
         separator: Char = ',',
+        /**
+         * Für Dateien, die jemand in einer Tabellenkalkulation öffnet: [spreadsheetSafe] für jeden Wert. Nicht
+         * für Austauschformate, die ein Programm wortgetreu liest.
+         */
+        forSpreadsheet: Boolean = false,
         builder: ColumnBuilder<A>.() -> Unit,
     ) {
         val columns = ColumnBuilder<A>().apply(builder).columns
@@ -52,13 +57,25 @@ object CSV {
             }
 
             data.forEachIndexed { index, item ->
-                val row = columns.map { it.f(item, index) }
+                val row = columns.map { column ->
+                    column.f(item, index).let { if (forSpreadsheet) spreadsheetSafe(it) else it }
+                }
                 csvWriter.writeNext(row.toTypedArray())
             }
 
             writer.flush()
         }
     }
+
+    private val plainNumber = Regex("[+-]?\\d+([.,]\\d+)?")
+
+    /**
+     * Eine Tabellenkalkulation liest eine Zelle, die mit `=`, `+`, `-`, `@`, Tab oder Wagenrücklauf beginnt, als
+     * Formel - auch, wenn der Text aus einem Vereins- oder Teamnamen stammt, den ein Fremder eingegeben hat. Ein
+     * vorangestelltes `'` macht daraus wieder Text. Schlichte Zahlen bleiben Zahlen.
+     */
+    fun spreadsheetSafe(value: String): String =
+        if (value.isNotEmpty() && value.first() in "=+-@\t\r" && !plainNumber.matches(value)) "'$value" else value
 
     /**
      * Ergebnis eines Parser-Durchlaufs. [Malformed] steht für einen Abbruch von OpenCSV -

@@ -11,6 +11,9 @@ import de.lambda9.ready2race.backend.database.generated.tables.references.COMPET
 import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT_DAY
 import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_DAMAGE
 import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_DAMAGE_VIEW
+import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_ASSIGNMENT
+import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_OFFER
+import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_REQUEST
 import de.lambda9.ready2race.backend.database.insertReturning
 import de.lambda9.ready2race.backend.database.metaSearch
 import de.lambda9.ready2race.backend.database.page
@@ -53,15 +56,19 @@ object MaterialDamageRepo {
      * offen (`REPORTED`), `reported_at` liegt in den Veranstaltungstagen oder das Ausfallfenster
      * berührt sie (`event_day`; ohne Tage greifen nur die ersten beiden Kriterien). Ohne generisches `Table.page()`, weil die eventId-Bedingung
      * eine eigene Vorabfrage (Zeitspanne der Veranstaltungstage) braucht.
+     *
+     * [onlyInvolved] (Sicht des Ausrichters) zieht enger: nur Schäden einer Meldung der Veranstaltung oder offene
+     * an einem Stück, das dort zugeteilt ist - derselbe Bezug wie der Zähler in `EventHasMaterialProviderRepo`.
      */
     fun page(
         providerId: UUID,
         params: PaginationParameters<MaterialDamageSort>,
         eventId: UUID?,
         itemId: UUID?,
+        onlyInvolved: Boolean = false,
     ): JIO<Page<MaterialDamageViewRecord, MaterialDamageSort>> = Jooq.query {
         val timespan = eventId?.let { eventDayTimespan(it) }
-        val condition = damageCondition(providerId, eventId, itemId, timespan)
+        val condition = damageCondition(providerId, eventId, itemId, timespan, onlyInvolved)
 
         // Ohne eigene Sortierwahl der Oberfläche zuletzt gemeldete zuerst (Ruling Task 5.1).
         val effectiveParams = if (params.sort.isNullOrEmpty()) {
@@ -90,9 +97,20 @@ object MaterialDamageRepo {
     }
 
     /** Gehört der Schaden zu den Schäden dieser Veranstaltung (Kriterium von [page] mit `eventId`)? */
-    fun belongsToEvent(providerId: UUID, eventId: UUID, damageId: UUID): JIO<Boolean> = Jooq.query {
-        val condition = damageCondition(providerId, eventId, itemId = null, timespan = eventDayTimespan(eventId))
+    fun belongsToEvent(providerId: UUID, eventId: UUID, damageId: UUID, onlyInvolved: Boolean = false): JIO<Boolean> = Jooq.query {
+        val condition = damageCondition(providerId, eventId, itemId = null, timespan = eventDayTimespan(eventId), onlyInvolved = onlyInvolved)
         fetchExists(MATERIAL_DAMAGE_VIEW, condition.and(MATERIAL_DAMAGE_VIEW.ID.eq(damageId)))
+    }
+
+    /** Welche der Meldungen zu dieser Veranstaltung gehören. */
+    fun registrationsOfEvent(eventId: UUID, registrationIds: Collection<UUID>): JIO<Set<UUID>> = Jooq.query {
+        select(COMPETITION_REGISTRATION.ID)
+            .from(COMPETITION_REGISTRATION)
+            .join(COMPETITION).on(COMPETITION.ID.eq(COMPETITION_REGISTRATION.COMPETITION))
+            .where(COMPETITION.EVENT.eq(eventId))
+            .and(COMPETITION_REGISTRATION.ID.`in`(registrationIds))
+            .fetch { it.value1()!! }
+            .toSet()
     }
 
     private fun DSLContext.eventDayTimespan(eventId: UUID): Pair<LocalDate, LocalDate>? =
@@ -106,6 +124,7 @@ object MaterialDamageRepo {
         eventId: UUID?,
         itemId: UUID?,
         timespan: Pair<LocalDate, LocalDate>?,
+        onlyInvolved: Boolean = false,
     ): Condition {
         var condition = MATERIAL_DAMAGE_VIEW.MATERIAL_PROVIDER.eq(providerId)
 
@@ -121,6 +140,18 @@ object MaterialDamageRepo {
                     .where(COMPETITION_REGISTRATION.ID.eq(MATERIAL_DAMAGE_VIEW.CAUSED_BY_REGISTRATION))
                     .and(COMPETITION.EVENT.eq(eventId))
             )
+
+            if (onlyInvolved) {
+                val assignedAtEvent = DSL.exists(
+                    DSL.selectOne()
+                        .from(MATERIAL_ASSIGNMENT)
+                        .join(MATERIAL_REQUEST).on(MATERIAL_REQUEST.ID.eq(MATERIAL_ASSIGNMENT.MATERIAL_REQUEST))
+                        .join(MATERIAL_OFFER).on(MATERIAL_OFFER.ID.eq(MATERIAL_REQUEST.MATERIAL_OFFER))
+                        .where(MATERIAL_ASSIGNMENT.MATERIAL_ITEM.eq(MATERIAL_DAMAGE_VIEW.MATERIAL_ITEM))
+                        .and(MATERIAL_OFFER.EVENT.eq(eventId))
+                )
+                return condition.and(causedByEvent.or(assignedAtEvent.and(MATERIAL_DAMAGE_VIEW.STATUS.eq(MaterialDamageStatus.REPORTED.name))))
+            }
 
             // Offene Schäden der eigenen Stücke gehören immer dazu - ein Schaden, den der Anbieter
             // hier meldet, verschwindet sonst aus der Liste, sobald sein Meldedatum außerhalb der

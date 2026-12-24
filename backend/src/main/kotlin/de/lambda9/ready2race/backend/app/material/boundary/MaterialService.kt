@@ -828,13 +828,19 @@ object MaterialService {
     fun getOverview(
         eventId: UUID,
         providerId: UUID,
+     *
+     * [asProvider] = `false` (der Ausrichter liest): Die Flotte bekommt er erst, wenn der Anbieter die Einladung
+     * angenommen hat. Einladen kann er jeden; ohne diese Grenze läse er mit einer einseitigen Einladung den
+     * Bestand jedes Anbieters samt Ausfallfenstern.
     ): App<MaterialError, ApiResponse.Dto<MaterialOverviewDto>> = KIO.comprehension {
         val invitation = !EventHasMaterialProviderRepo.get(eventId, providerId).orDie().onNullFail { MaterialError.NotInvited }
         // Das Dashboard rechnet Anfragen gegen Angebote: nur, was zugesagt ist. Bedarf und Abgelehntes
         // stehen in der Angebotsliste (Einstellungen › Bedarf und Angebote).
+        asProvider: Boolean = true,
         val offers = !MaterialOfferRepo.listForEventAndProvider(eventId, providerId).orDie()
             .map { list -> list.filter { it.status == MaterialOfferStatus.ACTIVE } }
-        val items = !MaterialOverviewRepo.itemsForProvider(providerId).orDie()
+        val fleetVisible = asProvider || invitation.status == MaterialInvitationStatus.ACCEPTED.name
+        val items = if (fleetVisible) !MaterialOverviewRepo.itemsForProvider(providerId).orDie() else emptyList()
         val requests = !MaterialOverviewRepo.requestsForEventAndProvider(eventId, providerId).orDie()
         val matches = !MaterialOverviewRepo.matchesForEventAndProvider(eventId, providerId).orDie()
 
@@ -1117,21 +1123,32 @@ object MaterialService {
         eventId: UUID? = null,
         itemId: UUID? = null,
     ): App<Nothing, ApiResponse.Page<MaterialDamageDto, MaterialDamageSort>> = KIO.comprehension {
-        val page = !MaterialDamageRepo.page(providerId, params, eventId, itemId).orDie()
+        val page = !MaterialDamageRepo.page(providerId, params, eventId, itemId, onlyInvolved).orDie()
+        // Den Verursacher einer anderen Veranstaltung (Team, Verein) erfährt der Ausrichter nicht.
+        val causedHere =
+            if (onlyInvolved && eventId != null) !MaterialDamageRepo.registrationsOfEvent(eventId, page.data.mapNotNull { it.causedByRegistration }).orDie()
+            else null
         val photos = !MaterialDamagePhotoRepo.listForDamages(page.data.mapNotNull { it.id }).orDie()
 
+        onlyInvolved: Boolean = false,
         KIO.ok(
             ApiResponse.Page(
-                data = page.data.map { it.toDto(photos[it.id] ?: emptyList()) },
+                data = page.data.map { record ->
+                    val dto = record.toDto(photos[record.id] ?: emptyList())
+                    if (causedHere == null || record.causedByRegistration in causedHere) dto
+                    else dto.copy(causedByRegistration = null, causedByTeam = null, causedByClub = null, causedByCompetition = null)
+                },
                 pagination = page.pagination,
             )
         )
     }
 
     /**
-     * Die Schäden dieser Veranstaltung (dasselbe Kriterium wie [pageDamages] mit `eventId`), für alle,
-     * die die Veranstaltung lesen (ADR-0142). Nur für eingeladene Anbieter: Das Kriterium zählt offene
-     * Schäden immer mit, ohne Einladung läse der Ausrichter sonst die Akte eines fremden Anbieters.
+     * Die Schäden dieser Veranstaltung, für alle, die die Veranstaltung lesen (ADR-0142). Der Anbieter
+     * ([asProvider]) sieht dasselbe wie in [pageDamages] mit `eventId`. Dieses Kriterium zählt aber auch jeden
+     * offenen Schaden und jedes Ausfallfenster seiner ganzen Flotte mit; der Ausrichter bekommt deshalb nur, was
+     * seine Veranstaltung betrifft: verursacht von einer ihrer Meldungen oder offen an einem hier zugeteilten
+     * Stück.
      */
     fun pageEventDamages(
         eventId: UUID,
@@ -1140,7 +1157,8 @@ object MaterialService {
     ): App<MaterialError, ApiResponse.Page<MaterialDamageDto, MaterialDamageSort>> = KIO.comprehension {
         val invited = !EventHasMaterialProviderRepo.exists(eventId, providerId).orDie()
         !KIO.failOn(!invited) { MaterialError.NotInvited }
-        pageDamages(providerId, params, eventId)
+        pageDamages(providerId, params, eventId, onlyInvolved = !asProvider)
+        asProvider: Boolean = true,
     }
 
     /** Ein Foto, sofern sein Schaden zu den Schäden dieser Veranstaltung gehört ([pageEventDamages]). */
@@ -1152,7 +1170,8 @@ object MaterialService {
         val invited = !EventHasMaterialProviderRepo.exists(eventId, providerId).orDie()
         !KIO.failOn(!invited) { MaterialError.NotInvited }
         val photo = !photoOfProvider(providerId, photoId)
-        val ofEvent = !MaterialDamageRepo.belongsToEvent(providerId, eventId, photo.materialDamage).orDie()
+        asProvider: Boolean = true,
+        val ofEvent = !MaterialDamageRepo.belongsToEvent(providerId, eventId, photo.materialDamage, onlyInvolved = !asProvider).orDie()
         !KIO.failOn(!ofEvent) { MaterialError.PhotoNotFound }
         val data = !MaterialDamagePhotoDataRepo.get(photoId).orDie().onNullFail { MaterialError.PhotoNotFound }
         KIO.ok(ApiResponse.File(name = photo.name, bytes = data.data))
@@ -1329,7 +1348,7 @@ object MaterialService {
 
     internal fun buildBillingCsv(lines: List<MaterialBilling.Line>): ByteArray {
         val out = ByteArrayOutputStream()
-        CSV.write(out, lines, withBom = true, separator = ';') {
+        CSV.write(out, lines, withBom = true, separator = ';', forSpreadsheet = true) {
             column("Verein") {
                 when (kind) {
                     MaterialBilling.Kind.REQUEST -> club
@@ -1380,7 +1399,7 @@ object MaterialService {
     ): ByteArray {
         val dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
         val out = ByteArrayOutputStream()
-        CSV.write(out, damages, withBom = true) {
+        CSV.write(out, damages, withBom = true, forSpreadsheet = true) {
             column("Stück") { itemLabel ?: "" }
             column("Nummer") { itemNumber?.toString() ?: "" }
             column("Materialart") { materialTypeName ?: "" }

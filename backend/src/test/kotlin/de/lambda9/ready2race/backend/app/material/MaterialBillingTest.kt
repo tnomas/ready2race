@@ -23,6 +23,7 @@ import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderRequest
 import de.lambda9.ready2race.backend.app.material.entity.MaterialRequestStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialTypeRequest
 import de.lambda9.ready2race.backend.calls.responses.ApiResponse
+import de.lambda9.ready2race.backend.csv.CSV
 import de.lambda9.ready2race.backend.database.generated.tables.records.CompetitionPropertiesHasMaterialTypeRecord
 import de.lambda9.ready2race.backend.database.generated.tables.references.EVENT_DAY
 import de.lambda9.ready2race.testing.TestApplicationComprehensionScope
@@ -120,6 +121,27 @@ class MaterialBillingTest {
         assertNull(noDays.last().total)
         assertTrue(MaterialBilling.lines(listOf(request(offerA, clubX, "A", 1, status = MaterialRequestStatus.REQUESTED)), offers, emptyMap(), 2).isEmpty())
         assertEquals(BigDecimal("270.00"), MaterialBilling.totalOf(BigDecimal("45"), 3, 2))
+    }
+
+    @Test
+    fun `Texte, die eine Tabellenkalkulation als Formel laese, werden entschaerft - Zahlen bleiben Zahlen`() {
+        val lines = MaterialBilling.lines(
+            requests = listOf(request(offerA, clubX, "=HYPERLINK(\"http://boese.example\")", 1, assigned = listOf(item1 to null))),
+            offers = mapOf(offerA to offer(offerA, "@SUM(A1)", BigDecimal("45.50"))),
+            itemLabels = mapOf(item1 to "-1+1"),
+            days = 2,
+        )
+        val csv = String(MaterialService.buildBillingCsv(lines), Charsets.UTF_8)
+        assertTrue(csv.contains("\"'=HYPERLINK("), csv)
+        assertTrue(csv.contains("\"'-1+1\""), csv)
+        assertTrue(csv.contains("\"45,50\";\"2\";\"91,00\""), csv)
+
+        assertEquals("'+49 461 123", CSV.spreadsheetSafe("+49 461 123"))
+        assertEquals("'@verein", CSV.spreadsheetSafe("@verein"))
+        assertEquals("'\t=1", CSV.spreadsheetSafe("\t=1"))
+        assertEquals("-12,50", CSV.spreadsheetSafe("-12,50"))
+        assertEquals("Ruderclub = gut", CSV.spreadsheetSafe("Ruderclub = gut"))
+        assertEquals("", CSV.spreadsheetSafe(""))
     }
 
     private data class Scenario(val eventId: UUID, val providerId: UUID, val club: UUID)

@@ -363,6 +363,13 @@ fun Route.eventMaterial() {
         get {
             call.respondComprehension {
                 val user = !authenticateAny(Privilege.ReadEventGlobal, Privilege.ReadMaterialOwn)
+/**
+ * Liest das Konto als Anbieter (eigenes Konto oder Betreiber mit READ MATERIAL) oder als Ausrichter? Der
+ * Ausrichter sieht von der Flotte und der Schadensakte nur, was seine Veranstaltung betrifft.
+ */
+private fun AppUserWithPrivilegesRecord.readsAsProvider(providerId: UUID): Boolean =
+    hasPrivilege(Privilege.ReadMaterialGlobal) || (hasPrivilege(Privilege.ReadMaterialOwn) && materialProvider == providerId)
+
                 val eventId = !pathParam("eventId", uuid)
                 val all = user.hasPrivilege(Privilege.ReadEventGlobal) || user.hasPrivilege(Privilege.ReadMaterialGlobal)
                 MaterialService.getEventProviders(eventId, onlyProvider = user.materialProvider.takeIf { !all }, restricted = !all)
@@ -546,7 +553,7 @@ fun Route.eventMaterial() {
                     val eventId = !pathParam("eventId", uuid)
                     val providerId = !pathParam("providerId", uuid)
                     !requireOwnProviderUnlessEventReader(user, providerId)
-                    MaterialService.getOverview(eventId, providerId)
+                    MaterialService.getOverview(eventId, providerId, asProvider = user.readsAsProvider(providerId))
                 }
             }
 
@@ -559,7 +566,7 @@ fun Route.eventMaterial() {
                     val providerId = !pathParam("providerId", uuid)
                     !requireOwnProviderUnlessEventReader(user, providerId)
                     val params = !pagination<MaterialDamageSort>()
-                    MaterialService.pageEventDamages(eventId, providerId, params)
+                    MaterialService.pageEventDamages(eventId, providerId, params, asProvider = user.readsAsProvider(providerId))
                 }
             }
 
@@ -570,7 +577,7 @@ fun Route.eventMaterial() {
                     val providerId = !pathParam("providerId", uuid)
                     !requireOwnProviderUnlessEventReader(user, providerId)
                     val photoId = !pathParam("photoId", uuid)
-                    MaterialService.getEventPhoto(eventId, providerId, photoId)
+                    MaterialService.getEventPhoto(eventId, providerId, photoId, asProvider = user.readsAsProvider(providerId))
                 }
             }
 
