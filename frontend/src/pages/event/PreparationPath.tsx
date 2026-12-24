@@ -1,5 +1,6 @@
-import {useEffect} from 'react'
-import {Box, Card, LinearProgress, Stack, Typography} from '@mui/material'
+import ExpandMore from '@mui/icons-material/ExpandMore'
+import {useEffect, useId, useState} from 'react'
+import {Box, Button, Card, LinearProgress, Stack, Typography} from '@mui/material'
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded'
 import {format} from 'date-fns'
 import {useTranslation} from 'react-i18next'
@@ -35,6 +36,9 @@ export function PreparationPath({
     const user = useUser()
     const rights = usePreparationRights()
     const id = event.id
+    const listId = useId()
+    const [expandedEvent, setExpandedEvent] = useState<string | null>(null)
+    const expanded = expandedEvent === id
     const reads = user.checkPrivilege(readEventGlobal) && !event.challengeEvent
     const loadPlan = reads && (rights.planning || rights.execution)
     const loadTiming = reads && rights.timing
@@ -89,19 +93,39 @@ export function PreparationPath({
                 gap={{xs: 1.5, md: 3}}
                 alignItems={{md: 'center'}}>
                 <Box sx={{flex: 1, minWidth: 0}}>
-                    <Stack direction="row" alignItems="baseline" flexWrap="wrap" columnGap={1.5}>
+                    <Stack
+                        direction="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        flexWrap="wrap"
+                        columnGap={1}>
                         <Typography variant="subtitle1" component="h2" sx={{fontWeight: 600}}>
                             {t('prepPath.title')}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                        <Button
+                            type="button"
+                            aria-controls={listId}
+                            aria-expanded={expanded}
+                            onClick={() => setExpandedEvent(expanded ? null : id)}
+                            endIcon={
+                                <ExpandMore
+                                    sx={{transform: expanded ? 'rotate(180deg)' : 'none'}}
+                                />
+                            }
+                            sx={{
+                                minHeight: 44,
+                                px: 0.5,
+                                textAlign: 'left',
+                                overflowWrap: 'anywhere',
+                            }}>
                             {t('learning.guide.progress', {done, total: steps.length})}
-                        </Typography>
+                        </Button>
                     </Stack>
                     <LinearProgress
                         variant="determinate"
                         value={(100 * done) / steps.length}
                         aria-label={t('prepPath.title')}
-                        sx={{my: 1, height: 6, borderRadius: 3}}
+                        sx={{mb: 1, height: 6, borderRadius: 3}}
                     />
                     {nextShown ? (
                         <Typography sx={{overflowWrap: 'anywhere'}}>
@@ -127,6 +151,8 @@ export function PreparationPath({
             </Stack>
             <Box
                 component="ol"
+                id={listId}
+                hidden={!expanded}
                 sx={{
                     listStyle: 'none',
                     p: 0,
@@ -135,7 +161,7 @@ export function PreparationPath({
                     pt: 1.5,
                     borderTop: 1,
                     borderColor: 'divider',
-                    display: 'grid',
+                    display: expanded ? 'grid' : 'none',
                     gridTemplateColumns: {
                         xs: '1fr',
                         sm: 'repeat(2, minmax(0, 1fr))',
@@ -154,10 +180,9 @@ export function PreparationPath({
                             aria-current={current ? 'step' : undefined}
                             sx={{
                                 display: 'flex',
-                                alignItems: 'flex-start',
+                                alignItems: 'center',
                                 gap: 1,
-                                minHeight: {xs: 44, sm: 36},
-                                py: 0.5,
+
                                 minWidth: 0,
                             }}>
                             {step.done ? (
@@ -198,6 +223,10 @@ export function PreparationPath({
                                     minWidth: 0,
                                     overflowWrap: 'anywhere',
                                     fontSize: 'body2.fontSize',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    flex: 1,
+                                    minHeight: 44,
                                     lineHeight: 1.4,
                                     fontWeight: current ? 600 : 400,
                                     color: step.done ? 'text.secondary' : undefined,

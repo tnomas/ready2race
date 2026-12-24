@@ -328,3 +328,9 @@ Seiten und Abschnitte haben ein gemeinsames Abstandsraster. Auch Tabellen nutzen
 Geteilte Schaltflächen nutzen auf dem Handy die ganze Zeile. Der Schließen-Knopf in Dialogen hat 44 Pixel Platz. Beim Duplizieren trennen Linien den scrollbaren Inhalt vom Titel und den Aktionen. Die Hilfe hat kompaktere Abstände, umbrechende Aktionen und flexible Rollenkarten.
 
 ESLint und Produktionsbuild erfolgreich. Nach Zeitlimits beim Start der Testprozesse 3397 Tests in 284 Dateien und separat die verbleibenden 8 Tests in 3 Dateien bestanden. Im lokalen Chrome mit simulierter abgemeldeter Sitzung blieben Hilfe, Jahresübernahme-Anleitung und Testanleitung bei 320, 390, 768 und 1440 Pixeln ohne horizontalen Überlauf. Keine Migration. Offen bleiben echte Geräte, angemeldete Dialoge und die individuellen Kopfzeilen der Arbeitsplätze. Nächster Durchgang ab Cockpit und mobiler Bedienung.
+
+### 24.12.2026 · Kompakter Einstieg und Arbeitsplatzköpfe (1, 2, 7)
+
+Der Fortschritt im Cockpit öffnet die vollständige Schrittliste. Der nächste Schritt bleibt direkt erreichbar. Die Arbeitsplätze halten die Bedienelemente neben dem Titel zusammen und ordnen die Statusanzeigen auf schmalen Geräten darunter an.
+
+3406 Frontendtests in 288 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb der isolierte Arbeitsplatzkopf bei 320, 390, 768, 1024 und 1440 Pixeln mit langen Testdaten ohne horizontalen Überlauf. Keine Migration. Offen bleiben physische Geräte und die vollständigen Arbeitsplätze unter realen Rollen. Weiter mit den mobilen Ansichten für Wettkampftag (10) und Publikum (11).
