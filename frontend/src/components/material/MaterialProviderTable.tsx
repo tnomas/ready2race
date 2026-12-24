@@ -1,5 +1,7 @@
-import {useMemo} from 'react'
-import {GridColDef, GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
+import {useCallback, useMemo} from 'react'
+import {Chip, Stack} from '@mui/material'
+import MergeIcon from '@mui/icons-material/CallMerge'
+import {GridActionsCellItem, GridColDef, GridPaginationModel, GridSortModel} from '@mui/x-data-grid'
 import {PaginationParameters} from '@utils/ApiUtils.ts'
 import {deleteMaterialProvider, getMaterialProviders} from '@api/sdk.gen.ts'
 import {MaterialProviderDto} from '@api/types.gen.ts'
@@ -23,7 +25,12 @@ const dataRequest = (signal: AbortSignal, paginationParameters: PaginationParame
 const deleteRequest = (dto: MaterialProviderDto) =>
     deleteMaterialProvider({path: {providerId: dto.id}})
 
-const MaterialProviderTable = (props: BaseEntityTableProps<MaterialProviderDto>) => {
+type Props = BaseEntityTableProps<MaterialProviderDto> & {
+    /** Öffnet das Zusammenführen für diesen Anbieter (er geht im anderen auf). */
+    onMerge: (provider: MaterialProviderDto) => void
+}
+
+const MaterialProviderTable = ({onMerge, ...props}: Props) => {
     const {t} = useTranslation()
     // Stammdaten verlangt das Backend mit UPDATE MATERIAL GLOBAL; EntityTable prüft nur OWN.
     const mayEdit = useUser().checkPrivilege(updateMaterialGlobal)
@@ -37,8 +44,20 @@ const MaterialProviderTable = (props: BaseEntityTableProps<MaterialProviderDto>)
             {
                 field: 'name',
                 headerName: t('material.provider.name'),
-                minWidth: 150,
+                minWidth: 220,
                 flex: 1,
+                renderCell: ({row}) => (
+                    <Stack direction={'row'} gap={1} alignItems={'center'} sx={{height: '100%'}}>
+                        {row.name}
+                        {row.unconfirmed && (
+                            <Chip
+                                size={'small'}
+                                variant={'outlined'}
+                                label={t('material.provider.unconfirmed')}
+                            />
+                        )}
+                    </Stack>
+                ),
             },
             {
                 field: 'contactName',
@@ -56,6 +75,21 @@ const MaterialProviderTable = (props: BaseEntityTableProps<MaterialProviderDto>)
         [t],
     )
 
+    const entityActions = useCallback(
+        (entity: MaterialProviderDto) => [
+            mayEdit && (
+                <GridActionsCellItem
+                    key={'merge'}
+                    icon={<MergeIcon />}
+                    label={t('material.merge.action')}
+                    onClick={() => onMerge(entity)}
+                    showInMenu
+                />
+            ),
+        ],
+        [t, mayEdit, onMerge],
+    )
+
     return (
         <EntityTable
             {...props}
@@ -71,6 +105,7 @@ const MaterialProviderTable = (props: BaseEntityTableProps<MaterialProviderDto>)
             entityName={t('material.provider.provider')}
             deleteRequest={deleteRequest}
             onDeleteError={onDeleteError}
+            customEntityActions={entityActions}
             creatable={mayEdit}
             hideEntityActions={!mayEdit}
         />

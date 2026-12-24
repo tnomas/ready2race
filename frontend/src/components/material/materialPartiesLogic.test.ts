@@ -4,6 +4,8 @@ import {
     actedByOrganizer,
     actsAtEventAs,
     actsForProvider,
+    claimIsOpen,
+    claimSentence,
     eventMaterialStatus,
     eventProviderId,
     eventProviderSwitchable,
@@ -120,6 +122,17 @@ describe('actsForProvider', () => {
                 'own',
             ),
         ).toBe(false)
+    })
+
+    test('einen selbst angelegten Anbieter ohne Konto vertritt der Ausrichter', () => {
+        const organizer = {
+            ...party,
+            managesEvent: true,
+            updatesMaterialOwn: false,
+            ownProviderId: undefined,
+        }
+        expect(actsForProvider(organizer, 'new', true)).toBe(true)
+        expect(actsForProvider({...organizer, managesEvent: false}, 'new', true)).toBe(false)
     })
 
     test('plattformweit schreibt man für jeden Anbieter', () => {
@@ -438,9 +451,9 @@ describe('actsAtEventAs', () => {
     })
     test('wer die Veranstaltung einrichtet, handelt als Ausrichter – auch der Betreiber', () => {
         expect(actsAtEventAs({...none, managesEvent: true}, 'p1')).toBe('ORGANIZER')
-        expect(actsAtEventAs({...none, managesEvent: true, updatesMaterialGlobal: true}, 'p1')).toBe(
-            'ORGANIZER',
-        )
+        expect(
+            actsAtEventAs({...none, managesEvent: true, updatesMaterialGlobal: true}, 'p1'),
+        ).toBe('ORGANIZER')
         expect(actsAtEventAs({...none, updatesMaterialGlobal: true}, 'p1')).toBe('PROVIDER')
     })
     test('ohne Recht oder ohne Anbieter handelt niemand', () => {
@@ -449,5 +462,48 @@ describe('actsAtEventAs', () => {
         expect(actedByOrganizer('ORGANIZER')).toBe(true)
         expect(actedByOrganizer('PROVIDER')).toBe(false)
         expect(actedByOrganizer(undefined)).toBe(false)
+    })
+})
+
+describe('Übernahme eines vertretenen Anbieters', () => {
+    const now = new Date('2026-12-24T12:00:00')
+    const day = (iso: string) => iso.slice(0, 10)
+
+    test('nennt Adresse und Frist, solange ein Link gilt', () => {
+        const provider = {
+            managedByOrganizer: true,
+            claimEmail: 'kontakt@test.de',
+            claimExpiresAt: '2027-01-07T12:00:00',
+        }
+        expect(claimIsOpen(provider, now)).toBe(true)
+        expect(claimSentence(provider, now, day)).toEqual({
+            key: 'material.parties.claim.sent',
+            values: {email: 'kontakt@test.de', date: '2027-01-07'},
+        })
+    })
+
+    test('ohne oder mit abgelaufenem Link gilt keiner', () => {
+        const none = {key: 'material.parties.claim.noLink'}
+        expect(claimSentence({managedByOrganizer: true}, now, day)).toEqual(none)
+        expect(
+            claimSentence(
+                {managedByOrganizer: true, claimExpiresAt: '2026-12-24T11:00:00'},
+                now,
+                day,
+            ),
+        ).toEqual(none)
+    })
+
+    test('wer übernommen ist, braucht keinen Link', () => {
+        expect(claimSentence({managedByOrganizer: false}, now, day)).toBeNull()
+    })
+
+    test('der Zustand sagt, dass noch kein Konto verbunden ist', () => {
+        expect(
+            invitationSentence(
+                {status: 'ACCEPTED', invitedAt: '2026-12-24', managedByOrganizer: true},
+                day,
+            ),
+        ).toEqual({key: 'material.parties.claim.managed'})
     })
 })

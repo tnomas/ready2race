@@ -3676,7 +3676,7 @@
       "description": "Inviterede udbydere accepterer eller afviser. De, der er med, bekræfter behov og opretter tilbud; klubber anmoder ved tilmeldingen.",
       "uninviteNamed": "Fjern invitation for {{name}}",
       "uninviteTitle": "Fjern invitation for {{name}}?",
-      "uninviteInUse": "{{name}} har allerede forespørgsler fra klubber og kan derfor ikke fjernes. Skal der ikke komme flere forespørgsler, lukker udbyderen for tildelingen i sit dashboard.",
+      "uninviteInUse": "{{name}} har allerede forespørgsler fra klubber og kan derfor ikke fjernes. Skal der ikke komme nye forespørgsler, lukker De for forespørgsler under ”Behov og tilbud”.",
       "inviteSuccess": "Udbyder inviteret",
       "inviteError": "Udbyderen kunne ikke inviteres",
       "uninviteSuccess": "Invitationen for {{name}} er fjernet",
@@ -6046,7 +6046,8 @@
       "contactPhone": "Telefon",
       "note": "Note",
       "none": "Ingen udbydere oprettet endnu.",
-      "hasUsers": "Der er stadig konti tildelt denne udbyder. Fjern først udbydertildelingen på disse konti, og slet derefter."
+      "hasUsers": "Der er stadig konti tildelt denne udbyder. Fjern først udbydertildelingen på disse konti, og slet derefter.",
+      "unconfirmed": "Endnu ikke overtaget"
     },
     "type": {
       "type": "Materieltype",
@@ -6129,7 +6130,8 @@
       "billingExportHint": "Bekræftede forespørgsler pr. klub som CSV til Excel. Summer vises, hvor tilbuddet har et beløb pr. dag.",
       "closedByOrganizer": "Tildeling lukket af arrangøren",
       "decidedByOrganizer": "afgjort af arrangøren",
-      "assignedByOrganizer": "tildelt af arrangøren"
+      "assignedByOrganizer": "tildelt af arrangøren",
+      "subtitleRepresents": "{{name}} · Endnu ingen konto forbundet: De repræsenterer udbyderen, afgør og tildeler"
     },
     "offer": {
       "offer": "Tilbud",
@@ -6415,7 +6417,13 @@
       "offerTypeTaken": "Der findes allerede et behov eller et tilbud for denne materieltype hos denne udbyder.",
       "invitationNotAccepted": "Invitationen til dette arrangement er endnu ikke accepteret eller er afvist. Det går først efter accept.",
       "invitationAnswered": "Invitationen er allerede besvaret. Genindlæs siden.",
-      "demandHasRequests": "Klubber har allerede anmodet om dette materiel; behovet kan ikke længere trækkes tilbage. Skal der ikke komme nye anmodninger, lukker udbyderen tildelingen."
+      "demandHasRequests": "Klubber har allerede anmodet om dette materiel; behovet kan ikke længere trækkes tilbage. Skal der ikke komme nye anmodninger, lukker udbyderen tildelingen.",
+      "providerNameTaken": "Der findes allerede en udbyder med dette navn. Vælg den på listen, eller brug et andet navn.",
+      "providerClaimed": "Nogen har i mellemtiden overtaget udbyderen. Genindlæs siden.",
+      "contactMissing": "Der er ikke angivet nogen e-mailadresse for udbyderen.",
+      "mergeSameProvider": "En udbyder kan ikke lægges sammen med sig selv.",
+      "mergeSharedEvent": "Begge udbydere er med i det samme arrangement. Fjern først den ene dér.",
+      "mergeItemClash": "Begge udbydere har et materielstykke af samme type og med samme nummer. Omnummerér eller slet først det ene."
     },
     "number": {
       "team": "Tilmeldingsnr. {{number}}",
@@ -6454,7 +6462,8 @@
         "declinedNote": "afvist: {{note}}",
         "organizerNote": "Arrangør: {{note}}",
         "providerNote": "Udbyder: {{note}}",
-        "noneReader": "Der er endnu ikke meldt eller tilbudt noget for denne udbyder."
+        "noneReader": "Der er endnu ikke meldt eller tilbudt noget for denne udbyder.",
+        "noneRepresented": "Opret det, som denne udbyder stiller til rådighed for arrangementet. Først derefter kan klubber forespørge."
       },
       "events": {
         "current": "Igangværende og kommende",
@@ -6534,7 +6543,86 @@
         "inviteHint": "Udbyderen får en mail og accepterer eller afviser. Du kan melde behov med det samme.",
         "answerHere": "Besvar invitation",
         "messageOwn": "Din besked: {{message}}"
+      },
+      "claim": {
+        "managed": "med, endnu ingen konto forbundet",
+        "managedTitle": "Endnu ingen konto forbundet",
+        "managedOrganizer": "De repræsenterer denne udbyder: De opretter tilbud og materielstykker, afgør forespørgsler og tildeler materiel. Når kontakten overtager udbyderen, vedligeholder kontakten selv tilbud og materielstykker.",
+        "managedReader": "Arrangøren repræsenterer denne udbyder, indtil kontakten overtager den.",
+        "sent": "Link til overtagelse sendt til {{email}}, gyldigt til {{date}}",
+        "noLink": "Der er i øjeblikket intet gyldigt link til overtagelse.",
+        "send": "Send link",
+        "resend": "Send link igen",
+        "withdraw": "Træk link tilbage",
+        "withdrawTitle": "Træk linket tilbage?",
+        "withdrawConfirm": "Linket til {{email}} bliver ugyldigt. De repræsenterer fortsat udbyderen og kan senere sende et nyt link.",
+        "withdrawn": "Link trukket tilbage",
+        "sendTitle": "{{name}}: send link til overtagelse",
+        "sendHint": "Kontakten får en mail med et link, der gælder én gang og i 14 dage. Et tidligere link bliver ugyldigt.",
+        "sentDone": "Link sendt til {{email}}",
+        "tooMany": "Linket er netop sendt flere gange. Prøv igen om ti minutter.",
+        "testEvent": "Der sendes ingen mail fra et testarrangement. Send linket senere fra et rigtigt arrangement."
+      },
+      "create": {
+        "open": "Opret ny udbyder",
+        "title": "Opret ny udbyder",
+        "submit": "Opret og inviter",
+        "hint": "Står udbyderen ikke på listen? Så opret den her.",
+        "hintNone": "Der er i øjeblikket ingen andre udbydere at invitere. Opret en ny.",
+        "effect": "Kontakten får en mail og overtager udbyderen med sin konto. Indtil da er det kun Dem og platformen, der ser udbyderen, og De opretter tilbud på dens vegne."
+      },
+      "items": {
+        "title": "Materielstykker",
+        "hint": "Kun det, der står her, kan tildeles. Opret hver båd og hvert stykke tilbehør enkeltvis.",
+        "named": "Nr. {{number}} {{label}}",
+        "add": "Opret materielstykke",
+        "deleteNamed": "Slet {{item}}",
+        "deleteTitle": "Slet {{item}}?",
+        "deleteConfirm": "Det er kun muligt, så længe materielstykket ikke er tildelt noget sted."
       }
+    },
+    "claim": {
+      "title": "Overtag materieludbyder",
+      "loginHint": "En arrangør har angivet Dem som kontakt for en materieludbyder. Log ind, og bekræft derefter overtagelsen her.",
+      "createdBy": "Oprettet af {{organizer}}",
+      "effect": "Deres konto knyttes til denne udbyder. De vedligeholder derefter selv flåde og tilbud, afgør forespørgsler og fører skadesjournalen. Andre arrangører kan derefter også invitere udbyderen.",
+      "submit": "Overtag udbyder",
+      "claimed": "Overtaget: Deres konto fører nu {{name}}.",
+      "toMaterial": "Til mine arrangementer",
+      "loadError": "Linket kunne ikke kontrolleres.",
+      "outcome": {
+        "notFound": "Dette link er ugyldigt, udløbet eller allerede brugt. Bed arrangøren om at sende det igen.",
+        "accountHasProvider": "Deres konto fører allerede en anden udbyder. Platformens operatør kan lægge de to sammen.",
+        "nameTaken": "Der findes i mellemtiden allerede en udbyder med dette navn. Platformens operatør kan lægge de to sammen.",
+        "unexpected": "Det lykkedes ikke. Prøv igen senere."
+      }
+    },
+    "merge": {
+      "action": "Læg sammen",
+      "title": "Læg {{source}} sammen med en anden udbyder",
+      "hint": "{{source}} går op i den valgte udbyder og forsvinder derefter fra listen.",
+      "target": "Udbyder, der bliver",
+      "previewError": "Forhåndsvisningen kunne ikke indlæses.",
+      "moves": "Dette flyttes til {{target}}:",
+      "contact": "Navn, kontakt og note for {{source}} står derefter i noten.",
+      "openClaim": "Det åbne link til overtagelse bliver ugyldigt.",
+      "confirmsTarget": "{{target}} regnes derefter som overtaget og er synlig for alle arrangører.",
+      "sharedEvents": "Det går ikke: Begge er med i de samme arrangementer ({{events}}). Fjern først den ene dér.",
+      "clashingItems": "Det går ikke: Begge har materielstykker af samme type og med samme nummer ({{items}}). Omnummerér eller slet dem først.",
+      "irreversible": "Det kan ikke fortrydes. {{source}} findes derefter ikke mere.",
+      "done": "{{source}} er nu en del af {{target}}",
+      "items_one": "{{count}} materielstykke",
+      "items_other": "{{count}} materielstykker",
+      "accounts_one": "{{count}} konto",
+      "accounts_other": "{{count}} konti",
+      "events_one": "{{count}} invitation",
+      "events_other": "{{count}} invitationer",
+      "offers_one": "{{count}} tilbud",
+      "offers_other": "{{count}} tilbud",
+      "requests_one": "{{count}} forespørgsel",
+      "requests_other": "{{count}} forespørgsler",
+      "types_one": "{{count}} egen materieltype",
+      "types_other": "{{count}} egne materieltyper"
     }
   },
   "apps": {
@@ -6935,9 +7023,9 @@
         "effect": "Hvad udbyderne tilbyder ved dette arrangement, og om der stadig kan forespørges."
       },
       "providers": {
-        "effect": "Hvilke udbydere der tilbyder materiel til dette arrangement."
+        "effect": "Hvilke udbydere der stiller materiel: invitér dem, eller opret nye."
       },
-      "roles": "Arrangøren melder, hvad der er brug for. Udbyderen giver tilsagn og afgør klubbernes forespørgsler.",
+      "roles": "Arrangøren melder, hvad der er brug for, og udbyderen giver tilsagn. Begge kan afgøre klubbernes forespørgsler.",
       "closedNow": "Klubber kan ikke længere forespørge.",
       "openNow": "Klubber kan forespørge ved tilmeldingen."
     },
@@ -7366,7 +7454,7 @@
       "accountsLead": "Konti tilhører ingen arrangør: En konto findes én gang, med roller hos vilkårligt mange arrangører. Du ser alle konti, der ikke kun er bundet til andre arrangører",
       "clubs": "Klubber og deres personer findes én gang; alle arrangører modtager tilmeldinger fra samme bestand",
       "club": "Klub og personer findes én gang; du tilmelder med dem til arrangementer hos enhver arrangør",
-      "material": "Udbydere, materieltyper og enheder findes én gang; et arrangement inviterer udbydere",
+      "material": "Udbydere, materieltyper og enheder findes én gang; et arrangement inviterer udbydere eller opretter nye",
       "system": "Mailserver og udseende gælder overalt, hvor en arrangør ikke har fastlagt sit eget",
       "organizers": "Hver arrangør har egne arrangementer, skabeloner, medlemmer og en startside; ingen ser en andens data",
       "invoices": "Fakturaer for alle arrangementer; arrangøren tæller fakturanumrene fortløbende",
@@ -7393,7 +7481,7 @@
       "accounts": "Konti",
       "operators": "Operatører og tildelinger på hele platformen",
       "clubs": "Klubber og deres personer",
-      "material": "Materieludbydere og deres flåder: materieltyper og enheder",
+      "material": "Materieludbydere og deres flåder: materieltyper og enheder. Et arrangement kan også oprette nye udbydere",
       "organizers": "Opret og navngiv arrangører",
       "system": "Platformens mailserver og udseende"
     },

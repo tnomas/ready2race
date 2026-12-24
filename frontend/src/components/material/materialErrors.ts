@@ -32,6 +32,12 @@ export type MaterialErrorKey =
     | 'material.error.typeNameTaken'
     | 'material.error.typeForeign'
     | 'material.error.typeUsedByOthers'
+    | 'material.error.providerNameTaken'
+    | 'material.error.providerClaimed'
+    | 'material.error.contactMissing'
+    | 'material.error.mergeSameProvider'
+    | 'material.error.mergeSharedEvent'
+    | 'material.error.mergeItemClash'
     | 'material.provider.hasUsers'
     | 'material.damage.photoTooLarge'
     | 'material.damage.photoInvalidType'
@@ -63,6 +69,12 @@ const KEYS: Partial<Record<ErrorCode, MaterialErrorKey>> = {
     MATERIAL_TYPE_NAME_TAKEN: 'material.error.typeNameTaken',
     MATERIAL_TYPE_FOREIGN: 'material.error.typeForeign',
     MATERIAL_TYPE_USED_BY_OTHERS: 'material.error.typeUsedByOthers',
+    MATERIAL_PROVIDER_NAME_TAKEN: 'material.error.providerNameTaken',
+    MATERIAL_PROVIDER_CLAIMED: 'material.error.providerClaimed',
+    MATERIAL_PROVIDER_CONTACT_MISSING: 'material.error.contactMissing',
+    MATERIAL_MERGE_SAME_PROVIDER: 'material.error.mergeSameProvider',
+    MATERIAL_MERGE_SHARED_EVENT: 'material.error.mergeSharedEvent',
+    MATERIAL_MERGE_ITEM_CLASH: 'material.error.mergeItemClash',
     MATERIAL_PROVIDER_HAS_USERS: 'material.provider.hasUsers',
     MATERIAL_PHOTO_TOO_LARGE: 'material.damage.photoTooLarge',
     MATERIAL_PHOTO_INVALID_TYPE: 'material.damage.photoInvalidType',

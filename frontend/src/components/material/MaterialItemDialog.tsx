@@ -33,9 +33,11 @@ const defaultValues: MaterialItemForm = {
 
 type Props = BaseEntityDialogProps<MaterialItemDto> & {
     providerId: string
+    /** Der Ausrichter pflegt die Stücke eines vertretenen Anbieters im Kontext seiner Veranstaltung. */
+    eventId?: string
 }
 
-const MaterialItemDialog = ({providerId, ...props}: Props) => {
+const MaterialItemDialog = ({providerId, eventId, ...props}: Props) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
 
@@ -43,7 +45,9 @@ const MaterialItemDialog = ({providerId, ...props}: Props) => {
         data: types,
         pending: typesPending,
         reload: reloadTypes,
-    } = useFetch(signal => getMaterialTypes({signal, query: {limit: 200}}))
+    } = useFetch(signal => getMaterialTypes({signal, query: {limit: 200, event: eventId}}), {
+        deps: [eventId],
+    })
 
     const typeOptions: AutocompleteOption[] =
         types?.data.map(dto => ({id: dto.id, label: dto.name})) ?? []
@@ -51,12 +55,14 @@ const MaterialItemDialog = ({providerId, ...props}: Props) => {
     const addAction = (formData: MaterialItemForm) =>
         addMaterialItem({
             path: {providerId},
+            query: {event: eventId},
             body: mapFormToRequest(formData),
         })
 
     const editAction = (formData: MaterialItemForm, entity: MaterialItemDto) =>
         updateMaterialItem({
             path: {providerId, itemId: entity.id},
+            query: {event: eventId},
             body: mapFormToRequest(formData),
         })
 
@@ -93,6 +99,7 @@ const MaterialItemDialog = ({providerId, ...props}: Props) => {
                 />
                 <MaterialTypeQuickAdd
                     types={types?.data ?? []}
+                    eventId={eventId}
                     onCreated={reloadTypes}
                     onPicked={type => formContext.setValue('materialType', type)}
                 />

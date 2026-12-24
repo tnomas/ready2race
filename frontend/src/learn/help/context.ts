@@ -67,6 +67,8 @@ export function contextSlug(path: string, search: ContextSearch, facts: ContextF
             return 'club-account'
         case 'personLink':
             return 'person-link'
+        case 'materialProviderClaim':
+            return 'material-answer'
         case 'dashboard':
             return 'first-steps'
         case 'structure':

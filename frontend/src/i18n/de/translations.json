@@ -3676,7 +3676,7 @@
       "description": "Eingeladene Anbieter nehmen an oder lehnen ab. Wer dabei ist, sagt Bedarf zu und legt Angebote an; Vereine fragen bei der Meldung an.",
       "uninviteNamed": "{{name}} ausladen",
       "uninviteTitle": "{{name}} ausladen?",
-      "uninviteInUse": "{{name}} hat schon Anfragen von Vereinen und kann deshalb nicht ausgeladen werden. Sollen keine neuen Anfragen mehr kommen, schließt der Anbieter in seinem Dashboard die Vergabe.",
+      "uninviteInUse": "{{name}} hat schon Anfragen von Vereinen und kann deshalb nicht ausgeladen werden. Sollen keine neuen Anfragen mehr kommen, schließen Sie die Vergabe unter „Bedarf und Angebote“.",
       "inviteSuccess": "Anbieter eingeladen",
       "inviteError": "Anbieter konnte nicht eingeladen werden",
       "uninviteSuccess": "{{name}} ausgeladen",
@@ -6045,7 +6045,8 @@
       "contactPhone": "Telefon",
       "note": "Notiz",
       "none": "Noch keine Anbieter angelegt.",
-      "hasUsers": "Dem Anbieter sind noch Konten zugeordnet. Bitte erst auf den Seiten dieser Konten die Anbieter-Zuordnung lösen, dann löschen."
+      "hasUsers": "Dem Anbieter sind noch Konten zugeordnet. Bitte erst auf den Seiten dieser Konten die Anbieter-Zuordnung lösen, dann löschen.",
+      "unconfirmed": "Noch nicht übernommen"
     },
     "type": {
       "type": "Materialart",
@@ -6128,7 +6129,8 @@
       "billingExportHint": "Bestätigte Anfragen je Verein als CSV für Excel. Summen gibt es, wo das Angebot einen Betrag je Tag trägt.",
       "closedByOrganizer": "Vergabe vom Ausrichter geschlossen",
       "decidedByOrganizer": "vom Ausrichter entschieden",
-      "assignedByOrganizer": "vom Ausrichter zugeteilt"
+      "assignedByOrganizer": "vom Ausrichter zugeteilt",
+      "subtitleRepresents": "{{name}} · Noch kein Konto verbunden: Sie vertreten den Anbieter, entscheiden und teilen zu"
     },
     "offer": {
       "offer": "Angebot",
@@ -6414,7 +6416,13 @@
       "offerTypeTaken": "Für diese Materialart gibt es bei diesem Anbieter schon einen Bedarf oder ein Angebot.",
       "invitationNotAccepted": "Die Einladung zu dieser Veranstaltung ist noch nicht angenommen oder wurde abgelehnt. Das geht erst nach der Annahme.",
       "invitationAnswered": "Die Einladung ist schon beantwortet. Bitte die Seite neu laden.",
-      "demandHasRequests": "Zu diesem Material haben Vereine schon angefragt; der Bedarf lässt sich nicht mehr zurückziehen. Sollen keine neuen Anfragen kommen, schließt der Anbieter die Vergabe."
+      "demandHasRequests": "Zu diesem Material haben Vereine schon angefragt; der Bedarf lässt sich nicht mehr zurückziehen. Sollen keine neuen Anfragen kommen, schließt der Anbieter die Vergabe.",
+      "providerNameTaken": "Einen Anbieter mit diesem Namen gibt es schon. Wählen Sie ihn in der Liste aus oder nehmen Sie einen anderen Namen.",
+      "providerClaimed": "Den Anbieter hat inzwischen jemand übernommen. Bitte die Seite neu laden.",
+      "contactMissing": "Beim Anbieter ist keine E-Mail-Adresse eingetragen.",
+      "mergeSameProvider": "Ein Anbieter lässt sich nicht mit sich selbst zusammenführen.",
+      "mergeSharedEvent": "Beide Anbieter sind an derselben Veranstaltung. Bitte dort zuerst einen von beiden ausladen.",
+      "mergeItemClash": "Beide Anbieter haben ein Stück gleicher Art und Nummer. Bitte zuerst eines umnummerieren oder löschen."
     },
     "number": {
       "team": "Meldungsnr. {{number}}",
@@ -6453,7 +6461,8 @@
         "declinedNote": "abgelehnt: {{note}}",
         "organizerNote": "Ausrichter: {{note}}",
         "providerNote": "Anbieter: {{note}}",
-        "noneReader": "Für diesen Anbieter ist noch nichts gemeldet oder angeboten."
+        "noneReader": "Für diesen Anbieter ist noch nichts gemeldet oder angeboten.",
+        "noneRepresented": "Legen Sie an, was dieser Anbieter für die Veranstaltung stellt. Erst dann können Vereine anfragen."
       },
       "events": {
         "current": "Laufend und kommend",
@@ -6533,7 +6542,86 @@
         "inviteHint": "Der Anbieter bekommt eine Mail und nimmt an oder lehnt ab. Bedarf können Sie sofort melden.",
         "answerHere": "Einladung beantworten",
         "messageOwn": "Ihre Nachricht: {{message}}"
+      },
+      "claim": {
+        "managed": "dabei, noch kein Konto verbunden",
+        "managedTitle": "Noch kein Konto verbunden",
+        "managedOrganizer": "Sie vertreten diesen Anbieter: Sie legen Angebote und Stücke an, entscheiden und teilen zu. Sobald der Kontakt den Anbieter übernimmt, pflegt er Angebote und Stücke selbst.",
+        "managedReader": "Der Ausrichter vertritt diesen Anbieter, bis der Kontakt ihn übernimmt.",
+        "sent": "Link zur Übernahme an {{email}}, gültig bis {{date}}",
+        "noLink": "Zurzeit gilt kein Link zur Übernahme.",
+        "send": "Link senden",
+        "resend": "Link erneut senden",
+        "withdraw": "Link zurückziehen",
+        "withdrawTitle": "Link zurückziehen?",
+        "withdrawConfirm": "Der Link an {{email}} wird ungültig. Sie vertreten den Anbieter weiter und können später einen neuen Link senden.",
+        "withdrawn": "Link zurückgezogen",
+        "sendTitle": "{{name}}: Link zur Übernahme senden",
+        "sendHint": "Der Kontakt bekommt eine Mail mit einem Link, der 14 Tage und einmal gilt. Ein früherer Link wird ungültig.",
+        "sentDone": "Link an {{email}} gesendet",
+        "tooMany": "Der Link ging eben schon mehrmals hinaus. Bitte in zehn Minuten noch einmal versuchen.",
+        "testEvent": "Aus einer Testveranstaltung geht keine Mail hinaus. Den Link senden Sie später von einer echten Veranstaltung."
+      },
+      "create": {
+        "open": "Neuen Anbieter anlegen",
+        "title": "Neuen Anbieter anlegen",
+        "submit": "Anlegen und einladen",
+        "hint": "Der Anbieter steht nicht in der Auswahl? Dann legen Sie ihn hier an.",
+        "hintNone": "Zurzeit gibt es keinen weiteren Anbieter zum Einladen. Legen Sie einen neuen an.",
+        "effect": "Der Kontakt bekommt eine Mail und übernimmt den Anbieter mit seinem Konto. Bis dahin sehen nur Sie und die Plattform den Anbieter, und Sie legen Angebote für ihn an."
+      },
+      "items": {
+        "title": "Stücke",
+        "hint": "Zuteilen lässt sich nur, was hier steht. Legen Sie jedes Boot und jedes Zubehörteil einzeln an.",
+        "named": "Nr. {{number}} {{label}}",
+        "add": "Stück anlegen",
+        "deleteNamed": "{{item}} löschen",
+        "deleteTitle": "{{item}} löschen?",
+        "deleteConfirm": "Das geht nur, solange das Stück nirgends zugeteilt ist."
       }
+    },
+    "claim": {
+      "title": "Materialanbieter übernehmen",
+      "loginHint": "Ein Ausrichter hat Sie als Kontakt eines Materialanbieters eingetragen. Melden Sie sich an, danach bestätigen Sie hier die Übernahme.",
+      "createdBy": "Angelegt von {{organizer}}",
+      "effect": "Ihr Konto wird diesem Anbieter zugeordnet. Sie pflegen dann Flotte und Angebote selbst, entscheiden über Anfragen und führen die Schadensakte. Andere Ausrichter können den Anbieter ab dann auch einladen.",
+      "submit": "Anbieter übernehmen",
+      "claimed": "Übernommen: Ihr Konto führt jetzt {{name}}.",
+      "toMaterial": "Zu meinen Veranstaltungen",
+      "loadError": "Der Link konnte nicht geprüft werden.",
+      "outcome": {
+        "notFound": "Dieser Link ist ungültig, abgelaufen oder schon eingelöst. Bitte den Ausrichter, ihn erneut zu senden.",
+        "accountHasProvider": "Ihr Konto führt schon einen anderen Anbieter. Der Betreiber der Plattform kann beide zusammenführen.",
+        "nameTaken": "Einen Anbieter mit diesem Namen gibt es inzwischen schon. Der Betreiber der Plattform kann beide zusammenführen.",
+        "unexpected": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal."
+      }
+    },
+    "merge": {
+      "action": "Zusammenführen",
+      "title": "{{source}} mit einem anderen Anbieter zusammenführen",
+      "hint": "{{source}} geht im gewählten Anbieter auf und verschwindet danach aus der Liste.",
+      "target": "Bleibender Anbieter",
+      "previewError": "Die Vorschau konnte nicht geladen werden.",
+      "moves": "Das wandert zu {{target}}:",
+      "contact": "Name, Kontakt und Notiz von {{source}} stehen danach in der Notiz.",
+      "openClaim": "Der offene Link zur Übernahme wird ungültig.",
+      "confirmsTarget": "{{target}} gilt danach als übernommen und ist für alle Ausrichter sichtbar.",
+      "sharedEvents": "So geht es nicht: Beide sind an denselben Veranstaltungen ({{events}}). Bitte dort zuerst einen von beiden ausladen.",
+      "clashingItems": "So geht es nicht: Beide haben Stücke gleicher Art und Nummer ({{items}}). Bitte zuerst umnummerieren oder löschen.",
+      "irreversible": "Das lässt sich nicht rückgängig machen. {{source}} gibt es danach nicht mehr.",
+      "done": "{{source}} ist jetzt Teil von {{target}}",
+      "items_one": "{{count}} Stück",
+      "items_other": "{{count}} Stücke",
+      "accounts_one": "{{count}} Konto",
+      "accounts_other": "{{count}} Konten",
+      "events_one": "{{count}} Einladung",
+      "events_other": "{{count}} Einladungen",
+      "offers_one": "{{count}} Angebot",
+      "offers_other": "{{count}} Angebote",
+      "requests_one": "{{count}} Anfrage",
+      "requests_other": "{{count}} Anfragen",
+      "types_one": "{{count}} eigene Materialart",
+      "types_other": "{{count}} eigene Materialarten"
     }
   },
   "apps": {
@@ -6934,9 +7022,9 @@
         "effect": "Was die Anbieter in dieser Veranstaltung anbieten und ob noch angefragt werden kann."
       },
       "providers": {
-        "effect": "Welche Anbieter Material für diese Veranstaltung anbieten."
+        "effect": "Welche Anbieter Material stellen: einladen oder neu anlegen."
       },
-      "roles": "Der Ausrichter meldet, was gebraucht wird. Der Anbieter sagt zu und entscheidet die Anfragen der Vereine.",
+      "roles": "Der Ausrichter meldet, was gebraucht wird, und der Anbieter sagt zu. Über die Anfragen der Vereine können beide entscheiden.",
       "closedNow": "Vereine können nicht mehr anfragen.",
       "openNow": "Vereine können bei der Meldung anfragen."
     },
@@ -7365,7 +7453,7 @@
       "accountsLead": "Konten gehören keinem Ausrichter: Ein Konto gibt es einmal, mit Rollen bei beliebig vielen Ausrichtern. Sie sehen alle Konten, die nicht nur an andere Ausrichter gebunden sind",
       "clubs": "Vereine und ihre Personen gibt es einmal; jeder Ausrichter nimmt Meldungen aus demselben Bestand an",
       "club": "Verein und Personen gibt es einmal; Sie melden damit zu Veranstaltungen jedes Ausrichters",
-      "material": "Anbieter, Materialarten und Stücke gibt es einmal; eine Veranstaltung lädt Anbieter ein",
+      "material": "Anbieter, Materialarten und Stücke gibt es einmal; eine Veranstaltung lädt Anbieter ein oder legt neue an",
       "system": "Mailserver und Erscheinungsbild gelten überall, wo ein Ausrichter nichts Eigenes festlegt",
       "organizers": "Jeder Ausrichter hat eigene Veranstaltungen, Vorlagen, Mitglieder und eine Einstiegsseite; keiner sieht die Daten eines anderen",
       "invoices": "Rechnungen aller Veranstaltungen; die Rechnungsnummern zählt der Ausrichter fortlaufend",
@@ -7392,7 +7480,7 @@
       "accounts": "Konten",
       "operators": "Betreiber und plattformweite Zuweisungen",
       "clubs": "Vereine und ihre Personen",
-      "material": "Materialanbieter und ihre Flotten: Materialarten und Stücke",
+      "material": "Materialanbieter und ihre Flotten: Materialarten und Stücke. Neue Anbieter legt auch eine Veranstaltung an",
       "organizers": "Ausrichter anlegen und benennen",
       "system": "Mailserver und Erscheinungsbild der Plattform"
     },

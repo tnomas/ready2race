@@ -127,7 +127,9 @@ const OffersSection = ({eventId, readOnlyNote}: {eventId: string; readOnlyNote: 
         party.ownProviderId !== undefined
             ? providers?.filter(p => p.materialProvider === party.ownProviderId)
             : providers
-    const actsForAny = (shown ?? []).some(p => actsForProvider(party, p.materialProvider))
+    const actsForAny = (shown ?? []).some(p =>
+        actsForProvider(party, p.materialProvider, p.managedByOrganizer),
+    )
     return (
         <SettingSection
             title={t('settings.sections.offers')}
@@ -167,8 +169,13 @@ const OffersSection = ({eventId, readOnlyNote}: {eventId: string; readOnlyNote: 
                                 key={provider.materialProvider}
                                 eventId={eventId}
                                 provider={provider}
-                                actsForProvider={actsForProvider(party, provider.materialProvider)}
+                                actsForProvider={actsForProvider(
+                                    party,
+                                    provider.materialProvider,
+                                    provider.managedByOrganizer,
+                                )}
                                 managesEvent={party.managesEvent}
+                                onlyOne={shown.length === 1}
                                 showName={party.ownProviderId === undefined}
                                 reload={reload}
                             />

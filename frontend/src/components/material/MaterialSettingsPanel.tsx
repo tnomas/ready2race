@@ -33,6 +33,7 @@ import MaterialOfferDecisionDialog from '@components/material/MaterialOfferDecis
 import {useMaterialDeleteError} from './useMaterialDeleteError.ts'
 import {materialErrorKey} from './materialErrors.ts'
 import MaterialInvitationAnswer from './MaterialInvitationAnswer.tsx'
+import RepresentedItems from './RepresentedItems.tsx'
 import {
     invitationAllows,
     invitationSentence,
@@ -50,6 +51,8 @@ type Props = {
     actsForProvider: boolean
     /** Richtet das Konto die Veranstaltung ein (Bedarf melden, Vergabe schließen)? */
     managesEvent: boolean
+    /** Ist es der einzige Anbieter der Ansicht? Nur dann trägt er die eine gefüllte Hauptaktion. */
+    onlyOne: boolean
     /** Den Namen des Anbieters als Zwischenzeile zeigen (Sicht des Ausrichters). */
     showName: boolean
     /** Lädt die Anbieter der Veranstaltung neu (Zustand der Vergabe). */
@@ -68,7 +71,8 @@ const MaterialSettingsPanel = ({
     eventId,
     provider,
     actsForProvider,
-    managesEvent,
+    managesEvent: arrangesEvent,
+    onlyOne,
     showName,
     reload,
 }: Props) => {
@@ -80,6 +84,8 @@ const MaterialSettingsPanel = ({
     const {confirmAction} = useConfirmation()
     const providerId = provider.materialProvider
     const allows = invitationAllows(provider.status)
+    // Wer den Anbieter vertritt, legt sein Angebot selbst an: Bedarf hätte niemanden, der zusagt.
+    const managesEvent = arrangesEvent && !provider.managedByOrganizer
     const worksAsProvider = actsForProvider && allows.providerWork
     const reportsDemand = managesEvent && allows.demand
 
@@ -207,8 +213,13 @@ const MaterialSettingsPanel = ({
 
     const actor = {actsForProvider, managesEvent, invitation: provider.status}
     const sorted = sortOffers(offers ?? [])
-    // Wer nur Bedarf meldet, hat „Bedarf melden“ als Hauptaktion; der Anbieter „Angebot anlegen“.
-    const demandIsMain = reportsDemand && !worksAsProvider
+    // Je Ansicht eine gefüllte Hauptaktion: Wartet Bedarf auf eine Antwort, ist es die oberste Zusage;
+    // sonst „Angebot anlegen“ des Anbieters bzw. „Bedarf melden“ des Ausrichters.
+    const firstWaiting = worksAsProvider
+        ? sorted.find(o => offerActions(o, actor).includes('accept'))?.id
+        : undefined
+    const offerIsMain = onlyOne && firstWaiting === undefined
+    const demandIsMain = onlyOne && reportsDemand && !worksAsProvider
     const answers = actsForProvider && provider.status === 'INVITED'
 
     return (
@@ -248,6 +259,18 @@ const MaterialSettingsPanel = ({
                     </Alert>
                 )
             )}
+            {provider.managedByOrganizer && (
+                <Alert severity={'info'} data-material-managed={providerId}>
+                    <Typography fontWeight={600}>
+                        {t('material.parties.claim.managedTitle')}
+                    </Typography>
+                    <Typography variant={'body2'}>
+                        {arrangesEvent
+                            ? t('material.parties.claim.managedOrganizer')
+                            : t('material.parties.claim.managedReader')}
+                    </Typography>
+                </Alert>
+            )}
             {provider.status === 'ACCEPTED' && (
                 <SettingRow
                     {...text('offers.requestsClosed')}
@@ -257,7 +280,7 @@ const MaterialSettingsPanel = ({
                     status={status}
                     value={checked ? t('settings.value.on') : t('settings.value.off')}
                     control={
-                        actsForProvider || managesEvent ? (
+                        actsForProvider || arrangesEvent ? (
                             <Switch
                                 checked={checked}
                                 disabled={submitting}
@@ -272,7 +295,7 @@ const MaterialSettingsPanel = ({
                 <Stack direction={'row'} gap={1} flexWrap={'wrap'}>
                     {worksAsProvider && (
                         <Button
-                            variant={'contained'}
+                            variant={offerIsMain ? 'contained' : 'outlined'}
                             startIcon={<AddIcon />}
                             onClick={() => administration.table.openDialog()}
                             sx={{cursor: 'pointer'}}>
@@ -306,7 +329,9 @@ const MaterialSettingsPanel = ({
                     title={t('material.parties.offer.none')}
                     description={
                         worksAsProvider
-                            ? t('material.parties.offer.noneProvider')
+                            ? provider.managedByOrganizer
+                                ? t('material.parties.offer.noneRepresented')
+                                : t('material.parties.offer.noneProvider')
                             : reportsDemand
                               ? t('material.parties.offer.noneOrganizer')
                               : t('material.parties.offer.noneReader')
@@ -366,7 +391,11 @@ const MaterialSettingsPanel = ({
                                     </Box>
                                     {actions.includes('accept') && (
                                         <Button
-                                            variant={'contained'}
+                                            variant={
+                                                onlyOne && offer.id === firstWaiting
+                                                    ? 'contained'
+                                                    : 'outlined'
+                                            }
                                             size={'small'}
                                             aria-label={t('material.parties.decision.acceptNamed', {
                                                 type,
@@ -469,6 +498,9 @@ const MaterialSettingsPanel = ({
                         })}
                     </Stack>
                 </Paper>
+            )}
+            {worksAsProvider && provider.managedByOrganizer && (
+                <RepresentedItems eventId={eventId} providerId={providerId} />
             )}
             {actsForProvider && (
                 <>

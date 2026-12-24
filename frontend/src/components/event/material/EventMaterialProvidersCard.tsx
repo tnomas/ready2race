@@ -1,6 +1,7 @@
 import {materialErrorKey} from '@components/material/materialErrors.ts'
-import {useState} from 'react'
+import {useMemo, useState} from 'react'
 import {
+    Alert,
     Box,
     Button,
     Chip,
@@ -16,10 +17,13 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material'
+import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
 import MaterialInvitationAnswer from '@components/material/MaterialInvitationAnswer.tsx'
 import {
     actsForProvider,
+    claimIsOpen,
+    claimSentence,
     invitationActions,
     invitationSentence,
 } from '@components/material/materialPartiesLogic.ts'
@@ -28,7 +32,11 @@ import {useFormatDate, useSentence} from '@components/material/useSentence.ts'
 import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
-import {useFeedback, useFetch} from '@utils/hooks.ts'
+import {EventMaterialProviderDto} from '@api/types.gen.ts'
+import {useEventSettings} from '@components/event/settings/eventSettingsContext.ts'
+import NewMaterialProviderDialog from './NewMaterialProviderDialog.tsx'
+import MaterialProviderClaimDialog from './MaterialProviderClaimDialog.tsx'
+import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {updateEventGlobal} from '@authorization/privileges.ts'
 import {
@@ -36,6 +44,7 @@ import {
     getEventMaterialProviders,
     inviteMaterialProvider,
     uninviteMaterialProvider,
+    withdrawMaterialProviderClaim,
 } from '@api/sdk.gen.ts'
 import {EmptyState, ErrorState, LoadingState, SectionHeader} from '@components/ui'
 
@@ -66,6 +75,9 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
     const [selectedProviderId, setSelectedProviderId] = useState('')
     const [message, setMessage] = useState('')
     const [busy, setBusy] = useState(false)
+    const {event} = useEventSettings()
+    const creation = useEntityAdministration(t('material.provider.provider'))
+    const [claimFor, setClaimFor] = useState<EventMaterialProviderDto | null>(null)
 
     const {
         data: invited,
@@ -73,8 +85,9 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
         error: invitedError,
         reload,
     } = useFetch(signal => getEventMaterialProviders({signal, path: {eventId}}), {
-        deps: [eventId],
+        deps: [eventId, creation.table.lastRequested],
     })
+    const now = useMemo(() => new Date(), [invited])
 
     const {data: allProviders, pending: allProvidersPending} = useFetch(
         signal => getEventMaterialProviderCandidates({signal, path: {eventId}}),
@@ -144,6 +157,35 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
         )
     }
 
+    const handleWithdrawClaim = (provider: EventMaterialProviderDto) =>
+        confirmAction(
+            async () => {
+                const {error} = await runRequest(setBusy, () =>
+                    withdrawMaterialProviderClaim({
+                        path: {eventId, providerId: provider.materialProvider},
+                    }),
+                )
+                if (isRequestNetworkError(error)) {
+                    feedback.error(t('common.error.network'))
+                } else if (error) {
+                    const key = materialErrorKey(error)
+                    feedback.error(t(key ?? 'common.error.unexpected'))
+                    reload()
+                } else {
+                    feedback.success(t('material.parties.claim.withdrawn'))
+                    reload()
+                }
+            },
+            {
+                title: t('material.parties.claim.withdrawTitle'),
+                content: t('material.parties.claim.withdrawConfirm', {
+                    email: provider.claimEmail ?? '',
+                }),
+                okText: t('material.parties.claim.withdraw'),
+                destructive: true,
+            },
+        )
+
     return (
         <Paper variant={'outlined'} sx={{p: {xs: 1.5, sm: 2}}}>
             <SectionHeader
@@ -172,6 +214,7 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
                             managesEvent: mayManage,
                         }
                         const actions = invitationActions(provider, actor)
+                        const claim = mayManage ? claimSentence(provider, now, formatDate) : null
                         return (
                             <Stack
                                 key={provider.materialProvider}
@@ -206,6 +249,14 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
                                             sx={{overflowWrap: 'anywhere'}}>
                                             {sentence.one(invitationSentence(provider, formatDate))}
                                         </Typography>
+                                        {claim && (
+                                            <Typography
+                                                variant={'body2'}
+                                                color={'text.secondary'}
+                                                sx={{overflowWrap: 'anywhere'}}>
+                                                {sentence.one(claim)}
+                                            </Typography>
+                                        )}
                                         {provider.message && provider.status !== 'ACCEPTED' && (
                                             <Typography
                                                 variant={'body2'}
@@ -277,6 +328,34 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
                                         </Tooltip>
                                     )}
                                 </Stack>
+                                {claim && !event.test && (
+                                    <Stack direction={'row'} gap={1} flexWrap={'wrap'}>
+                                        <Button
+                                            variant={'outlined'}
+                                            size={'small'}
+                                            disabled={busy}
+                                            onClick={() => setClaimFor(provider)}
+                                            sx={{cursor: 'pointer'}}>
+                                            {claimIsOpen(provider, now)
+                                                ? t('material.parties.claim.resend')
+                                                : t('material.parties.claim.send')}
+                                        </Button>
+                                        {claimIsOpen(provider, now) && (
+                                            <Button
+                                                size={'small'}
+                                                disabled={busy}
+                                                onClick={() => handleWithdrawClaim(provider)}
+                                                sx={{cursor: 'pointer'}}>
+                                                {t('material.parties.claim.withdraw')}
+                                            </Button>
+                                        )}
+                                    </Stack>
+                                )}
+                                {claim && event.test && (
+                                    <Alert severity={'info'}>
+                                        {t('material.parties.claim.testEvent')}
+                                    </Alert>
+                                )}
                                 {actions.includes('accept') && (
                                     <MaterialInvitationAnswer
                                         eventId={eventId}
@@ -292,7 +371,7 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
             ) : (
                 <EmptyState dense title={t('event.material.none')} />
             )}
-            {mayInvite && (
+            {mayInvite && availableProviders.length > 0 && (
                 <Stack spacing={1.5} sx={{mt: 2, maxWidth: 560}}>
                     <FormControl size={'small'}>
                         <InputLabel id={'event-material-provider-invite-label'}>
@@ -302,7 +381,7 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
                             labelId={'event-material-provider-invite-label'}
                             label={t('material.provider.provider')}
                             value={selectedProviderId}
-                            disabled={allProvidersPending || availableProviders.length === 0}
+                            disabled={allProvidersPending}
                             onChange={e => setSelectedProviderId(e.target.value)}>
                             {availableProviders.map(provider => (
                                 <MenuItem key={provider.id} value={provider.id}>
@@ -333,6 +412,37 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
                         </Button>
                     </Box>
                 </Stack>
+            )}
+            {mayInvite && allProviders !== null && (
+                <Stack spacing={1} sx={{mt: 3, maxWidth: 560}} alignItems={'flex-start'}>
+                    <Typography variant={'body2'} color={'text.secondary'}>
+                        {availableProviders.length > 0
+                            ? t('material.parties.create.hint')
+                            : t('material.parties.create.hintNone')}
+                    </Typography>
+                    <Button
+                        variant={availableProviders.length > 0 ? 'outlined' : 'contained'}
+                        startIcon={<AddIcon />}
+                        onClick={() => creation.table.openDialog()}
+                        sx={{cursor: 'pointer'}}>
+                        {t('material.parties.create.open')}
+                    </Button>
+                </Stack>
+            )}
+            {mayInvite && (
+                <>
+                    <NewMaterialProviderDialog
+                        eventId={eventId}
+                        testEvent={event.test === true}
+                        {...creation.dialog}
+                    />
+                    <MaterialProviderClaimDialog
+                        eventId={eventId}
+                        provider={claimFor}
+                        onClose={() => setClaimFor(null)}
+                        onSent={reload}
+                    />
+                </>
             )}
         </Paper>
     )

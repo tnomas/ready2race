@@ -281,6 +281,7 @@ const MaterialRequestsPanel = ({eventId, providerId, overview, canWrite, reload}
                                     request.status === 'REQUESTED'
                                 }
                                 canWrite={canWrite}
+                                quiet={selectableIds.length > 1}
                                 selected={!deselected.has(request.id)}
                                 onToggleSelected={() => toggleOne(request.id)}
                                 busy={rowBusy === request.id || bulkBusy}
@@ -357,6 +358,8 @@ type RowProps = {
     onToggleSelected: () => void
     busy: boolean
     canWrite: boolean
+    /** Über der Liste steht schon die gefüllte Sammelaktion; die Zeile bleibt dann leiser. */
+    quiet: boolean
     onDecision: (decision: RequestDecision) => void
 }
 
@@ -374,6 +377,7 @@ const RequestRow = ({
     onToggleSelected,
     busy,
     canWrite,
+    quiet,
     onDecision,
 }: RowProps) => {
     const {t} = useTranslation()
@@ -461,7 +465,7 @@ const RequestRow = ({
             <Stack direction={'row'} alignItems={'center'} gap={0.5} sx={{flexShrink: 0}}>
                 {primary && (
                     <Button
-                        variant={'contained'}
+                        variant={quiet ? 'outlined' : 'contained'}
                         size={'small'}
                         disabled={busy}
                         onClick={() => onDecision(primary)}

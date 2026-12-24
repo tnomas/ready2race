@@ -86,15 +86,17 @@ const MaterialDashboardPage = () => {
             <PageHeader
                 title={title}
                 subtitle={
-                    actingAs === 'ORGANIZER'
-                        ? t('material.dashboard.subtitleOrganizer', {name: provider?.name ?? '…'})
-                        : actingAs === undefined && providerId !== undefined
-                          ? t('material.dashboard.subtitleReadOnly', {
-                                name: provider?.name ?? '…',
-                            })
-                          : provider?.name
-                          ? t('material.dashboard.subtitleProvider', {name: provider.name})
-                          : t('material.dashboard.subtitle')
+                    actingAs === 'ORGANIZER' && provider?.managedByOrganizer
+                        ? t('material.dashboard.subtitleRepresents', {name: provider.name})
+                        : actingAs === 'ORGANIZER'
+                          ? t('material.dashboard.subtitleOrganizer', {name: provider?.name ?? '…'})
+                          : actingAs === undefined && providerId !== undefined
+                            ? t('material.dashboard.subtitleReadOnly', {
+                                  name: provider?.name ?? '…',
+                              })
+                            : provider?.name
+                              ? t('material.dashboard.subtitleProvider', {name: provider.name})
+                              : t('material.dashboard.subtitle')
                 }
                 meta={
                     (switchable || overview !== undefined) && (

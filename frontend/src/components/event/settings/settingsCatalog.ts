@@ -92,7 +92,7 @@ export const SETTINGS_CATALOG = [
         section: 'providers',
         labelKey: 'settings.sections.providers',
         effectKey: 'settings.material.providers.effect',
-        keywords: ['Materialanbieter', 'Verleiher', 'einladen', 'Bootsverleih'],
+        keywords: ['Materialanbieter', 'Verleiher', 'einladen', 'anlegen', 'Bootsverleih'],
     },
     {
         id: 'team.team',

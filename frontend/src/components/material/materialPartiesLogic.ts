@@ -66,9 +66,19 @@ export type MaterialParty = {
     ownProviderId: string | undefined
 }
 
-/** Schreibt das Konto für den Anbieter (Angebote, Vergabe, Entscheidung, Zuteilung, Schäden)? */
-export const actsForProvider = (party: MaterialParty, providerId: string): boolean =>
-    party.updatesMaterialGlobal || (party.updatesMaterialOwn && party.ownProviderId === providerId)
+/**
+ * Schreibt das Konto für den Anbieter (Angebote, Stücke)? Der Anbieter selbst und der Betreiber – und
+ * der Ausrichter, solange er ihn vertritt (`managedByOrganizer`): von ihm angelegt, noch von keinem
+ * Konto übernommen.
+ */
+export const actsForProvider = (
+    party: MaterialParty,
+    providerId: string,
+    managedByOrganizer = false,
+): boolean =>
+    party.updatesMaterialGlobal ||
+    (party.updatesMaterialOwn && party.ownProviderId === providerId) ||
+    (managedByOrganizer && party.managesEvent)
 
 /**
  * Als wer das Konto an der Veranstaltung über Anfragen entscheidet, Stücke zuteilt und die Vergabe
@@ -98,7 +108,8 @@ export const actedByOrganizer = (by: 'PROVIDER' | 'ORGANIZER' | undefined): bool
 
 // --- Einladung -----------------------------------------------------------------------------------
 
-type InvitationFacts = Pick<EventMaterialProviderDto, 'status' | 'invitedAt' | 'responseNote'>
+type InvitationFacts = Pick<EventMaterialProviderDto, 'status' | 'invitedAt' | 'responseNote'> &
+    Partial<Pick<EventMaterialProviderDto, 'managedByOrganizer'>>
 
 /**
  * Der Zustand der Einladung in Worten: „eingeladen am 22.12.2026, noch keine Antwort“, „dabei“,
@@ -108,6 +119,9 @@ export const invitationSentence = (
     provider: InvitationFacts,
     formatDate: (iso: string) => string,
 ): Sentence => {
+    if (provider.managedByOrganizer && provider.status === 'ACCEPTED') {
+        return {key: 'material.parties.claim.managed'}
+    }
     if (provider.status === 'INVITED') {
         return {
             key: 'material.parties.invitation.invited',
@@ -122,6 +136,38 @@ export const invitationSentence = (
     }
     return {key: 'material.parties.invitation.accepted'}
 }
+
+/**
+ * Der Übernahme-Link eines vertretenen Anbieters in Worten: wohin er ging und bis wann er gilt, oder
+ * dass keiner gilt. `null`: Es gibt nichts zu übernehmen, oder das Konto richtet hier nichts ein
+ * (der Server nennt ihm die Adresse nicht).
+ */
+export const claimSentence = (
+    provider: Pick<
+        EventMaterialProviderDto,
+        'managedByOrganizer' | 'claimEmail' | 'claimExpiresAt'
+    >,
+    now: Date,
+    formatDate: (iso: string) => string,
+): Sentence | null => {
+    if (!provider.managedByOrganizer) return null
+    if (claimIsOpen(provider, now)) {
+        return {
+            key: 'material.parties.claim.sent',
+            values: {
+                email: provider.claimEmail ?? '',
+                date: formatDate(provider.claimExpiresAt ?? ''),
+            },
+        }
+    }
+    return {key: 'material.parties.claim.noLink'}
+}
+
+/** Gilt gerade ein verschickter Übernahme-Link? */
+export const claimIsOpen = (
+    provider: Pick<EventMaterialProviderDto, 'claimExpiresAt'>,
+    now: Date,
+): boolean => provider.claimExpiresAt != null && new Date(provider.claimExpiresAt) > now
 
 /** Was jemand an einer Einladung tun kann. */
 export type InvitationAction =

@@ -137,6 +137,9 @@ const EventRegistrationCreatePage = lazyPage(
 )
 const AcceptInvitationPage = lazyPage(() => import('./pages/user/AcceptInvitationPage.tsx'))
 const ConfirmPersonLinkPage = lazyPage(() => import('./pages/user/ConfirmPersonLinkPage.tsx'))
+const ClaimMaterialProviderPage = lazyPage(
+    () => import('./pages/material/ClaimMaterialProviderPage.tsx'),
+)
 const Dashboard = lazyPage(() => import('./pages/Dashboard.tsx'))
 const OrganizerLandingPage = lazyPage(() => import('./pages/organizer/OrganizerLandingPage.tsx'))
 const OrganizerSettingsPage = lazyPage(() => import('./pages/organizer/OrganizerSettingsPage.tsx'))
@@ -366,6 +369,12 @@ export const personLinkTokenRoute = createRoute({
     getParentRoute: () => mainLayoutRoute,
     path: 'personLink/$linkToken',
     component: ConfirmPersonLinkPage,
+})
+
+export const materialProviderClaimRoute = createRoute({
+    getParentRoute: () => mainLayoutRoute,
+    path: 'materialProviderClaim/$claimToken',
+    component: ClaimMaterialProviderPage,
 })
 
 export const registrationRoute = createRoute({
@@ -698,7 +707,8 @@ export const eventRegisterIndexRoute = createRoute({
     }),
     beforeLoad: ({context, location, search}) => {
         checkAuth(context, location)
-        const forClub = search.club !== undefined && context.checkPrivilege(updateRegistrationGlobal)
+        const forClub =
+            search.club !== undefined && context.checkPrivilege(updateRegistrationGlobal)
         if (!forClub && !canRegisterClub(context)) {
             throw redirect({to: '..'})
         }
@@ -1583,6 +1593,7 @@ const routeTree = rootRoute.addChildren([
         rolesRoute,
         invitationTokenRoute,
         personLinkTokenRoute,
+        materialProviderClaimRoute,
         registrationRoute.addChildren([registrationIndexRoute, registrationTokenRoute]),
         resetPasswordRoute.addChildren([resetPasswordIndexRoute, resetPasswordTokenRoute]),
         clubsRoute.addChildren([clubsIndexRoute, clubRoute.addChildren([clubIndexRoute])]),

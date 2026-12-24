@@ -3676,7 +3676,7 @@
       "description": "Invited providers accept or decline. Those taking part confirm demand and create offers; clubs request during registration.",
       "uninviteNamed": "Uninvite {{name}}",
       "uninviteTitle": "Uninvite {{name}}?",
-      "uninviteInUse": "{{name}} already has requests from clubs and therefore cannot be uninvited. To stop new requests, the provider closes requests in its dashboard.",
+      "uninviteInUse": "{{name}} already has requests from clubs and therefore cannot be uninvited. If no new requests should come in, close requests under “Demand and offers”.",
       "inviteSuccess": "Provider invited",
       "inviteError": "Provider could not be invited",
       "uninviteSuccess": "{{name}} uninvited",
@@ -6046,7 +6046,8 @@
       "contactPhone": "Phone",
       "note": "Note",
       "none": "No providers created yet.",
-      "hasUsers": "Accounts are still assigned to this provider. Remove the provider assignment on those accounts first, then delete."
+      "hasUsers": "Accounts are still assigned to this provider. Remove the provider assignment on those accounts first, then delete.",
+      "unconfirmed": "Not taken over yet"
     },
     "type": {
       "type": "Equipment type",
@@ -6129,7 +6130,8 @@
       "billingExportHint": "Confirmed requests per club as CSV for Excel. Totals appear where the offer carries an amount per day.",
       "closedByOrganizer": "Allocation closed by the organiser",
       "decidedByOrganizer": "decided by the organiser",
-      "assignedByOrganizer": "assigned by the organiser"
+      "assignedByOrganizer": "assigned by the organiser",
+      "subtitleRepresents": "{{name}} · No account connected yet: you represent the provider, decide and assign"
     },
     "offer": {
       "offer": "Offer",
@@ -6415,7 +6417,13 @@
       "offerTypeTaken": "This provider already has a demand or an offer for this equipment type.",
       "invitationNotAccepted": "The invitation to this event has not been accepted yet or was declined. This is only possible after accepting.",
       "invitationAnswered": "The invitation has already been answered. Please reload the page.",
-      "demandHasRequests": "Clubs have already requested this equipment; the demand can no longer be withdrawn. If no new requests should come in, the provider closes the allocation."
+      "demandHasRequests": "Clubs have already requested this equipment; the demand can no longer be withdrawn. If no new requests should come in, the provider closes the allocation.",
+      "providerNameTaken": "A provider with this name already exists. Select it from the list or use a different name.",
+      "providerClaimed": "Someone has taken over the provider in the meantime. Please reload the page.",
+      "contactMissing": "No email address is stored for the provider.",
+      "mergeSameProvider": "A provider cannot be merged with itself.",
+      "mergeSharedEvent": "Both providers are part of the same event. Please uninvite one of them there first.",
+      "mergeItemClash": "Both providers have an item of the same type and number. Please renumber or delete one of them first."
     },
     "number": {
       "team": "Entry no. {{number}}",
@@ -6454,7 +6462,8 @@
         "declinedNote": "declined: {{note}}",
         "organizerNote": "Organiser: {{note}}",
         "providerNote": "Provider: {{note}}",
-        "noneReader": "Nothing has been requested from or offered by this provider yet."
+        "noneReader": "Nothing has been requested from or offered by this provider yet.",
+        "noneRepresented": "Add what this provider supplies for the event. Only then can clubs request it."
       },
       "events": {
         "current": "Running and upcoming",
@@ -6534,7 +6543,86 @@
         "inviteHint": "The provider receives an email and accepts or declines. You can report demand right away.",
         "answerHere": "Answer invitation",
         "messageOwn": "Your message: {{message}}"
+      },
+      "claim": {
+        "managed": "taking part, no account connected yet",
+        "managedTitle": "No account connected yet",
+        "managedOrganizer": "You represent this provider: you add offers and items, decide on requests and assign material. Once the contact takes over the provider, they maintain offers and items themselves.",
+        "managedReader": "The organizer represents this provider until the contact takes it over.",
+        "sent": "Takeover link sent to {{email}}, valid until {{date}}",
+        "noLink": "There is currently no valid takeover link.",
+        "send": "Send link",
+        "resend": "Resend link",
+        "withdraw": "Withdraw link",
+        "withdrawTitle": "Withdraw link?",
+        "withdrawConfirm": "The link sent to {{email}} becomes invalid. You keep representing the provider and can send a new link later.",
+        "withdrawn": "Link withdrawn",
+        "sendTitle": "{{name}}: send takeover link",
+        "sendHint": "The contact receives an email with a link that is valid once and for 14 days. An earlier link becomes invalid.",
+        "sentDone": "Link sent to {{email}}",
+        "tooMany": "The link was just sent several times. Please try again in ten minutes.",
+        "testEvent": "No email is sent from a test event. Send the link later from a real event."
+      },
+      "create": {
+        "open": "Add new provider",
+        "title": "Add new provider",
+        "submit": "Add and invite",
+        "hint": "The provider is not in the list? Then add it here.",
+        "hintNone": "There is currently no other provider to invite. Add a new one.",
+        "effect": "The contact receives an email and takes over the provider with their account. Until then only you and the platform see the provider, and you add offers on its behalf."
+      },
+      "items": {
+        "title": "Items",
+        "hint": "Only what is listed here can be assigned. Add every boat and every accessory individually.",
+        "named": "No. {{number}} {{label}}",
+        "add": "Add item",
+        "deleteNamed": "Delete {{item}}",
+        "deleteTitle": "Delete {{item}}?",
+        "deleteConfirm": "This is only possible while the item is not assigned anywhere."
       }
+    },
+    "claim": {
+      "title": "Take over material provider",
+      "loginHint": "An organizer has named you as the contact of a material provider. Sign in, then confirm the takeover here.",
+      "createdBy": "Added by {{organizer}}",
+      "effect": "Your account will be linked to this provider. You then maintain fleet and offers yourself, decide on requests and keep the damage record. Other organizers can then invite the provider as well.",
+      "submit": "Take over provider",
+      "claimed": "Taken over: your account now runs {{name}}.",
+      "toMaterial": "To my events",
+      "loadError": "The link could not be checked.",
+      "outcome": {
+        "notFound": "This link is invalid, expired or already used. Please ask the organizer to send it again.",
+        "accountHasProvider": "Your account already runs another provider. The platform operator can merge the two.",
+        "nameTaken": "A provider with this name already exists in the meantime. The platform operator can merge the two.",
+        "unexpected": "That did not work. Please try again later."
+      }
+    },
+    "merge": {
+      "action": "Merge",
+      "title": "Merge {{source}} with another provider",
+      "hint": "{{source}} is absorbed by the selected provider and then disappears from the list.",
+      "target": "Remaining provider",
+      "previewError": "The preview could not be loaded.",
+      "moves": "This moves to {{target}}:",
+      "contact": "Name, contact and note of {{source}} are kept in the note.",
+      "openClaim": "The open takeover link becomes invalid.",
+      "confirmsTarget": "{{target}} then counts as taken over and is visible to all organizers.",
+      "sharedEvents": "This is not possible: both are part of the same events ({{events}}). Please uninvite one of them there first.",
+      "clashingItems": "This is not possible: both have items of the same type and number ({{items}}). Please renumber or delete them first.",
+      "irreversible": "This cannot be undone. {{source}} will no longer exist.",
+      "done": "{{source}} is now part of {{target}}",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "accounts_one": "{{count}} account",
+      "accounts_other": "{{count}} accounts",
+      "events_one": "{{count}} invitation",
+      "events_other": "{{count}} invitations",
+      "offers_one": "{{count}} offer",
+      "offers_other": "{{count}} offers",
+      "requests_one": "{{count}} request",
+      "requests_other": "{{count}} requests",
+      "types_one": "{{count}} own equipment type",
+      "types_other": "{{count}} own equipment types"
     }
   },
   "apps": {
@@ -6935,9 +7023,9 @@
         "effect": "What the providers offer at this event and whether requests are still possible."
       },
       "providers": {
-        "effect": "Which providers offer equipment for this event."
+        "effect": "Which providers supply equipment: invite them or add new ones."
       },
-      "roles": "The organizer reports what is needed. The provider confirms and decides the clubs' requests.",
+      "roles": "The organizer reports what is needed and the provider confirms. Both can decide the clubs' requests.",
       "closedNow": "Clubs can no longer send requests.",
       "openNow": "Clubs can send requests when registering."
     },
@@ -7366,7 +7454,7 @@
       "accountsLead": "Accounts belong to no organizer: an account exists once, with roles at any number of organizers. You see every account that is not tied to other organizers only",
       "clubs": "Clubs and their people exist once; every organizer takes entries from the same records",
       "club": "Club and people exist once; you use them to enter events of any organizer",
-      "material": "Providers, equipment types and items exist once; an event invites providers",
+      "material": "Providers, equipment types and items exist once; an event invites providers or adds new ones",
       "system": "Mail server and appearance apply wherever an organizer has not set its own",
       "organizers": "Each organizer has its own events, templates, members and entry page; none sees another's data",
       "invoices": "Invoices of all events; the organizer counts invoice numbers consecutively",
@@ -7393,7 +7481,7 @@
       "accounts": "Accounts",
       "operators": "Operators and platform-wide assignments",
       "clubs": "Clubs and their people",
-      "material": "Equipment providers and their fleets: equipment types and items",
+      "material": "Equipment providers and their fleets: equipment types and items. An event can also add new providers",
       "organizers": "Create and name organizers",
       "system": "Mail server and appearance of the platform"
     },
