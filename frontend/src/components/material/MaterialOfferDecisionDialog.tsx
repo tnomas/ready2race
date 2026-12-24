@@ -121,15 +121,15 @@ const MaterialOfferDecisionDialog = ({eventId, providerId, accept, ...props}: Pr
                         />
                         <FormInputText name="priceText" label={t('material.offer.priceText')} />
                         <FormInputText
-                                    name="pricePerDay"
-                                    label={t('material.offer.pricePerDay')}
-                                    helperText={t('material.offer.pricePerDayHint')}
-                                    rules={{
-                                        pattern: {
-                                            value: AMOUNT_PATTERN,
-                                            message: t('material.offer.pricePerDayInvalid'),
-                                        },
-                                    }}
+                            name="pricePerDay"
+                            label={t('material.offer.pricePerDay')}
+                            helperText={t('material.offer.pricePerDayHint')}
+                            rules={{
+                                pattern: {
+                                    value: AMOUNT_PATTERN,
+                                    message: t('material.offer.pricePerDayInvalid'),
+                                },
+                            }}
                         />
                         <FormInputNumber
                             name="changeoverMinutes"

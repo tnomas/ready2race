@@ -47,8 +47,8 @@ const MaterialProviderTable = ({onMerge, ...props}: Props) => {
                 minWidth: 220,
                 flex: 1,
                 renderCell: ({row}) => (
-                    <Stack direction={'row'} gap={1} alignItems={'center'} sx={{height: '100%'}}>
-                        {row.name}
+                    <Stack gap={0.5} alignItems={'flex-start'} sx={{py: 1}}>
+                        <span>{row.name}</span>
                         {row.unconfirmed && (
                             <Chip
                                 size={'small'}

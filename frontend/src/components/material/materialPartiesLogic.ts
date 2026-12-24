@@ -243,8 +243,8 @@ export const offerState = (offer: Pick<MaterialOfferDto, 'status' | 'origin'>): 
 
 /**
  * Der Zustand einer Zeile in Worten, gereiht mit „ · “: „Bedarf: 8 Stück · wartet auf Zusage“,
- * „zugesagt: 6 von 8 gewünschten · 55 € pro Tag · Wechselzeit 20 min“, „eigenes Angebot des
- * Anbieters: 5 Stück · …“, „abgelehnt: …“. Preis und Wechselzeit nennt nur, was Vereine anfragen
+ * „zugesagt: 6 von 8 gewünschten · 55 € pro Tag · Wechselzeit 20 min“, „angeboten:
+ * 5 Stück · …“, „abgelehnt: …“. Preis und Wechselzeit nennt nur, was Vereine anfragen
  * können.
  */
 export const offerSentence = (offer: OfferFacts): Sentence[] => {

@@ -33,13 +33,13 @@ import {useTranslation} from 'react-i18next'
 import {useUser} from '@contexts/user/UserContext.ts'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {EventMaterialProviderDto} from '@api/types.gen.ts'
-import {useEventSettings} from '@components/event/settings/eventSettingsContext.ts'
 import NewMaterialProviderDialog from './NewMaterialProviderDialog.tsx'
 import MaterialProviderClaimDialog from './MaterialProviderClaimDialog.tsx'
 import {useEntityAdministration, useFeedback, useFetch} from '@utils/hooks.ts'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 import {updateEventGlobal} from '@authorization/privileges.ts'
 import {
+    getEvent,
     getEventMaterialProviderCandidates,
     getEventMaterialProviders,
     inviteMaterialProvider,
@@ -75,7 +75,10 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
     const [selectedProviderId, setSelectedProviderId] = useState('')
     const [message, setMessage] = useState('')
     const [busy, setBusy] = useState(false)
-    const {event} = useEventSettings()
+    const {data: event} = useFetch(signal => getEvent({signal, path: {eventId}}), {
+        deps: [eventId],
+    })
+    const testEvent = event?.test === true
     const creation = useEntityAdministration(t('material.provider.provider'))
     const [claimFor, setClaimFor] = useState<EventMaterialProviderDto | null>(null)
 
@@ -328,7 +331,7 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
                                         </Tooltip>
                                     )}
                                 </Stack>
-                                {claim && !event.test && (
+                                {claim && !testEvent && (
                                     <Stack direction={'row'} gap={1} flexWrap={'wrap'}>
                                         <Button
                                             variant={'outlined'}
@@ -351,7 +354,7 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
                                         )}
                                     </Stack>
                                 )}
-                                {claim && event.test && (
+                                {claim && testEvent && (
                                     <Alert severity={'info'}>
                                         {t('material.parties.claim.testEvent')}
                                     </Alert>
@@ -433,7 +436,7 @@ const EventMaterialProvidersCard = ({eventId}: Props) => {
                 <>
                     <NewMaterialProviderDialog
                         eventId={eventId}
-                        testEvent={event.test === true}
+                        testEvent={testEvent}
                         {...creation.dialog}
                     />
                     <MaterialProviderClaimDialog

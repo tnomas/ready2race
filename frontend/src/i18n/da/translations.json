@@ -6442,7 +6442,7 @@
         "closed": "Tildeling lukket"
       },
       "offer": {
-        "own": "udbyderens eget tilbud: {{count}} stk.",
+        "own": "tilbudt: {{count}} stk.",
         "add": "Opret tilbud",
         "none": "Endnu intet behov og ingen tilbud",
         "noneProvider": "Opret det materiel, De tilbyder til dette arrangement. Først derefter kan klubber sende forespørgsler.",

@@ -6442,7 +6442,7 @@
         "closed": "Allocation closed"
       },
       "offer": {
-        "own": "provider's own offer: {{count}} items",
+        "own": "offered: {{count}} items",
         "add": "Add offer",
         "none": "No demand and no offers yet",
         "noneProvider": "Add the equipment you offer for this event. Only then can clubs send requests.",

@@ -6441,7 +6441,7 @@
         "closed": "Vergabe geschlossen"
       },
       "offer": {
-        "own": "eigenes Angebot des Anbieters: {{count}} Stück",
+        "own": "angeboten: {{count}} Stück",
         "add": "Angebot anlegen",
         "none": "Noch kein Bedarf und keine Angebote",
         "noneProvider": "Legen Sie an, welches Material Sie für diese Veranstaltung anbieten. Erst dann können Vereine anfragen.",
@@ -6590,7 +6590,7 @@
       "toMaterial": "Zu meinen Veranstaltungen",
       "loadError": "Der Link konnte nicht geprüft werden.",
       "outcome": {
-        "notFound": "Dieser Link ist ungültig, abgelaufen oder schon eingelöst. Bitte den Ausrichter, ihn erneut zu senden.",
+        "notFound": "Dieser Link ist ungültig, abgelaufen oder schon eingelöst. Bitten Sie den Ausrichter, ihn erneut zu senden.",
         "accountHasProvider": "Ihr Konto führt schon einen anderen Anbieter. Der Betreiber der Plattform kann beide zusammenführen.",
         "nameTaken": "Einen Anbieter mit diesem Namen gibt es inzwischen schon. Der Betreiber der Plattform kann beide zusammenführen.",
         "unexpected": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal."

@@ -49,10 +49,10 @@ const MaterialDemandDialog = ({
         data: types,
         pending,
         reload: reloadTypes,
-    } = useFetch(
-        signal => getMaterialTypes({signal, query: {limit: 200, event: eventId}}),
-        {preCondition: () => props.dialogIsOpen, deps: [props.dialogIsOpen, eventId]},
-    )
+    } = useFetch(signal => getMaterialTypes({signal, query: {limit: 200, event: eventId}}), {
+        preCondition: () => props.dialogIsOpen,
+        deps: [props.dialogIsOpen, eventId],
+    })
     const typeOptions: AutocompleteOption[] =
         types?.data
             .filter(dto => dto.id === entity?.materialType || !takenTypeIds.includes(dto.id))
