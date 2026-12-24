@@ -187,7 +187,9 @@ class AppRightsMatrixTest {
                 // Materialarten lesen (ADR-0142); dazu die eine Stelle, die den Ausrichter an seiner Veranstaltung
                 // entscheiden, zuteilen und die Vergabe schließen lässt (`authenticateActing`, Stufe 4), und der
                 // Katalog der Materialarten, in dem auch der Ausrichter anlegt (`typeWriters`, `typeActor`).
-                "material/boundary/material.kt" to 11,
+                // Neuer Anbieter durch den Ausrichter: anlegen, Übernahme-Link senden und zurückziehen, und wer
+                // dessen Kontaktadresse sieht.
+                "material/boundary/material.kt" to 15,
                 "eventDocumentType/boundary/eventDocumentType.kt" to 1,
                 // Veranstaltung einrichten: PUT /event/{id}/setup und die Rückfrage vor dem Abschalten
                 // einer App (GET /event/{id}/appUsage, ADR-0125).

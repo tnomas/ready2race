@@ -1921,6 +1921,13 @@ export type ErrorCode =
     | 'MATERIAL_PHOTO_TOO_LARGE'
     | 'MATERIAL_PHOTO_INVALID_TYPE'
     | 'MATERIAL_PROVIDER_HAS_USERS'
+    | 'MATERIAL_PROVIDER_CLAIM_INVALID'
+    | 'MATERIAL_ACCOUNT_HAS_PROVIDER'
+    | 'MATERIAL_PROVIDER_CLAIMED'
+    | 'MATERIAL_PROVIDER_CONTACT_MISSING'
+    | 'MATERIAL_MERGE_SAME_PROVIDER'
+    | 'MATERIAL_MERGE_SHARED_EVENT'
+    | 'MATERIAL_MERGE_ITEM_CLASH'
     | 'MATERIAL_PROVIDER_IN_USE'
     | 'MATERIAL_TYPE_IN_USE'
     | 'MATERIAL_ITEM_IN_USE'
@@ -2200,6 +2207,18 @@ export type EventMaterialProviderDto = {
      * Notiz des Anbieters zu seiner Antwort.
      */
     responseNote?: string
+    /**
+     * Der Ausrichter hat den Anbieter angelegt, und der Kontakt hat ihn noch nicht übernommen: Bis dahin vertritt ihn der Ausrichter.
+     */
+    managedByOrganizer: boolean
+    /**
+     * Kontaktadresse für den Übernahme-Link; nur mit UPDATE EVENT und solange der Ausrichter vertritt.
+     */
+    claimEmail?: string
+    /**
+     * Bis wann der zuletzt verschickte Link gilt; fehlt ohne offenen Link.
+     */
+    claimExpiresAt?: string
 }
 
 /**
@@ -3786,10 +3805,41 @@ export type MaterialOverviewRequestDto = {
  */
 export type MaterialParty = 'PROVIDER' | 'ORGANIZER'
 
+export type MaterialProviderByOrganizerRequest = {
+    name: string
+    contactName?: string
+    contactEmail: string
+    contactPhone?: string
+    /**
+     * Text des Ausrichters zur Einladung.
+     */
+    message?: string
+    callbackUrl: string
+    language: EmailLanguage
+}
+
 export type MaterialProviderCandidateDto = {
     id: string
     name: string
     invited: boolean
+}
+
+export type MaterialProviderClaimDto = {
+    providerName: string
+    /**
+     * Der Ausrichter
+     */
+    organizerName?: string
+    expiresAt: string
+}
+
+export type MaterialProviderClaimSendRequest = {
+    callbackUrl: string
+    language: EmailLanguage
+    /**
+     * Berichtigte Kontaktadresse; fehlt sie
+     */
+    contactEmail?: string
 }
 
 export type MaterialProviderDto = {
@@ -3799,6 +3849,10 @@ export type MaterialProviderDto = {
     contactEmail?: string
     contactPhone?: string
     note?: string
+    /**
+     * Von einem Ausrichter angelegt und vom Kontakt noch nicht übernommen; nur dieser Ausrichter und die Betreiber sehen ihn.
+     */
+    unconfirmed: boolean
 }
 
 /**
@@ -3828,6 +3882,37 @@ export type MaterialProviderEventDto = {
      * Name des Ausrichters der Veranstaltung.
      */
     organizerName?: string
+}
+
+export type MaterialProviderMergePreviewDto = {
+    sourceName: string
+    targetName: string
+    items: number
+    accounts: number
+    events: number
+    offers: number
+    requests: number
+    materialTypes: number
+    /**
+     * Ein offener Übernahme-Link der Quelle erlischt.
+     */
+    openClaim: boolean
+    /**
+     * Das Ziel vertritt noch ein Ausrichter und gilt danach als bestätigt.
+     */
+    confirmsTarget: boolean
+    /**
+     * Veranstaltungen, zu denen beide eingeladen sind; verhindert das Zusammenführen.
+     */
+    sharedEvents: Array<string>
+    /**
+     * Stücke gleicher Art und Nummer bei beiden; verhindert das Zusammenführen.
+     */
+    clashingItems: Array<string>
+}
+
+export type MaterialProviderMergeRequest = {
+    into: string
 }
 
 export type MaterialProviderRequest = {
@@ -9559,6 +9644,20 @@ export type GetEventMaterialProvidersResponse = Array<EventMaterialProviderDto>
 
 export type GetEventMaterialProvidersError = BadRequestError | ApiError
 
+export type AddMaterialProviderByOrganizerData = {
+    body: MaterialProviderByOrganizerRequest
+    path: {
+        eventId: string
+    }
+}
+
+export type AddMaterialProviderByOrganizerResponse = string
+
+export type AddMaterialProviderByOrganizerError =
+    | BadRequestError
+    | ApiError
+    | UnprocessableEntityError
+
 export type GetEventMaterialProviderCandidatesData = {
     path: {
         eventId: string
@@ -9591,6 +9690,29 @@ export type UninviteMaterialProviderData = {
 export type UninviteMaterialProviderResponse = void
 
 export type UninviteMaterialProviderError = BadRequestError | ApiError
+
+export type SendMaterialProviderClaimData = {
+    body: MaterialProviderClaimSendRequest
+    path: {
+        eventId: string
+        providerId: string
+    }
+}
+
+export type SendMaterialProviderClaimResponse = void
+
+export type SendMaterialProviderClaimError = BadRequestError | ApiError | UnprocessableEntityError
+
+export type WithdrawMaterialProviderClaimData = {
+    path: {
+        eventId: string
+        providerId: string
+    }
+}
+
+export type WithdrawMaterialProviderClaimResponse = void
+
+export type WithdrawMaterialProviderClaimError = BadRequestError | ApiError
 
 export type AnswerMaterialInvitationData = {
     body: MaterialInvitationResponseRequest
@@ -9896,6 +10018,50 @@ export type DeleteMaterialProviderResponse = void
 
 export type DeleteMaterialProviderError = BadRequestError | ApiError
 
+export type GetMaterialProviderMergePreviewData = {
+    path: {
+        providerId: string
+    }
+    query: {
+        into: string
+    }
+}
+
+export type GetMaterialProviderMergePreviewResponse = MaterialProviderMergePreviewDto
+
+export type GetMaterialProviderMergePreviewError = BadRequestError | ApiError
+
+export type MergeMaterialProviderData = {
+    body: MaterialProviderMergeRequest
+    path: {
+        providerId: string
+    }
+}
+
+export type MergeMaterialProviderResponse = void
+
+export type MergeMaterialProviderError = BadRequestError | ApiError
+
+export type GetMaterialProviderClaimData = {
+    path: {
+        claimToken: string
+    }
+}
+
+export type GetMaterialProviderClaimResponse = MaterialProviderClaimDto
+
+export type GetMaterialProviderClaimError = ApiError
+
+export type ConfirmMaterialProviderClaimData = {
+    path: {
+        claimToken: string
+    }
+}
+
+export type ConfirmMaterialProviderClaimResponse = void
+
+export type ConfirmMaterialProviderClaimError = ApiError
+
 export type GetMaterialItemsData = {
     path: {
         providerId: string
@@ -9932,6 +10098,12 @@ export type AddMaterialItemData = {
     path: {
         providerId: string
     }
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
 }
 
 export type AddMaterialItemResponse = string
@@ -9944,6 +10116,12 @@ export type UpdateMaterialItemData = {
         itemId: string
         providerId: string
     }
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
+    }
 }
 
 export type UpdateMaterialItemResponse = void
@@ -9954,6 +10132,12 @@ export type DeleteMaterialItemData = {
     path: {
         itemId: string
         providerId: string
+    }
+    query?: {
+        /**
+         * Optional. Liest die Kataloge des Ausrichters dieser Veranstaltung im Kontext der Veranstaltung: Ein Konto mit Rolle nur an der Veranstaltung liest mit dem Recht seines Bereichs. Ohne Angabe gilt der Kontext des Ausrichters.
+         */
+        event?: string
     }
 }
 

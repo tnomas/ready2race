@@ -1,5 +1,7 @@
 package de.lambda9.ready2race.backend.app.material.control
 
+import de.lambda9.ready2race.backend.database.generated.tables.references.MATERIAL_PROVIDER_CLAIM
+import java.time.LocalDateTime
 import de.lambda9.ready2race.backend.app.material.entity.EventMaterialProviderDto
 import de.lambda9.ready2race.backend.app.material.entity.MaterialInvitationStatus
 import de.lambda9.ready2race.backend.app.material.entity.MaterialOfferStatus
@@ -74,6 +76,10 @@ object EventHasMaterialProviderRepo {
         )
     }
 
+    /** Vertritt der Ausrichter der Veranstaltung den Anbieter (von ihm angelegt, noch nicht übernommen)? */
+    private fun managed(createdBy: UUID?, confirmedAt: LocalDateTime?, organizer: UUID?): Boolean =
+        createdBy != null && confirmedAt == null && createdBy == organizer
+
     /** Eingeladene Anbieter einer Veranstaltung mit den Zählern für die Veranstalter-Übersicht. */
     fun listForEvent(eventId: UUID): JIO<List<EventMaterialProviderDto>> = Jooq.query {
         val openRequests = DSL.field(
@@ -135,9 +141,13 @@ object EventHasMaterialProviderRepo {
             MATERIAL_PROVIDER.ID, MATERIAL_PROVIDER.NAME, EVENT_HAS_MATERIAL_PROVIDER.REQUESTS_CLOSED, openRequests, openDamages, openDemands,
             EVENT_HAS_MATERIAL_PROVIDER.STATUS, EVENT_HAS_MATERIAL_PROVIDER.CREATED_AT, EVENT_HAS_MATERIAL_PROVIDER.MESSAGE,
             EVENT_HAS_MATERIAL_PROVIDER.RESPONDED_AT, EVENT_HAS_MATERIAL_PROVIDER.RESPONSE_NOTE,
+            MATERIAL_PROVIDER.CREATED_BY_ORGANIZER, MATERIAL_PROVIDER.CONFIRMED_AT, MATERIAL_PROVIDER.CONTACT_EMAIL,
+            EVENT.ORGANIZER, MATERIAL_PROVIDER_CLAIM.EXPIRES_AT,
         )
             .from(EVENT_HAS_MATERIAL_PROVIDER)
             .join(MATERIAL_PROVIDER).on(MATERIAL_PROVIDER.ID.eq(EVENT_HAS_MATERIAL_PROVIDER.MATERIAL_PROVIDER))
+            .join(EVENT).on(EVENT.ID.eq(EVENT_HAS_MATERIAL_PROVIDER.EVENT))
+            .leftJoin(MATERIAL_PROVIDER_CLAIM).on(MATERIAL_PROVIDER_CLAIM.MATERIAL_PROVIDER.eq(MATERIAL_PROVIDER.ID))
             .where(EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(eventId))
             .orderBy(MATERIAL_PROVIDER.NAME)
             .fetch { r ->
@@ -153,6 +163,10 @@ object EventHasMaterialProviderRepo {
                     message = r[EVENT_HAS_MATERIAL_PROVIDER.MESSAGE],
                     respondedAt = r[EVENT_HAS_MATERIAL_PROVIDER.RESPONDED_AT],
                     responseNote = r[EVENT_HAS_MATERIAL_PROVIDER.RESPONSE_NOTE],
+                    managedByOrganizer = managed(r[MATERIAL_PROVIDER.CREATED_BY_ORGANIZER], r[MATERIAL_PROVIDER.CONFIRMED_AT], r[EVENT.ORGANIZER]),
+                    claimEmail = r[MATERIAL_PROVIDER.CONTACT_EMAIL]
+                        .takeIf { managed(r[MATERIAL_PROVIDER.CREATED_BY_ORGANIZER], r[MATERIAL_PROVIDER.CONFIRMED_AT], r[EVENT.ORGANIZER]) },
+                    claimExpiresAt = r[MATERIAL_PROVIDER_CLAIM.EXPIRES_AT]?.takeIf { it.isAfter(LocalDateTime.now()) },
                 )
             }
     }

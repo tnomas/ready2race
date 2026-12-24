@@ -105,46 +105,6 @@ class MaterialOrganizerActsTest {
     private fun TestApplicationComprehensionScope<JEnv>.mailsTo(recipient: String): Int =
         !Jooq.query { fetchCount(EMAIL, EMAIL.RECIPIENT.eq(recipient)) }
 
-    /** Ein Konto, dessen Rolle nur bei einem zweiten Ausrichter gilt. */
-    private suspend fun TestApplicationComprehensionScope<JEnv>.loginAtForeignOrganizer(privileges: List<Privilege>): String {
-        val now = LocalDateTime.now()
-        val organizer = UUID.randomUUID()
-        !Jooq.query {
-            execute(
-                "insert into organizer (id, name, short_name, created_at, updated_at) values (?, 'Fremder Ausrichter', ?, now(), now())",
-                organizer, "fremd-${organizer.toString().take(8)}",
-            )
-        }
-        val roleId = UUID.randomUUID()
-        !RoleRepo.create(
-            RoleRecord(
-                id = roleId, name = "Fremde Rolle $roleId", description = null, static = false, organizer = organizer,
-                createdAt = now, createdBy = SYSTEM_USER, updatedAt = now, updatedBy = SYSTEM_USER,
-            )
-        )
-        val wanted = (!PrivilegeRepo.all()).filter { record ->
-            privileges.any { it.action.name == record.action && it.resource.name == record.resource && it.scope.name == record.scope }
-        }
-        !RoleHasPrivilegeRepo.create(wanted.map { RoleHasPrivilegeRecord(role = roleId, privilege = it.id) })
-        val userId = UUID.randomUUID()
-        val email = "fremd-$userId@example.org"
-        !AppUserRepo.create(
-            AppUserRecord(
-                id = userId, email = email, firstname = "Fremd", lastname = "Test",
-                password = !PasswordUtilities.hash(TEST_PASSWORD), language = EmailLanguage.DE.name,
-                createdAt = now, createdBy = SYSTEM_USER, updatedAt = now, updatedBy = SYSTEM_USER,
-            )
-        )
-        !AppUserHasRoleRepo.create(AppUserHasRoleRecord(appUser = userId, role = USER_ROLE))
-        !AppUserHasRoleRepo.create(AppUserHasRoleRecord(appUser = userId, role = roleId, organizer = organizer))
-        val response = client.post("/api/login") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"email":"$email","password":"$TEST_PASSWORD"}""")
-        }
-        assertEquals(HttpStatusCode.OK, response.status)
-        return assertNotNull(response.headers["X-Api-Session"])
-    }
-
     @Test
     fun `der Ausrichter entscheidet, teilt zu und schliesst die Vergabe - und es steht dabei, wer es war`() = testApplicationComprehension {
         val s = setup()

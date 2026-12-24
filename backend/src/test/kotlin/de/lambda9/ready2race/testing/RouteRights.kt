@@ -67,6 +67,10 @@ object RouteRights {
         Entry("DELETE /event/{eventId}/exportBundle/{itemId}", listOf(UpdateEventGlobal), listOf(UpdateResultGlobal)),
         Entry("DELETE /event/{eventId}/liveDashboard/match/{matchId}/clarification", listOf(UpdateLiveDashboardGlobal, UpdateEventGlobal), listOf(UpdateLiveDashboardGlobal, UpdateExecutionGlobal)),
         Entry("DELETE /event/{eventId}/materialProvider/{providerId}", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
+        // Neuer Anbieter durch den Ausrichter und sein Übernahme-Link (ADR-0142, Stufe 4).
+        Entry("POST /event/{eventId}/materialProvider", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
+        Entry("POST /event/{eventId}/materialProvider/{providerId}/claim", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
+        Entry("DELETE /event/{eventId}/materialProvider/{providerId}/claim", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
         Entry("POST /event/{eventId}/materialProvider/{providerId}/demand", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
         Entry("PUT /event/{eventId}/materialProvider/{providerId}/demand/{offerId}", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),
         Entry("DELETE /event/{eventId}/materialProvider/{providerId}/demand/{offerId}", listOf(UpdateEventGlobal), listOf(UpdateEventGlobal)),

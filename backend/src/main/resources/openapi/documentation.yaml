@@ -5631,6 +5631,39 @@ paths:
           $ref: '#/components/responses/404'
         500:
           $ref: '#/components/responses/500'
+    post:
+      operationId: addMaterialProviderByOrganizer
+      description: >-
+        Der Ausrichter legt an seiner Veranstaltung einen Anbieter an, den es auf der Plattform noch nicht gibt
+        (ADR-0142). Braucht UPDATE EVENT. Die Einladung gilt sofort (ACCEPTED): Bis der Kontakt den Anbieter mit
+        seinem Konto übernommen hat, vertritt ihn der Ausrichter (Angebote, Stücke, Entscheidung, Zuteilung), und
+        nur dieser Ausrichter und die Betreiber sehen ihn. Der Kontakt bekommt eine Mail mit einem Link, der 14 Tage
+        und einmal gilt; aus einer Testveranstaltung geht keine Mail hinaus. Der Token wird an `callbackUrl`
+        angehängt (erlaubte Adressen wie bei der Registrierung). Einen Namen, den der Ausrichter schon sieht, lehnt
+        die Route mit 409 MATERIAL_PROVIDER_NAME_TAKEN ab.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialProviderByOrganizerRequest'
+      responses:
+        201:
+          $ref: '#/components/responses/201'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
   /event/{eventId}/materialProvider/candidates:
     parameters:
       - $ref: '#/components/parameters/eventId'
@@ -5705,6 +5738,65 @@ paths:
           $ref: '#/components/responses/401'
         403:
           $ref: '#/components/responses/403'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+  /event/{eventId}/materialProvider/{providerId}/claim:
+    parameters:
+      - $ref: '#/components/parameters/eventId'
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: sendMaterialProviderClaim
+      description: >-
+        Schickt den Übernahme-Link erneut; der vorige gilt dann nicht mehr. Nur für einen Anbieter, den der
+        Ausrichter dieser Veranstaltung angelegt hat und der noch nicht übernommen ist (sonst 409
+        MATERIAL_PROVIDER_CLAIMED). `contactEmail` berichtigt dabei die Kontaktadresse. Braucht UPDATE EVENT; je
+        Anbieter höchstens drei in zehn Minuten. In einer Testveranstaltung 409 EVENT_IS_TEST.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialProviderClaimSendRequest'
+      responses:
+        204:
+          description: Link verschickt
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        422:
+          $ref: '#/components/responses/422'
+        500:
+          $ref: '#/components/responses/500'
+    delete:
+      operationId: withdrawMaterialProviderClaim
+      description: >-
+        Zieht den Übernahme-Link zurück; der Ausrichter vertritt den Anbieter weiter. Braucht UPDATE EVENT,
+        Voraussetzung wie beim Senden.
+      responses:
+        204:
+          description: Link zurückgezogen
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
         409:
           $ref: '#/components/responses/409'
         500:
@@ -5811,7 +5903,7 @@ paths:
           $ref: '#/components/responses/500'
     post:
       operationId: addMaterialOffer
-      description: Legt ein Angebot des Anbieters für diese Veranstaltung an. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Der Anbieter muss eingeladen sein, je Materialart nur ein Angebot.
+      description: Legt ein Angebot des Anbieters für diese Veranstaltung an. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Der Anbieter muss eingeladen sein, je Materialart nur ein Angebot. Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142).
       requestBody:
         required: true
         content:
@@ -5850,7 +5942,7 @@ paths:
           format: uuid
     put:
       operationId: updateMaterialOffer
-      description: Aktualisiert ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, sobald das Angebot Anfragen hat (409 MATERIAL_OFFER_TYPE_LOCKED). Ein Bedarf des Ausrichters, der wartet oder abgelehnt ist, wird über die Entscheidung beantwortet, nicht hier geändert (409 MATERIAL_OFFER_NOT_ACTIVE).
+      description: Aktualisiert ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, sobald das Angebot Anfragen hat (409 MATERIAL_OFFER_TYPE_LOCKED). Ein Bedarf des Ausrichters, der wartet oder abgelehnt ist, wird über die Entscheidung beantwortet, nicht hier geändert (409 MATERIAL_OFFER_NOT_ACTIVE). Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142).
       requestBody:
         required: true
         content:
@@ -5876,7 +5968,7 @@ paths:
           $ref: '#/components/responses/500'
     delete:
       operationId: deleteMaterialOffer
-      description: Löscht ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Angebote mit Anfragen können nicht gelöscht werden; einen wartenden oder abgelehnten Bedarf löscht der Ausrichter (409 MATERIAL_OFFER_NOT_ACTIVE).
+      description: Löscht ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Angebote mit Anfragen können nicht gelöscht werden; einen wartenden oder abgelehnten Bedarf löscht der Ausrichter (409 MATERIAL_OFFER_NOT_ACTIVE). Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142).
       responses:
         204:
           description: Angebot erfolgreich gelöscht
@@ -5915,6 +6007,7 @@ paths:
         sonst mit den gewünschten Werten -, ohne accept DECLINED; note ist die Notiz an den Ausrichter. Braucht
         UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Ein Angebot, das nicht wartet,
         ergibt 409 MATERIAL_OFFER_NOT_PROPOSED. Die Konten, die die Veranstaltung einrichten, bekommen eine Mail.
+        Auch der Ausrichter (UPDATE EVENT), solange er den Anbieter vertritt.
       requestBody:
         required: true
         content:
@@ -6066,6 +6159,7 @@ paths:
         Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu in einem Aufruf - Grundlage des
         Anbieter-Dashboards und der lesenden Sicht des Ausrichters (ADR-0142). Braucht READ EVENT voll im
         Kontext der Veranstaltung oder READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter.
+        Der Ausrichter (ohne READ MATERIAL) bekommt die Flotte erst, wenn der Anbieter die Einladung angenommen hat.
       responses:
         200:
           description: Übersicht
@@ -6179,6 +6273,8 @@ paths:
         mit eventId-Filter. Lesend auch für den Ausrichter (ADR-0142): braucht READ EVENT voll im Kontext
         oder READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. 409, wenn der Anbieter
         nicht zur Veranstaltung eingeladen ist.
+        Der Ausrichter (ohne READ MATERIAL) sieht nur Schäden einer Meldung dieser Veranstaltung und offene an hier zugeteilten Stücken,
+        ohne Verursacher anderer Veranstaltungen.
       parameters:
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
@@ -6472,6 +6568,123 @@ paths:
           $ref: '#/components/responses/409'
         500:
           $ref: '#/components/responses/500'
+  /materialProvider/{providerId}/merge:
+    parameters:
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getMaterialProviderMergePreview
+      description: >-
+        Was wandert, wenn dieser Anbieter in `into` aufgeht, und was es verhindert. Nur Betreiber (UPDATE MATERIAL
+        GLOBAL).
+      parameters:
+        - name: into
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: Vorschau
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialProviderMergePreviewDto'
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+    post:
+      operationId: mergeMaterialProvider
+      description: >-
+        Dieser Anbieter geht im Ziel `into` auf (ADR-0142): Stücke, Konten, Einladungen samt Angeboten und Anfragen
+        und eigene Materialarten wandern, danach gibt es ihn nicht mehr; Name, Kontakt und Notiz stehen in der Notiz
+        des Ziels. Beide an derselben Veranstaltung ergeben 409 MATERIAL_MERGE_SHARED_EVENT, Stücke gleicher Art und
+        Nummer 409 MATERIAL_MERGE_ITEM_CLASH; dann ändert sich nichts. Nur Betreiber (UPDATE MATERIAL GLOBAL).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialProviderMergeRequest'
+      responses:
+        204:
+          description: Zusammengeführt
+        400:
+          $ref: '#/components/responses/400'
+        401:
+          $ref: '#/components/responses/401'
+        403:
+          $ref: '#/components/responses/403'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
+  /materialProviderClaim/{claimToken}:
+    parameters:
+      - name: claimToken
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getMaterialProviderClaim
+      description: >-
+        Was hinter dem Übernahme-Link steht: welchen Anbieter das angemeldete Konto übernähme. Unbekannte,
+        abgelaufene, zurückgezogene und benutzte Links antworten gleich mit 404. Braucht eine Anmeldung.
+      responses:
+        200:
+          description: Der angebotene Anbieter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialProviderClaimDto'
+        401:
+          $ref: '#/components/responses/401'
+        404:
+          $ref: '#/components/responses/404'
+        500:
+          $ref: '#/components/responses/500'
+  /materialProviderClaim/{claimToken}/confirm:
+    parameters:
+      - name: claimToken
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: confirmMaterialProviderClaim
+      description: >-
+        Das angemeldete Konto übernimmt den Anbieter: Es wird ihm zugeordnet und bekommt die Rolle Materialanbieter,
+        der Anbieter ist ab jetzt für alle Ausrichter sichtbar, der Link verbraucht. 409
+        MATERIAL_ACCOUNT_HAS_PROVIDER, wenn das Konto schon zu einem anderen Anbieter gehört; 409
+        MATERIAL_PROVIDER_NAME_TAKEN, wenn es inzwischen einen sichtbaren Anbieter gleichen Namens gibt.
+      responses:
+        204:
+          description: Übernommen
+        401:
+          $ref: '#/components/responses/401'
+        404:
+          $ref: '#/components/responses/404'
+        409:
+          $ref: '#/components/responses/409'
+        500:
+          $ref: '#/components/responses/500'
   /materialProvider/{providerId}/item:
     parameters:
       - name: providerId
@@ -6515,7 +6728,9 @@ paths:
           $ref: '#/components/responses/500'
     post:
       operationId: addMaterialItem
-      description: Legt ein Materialstück beim Anbieter an. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter.
+      description: Legt ein Materialstück beim Anbieter an. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142). Mit einem Konto nur an einer Veranstaltung über `event`.
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       requestBody:
         required: true
         content:
@@ -6553,7 +6768,9 @@ paths:
           format: uuid
     put:
       operationId: updateMaterialItem
-      description: Aktualisiert ein Materialstück. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, solange das Stück zugeteilt ist (409 MATERIAL_ITEM_TYPE_LOCKED).
+      description: Aktualisiert ein Materialstück. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, solange das Stück zugeteilt ist (409 MATERIAL_ITEM_TYPE_LOCKED). Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142). Mit einem Konto nur an einer Veranstaltung über `event`.
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       requestBody:
         required: true
         content:
@@ -6579,7 +6796,9 @@ paths:
           $ref: '#/components/responses/500'
     delete:
       operationId: deleteMaterialItem
-      description: Löscht ein Materialstück. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Stücke mit Zuteilungen (409 MATERIAL_ITEM_IN_USE) oder Schadensakte (409 MATERIAL_ITEM_HAS_DAMAGES) können nicht gelöscht werden; ausmustern über den Status RETIRED.
+      description: Löscht ein Materialstück. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Stücke mit Zuteilungen (409 MATERIAL_ITEM_IN_USE) oder Schadensakte (409 MATERIAL_ITEM_HAS_DAMAGES) können nicht gelöscht werden; ausmustern über den Status RETIRED. Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142). Mit einem Konto nur an einer Veranstaltung über `event`.
+      parameters:
+        - $ref: '#/components/parameters/catalogEvent'
       responses:
         204:
           description: Materialstück erfolgreich gelöscht
@@ -15238,6 +15457,13 @@ components:
         - MATERIAL_PHOTO_TOO_LARGE
         - MATERIAL_PHOTO_INVALID_TYPE
         - MATERIAL_PROVIDER_HAS_USERS
+        - MATERIAL_PROVIDER_CLAIM_INVALID
+        - MATERIAL_ACCOUNT_HAS_PROVIDER
+        - MATERIAL_PROVIDER_CLAIMED
+        - MATERIAL_PROVIDER_CONTACT_MISSING
+        - MATERIAL_MERGE_SAME_PROVIDER
+        - MATERIAL_MERGE_SHARED_EVENT
+        - MATERIAL_MERGE_ITEM_CLASH
         - MATERIAL_PROVIDER_IN_USE
         - MATERIAL_TYPE_IN_USE
         - MATERIAL_ITEM_IN_USE
@@ -21529,7 +21755,7 @@ components:
 
     MaterialProviderDto:
       type: object
-      required: [id, name]
+      required: [id, name, unconfirmed]
       properties:
         id: {type: string, format: uuid}
         name: {type: string}
@@ -21537,6 +21763,66 @@ components:
         contactEmail: {type: string}
         contactPhone: {type: string}
         note: {type: string}
+        unconfirmed:
+          type: boolean
+          description: Von einem Ausrichter angelegt und vom Kontakt noch nicht übernommen; nur dieser Ausrichter und die Betreiber sehen ihn.
+
+    MaterialProviderByOrganizerRequest:
+      type: object
+      required: [name, contactEmail, callbackUrl, language]
+      properties:
+        name: {type: string}
+        contactName: {type: string}
+        contactEmail: {type: string}
+        contactPhone: {type: string}
+        message: {type: string, description: Text des Ausrichters zur Einladung.}
+        callbackUrl: {type: string}
+        language: {$ref: '#/components/schemas/EmailLanguage'}
+
+    MaterialProviderClaimSendRequest:
+      type: object
+      required: [callbackUrl, language]
+      properties:
+        callbackUrl: {type: string}
+        language: {$ref: '#/components/schemas/EmailLanguage'}
+        contactEmail: {type: string, description: Berichtigte Kontaktadresse; fehlt sie, gilt die hinterlegte.}
+
+    MaterialProviderClaimDto:
+      type: object
+      required: [providerName, expiresAt]
+      properties:
+        providerName: {type: string}
+        organizerName: {type: string, description: Der Ausrichter, der den Anbieter angelegt hat.}
+        expiresAt: {type: string, format: date-time}
+
+    MaterialProviderMergeRequest:
+      type: object
+      required: [into]
+      properties:
+        into: {type: string, format: uuid}
+
+    MaterialProviderMergePreviewDto:
+      type: object
+      required: [sourceName, targetName, items, accounts, events, offers, requests, materialTypes, openClaim, confirmsTarget, sharedEvents, clashingItems]
+      properties:
+        sourceName: {type: string}
+        targetName: {type: string}
+        items: {type: integer}
+        accounts: {type: integer}
+        events: {type: integer}
+        offers: {type: integer}
+        requests: {type: integer}
+        materialTypes: {type: integer}
+        openClaim: {type: boolean, description: Ein offener Übernahme-Link der Quelle erlischt.}
+        confirmsTarget: {type: boolean, description: Das Ziel vertritt noch ein Ausrichter und gilt danach als bestätigt.}
+        sharedEvents:
+          type: array
+          description: Veranstaltungen, zu denen beide eingeladen sind; verhindert das Zusammenführen.
+          items: {type: string}
+        clashingItems:
+          type: array
+          description: Stücke gleicher Art und Nummer bei beiden; verhindert das Zusammenführen.
+          items: {type: string}
 
     MaterialProviderRequest:
       type: object
@@ -21602,7 +21888,7 @@ components:
     EventMaterialProviderDto:
       type: object
       description: Ein zur Veranstaltung eingeladener Anbieter, aus Sicht des Veranstalters. openRequests/openDamages werden erst mit den Anfragen und Schäden befüllt.
-      required: [materialProvider, name, requestsClosed, openRequests, openDamages, openDemands, status, invitedAt]
+      required: [materialProvider, name, requestsClosed, openRequests, openDamages, openDemands, status, invitedAt, managedByOrganizer]
       properties:
         materialProvider: {type: string, format: uuid}
         name: {type: string}
@@ -21615,6 +21901,13 @@ components:
         message: {type: string, description: Text des Ausrichters zur Einladung.}
         respondedAt: {type: string, format: date-time}
         responseNote: {type: string, description: Notiz des Anbieters zu seiner Antwort.}
+        managedByOrganizer:
+          type: boolean
+          description: >-
+            Der Ausrichter hat den Anbieter angelegt, und der Kontakt hat ihn noch nicht übernommen: Bis dahin vertritt
+            ihn der Ausrichter.
+        claimEmail: {type: string, description: Kontaktadresse für den Übernahme-Link; nur mit UPDATE EVENT und solange der Ausrichter vertritt.}
+        claimExpiresAt: {type: string, format: date-time, description: Bis wann der zuletzt verschickte Link gilt; fehlt ohne offenen Link.}
 
     MaterialInvitationStatus:
       type: string

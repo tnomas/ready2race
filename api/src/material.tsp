@@ -47,6 +47,53 @@ model MaterialProviderDto {
   contactEmail?: string;
   contactPhone?: string;
   note?: string;
+  // Von einem Ausrichter angelegt, vom Kontakt noch nicht übernommen: Nur dieser Ausrichter und die
+  // Betreiber sehen ihn (ADR-0142).
+  unconfirmed: boolean;
+}
+
+// Neuer Anbieter durch den Ausrichter (ADR-0142). An callbackUrl hängt der Server den Token.
+model MaterialProviderByOrganizerRequest {
+  name: string;
+  contactName?: string;
+  contactEmail: string;
+  contactPhone?: string;
+  message?: string;
+  callbackUrl: string;
+  language: EmailLanguage;
+}
+
+// contactEmail berichtigt die Kontaktadresse; fehlt sie, gilt die hinterlegte.
+model MaterialProviderClaimSendRequest {
+  callbackUrl: string;
+  language: EmailLanguage;
+  contactEmail?: string;
+}
+
+model MaterialProviderClaimDto {
+  providerName: string;
+  organizerName?: string;
+  expiresAt: utcDateTime;
+}
+
+model MaterialProviderMergeRequest {
+  into: uuid;
+}
+
+// Was beim Zusammenführen wandert; sharedEvents und clashingItems verhindern es (409).
+model MaterialProviderMergePreviewDto {
+  sourceName: string;
+  targetName: string;
+  items: int32;
+  accounts: int32;
+  events: int32;
+  offers: int32;
+  requests: int32;
+  materialTypes: int32;
+  openClaim: boolean;
+  confirmsTarget: boolean;
+  sharedEvents: string[];
+  clashingItems: string[];
 }
 
 model MaterialProviderRequest {
@@ -140,6 +187,12 @@ model EventMaterialProviderDto {
   respondedAt?: utcDateTime;
   // Notiz des Anbieters zu seiner Antwort.
   responseNote?: string;
+  // Der Ausrichter hat den Anbieter angelegt und vertritt ihn, bis der Kontakt ihn übernommen hat.
+  managedByOrganizer: boolean;
+  // Nur mit UPDATE EVENT und solange der Ausrichter vertritt.
+  claimEmail?: string;
+  // Fehlt ohne offenen Übernahme-Link.
+  claimExpiresAt?: utcDateTime;
 }
 
 // Zustand der Einladung eines Anbieters an eine Veranstaltung (ADR-0142). INVITED: eingeladen, noch keine
@@ -520,11 +573,31 @@ interface MaterialRoutes {
     // Pagination parameters
   ): MaterialItemDto[];
 
+  // Betreiber: Vorschau und Zusammenführen zweier Anbieter. Der Anbieter im Pfad geht in into auf; 409
+  // MATERIAL_MERGE_SHARED_EVENT bzw. MATERIAL_MERGE_ITEM_CLASH, wenn der Stand nicht eindeutig ist.
+  @get
+  @route("/{providerId}/merge")
+  @operationId("")
+  getMaterialProviderMergePreview(
+    @path providerId: string, // UUID
+    @query into: string, // UUID
+  ): MaterialProviderMergePreviewDto;
+
+  @post
+  @route("/{providerId}/merge")
+  @operationId("")
+  mergeMaterialProvider(
+    @path providerId: string, // UUID
+    @body request: MaterialProviderMergeRequest,
+  ): void;
+
+  // Stücke schreibt der Anbieter - und der Ausrichter (UPDATE EVENT, über event), solange er ihn vertritt.
   // Add material item to a provider
   @post
   @route("/{providerId}/item")
   @operationId("")
   addMaterialItem(
+    @query event?: string, // UUID
     @path providerId: string, // UUID
     @body request: MaterialItemRequest,
   ): uuid;
@@ -535,6 +608,7 @@ interface MaterialRoutes {
   @route("/{providerId}/item/{itemId}")
   @operationId("")
   updateMaterialItem(
+    @query event?: string, // UUID
     @path providerId: string, // UUID
     @path itemId: string, // UUID
     @body request: MaterialItemRequest,
@@ -546,6 +620,7 @@ interface MaterialRoutes {
   @route("/{providerId}/item/{itemId}")
   @operationId("")
   deleteMaterialItem(
+    @query event?: string, // UUID
     @path providerId: string, // UUID
     @path itemId: string, // UUID
   ): void;
@@ -624,6 +699,22 @@ interface MaterialRoutes {
   ): void;
 }
 
+// Hinter dem Übernahme-Link: ansehen und bestätigen kann nur ein angemeldetes Konto (ADR-0142). Unbekannt,
+// abgelaufen, zurückgezogen und benutzt antworten gleich (404).
+@route("/materialProviderClaim/{claimToken}")
+@tag("Material")
+interface MaterialProviderClaimRoutes {
+  @get
+  @operationId("")
+  getMaterialProviderClaim(@path claimToken: string): MaterialProviderClaimDto;
+
+  // 409 MATERIAL_ACCOUNT_HAS_PROVIDER, 409 MATERIAL_PROVIDER_NAME_TAKEN.
+  @post
+  @route("/confirm")
+  @operationId("")
+  confirmMaterialProviderClaim(@path claimToken: string): void;
+}
+
 @route("/materialType")
 @tag("Material")
 interface MaterialTypeRoutes {
@@ -697,6 +788,37 @@ interface EventMaterialRoutes {
     @path eventId: string, // UUID
   ): EventMaterialProviderDto[];
 
+  // Der Ausrichter legt einen Anbieter an, den es noch nicht gibt (UPDATE EVENT). Die Einladung gilt sofort;
+  // bis zur Übernahme vertritt er ihn und nur er und die Betreiber sehen ihn. Der Kontakt bekommt einen Link
+  // (14 Tage, einmalig); aus einer Testveranstaltung geht keine Mail hinaus. 409 MATERIAL_PROVIDER_NAME_TAKEN
+  // für einen Namen, den der Ausrichter schon sieht.
+  @post
+  @operationId("")
+  addMaterialProviderByOrganizer(
+    @path eventId: string, // UUID
+    @body request: MaterialProviderByOrganizerRequest,
+  ): uuid;
+
+  // Übernahme-Link erneut senden; der vorige gilt dann nicht mehr. Je Anbieter drei in zehn Minuten.
+  // 409 MATERIAL_PROVIDER_CLAIMED (übernommen oder nicht vom eigenen Ausrichter), 409 EVENT_IS_TEST.
+  @post
+  @route("/{providerId}/claim")
+  @operationId("")
+  sendMaterialProviderClaim(
+    @path eventId: string, // UUID
+    @path providerId: string, // UUID
+    @body request: MaterialProviderClaimSendRequest,
+  ): void;
+
+  // Übernahme-Link zurückziehen; der Ausrichter vertritt den Anbieter weiter.
+  @delete
+  @route("/{providerId}/claim")
+  @operationId("")
+  withdrawMaterialProviderClaim(
+    @path eventId: string, // UUID
+    @path providerId: string, // UUID
+  ): void;
+
   // Auswahl für „Anbieter einladen“ (ADR-0119): alle Anbieter mit Kennung, Name und ob schon eingeladen.
   // Braucht UPDATE EVENT, nicht das Plattform-Recht READ MATERIAL.
   @get
@@ -761,7 +883,8 @@ interface EventMaterialRoutes {
     @path providerId: string, // UUID
   ): MaterialOfferDto[];
 
-  // Angebot anlegen
+  // Angebot anlegen. Angebote (anlegen, ändern, löschen, Bedarf beantworten) schreibt der Anbieter - und der
+  // Ausrichter (UPDATE EVENT), solange er einen von ihm angelegten Anbieter vertritt.
   @post
   @route("/{providerId}/offer")
   @operationId("")
@@ -847,7 +970,8 @@ interface EventMaterialRoutes {
 
   // Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu in einem Aufruf - das Anbieter-Dashboard
   // und die lesende Sicht des Ausrichters (ADR-0142): READ EVENT voll im Kontext der Veranstaltung oder
-  // READ MATERIAL (mit OWN nur der eigene Anbieter).
+  // READ MATERIAL (mit OWN nur der eigene Anbieter). Der Ausrichter bekommt die Flotte erst, wenn der Anbieter die
+  // Einladung angenommen hat.
   @get
   @route("/{providerId}/overview")
   @operationId("")
@@ -891,6 +1015,8 @@ interface EventMaterialRoutes {
   // eventId). Lesend auch für den Ausrichter (ADR-0142): READ EVENT voll im Kontext oder READ MATERIAL.
   // Ohne Einladung des Anbieters 409 MATERIAL_PROVIDER_NOT_INVITED - das Kriterium zählt offene Schäden
   // immer mit, sonst läse man die Akte eines fremden Anbieters.
+  // Der Ausrichter sieht nur Schäden einer Meldung dieser Veranstaltung und offene an hier zugeteilten Stücken,
+  // ohne Verursacher anderer Veranstaltungen.
   @get
   @route("/{providerId}/damage")
   @operationId("")

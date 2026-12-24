@@ -90,7 +90,16 @@ object MaterialPartiesService {
     ): App<MaterialError, ApiResponse.NoData> = KIO.comprehension {
         !EventRepo.exists(eventId).orDie().onFalseFail { MaterialError.EventNotFound }
         // Sonst schlägt erst der Fremdschlüssel zu - als 500 statt als 404.
-        !MaterialProviderRepo.get(providerId).orDie().onNullFail { MaterialError.ProviderNotFound }
+        val invitee = !MaterialProviderRepo.get(providerId).orDie().onNullFail { MaterialError.ProviderNotFound }
+        // Einen noch nicht übernommenen Anbieter eines anderen Ausrichters gibt es für diesen nicht (ADR-0142).
+        val organizer = !MaterialProviderRepo.organizerOfEvent(eventId).orDie()
+        !KIO.failOn(
+            invitee.createdByOrganizer != null && invitee.confirmedAt == null && invitee.createdByOrganizer != organizer
+        ) { MaterialError.ProviderNotFound }
+
+        // Vertritt der Ausrichter den Anbieter selbst, gibt es niemanden, der antworten könnte: Die Einladung
+        // gilt sofort, und es geht keine Mail hinaus (den Kontakt erreicht der Übernahme-Link).
+        val represented = invitee.createdByOrganizer != null && invitee.confirmedAt == null
 
         val text = message?.trim()?.takeIf { it.isNotEmpty() }
         val now = LocalDateTime.now()
@@ -101,8 +110,10 @@ object MaterialPartiesService {
                     event = eventId,
                     materialProvider = providerId,
                     requestsClosed = false,
-                    status = MaterialInvitationStatus.INVITED.name,
+                    status = (if (represented) MaterialInvitationStatus.ACCEPTED else MaterialInvitationStatus.INVITED).name,
                     message = text,
+                    respondedAt = now.takeIf { represented },
+                    respondedBy = userId.takeIf { represented },
                     createdAt = now,
                     createdBy = userId,
                     updatedAt = now,
@@ -126,12 +137,12 @@ object MaterialPartiesService {
             else -> return@comprehension noData
         }
 
-        val provider = !MaterialProviderRepo.get(providerId).orDie()
+        if (represented) return@comprehension noData
         val recipients = !providerRecipients(providerId)
         !send(eventId, EmailTemplateKey.MATERIAL_INVITATION, recipients) { organizerName, eventName ->
             listOf(
                 EmailTemplatePlaceholder.SENDER to organizerName,
-                EmailTemplatePlaceholder.PROVIDER to (provider?.name ?: "-"),
+                EmailTemplatePlaceholder.PROVIDER to invitee.name,
                 EmailTemplatePlaceholder.EVENT to eventName,
                 EmailTemplatePlaceholder.DETAILS to details(text),
             )

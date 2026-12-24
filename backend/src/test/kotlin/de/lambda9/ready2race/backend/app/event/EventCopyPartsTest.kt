@@ -343,6 +343,22 @@ class EventCopyPartsTest {
         assertTrue((scalar("select config::text from board where event_id = ?", source.eventId) as String).contains(source.competitionId.toString()))
     }
 
+    /** Einen Anbieter, den der Ausrichter selbst vertritt, fragt niemand: Einladung und Angebote gelten in der Kopie weiter. */
+    @Test
+    fun materialOfARepresentedProviderKeepsItsStateInARealCopy() = testComprehension {
+        val source = seedSource()
+        !Jooq.query {
+            execute(
+                """update material_provider set created_by_organizer = (select organizer from event where id = ?)
+                   where id in (select material_provider from event_has_material_provider where event = ?)""",
+                source.eventId, source.eventId,
+            )
+        }
+        val real = duplicate(source.eventId, DuplicateEventRequest(name = "Folgejahr", parts = listOf(MATERIAL)))
+        assertEquals("ACCEPTED", scalar("select string_agg(status, ',') from event_has_material_provider where event = ?", real))
+        assertEquals("ACTIVE/PROVIDER", scalar("select string_agg(status || '/' || origin, ',') from material_offer where event = ?", real))
+    }
+
     /**
      * Materialvermietung (ADR-0142): In eine echte Kopie reisen Einladungen und Angebote als Frage an den
      * Anbieter - eingeladen, Bedarf des Ausrichters; was abgelehnt war, bleibt zurück. In eine

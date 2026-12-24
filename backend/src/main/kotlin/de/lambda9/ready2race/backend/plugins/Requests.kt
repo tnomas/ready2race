@@ -60,6 +60,11 @@ fun Application.configureRequests(trustedProxyHops: Int = 0) {
             rateLimiter(limit = 3, refillPeriod = 10.minutes)
             requestKey { call -> call.parameters["participantId"] ?: "" }
         }
+        // „Link erneut senden“ an den Kontakt eines Anbieters (ADR-0142): je Anbieter begrenzt, aus demselben Grund.
+        register(RateLimitName("materialProviderClaim")) {
+            rateLimiter(limit = 3, refillPeriod = 10.minutes)
+            requestKey { call -> call.parameters["providerId"] ?: "" }
+        }
     }
 }
 

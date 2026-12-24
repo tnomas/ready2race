@@ -24,4 +24,14 @@ data class EventMaterialProviderDto(
     val respondedAt: LocalDateTime?,
     /** Notiz des Anbieters zu seiner Antwort. */
     val responseNote: String?,
+    /**
+     * Der Ausrichter dieser Veranstaltung hat den Anbieter angelegt, und der Kontakt hat ihn noch nicht mit
+     * seinem Konto übernommen (ADR-0142): Bis dahin vertritt ihn der Ausrichter - Angebote und Stücke legt er
+     * selbst an - und nur er und die Betreiber sehen den Anbieter.
+     */
+    val managedByOrganizer: Boolean,
+    /** Kontaktadresse, an die der Übernahme-Link ging; nur bei [managedByOrganizer]. */
+    val claimEmail: String?,
+    /** Bis wann der zuletzt gesendete Link gilt; fehlt, wenn keiner offen ist. */
+    val claimExpiresAt: LocalDateTime?,
 )

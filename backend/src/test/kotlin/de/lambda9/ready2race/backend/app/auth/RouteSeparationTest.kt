@@ -95,6 +95,8 @@ class RouteSeparationTest {
         "DELETE /participantLink/{participantId}" to "eigenes Konto: nur eigene Verbindung (sonst 404)",
         "GET /participantLink/invitation/{linkToken}" to "eigenes Konto: Einladung ansehen (Token)",
         "POST /participantLink/invitation/{linkToken}/confirm" to "eigenes Konto: Einladung bestätigen (Token)",
+        "GET /materialProviderClaim/{claimToken}" to "eigenes Konto: angebotenen Anbieter ansehen (Token, ADR-0142)",
+        "POST /materialProviderClaim/{claimToken}/confirm" to "eigenes Konto: Anbieter übernehmen (Token, ADR-0142)",
         "GET /event/{eventId}/info/my-event/linked/{participantId}" to "eigenes Konto: nur eigene verbundene Person (sonst 404)",
         "GET /challenge/{accessToken}" to "öffentlich: Zugangstoken",
         "POST /timing/serverTime" to "öffentlich: Uhrzeitabgleich",

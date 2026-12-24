@@ -19,6 +19,30 @@ sealed interface MaterialError : ServiceError {
      */
     data object ProviderHasUsers : MaterialError
 
+    /** Der Übernahme-Link ist unbekannt oder abgelaufen - beides antwortet gleich. */
+    data object ProviderClaimNotFound : MaterialError
+
+    /** Das Konto ist schon einem anderen Anbieter zugeordnet. */
+    data object AccountHasProvider : MaterialError
+
+    /** Der Anbieter ist schon übernommen oder gehört nicht diesem Ausrichter: kein Link mehr. */
+    data object ProviderClaimed : MaterialError
+
+    /** Ohne Kontaktadresse am Anbieter gibt es niemanden, an den der Link gehen kann. */
+    data object ProviderContactMissing : MaterialError
+
+    /** Aus einer Testveranstaltung geht kein Übernahme-Link nach draußen (ADR-0135). */
+    data object ProviderClaimInTestEvent : MaterialError
+
+    /** Ein Anbieter lässt sich nicht mit sich selbst zusammenführen. */
+    data object MergeSameProvider : MaterialError
+
+    /** Beide Anbieter sind an derselben Veranstaltung eingeladen: Wessen Stand dort gilt, entscheidet niemand still. */
+    data object MergeSharedEvent : MaterialError
+
+    /** Beide führen ein Stück gleicher Materialart und Nummer. */
+    data object MergeItemClash : MaterialError
+
     data object TypeNotFound : MaterialError
     data object TypeNameTaken : MaterialError
 
@@ -165,6 +189,47 @@ sealed interface MaterialError : ServiceError {
             status = HttpStatusCode.Conflict,
             message = "Material provider still has assigned users",
             errorCode = ErrorCode.MATERIAL_PROVIDER_HAS_USERS,
+        )
+
+        ProviderClaimNotFound -> ApiError(
+            status = HttpStatusCode.NotFound,
+            message = "Material provider claim not found or expired",
+            errorCode = ErrorCode.MATERIAL_PROVIDER_CLAIM_INVALID,
+        )
+        AccountHasProvider -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Account already belongs to another material provider",
+            errorCode = ErrorCode.MATERIAL_ACCOUNT_HAS_PROVIDER,
+        )
+        ProviderClaimed -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Material provider is not awaiting a claim of this organizer",
+            errorCode = ErrorCode.MATERIAL_PROVIDER_CLAIMED,
+        )
+        ProviderContactMissing -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Material provider has no contact email",
+            errorCode = ErrorCode.MATERIAL_PROVIDER_CONTACT_MISSING,
+        )
+        ProviderClaimInTestEvent -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "No claim link is sent from a test event",
+            errorCode = ErrorCode.EVENT_IS_TEST,
+        )
+        MergeSameProvider -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "A material provider cannot be merged into itself",
+            errorCode = ErrorCode.MATERIAL_MERGE_SAME_PROVIDER,
+        )
+        MergeSharedEvent -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Both material providers are invited to the same event",
+            errorCode = ErrorCode.MATERIAL_MERGE_SHARED_EVENT,
+        )
+        MergeItemClash -> ApiError(
+            status = HttpStatusCode.Conflict,
+            message = "Both material providers have an item of the same type and number",
+            errorCode = ErrorCode.MATERIAL_MERGE_ITEM_CLASH,
         )
 
         OfferNotActive -> ApiError(

@@ -31,6 +31,7 @@ import de.lambda9.ready2race.backend.app.competitionExecution.boundary.resultRel
 import de.lambda9.ready2race.backend.app.liveDashboard.boundary.liveDashboard
 import de.lambda9.ready2race.backend.app.matchResultImportConfig.boundary.matchResultImportConfig
 import de.lambda9.ready2race.backend.app.material.boundary.material
+import de.lambda9.ready2race.backend.app.material.boundary.materialProviderClaim
 import de.lambda9.ready2race.backend.app.namedParticipant.boundary.namedParticipant
 import de.lambda9.ready2race.backend.app.paceReference.boundary.paceReference
 import de.lambda9.ready2race.backend.app.participantRequirement.boundary.participantRequirement
@@ -72,6 +73,7 @@ fun Application.configureRouting(config: Config, env: JEnv) {
             eventSchedule()
             club()
             participantLink()
+            materialProviderClaim()
             clubShortName()
             clubNameRule()
             namedParticipant()

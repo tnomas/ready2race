@@ -622,6 +622,9 @@ import type {
     GetEventMaterialProvidersData,
     GetEventMaterialProvidersError,
     GetEventMaterialProvidersResponse,
+    AddMaterialProviderByOrganizerData,
+    AddMaterialProviderByOrganizerError,
+    AddMaterialProviderByOrganizerResponse,
     GetEventMaterialProviderCandidatesData,
     GetEventMaterialProviderCandidatesError,
     GetEventMaterialProviderCandidatesResponse,
@@ -631,6 +634,12 @@ import type {
     UninviteMaterialProviderData,
     UninviteMaterialProviderError,
     UninviteMaterialProviderResponse,
+    SendMaterialProviderClaimData,
+    SendMaterialProviderClaimError,
+    SendMaterialProviderClaimResponse,
+    WithdrawMaterialProviderClaimData,
+    WithdrawMaterialProviderClaimError,
+    WithdrawMaterialProviderClaimResponse,
     AnswerMaterialInvitationData,
     AnswerMaterialInvitationError,
     AnswerMaterialInvitationResponse,
@@ -700,6 +709,18 @@ import type {
     DeleteMaterialProviderData,
     DeleteMaterialProviderError,
     DeleteMaterialProviderResponse,
+    GetMaterialProviderMergePreviewData,
+    GetMaterialProviderMergePreviewError,
+    GetMaterialProviderMergePreviewResponse,
+    MergeMaterialProviderData,
+    MergeMaterialProviderError,
+    MergeMaterialProviderResponse,
+    GetMaterialProviderClaimData,
+    GetMaterialProviderClaimError,
+    GetMaterialProviderClaimResponse,
+    ConfirmMaterialProviderClaimData,
+    ConfirmMaterialProviderClaimError,
+    ConfirmMaterialProviderClaimResponse,
     GetMaterialItemsData,
     GetMaterialItemsError,
     GetMaterialItemsResponse,
@@ -4341,6 +4362,22 @@ export const getEventMaterialProviders = <ThrowOnError extends boolean = false>(
 }
 
 /**
+ * Der Ausrichter legt an seiner Veranstaltung einen Anbieter an, den es auf der Plattform noch nicht gibt (ADR-0142). Braucht UPDATE EVENT. Die Einladung gilt sofort (ACCEPTED): Bis der Kontakt den Anbieter mit seinem Konto übernommen hat, vertritt ihn der Ausrichter (Angebote, Stücke, Entscheidung, Zuteilung), und nur dieser Ausrichter und die Betreiber sehen ihn. Der Kontakt bekommt eine Mail mit einem Link, der 14 Tage und einmal gilt; aus einer Testveranstaltung geht keine Mail hinaus. Der Token wird an `callbackUrl` angehängt (erlaubte Adressen wie bei der Registrierung). Einen Namen, den der Ausrichter schon sieht, lehnt die Route mit 409 MATERIAL_PROVIDER_NAME_TAKEN ab.
+ */
+export const addMaterialProviderByOrganizer = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<AddMaterialProviderByOrganizerData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        AddMaterialProviderByOrganizerResponse,
+        AddMaterialProviderByOrganizerError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider',
+    })
+}
+
+/**
  * Auswahl für „Anbieter einladen“ (ADR-0119): alle Anbieter mit Kennung und Name und ob sie schon eingeladen sind. Braucht UPDATE EVENT, nicht das Plattform-Recht READ MATERIAL.
  */
 export const getEventMaterialProviderCandidates = <ThrowOnError extends boolean = false>(
@@ -4385,6 +4422,38 @@ export const uninviteMaterialProvider = <ThrowOnError extends boolean = false>(
     >({
         ...options,
         url: '/event/{eventId}/materialProvider/{providerId}',
+    })
+}
+
+/**
+ * Schickt den Übernahme-Link erneut; der vorige gilt dann nicht mehr. Nur für einen Anbieter, den der Ausrichter dieser Veranstaltung angelegt hat und der noch nicht übernommen ist (sonst 409 MATERIAL_PROVIDER_CLAIMED). `contactEmail` berichtigt dabei die Kontaktadresse. Braucht UPDATE EVENT; je Anbieter höchstens drei in zehn Minuten. In einer Testveranstaltung 409 EVENT_IS_TEST.
+ */
+export const sendMaterialProviderClaim = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<SendMaterialProviderClaimData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        SendMaterialProviderClaimResponse,
+        SendMaterialProviderClaimError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/{providerId}/claim',
+    })
+}
+
+/**
+ * Zieht den Übernahme-Link zurück; der Ausrichter vertritt den Anbieter weiter. Braucht UPDATE EVENT, Voraussetzung wie beim Senden.
+ */
+export const withdrawMaterialProviderClaim = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<WithdrawMaterialProviderClaimData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).delete<
+        WithdrawMaterialProviderClaimResponse,
+        WithdrawMaterialProviderClaimError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/event/{eventId}/materialProvider/{providerId}/claim',
     })
 }
 
@@ -4437,7 +4506,7 @@ export const getMaterialOffers = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Legt ein Angebot des Anbieters für diese Veranstaltung an. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Der Anbieter muss eingeladen sein, je Materialart nur ein Angebot.
+ * Legt ein Angebot des Anbieters für diese Veranstaltung an. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Der Anbieter muss eingeladen sein, je Materialart nur ein Angebot. Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142).
  */
 export const addMaterialOffer = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<AddMaterialOfferData, ThrowOnError>,
@@ -4453,7 +4522,7 @@ export const addMaterialOffer = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Aktualisiert ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, sobald das Angebot Anfragen hat (409 MATERIAL_OFFER_TYPE_LOCKED). Ein Bedarf des Ausrichters, der wartet oder abgelehnt ist, wird über die Entscheidung beantwortet, nicht hier geändert (409 MATERIAL_OFFER_NOT_ACTIVE).
+ * Aktualisiert ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, sobald das Angebot Anfragen hat (409 MATERIAL_OFFER_TYPE_LOCKED). Ein Bedarf des Ausrichters, der wartet oder abgelehnt ist, wird über die Entscheidung beantwortet, nicht hier geändert (409 MATERIAL_OFFER_NOT_ACTIVE). Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142).
  */
 export const updateMaterialOffer = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<UpdateMaterialOfferData, ThrowOnError>,
@@ -4469,7 +4538,7 @@ export const updateMaterialOffer = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Löscht ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Angebote mit Anfragen können nicht gelöscht werden; einen wartenden oder abgelehnten Bedarf löscht der Ausrichter (409 MATERIAL_OFFER_NOT_ACTIVE).
+ * Löscht ein Angebot. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Angebote mit Anfragen können nicht gelöscht werden; einen wartenden oder abgelehnten Bedarf löscht der Ausrichter (409 MATERIAL_OFFER_NOT_ACTIVE). Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142).
  */
 export const deleteMaterialOffer = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DeleteMaterialOfferData, ThrowOnError>,
@@ -4485,7 +4554,7 @@ export const deleteMaterialOffer = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Der Anbieter beantwortet einen Bedarf des Ausrichters (Angebot im Zustand PROPOSED). Mit accept wird das Angebot ACTIVE - mit plannedCount, priceText und changeoverMinutes des Anbieters, wo er sie nennt, sonst mit den gewünschten Werten -, ohne accept DECLINED; note ist die Notiz an den Ausrichter. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Ein Angebot, das nicht wartet, ergibt 409 MATERIAL_OFFER_NOT_PROPOSED. Die Konten, die die Veranstaltung einrichten, bekommen eine Mail.
+ * Der Anbieter beantwortet einen Bedarf des Ausrichters (Angebot im Zustand PROPOSED). Mit accept wird das Angebot ACTIVE - mit plannedCount, priceText und changeoverMinutes des Anbieters, wo er sie nennt, sonst mit den gewünschten Werten -, ohne accept DECLINED; note ist die Notiz an den Ausrichter. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Ein Angebot, das nicht wartet, ergibt 409 MATERIAL_OFFER_NOT_PROPOSED. Die Konten, die die Veranstaltung einrichten, bekommen eine Mail. Auch der Ausrichter (UPDATE EVENT), solange er den Anbieter vertritt.
  */
 export const decideMaterialOffer = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DecideMaterialOfferData, ThrowOnError>,
@@ -4549,7 +4618,7 @@ export const deleteMaterialDemand = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu in einem Aufruf - Grundlage des Anbieter-Dashboards und der lesenden Sicht des Ausrichters (ADR-0142). Braucht READ EVENT voll im Kontext der Veranstaltung oder READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter.
+ * Angebote, Flotte, Anfragen mit Zuteilungen und die Läufe dazu in einem Aufruf - Grundlage des Anbieter-Dashboards und der lesenden Sicht des Ausrichters (ADR-0142). Braucht READ EVENT voll im Kontext der Veranstaltung oder READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Der Ausrichter (ohne READ MATERIAL) bekommt die Flotte erst, wenn der Anbieter die Einladung angenommen hat.
  */
 export const getMaterialOverview = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<GetMaterialOverviewData, ThrowOnError>,
@@ -4597,7 +4666,7 @@ export const setMaterialAssignments = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Schäden des Anbieters an dieser Veranstaltung samt Fotos, gleiches Kriterium wie getMaterialDamages mit eventId-Filter. Lesend auch für den Ausrichter (ADR-0142): braucht READ EVENT voll im Kontext oder READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. 409, wenn der Anbieter nicht zur Veranstaltung eingeladen ist.
+ * Schäden des Anbieters an dieser Veranstaltung samt Fotos, gleiches Kriterium wie getMaterialDamages mit eventId-Filter. Lesend auch für den Ausrichter (ADR-0142): braucht READ EVENT voll im Kontext oder READ MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. 409, wenn der Anbieter nicht zur Veranstaltung eingeladen ist. Der Ausrichter (ohne READ MATERIAL) sieht nur Schäden einer Meldung dieser Veranstaltung und offene an hier zugeteilten Stücken, ohne Verursacher anderer Veranstaltungen.
  */
 export const getEventMaterialDamages = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<GetEventMaterialDamagesData, ThrowOnError>,
@@ -4757,6 +4826,70 @@ export const deleteMaterialProvider = <ThrowOnError extends boolean = false>(
 }
 
 /**
+ * Was wandert, wenn dieser Anbieter in `into` aufgeht, und was es verhindert. Nur Betreiber (UPDATE MATERIAL GLOBAL).
+ */
+export const getMaterialProviderMergePreview = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetMaterialProviderMergePreviewData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetMaterialProviderMergePreviewResponse,
+        GetMaterialProviderMergePreviewError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/materialProvider/{providerId}/merge',
+    })
+}
+
+/**
+ * Dieser Anbieter geht im Ziel `into` auf (ADR-0142): Stücke, Konten, Einladungen samt Angeboten und Anfragen und eigene Materialarten wandern, danach gibt es ihn nicht mehr; Name, Kontakt und Notiz stehen in der Notiz des Ziels. Beide an derselben Veranstaltung ergeben 409 MATERIAL_MERGE_SHARED_EVENT, Stücke gleicher Art und Nummer 409 MATERIAL_MERGE_ITEM_CLASH; dann ändert sich nichts. Nur Betreiber (UPDATE MATERIAL GLOBAL).
+ */
+export const mergeMaterialProvider = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<MergeMaterialProviderData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        MergeMaterialProviderResponse,
+        MergeMaterialProviderError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/materialProvider/{providerId}/merge',
+    })
+}
+
+/**
+ * Was hinter dem Übernahme-Link steht: welchen Anbieter das angemeldete Konto übernähme. Unbekannte, abgelaufene, zurückgezogene und benutzte Links antworten gleich mit 404. Braucht eine Anmeldung.
+ */
+export const getMaterialProviderClaim = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<GetMaterialProviderClaimData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).get<
+        GetMaterialProviderClaimResponse,
+        GetMaterialProviderClaimError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/materialProviderClaim/{claimToken}',
+    })
+}
+
+/**
+ * Das angemeldete Konto übernimmt den Anbieter: Es wird ihm zugeordnet und bekommt die Rolle Materialanbieter, der Anbieter ist ab jetzt für alle Ausrichter sichtbar, der Link verbraucht. 409 MATERIAL_ACCOUNT_HAS_PROVIDER, wenn das Konto schon zu einem anderen Anbieter gehört; 409 MATERIAL_PROVIDER_NAME_TAKEN, wenn es inzwischen einen sichtbaren Anbieter gleichen Namens gibt.
+ */
+export const confirmMaterialProviderClaim = <ThrowOnError extends boolean = false>(
+    options: OptionsLegacyParser<ConfirmMaterialProviderClaimData, ThrowOnError>,
+) => {
+    return (options?.client ?? client).post<
+        ConfirmMaterialProviderClaimResponse,
+        ConfirmMaterialProviderClaimError,
+        ThrowOnError
+    >({
+        ...options,
+        url: '/materialProviderClaim/{claimToken}/confirm',
+    })
+}
+
+/**
  * Stücke eines Anbieters, seitenweise. Braucht READ MATERIAL (OWN oder GLOBAL); mit OWN nur der eigene Anbieter.
  */
 export const getMaterialItems = <ThrowOnError extends boolean = false>(
@@ -4773,7 +4906,7 @@ export const getMaterialItems = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Legt ein Materialstück beim Anbieter an. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter.
+ * Legt ein Materialstück beim Anbieter an. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142). Mit einem Konto nur an einer Veranstaltung über `event`.
  */
 export const addMaterialItem = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<AddMaterialItemData, ThrowOnError>,
@@ -4789,7 +4922,7 @@ export const addMaterialItem = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Aktualisiert ein Materialstück. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, solange das Stück zugeteilt ist (409 MATERIAL_ITEM_TYPE_LOCKED).
+ * Aktualisiert ein Materialstück. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Die Materialart bleibt fest, solange das Stück zugeteilt ist (409 MATERIAL_ITEM_TYPE_LOCKED). Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142). Mit einem Konto nur an einer Veranstaltung über `event`.
  */
 export const updateMaterialItem = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<UpdateMaterialItemData, ThrowOnError>,
@@ -4805,7 +4938,7 @@ export const updateMaterialItem = <ThrowOnError extends boolean = false>(
 }
 
 /**
- * Löscht ein Materialstück. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Stücke mit Zuteilungen (409 MATERIAL_ITEM_IN_USE) oder Schadensakte (409 MATERIAL_ITEM_HAS_DAMAGES) können nicht gelöscht werden; ausmustern über den Status RETIRED.
+ * Löscht ein Materialstück. Braucht UPDATE MATERIAL (OWN oder GLOBAL); mit OWN nur beim eigenen Anbieter. Stücke mit Zuteilungen (409 MATERIAL_ITEM_IN_USE) oder Schadensakte (409 MATERIAL_ITEM_HAS_DAMAGES) können nicht gelöscht werden; ausmustern über den Status RETIRED. Auch der Ausrichter (UPDATE EVENT), solange er den von ihm angelegten, noch nicht übernommenen Anbieter vertritt (ADR-0142). Mit einem Konto nur an einer Veranstaltung über `event`.
  */
 export const deleteMaterialItem = <ThrowOnError extends boolean = false>(
     options: OptionsLegacyParser<DeleteMaterialItemData, ThrowOnError>,

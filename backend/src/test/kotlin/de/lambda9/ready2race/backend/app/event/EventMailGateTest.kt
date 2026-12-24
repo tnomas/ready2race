@@ -18,6 +18,8 @@ class EventMailGateTest {
     private val accountMails = setOf(
         "app/appuser/boundary/AppUserService.kt",
         "app/participantLink/boundary/ParticipantLinkService.kt",
+        // Der Übernahme-Link eines Anbieters: Der Anbieter gehört der Plattform, nicht der Veranstaltung.
+        "app/material/boundary/MaterialProviderClaimService.kt",
     )
 
     private val direct = Regex("""EmailService\s*\.\s*enqueue\s*\(""")

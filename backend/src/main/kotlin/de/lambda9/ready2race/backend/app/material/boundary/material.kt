@@ -1,5 +1,13 @@
 package de.lambda9.ready2race.backend.app.material.boundary
 
+import de.lambda9.ready2race.backend.app.auth.entity.RequestContext
+import de.lambda9.ready2race.backend.app.material.control.EventHasMaterialProviderRepo
+import de.lambda9.ready2race.backend.app.material.control.MaterialProviderRepo
+import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderByOrganizerRequest
+import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderClaimSendRequest
+import de.lambda9.ready2race.backend.app.material.entity.MaterialProviderMergeRequest
+import de.lambda9.ready2race.backend.calls.requests.checkCallbackUrl
+import de.lambda9.tailwind.core.extensions.kio.orDie
 import de.lambda9.ready2race.backend.app.auth.boundary.OwnAccess
 
 import de.lambda9.ready2race.backend.app.App
@@ -34,6 +42,7 @@ import de.lambda9.ready2race.backend.calls.requests.hasPrivilege
 import de.lambda9.ready2race.backend.calls.requests.optionalQueryParam
 import de.lambda9.ready2race.backend.calls.requests.pagination
 import de.lambda9.ready2race.backend.calls.requests.pathParam
+import de.lambda9.ready2race.backend.calls.requests.queryParam
 import de.lambda9.ready2race.backend.calls.requests.receiveKIO
 import de.lambda9.ready2race.backend.calls.requests.receiveNullableKIO
 import de.lambda9.ready2race.backend.calls.requests.requireInContext
@@ -46,6 +55,8 @@ import de.lambda9.tailwind.core.KIO
 import de.lambda9.tailwind.core.extensions.kio.andThen
 import io.ktor.http.HttpHeaders
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.plugins.ratelimit.RateLimitName
+import io.ktor.server.plugins.ratelimit.rateLimit
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
@@ -101,6 +112,26 @@ fun Route.material() {
                 }
             }
 
+            // Betreiber führen zwei Anbieter zusammen (ADR-0142): Dieser geht im Ziel auf. Die Vorschau nennt,
+            // was wandert und was es verhindert.
+            get("/merge") {
+                call.respondComprehension {
+                    !authenticate(Privilege.UpdateMaterialGlobal)
+                    val providerId = !pathParam("providerId", uuid)
+                    val into = !queryParam("into", uuid)
+                    MaterialProviderClaimService.mergePreview(providerId, into)
+                }
+            }
+
+            post("/merge") {
+                call.respondComprehension {
+                    val user = !authenticate(Privilege.UpdateMaterialGlobal)
+                    val providerId = !pathParam("providerId", uuid)
+                    val body = !receiveKIO(MaterialProviderMergeRequest.example)
+                    MaterialProviderClaimService.merge(providerId, body.into, user.id!!)
+                }
+            }
+
             route("/item") {
 
                 get {
@@ -113,11 +144,12 @@ fun Route.material() {
                     }
                 }
 
+                // Stücke legt der Anbieter an - und der Ausrichter für einen Anbieter, den er angelegt hat und
+                // noch vertritt (ADR-0142): Ohne Stücke könnte er dort nichts zuteilen.
                 post {
                     call.respondComprehension {
-                        val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                         val providerId = !pathParam("providerId", uuid)
-                        !OwnAccess.requireProvider(user, scope, providerId)
+                        val user = !call.authenticateRepresenting(providerId, eventId = null)
                         val body = !receiveKIO(MaterialItemRequest.example)
                         MaterialService.addItem(providerId, body, user.id!!)
                     }
@@ -127,9 +159,8 @@ fun Route.material() {
 
                     put {
                         call.respondComprehension {
-                            val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val providerId = !pathParam("providerId", uuid)
-                            !OwnAccess.requireProvider(user, scope, providerId)
+                            val user = !call.authenticateRepresenting(providerId, eventId = null)
                             val itemId = !pathParam("itemId", uuid)
                             val body = !receiveKIO(MaterialItemRequest.example)
                             MaterialService.updateItem(providerId, itemId, body, user.id!!)
@@ -138,9 +169,8 @@ fun Route.material() {
 
                     delete {
                         call.respondComprehension {
-                            val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val providerId = !pathParam("providerId", uuid)
-                            !OwnAccess.requireProvider(user, scope, providerId)
+                            !call.authenticateRepresenting(providerId, eventId = null)
                             val itemId = !pathParam("itemId", uuid)
                             MaterialService.deleteItem(providerId, itemId)
                         }
@@ -334,6 +364,13 @@ private fun requireOwnProviderUnlessEventReader(user: AppUserWithPrivilegesRecor
     else OwnAccess.requireProvider(user, Privilege.Scope.OWN, providerId)
 
 /**
+ * Liest das Konto als Anbieter (eigenes Konto oder Betreiber mit READ MATERIAL) oder als Ausrichter? Der
+ * Ausrichter sieht von der Flotte und der Schadensakte nur, was seine Veranstaltung betrifft.
+ */
+private fun AppUserWithPrivilegesRecord.readsAsProvider(providerId: UUID): Boolean =
+    hasPrivilege(Privilege.ReadMaterialGlobal) || (hasPrivilege(Privilege.ReadMaterialOwn) && materialProvider == providerId)
+
+/**
  * Wer an der Veranstaltung für diesen Anbieter handelt (ADR-0142, Stufe 4): Anfragen entscheiden, Stücke
  * zuteilen und die Vergabe schließen dürfen der Anbieter selbst (UPDATE MATERIAL, OWN am eigenen Anbieter)
  * und der Ausrichter der Veranstaltung (UPDATE EVENT im Kontext). Das eigene Konto des Anbieters handelt
@@ -352,6 +389,53 @@ private fun ApplicationCall.authenticateActing(providerId: UUID): App<AuthError,
     }
 
 /**
+ * Wer für den Anbieter schreibt, was sonst nur er selbst schreibt (Angebote, Stücke; ADR-0142, Stufe 4): der
+ * Anbieter und der Betreiber wie bisher - und der Ausrichter, solange er den Anbieter **vertritt**: Er hat ihn
+ * angelegt, und der Kontakt hat ihn noch nicht übernommen. An einer Veranstaltung zählt ihr Ausrichter, sonst
+ * der Ausrichter der Anfrage; ein Konto nur an einer Veranstaltung (`?event=`) vertritt nur Anbieter, die dort
+ * eingeladen sind, nicht die der anderen Veranstaltungen desselben Ausrichters. Mit der Übernahme endet das Vertreten; entscheiden und zuteilen darf der
+ * Ausrichter an seiner Veranstaltung weiter ([authenticateActing]).
+ */
+private fun ApplicationCall.authenticateRepresenting(providerId: UUID, eventId: UUID?): App<AuthError, AppUserWithPrivilegesRecord> =
+    authenticateActing(providerId).andThen { (user, party) ->
+        if (party == MaterialParty.PROVIDER) {
+            KIO.ok(user)
+        } else {
+            KIO.comprehension {
+                val organizer =
+                    if (eventId != null) !MaterialProviderRepo.organizerOfEvent(eventId).orDie()
+                    else !OrganizerContext.ofRequestOrNull()
+                val managed = !MaterialProviderRepo.managedBy(providerId, organizer).orDie()
+                val atEvent = eventId ?: ((!OrganizerContext.requestContext()) as? RequestContext.Event)?.id
+                val represents = managed && (atEvent == null || !EventHasMaterialProviderRepo.exists(atEvent, providerId).orDie())
+                if (represents || user.hasPrivilege(Privilege.UpdateMaterialGlobal)) KIO.ok(user)
+                else KIO.fail(AuthError.PrivilegeMissing)
+            }
+        }
+    }
+
+/** Der Übernahme-Link eines Anbieters (ADR-0142): ansehen und bestätigen kann nur ein angemeldetes Konto. */
+fun Route.materialProviderClaim() {
+    route("/materialProviderClaim/{claimToken}") {
+        get {
+            call.respondComprehension {
+                !authenticate()
+                val token = !pathParam("claimToken")
+                MaterialProviderClaimService.preview(token)
+            }
+        }
+
+        post("/confirm") {
+            call.respondComprehension {
+                val user = !authenticate()
+                val token = !pathParam("claimToken")
+                MaterialProviderClaimService.confirm(token, user.id!!)
+            }
+        }
+    }
+}
+
+/**
  * Einladung, Freigabe und Angebote je Veranstaltung - eingehängt in `event.kt` unter
  * `route("/{eventId}")`, Muster `eventDocument()`.
  */
@@ -363,16 +447,14 @@ fun Route.eventMaterial() {
         get {
             call.respondComprehension {
                 val user = !authenticateAny(Privilege.ReadEventGlobal, Privilege.ReadMaterialOwn)
-/**
- * Liest das Konto als Anbieter (eigenes Konto oder Betreiber mit READ MATERIAL) oder als Ausrichter? Der
- * Ausrichter sieht von der Flotte und der Schadensakte nur, was seine Veranstaltung betrifft.
- */
-private fun AppUserWithPrivilegesRecord.readsAsProvider(providerId: UUID): Boolean =
-    hasPrivilege(Privilege.ReadMaterialGlobal) || (hasPrivilege(Privilege.ReadMaterialOwn) && materialProvider == providerId)
-
                 val eventId = !pathParam("eventId", uuid)
                 val all = user.hasPrivilege(Privilege.ReadEventGlobal) || user.hasPrivilege(Privilege.ReadMaterialGlobal)
-                MaterialService.getEventProviders(eventId, onlyProvider = user.materialProvider.takeIf { !all }, restricted = !all)
+                MaterialService.getEventProviders(
+                    eventId,
+                    onlyProvider = user.materialProvider.takeIf { !all },
+                    restricted = !all,
+                    showClaimEmail = user.hasPrivilege(Privilege.UpdateEventGlobal),
+                )
             }
         }
 
@@ -386,7 +468,42 @@ private fun AppUserWithPrivilegesRecord.readsAsProvider(providerId: UUID): Boole
             }
         }
 
+        // Neuer Anbieter durch den Ausrichter (ADR-0142): anlegen, einladen und den Übernahme-Link schicken.
+        post {
+            call.respondComprehension {
+                val user = !authenticate(Privilege.UpdateEventGlobal)
+                val eventId = !pathParam("eventId", uuid)
+                val body = !receiveKIO(MaterialProviderByOrganizerRequest.example)
+                !checkCallbackUrl(body.callbackUrl)
+                MaterialProviderClaimService.createByOrganizer(eventId, body, user.id!!)
+            }
+        }
+
         route("/{providerId}") {
+
+            // „Link erneut senden“ und „Link zurückziehen“ für einen Anbieter, den dieser Ausrichter angelegt
+            // hat. Je Anbieter begrenzt (Requests.kt): Erneut senden darf keine Adresse fluten.
+            rateLimit(RateLimitName("materialProviderClaim")) {
+                post("/claim") {
+                    call.respondComprehension {
+                        val user = !authenticate(Privilege.UpdateEventGlobal)
+                        val eventId = !pathParam("eventId", uuid)
+                        val providerId = !pathParam("providerId", uuid)
+                        val body = !receiveKIO(MaterialProviderClaimSendRequest.example)
+                        !checkCallbackUrl(body.callbackUrl)
+                        MaterialProviderClaimService.resend(eventId, providerId, body, user.id!!)
+                    }
+                }
+            }
+
+            delete("/claim") {
+                call.respondComprehension {
+                    !authenticate(Privilege.UpdateEventGlobal)
+                    val eventId = !pathParam("eventId", uuid)
+                    val providerId = !pathParam("providerId", uuid)
+                    MaterialProviderClaimService.withdraw(eventId, providerId)
+                }
+            }
 
             put {
                 call.respondComprehension {
@@ -452,12 +569,13 @@ private fun AppUserWithPrivilegesRecord.readsAsProvider(providerId: UUID): Boole
                     }
                 }
 
+                // Angebote schreibt der Anbieter - und der Ausrichter, solange er den Anbieter vertritt
+                // (von ihm angelegt, noch nicht übernommen; ADR-0142).
                 post {
                     call.respondComprehension {
-                        val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                         val eventId = !pathParam("eventId", uuid)
                         val providerId = !pathParam("providerId", uuid)
-                        !OwnAccess.requireProvider(user, scope, providerId)
+                        val user = !call.authenticateRepresenting(providerId, eventId)
                         val body = !receiveKIO(MaterialOfferRequest.example)
                         MaterialService.addOffer(eventId, providerId, body, user.id!!)
                     }
@@ -467,10 +585,9 @@ private fun AppUserWithPrivilegesRecord.readsAsProvider(providerId: UUID): Boole
 
                     put {
                         call.respondComprehension {
-                            val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val eventId = !pathParam("eventId", uuid)
                             val providerId = !pathParam("providerId", uuid)
-                            !OwnAccess.requireProvider(user, scope, providerId)
+                            val user = !call.authenticateRepresenting(providerId, eventId)
                             val offerId = !pathParam("offerId", uuid)
                             val body = !receiveKIO(MaterialOfferRequest.example)
                             MaterialService.updateOffer(eventId, providerId, offerId, body, user.id!!)
@@ -479,23 +596,21 @@ private fun AppUserWithPrivilegesRecord.readsAsProvider(providerId: UUID): Boole
 
                     delete {
                         call.respondComprehension {
-                            val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val eventId = !pathParam("eventId", uuid)
                             val providerId = !pathParam("providerId", uuid)
-                            !OwnAccess.requireProvider(user, scope, providerId)
+                            !call.authenticateRepresenting(providerId, eventId)
                             val offerId = !pathParam("offerId", uuid)
                             MaterialService.deleteOffer(eventId, providerId, offerId)
                         }
                     }
 
                     // Der Anbieter beantwortet einen Bedarf des Ausrichters: Zusage (mit eigenen Zahlen)
-                    // oder Ablehnung (ADR-0142).
+                    // oder Ablehnung (ADR-0142). Solange der Ausrichter ihn vertritt, beantwortet er ihn selbst.
                     put("/decision") {
                         call.respondComprehension {
-                            val (user, scope) = !authenticate(Privilege.Action.UPDATE, Privilege.Resource.MATERIAL)
                             val eventId = !pathParam("eventId", uuid)
                             val providerId = !pathParam("providerId", uuid)
-                            !OwnAccess.requireProvider(user, scope, providerId)
+                            val user = !call.authenticateRepresenting(providerId, eventId)
                             val offerId = !pathParam("offerId", uuid)
                             val body = !receiveKIO(MaterialOfferDecisionRequest.example)
                             MaterialPartiesService.decideOffer(eventId, providerId, offerId, body, user.id!!)

@@ -1,5 +1,12 @@
 package de.lambda9.ready2race.backend.app.material
 
+import de.lambda9.ready2race.backend.app.auth.control.PrivilegeRepo
+import de.lambda9.ready2race.backend.app.auth.entity.Privilege
+import de.lambda9.ready2race.backend.app.role.control.RoleHasPrivilegeRepo
+import de.lambda9.ready2race.backend.app.role.control.RoleRepo
+import de.lambda9.ready2race.backend.database.generated.tables.records.RoleHasPrivilegeRecord
+import de.lambda9.ready2race.backend.database.generated.tables.records.RoleRecord
+import de.lambda9.tailwind.jooq.Jooq
 import de.lambda9.ready2race.backend.app.JEnv
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserHasRoleRepo
 import de.lambda9.ready2race.backend.app.appuser.control.AppUserRepo
@@ -71,3 +78,48 @@ suspend fun TestApplicationComprehensionScope<JEnv>.call(
     }
     return response.status to response.bodyAsText()
 }
+
+/** Ein Konto, dessen Rolle nur bei einem zweiten, neu angelegten Ausrichter gilt; dazu dessen Kennung. */
+suspend fun TestApplicationComprehensionScope<JEnv>.loginAtNewOrganizer(privileges: List<Privilege>): Pair<String, UUID> {
+    val now = LocalDateTime.now()
+    val organizer = UUID.randomUUID()
+    !Jooq.query {
+        execute(
+            "insert into organizer (id, name, short_name, created_at, updated_at) values (?, 'Fremder Ausrichter', ?, now(), now())",
+            organizer, "fremd-${organizer.toString().take(8)}",
+        )
+    }
+    val roleId = UUID.randomUUID()
+    !RoleRepo.create(
+        RoleRecord(
+            id = roleId, name = "Fremde Rolle $roleId", description = null, static = false, organizer = organizer,
+            createdAt = now, createdBy = SYSTEM_USER, updatedAt = now, updatedBy = SYSTEM_USER,
+        )
+    )
+    val wanted = (!PrivilegeRepo.all()).filter { record ->
+        privileges.any { it.action.name == record.action && it.resource.name == record.resource && it.scope.name == record.scope }
+    }
+    !RoleHasPrivilegeRepo.create(wanted.map { RoleHasPrivilegeRecord(role = roleId, privilege = it.id) })
+    val userId = UUID.randomUUID()
+    val email = "fremd-$userId@example.org"
+    !AppUserRepo.create(
+        AppUserRecord(
+            id = userId, email = email, firstname = "Fremd", lastname = "Test",
+            password = !PasswordUtilities.hash(TEST_PASSWORD), language = EmailLanguage.DE.name,
+            createdAt = now, createdBy = SYSTEM_USER, updatedAt = now, updatedBy = SYSTEM_USER,
+        )
+    )
+    !AppUserHasRoleRepo.create(AppUserHasRoleRecord(appUser = userId, role = USER_ROLE))
+    !AppUserHasRoleRepo.create(AppUserHasRoleRecord(appUser = userId, role = roleId, organizer = organizer))
+    val response = client.post("/api/login") {
+        contentType(ContentType.Application.Json)
+        setBody("""{"email":"$email","password":"$TEST_PASSWORD"}""")
+    }
+    assertEquals(HttpStatusCode.OK, response.status)
+    return assertNotNull(response.headers["X-Api-Session"]) to organizer
+}
+
+
+/** Ein Konto, dessen Rolle nur bei einem zweiten Ausrichter gilt. */
+suspend fun TestApplicationComprehensionScope<JEnv>.loginAtForeignOrganizer(privileges: List<Privilege>): String =
+    loginAtNewOrganizer(privileges).first

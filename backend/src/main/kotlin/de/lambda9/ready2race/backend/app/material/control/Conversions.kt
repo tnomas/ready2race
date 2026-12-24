@@ -55,6 +55,7 @@ fun MaterialProviderRecord.toDto(): App<Nothing, MaterialProviderDto> = KIO.ok(
         contactEmail = contactEmail,
         contactPhone = contactPhone,
         note = note,
+        unconfirmed = createdByOrganizer != null && confirmedAt == null,
     )
 )
 

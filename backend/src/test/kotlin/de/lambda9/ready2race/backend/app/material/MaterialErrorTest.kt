@@ -47,6 +47,14 @@ class MaterialErrorTest {
         MaterialError.DemandHasRequests to ErrorCode.MATERIAL_DEMAND_HAS_REQUESTS,
         MaterialError.TypeForeign to ErrorCode.MATERIAL_TYPE_FOREIGN,
         MaterialError.TypeUsedByOthers to ErrorCode.MATERIAL_TYPE_USED_BY_OTHERS,
+        MaterialError.ProviderClaimNotFound to ErrorCode.MATERIAL_PROVIDER_CLAIM_INVALID,
+        MaterialError.AccountHasProvider to ErrorCode.MATERIAL_ACCOUNT_HAS_PROVIDER,
+        MaterialError.ProviderClaimed to ErrorCode.MATERIAL_PROVIDER_CLAIMED,
+        MaterialError.ProviderContactMissing to ErrorCode.MATERIAL_PROVIDER_CONTACT_MISSING,
+        MaterialError.ProviderClaimInTestEvent to ErrorCode.EVENT_IS_TEST,
+        MaterialError.MergeSameProvider to ErrorCode.MATERIAL_MERGE_SAME_PROVIDER,
+        MaterialError.MergeSharedEvent to ErrorCode.MATERIAL_MERGE_SHARED_EVENT,
+        MaterialError.MergeItemClash to ErrorCode.MATERIAL_MERGE_ITEM_CLASH,
     )
 
     private val unexplained = listOf(

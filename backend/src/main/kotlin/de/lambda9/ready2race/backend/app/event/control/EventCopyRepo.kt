@@ -284,17 +284,24 @@ object EventCopyRepo {
                     copy(MATERIAL_OFFER, MATERIAL_OFFER.EVENT.eq(source))
                 } else {
                     val declined = MaterialInvitationStatus.DECLINED.name
+                    // Einen Anbieter, den der Ausrichter selbst angelegt hat und noch vertritt, fragt niemand:
+                    // Einladung und Angebote gelten weiter, der Ausrichter passt sie an.
+                    val represented = MATERIAL_PROVIDER.CREATED_BY_ORGANIZER.isNotNull.and(MATERIAL_PROVIDER.CONFIRMED_AT.isNull)
+                    val representedIds = dsl.select(MATERIAL_PROVIDER.ID).from(MATERIAL_PROVIDER).where(represented)
+                        .fetch { it.value1()!! }.toSet()
                     copy(
                         EVENT_HAS_MATERIAL_PROVIDER,
                         EVENT_HAS_MATERIAL_PROVIDER.EVENT.eq(source).and(EVENT_HAS_MATERIAL_PROVIDER.STATUS.ne(declined)),
                     ) {
                         requestsClosed = false
                         requestsClosedAs = null
-                        status = MaterialInvitationStatus.INVITED.name
                         message = null
-                        respondedAt = null
-                        respondedBy = null
                         responseNote = null
+                        if (materialProvider !in representedIds) {
+                            status = MaterialInvitationStatus.INVITED.name
+                            respondedAt = null
+                            respondedBy = null
+                        }
                     }
                     copy(
                         MATERIAL_OFFER,
@@ -309,13 +316,15 @@ object EventCopyRepo {
                                 )
                             ),
                     ) {
-                        status = MaterialOfferStatus.PROPOSED.name
-                        origin = MaterialOfferOrigin.ORGANIZER.name
-                        // Was zuletzt galt, ist der Wunsch für das neue Jahr.
-                        requestedCount = plannedCount?.takeIf { it > 0 }
-                        providerNote = null
-                        decidedAt = null
-                        decidedBy = null
+                        if (materialProvider !in representedIds) {
+                            status = MaterialOfferStatus.PROPOSED.name
+                            origin = MaterialOfferOrigin.ORGANIZER.name
+                            // Was zuletzt galt, ist der Wunsch für das neue Jahr.
+                            requestedCount = plannedCount?.takeIf { it > 0 }
+                            providerNote = null
+                            decidedAt = null
+                            decidedBy = null
+                        }
                     }
                 }
             }

@@ -37,6 +37,7 @@ import de.lambda9.ready2race.backend.app.event.entity.EventError
 import de.lambda9.ready2race.backend.app.eventRegistration.control.EventRegistrationRepo
 import de.lambda9.ready2race.backend.app.eventRegistration.entity.EventRegistrationError
 import de.lambda9.ready2race.backend.app.eventRegistration.entity.OpenForRegistrationType
+import de.lambda9.ready2race.backend.app.material.boundary.MaterialProviderClaimService
 import de.lambda9.ready2race.backend.app.material.control.MaterialProviderRepo
 import de.lambda9.ready2race.backend.app.material.entity.MaterialError
 import de.lambda9.ready2race.backend.app.participant.control.ParticipantRepo
@@ -275,6 +276,9 @@ object AppUserService {
 
         if (providerId != null) {
             !MaterialProviderRepo.get(providerId).orDie().onNullFail { MaterialError.ProviderNotFound }
+            // Ordnet der Betreiber einem Anbieter, den noch sein Ausrichter vertritt, selbst ein Konto zu, ist
+            // er damit übernommen (ADR-0142): sichtbar für alle, der Übernahme-Link erlischt.
+            !MaterialProviderClaimService.confirmProvider(providerId, requester.id!!)
         }
 
         !AppUserRepo.update(targetUserId) {
@@ -286,6 +290,22 @@ object AppUserService {
         !ensureMaterialProviderRole(targetUserId, providerId != null)
 
         noData
+    }
+
+    /**
+     * Ordnet das Konto dem Anbieter zu, den es über den Übernahme-Link selbst bestätigt hat (ADR-0142), und
+     * gibt ihm die Rolle Materialanbieter. Ohne die Vergaberegeln von [setMaterialProvider]: Hier vergibt
+     * niemand eine Rolle an einen anderen - das angemeldete Konto nimmt an, was der Link ihm anbietet, und der
+     * Link stammt vom Ausrichter, der den Anbieter angelegt hat. Nur [MaterialProviderClaimService] ruft das.
+     */
+    fun attachClaimedMaterialProvider(appUser: UUID, providerId: UUID): App<Nothing, Unit> = KIO.comprehension {
+        !AppUserRepo.update(appUser) {
+            materialProvider = providerId
+            updatedAt = LocalDateTime.now()
+            updatedBy = appUser
+        }.orDie()
+        !ensureMaterialProviderRole(appUser, true)
+        unit
     }
 
     /**
