@@ -70,8 +70,30 @@ export function PlanTools({
         )
     }
     return (
-        <Stack direction="row" flexWrap="wrap" useFlexGap gap={1}>
-            <Stack direction="row" alignItems="center">
+        <Stack
+            direction="row"
+            flexWrap="wrap"
+            useFlexGap
+            gap={1}
+            sx={{
+                minWidth: 0,
+                '& .MuiButton-root': {
+                    minHeight: 44,
+                    overflowWrap: 'anywhere',
+                    whiteSpace: 'normal',
+                },
+                '& > .MuiButton-root': {width: {xs: '100%', sm: 'auto'}},
+            }}>
+            <Stack
+                direction="row"
+                alignItems="center"
+                gap={0.5}
+                sx={{
+                    width: {xs: '100%', sm: 'auto'},
+                    minWidth: 0,
+                    maxWidth: '100%',
+                    '& .MuiButton-root': {flex: 1},
+                }}>
                 <Button
                     startIcon={<PlayCircleOutline />}
                     variant="outlined"
@@ -80,6 +102,7 @@ export function PlanTools({
                     {t('operations.try')}
                 </Button>
                 <IconButton
+                    sx={{width: 44, height: 44, flexShrink: 0}}
                     aria-label={t('operations.probeInfo')}
                     aria-expanded={info}
                     size="small"
@@ -150,8 +173,18 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
             onClose={() => leave(false)}
             aria-labelledby="exercise-title">
             <DialogTitle id="exercise-title">{t('operations.try')}</DialogTitle>
-            <DialogContent>
-                <Stack spacing={2} sx={{pt: 1}}>
+            <DialogContent dividers>
+                <Stack
+                    spacing={{xs: 1.5, sm: 2}}
+                    sx={{
+                        overflowWrap: 'anywhere',
+                        minWidth: 0,
+                        '& .MuiButton-root': {
+                            minHeight: 44,
+                            whiteSpace: 'normal',
+                            overflowWrap: 'anywhere',
+                        },
+                    }}>
                     <Alert severity="info">{t('operations.isolated')}</Alert>
                     <Box>
                         <Typography variant="body2" role="status">
@@ -407,33 +440,40 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                                     {t('operations.call')}
                                 </Button>
                             )}
-                            {current.phase === 'called' && (
-                                <>
-                                    <Button
-                                        variant="contained"
-                                        onClick={() => dispatch({type: 'start'})}>
-                                        {t('operations.start')}
-                                    </Button>
-                                    <Button onClick={() => dispatch({type: 'withdraw'})}>
-                                        {t('drill.withdraw')}
-                                    </Button>
-                                </>
-                            )}
-                            {current.phase === 'running' && (
-                                <>
-                                    <Button
-                                        variant="contained"
-                                        onClick={() => dispatch({type: 'finish'})}>
-                                        {t('operations.finish')}
-                                    </Button>
-                                    {!offline && (
-                                        <Button
-                                            variant="outlined"
-                                            onClick={() => dispatch({type: 'falseStart'})}>
-                                            {t('drill.falseStart')}
-                                        </Button>
+                            {(current.phase === 'called' || current.phase === 'running') && (
+                                <Stack
+                                    direction={{xs: 'column', sm: 'row'}}
+                                    gap={1}
+                                    sx={{'& .MuiButton-root': {flex: {sm: '1 1 0'}, minWidth: 0}}}>
+                                    {current.phase === 'called' && (
+                                        <>
+                                            <Button
+                                                variant="contained"
+                                                onClick={() => dispatch({type: 'start'})}>
+                                                {t('operations.start')}
+                                            </Button>
+                                            <Button onClick={() => dispatch({type: 'withdraw'})}>
+                                                {t('drill.withdraw')}
+                                            </Button>
+                                        </>
                                     )}
-                                </>
+                                    {current.phase === 'running' && (
+                                        <>
+                                            <Button
+                                                variant="contained"
+                                                onClick={() => dispatch({type: 'finish'})}>
+                                                {t('operations.finish')}
+                                            </Button>
+                                            {!offline && (
+                                                <Button
+                                                    variant="outlined"
+                                                    onClick={() => dispatch({type: 'falseStart'})}>
+                                                    {t('drill.falseStart')}
+                                                </Button>
+                                            )}
+                                        </>
+                                    )}
+                                </Stack>
                             )}
                             {(current.phase === 'running' || offline) && (
                                 <Button
@@ -494,7 +534,16 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
             </DialogContent>
             <DialogActions
                 disableSpacing
-                sx={{flexWrap: 'wrap', gap: 1, '& button': {minHeight: 44}}}>
+                sx={{
+                    flexWrap: 'wrap',
+                    gap: 1,
+                    pb: {xs: 'max(12px, env(safe-area-inset-bottom))', sm: 1.5},
+                    '& button': {
+                        minHeight: 44,
+                        flex: {xs: '1 1 auto', sm: '0 1 auto'},
+                        overflowWrap: 'anywhere',
+                    },
+                }}>
                 <Button onClick={() => leave(true)}>{t('operations.restart')}</Button>
                 <Button onClick={() => leave(false)}>{t('common.close')}</Button>
             </DialogActions>

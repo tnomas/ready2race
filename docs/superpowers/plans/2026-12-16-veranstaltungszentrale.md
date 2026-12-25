@@ -340,3 +340,9 @@ Der Fortschritt im Cockpit öffnet die vollständige Schrittliste. Der nächste 
 Der öffentliche Seitenkopf stellt den Zurück-Knopf neben den Titel. Datum und Ort nutzen mobil die ganze Breite. In „Mein Event“ brechen lange Namen um und das Entfernen eines Bandes bleibt neben der Personenauswahl erreichbar.
 
 3369 Tests in 284 Dateien und nach Zeitlimits separat 38 Tests in 5 Dateien bestanden, ESLint und Produktionsbuild erfolgreich. In Chrome blieben Kopf und Personenauswahl mit langen Testnamen bei 320, 390, 768, 1024 und 1440 Pixeln ohne horizontalen Überlauf. Keine Migration oder Prüfung auf physischen Geräten. Weiter mit Generalprobe und Konfliktplanung (4, 3).
+
+### 25.12.2026 · Generalprobe und Konfliktplanung (4, 3)
+
+Die Generalprobe gruppiert zusammengehörige Aktionen auf dem Desktop und stellt sie mobil untereinander. Die Konfliktliste trennt weitere Hinweise und vergrößert die Fläche zum Aufklappen. Die Berechnung bleibt unverändert.
+
+3362 Tests in 287 Dateien und nach Zeitlimits separat 45 Tests in 2 Dateien bestanden, ESLint und Produktionsbuild erfolgreich. Keine Migration oder Sichtprüfung auf physischen Geräten. Weiter nach dem Wochenreset mit Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8).
