@@ -35,7 +35,9 @@ const BaseDialog = ({
             {...props}
             sx={[
                 // Lange Titel laufen nicht unter den Schließen-Knopf.
-                !noTopRightClose && {'& .MuiDialogTitle-root': {pr: 7}},
+                !noTopRightClose && {
+                    '& .MuiDialogTitle-root': {pr: {xs: 7, sm: 8}, overflowWrap: 'anywhere'},
+                },
                 ...(Array.isArray(sx) ? sx : [sx]),
             ]}
             className={'ready2race' + (className ? ` ${className}` : '')}
@@ -52,8 +54,10 @@ const BaseDialog = ({
                     size={'small'}
                     sx={{
                         position: 'absolute',
-                        right: 12,
-                        top: 12,
+                        right: {xs: 4, sm: 8},
+                        top: {xs: 4, sm: 8},
+                        width: 44,
+                        height: 44,
                         cursor: 'pointer',
                     }}>
                     <Close />

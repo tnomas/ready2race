@@ -112,6 +112,7 @@ const ResultsTab = ({event}: Props) => {
 
     const cardSx = {p: {xs: 1.5, sm: 2}} as const
     const buttonRowSx = {
+        '& .MuiButton-root': {overflowWrap: 'anywhere', whiteSpace: 'normal', maxWidth: '100%'},
         display: 'flex',
         flexWrap: 'wrap',
         gap: 1,
@@ -128,7 +129,7 @@ const ResultsTab = ({event}: Props) => {
                     description={t('event.results.public.description')}
                 />
                 {event.resultsRequireRelease !== undefined && (
-                    <Alert severity="info">
+                    <Alert severity="info" sx={{mb: {xs: 1.5, sm: 2}}}>
                         {t(
                             event.resultsRequireRelease
                                 ? 'prepCheck.manual'

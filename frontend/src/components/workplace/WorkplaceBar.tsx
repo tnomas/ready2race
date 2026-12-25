@@ -39,7 +39,7 @@ const ICON_SX = {width: 44, height: 44, cursor: 'pointer'} as const
 /**
  * Der eine Kopf von Leitstand, Regie und Sprecher (Spec 5.3): links Name und Veranstaltung, rechts
  * in fester Reihenfolge Zustand, Zahnrad, Vollbild, Schließen. Das Kleid bleibt je Arbeitsplatz
- * (`sx`); die Knöpfe erben dessen Schrift. Schmal rückt der Mittelteil in eine eigene Zeile.
+ * (`sx`); die Knöpfe erben dessen Schrift. Schmal folgen Zustand und Mittelteil unter Titel und Knöpfen.
  */
 const WorkplaceBar = ({
     title,
@@ -78,7 +78,8 @@ const WorkplaceBar = ({
             <Box
                 sx={{
                     minWidth: 0,
-                    flex: {xs: '1 1 8rem', md: children ? '0 1 auto' : '1 1 0'},
+                    flex: {xs: '1 1 0', md: children ? '0 1 auto' : '1 1 0'},
+                    maxWidth: {md: children ? '28%' : 'none'},
                 }}>
                 <Typography
                     component={'h1'}
@@ -108,13 +109,31 @@ const WorkplaceBar = ({
                     {children}
                 </Box>
             )}
+            {status && (
+                <Stack
+                    direction="row"
+                    alignItems="center"
+                    gap={0.5}
+                    flexWrap="wrap"
+                    sx={{
+                        minWidth: 0,
+                        maxWidth: '100%',
+                        order: {xs: 5, md: 0},
+                        flex: {xs: '1 1 100%', md: '0 1 auto'},
+                        ml: {md: 'auto'},
+                        '&:empty': {display: 'none'},
+                        '& .MuiChip-root': {maxWidth: '100%'},
+                    }}>
+                    {status}
+                </Stack>
+            )}
             <Stack
-                direction={'row'}
-                alignItems={'center'}
-                spacing={0.5}
+                direction="row"
+                alignItems="center"
+                gap={0.5}
                 sx={{
                     flexShrink: 0,
-                    ml: 'auto',
+                    ml: status ? 0 : 'auto',
                     minWidth: 0,
                     maxWidth: '100%',
                     flexWrap: 'wrap',
@@ -124,11 +143,6 @@ const WorkplaceBar = ({
                         minHeight: {xs: 44, sm: 40},
                     },
                 }}>
-                {status && (
-                    <Stack direction={'row'} alignItems={'center'} spacing={0.5} sx={{minWidth: 0}}>
-                        {status}
-                    </Stack>
-                )}
                 {settings &&
                     (settings.active ? (
                         <Button
@@ -137,7 +151,7 @@ const WorkplaceBar = ({
                             color={'warning'}
                             startIcon={<CheckIcon />}
                             aria-pressed
-                            sx={{minHeight: 40, cursor: 'pointer', flexShrink: 0}}>
+                            sx={{minHeight: 44, cursor: 'pointer', flexShrink: 0}}>
                             {t('workplace.done')}
                         </Button>
                     ) : (

@@ -1,3 +1,5 @@
+import BaseDialog from '@components/BaseDialog'
+import {TextLink} from '@components/ui'
 import {useState} from 'react'
 import {
     Alert,
@@ -6,7 +8,6 @@ import {
     Checkbox,
     Chip,
     Collapse,
-    Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
@@ -228,17 +229,28 @@ export const DuplicateEventDialog = ({
     ]
 
     return (
-        <Dialog
+        <BaseDialog
+            noTopRightClose
             open
             fullWidth
             maxWidth="sm"
-            onClose={busy ? undefined : onClose}
+            onClose={() => {
+                if (!busy) onClose()
+            }}
             aria-labelledby="duplicate-event-title">
             <DialogTitle id="duplicate-event-title">{t('duplicateEvent.title')}</DialogTitle>
-            <DialogContent>
-                <Stack spacing={2.5} sx={{pt: 0.5}}>
+            <DialogContent dividers>
+                <Stack spacing={2} sx={{overflowWrap: 'anywhere'}}>
                     <Typography sx={{overflowWrap: 'anywhere'}}>
-                        {t('duplicateEvent.intro', {name: source.name})}
+                        {t('duplicateEvent.intro', {name: source.name})}{' '}
+                        <TextLink
+                            to="/help/$topic"
+                            params={{topic: form.test ? 'test-event' : 'reuse-event'}}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            variant="body2">
+                            {t('duplicateEvent.guide')}
+                        </TextLink>
                     </Typography>
 
                     <div>
@@ -289,13 +301,13 @@ export const DuplicateEventDialog = ({
                             onChange={(_, value) => change({dates: value as DuplicateDates})}>
                             <FormControlLabel
                                 value="SHIFT"
-                                sx={{m: 0}}
+                                sx={{m: 0, minHeight: 44}}
                                 control={<Radio />}
                                 label={t('duplicateEvent.dates.shift')}
                             />
                             <FormControlLabel
                                 value="NONE"
-                                sx={{m: 0}}
+                                sx={{m: 0, minHeight: 44}}
                                 control={<Radio />}
                                 label={t('duplicateEvent.dates.none')}
                             />
@@ -317,9 +329,11 @@ export const DuplicateEventDialog = ({
                                 fullWidth
                                 slotProps={{inputLabel: {shrink: true}}}
                                 helperText={
-                                    sourceDays
-                                        ? t('duplicateEvent.firstDayHint', {date: sourceDays})
-                                        : t('duplicateEvent.firstDayNone')
+                                    source.firstEventDay && !form.firstDay
+                                        ? t('duplicateEvent.keepDates')
+                                        : sourceDays
+                                          ? t('duplicateEvent.firstDayHint', {date: sourceDays})
+                                          : t('duplicateEvent.firstDayNone')
                                 }
                                 onChange={e => change({firstDay: e.target.value})}
                             />
@@ -329,6 +343,15 @@ export const DuplicateEventDialog = ({
                                         <Chip
                                             key={quick.label}
                                             label={quick.label}
+                                            sx={{
+                                                minHeight: 44,
+                                                height: 'auto',
+                                                maxWidth: '100%',
+                                                '& .MuiChip-label': {
+                                                    whiteSpace: 'normal',
+                                                    overflowWrap: 'anywhere',
+                                                },
+                                            }}
                                             clickable
                                             color={
                                                 form.firstDay === quick.day ? 'primary' : 'default'
@@ -350,7 +373,11 @@ export const DuplicateEventDialog = ({
                                         component="dl"
                                         sx={{
                                             display: 'grid',
-                                            gridTemplateColumns: 'auto 1fr',
+                                            gridTemplateColumns: {
+                                                xs: 'minmax(0,1fr)',
+                                                sm: 'auto minmax(0,1fr)',
+                                            },
+                                            '& dd:not(:last-child)': {mb: {xs: 1, sm: 0}},
                                             columnGap: 2,
                                             rowGap: 0.25,
                                             m: 0,
@@ -402,7 +429,7 @@ export const DuplicateEventDialog = ({
                             aria-controls="duplicate-event-details"
                             endIcon={details ? <ExpandLessIcon /> : <ExpandMoreIcon />}
                             onClick={() => setDetails(open => !open)}
-                            sx={{ml: -0.5}}>
+                            sx={{ml: -0.5, minHeight: 44, textAlign: 'left'}}>
                             {t('duplicateEvent.detailsToggle')}
                         </Button>
                         <Collapse in={details} id="duplicate-event-details">
@@ -455,7 +482,7 @@ export const DuplicateEventDialog = ({
                         sx={{
                             display: 'grid',
                             gridTemplateColumns: {xs: '1fr', sm: '1fr 1fr'},
-                            gap: 2,
+                            gap: {xs: 1, sm: 2},
                         }}>
                         <div>
                             <Typography variant="subtitle2">
@@ -477,7 +504,18 @@ export const DuplicateEventDialog = ({
                     {error && <Alert severity="error">{error}</Alert>}
                 </Stack>
             </DialogContent>
-            <DialogActions>
+            <DialogActions
+                disableSpacing
+                sx={{
+                    flexWrap: 'wrap',
+                    pb: {xs: 'max(12px, env(safe-area-inset-bottom))', sm: 1.5},
+                    gap: 1,
+                    '& button': {
+                        minHeight: 44,
+                        flex: {xs: '1 1 auto', sm: '0 1 auto'},
+                        overflowWrap: 'anywhere',
+                    },
+                }}>
                 <Button onClick={onClose} disabled={busy}>
                     {t('common.cancel')}
                 </Button>
@@ -488,7 +526,7 @@ export const DuplicateEventDialog = ({
                     {t('duplicateEvent.submit')}
                 </Button>
             </DialogActions>
-        </Dialog>
+        </BaseDialog>
     )
 }
 

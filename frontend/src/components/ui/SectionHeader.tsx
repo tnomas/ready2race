@@ -18,7 +18,7 @@ export type SectionHeaderProps = {
 /**
  * Kopf eines Abschnitts in Seiten, Reitern und Karten – ersetzt handgebaute
  * `Typography variant="h6"`/`"h2"`-Zwischenüberschriften mit danebengestellten Knöpfen.
- * Abstand nach unten: 2 (Raster-Regel „zwischen Feldern/Karteninhalt").
+ * Abstand nach unten mobil 1,5, sonst 2 (Raster-Regel „zwischen Feldern/Karteninhalt").
  *
  * @example
  * <SectionHeader
@@ -33,8 +33,8 @@ export const SectionHeader = ({title, description, actions, level = 2}: SectionH
         alignItems={'flex-start'}
         justifyContent={'space-between'}
         flexWrap={'wrap'}
-        gap={1}
-        sx={{mb: 2}}>
+        gap={{xs: 1, sm: 1.5}}
+        sx={{mb: {xs: 1.5, sm: 2}, minWidth: 0}}>
         <Box sx={{minWidth: 0, flex: '1 1 16rem'}}>
             <Typography
                 variant={level === 2 ? 'h2' : 'h3'}

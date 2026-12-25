@@ -35,6 +35,7 @@ const element = (tagName: string, role: string | null = null, isContentEditable 
 
 const competition = (id: string, identifier: string, name: string, shortName?: string) => ({
     id,
+    event: 'e1',
     properties: {identifier, name, shortName},
 })
 
@@ -126,7 +127,18 @@ describe('rankQuickJumpCompetitions', () => {
         competition('c12', '12', 'Mixed Vierer'),
     ]
 
+    it('verwirft alte Listen beim Veranstaltungswechsel auch für direkte Rundenbefehle', () => {
+        expect(rankQuickJumpCompetitions('10', 'e2', list)).toEqual([])
+        expect(rankQuickJumpCompetitions('Runden #10', 'e2', list, undefined, 'Runden')).toEqual([])
+        const [hit] = rankQuickJumpCompetitions('Runden #10', 'e1', list, undefined, 'Runden')
+        expect(hit.competitionId).toBe('c10')
+        expect(quickJumpTarget(hit, null).search).toEqual({tab: 'setup'})
+    })
     it('springt nur bei aktivem Rundenbefehl aus der Durchführung direkt in die Planung', () => {
+        expect(
+            rankQuickJumpCompetitions('Runden#10', 'e1', list, 'Teams', 'Runden')[0].roundsLabel,
+        ).toBe('Runden')
+        expect(rankQuickJumpCompetitions('Runden#10', 'e1', list, 'Teams')).toEqual([])
         expect(rankQuickJumpCompetitions('Runden 10', 'e1', list, 'Teams')).toEqual([])
         const [hit] = rankQuickJumpCompetitions('RUNDEN   JM4x', 'e1', list, 'Teams', 'Runden')
         expect(hit.competitionId).toBe('c10')

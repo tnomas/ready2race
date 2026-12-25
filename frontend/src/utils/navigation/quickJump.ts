@@ -214,6 +214,7 @@ export function rankQuickJumpSections(
 }
 
 export type QuickJumpCompetitionInput = {
+    event: string
     id: string
     properties: {identifier: string; name: string; shortName?: string}
 }
@@ -233,15 +234,19 @@ export function rankQuickJumpCompetitions(
     roundsLabel?: string,
 ): QuickJumpCompetitionOption[] {
     if (normalizeQuickJumpText(query) === '') return []
-    const words = query.trim().split(/\s+/)
+    const words = query
+        .trim()
+        .replace(/^(\S+?)#(?=\d)/, '$1 #')
+        .split(/\s+/)
     const command = [teamsLabel, roundsLabel].find(
         label => label && normalizeQuickJumpText(words[0]) === normalizeQuickJumpText(label),
     )
     const term = command && words.length > 1 ? words.slice(1).join(' ') : null
     const ranked: {item: QuickJumpCompetitionOption; rank: number}[] = []
-    const sorted = [...competitions].sort((a, b) =>
-        compareIdentifiers(a.properties.identifier, b.properties.identifier),
-    )
+    // Beim Veranstaltungswechsel kann die vorherige Antwort noch im Speicher liegen.
+    const sorted = competitions
+        .filter(c => c.event === eventId)
+        .sort((a, b) => compareIdentifiers(a.properties.identifier, b.properties.identifier))
     for (const c of sorted) {
         const {identifier, name, shortName} = c.properties
         const fields = [
@@ -252,7 +257,7 @@ export function rankQuickJumpCompetitions(
             `${identifier} ${name}`,
         ]
         const direct = quickJumpMatchRank(query, fields)
-        const actionRank = term ? quickJumpMatchRank(term, fields) : null
+        const actionRank = term ? quickJumpMatchRank(term.replace(/^#(?=\d)/, ''), fields) : null
         const rank = actionRank ?? direct
         const action = actionRank !== null ? command : undefined
         if (rank === null) continue

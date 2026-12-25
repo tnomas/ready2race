@@ -1,6 +1,12 @@
 import {expect, test} from 'vitest'
 import type {MyEventMatchDto} from '@api/types.gen'
-import {startInterval, personalStarts, compareStarts, shiftDirection} from './personalStarts'
+import {
+    simultaneousStarts,
+    startInterval,
+    personalStarts,
+    compareStarts,
+    shiftDirection,
+} from './personalStarts'
 const race = (id: string, startTime: string): MyEventMatchDto => ({
     matchId: id,
     competitionName: id,
@@ -76,4 +82,21 @@ test('zeigt den Betrag einer Vorverlegung oder Verspätung sekundengenau', () =>
     expect(startInterval(-3661, units)).toBe('1 h 1 min 1 s')
     expect(startInterval(45, units)).toBe('45 s')
     expect(startInterval(3600, units)).toBe('1 h')
+})
+
+test('warnt auch vor späteren Dreifachstarts, aber nicht bei alten oder abgemeldeten Einträgen', () => {
+    const rows = [
+        a,
+        b,
+        b,
+        {...out, startTime: b.startTime},
+        race('C', b.startTime!),
+        race('D', b.startTime!),
+        {...race('E', b.startTime!), actualStartTime: b.startTime},
+    ]
+    expect(simultaneousStarts(rows, false).map(([, runs]) => runs.map(r => r.matchId))).toEqual([
+        ['B', 'C', 'D'],
+    ])
+    expect(simultaneousStarts(rows, true)).toEqual([])
+    expect(simultaneousStarts([a, b, b], false)).toEqual([])
 })

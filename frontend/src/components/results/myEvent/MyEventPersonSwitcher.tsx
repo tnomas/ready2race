@@ -46,18 +46,18 @@ export const MyEventPersonSwitcher = ({
         <Stack
             direction="row"
             gap={0.5}
-            flexWrap="wrap"
-            alignItems="center"
+            flexWrap="nowrap"
+            alignItems="flex-start"
             // Ohne Knopfreihe steht das Kreuz allein in der Zeile; rechtsbündig liest es sich
             // als Aktion zu der Karte darunter statt als verirrtes Bedienelement.
             justifyContent={codes.length > 1 ? 'flex-start' : 'flex-end'}
-            sx={{mb: 2}}>
+            sx={{mb: {xs: 1, sm: 1.5}, minWidth: 0}}>
             {codes.length > 1 && (
                 <ToggleButtonGroup
                     value={activeQrCode}
                     exclusive
                     size="small"
-                    sx={{flexWrap: 'wrap'}}
+                    sx={{flexWrap: 'wrap', minWidth: 0, maxWidth: '100%'}}
                     onChange={(_, value: string | null) => {
                         // MUI meldet beim erneuten Tippen auf den aktiven Knopf null — dann
                         // bleibt die Auswahl stehen, statt die Anzeige leer zu räumen.
@@ -69,7 +69,13 @@ export const MyEventPersonSwitcher = ({
                         <ToggleButton
                             key={code.qrCode}
                             value={code.qrCode}
-                            sx={{textTransform: 'none'}}>
+                            sx={{
+                                textTransform: 'none',
+                                minHeight: 44,
+                                maxWidth: '100%',
+                                minWidth: 0,
+                                overflowWrap: 'anywhere',
+                            }}>
                             <Typography variant="body2">{label(code)}</Typography>
                         </ToggleButton>
                     ))}
@@ -81,6 +87,7 @@ export const MyEventPersonSwitcher = ({
                 Person; wer eine andere loswerden will, schaltet vorher auf sie um. */}
             <IconButton
                 size="small"
+                sx={{width: 44, height: 44, flexShrink: 0}}
                 aria-label={removeLabel}
                 title={removeLabel}
                 onClick={() => onRemove(activeQrCode)}>

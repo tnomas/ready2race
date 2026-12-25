@@ -7,6 +7,7 @@ import {
     Alert,
     Box,
     TextField,
+    Button,
     IconButton,
     InputAdornment,
     Card,
@@ -56,10 +57,11 @@ const ResultsProgram = ({eventId}: Props) => {
         eventId,
     )
 
+    const [hideFinished, setHideFinished] = useState(false)
     const [query, setQuery] = useState('')
     const input = useRef<HTMLInputElement>(null)
     const entries = data ?? []
-    const found = query.trim()
+    const matchesQuery = query.trim()
         ? entries.filter(
               row =>
                   quickJumpMatchRank(query, [
@@ -71,6 +73,7 @@ const ResultsProgram = ({eventId}: Props) => {
                   ]) !== null,
           )
         : entries
+    const found = hideFinished ? matchesQuery.filter(row => row.state !== 'FINISHED') : matchesQuery
     const {controls, hint, star, only, selected} = useFavourites(eventId, found)
     if (initialLoad) {
         return <LoadingState variant={'section'} />
@@ -117,7 +120,7 @@ const ResultsProgram = ({eventId}: Props) => {
     }
 
     return (
-        <Stack spacing={3}>
+        <Stack spacing={{xs: 1.5, sm: 2}}>
             {failed && lastUpdated && (
                 <Typography variant={'body2'} color={'text.secondary'}>
                     {t('results.liveMatches.stale', {
@@ -125,9 +128,9 @@ const ResultsProgram = ({eventId}: Props) => {
                     })}
                 </Typography>
             )}
-            <Stack direction={{xs: 'column', sm: 'row'}} gap={1} alignItems="center">
+            <Stack direction="row" flexWrap="wrap" gap={1} alignItems="center">
                 <TextField
-                    fullWidth
+                    sx={{flex: '1 1 16rem', minWidth: 0}}
                     size="small"
                     inputRef={input}
                     label={t('liveFavourites.searchProgram')}
@@ -150,21 +153,32 @@ const ResultsProgram = ({eventId}: Props) => {
                         },
                     }}
                 />
-                <Box sx={{flexShrink: 0, alignSelf: 'flex-start', '&:empty': {display: 'none'}}}>
-                    {controls}
-                </Box>
+                {(hideFinished || entries.some(row => row.state === 'FINISHED')) && (
+                    <Button
+                        sx={{minHeight: 44, maxWidth: '100%', overflowWrap: 'anywhere'}}
+                        aria-pressed={hideFinished}
+                        variant={hideFinished ? 'contained' : 'outlined'}
+                        onClick={() => setHideFinished(value => !value)}>
+                        {t('liveFavourites.hideFinished')}
+                    </Button>
+                )}
+                <Box sx={{maxWidth: '100%', '&:empty': {display: 'none'}}}>{controls}</Box>
             </Stack>
             {hint}
             {!found.length ? (
                 <Alert severity="info" role="status">
-                    {t('liveFavourites.noMatches')}
+                    {t(
+                        matchesQuery.length
+                            ? 'liveFavourites.allHidden'
+                            : 'liveFavourites.noMatches',
+                    )}
                 </Alert>
             ) : (
                 only &&
                 !selected.length && (
                     <Alert severity="info">
                         {t(
-                            query.trim()
+                            query.trim() || hideFinished
                                 ? 'liveFavourites.noFavouriteMatches'
                                 : 'liveFavourites.emptyProgram',
                         )}

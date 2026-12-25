@@ -103,3 +103,28 @@ it('filtert offene Aufgaben und macht abgehakte Aufgaben wieder zugänglich', ()
         view.unmount()
     }
 })
+
+it('filtert nach App und fällt beim Entzug der Rolle auf die sichtbaren Aufgaben zurück', () => {
+    const apps = EVENT_APPS.filter(app => app.id === 'raceOffice' || app.id === 'timing').map(
+        app => ({...app, visibleAreas: app.areas.slice(0, 1)}),
+    )
+    const list = (count: number) =>
+        createElement(PersonalChecklist, {
+            eventId: 'scope',
+            userId: 'u',
+            apps: apps.slice(0, count),
+        })
+    const view = render(list(2))
+    try {
+        fireEvent.click(view.getByRole('button'))
+        const input = view.getByRole('combobox').parentElement!.querySelector('input')!
+        fireEvent.change(input, {target: {value: 'timing'}})
+        expect(view.getAllByRole('checkbox')).toHaveLength(1)
+        expect(view.getByText('personalChecks.' + apps[1].visibleAreas[0].id)).toBeTruthy()
+        view.rerender(list(1))
+        expect(view.queryByRole('combobox')).toBeNull()
+        expect(view.getByText('personalChecks.' + apps[0].visibleAreas[0].id)).toBeTruthy()
+    } finally {
+        view.unmount()
+    }
+})

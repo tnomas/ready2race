@@ -3,6 +3,8 @@ import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {
     hasPracticeProgress,
     practiceHeatConflicts,
+    laterPracticeDelay,
+    practiceDelays,
     beginTeam,
     teamExercise,
     practiceRole,
@@ -125,6 +127,11 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
     const current = state.runs[index]
     const checking = current?.phase === 'unconfirmed'
     const forecast = practiceForecast(state, program)
+    const hasConflicts = !!(conflicts.length || forecast.length)
+    const later = useMemo(
+        () => (hasConflicts ? laterPracticeDelay(state, program) : undefined),
+        [hasConflicts, state, program],
+    )
     const overlaps =
         current && current.phase !== 'waiting' ? practiceOverlaps(current, program) : []
     const next = state.runs[nextOpen(state.runs, index)]
@@ -237,7 +244,7 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                                     onChange={e =>
                                         dispatch({type: 'delay', minutes: Number(e.target.value)})
                                     }>
-                                    {[0, 5, 10, 15, 20, 30, 45, 60].map(n => (
+                                    {practiceDelays.map(n => (
                                         <MenuItem key={n} value={n}>
                                             {n} min
                                         </MenuItem>
@@ -347,6 +354,19 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                                         </Alert>
                                     ),
                             )}
+                            {hasConflicts &&
+                                (later !== undefined ? (
+                                    <Button
+                                        variant="outlined"
+                                        sx={{minHeight: 44, overflowWrap: 'anywhere'}}
+                                        onClick={() => dispatch({type: 'delay', minutes: later})}>
+                                        {t('drill.tryLater', {minutes: later})}
+                                    </Button>
+                                ) : (
+                                    <Typography variant="body2" role="status">
+                                        {t('drill.noLater')}
+                                    </Typography>
+                                ))}
                             {overlaps.length > 0 && (
                                 <Alert severity="warning" sx={{overflowWrap: 'anywhere'}}>
                                     <Typography variant="subtitle2">

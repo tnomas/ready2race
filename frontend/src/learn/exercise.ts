@@ -261,3 +261,18 @@ export function practiceHeatConflicts(state: Exercise) {
             .map(item => ({run, item, start}))
     })
 }
+
+export const practiceDelays = [0, 5, 10, 15, 20, 30, 45, 60] as const
+
+/** Nur spätere Optionen prüfen. Die Übung ändert sich erst mit der ausdrücklichen Auswahl. */
+export function laterPracticeDelay(state: Exercise, program: ReturnType<typeof practiceProgram>) {
+    const current = state.runs[state.index]
+    if (current?.phase !== 'waiting') return undefined
+    return practiceDelays.find(minutes => {
+        if (minutes <= current.delay) return false
+        const candidate = exercise(state, {type: 'delay', minutes})
+        return (
+            !practiceForecast(candidate, program).length && !practiceHeatConflicts(candidate).length
+        )
+    })
+}

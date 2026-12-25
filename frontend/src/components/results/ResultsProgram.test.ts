@@ -107,3 +107,21 @@ it('gleicht Favoriten zwischen Fenstern ab und löst den Filter nach dem letzten
         view.unmount()
     }
 })
+
+it('blendet beendete Läufe auch innerhalb der Favoriten aus und behält die Auswahl', () => {
+    const favourites = liveFavourites('active', browserStore())
+    favourites.write(new Set(['A']))
+    const view = render(createElement(ResultsProgram, {eventId: 'active'}))
+    try {
+        fireEvent.click(view.getByRole('button', {name: 'liveFavourites.title (2)'}))
+        const toggle = view.getByRole('button', {name: 'liveFavourites.hideFinished'})
+        fireEvent.click(toggle)
+        expect(view.getAllByText('Doppelzweier')).toHaveLength(1)
+        expect(view.queryByText('Pause')).toBeNull()
+        expect(favourites.read()).toEqual(new Set(['A']))
+        fireEvent.click(toggle)
+        expect(view.getAllByText('Doppelzweier')).toHaveLength(2)
+    } finally {
+        view.unmount()
+    }
+})

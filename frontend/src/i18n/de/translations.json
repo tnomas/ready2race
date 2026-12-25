@@ -18,6 +18,8 @@
     "band": "{{label}} – Daten können jederzeit gelöscht werden"
   },
   "duplicateEvent": {
+    "guide": "Anleitung in neuem Tab öffnen",
+    "keepDates": "Ohne neuen ersten Tag bleiben die bisherigen Termine erhalten. Für eine Kopie ohne Termine wählen Sie „Termine nicht übernehmen“.",
     "pastDay": "Termine der Kopie liegen in der Vergangenheit. Für die nächste Ausgabe einen späteren ersten Tag wählen; zum reinen Üben darf es so bleiben.",
     "success": "„{{name}}“ ist angelegt. Bitte Termine und Meldezeitraum prüfen.",
     "excludedTitle": "Bleibt bei der Quelle",
@@ -157,6 +159,8 @@
   },
   "liveFavourites": {
     "noFavouriteMatches": "Kein Favorit passt zur Suche. Schalte „Nur Favoriten“ aus, um alle Treffer zu sehen.",
+    "hideFinished": "Beendete ausblenden",
+    "allHidden": "Alle Treffer sind beendet. Schalte den Filter aus, um sie anzuzeigen.",
     "searchProgram": "Wettkampf, Runde oder Pause suchen",
     "noMatches": "Keine passenden Programmpunkte.",
     "clearSearch": "Suche löschen",
@@ -170,6 +174,9 @@
   },
   "personalChecks": {
     "undo": "Wieder öffnen – {{task}}",
+    "scope": "Aufgaben nach App",
+    "allApps": "Alle Apps",
+    "appDone": "Alle Aufgaben in „{{app}}“ sind erledigt.",
     "onlyOpen": "Nur offene Aufgaben",
     "allDone": "Alle Aufgaben erledigt.",
     "title": "Meine Checkliste · {{done}} von {{total}} erledigt",
@@ -5838,6 +5845,7 @@
     "later": "Späterer Start",
     "changedStart": "{{name}} startet jetzt um {{after}} statt um {{before}}.",
     "dismissChanges": "Änderungen ausblenden",
+    "parallelStarts": "Mehrere deiner Läufe starten gleichzeitig. Bitte prüfe deinen Zeitplan.",
     "simultaneous": "Gleiche Startzeit wie {{name}}. Bitte prüfe deinen Zeitplan.",
     "tab": "Mein Event",
     "emptyTitle": "Dein persönlicher Zeitplan",
@@ -7915,6 +7923,8 @@
     "discardHint": "Alle Übungszeiten und Verschiebungen gehen verloren. Der echte Zeitplan bleibt unverändert.",
     "resume": "Übung fortsetzen",
     "end": "Übung beenden",
+    "tryLater": "In der Übung auf insgesamt {{minutes}} min Verzögerung setzen",
+    "noLater": "Keine spätere Option bis 60 min vermeidet alle angezeigten Überschneidungen.",
     "fixedHeats": "Neue Überschneidungen mit Läufen, die ihre Startzeit behalten ({{total}})",
     "fixedHint": "Diese Läufe behalten ihre Startzeit. Prüfe, ob parallele Starts möglich sind.",
     "forecast": "Mögliche Überschneidungen mit dem Programm · {{total}}",
@@ -7943,6 +7953,10 @@
     "reconciled": "Zielzeit bereits vorhanden · einmal gewertet"
   },
   "officeCheck": {
+    "checking": "Prüfung läuft …",
+    "oldest": "Ältester Datenstand vom {{date}}",
+    "retryFailed": "Fehlende Daten erneut laden",
+    "refresh": "Jetzt prüfen",
     "checkPeople": "Nachweise prüfen",
     "title": "Regattabüro prüfen",
     "unknown": "Prüfung unvollständig",

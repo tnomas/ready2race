@@ -18,6 +18,8 @@
     "band": "{{label}} – data kan slettes når som helst"
   },
   "duplicateEvent": {
+    "guide": "Åbn vejledningen i en ny fane",
+    "keepDates": "Hvis du lader den første dag stå tom, beholdes de oprindelige datoer. Vælg kopiering uden datoer for at fjerne dem.",
     "pastDay": "Nogle af kopiens datoer ligger i fortiden. Vælg en senere første dag til næste udgave; til ren øvelse kan det blive stående.",
     "success": "„{{name}}“ er oprettet. Tjek venligst datoer og tilmeldingsperiode.",
     "excludedTitle": "Bliver ved kilden",
@@ -157,6 +159,8 @@
   },
   "liveFavourites": {
     "noFavouriteMatches": "Ingen favoritter matcher din søgning. Slå favoritfilteret fra for at se alle resultater.",
+    "hideFinished": "Skjul afsluttede",
+    "allHidden": "Alle søgeresultater er afsluttet. Slå filteret fra for at se dem.",
     "searchProgram": "Søg efter løb, runder eller pauser",
     "noMatches": "Ingen matchende programpunkter.",
     "clearSearch": "Ryd søgning",
@@ -170,6 +174,9 @@
   },
   "personalChecks": {
     "undo": "Åbn igen – {{task}}",
+    "scope": "Opgaver efter app",
+    "allApps": "Alle apps",
+    "appDone": "Alle opgaver i ”{{app}}” er udført.",
     "onlyOpen": "Kun åbne opgaver",
     "allDone": "Alle opgaver er udført.",
     "title": "Min tjekliste · {{done}} af {{total}} udført",
@@ -5839,6 +5846,7 @@
     "later": "Senere start",
     "changedStart": "{{name}} starter nu kl. {{after}} i stedet for kl. {{before}}.",
     "dismissChanges": "Skjul ændringer",
+    "parallelStarts": "Flere af dine løb starter samtidig. Tjek din tidsplan.",
     "simultaneous": "Samme starttid som {{name}}. Tjek din tidsplan.",
     "tab": "Mit event",
     "emptyTitle": "Din personlige tidsplan",
@@ -7916,6 +7924,8 @@
     "discardHint": "Alle øvelsestider og forskydninger går tabt. Den rigtige tidsplan ændres ikke.",
     "resume": "Fortsæt øvelsen",
     "end": "Afslut øvelsen",
+    "tryLater": "Prøv en samlet forsinkelse på {{minutes}} min i øvelsen",
+    "noLater": "Ingen senere mulighed op til 60 min undgår alle viste overlap.",
     "fixedHeats": "Nye overlap med løb, der beholder deres starttid ({{total}})",
     "fixedHint": "Disse løb beholder deres starttid. Tjek, om parallelle starter er mulige.",
     "forecast": "Mulige overlap med programmet · {{total}}",
@@ -7944,6 +7954,10 @@
     "reconciled": "Måltid allerede modtaget · talt én gang"
   },
   "officeCheck": {
+    "checking": "Kontrollerer …",
+    "oldest": "Ældste opdatering fra {{date}}",
+    "retryFailed": "Hent manglende data igen",
+    "refresh": "Kontrollér nu",
     "checkPeople": "Kontrollér deltagerkrav",
     "title": "Tjek regattakontoret",
     "unknown": "Kontrol ufuldstændig",

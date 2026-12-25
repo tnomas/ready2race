@@ -1,6 +1,7 @@
 import type {EventScheduleDto} from '@api/types.gen'
 import {it, expect} from 'vitest'
 import {
+    laterPracticeDelay,
     beginTeam,
     hasPracticeProgress,
     practiceHeatConflicts,
@@ -213,4 +214,16 @@ it('erkennt den Konflikt auch beim Zurücksetzen nur des zweiten Starts', () => 
     expect(practiceHeatConflicts(exercise(selected, {type: 'delay', minutes: 0}))).toMatchObject([
         {run: {id: '1'}, item: {id: '0'}},
     ])
+})
+
+it('überspringt beim Vorschlag feste Läufe und Pausen, ohne den Übungsstand zu verändern', () => {
+    const called = exercise(exercise(begin(runs), {type: 'select', index: 1}), {type: 'call'})
+    const state = exercise(called, {type: 'select', index: 0})
+    const time = Date.parse(runs[0].time)
+    const pause = {id: 'p', label: 'Pause', start: time, end: time + 5 * 60000}
+    expect(laterPracticeDelay(state, [pause])).toBe(10)
+    expect(laterPracticeDelay(state, [{...pause, end: time + 61 * 60000}])).toBeUndefined()
+    expect(state.runs[0].delay).toBe(0)
+    expect(state.runs[1].phase).toBe('called')
+    expect(laterPracticeDelay(called, [pause])).toBeUndefined()
 })

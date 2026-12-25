@@ -18,6 +18,8 @@
     "band": "{{label}} – data may be deleted at any time"
   },
   "duplicateEvent": {
+    "guide": "Open guide in a new tab",
+    "keepDates": "Leaving the first day blank keeps the original dates. To remove them, select the option to copy without dates.",
     "pastDay": "Some dates of the copy are in the past. Choose a later first day for the next edition; for pure practice it may stay as it is.",
     "success": "“{{name}}” has been created. Please check the dates and the entry period.",
     "excludedTitle": "Stays with the source",
@@ -157,6 +159,8 @@
   },
   "liveFavourites": {
     "noFavouriteMatches": "No favourites match your search. Turn off the favourites filter to see all matches.",
+    "hideFinished": "Hide finished entries",
+    "allHidden": "All matches have finished. Turn off the filter to show them.",
     "searchProgram": "Search competitions, rounds or breaks",
     "noMatches": "No matching programme entries.",
     "clearSearch": "Clear search",
@@ -170,6 +174,9 @@
   },
   "personalChecks": {
     "undo": "Reopen – {{task}}",
+    "scope": "Tasks by app",
+    "allApps": "All apps",
+    "appDone": "All tasks in “{{app}}” are complete.",
     "onlyOpen": "Open tasks only",
     "allDone": "All tasks completed.",
     "title": "My checklist · {{done}} of {{total}} done",
@@ -5839,6 +5846,7 @@
     "later": "Later start",
     "changedStart": "{{name}} now starts at {{after}} instead of {{before}}.",
     "dismissChanges": "Dismiss changes",
+    "parallelStarts": "Several of your races start at the same time. Please check your schedule.",
     "simultaneous": "Same start time as {{name}}. Please check your schedule.",
     "tab": "My Event",
     "emptyTitle": "Your personal schedule",
@@ -7916,6 +7924,8 @@
     "discardHint": "All practice times and delays will be lost. The real schedule stays unchanged.",
     "resume": "Continue practice",
     "end": "End practice",
+    "tryLater": "Try a total delay of {{minutes}} min in practice",
+    "noLater": "No later option up to 60 min avoids all the overlaps shown.",
     "fixedHeats": "New overlaps with called or running races ({{total}})",
     "fixedHint": "These races keep their start times. Check whether parallel starts are possible.",
     "forecast": "Possible overlaps with the programme · {{total}}",
@@ -7944,6 +7954,10 @@
     "reconciled": "Finish time already received · counted once"
   },
   "officeCheck": {
+    "checking": "Checking …",
+    "oldest": "Oldest update on {{date}}",
+    "retryFailed": "Retry missing data",
+    "refresh": "Check now",
     "checkPeople": "Check participant requirements",
     "title": "Check race office setup",
     "unknown": "Check incomplete",

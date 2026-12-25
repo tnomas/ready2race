@@ -286,3 +286,57 @@ Im Filter für offene Aufgaben lässt sich die zuletzt abgehakte Aufgabe direkt 
 Programm und Live-Liste übernehmen die Favoriten derselben Veranstaltung aus anderen Fenstern des Browsers. Wird der letzte Stern entfernt, zeigt der Filter wieder alle Läufe. In der Generalprobe berücksichtigt die Warnung auch unveränderte wartende Läufe vor der Auswahl und am Folgetag sowie teilweise zurückgenommene Verschiebungen. Parallel geplante Läufe bleiben zulässig.
 
 3092 Frontendtests in 266 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Fensterprüfung nutzte simulierte Speicherereignisse. Keine Änderung der echten Zeitplanung. Offen bleiben geräteübergreifende Favoriten, die Prüfung auf physischen Geräten und stabile Bootskennungen. Weiter mit Ausfallsicherheit (5), Rundenplanung (6) und Suche (8).
+
+### 22.12.2026 · Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8)
+
+Der Arbeitszweig enthält den bereits ausgerollten Stand c2c6f9a6a einschließlich der neuen Veranstaltungsduplikation. Hängende Lesezugriffe über usePolledEndpoint enden nach 30 Sekunden. Der letzte gute Stand bleibt sichtbar, verspätete Antworten werden ignoriert. In der Rundenvorschau lässt sich direkt am Warnhinweis auf problematische Zuordnungen umschalten. Der Schnellsprung ignoriert beim Veranstaltungswechsel fremde Wettkämpfe und versteht auch „Runden #10“.
+
+3394 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Zeitüberschreitung und verspätete Antwort mit simulierter Uhr geprüft. Keine Geräteprüfung oder Migration. Weiter mit Schnellaktionen (9), Abgleich der neuen Duplikation (12) und Hilfe (13).
+
+### 22.12.2026 · Schnellaktionen, Duplizieren und Hilfe (9, 12, 13)
+
+Der Schnellsprung versteht „Runden#10“ und „Teams#10“ mit denselben Rechten wie bisher. Die Anleitung erklärt die Rundenplanung in drei Sprachen. Beim Duplizieren öffnet ein Link je nach Testmodus die passende Anleitung in einem eigenen Tab. Ein leerer erster Tag erklärt jetzt, dass bisherige Termine erhalten bleiben. Auf dem Handy nutzt der Dialog das Vollbild und die Terminvorschau zeigt Datum und Bezeichnung untereinander.
+
+3395 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Veranstaltung angelegt, keine Migration. Offen bleiben die Prüfung auf physischen Geräten und die Rollenprüfung im vollständigen Ablauf. Weiter mit Cockpit (1) und mobiler Bedienung (2).
+
+### 22.12.2026 · Cockpit und mobile Bedienung (1, 2)
+
+Die Büroprüfung nennt den ältesten bestätigten Datenstand der sichtbaren Bereiche. Bei unvollständigen Daten lassen sich die fehlgeschlagenen Abfragen zusammen wiederholen. Gemeinsam verwendete Quellen werden nur einmal geladen. Auf dem Handy nutzt die Aktion die volle Breite, die weiterführenden Links sind mindestens 44 Pixel hoch.
+
+3397 Tests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Prüfung mit simulierten Rollen und ausgefallener Bankabfrage bestätigte, dass der Kontakt nicht doppelt und fremde Meldedaten gar nicht geladen werden. Keine Migration oder Prüfung auf physischen Geräten. Weiter mit persönlichen Arbeitsplätzen (7) und Wettkampftag (10).
+
+### 23.12.2026 · Persönliche Arbeitsplätze und Wettkampftag (7, 10)
+
+Die persönliche Checkliste lässt sich nach einer sichtbaren App und offenen Aufgaben filtern. Der Gesamtfortschritt bleibt erhalten. Bei einem Rollenwechsel fällt die Auswahl auf die verbleibenden sichtbaren Bereiche zurück. „Mein Event“ gruppiert alle zeitgleichen bevorstehenden Starts mit Datum, Uhrzeit und Laufnamen. Abgemeldete, gestartete, überfällige und doppelte Läufe sowie veraltete Daten lösen keinen neuen Hinweis aus.
+
+3399 Tests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Die Prüfung umfasst simulierte Rollenwechsel und Dreifachstarts. Keine Migration und keine Abnahme auf physischen Geräten. Geräteübergreifende Aufgaben bleiben offen. Weiter mit Zuschauererlebnis (11), Generalprobe (4) und Konfliktplanung (3).
+
+### 23.12.2026 · Zuschauererlebnis, Generalprobe und Konflikte (11, 4, 3)
+
+Das öffentliche Programm kann beendete Einträge ausblenden. Suche und Favoriten bleiben kombinierbar und die Leiste bricht auf schmalen Bildschirmen um. Bei Überschneidungen prüft die Generalprobe die späteren angebotenen Verzögerungen bis 60 Minuten gegen feste Läufe und Programmpunkte. Nur eine ausdrückliche Auswahl verändert die lokale Übung.
+
+3401 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Keine Änderung der echten Zeitplanung, keine Abnahme auf physischen Geräten. Weiter mit Ausfallsicherheit (5), Rundenplanung (6) und Suche (8).
+
+### 23.12.2026 · Mobile Seitenköpfe, Ausfallsicherheit, Runden und Suche (2, 5, 6, 8)
+
+Seiten und Abschnitte haben ein gemeinsames Abstandsraster. Auch Tabellen nutzen dieselben Regeln für umbrechende Aktionen. Die Rundenübersicht lässt mehr Platz für lange Zielbezeichnungen und der Schnellsprung zeigt lange Treffer mehrzeilig. Wenn das Netz zurückkehrt, ziehen sichtbare Anzeigen den nächsten regulären Abruf vor. Laufende Anfragen und Wartezeiten nach abgelehntem Zugriff bleiben erhalten.
+
+3405 Frontendtests in 287 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Netzrückkehr simuliert, keine Migration. Offen sind Sichtprüfung auf physischen Geräten und weitere individuelle Kopfzeilen. Weiter mit Schnellaktionen (9), Jahresübernahme (12) und Hilfe (13).
+
+### 24.12.2026 · Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13)
+
+Geteilte Schaltflächen nutzen auf dem Handy die ganze Zeile. Der Schließen-Knopf in Dialogen hat 44 Pixel Platz. Beim Duplizieren trennen Linien den scrollbaren Inhalt vom Titel und den Aktionen. Die Hilfe hat kompaktere Abstände, umbrechende Aktionen und flexible Rollenkarten.
+
+ESLint und Produktionsbuild erfolgreich. Nach Zeitlimits beim Start der Testprozesse 3397 Tests in 284 Dateien und separat die verbleibenden 8 Tests in 3 Dateien bestanden. Im lokalen Chrome mit simulierter abgemeldeter Sitzung blieben Hilfe, Jahresübernahme-Anleitung und Testanleitung bei 320, 390, 768 und 1440 Pixeln ohne horizontalen Überlauf. Keine Migration. Offen bleiben echte Geräte, angemeldete Dialoge und die individuellen Kopfzeilen der Arbeitsplätze. Nächster Durchgang ab Cockpit und mobiler Bedienung.
+
+### 24.12.2026 · Kompakter Einstieg und Arbeitsplatzköpfe (1, 2, 7)
+
+Der Fortschritt im Cockpit öffnet die vollständige Schrittliste. Der nächste Schritt bleibt direkt erreichbar. Die Arbeitsplätze halten die Bedienelemente neben dem Titel zusammen und ordnen die Statusanzeigen auf schmalen Geräten darunter an.
+
+3406 Frontendtests in 288 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb der isolierte Arbeitsplatzkopf bei 320, 390, 768, 1024 und 1440 Pixeln mit langen Testdaten ohne horizontalen Überlauf. Keine Migration. Offen bleiben physische Geräte und die vollständigen Arbeitsplätze unter realen Rollen. Weiter mit den mobilen Ansichten für Wettkampftag (10) und Publikum (11).
+
+### 24.12.2026 · Wettkampftag und Publikum (10, 11)
+
+Der öffentliche Seitenkopf stellt den Zurück-Knopf neben den Titel. Datum und Ort nutzen mobil die ganze Breite. In „Mein Event“ brechen lange Namen um und das Entfernen eines Bandes bleibt neben der Personenauswahl erreichbar.
+
+3369 Tests in 284 Dateien und nach Zeitlimits separat 38 Tests in 5 Dateien bestanden, ESLint und Produktionsbuild erfolgreich. In Chrome blieben Kopf und Personenauswahl mit langen Testnamen bei 320, 390, 768, 1024 und 1440 Pixeln ohne horizontalen Überlauf. Keine Migration oder Prüfung auf physischen Geräten. Weiter mit Generalprobe und Konfliktplanung (4, 3).

@@ -45,7 +45,14 @@ export function ProgressionPreview({
             open={expanded}
             onChange={setExpanded}>
             {expanded && (
-                <Stack spacing={1.5} sx={{p: 2, pt: 1}}>
+                <Stack
+                    spacing={1.5}
+                    sx={{
+                        p: {xs: 1.5, sm: 2},
+                        pt: 1,
+                        minWidth: 0,
+                        '& .MuiSelect-select': {whiteSpace: 'normal', overflowWrap: 'anywhere'},
+                    }}>
                     <TextField
                         select
                         size="small"
@@ -134,12 +141,30 @@ export function ProgressionPreview({
                             {view.issues > 0 && (
                                 <Alert severity="warning">
                                     {t('progression.issues', {total: view.issues})}
+                                    <Box>
+                                        <Button
+                                            type="button"
+                                            color="inherit"
+                                            variant="outlined"
+                                            sx={{mt: 1, minHeight: 44, overflowWrap: 'anywhere'}}
+                                            onClick={() =>
+                                                setFilter(filtered.filter === -2 ? -1 : -2)
+                                            }>
+                                            {filtered.filter === -2
+                                                ? t(
+                                                      from.isGroupRound
+                                                          ? 'progression.allGroups'
+                                                          : 'progression.all',
+                                                  )
+                                                : t('progression.issuesOnly')}
+                                        </Button>
+                                    </Box>
                                 </Alert>
                             )}
                             <Box
                                 sx={{
                                     display: 'grid',
-                                    gap: 2,
+                                    gap: {xs: 1.5, sm: 2},
                                     gridTemplateColumns:
                                         'repeat(auto-fit,minmax(min(100%, 340px),1fr))',
                                     alignItems: 'start',
@@ -152,7 +177,7 @@ export function ProgressionPreview({
                                             overflowWrap: 'anywhere',
                                             borderLeft: 3,
                                             borderColor: 'primary.main',
-                                            pl: 1.5,
+                                            pl: {xs: 1, sm: 1.5},
                                         }}>
                                         <Typography fontWeight={700}>
                                             {heatLabel(targets[i], i)}
@@ -167,8 +192,10 @@ export function ProgressionPreview({
                                                 key={j}
                                                 sx={{
                                                     display: 'grid',
-                                                    gridTemplateColumns:
-                                                        'minmax(0,1fr) 22px minmax(0,0.64fr)',
+                                                    gridTemplateColumns: {
+                                                        xs: 'minmax(0,1fr) 20px minmax(0,0.85fr)',
+                                                        sm: 'minmax(0,1fr) 22px minmax(0,0.64fr)',
+                                                    },
                                                     gap: 1,
                                                     alignItems: 'center',
                                                     borderBottom: 1,

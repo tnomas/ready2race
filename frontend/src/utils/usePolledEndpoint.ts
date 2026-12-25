@@ -155,13 +155,19 @@ export const usePolledEndpoint = <T>(
     }
 
     /** Der wirksame Takt in Millisekunden: gestreckt, solange der Push-Kanal steht. */
-    const effectiveIntervalMs = () =>
-        stretchedPollMs(intervalRef.current * 1000, pushConnectedRef.current)
+    const effectiveIntervalMs = useCallback(
+        () => stretchedPollMs(intervalRef.current * 1000, pushConnectedRef.current),
+        [],
+    )
 
     /** Wann der nächste Abruf fällig ist: nach einer Ablehnung der langsame Wiederholtakt. */
-    const nextDelayMs = () => rejectedRetryMsRef.current ?? effectiveIntervalMs()
+    const nextDelayMs = useCallback(
+        () => rejectedRetryMsRef.current ?? effectiveIntervalMs(),
+        [effectiveIntervalMs],
+    )
 
     const runLoad = useCallback(async () => {
+        clearTimer()
         abortRef.current?.abort()
         const controller = new AbortController()
         abortRef.current = controller
@@ -170,8 +176,18 @@ export const usePolledEndpoint = <T>(
         // takten: nach einem 404 hält der Takt an, die Meldung bleibt stehen.
         let stopPolling = false
 
+        // Auch wenn ein Client den Abbruch ignoriert, muss der nächste Takt möglich bleiben.
+        let timer: number
+        const timeout = new Promise<never>((_, reject) => {
+            timer = window.setTimeout(() => {
+                reject(new Error('Zeitüberschreitung beim Abruf'))
+                controller.abort()
+            }, 30_000)
+        })
+        const cancelTimeout = () => window.clearTimeout(timer)
+        controller.signal.addEventListener('abort', cancelTimeout, {once: true})
         try {
-            const result = await loadRef.current(controller.signal)
+            const result = await Promise.race([loadRef.current(controller.signal), timeout])
             // Abgelöst, aber die Antwort war schon unterwegs: Sie gehört womöglich zum vorigen
             // Ziel (anderes Board, andere Veranstaltung) und darf den Nachfolger nicht
             // überschreiben. Timer und Zustand gehören dann dem neueren Aufruf (siehe finally).
@@ -219,6 +235,8 @@ export const usePolledEndpoint = <T>(
                 staleWatchRef.current?.markFailed()
             }
         } finally {
+            cancelTimeout()
+            controller.signal.removeEventListener('abort', cancelTimeout)
             // Wurde dieser Aufruf zwischenzeitlich durch einen neueren abgelöst, überlässt
             // er Timer und State vollständig dem neueren Aufruf.
             if (mountedRef.current && abortRef.current === controller) {
@@ -259,7 +277,7 @@ export const usePolledEndpoint = <T>(
                 void runLoadRef.current()
             }, nextDelayMs())
         }
-    }, [anyPushConnected])
+    }, [anyPushConnected, nextDelayMs])
 
     useEffect(() => {
         // Andere Abhängigkeiten heißen: andere Daten. Eine Warnung, die zum vorigen Stand
@@ -294,8 +312,22 @@ export const usePolledEndpoint = <T>(
             }
         }
 
+        // Nur den wartenden normalen Takt vorziehen. Laufende Anfragen und die
+        // längere Wartezeit nach einer Ablehnung bleiben unberührt.
+        const onOnline = () => {
+            if (
+                !document.hidden &&
+                timerRef.current !== null &&
+                rejectedRetryMsRef.current === null &&
+                !stopPollingRef.current
+            ) {
+                void runLoad()
+            }
+        }
+        window.addEventListener('online', onOnline)
         document.addEventListener('visibilitychange', onVisibilityChange)
         return () => {
+            window.removeEventListener('online', onOnline)
             document.removeEventListener('visibilitychange', onVisibilityChange)
             clearTimer()
             abortRef.current?.abort()

@@ -317,6 +317,9 @@ describe('Suche', () => {
             .slice(0, n)
             .map(doc => doc.hash ?? doc.slug)
 
+    it('findet den Leitfaden für die Jahresübernahme im Schnellsprung', () => {
+        expect(top('Jahresübernahme', 4)).toContain('reuse-event')
+    })
     it('findet „Veranstalter“ beim Ausrichter und bei den drei Ebenen', () => {
         const found = top('Veranstalter', 8)
         expect(found).toContain('levels')
