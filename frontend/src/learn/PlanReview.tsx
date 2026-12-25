@@ -46,7 +46,18 @@ export function PlanReview({
                     {lines.length > 1 && (
                         <Box
                             component="details"
-                            sx={{'& summary': {cursor: 'pointer', color: 'text.primary'}}}>
+                            sx={{
+                                overflowWrap: 'anywhere',
+                                '& summary': {
+                                    cursor: 'pointer',
+                                    color: 'text.primary',
+                                    minHeight: 44,
+                                    py: 1.25,
+                                    boxSizing: 'border-box',
+                                    fontWeight: 600,
+                                },
+                                '& > div': {borderTop: 1, borderColor: 'divider', py: 1},
+                            }}>
                             <summary>{t('operations.more', {count: lines.length - 1})}</summary>
                             {lines.slice(1).map((text, i) => (
                                 <div key={i}>{text}</div>
