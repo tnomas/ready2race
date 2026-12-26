@@ -183,7 +183,9 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
             handleFormSubmission={props.handleFormSubmission}
             handleSubmit={props.handleSubmit}
             treeHelperPortalContainer={ownTreeHelperPortalContainer}>
-            <Stack spacing={2} sx={{mb: 2}}>
+            <Stack
+                spacing={{xs: 1.5, sm: 2}}
+                sx={{mb: {xs: 1.5, sm: 2}, minWidth: 0, overflowWrap: 'anywhere'}}>
                 <Typography variant="body2" color="text.secondary" sx={{maxWidth: '78ch'}}>
                     {formWatch?.length ? plan('intro') : plan('empty')}
                 </Typography>
@@ -191,7 +193,11 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
                     <Box
                         component="nav"
                         aria-label={plan('overview')}
-                        sx={{display: 'flex', flexWrap: 'wrap', gap: 1}}>
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 10rem),1fr))',
+                            gap: 1,
+                        }}>
                         {roundFields.map(({id}, index) => {
                             const item = formWatch[index]
                             const capacity = getTeamCountForRound(index, item?.isGroupRound)
@@ -202,10 +208,10 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
                                     sx={{
                                         textAlign: 'left',
                                         justifyContent: 'start',
-                                        flex: '1 1 175px',
+                                        minHeight: 44,
                                         minWidth: 0,
-                                        gap: 1.5,
-                                        p: 1.5,
+                                        gap: {xs: 1, sm: 1.5},
+                                        p: {xs: 1, sm: 1.5},
                                         bgcolor: 'action.hover',
                                         borderBottom: 3,
                                         borderColor: 'primary.main',
@@ -236,7 +242,20 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
                     </Box>
                 )}
                 {formWatch?.length > 1 && <ProgressionPreview rounds={formWatch} go={goToRound} />}
-                <Box sx={{display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1}}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: 1,
+                        '& .MuiButton-root': {
+                            maxWidth: '100%',
+                            minHeight: 44,
+                            whiteSpace: 'normal',
+                            overflowWrap: 'anywhere',
+                        },
+                        '& > .MuiButton-root': {flex: {xs: '1 1 auto', sm: '0 1 auto'}},
+                    }}>
                     {!hasLockedRounds && !!formWatch?.length && (
                         <Button
                             color="error"
@@ -275,7 +294,7 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
                             }
                         />
                     )}
-                    <Box sx={{flexGrow: 1}} />
+                    <Box sx={{flexGrow: 1, display: {xs: 'none', sm: 'block'}}} />
                     {props.handleFormSubmission && (
                         <SubmitButton submitting={props.submitting ?? false}>
                             {t('event.competition.setup.save.save')}

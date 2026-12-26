@@ -52,6 +52,29 @@ const flush = async () => {
 }
 
 describe('useFetch', () => {
+    it('verwirft alte Suchtreffer auch bei Netzfehler der nächsten Anfrage', async () => {
+        const a = deferred(),
+            b = deferred()
+        const {result, rerender, unmount} = renderHook(
+            (term: string) =>
+                useFetch<Dto, Err>(() => (term === 'a' ? a.promise : b.promise), {
+                    deps: [term],
+                    clearOnLoad: true,
+                }),
+            {initialProps: 'a'},
+        )
+        a.resolve(ok('a'))
+        await flush()
+        expect(result.current.data).toEqual({name: 'a'})
+        rerender('b')
+        expect(result.current.data).toBeNull()
+        expect(result.current.pending).toBe(true)
+        b.reject(new Error('offline'))
+        await flush()
+        expect(result.current.data).toBeNull()
+        expect(result.current.error?.status).toBe(0)
+        unmount()
+    })
     const unhandled: unknown[] = []
     const onUnhandled = (reason: unknown) => {
         unhandled.push(reason)

@@ -346,3 +346,9 @@ Der öffentliche Seitenkopf stellt den Zurück-Knopf neben den Titel. Datum und 
 Die Generalprobe gruppiert zusammengehörige Aktionen auf dem Desktop und stellt sie mobil untereinander. Die Konfliktliste trennt weitere Hinweise und vergrößert die Fläche zum Aufklappen. Die Berechnung bleibt unverändert.
 
 3362 Tests in 287 Dateien und nach Zeitlimits separat 45 Tests in 2 Dateien bestanden, ESLint und Produktionsbuild erfolgreich. Keine Migration oder Sichtprüfung auf physischen Geräten. Weiter nach dem Wochenreset mit Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8).
+
+### 26.12.2026 · Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8)
+
+Der Schnellsprung verwirft Treffer des vorigen Suchbegriffs und wiederholt fehlgeschlagene Netzabrufe bei Netzrückkehr im offenen Feld. Die Rundenübersicht ordnet Karten in gleich breiten Spalten an, auch in der letzten Zeile. Die Aktionen brechen mobil um.
+
+Auf Basis des bereits laufenden Stands c7c210a2b mit Materialvermietung. 3461 Frontendtests in 293 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Netzfehler simuliert. Keine neue Migration oder Prüfung auf physischen Geräten. Weiter mit Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13).

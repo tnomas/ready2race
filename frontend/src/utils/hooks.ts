@@ -11,6 +11,8 @@ type UseFetchOptions<T, E, R> = {
     onResponse?: (result: Awaited<RequestResult<T, E, false>>) => void
     preCondition?: () => boolean
     onPanic?: (error: unknown) => void
+    /** Bei einer Suche gehören alte Treffer nicht zur nächsten Anfrage. */
+    clearOnLoad?: boolean
     autoReloadInterval?: number
     deps?: DependencyList
 }
@@ -107,7 +109,7 @@ export const useFetch = <T, E, R = T>(
         const autoReloadInterval = options?.autoReloadInterval
         const watchVisibility = autoReloadInterval !== undefined && typeof document !== 'undefined'
 
-        setResult(prev => ({...prev, pending: true}))
+        setResult(prev => ({...(options?.clearOnLoad ? fetchInit : prev), pending: true}))
         ;(async () => {
             try {
                 const result = await req(controller.signal)

@@ -29,7 +29,7 @@ import {useLocation, useNavigate, useRouter} from '@tanstack/react-router'
 import {useTranslation} from 'react-i18next'
 import {getCompetitions, getEvents} from '@api/sdk.gen.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
-import {useFetch} from '@utils/hooks.ts'
+import {isNetworkError, useFetch} from '@utils/hooks.ts'
 import {
     buildQuickJumpOptions,
     isQuickJumpShortcut,
@@ -139,7 +139,12 @@ const QuickJump = () => {
                     sort: JSON.stringify([{field: 'NAME', direction: 'ASC'}]),
                 },
             }),
-        {preCondition: () => searchEvents, deps: [searchEvents, eventQuery]},
+        {
+            clearOnLoad: true,
+            mapData: page => ({query: eventQuery, data: page.data}),
+            preCondition: () => searchEvents,
+            deps: [searchEvents, eventQuery],
+        },
     )
 
     // Die Wettkampfliste erst beim ersten Öffnen innerhalb einer Veranstaltung laden, dann für
@@ -158,7 +163,11 @@ const QuickJump = () => {
                 path: {eventId: competitionsFor!},
                 query: {sort: JSON.stringify([{field: 'IDENTIFIER', direction: 'ASC'}])},
             }),
-        {preCondition: () => loadCompetitions, deps: [loadCompetitions, competitionsFor]},
+        {
+            clearOnLoad: true,
+            preCondition: () => loadCompetitions,
+            deps: [loadCompetitions, competitionsFor],
+        },
     )
 
     const sectionInputs = useMemo(
@@ -234,7 +243,7 @@ const QuickJump = () => {
             // Nur Treffer, die zum angezeigten Suchbegriff gehören (sonst flackert beim Tippen
             // das Ergebnis des vorigen Begriffs auf).
             events:
-                searchEvents && input.trim() === eventQuery
+                searchEvents && input.trim() === eventQuery && events.data?.query === eventQuery
                     ? rankQuickJumpEvents(input, events.data?.data ?? [])
                     : [],
         })
@@ -268,6 +277,28 @@ const QuickJump = () => {
         eventQuery,
         events.data,
     ])
+
+    // Erfolgreiche Wettkampflisten bleiben im Speicher. Nach einem Fehler beim
+    // nächsten Öffnen neu laden, bei Netzrückkehr auch direkt im offenen Feld.
+    useEffect(() => {
+        if (!open && competitions.error && loadCompetitions) setCompetitionsFor(null)
+    }, [open, competitions.error, loadCompetitions])
+    useEffect(() => {
+        if (!open) return
+        const retry = () => {
+            if (loadCompetitions && !competitions.pending && isNetworkError(competitions.error))
+                competitions.reload()
+            if (
+                searchEvents &&
+                input.trim() === eventQuery &&
+                !events.pending &&
+                isNetworkError(events.error)
+            )
+                events.reload()
+        }
+        window.addEventListener('online', retry, {once: true})
+        return () => window.removeEventListener('online', retry)
+    }, [open, loadCompetitions, competitions, searchEvents, input, eventQuery, events])
 
     const waitingForEvents =
         canSearchEvents &&
@@ -329,7 +360,7 @@ const QuickJump = () => {
     if (!user.loggedIn) return null
 
     const noOptionsText =
-        (competitions.error || events.error) && !loading
+        ((loadCompetitions && competitions.error) || (searchEvents && events.error)) && !loading
             ? t('quickJump.error')
             : eventId === undefined && !shouldSearchQuickJumpEvents(input)
               ? t('quickJump.typeMore')
