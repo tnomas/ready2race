@@ -5843,6 +5843,7 @@
     }
   },
   "myEvent": {
+    "jumpDay": "Gå til konkurrencedag",
     "follow": "Derefter kl. {{time}} · {{name}} · {{gap}} mellem starter",
     "earlier": "Tidligere start",
     "later": "Senere start",

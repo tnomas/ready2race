@@ -1,8 +1,8 @@
-import {Fragment, useState} from 'react'
+import {useState} from 'react'
 import {Box, Card, CardContent, Chip, Collapse, Stack, Typography} from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {useTranslation} from 'react-i18next'
-import {format} from 'date-fns'
+import {DayGroups} from '../DayGroups'
 import {
     MyEventMatchDto,
     MyEventRegistrationDto,
@@ -19,7 +19,7 @@ import {
 import PlaceOrdinal from '@components/PlaceOrdinal'
 import {useServerClock} from '@components/event/info/athleteBoard/useServerClock.ts'
 import {materialLabel} from '@components/material/materialLabel.ts'
-import {groupByDay} from './myEventDays.ts'
+
 import {MyEventMaterial} from './MyEventMaterial.tsx'
 import {MyEventResultField} from './MyEventResultField.tsx'
 
@@ -121,19 +121,6 @@ const MatchMaterialNote = ({match}: {match: MyEventMatchDto}) => {
                 <Chip size="small" color="warning" label={t('myEvent.material.deviates')} />
             )}
         </Stack>
-    )
-}
-
-/**
- * Datums-Zwischenüberschrift über einer Tagesgruppe — dasselbe Format wie die
- * Tagesüberschriften des Zeitplans und der öffentlichen Programmansicht (`format.date`).
- */
-const DayHeading = ({startTime}: {startTime: string}) => {
-    const {t} = useTranslation()
-    return (
-        <Typography variant="body2" color="text.secondary" sx={{fontWeight: 700, pt: 1, pb: 0.25}}>
-            {format(new Date(startTime), t('format.date'))}
-        </Typography>
     )
 }
 
@@ -371,13 +358,11 @@ export const MyEventMatchList = ({
                 die Blöcke, sonst besteht die Liste aus genau einer Gruppe ohne Überschrift.
                 Gruppen ohne Startzeit (am Ende) tragen keine — die Zeile sagt selbst
                 „noch nicht terminiert". */}
-            {/* Der Index gehört mit in den Schlüssel: derselbe Tag kann zweimal vorkommen,
-                wenn ein überfälliger Lauf ans Ende gewandert ist. */}
-            {groupByDay(matches).map((group, groupIndex) => (
-                <Fragment key={`${group.day ?? 'ohne-tag'}-${groupIndex}`}>
-                    {showDays && group.day && <DayHeading startTime={group.items[0].startTime!} />}
+
+            <DayGroups items={matches} showDays={showDays}>
+                {entries => (
                     <Stack divider={<Box sx={{height: '1px', bgcolor: 'divider'}} />}>
-                        {group.items.map(match => (
+                        {entries.map(match => (
                             <MyEventMatchRow
                                 key={match.matchId}
                                 match={match}
@@ -385,8 +370,8 @@ export const MyEventMatchList = ({
                             />
                         ))}
                     </Stack>
-                </Fragment>
-            ))}
+                )}
+            </DayGroups>
         </Stack>
     )
 }
@@ -497,14 +482,13 @@ export const MyEventResultList = ({results, eventId, showDays}: MyEventResultLis
         <Stack>
             {/* Wie an der Laufliste: die Ergebnisse kommen vom Server neuestes zuerst, die
                 Tagesgruppen folgen dieser Reihenfolge — der jüngste Tag steht also oben. */}
-            {groupByDay(results).map((group, groupIndex) => (
-                <Fragment key={`${group.day ?? 'ohne-tag'}-${groupIndex}`}>
-                    {showDays && group.day && <DayHeading startTime={group.items[0].startTime!} />}
+            <DayGroups items={results} showDays={showDays}>
+                {entries => (
                     <Stack divider={<Box sx={{height: '1px', bgcolor: 'divider'}} />}>
-                        {group.items.map(renderResult)}
+                        {entries.map(renderResult)}
                     </Stack>
-                </Fragment>
-            ))}
+                )}
+            </DayGroups>
         </Stack>
     )
 }

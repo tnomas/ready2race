@@ -1,3 +1,4 @@
+import {DayGroups} from './DayGroups'
 import {useState, useRef} from 'react'
 import {quickJumpMatchRank} from '@utils/navigation/quickJump'
 import Clear from '@mui/icons-material/Clear'
@@ -91,21 +92,6 @@ const ResultsProgram = ({eventId}: Props) => {
         )
     }
 
-    // Gruppierung nach Kalendertag: bei einer Regatta über mehrere Tage trennt eine
-    // Tagesüberschrift die Blöcke. Einträge ohne Zeit sammeln sich hinten.
-    const days = (only ? selected : found).reduce<
-        {day: string | null; entries: BoardProgramEntry[]}[]
-    >((groups, entry) => {
-        const day = entry.startTime ? format(new Date(entry.startTime), 'yyyy-MM-dd') : null
-        const last = groups[groups.length - 1]
-        if (last && last.day === day) {
-            last.entries.push(entry)
-        } else {
-            groups.push({day, entries: [entry]})
-        }
-        return groups
-    }, [])
-
     const stateChip = (entry: BoardProgramEntry) => {
         const chip = programStateChip(entry.state, entry.name != null)
         if (chip === null) return null
@@ -185,15 +171,10 @@ const ResultsProgram = ({eventId}: Props) => {
                     </Alert>
                 )
             )}
-            {days.map((group, groupIndex) => (
-                <Box component={'section'} key={group.day ?? `ohne-tag-${groupIndex}`}>
-                    {group.day && (
-                        <Typography variant={'h2'} sx={{mb: 1.5}}>
-                            {format(new Date(group.entries[0].startTime!), t('format.date'))}
-                        </Typography>
-                    )}
+            <DayGroups items={only ? selected : found} showDays program>
+                {entries => (
                     <Card>
-                        {group.entries.map((entry, index) => (
+                        {entries.map((entry, index) => (
                             <Box key={index}>
                                 {index > 0 && <Divider />}
                                 <Box
@@ -260,8 +241,8 @@ const ResultsProgram = ({eventId}: Props) => {
                             </Box>
                         ))}
                     </Card>
-                </Box>
-            ))}
+                )}
+            </DayGroups>
         </Stack>
     )
 }

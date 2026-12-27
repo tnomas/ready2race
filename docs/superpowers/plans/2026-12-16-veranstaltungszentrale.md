@@ -364,3 +364,9 @@ Liegt der Vorschlag für das Folgejahr schon zurück, bietet der Dialog den näc
 In der schmalen Kopfleiste steht „Test“ unter dem Veranstaltungsnamen. Der zugängliche Name enthält die volle Kennzeichnung. Die Wechselmenüs zeigen lange Namen mehrzeilig und gruppieren Statusmarken unter dem Namen.
 
 3464 Frontendtests in 293 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome mit simulierter Anmeldung, Testveranstaltung und fünf App-Menüeinträgen blieben Cockpit und beide geöffneten Menüs bei 320, 390, 600, 768, 1024 und 1440 Pixeln ohne horizontalen Überlauf. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit mobilen Ansichten für Wettkampftag und Publikum (10, 11), insbesondere bei mehreren Tagen.
+
+### 27.12.2026 · Mehrtägige Regatten (10, 11)
+
+„Mein Event“ und das öffentliche Programm bieten bei mehreren Tagen direkte Sprünge zur ersten Gruppe jedes Tages. Die Reihenfolge und Einträge ohne Termin bleiben erhalten. In der Programmansicht folgen die Sprungziele der Suche und den Favoriten.
+
+3466 Frontendtests in 294 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome mit vier simulierten Tagen bei 320, 390, 768 und 1440 Pixeln erreichte der Fokus die letzte Überschrift ohne horizontalen Seitenüberlauf. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit Generalprobe und Konflikten über Tagesgrenzen (4, 3).
