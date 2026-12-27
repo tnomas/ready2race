@@ -1,3 +1,4 @@
+import {addMinutes, isSameDay, parseISO} from 'date-fns'
 import type {EventScheduleDto} from '@api/types.gen'
 import {runLabel, type rehearsalPlan} from './operations'
 import {intersects} from './programWindows'
@@ -51,6 +52,20 @@ export function begin(runs: Run[]): Exercise {
 
 function affectedByDelay(run: Attempt, current: Attempt) {
     return run.phase === 'waiting' && run.time.slice(0, 10) === current.time.slice(0, 10)
+}
+
+/** Auch ohne Überschneidung kann ein späterer Start auf den Folgetag fallen. */
+export function practiceDayChanges(state: Exercise) {
+    const current = state.runs[state.index]
+    if (current?.phase !== 'waiting') return []
+    return state.runs.slice(state.index).filter(run => {
+        if (!affectedByDelay(run, current) || !run.delay) return false
+        const planned = parseISO(run.time)
+        return (
+            Number.isFinite(planned.getTime()) &&
+            !isSameDay(planned, addMinutes(planned, run.delay))
+        )
+    })
 }
 
 export function nextOpen(runs: Attempt[], index: number) {

@@ -7926,6 +7926,7 @@
     "discardHint": "Alle Übungszeiten und Verschiebungen gehen verloren. Der echte Zeitplan bleibt unverändert.",
     "resume": "Übung fortsetzen",
     "end": "Übung beenden",
+    "dayChange": "Starts am Folgetag durch die Verzögerung ({{total}})",
     "tryLater": "In der Übung auf insgesamt {{minutes}} min Verzögerung setzen",
     "noLater": "Keine spätere Option bis 60 min vermeidet alle angezeigten Überschneidungen.",
     "fixedHeats": "Neue Überschneidungen mit Läufen, die ihre Startzeit behalten ({{total}})",

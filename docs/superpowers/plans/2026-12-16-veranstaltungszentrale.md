@@ -370,3 +370,9 @@ In der schmalen Kopfleiste steht „Test“ unter dem Veranstaltungsnamen. Der z
 „Mein Event“ und das öffentliche Programm bieten bei mehreren Tagen direkte Sprünge zur ersten Gruppe jedes Tages. Die Reihenfolge und Einträge ohne Termin bleiben erhalten. In der Programmansicht folgen die Sprungziele der Suche und den Favoriten.
 
 3466 Frontendtests in 294 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome mit vier simulierten Tagen bei 320, 390, 768 und 1440 Pixeln erreichte der Fokus die letzte Überschrift ohne horizontalen Seitenüberlauf. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit Generalprobe und Konflikten über Tagesgrenzen (4, 3).
+
+### 27.12.2026 · Generalprobe über Mitternacht (4, 3)
+
+Die Verzögerungsauswahl und der Vorschlag bei Konflikten nennen Datum und Uhrzeit. Eine eigene Liste weist auch ohne Überschneidung auf Starts hin, die durch die Verschiebung auf den Folgetag fallen. Die echte Zeitplanung bleibt unverändert.
+
+3468 Frontendtests in 294 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome mit simuliertem Jahreswechsel wurden der Konflikt um 00:05 und der Vorschlag um 00:10 angezeigt. Kein horizontaler Überlauf bei 320, 390, 768 und 1440 Pixeln. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8).

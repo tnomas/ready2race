@@ -3,6 +3,7 @@ import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {
     hasPracticeProgress,
     practiceHeatConflicts,
+    practiceDayChanges,
     laterPracticeDelay,
     practiceDelays,
     beginTeam,
@@ -149,6 +150,7 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
     const {index, offline} = state
     const current = state.runs[index]
     const checking = current?.phase === 'unconfirmed'
+    const dayChanges = practiceDayChanges(state)
     const forecast = practiceForecast(state, program)
     const hasConflicts = !!(conflicts.length || forecast.length)
     const later = useMemo(
@@ -272,17 +274,55 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                                 <TextField
                                     select
                                     size="small"
+                                    sx={{
+                                        '& .MuiSelect-select': {
+                                            whiteSpace: 'normal',
+                                            overflowWrap: 'anywhere',
+                                        },
+                                    }}
                                     label={t('operations.delay')}
                                     value={current.delay}
                                     onChange={e =>
                                         dispatch({type: 'delay', minutes: Number(e.target.value)})
                                     }>
                                     {practiceDelays.map(n => (
-                                        <MenuItem key={n} value={n}>
-                                            {n} min
+                                        <MenuItem
+                                            key={n}
+                                            value={n}
+                                            sx={{
+                                                minHeight: 44,
+                                                whiteSpace: 'normal',
+                                                overflowWrap: 'anywhere',
+                                            }}>
+                                            {n} min · {label({...current, delay: n})}
                                         </MenuItem>
                                     ))}
                                 </TextField>
+                            )}
+                            {dayChanges.length > 0 && (
+                                <Alert
+                                    severity="info"
+                                    role="status"
+                                    sx={{
+                                        '& .MuiAlert-message': {
+                                            minWidth: 0,
+                                            overflowWrap: 'anywhere',
+                                        },
+                                    }}>
+                                    <Typography variant="body2" fontWeight={600}>
+                                        {t('drill.dayChange', {total: dayChanges.length})}
+                                    </Typography>
+                                    <Box sx={{maxHeight: '20vh', overflowY: 'auto'}}>
+                                        {dayChanges.map(run => (
+                                            <Typography
+                                                key={run.id}
+                                                variant="body2"
+                                                sx={{mt: 0.5, fontVariantNumeric: 'tabular-nums'}}>
+                                                {run.label} · {label(run)}
+                                            </Typography>
+                                        ))}
+                                    </Box>
+                                </Alert>
                             )}
                             {(current.phase === 'running' ||
                                 current.phase === 'pending' ||
@@ -393,7 +433,8 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                                         variant="outlined"
                                         sx={{minHeight: 44, overflowWrap: 'anywhere'}}
                                         onClick={() => dispatch({type: 'delay', minutes: later})}>
-                                        {t('drill.tryLater', {minutes: later})}
+                                        {t('drill.tryLater', {minutes: later})} ·{' '}
+                                        {label({...current, delay: later})}
                                     </Button>
                                 ) : (
                                     <Typography variant="body2" role="status">

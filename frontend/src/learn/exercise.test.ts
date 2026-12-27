@@ -2,6 +2,7 @@ import type {EventScheduleDto} from '@api/types.gen'
 import {it, expect} from 'vitest'
 import {
     laterPracticeDelay,
+    practiceDayChanges,
     beginTeam,
     hasPracticeProgress,
     practiceHeatConflicts,
@@ -226,4 +227,24 @@ it('überspringt beim Vorschlag feste Läufe und Pausen, ohne den Übungsstand z
     expect(state.runs[0].delay).toBe(0)
     expect(state.runs[1].phase).toBe('called')
     expect(laterPracticeDelay(called, [pause])).toBeUndefined()
+})
+
+it('zeigt den Tageswechsel auch ohne Konflikt und nimmt ihn bei Rückstellung zurück', () => {
+    const state = begin([
+        {...runs[0], time: '2027-12-31T23:40'},
+        {...runs[1], time: '2027-12-31T23:55'},
+        {...runs[2], time: '2028-01-01T10:00'},
+    ])
+    const delayed = exercise(state, {type: 'delay', minutes: 5})
+    expect(practiceHeatConflicts(delayed)).toEqual([])
+    expect(practiceDayChanges(delayed).map(r => r.id)).toEqual(['1'])
+    expect(practiceDayChanges(exercise(delayed, {type: 'delay', minutes: 0}))).toEqual([])
+    expect(practiceDayChanges(exercise(delayed, {type: 'select', index: 2}))).toEqual([])
+})
+it('zählt vor der Auswahl liegende und aufgerufene Läufe nicht erneut', () => {
+    const state = begin(runs.map((r, i) => ({...r, time: '2027-08-08T23:5' + i})))
+    const delayed = exercise(state, {type: 'delay', minutes: 15})
+    const called = exercise(exercise(delayed, {type: 'select', index: 2}), {type: 'call'})
+    const selected = exercise(called, {type: 'select', index: 1})
+    expect(practiceDayChanges(selected).map(r => r.id)).toEqual(['1'])
 })

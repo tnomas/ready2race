@@ -7927,6 +7927,7 @@
     "discardHint": "Alle øvelsestider og forskydninger går tabt. Den rigtige tidsplan ændres ikke.",
     "resume": "Fortsæt øvelsen",
     "end": "Afslut øvelsen",
+    "dayChange": "Starter flyttet til næste dag på grund af forsinkelsen ({{total}})",
     "tryLater": "Prøv en samlet forsinkelse på {{minutes}} min i øvelsen",
     "noLater": "Ingen senere mulighed op til 60 min undgår alle viste overlap.",
     "fixedHeats": "Nye overlap med løb, der beholder deres starttid ({{total}})",
