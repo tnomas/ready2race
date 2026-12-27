@@ -53,6 +53,7 @@
     "firstDayHint": "Currently {{date}}. All dates move by the same distance: days, entry period, payment terms, schedule, shifts.",
     "firstDayNone": "The source has no event days yet; dates stay as they are.",
     "quick": {
+      "upcoming": "Next edition on {{date}}",
       "nextYear": "One year later, same weekday: {{date}}",
       "today": "From today",
       "same": "As before"

@@ -113,7 +113,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Open the list of events.',
             'In the row of the event that serves as the model, choose “[[duplicateEvent.action]]”.',
-            'Under “[[duplicateEvent.purposeTitle]]”, choose the purpose “[[duplicateEvent.purpose.nextYear.label]]”. The dialog suggests the first day one year later on the same weekday and moves a year in the name along.',
+            'Under “[[duplicateEvent.purposeTitle]]”, choose the purpose “[[duplicateEvent.purpose.nextYear.label]]”. The dialog suggests the first day one year later on the same weekday and moves a year in the name along. If the suggested date has already passed, you can select the next matching date directly.',
             'Check under “[[duplicateEvent.previewTitle]]” where the entry period, entry deadline and payment date move. If the day does not fit, enter another one under “[[duplicateEvent.firstDay]]”. If the dates are not fixed yet, choose “[[duplicateEvent.dates.none]]”.',
             'If needed, open “[[duplicateEvent.detailsToggle]]” and deselect what you want to build anew, or add what otherwise stays behind: “[[duplicateEvent.part.DOCUMENTS.label]]” and “[[duplicateEvent.part.TEAM.label]]”.',
             'Choose “[[duplicateEvent.submit]]”. You land on the start page of the copy. Check the years in the description that the dialog pointed out.',

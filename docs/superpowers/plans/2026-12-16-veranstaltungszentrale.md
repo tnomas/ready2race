@@ -352,3 +352,9 @@ Die Generalprobe gruppiert zusammengehörige Aktionen auf dem Desktop und stellt
 Der Schnellsprung verwirft Treffer des vorigen Suchbegriffs und wiederholt fehlgeschlagene Netzabrufe bei Netzrückkehr im offenen Feld. Die Rundenübersicht ordnet Karten in gleich breiten Spalten an, auch in der letzten Zeile. Die Aktionen brechen mobil um.
 
 Auf Basis des bereits laufenden Stands c7c210a2b mit Materialvermietung. 3461 Frontendtests in 293 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. Netzfehler simuliert. Keine neue Migration oder Prüfung auf physischen Geräten. Weiter mit Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13).
+
+### 27.12.2026 · Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13)
+
+Liegt der Vorschlag für das Folgejahr schon zurück, bietet der Dialog den nächsten passenden Termin an. Maßgeblich bleibt der Wochentag im Monat des Originals. Die Vorgabe ändert sich erst bei Auswahl. Die Hilfe erklärt das in allen drei Sprachen.
+
+3464 Frontendtests in 293 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome blieb der isolierte Dialog bei 320, 390, 768 und 1440 Pixeln ohne horizontalen Überlauf. Die simulierte Auswahl für den 08.08.2020 setzte den 14.08.2027. Kein Serveraufruf oder Speichern im Test, keine Migration. Offen sind physische Geräte und eine Prüfung der mobilen Navigation im angemeldeten Cockpit.

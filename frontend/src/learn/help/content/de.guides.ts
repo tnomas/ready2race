@@ -114,7 +114,7 @@ export const guides: HelpContent['guides'] = {
         steps: [
             'Öffnen Sie die Liste der Veranstaltungen.',
             'Wählen Sie in der Zeile der Veranstaltung, die als Vorbild dient, „[[duplicateEvent.action]]“.',
-            'Wählen Sie unter „[[duplicateEvent.purposeTitle]]“ den Zweck „[[duplicateEvent.purpose.nextYear.label]]“. Der Dialog schlägt den ersten Tag ein Jahr später am selben Wochentag vor und zählt eine Jahreszahl im Namen mit.',
+            'Wählen Sie unter „[[duplicateEvent.purposeTitle]]“ den Zweck „[[duplicateEvent.purpose.nextYear.label]]“. Der Dialog schlägt den ersten Tag ein Jahr später am selben Wochentag vor und zählt eine Jahreszahl im Namen mit. Liegt der Vorschlag bereits in der Vergangenheit, können Sie den nächsten passenden Termin direkt auswählen.',
             'Prüfen Sie unter „[[duplicateEvent.previewTitle]]“, wohin Meldezeitraum, Meldeschluss und Zahlungsziel wandern. Passt der Tag nicht, tragen Sie unter „[[duplicateEvent.firstDay]]“ einen anderen ein. Stehen die Termine noch nicht fest, wählen Sie „[[duplicateEvent.dates.none]]“.',
             'Öffnen Sie bei Bedarf „[[duplicateEvent.detailsToggle]]“ und wählen Sie ab, was Sie neu aufbauen wollen, oder dazu, was sonst zurückbleibt: „[[duplicateEvent.part.DOCUMENTS.label]]“ und „[[duplicateEvent.part.TEAM.label]]“.',
             'Wählen Sie „[[duplicateEvent.submit]]“. Sie landen auf der Startseite der Kopie. Prüfen Sie dort die Jahreszahlen in der Beschreibung, die der Dialog genannt hat.',

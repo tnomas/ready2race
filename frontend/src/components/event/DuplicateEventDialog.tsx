@@ -48,6 +48,7 @@ import {
     sameWeekdayNextYear,
     suggestedName,
     todayIso,
+    upcomingEdition,
     togglePart,
     yearsToCheck,
 } from './duplicateEventLogic.ts'
@@ -196,8 +197,20 @@ export const DuplicateEventDialog = ({
         i18n.language,
     )
     const nextYearDay = source.firstEventDay ? sameWeekdayNextYear(source.firstEventDay) : null
+    const today = todayIso()
+    const upcoming = source.firstEventDay ? upcomingEdition(source.firstEventDay, today) : null
     const quickDays: {label: string; day: string}[] = source.firstEventDay
         ? [
+              ...(upcoming
+                  ? [
+                        {
+                            label: t('duplicateEvent.quick.upcoming', {
+                                date: dayWithWeekday(upcoming, i18n.language),
+                            }),
+                            day: upcoming,
+                        },
+                    ]
+                  : []),
               ...(nextYearDay
                   ? [
                         {
@@ -208,7 +221,7 @@ export const DuplicateEventDialog = ({
                         },
                     ]
                   : []),
-              {label: t('duplicateEvent.quick.today'), day: todayIso()},
+              {label: t('duplicateEvent.quick.today'), day: today},
               {label: t('duplicateEvent.quick.same'), day: source.firstEventDay},
           ]
         : []
@@ -342,6 +355,7 @@ export const DuplicateEventDialog = ({
                                     {quickDays.map(quick => (
                                         <Chip
                                             key={quick.label}
+                                            aria-pressed={form.firstDay === quick.day}
                                             label={quick.label}
                                             sx={{
                                                 minHeight: 44,

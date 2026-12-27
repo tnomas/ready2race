@@ -53,6 +53,7 @@
     "firstDayHint": "Hidtil {{date}}. Alle datoer flytter med samme afstand: dage, tilmeldingsperiode, betalingsfrister, tidsplan, vagter.",
     "firstDayNone": "Kilden har endnu ingen arrangementsdage; datoerne forbliver, som de er.",
     "quick": {
+      "upcoming": "Næste udgave den {{date}}",
       "nextYear": "Et år senere, samme ugedag: {{date}}",
       "today": "Fra i dag",
       "same": "Som hidtil"

@@ -53,6 +53,7 @@
     "firstDayHint": "Bisher {{date}}. Alle Termine wandern um denselben Abstand mit: Tage, Meldezeitraum, Zahlungsziele, Zeitplan, Schichten.",
     "firstDayNone": "Die Quelle hat noch keine Veranstaltungstage; die Termine bleiben, wie sie sind.",
     "quick": {
+      "upcoming": "Nächste Ausgabe am {{date}}",
       "nextYear": "Ein Jahr später, gleicher Wochentag: {{date}}",
       "today": "Ab heute",
       "same": "Wie bisher"

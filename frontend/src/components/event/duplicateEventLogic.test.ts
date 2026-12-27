@@ -17,6 +17,7 @@ import {
     STRUCTURE_PARTS,
     suggestedName,
     togglePart,
+    upcomingEdition,
     yearsIn,
     yearsToCheck,
 } from './duplicateEventLogic.ts'
@@ -46,6 +47,21 @@ const form: DuplicateEventForm = {
 }
 
 const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay()
+
+describe('upcomingEdition', () => {
+    it('bietet bei älteren Vorlagen den nächsten passenden Termin an', () => {
+        expect(upcomingEdition('2026-08-08', '2028-08-11')).toBe('2028-08-12')
+        expect(upcomingEdition('2026-08-08', '2028-08-13')).toBe('2029-08-11')
+    })
+    it('erhält den fünften Samstag trotz kürzerer Zwischenjahre', () => {
+        expect(upcomingEdition('2020-02-29', '2048-01-01')).toBe('2048-02-29')
+    })
+    it('verdoppelt weder das Folgejahr noch Heute', () => {
+        expect(upcomingEdition('2026-08-08', '2027-08-01')).toBeNull()
+        expect(upcomingEdition('2026-08-08', '2028-08-12')).toBeNull()
+        expect(upcomingEdition('', '2028-08-12')).toBeNull()
+    })
+})
 
 describe('sameWeekdayNextYear', () => {
     it('bleibt beim Wochentag und beim wievielten im Monat', () => {

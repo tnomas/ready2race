@@ -114,12 +114,14 @@ export const todayIso = (now = new Date()): string => {
  * Samstag im August“). Das sind 52 oder 53 Wochen; gibt es den fünften im Folgejahr nicht, gilt der
  * letzte. So bleibt ein Samstag ein Samstag und das Wochenende an seinem Platz im Kalender.
  */
-export const sameWeekdayNextYear = (day: string): string | null => {
+export const sameWeekdayNextYear = (day: string): string | null => sameWeekdayInYear(day)
+
+const sameWeekdayInYear = (day: string, targetYear?: number): string | null => {
     const time = utc(day)
     if (time === null) return null
     const date = new Date(time)
     const ordinal = Math.floor((date.getUTCDate() - 1) / 7)
-    const year = date.getUTCFullYear() + 1
+    const year = targetYear ?? date.getUTCFullYear() + 1
     const month = date.getUTCMonth()
     const firstOfMonth = new Date(Date.UTC(year, month, 1))
     const toWeekday = (date.getUTCDay() - firstOfMonth.getUTCDay() + 7) % 7
@@ -127,6 +129,18 @@ export const sameWeekdayNextYear = (day: string): string | null => {
     let target = 1 + toWeekday + ordinal * 7
     while (target > lastDay) target -= 7
     return iso(Date.UTC(year, month, target))
+}
+
+/** Nur bei älteren Vorlagen. Immer vom Original ausgehen, damit ein fünfter
+ * Samstag nach Jahren mit vier Samstagen wieder der fünfte sein kann. */
+export const upcomingEdition = (source: string, today: string): string | null => {
+    const next = sameWeekdayNextYear(source)
+    if (!next || next >= today || utc(today) === null) return null
+    const year = Number(today.slice(0, 4))
+    const candidate = sameWeekdayInYear(source, year)
+    if (!candidate) return null
+    if (candidate >= today) return candidate === today ? null : candidate
+    return year < 9999 ? sameWeekdayInYear(source, year + 1) : null
 }
 
 /** Um wie viele Tage die Termine wandern; ohne Tage an der Quelle oder ohne neuen Tag gar nicht. */
