@@ -136,6 +136,7 @@
     "testName": "{{name}} (Test)"
   },
   "testEvent": {
+    "shortLabel": "Test",
     "deleteConfirmReal": "„{{name}}“ wird mit Wettkämpfen, Zeitplan und Einstellungen endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
     "deleteConfirm": "Die Testveranstaltung „{{name}}“ wird mit allen Wettkämpfen, Meldungen, Läufen und Ergebnissen gelöscht. Das lässt sich nicht rückgängig machen.",
     "chip": "Testveranstaltung",

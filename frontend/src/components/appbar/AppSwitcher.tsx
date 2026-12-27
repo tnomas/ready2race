@@ -63,7 +63,7 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
                 aria-controls={anchor !== null ? menuId : undefined}
                 aria-label={`${t('apps.frame.appSwitcher')}: ${label}`}
                 startIcon={<Icon />}
-                endIcon={<ArrowDropDown />}
+                endIcon={compact ? undefined : <ArrowDropDown />}
                 sx={{
                     cursor: 'pointer',
                     minWidth: 44,
@@ -92,7 +92,19 @@ const AppSwitcher = ({eventId, place, compact}: Props) => {
                 anchorEl={anchor}
                 open={anchor !== null}
                 onClose={() => setAnchor(null)}
-                slotProps={{paper: {sx: {minWidth: 240}}}}>
+                slotProps={{
+                    paper: {
+                        sx: {
+                            minWidth: 240,
+                            maxWidth: 'calc(100vw - 32px)',
+                            '& .MuiMenuItem-root': {
+                                whiteSpace: 'normal',
+                                overflowWrap: 'anywhere',
+                                minHeight: 44,
+                            },
+                        },
+                    },
+                }}>
                 <MenuItem
                     selected={current === null}
                     onClick={() => {

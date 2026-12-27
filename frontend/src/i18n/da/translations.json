@@ -136,6 +136,7 @@
     "testName": "{{name}} (test)"
   },
   "testEvent": {
+    "shortLabel": "Test",
     "deleteConfirmReal": "„{{name}}“ slettes permanent med konkurrencer, tidsplan og indstillinger. Det kan ikke fortrydes.",
     "deleteConfirm": "Testarrangementet „{{name}}“ slettes med alle konkurrencer, tilmeldinger, løb og resultater. Det kan ikke fortrydes.",
     "chip": "Testarrangement",

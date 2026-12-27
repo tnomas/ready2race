@@ -274,7 +274,7 @@ const RootLayoutFrame = () => {
                                         <EventSwitcher
                                             eventId={eventId}
                                             place={place}
-                                            compact={isPhone}
+                                            compact={isMobile}
                                         />
                                         {eventId !== null && (
                                             <AppSwitcher

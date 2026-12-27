@@ -136,6 +136,7 @@
     "testName": "{{name}} (test)"
   },
   "testEvent": {
+    "shortLabel": "Test",
     "deleteConfirmReal": "“{{name}}” is permanently deleted with its competitions, schedule and settings. This cannot be undone.",
     "deleteConfirm": "The test event “{{name}}” is deleted with all its competitions, entries, races and results. This cannot be undone.",
     "chip": "Test event",

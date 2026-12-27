@@ -123,6 +123,7 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
               ? current.name
               : t('event.event')
 
+    const testEvent = eventId !== null && current?.id === eventId && current.test
     const go = (to: () => void) => {
         setAnchor(null)
         to()
@@ -136,7 +137,10 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                 aria-haspopup={'menu'}
                 aria-expanded={open}
                 aria-controls={open ? menuId : undefined}
-                aria-label={`${t('apps.frame.eventSwitcher')}: ${label}`}
+                aria-label={
+                    `${t('apps.frame.eventSwitcher')}: ${label}` +
+                    (testEvent && compact ? ' · ' + t('testEvent.chip') : '')
+                }
                 startIcon={eventId === null ? <AdminPanelSettingsOutlined /> : <EventOutlined />}
                 endIcon={<ArrowDropDown />}
                 sx={{
@@ -150,27 +154,66 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                     fontWeight: 700,
                     fontSize: compact ? '0.875rem' : '1rem',
                     px: compact ? 0.5 : 1,
+                    py: compact ? 0.25 : undefined,
+                    '& .MuiButton-endIcon': compact ? {ml: 0, mr: 0} : undefined,
                     '& .MuiButton-startIcon': {display: compact ? 'none' : 'inherit'},
                 }}>
                 <Box
-                    component={'span'}
-                    sx={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
-                    {label}
+                    component="span"
+                    sx={{display: 'grid', minWidth: 0, justifyItems: 'start', gap: 0.25}}>
+                    <Box
+                        component="span"
+                        sx={{
+                            maxWidth: '100%',
+                            minWidth: 0,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            lineHeight: 1.4,
+                        }}>
+                        {label}
+                    </Box>
+                    {compact && testEvent && (
+                        <TestEventChip
+                            compact
+                            sx={{
+                                height: 18,
+                                fontSize: '0.75rem',
+                                maxWidth: '100%',
+                                '& .MuiChip-label': {px: 0.75},
+                            }}
+                        />
+                    )}
                 </Box>
             </Button>
-            {eventId !== null && current?.id === eventId && current.test && (
-                <TestEventChip sx={{flexShrink: 0}} />
-            )}
+            {!compact && testEvent && <TestEventChip sx={{flexShrink: 0}} />}
             <Menu
                 id={menuId}
                 anchorEl={anchor}
                 open={open}
                 onClose={() => setAnchor(null)}
-                slotProps={{paper: {sx: {minWidth: 280, maxWidth: 'calc(100vw - 32px)'}}}}>
+                slotProps={{
+                    paper: {
+                        sx: {
+                            minWidth: 'min(280px, calc(100vw - 32px))',
+                            maxWidth: 'min(32rem, calc(100vw - 32px))',
+                            '& .MuiMenuItem-root': {
+                                whiteSpace: 'normal',
+                                overflowWrap: 'anywhere',
+                                minHeight: 44,
+                            },
+                        },
+                    },
+                }}>
                 {groups.flatMap(group => [
                     <ListSubheader
                         key={`h-${group.organizer?.id ?? 'other'}`}
-                        sx={{lineHeight: '32px'}}>
+                        sx={{
+                            lineHeight: 1.4,
+                            py: 1,
+                            overflowWrap: 'anywhere',
+                            whiteSpace: 'normal',
+                        }}>
                         {grouped
                             ? (group.organizer?.name ?? t('organizer.otherOrganizers'))
                             : t('apps.frame.otherEvents')}
@@ -188,19 +231,27 @@ const EventSwitcher = ({eventId, place, compact}: Props) => {
                                 <ListItemIcon>
                                     {isCurrent && <Check fontSize={'small'} />}
                                 </ListItemIcon>
-                                <ListItemText
-                                    primary={event.name}
-                                    slotProps={{primary: {noWrap: true}}}
-                                />
-                                {event.test && <TestEventChip sx={{ml: 1}} />}
-                                {event.id === remembered && (
-                                    <Chip
-                                        size={'small'}
-                                        variant={'outlined'}
-                                        label={t('apps.frame.lastOpened')}
-                                        sx={{ml: 1}}
-                                    />
-                                )}
+                                <Box sx={{minWidth: 0}}>
+                                    <ListItemText primary={event.name} />
+                                    {(event.test || event.id === remembered) && (
+                                        <Box
+                                            sx={{
+                                                display: 'flex',
+                                                flexWrap: 'wrap',
+                                                gap: 0.5,
+                                                mb: 0.5,
+                                            }}>
+                                            {event.test && <TestEventChip />}
+                                            {event.id === remembered && (
+                                                <Chip
+                                                    size="small"
+                                                    variant="outlined"
+                                                    label={t('apps.frame.lastOpened')}
+                                                />
+                                            )}
+                                        </Box>
+                                    )}
+                                </Box>
                             </MenuItem>
                         )
                     }),

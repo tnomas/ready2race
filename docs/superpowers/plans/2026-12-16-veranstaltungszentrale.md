@@ -358,3 +358,9 @@ Auf Basis des bereits laufenden Stands c7c210a2b mit Materialvermietung. 3461 Fr
 Liegt der Vorschlag für das Folgejahr schon zurück, bietet der Dialog den nächsten passenden Termin an. Maßgeblich bleibt der Wochentag im Monat des Originals. Die Vorgabe ändert sich erst bei Auswahl. Die Hilfe erklärt das in allen drei Sprachen.
 
 3464 Frontendtests in 293 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome blieb der isolierte Dialog bei 320, 390, 768 und 1440 Pixeln ohne horizontalen Überlauf. Die simulierte Auswahl für den 08.08.2020 setzte den 14.08.2027. Kein Serveraufruf oder Speichern im Test, keine Migration. Offen sind physische Geräte und eine Prüfung der mobilen Navigation im angemeldeten Cockpit.
+
+### 27.12.2026 · Navigation im Cockpit (1, 2, 7)
+
+In der schmalen Kopfleiste steht „Test“ unter dem Veranstaltungsnamen. Der zugängliche Name enthält die volle Kennzeichnung. Die Wechselmenüs zeigen lange Namen mehrzeilig und gruppieren Statusmarken unter dem Namen.
+
+3464 Frontendtests in 293 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome mit simulierter Anmeldung, Testveranstaltung und fünf App-Menüeinträgen blieben Cockpit und beide geöffneten Menüs bei 320, 390, 600, 768, 1024 und 1440 Pixeln ohne horizontalen Überlauf. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit mobilen Ansichten für Wettkampftag und Publikum (10, 11), insbesondere bei mehreren Tagen.
