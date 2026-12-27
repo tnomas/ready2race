@@ -13,7 +13,8 @@ import {
 } from '@components/event/competition/setup/common.ts'
 import CompetitionSetupContainersWrapper from '@components/event/competition/setup/CompetitionSetupContainersWrapper.tsx'
 import AddRoundButton from './AddRoundButton'
-import {useFeedback, useFetch} from '@utils/hooks.ts'
+import {ErrorState} from '@components/ui'
+import {useFetch} from '@utils/hooks.ts'
 import {getCompetitionSetupTemplates} from '@api/sdk.gen.ts'
 import {catalogQuery} from '@utils/catalogQuery.ts'
 import {useTranslation} from 'react-i18next'
@@ -32,7 +33,7 @@ type Props = {
 }
 const CompetitionSetup = ({formContext, ...props}: Props) => {
     const {t} = useTranslation()
-    const feedback = useFeedback()
+
     const {t: plan} = useTranslation(undefined, {keyPrefix: 'event.competition.setup.plan'})
     const confirmation = useConfirmation()
 
@@ -131,18 +132,17 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
     // This allows the Tournament Tree Generator Form to exist outside the CompetitionSetup Form while being rendered inside
     const ownTreeHelperPortalContainer = useRef<HTMLDivElement>(null)
 
-    const {data: templatesData} = useFetch(
+    const {
+        data: templatesData,
+        error: templateError,
+        reload: reloadTemplates,
+        pending: loadingTemplates,
+    } = useFetch(
         signal => getCompetitionSetupTemplates({signal, query: catalogQuery(props.eventId)}),
         {
-            onResponse: ({error}) => {
-                if (error) {
-                    feedback.error(
-                        t('common.load.error.multiple.short', {
-                            entity: t('event.competition.setup.template.templates'),
-                        }),
-                    )
-                }
-            },
+            timeoutMs: 30_000,
+            clearOnLoad: true,
+            deps: [props.eventId],
         },
     )
 
@@ -242,6 +242,15 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
                     </Box>
                 )}
                 {formWatch?.length > 1 && <ProgressionPreview rounds={formWatch} go={goToRound} />}
+                {!hasLockedRounds && templateError && !loadingTemplates && (
+                    <ErrorState
+                        dense
+                        onRetry={reloadTemplates}
+                        message={t('common.load.error.multiple.short', {
+                            entity: t('event.competition.setup.template.templates'),
+                        })}
+                    />
+                )}
                 <Box
                     sx={{
                         display: 'flex',

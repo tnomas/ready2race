@@ -13,6 +13,8 @@ type UseFetchOptions<T, E, R> = {
     onPanic?: (error: unknown) => void
     /** Bei einer Suche gehören alte Treffer nicht zur nächsten Anfrage. */
     clearOnLoad?: boolean
+    /** Nur für Lesezugriffe. Ohne Angabe bleibt die Laufzeit unbegrenzt. */
+    timeoutMs?: number
     autoReloadInterval?: number
     deps?: DependencyList
 }
@@ -104,6 +106,8 @@ export const useFetch = <T, E, R = T>(
         }
 
         const controller = new AbortController()
+        let deadline: ReturnType<typeof setTimeout> | undefined
+        let disposed = false
         let timer: ReturnType<typeof setTimeout> | null = null
         let settled = false
         const autoReloadInterval = options?.autoReloadInterval
@@ -112,7 +116,21 @@ export const useFetch = <T, E, R = T>(
         setResult(prev => ({...(options?.clearOnLoad ? fetchInit : prev), pending: true}))
         ;(async () => {
             try {
-                const result = await req(controller.signal)
+                const request = req(controller.signal)
+                const limit = options?.timeoutMs
+                // Auch wenn ein Client den Abbruch ignoriert, muss pending enden.
+                const result =
+                    limit && limit > 0
+                        ? await Promise.race([
+                              request,
+                              new Promise<never>((_, reject) => {
+                                  deadline = setTimeout(() => {
+                                      reject(new Error('Zeitüberschreitung beim Abruf'))
+                                      controller.abort()
+                                  }, limit)
+                              }),
+                          ])
+                        : await request
                 // Abgelöst (andere deps, Seitenwechsel), aber die Antwort war schon da: Sie
                 // gehört zum vorigen Parameter und darf den neueren Stand nicht überschreiben.
                 if (controller.signal.aborted) return
@@ -139,7 +157,7 @@ export const useFetch = <T, E, R = T>(
                     setResult(prev => ({...prev, pending: false}))
                 }
             } catch (error) {
-                if (controller.signal.aborted) return
+                if (disposed) return
                 if (options?.onPanic) {
                     options.onPanic(error)
                     setResult(prev => ({...prev, pending: false}))
@@ -163,6 +181,7 @@ export const useFetch = <T, E, R = T>(
                     )
                 }
             } finally {
+                clearTimeout(deadline)
                 // Der nächste Takt zählt ab der Antwort, nicht ab dem Absenden. Beides hält
                 // Anfragen davon ab, sich zu überlappen — aber ein Wecker, der beim Absenden
                 // gestellt wird, bricht auf einer langsamen Verbindung jede Anfrage ab, bevor
@@ -172,7 +191,7 @@ export const useFetch = <T, E, R = T>(
                 // Nach einem Abbruch (Seitenwechsel, geänderte deps) wird kein Wecker mehr
                 // gestellt: Der Nachfolger dieses Effekts stellt seinen eigenen. Im verdeckten
                 // Tab auch nicht: Die Rückkehr lädt sofort (siehe unten).
-                if (!controller.signal.aborted) {
+                if (!disposed) {
                     settled = true
                     if (autoReloadInterval !== undefined && !(watchVisibility && document.hidden)) {
                         timer = setTimeout(reload, autoReloadInterval)
@@ -198,6 +217,8 @@ export const useFetch = <T, E, R = T>(
         }
 
         return () => {
+            disposed = true
+            clearTimeout(deadline)
             controller.abort()
             if (timer !== null) {
                 clearTimeout(timer)
@@ -207,7 +228,7 @@ export const useFetch = <T, E, R = T>(
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [lastTry, ...(options?.deps ?? [])])
+    }, [lastTry, options?.timeoutMs, ...(options?.deps ?? [])])
 
     return result
 }

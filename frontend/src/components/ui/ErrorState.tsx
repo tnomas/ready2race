@@ -38,8 +38,14 @@ export const ErrorState = ({message, title, onRetry, dense}: ErrorStateProps) =>
                             color={'inherit'}
                             size={'small'}
                             startIcon={<Refresh />}
+                            type="button"
                             onClick={onRetry}
-                            sx={{whiteSpace: 'nowrap'}}>
+                            sx={{
+                                minHeight: 44,
+                                maxWidth: '100%',
+                                whiteSpace: 'normal',
+                                overflowWrap: 'anywhere',
+                            }}>
                             {t('ui.retry')}
                         </Button>
                     )
@@ -48,7 +54,7 @@ export const ErrorState = ({message, title, onRetry, dense}: ErrorStateProps) =>
                     alignItems: 'center',
                     flexWrap: 'wrap',
                     '& .MuiAlert-message': {flex: '1 1 175px', overflowWrap: 'anywhere'},
-                    '& .MuiAlert-action': {ml: 'auto', pl: 0, py: 0},
+                    '& .MuiAlert-action': {ml: 'auto', pl: 0, py: 0, maxWidth: '100%'},
                 }}>
                 {title && <AlertTitle>{title}</AlertTitle>}
                 {message ?? t('ui.loadError')}

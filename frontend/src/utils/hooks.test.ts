@@ -75,6 +75,44 @@ describe('useFetch', () => {
         expect(result.current.error?.status).toBe(0)
         unmount()
     })
+    it('beendet hängende Abrufe und ignoriert die verspätete Antwort nach dem nächsten Takt', async () => {
+        vi.useFakeTimers()
+        const first = deferred()
+        const req = vi
+            .fn<(signal: AbortSignal) => RequestResult<Dto, Err, false>>()
+            .mockReturnValueOnce(first.promise)
+            .mockResolvedValue(ok('neu'))
+        const {result, unmount} = renderHook(() =>
+            useFetch(req, {timeoutMs: 1000, autoReloadInterval: 5000}),
+        )
+        try {
+            await act(async () => {
+                await vi.advanceTimersByTimeAsync(1000)
+            })
+            expect(req.mock.calls[0][0].aborted).toBe(true)
+            expect(result.current.pending).toBe(false)
+            expect(result.current.error?.status).toBe(0)
+            await act(async () => {
+                await vi.advanceTimersByTimeAsync(5000)
+            })
+            expect(result.current.data).toEqual({name: 'neu'})
+            first.resolve(ok('alt'))
+            await flush()
+            expect(result.current.data).toEqual({name: 'neu'})
+        } finally {
+            unmount()
+        }
+    })
+    it('meldet beim Verlassen keinen Zeitfehler', async () => {
+        vi.useFakeTimers()
+        const onPanic = vi.fn()
+        const {unmount} = renderHook(() =>
+            useFetch(() => deferred().promise, {timeoutMs: 1000, onPanic}),
+        )
+        unmount()
+        await vi.advanceTimersByTimeAsync(2000)
+        expect(onPanic).not.toHaveBeenCalled()
+    })
     const unhandled: unknown[] = []
     const onUnhandled = (reason: unknown) => {
         unhandled.push(reason)

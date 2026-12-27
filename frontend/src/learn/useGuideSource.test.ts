@@ -86,3 +86,32 @@ it('holt eine fehlgeschlagene Quelle nach Netzrückkehr bis zum Ausblenden nach'
     expect(fetch).toHaveBeenCalledTimes(2)
     unmount()
 })
+
+it('kennzeichnet den letzten Stand bei Zeitüberschreitung und aktualisiert nach Netzrückkehr', async () => {
+    vi.useFakeTimers()
+    const request = vi
+        .fn()
+        .mockImplementationOnce(() => reply(200))
+        .mockImplementationOnce(() => new Promise(() => {}))
+        .mockImplementationOnce(() => reply(200, 'Neuer Plan'))
+    const {result, unmount} = renderHook(() => useGuideSource('a', true, request))
+    try {
+        await act(async () => {
+            await Promise.resolve()
+        })
+        expect(result.current.data).toBe('Plan')
+        const asOf = result.current.asOf
+        await act(async () => result.current.reload())
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(30000)
+        })
+        expect(result.current).toMatchObject({pending: false, stale: true, data: 'Plan', asOf})
+        await act(async () => {
+            window.dispatchEvent(new Event('online'))
+        })
+        expect(result.current).toMatchObject({pending: false, stale: false, data: 'Neuer Plan'})
+    } finally {
+        unmount()
+        vi.useRealTimers()
+    }
+})

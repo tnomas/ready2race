@@ -21,6 +21,7 @@ export function useGuideSource<T, E>(
     const {pending, reload} = useFetch(request, {
         preCondition: () => enabled,
         deps: [id, enabled, interval],
+        timeoutMs: 30_000,
         autoReloadInterval: interval,
         onResponse: ({data, response}) => {
             if (data != null && response.ok) {

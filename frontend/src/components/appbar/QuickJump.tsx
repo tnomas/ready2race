@@ -140,6 +140,7 @@ const QuickJump = () => {
                 },
             }),
         {
+            timeoutMs: 15_000,
             clearOnLoad: true,
             mapData: page => ({query: eventQuery, data: page.data}),
             preCondition: () => searchEvents,
@@ -164,6 +165,7 @@ const QuickJump = () => {
                 query: {sort: JSON.stringify([{field: 'IDENTIFIER', direction: 'ASC'}])},
             }),
         {
+            timeoutMs: 15_000,
             clearOnLoad: true,
             preCondition: () => loadCompetitions,
             deps: [loadCompetitions, competitionsFor],

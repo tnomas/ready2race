@@ -376,3 +376,9 @@ In der schmalen Kopfleiste steht „Test“ unter dem Veranstaltungsnamen. Der z
 Die Verzögerungsauswahl und der Vorschlag bei Konflikten nennen Datum und Uhrzeit. Eine eigene Liste weist auch ohne Überschneidung auf Starts hin, die durch die Verschiebung auf den Folgetag fallen. Die echte Zeitplanung bleibt unverändert.
 
 3468 Frontendtests in 294 Dateien, ESLint und Produktionsbuild erfolgreich. In Chrome mit simuliertem Jahreswechsel wurden der Konflikt um 00:05 und der Vorschlag um 00:10 angezeigt. Kein horizontaler Überlauf bei 320, 390, 768 und 1440 Pixeln. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8).
+
+### 27.12.2026 · Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8)
+
+Der Schnellsprung begrenzt Leseanfragen auf 15 Sekunden, die Prüfungen im Cockpit und die Rundenplanung auf 30 Sekunden. Die Vorlagen lassen sich bei Fehlern getrennt nachladen. Beim Wettkampfwechsel bekommt die Rundenplanung ein eigenes Formular. Die Schaltfläche für den erneuten Versuch ist mindestens 44 Pixel hoch. Schreibzugriffe bleiben unverändert.
+
+3471 Frontendtests in 294 Dateien, ESLint und Produktionsbuild erfolgreich. Zeitüberschreitungen, verspätete Antworten und Netzrückkehr simuliert. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13).

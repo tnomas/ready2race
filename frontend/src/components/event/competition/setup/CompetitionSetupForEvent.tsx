@@ -14,13 +14,23 @@ import {useTranslation} from 'react-i18next'
 import {isRequestNetworkError, runRequest} from '@utils/request.ts'
 
 const CompetitionSetupForEvent = () => {
+    const {eventId} = eventRoute.useParams()
+    const {competitionId} = competitionRoute.useParams()
+    // Ein altes Formular darf beim Zielwechsel auch vor dem ersten Abruf nicht sichtbar sein.
+    return (
+        <SetupEditor
+            key={eventId + ':' + competitionId}
+            eventId={eventId}
+            competitionId={competitionId}
+        />
+    )
+}
+
+const SetupEditor = ({eventId, competitionId}: {eventId: string; competitionId: string}) => {
     const {t} = useTranslation()
     const feedback = useFeedback()
 
     const [submitting, setSubmitting] = useState(false)
-
-    const {eventId} = eventRoute.useParams()
-    const {competitionId} = competitionRoute.useParams()
 
     const formContext = useForm<CompetitionSetupForm>()
 
@@ -28,6 +38,8 @@ const CompetitionSetupForEvent = () => {
         signal =>
             getCompetitionSetup({signal, path: {eventId: eventId, competitionId: competitionId}}),
         {
+            timeoutMs: 30_000,
+            clearOnLoad: true,
             onResponse: ({data}) => {
                 if (data) {
                     formContext.reset(mapCompetitionSetupDtoToForm(data))
