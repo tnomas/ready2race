@@ -122,6 +122,7 @@ export const guides: HelpContent['guides'] = {
             'Vælg ”[[duplicateEvent.submit]]”. Du lander på kopiens startside. Tjek dér de årstal i beskrivelsen, som dialogen nævnte.',
         ],
         notes: [
+            'Et navn, du selv indtaster, bevares, når du ændrer datoerne. Under navnefeltet kan du vælge forslaget og gendanne din egen tekst.',
             'Aldrig kopieret bliver løb og resultater, fakturaer, enhedslinks og materielanmodninger. Tilmeldinger kommer kun med til et testarrangement.',
             'Det, du fravælger, efterlader intet hul: Tidsplanen kommer kun med sammen med dage og konkurrencer, og en visning, der viser en konkurrence, som ikke er kopieret, er tom på det sted.',
             'Uden datoer har kopien ingen arrangementsdage, ingen tidsplan og ingen vagter. Du opretter dagene senere under planlægning.',

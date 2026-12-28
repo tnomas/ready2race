@@ -382,3 +382,11 @@ Die Verzögerungsauswahl und der Vorschlag bei Konflikten nennen Datum und Uhrze
 Der Schnellsprung begrenzt Leseanfragen auf 15 Sekunden, die Prüfungen im Cockpit und die Rundenplanung auf 30 Sekunden. Die Vorlagen lassen sich bei Fehlern getrennt nachladen. Beim Wettkampfwechsel bekommt die Rundenplanung ein eigenes Formular. Die Schaltfläche für den erneuten Versuch ist mindestens 44 Pixel hoch. Schreibzugriffe bleiben unverändert.
 
 3471 Frontendtests in 294 Dateien, ESLint und Produktionsbuild erfolgreich. Zeitüberschreitungen, verspätete Antworten und Netzrückkehr simuliert. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13).
+
+### 28.12.2026 · Schnellaktionen, Jahresübernahme, Hilfe und mobile Dialoge (9, 12, 13, 2)
+
+Beim Duplizieren lässt sich nach einer eigenen Eingabe der zum Datum passende Vorschlag wieder aktivieren. Der eigene Name bleibt im Dialog zur Wiederherstellung erhalten. Die Hilfe erklärt den Wechsel in allen drei Sprachen.
+
+Gemeinsame Dialoge nutzen auch im niedrigen Querformat die ganze Höhe, sofern die jeweilige App das mobile Vollbild zulässt. Titel und Aktionen nutzen kompaktere Abstände. Bei 667 × 320, 844 × 390 und 932 × 430 Pixeln gewann der Inhaltsbereich des isolierten Kopierdialogs in Chrome jeweils 80 Pixel Höhe.
+
+3472 Frontendtests in 295 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb die simulierte Kopie mit langem Namen auch bei 320, 390, 768 und 1440 Pixeln Breite ohne horizontalen Überlauf. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit Cockpit und mobiler Bedienung (1, 2), insbesondere im Querformat.

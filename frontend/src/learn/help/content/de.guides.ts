@@ -120,6 +120,7 @@ export const guides: HelpContent['guides'] = {
             'Wählen Sie „[[duplicateEvent.submit]]“. Sie landen auf der Startseite der Kopie. Prüfen Sie dort die Jahreszahlen in der Beschreibung, die der Dialog genannt hat.',
         ],
         notes: [
+            'Ein selbst eingegebener Name bleibt bei Terminänderungen erhalten. Unter dem Namensfeld können Sie zum Vorschlag wechseln und Ihre Eingabe wiederherstellen.',
             'Nie kopiert werden Läufe und Ergebnisse, Rechnungen, Geräte-Links und Materialanfragen. Meldungen kommen nur in eine Testveranstaltung mit.',
             'Was Sie abwählen, hinterlässt keine Lücke: Der Zeitplan kommt nur zusammen mit Tagen und Wettkämpfen mit, und eine Anzeige, die einen nicht kopierten Wettkampf zeigt, ist an dieser Stelle leer.',
             'Ohne Termine hat die Kopie keine Veranstaltungstage, keinen Zeitplan und keine Schichten. Sie legen die Tage später unter Planung an.',

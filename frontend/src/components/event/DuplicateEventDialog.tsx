@@ -143,23 +143,19 @@ export const DuplicateEventDialog = ({
     }
 
     const [purpose, setPurpose] = useState<DuplicatePurpose>(() => defaultPurpose(source))
-    const [form, setForm] = useState<DuplicateEventForm>(() => {
-        const preset = applyPurpose(defaultPurpose(source), source, context)
-        return {...preset, name: suggestedName(source, {...preset, name: ''}, labels)}
-    })
-    // Der Vorschlag für den Namen folgt Zweck und Datum, bis jemand ihn selbst ändert.
-    const [nameTouched, setNameTouched] = useState(false)
+    // Eigene Eingaben bleiben beim Wechsel zum Vorschlag im Dialog erhalten.
+    const [draft, setDraft] = useState<DuplicateEventForm>(() => ({
+        ...applyPurpose(purpose, source, context),
+        name: '',
+    }))
+    const [automatic, setAutomatic] = useState(true)
+    const suggestion = suggestedName(source, draft, labels)
+    const form = automatic ? {...draft, name: suggestion} : draft
     const [details, setDetails] = useState(false)
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
-    const change = (patch: Partial<DuplicateEventForm>) =>
-        setForm(old => {
-            const next = {...old, ...patch}
-            return nameTouched || patch.name !== undefined
-                ? next
-                : {...next, name: suggestedName(source, next, labels)}
-        })
+    const change = (patch: Partial<DuplicateEventForm>) => setDraft(old => ({...old, ...patch}))
 
     const choosePurpose = (next: DuplicatePurpose) => {
         setPurpose(next)
@@ -293,16 +289,37 @@ export const DuplicateEventDialog = ({
                         </RadioGroup>
                     </div>
 
-                    <TextField
-                        label={t('duplicateEvent.name')}
-                        value={form.name}
-                        required
-                        fullWidth
-                        onChange={e => {
-                            setNameTouched(true)
-                            change({name: e.target.value})
-                        }}
-                    />
+                    <Box>
+                        <TextField
+                            label={t('duplicateEvent.name')}
+                            value={form.name}
+                            required
+                            fullWidth
+                            onChange={e => {
+                                setAutomatic(false)
+                                change({name: e.target.value})
+                            }}
+                        />
+                        {(!automatic || draft.name.trim()) && (
+                            <Button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => setAutomatic(value => !value)}
+                                sx={{
+                                    minHeight: 44,
+                                    maxWidth: '100%',
+                                    textAlign: 'left',
+                                    justifyContent: 'flex-start',
+                                    whiteSpace: 'normal',
+                                    overflowWrap: 'anywhere',
+                                    textTransform: 'none',
+                                }}>
+                                {automatic
+                                    ? t('duplicateEvent.restoreName', {name: draft.name})
+                                    : t('duplicateEvent.useSuggestion', {name: suggestion})}
+                            </Button>
+                        )}
+                    </Box>
 
                     <div>
                         <Typography variant="subtitle2" id="duplicate-event-dates">

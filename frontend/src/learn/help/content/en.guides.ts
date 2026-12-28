@@ -119,6 +119,7 @@ export const guides: HelpContent['guides'] = {
             'Choose “[[duplicateEvent.submit]]”. You land on the start page of the copy. Check the years in the description that the dialog pointed out.',
         ],
         notes: [
+            'A name you enter stays unchanged when you change dates. Below the name field you can switch to the suggestion and restore your own entry.',
             'Never copied: races and results, invoices, device links and equipment requests. Entries only come along into a test event.',
             'What you deselect leaves no gap: the schedule only comes along together with days and competitions, and a display that shows a competition that was not copied is empty at that place.',
             'Without dates the copy has no event days, no schedule and no shifts. You create the days later under planning.',
