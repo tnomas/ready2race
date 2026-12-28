@@ -1,3 +1,4 @@
+import {shortScreen, shortViewport} from '../../theme/compactViewport'
 import {headerActions} from './headerActions'
 import {ReactNode} from 'react'
 import {Box, Breadcrumbs, Stack, Typography, useMediaQuery, useTheme} from '@mui/material'
@@ -66,7 +67,7 @@ export const PageHeader = ({
 }: PageHeaderProps) => {
     const {t} = useTranslation()
     const theme = useTheme()
-    const narrow = useMediaQuery(theme.breakpoints.down('sm'))
+    const narrow = useMediaQuery(`${theme.breakpoints.down('sm')}, ${shortViewport}`)
     const crumbs = breadcrumbs ? finalizeTrail(breadcrumbs) : []
 
     // Den aktuellen Seitennamen nicht unmittelbar über derselben Überschrift wiederholen.
@@ -78,7 +79,12 @@ export const PageHeader = ({
     return (
         <Box
             component={'header'}
-            sx={{mb: {xs: 1.5, sm: 2}, minWidth: 0, '&:has(+ .MuiTabs-root)': {mb: 1}}}>
+            sx={{
+                mb: {xs: 1.5, sm: 2},
+                minWidth: 0,
+                [shortScreen]: {mb: 1.25},
+                '&:has(+ .MuiTabs-root)': {mb: 1},
+            }}>
             {crumbs.length > 1 && (
                 <Breadcrumbs
                     aria-label={t('pageHeader.breadcrumbs')}
@@ -88,6 +94,7 @@ export const PageHeader = ({
                     itemsAfterCollapse={1}
                     sx={{
                         mb: 1,
+                        [shortScreen]: {mb: 0.5},
                         color: 'text.secondary',
                         '& .MuiBreadcrumbs-li': {minWidth: 0, maxWidth: '100%'},
                         '& .MuiBreadcrumbs-separator': {mx: 0.75},
@@ -149,6 +156,7 @@ export const PageHeader = ({
                                     overflowWrap: 'anywhere',
                                     letterSpacing: '-0.018em',
                                     textWrap: 'balance',
+                                    [shortScreen]: {fontSize: '1.5rem'},
                                     maxWidth: '100%',
                                 }}>
                                 {title}
@@ -182,7 +190,7 @@ export const PageHeader = ({
                                 variant={'body2'}
                                 color={'text.secondary'}
                                 component={'div'}
-                                sx={{mt: 0.5, overflowWrap: 'anywhere'}}>
+                                sx={{mt: 0.5, overflowWrap: 'anywhere', [shortScreen]: {mt: 0.25}}}>
                                 {subtitle}
                             </Typography>
                         )}

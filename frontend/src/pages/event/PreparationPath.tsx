@@ -1,3 +1,4 @@
+import {shortScreen} from '../../theme/compactViewport'
 import ExpandMore from '@mui/icons-material/ExpandMore'
 import {useEffect, useId, useState} from 'react'
 import {Box, Button, Card, LinearProgress, Stack, Typography} from '@mui/material'
@@ -81,18 +82,21 @@ export function PreparationPath({
     if (!visible) return null
 
     const done = steps.filter(step => step.done).length
+    const progress = t('learning.guide.progress', {done, total: steps.length})
     const nextShown = next ? present(next) : null
     return (
         <Card
             component="section"
             aria-label={t('prepPath.title')}
-            sx={{p: {xs: 1.5, sm: 2}, backgroundImage: 'none'}}>
+            sx={{p: {xs: 1.5, sm: 2}, backgroundImage: 'none', [shortScreen]: {py: 1}}}>
             <Stack
-                direction={{xs: 'column', md: 'row'}}
+                direction="row"
+                flexWrap="wrap"
                 useFlexGap
-                gap={{xs: 1.5, md: 3}}
-                alignItems={{md: 'center'}}>
-                <Box sx={{flex: 1, minWidth: 0}}>
+                columnGap={{xs: 2, md: 3}}
+                rowGap={1.5}
+                alignItems="center">
+                <Box sx={{flex: '1 1 21rem', minWidth: 0, containerType: 'inline-size'}}>
                     <Stack
                         direction="row"
                         alignItems="center"
@@ -104,6 +108,7 @@ export function PreparationPath({
                         </Typography>
                         <Button
                             type="button"
+                            aria-label={progress}
                             aria-controls={listId}
                             aria-expanded={expanded}
                             onClick={() => setExpandedEvent(expanded ? null : id)}
@@ -118,7 +123,19 @@ export function PreparationPath({
                                 textAlign: 'left',
                                 overflowWrap: 'anywhere',
                             }}>
-                            {t('learning.guide.progress', {done, total: steps.length})}
+                            <Box
+                                component="span"
+                                sx={{'@container (max-width: 26rem)': {display: 'none'}}}>
+                                {progress}
+                            </Box>
+                            <Box
+                                component="span"
+                                sx={{
+                                    display: 'none',
+                                    '@container (max-width: 26rem)': {display: 'inline'},
+                                }}>
+                                {done}/{steps.length}
+                            </Box>
                         </Button>
                     </Stack>
                     <LinearProgress
@@ -144,7 +161,12 @@ export function PreparationPath({
                     <ButtonLink
                         {...nextShown.link}
                         variant="contained"
-                        sx={{minHeight: 44, flexShrink: 0, width: {xs: '100%', md: 'auto'}}}>
+                        sx={{
+                            minHeight: 44,
+                            maxWidth: '100%',
+                            overflowWrap: 'anywhere',
+                            flex: {xs: '1 1 100%', sm: '0 1 auto'},
+                        }}>
                         {t(`prepPath.go.${next!.id}`)}
                     </ButtonLink>
                 )}

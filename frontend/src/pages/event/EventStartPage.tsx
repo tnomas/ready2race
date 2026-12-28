@@ -1,3 +1,4 @@
+import {shortScreen} from '../../theme/compactViewport'
 import {TestEventChip} from '@components/event/TestEventChip.tsx'
 import {EventChecks} from './EventChecks'
 import {PreparationPath} from './PreparationPath'
@@ -29,12 +30,7 @@ import PlaceIcon from '@mui/icons-material/Place'
 import {format, parseISO} from 'date-fns'
 import {formatDueDate} from './eventDetailsLogic.ts'
 import {useTranslation} from 'react-i18next'
-import {
-    getBoards,
-    getEventMatches,
-    getStreamScenes,
-    getTimingStations,
-} from '@api/sdk.gen.ts'
+import {getBoards, getEventMatches, getStreamScenes, getTimingStations} from '@api/sdk.gen.ts'
 import {EventDto, MatchForRunningStatusDto} from '@api/types.gen.ts'
 import {readEventGlobal} from '@authorization/privileges.ts'
 import {useUser} from '@contexts/user/UserContext.ts'
@@ -198,12 +194,14 @@ const EventStartPage = ({
                 meta={meta}
                 actions={actions}
             />
-            <Stack useFlexGap gap={{xs: 2, sm: 2.5}}>
+            <Stack useFlexGap gap={{xs: 2, sm: 2.5}} sx={{[shortScreen]: {gap: 1.5}}}>
                 {event.test && <Alert severity={'warning'}>{t('testEvent.startHint')}</Alert>}
                 {!daysError && !daysPending && (
                     <PreparationPath event={event} days={eventDays} onNext={setPathLeads} />
                 )}
-                <EventChecks event={event} apps={apps}>{guide}</EventChecks>
+                <EventChecks event={event} apps={apps}>
+                    {guide}
+                </EventChecks>
                 {showRaceStatus && (matchError || offline) && (
                     <ErrorState dense message={t('appReview.raceError')} onRetry={retryMatches} />
                 )}

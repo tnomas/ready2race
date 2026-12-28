@@ -1,3 +1,4 @@
+import {shortScreen} from '../../theme/compactViewport'
 import {headerActions} from './headerActions'
 import {ReactNode} from 'react'
 import {Box, Stack, Typography} from '@mui/material'
@@ -34,7 +35,7 @@ export const SectionHeader = ({title, description, actions, level = 2}: SectionH
         justifyContent={'space-between'}
         flexWrap={'wrap'}
         gap={{xs: 1, sm: 1.5}}
-        sx={{mb: {xs: 1.5, sm: 2}, minWidth: 0}}>
+        sx={{mb: {xs: 1.5, sm: 2}, minWidth: 0, [shortScreen]: {mb: 1.25}}}>
         <Box sx={{minWidth: 0, flex: '1 1 16rem'}}>
             <Typography
                 variant={level === 2 ? 'h2' : 'h3'}

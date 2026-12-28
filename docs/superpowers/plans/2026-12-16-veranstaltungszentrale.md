@@ -390,3 +390,9 @@ Beim Duplizieren lässt sich nach einer eigenen Eingabe der zum Datum passende V
 Gemeinsame Dialoge nutzen auch im niedrigen Querformat die ganze Höhe, sofern die jeweilige App das mobile Vollbild zulässt. Titel und Aktionen nutzen kompaktere Abstände. Bei 667 × 320, 844 × 390 und 932 × 430 Pixeln gewann der Inhaltsbereich des isolierten Kopierdialogs in Chrome jeweils 80 Pixel Höhe.
 
 3472 Frontendtests in 295 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb die simulierte Kopie mit langem Namen auch bei 320, 390, 768 und 1440 Pixeln Breite ohne horizontalen Überlauf. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit Cockpit und mobiler Bedienung (1, 2), insbesondere im Querformat.
+
+### 28.12.2026 · Cockpit, Seitenköpfe und Arbeitsplätze (1, 2, 7)
+
+Im niedrigen Querformat sind Kopfzeile und Abstände kompakter. Werkzeuge bleiben über das Menü erreichbar. Die Vorbereitung ordnet die nächste Aktion nach verfügbarem Platz an. Auf schmalen Karten zeigt der Schalter den Fortschritt als Bruch, sein zugänglicher Name bleibt ausgeschrieben.
+
+3472 Frontendtests in 295 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb das gebaute Cockpit mit simulierten Rollen und Daten bei 320, 390, 667, 768, 844, 932 und 1440 Pixeln Breite ohne horizontalen Seitenüberlauf. Im isolierten Vergleich sparte die Vorbereitung bei 320 und 390 Pixeln 24 Pixel Höhe, bei 667 × 320 und 844 × 390 jeweils 72 Pixel. Beide Schaltflächen blieben mindestens 44 Pixel hoch. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit den mobilen Ansichten für Mein Event und Publikum (10, 11).

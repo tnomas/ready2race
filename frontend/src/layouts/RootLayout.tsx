@@ -1,3 +1,4 @@
+import {shortScreen, shortViewport} from '../theme/compactViewport'
 import {InstanceBand} from '@components/InstanceBand.tsx'
 import {OuterThemeContext} from '../theme/outerThemeContext'
 import {HelpButton} from '../learn/Help'
@@ -86,7 +87,7 @@ const RootLayoutFrame = () => {
     const {t} = useTranslation()
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.down('md'))
-    const isPhone = useMediaQuery(theme.breakpoints.down('sm'))
+    const isPhone = useMediaQuery(`${theme.breakpoints.down('sm')}, ${shortViewport}`)
     const [toolsOpen, setToolsOpen] = useState(false)
     const toolsId = useId()
     const toolsButton = useRef<HTMLButtonElement>(null)
@@ -194,6 +195,7 @@ const RootLayoutFrame = () => {
                                 gap: {xs: 0, sm: 1},
                                 px: {xs: 1, sm: 2, md: 3},
                                 minHeight: {xs: 52, sm: 60},
+                                [shortScreen]: {minHeight: 52, px: 1},
                                 '& .MuiIconButton-root': {minWidth: 44, minHeight: 44},
                             }}>
                             <Stack
@@ -388,6 +390,7 @@ const RootLayoutFrame = () => {
                             ...legacySurface,
                             px: {xs: 2, sm: 3, lg: 4},
                             py: {xs: 2, sm: 2.5, lg: 3},
+                            [shortScreen]: {pt: 1.25, '--page-edge': '16px'},
                             '@supports (padding: max(0px))': {
                                 pl: 'max(var(--page-edge), env(safe-area-inset-left))',
                                 pr: 'max(var(--page-edge), env(safe-area-inset-right))',

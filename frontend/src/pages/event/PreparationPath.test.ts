@@ -21,7 +21,7 @@ it('zeigt den nächsten Schritt direkt und klappt die Liste beim Veranstaltungsw
         createElement(PreparationPath, {event: {id, published: false} as EventDto, days: []})
     const view = render(path('a'))
     try {
-        const toggle = view.getByRole('button')
+        const toggle = view.getByRole('button', {name: 'learning.guide.progress'})
         expect(view.getByText('prepPath.go.days').getAttribute('href')).toBe('/days')
         expect(view.queryByRole('list')).toBeNull()
         fireEvent.click(toggle)

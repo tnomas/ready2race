@@ -1,3 +1,4 @@
+import {shortScreen, shortViewport} from '../theme/compactViewport'
 import {Dialog, DialogProps, IconButton, useMediaQuery, useTheme} from '@mui/material'
 import {Close} from '@mui/icons-material'
 import {useTranslation} from 'react-i18next'
@@ -25,10 +26,9 @@ const BaseDialog = ({
     const {t} = useTranslation()
     const theme = useTheme()
     // noSsr: sonst liefert der erste Render `false`, und der Dialog springt nach dem Öffnen ins Vollbild.
-    const compact = useMediaQuery(
-        `${theme.breakpoints.down('sm')}, (max-height: 480px) and (max-width: 960px)`,
-        {noSsr: true},
-    )
+    const compact = useMediaQuery(`${theme.breakpoints.down('sm')}, ${shortViewport}`, {
+        noSsr: true,
+    })
 
     return (
         <Dialog
@@ -42,7 +42,7 @@ const BaseDialog = ({
                     '& .MuiDialogTitle-root': {pr: {xs: 7, sm: 8}, overflowWrap: 'anywhere'},
                 },
                 {
-                    '@media (max-height: 480px) and (max-width: 960px)': {
+                    [shortScreen]: {
                         '& .MuiDialog-paperFullScreen': {
                             borderRadius: 0,
                             paddingInlineStart: 'env(safe-area-inset-left)',
@@ -82,7 +82,7 @@ const BaseDialog = ({
                         position: 'absolute',
                         right: {xs: 4, sm: 8},
                         top: {xs: 4, sm: 8},
-                        '@media (max-height: 480px) and (max-width: 960px)': {
+                        [shortScreen]: {
                             top: 4,
                             right: 'max(4px, env(safe-area-inset-right))',
                         },
