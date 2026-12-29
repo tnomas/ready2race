@@ -53,35 +53,38 @@ export function ProgressionPreview({
                         minWidth: 0,
                         '& .MuiSelect-select': {whiteSpace: 'normal', overflowWrap: 'anywhere'},
                     }}>
-                    <TextField
-                        select
-                        size="small"
-                        fullWidth
-                        label={t('progression.transition')}
-                        value={index}
-                        onChange={e => {
-                            select(Number(e.target.value))
-                            setFilter(-1)
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 16rem),1fr))',
+                            gap: 1.5,
+                            alignItems: 'start',
+                            '& .MuiInputBase-root': {minHeight: 44},
                         }}>
-                        {rounds.slice(1).map((_, i) => (
-                            <MenuItem key={i} value={i} sx={{whiteSpace: 'normal'}}>
-                                {i + 1}. {roundLabel(i)} → {roundLabel(i + 1)}
-                            </MenuItem>
-                        ))}
-                    </TextField>
-                    {!view || !filtered || !sources.length || !targets.length ? (
-                        <Typography>{plan('noMatches')}</Typography>
-                    ) : (
-                        <>
-                            <Typography variant="body2" color="text.secondary">
-                                {grouped
-                                    ? t('progression.groupHint')
-                                    : view.open
-                                      ? plan('unlimited')
-                                      : plan('seedHint')}
-                                {grouped && view.open ? ' ' + plan('unlimited') : null}
-                            </Typography>
-                            {(sources.length > 1 || targets.length > 1 || view.issues > 0) && (
+                        <TextField
+                            select
+                            size="small"
+                            fullWidth
+                            label={t('progression.transition')}
+                            value={index}
+                            onChange={e => {
+                                select(Number(e.target.value))
+                                setFilter(-1)
+                            }}>
+                            {rounds.slice(1).map((_, i) => (
+                                <MenuItem
+                                    key={i}
+                                    value={i}
+                                    sx={{whiteSpace: 'normal', overflowWrap: 'anywhere'}}>
+                                    {i + 1}. {roundLabel(i)} → {roundLabel(i + 1)}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                        {view &&
+                            filtered &&
+                            sources.length > 0 &&
+                            targets.length > 0 &&
+                            (sources.length > 1 || targets.length > 1 || view.issues > 0) && (
                                 <TextField
                                     select
                                     size="small"
@@ -129,6 +132,19 @@ export function ProgressionPreview({
                                         ))}
                                 </TextField>
                             )}
+                    </Box>
+                    {!view || !filtered || !sources.length || !targets.length ? (
+                        <Typography>{plan('noMatches')}</Typography>
+                    ) : (
+                        <>
+                            <Typography variant="body2" color="text.secondary">
+                                {grouped
+                                    ? t('progression.groupHint')
+                                    : view.open
+                                      ? plan('unlimited')
+                                      : plan('seedHint')}
+                                {grouped && view.open ? ' ' + plan('unlimited') : null}
+                            </Typography>
                             {!filtered.groups.length && (
                                 <Alert severity="info">
                                     {t(
@@ -198,6 +214,10 @@ export function ProgressionPreview({
                                                     },
                                                     gap: 1,
                                                     alignItems: 'center',
+                                                    bgcolor:
+                                                        missing || duplicate
+                                                            ? 'action.hover'
+                                                            : undefined,
                                                     borderBottom: 1,
                                                     borderColor: 'divider',
                                                     py: 1,

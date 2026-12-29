@@ -19,6 +19,7 @@ import {
 } from '@mui/material'
 import {
     Close,
+    Refresh,
     EmojiEventsOutlined,
     Event as EventIcon,
     Search,
@@ -58,6 +59,7 @@ import {fromOf} from '../../pages/event/eventSettingsPageLogic.ts'
 
 type Option =
     | QuickJumpOption
+    | {kind: 'retry'; id: string; label: string}
     | {kind: 'help'; id: string; topic: Slug; hash?: string; label: string}
 const INPUT_ID = 'ready2race-quick-jump'
 
@@ -337,7 +339,15 @@ const QuickJump = () => {
         return () => document.removeEventListener('keydown', onKeyDown)
     }, [user.loggedIn, focusInput])
 
+    const retryCompetitions = loadCompetitions && !competitions.pending && !!competitions.error
+    const retryEvents =
+        searchEvents && eventQuery === input.trim() && !events.pending && !!events.error
     const jump = (option: Option) => {
+        if (option.kind === 'retry') {
+            if (retryCompetitions) competitions.reload()
+            if (retryEvents) events.reload()
+            return
+        }
         if (option.kind === 'help') {
             close()
             void navigate({
@@ -361,12 +371,29 @@ const QuickJump = () => {
 
     if (!user.loggedIn) return null
 
+    // Lokale Ziele behalten Vorrang. Auch bei vorhandenen Treffern bleibt ein Teilausfall sichtbar.
+    const results: Option[] =
+        retryCompetitions || retryEvents
+            ? [
+                  ...options,
+                  {
+                      kind: 'retry',
+                      id: 'retry-search',
+                      label: t('quickJump.retry', {
+                          sources: [
+                              retryCompetitions && t('quickJump.groups.competitions'),
+                              retryEvents && t('quickJump.groups.events'),
+                          ]
+                              .filter(Boolean)
+                              .join(' · '),
+                      }),
+                  },
+              ]
+            : options
     const noOptionsText =
-        ((loadCompetitions && competitions.error) || (searchEvents && events.error)) && !loading
-            ? t('quickJump.error')
-            : eventId === undefined && !shouldSearchQuickJumpEvents(input)
-              ? t('quickJump.typeMore')
-              : t('quickJump.noResults')
+        eventId === undefined && !shouldSearchQuickJumpEvents(input)
+            ? t('quickJump.typeMore')
+            : t('quickJump.noResults')
 
     const field = (
         <Autocomplete<Option, false, false, false>
@@ -375,20 +402,21 @@ const QuickJump = () => {
             onOpen={() => setOpen(true)}
             onClose={(_e, reason) => {
                 // Escape schließt ganz (auch das aufgeklappte Feld); Verlassen schließt die Liste.
+                if (reason === 'selectOption') return
                 if (reason === 'escape') close()
                 else setOpen(false)
             }}
-            options={options}
+            options={results}
             value={null}
             inputValue={input}
             onInputChange={(_e, value, reason) => {
-                if (reason !== 'reset') setInput(value)
+                if (reason === 'input' || reason === 'clear') setInput(value)
             }}
             onChange={(_e, option) => {
                 if (option) jump(option)
             }}
             filterOptions={x => x}
-            groupBy={o => (o.kind === 'help' ? 'help' : quickJumpGroup(o))}
+            groupBy={o => (o.kind === 'help' || o.kind === 'retry' ? o.kind : quickJumpGroup(o))}
             getOptionLabel={o => o.label}
             getOptionKey={o => o.id}
             isOptionEqualToValue={(a, b) => a.id === b.id}
@@ -398,23 +426,30 @@ const QuickJump = () => {
             openOnFocus
             forcePopupIcon={false}
             autoHighlight
-            blurOnSelect
             clearOnBlur={false}
             handleHomeEndKeys
             size={'small'}
             sx={{width: compact ? '100%' : {sm: 220, md: 280, lg: 340}}}
             slotProps={{
-                popper: {className: 'ready2race', sx: {minWidth: 300}},
-                listbox: {sx: {maxHeight: '70vh'}},
+                popper: {
+                    className: 'ready2race',
+                    sx: {
+                        minWidth: 'min(300px, calc(100vw - 16px))',
+                        maxWidth: 'calc(100vw - 16px)',
+                    },
+                },
+                listbox: {sx: {maxHeight: 'min(70dvh, 30rem)'}},
             }}
             onBlur={() => {
                 if (compact) close()
             }}
             renderGroup={params => (
                 <li key={params.key}>
-                    <ListSubheader component={'div'} sx={{lineHeight: '32px'}}>
-                        {t(GROUP_LABEL_KEYS[params.group as QuickJumpGroup])}
-                    </ListSubheader>
+                    {params.group !== 'retry' && (
+                        <ListSubheader component={'div'} sx={{lineHeight: '32px'}}>
+                            {t(GROUP_LABEL_KEYS[params.group as QuickJumpGroup])}
+                        </ListSubheader>
+                    )}
                     <Box component={'ul'} sx={{p: 0}}>
                         {params.children}
                     </Box>
@@ -557,6 +592,7 @@ const QuickJump = () => {
 
 const OptionIcon = ({option}: {option: Option}) => {
     const sx = {color: 'text.secondary', fontSize: 20, flexShrink: 0}
+    if (option.kind === 'retry') return <Refresh sx={sx} />
     if (option.kind === 'help') return <HelpOutline sx={sx} />
     if (quickJumpWorkplace(option) !== null) return <WorkplaceWindowIcon sx={sx} />
     if (option.kind === 'section') {

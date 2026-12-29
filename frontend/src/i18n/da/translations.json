@@ -727,6 +727,7 @@
     }
   },
   "quickJump": {
+    "retry": "Hent {{sources}} igen",
     "rounds": "Runder",
     "roundsHint": "Runder 10",
     "actionsHint": "Hold 10 eller Runder 10",

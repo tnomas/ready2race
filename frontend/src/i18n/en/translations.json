@@ -727,6 +727,7 @@
     }
   },
   "quickJump": {
+    "retry": "Retry loading {{sources}}",
     "rounds": "Rounds",
     "roundsHint": "Rounds 10",
     "actionsHint": "Teams 10 or Rounds 10",

@@ -408,3 +408,9 @@ Bei wenig Platz zeigen die Tagesknöpfe Wochentag und Datum in zwei Zeilen. Die 
 Die Generalprobe gruppiert Fortschritt und Rollenwechsel und zeigt beim Tageswechsel den ursprünglichen und den simulierten Start. Verschieben und Vorziehen teilen sich eine Vorschau. Die Auswahl enthält das Datum. Bei mehreren Tagen oder sekundengenauen Starts zeigt die Tabelle die entsprechende Genauigkeit auf beiden Seiten. Nach einer Eingabeänderung verschwindet die überholte Tabelle. Die fachlichen Grenzen des Renntags und die Prüfung vor dem Anwenden bleiben erhalten.
 
 3475 Frontendtests in 296 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb die isolierte Vorschau mit 34 simulierten Zeilen auf 320, 390, 667, 768, 844 und 1440 Pixeln Breite ohne seitlichen Überlauf, mit erreichbaren Aktionen. Kein echter Zeitplan geändert, keine Migration, keine physischen Geräte. Weiter mit Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8).
+
+### 29.12.2026 · Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8)
+
+Im Schnellsprung lassen sich fehlgeschlagene Abrufe für Veranstaltungen und Wettkämpfe einzeln oder zusammen wiederholen. Die Eingabe und lokale Treffer bleiben verfügbar. Die Rundenplanung gruppiert Rundenwahl und Filter nach verfügbarem Platz und hebt problematische Setzplätze hervor.
+
+3475 Frontendtests in 296 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb die Eingabe nach simulierten Einzelausfällen und Doppelausfällen bei 320, 667 und 1440 Pixeln erhalten. Pro betroffener Quelle ging genau eine weitere Anfrage ein. Die isolierte Gruppenrundenansicht mit Fehlerfilter blieb bei 320, 390, 667, 768 und 1440 Pixeln ohne seitlichen Überlauf. Keine Migration und keine physischen Geräte. Weiter mit Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13).
