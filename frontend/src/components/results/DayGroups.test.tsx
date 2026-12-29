@@ -41,3 +41,19 @@ it('spart die Navigation bei einem einzelnen Tag aus', () => {
         view.unmount()
     }
 })
+
+it('unterscheidet auch in der Kurzform gleiche Kalendertage aus verschiedenen Jahren', () => {
+    const view = render(
+        <DayGroups items={[a, {startTime: '2028-08-14T12:00:00'}]} showDays program>
+            {rows => <div>{rows.length}</div>}
+        </DayGroups>,
+    )
+    try {
+        for (const year of [2027, 2028]) {
+            const button = view.getByRole('button', {name: new RegExp('14. August ' + year)})
+            expect(button.textContent).toContain('14.08.' + year)
+        }
+    } finally {
+        view.unmount()
+    }
+})

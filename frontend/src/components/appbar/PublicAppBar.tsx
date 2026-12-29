@@ -1,3 +1,4 @@
+import {shortScreen} from '../../theme/compactViewport'
 import {accountKind} from '@components/dashboard/accountStartLogic.ts'
 import {AppBar, Box, Chip, Toolbar, Typography, useTheme} from '@mui/material'
 import type {SxProps, Theme} from '@mui/material/styles'
@@ -132,6 +133,7 @@ const PublicAppBar = ({
                         mx: 'auto',
                         gap: {xs: 0.5, sm: 1},
                         minHeight: {xs: 52, sm: 60},
+                        [shortScreen]: {minHeight: 52},
                         '& .MuiIconButton-root': {minWidth: 44, minHeight: 44},
                     }}>
                     <Link

@@ -1,3 +1,4 @@
+import {shortScreen} from '../../theme/compactViewport'
 import {ReactNode} from 'react'
 import {Box, Stack, Typography} from '@mui/material'
 import {primaryTextColor} from '../../theme/themeColors.ts'
@@ -26,6 +27,7 @@ const PublicPageHeader = ({back, overline, title, meta}: Props) => (
             gridTemplateColumns: back ? '44px minmax(0,1fr)' : 'minmax(0,1fr)',
             columnGap: 1,
             rowGap: 1,
+            [shortScreen]: {rowGap: 0.25, mb: 1},
             alignItems: 'center',
             overflowWrap: 'anywhere',
         }}>
@@ -51,6 +53,7 @@ const PublicPageHeader = ({back, overline, title, meta}: Props) => (
                 sx={{
                     fontSize: {xs: '1.375rem', sm: '1.75rem'},
                     fontWeight: 700,
+                    [shortScreen]: {fontSize: '1.375rem'},
                     letterSpacing: '-0.01em',
                     overflowWrap: 'anywhere',
                 }}>

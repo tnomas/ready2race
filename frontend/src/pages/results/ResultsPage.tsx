@@ -1,3 +1,4 @@
+import {shortScreen, shortViewport} from '../../theme/compactViewport'
 import MatchResults from '@components/results/MatchResults.tsx'
 import {Box, Card, IconButton, Tab, Tabs, useMediaQuery, useTheme} from '@mui/material'
 import {a11yProps} from '@utils/helpers.ts'
@@ -300,7 +301,7 @@ const ResultsTabBar = <T extends string>({
     label: string
 }) => {
     const theme = useTheme()
-    const small = useMediaQuery(theme.breakpoints.down('sm'))
+    const small = useMediaQuery(`${theme.breakpoints.down('sm')}, ${shortViewport}`)
     return (
         <Box
             sx={{
@@ -311,6 +312,7 @@ const ResultsTabBar = <T extends string>({
                 mx: {xs: -2, sm: 0},
                 px: {xs: 1, sm: 0},
                 mb: 2,
+                [shortScreen]: {mb: 1},
                 borderBottom: 1,
                 borderColor: 'divider',
             }}>
@@ -331,6 +333,7 @@ const ResultsTabBar = <T extends string>({
                             minWidth: 0,
                             minHeight: small ? 44 : 48,
                             px: {xs: 1.25, sm: 2},
+                            [shortScreen]: {px: 1.25},
                             fontSize: {xs: '0.8125rem', sm: '0.9375rem'},
                             lineHeight: 1.2,
                             cursor: 'pointer',

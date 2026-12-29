@@ -396,3 +396,9 @@ Gemeinsame Dialoge nutzen auch im niedrigen Querformat die ganze Höhe, sofern d
 Im niedrigen Querformat sind Kopfzeile und Abstände kompakter. Werkzeuge bleiben über das Menü erreichbar. Die Vorbereitung ordnet die nächste Aktion nach verfügbarem Platz an. Auf schmalen Karten zeigt der Schalter den Fortschritt als Bruch, sein zugänglicher Name bleibt ausgeschrieben.
 
 3472 Frontendtests in 295 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb das gebaute Cockpit mit simulierten Rollen und Daten bei 320, 390, 667, 768, 844, 932 und 1440 Pixeln Breite ohne horizontalen Seitenüberlauf. Im isolierten Vergleich sparte die Vorbereitung bei 320 und 390 Pixeln 24 Pixel Höhe, bei 667 × 320 und 844 × 390 jeweils 72 Pixel. Beide Schaltflächen blieben mindestens 44 Pixel hoch. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit den mobilen Ansichten für Mein Event und Publikum (10, 11).
+
+### 29.12.2026 · Mein Event und öffentliches Programm (10, 11)
+
+Bei wenig Platz zeigen die Tagesknöpfe Wochentag und Datum in zwei Zeilen. Die verfügbare Breite je Tag entscheidet über die Kurzform. Bei verschiedenen Jahren bleibt die Jahreszahl sichtbar. Der zugängliche Name enthält immer das volle Datum. Auf niedrigen Displays lassen die öffentliche Kopfleiste, der Titel und die Reiter mehr Platz für den Inhalt.
+
+3473 Frontendtests in 295 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome passten vier simulierte Augusttage in Deutsch, Englisch und Dänisch auch auf 320 Pixel Breite. Das gebaute öffentliche Programm mit 80 simulierten Läufen blieb bei 320, 390, 667, 768, 844, 932 und 1440 Pixeln ohne horizontalen Überlauf. Der vierte Tag erhielt den Fokus unter den festen Reitern. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit Generalprobe und Konfliktplanung (4, 3).

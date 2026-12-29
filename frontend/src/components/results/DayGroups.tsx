@@ -1,5 +1,6 @@
+import {shortScreen} from '../../theme/compactViewport'
 import {ReactNode, useId} from 'react'
-import {Button, Stack, Typography} from '@mui/material'
+import {Box, Button, Stack, Typography} from '@mui/material'
 import {format} from 'date-fns'
 import {useTranslation} from 'react-i18next'
 import {groupByDay} from './myEvent/myEventDays'
@@ -25,6 +26,9 @@ export function DayGroups<T extends {startTime?: string | null}>({
         groups.forEach(({day}, index) => {
             if (day && !targets.has(day)) targets.set(day, index)
         })
+    // Die Langform benötigt mit Abstand ungefähr zwölf rem je Tag.
+    const compactDays = `@container (max-width: ${targets.size * 12}rem)`
+    const multipleYears = new Set([...targets.keys()].map(day => day.slice(0, 4))).size > 1
     const id = (index: number) => prefix + '-day-' + index
     return (
         <>
@@ -33,30 +37,71 @@ export function DayGroups<T extends {startTime?: string | null}>({
                     role="group"
                     aria-label={t('myEvent.jumpDay')}
                     direction="row"
-                    gap={1}
-                    sx={{overflowX: 'auto', maxWidth: '100%', py: 0.5}}>
-                    {[...targets].map(([day, index]) => (
-                        <Button
-                            key={day}
-                            variant="outlined"
-                            aria-controls={id(index)}
-                            sx={{
-                                minHeight: 44,
-                                flexShrink: 0,
-                                whiteSpace: 'nowrap',
-                                textTransform: 'none',
-                            }}
-                            onClick={() => {
-                                const heading = document.getElementById(id(index))
-                                heading?.focus({preventScroll: true})
-                                heading?.scrollIntoView({block: 'start'})
-                            }}>
-                            {new Date(groups[index].items[0].startTime!).toLocaleDateString(
-                                i18n.language,
-                                {weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'},
-                            )}
-                        </Button>
-                    ))}
+                    gap={{xs: 0.5, sm: 1}}
+                    sx={{
+                        overflowX: 'auto',
+                        containerType: 'inline-size',
+                        maxWidth: '100%',
+                        py: 0.5,
+                    }}>
+                    {[...targets].map(([day, index]) => {
+                        const date = new Date(groups[index].items[0].startTime!)
+                        const fullDate = date.toLocaleDateString(i18n.language, {
+                            weekday: 'long',
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                        })
+                        return (
+                            <Button
+                                key={day}
+                                aria-label={fullDate}
+                                variant="outlined"
+                                aria-controls={id(index)}
+                                sx={{
+                                    minHeight: 44,
+                                    flex: '0 0 auto',
+                                    [compactDays]: {
+                                        flex: '1 0 auto',
+                                        minWidth: 56,
+                                        // Die große Touchfläche bleibt auch im öffentlichen Layout erhalten.
+                                        '&&': {px: 0.75, py: 0.5, fontSize: '0.9375rem'},
+                                        flexDirection: 'column',
+                                        lineHeight: 1.2,
+                                    },
+                                    whiteSpace: 'nowrap',
+                                    textTransform: 'none',
+                                }}
+                                onClick={() => {
+                                    const heading = document.getElementById(id(index))
+                                    heading?.focus({preventScroll: true})
+                                    heading?.scrollIntoView({block: 'start'})
+                                }}>
+                                <Box component="span" sx={{[compactDays]: {display: 'none'}}}>
+                                    {date.toLocaleDateString(i18n.language, {
+                                        weekday: 'short',
+                                        day: '2-digit',
+                                        month: 'short',
+                                        year: 'numeric',
+                                    })}
+                                </Box>
+                                <Box
+                                    component="span"
+                                    sx={{
+                                        display: 'none',
+                                        [compactDays]: {display: 'block'},
+                                    }}>
+                                    {date.toLocaleDateString(i18n.language, {weekday: 'short'})}
+                                    <br />
+                                    {date.toLocaleDateString(i18n.language, {
+                                        day: '2-digit',
+                                        month: '2-digit',
+                                        year: multipleYears ? 'numeric' : undefined,
+                                    })}
+                                </Box>
+                            </Button>
+                        )
+                    })}
                 </Stack>
             )}
             {groups.map((group, index) => (
@@ -69,6 +114,7 @@ export function DayGroups<T extends {startTime?: string | null}>({
                             variant={program ? 'h2' : 'body2'}
                             sx={{
                                 scrollMarginTop: '8rem',
+                                [shortScreen]: {scrollMarginTop: '4rem'},
                                 ...(program
                                     ? {mb: 1}
                                     : {fontWeight: 700, pt: 1, pb: 0.25, color: 'text.secondary'}),
