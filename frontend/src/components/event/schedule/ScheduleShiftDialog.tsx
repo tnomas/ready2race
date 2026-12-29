@@ -1,3 +1,5 @@
+import {ShiftPreview} from './ShiftPreview'
+import {shiftDialogLayout} from './shiftDialogLayout'
 import {useSchedulePreview} from './useSchedulePreview'
 import {StartCheck} from '../../../learn/StartCheck'
 import {useEffect, useMemo, useState} from 'react'
@@ -10,12 +12,6 @@ import {
     DialogContent,
     DialogTitle,
     Stack,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
     Typography,
 } from '@mui/material'
 import {format} from 'date-fns'
@@ -95,7 +91,7 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
         () =>
             slots.map(s => ({
                 id: s.id,
-                label: `${format(new Date(s.startTime), t('format.time'))} – ${s.name ?? s.matchName ?? s.roundName ?? s.competitionName ?? ''}`,
+                label: `${format(new Date(s.startTime), t('format.datetime'))} – ${s.name ?? s.matchName ?? s.roundName ?? s.competitionName ?? ''}`,
             })),
         [slots, t],
     )
@@ -104,7 +100,7 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
         () =>
             slotsAfter(slots, fromSlotId).map(s => ({
                 id: s.id,
-                label: `${format(new Date(s.startTime), t('format.time'))} – ${s.name ?? s.matchName ?? s.roundName ?? s.competitionName ?? ''}`,
+                label: `${format(new Date(s.startTime), t('format.datetime'))} – ${s.name ?? s.matchName ?? s.roundName ?? s.competitionName ?? ''}`,
             })),
         [slots, fromSlotId, t],
     )
@@ -163,11 +159,11 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open])
     return (
-        <BaseDialog open={open} onClose={close} maxWidth={'sm'}>
+        <BaseDialog sx={shiftDialogLayout} open={open} onClose={close} maxWidth={'sm'}>
             <DialogTitle>{t('event.schedule.shift.title')}</DialogTitle>
             <FormContainer formContext={formContext} onSuccess={runPreview}>
-                <DialogContent>
-                    <Stack spacing={3}>
+                <DialogContent dividers>
+                    <Stack spacing={{xs: 1.5, sm: 2}}>
                         <FormInputSelect
                             name={'fromSlotId'}
                             label={t('event.schedule.shift.fromSlot')}
@@ -258,56 +254,15 @@ const ScheduleShiftDialog = ({eventId, open, onClose, reloadData, slots}: Props)
                                 {changed > 0 && <StartCheck eventId={eventId} rows={previewRows} />}
                             </>
                         )}
-                        {previewRows && (
-                            <TableContainer>
-                                <Table size={'small'}>
-                                    <TableHead>
-                                        <TableRow>
-                                            <TableCell>{t('event.schedule.slot')}</TableCell>
-                                            <TableCell>{t('event.schedule.shift.old')}</TableCell>
-                                            <TableCell>{t('event.schedule.shift.new')}</TableCell>
-                                        </TableRow>
-                                    </TableHead>
-                                    <TableBody>
-                                        {previewRows.map(row => (
-                                            <TableRow
-                                                key={row.slotId}
-                                                sx={
-                                                    row.changed
-                                                        ? {
-                                                              '& .MuiTableCell-root': {
-                                                                  fontWeight: 'bold',
-                                                              },
-                                                          }
-                                                        : undefined
-                                                }>
-                                                <TableCell>{row.label}</TableCell>
-                                                <TableCell>
-                                                    {format(
-                                                        new Date(row.oldStartTime),
-                                                        t('format.time'),
-                                                    )}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {format(
-                                                        new Date(row.newStartTime),
-                                                        t('format.time'),
-                                                    )}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        )}
+                        {previewRows && !previewStale && <ShiftPreview rows={previewRows} />}
                         {previewStale && (
-                            <Typography color={'text.secondary'} variant={'body2'}>
+                            <Typography role="status" color={'text.secondary'} variant={'body2'}>
                                 {t('event.schedule.shift.unchanged')}
                             </Typography>
                         )}
                     </Stack>
                 </DialogContent>
-                <DialogActions>
+                <DialogActions disableSpacing>
                     <Button onClick={close} disabled={previewing || applying}>
                         {t('common.cancel')}
                     </Button>

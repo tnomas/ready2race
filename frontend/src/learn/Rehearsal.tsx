@@ -188,22 +188,30 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                         },
                     }}>
                     <Alert severity="info">{t('operations.isolated')}</Alert>
-                    <Box>
-                        <Typography variant="body2" role="status">
-                            {count}
-                        </Typography>
-                        <LinearProgress
-                            variant="determinate"
-                            value={(100 * finished.length) / runs.length}
-                            aria-label={count}
+                    <Stack direction="row" useFlexGap flexWrap="wrap" alignItems="center" gap={1}>
+                        <Box sx={{flex: '1 1 10rem'}}>
+                            <Typography variant="body2" role="status">
+                                {count}
+                            </Typography>
+                            <LinearProgress
+                                variant="determinate"
+                                value={(100 * finished.length) / runs.length}
+                                aria-label={count}
+                            />
+                        </Box>
+                        <FormControlLabel
+                            control={
+                                <Switch checked={team} onChange={() => dispatch({type: 'team'})} />
+                            }
+                            label={t('handover.mode')}
+                            sx={{
+                                m: 0,
+                                minHeight: 44,
+                                maxWidth: '100%',
+                                '& .MuiFormControlLabel-label': {fontSize: '0.875rem'},
+                            }}
                         />
-                    </Box>
-                    <FormControlLabel
-                        control={
-                            <Switch checked={team} onChange={() => dispatch({type: 'team'})} />
-                        }
-                        label={t('handover.mode')}
-                    />
+                    </Stack>
                     {team && role && (
                         <Alert severity="info" role="status">
                             <Typography variant="subtitle2">{t(`handover.${role}`)}</Typography>
@@ -318,7 +326,8 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                                                 key={run.id}
                                                 variant="body2"
                                                 sx={{mt: 0.5, fontVariantNumeric: 'tabular-nums'}}>
-                                                {run.label} · {label(run)}
+                                                {run.label} · {label({...run, delay: 0})} →{' '}
+                                                {label(run)}
                                             </Typography>
                                         ))}
                                     </Box>

@@ -402,3 +402,9 @@ Im niedrigen Querformat sind Kopfzeile und Abstände kompakter. Werkzeuge bleibe
 Bei wenig Platz zeigen die Tagesknöpfe Wochentag und Datum in zwei Zeilen. Die verfügbare Breite je Tag entscheidet über die Kurzform. Bei verschiedenen Jahren bleibt die Jahreszahl sichtbar. Der zugängliche Name enthält immer das volle Datum. Auf niedrigen Displays lassen die öffentliche Kopfleiste, der Titel und die Reiter mehr Platz für den Inhalt.
 
 3473 Frontendtests in 295 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome passten vier simulierte Augusttage in Deutsch, Englisch und Dänisch auch auf 320 Pixel Breite. Das gebaute öffentliche Programm mit 80 simulierten Läufen blieb bei 320, 390, 667, 768, 844, 932 und 1440 Pixeln ohne horizontalen Überlauf. Der vierte Tag erhielt den Fokus unter den festen Reitern. Keine Migration und keine Prüfung auf physischen Geräten. Weiter mit Generalprobe und Konfliktplanung (4, 3).
+
+### 29.12.2026 · Generalprobe und Konfliktplanung (4, 3)
+
+Die Generalprobe gruppiert Fortschritt und Rollenwechsel und zeigt beim Tageswechsel den ursprünglichen und den simulierten Start. Verschieben und Vorziehen teilen sich eine Vorschau. Die Auswahl enthält das Datum. Bei mehreren Tagen oder sekundengenauen Starts zeigt die Tabelle die entsprechende Genauigkeit auf beiden Seiten. Nach einer Eingabeänderung verschwindet die überholte Tabelle. Die fachlichen Grenzen des Renntags und die Prüfung vor dem Anwenden bleiben erhalten.
+
+3475 Frontendtests in 296 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb die isolierte Vorschau mit 34 simulierten Zeilen auf 320, 390, 667, 768, 844 und 1440 Pixeln Breite ohne seitlichen Überlauf, mit erreichbaren Aktionen. Kein echter Zeitplan geändert, keine Migration, keine physischen Geräte. Weiter mit Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8).
