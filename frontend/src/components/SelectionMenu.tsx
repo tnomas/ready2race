@@ -57,6 +57,8 @@ const SelectionMenu = ({items, keyLabel, anchor, ...props}: Props) => {
                         key={item.id}
                         sx={{
                             whiteSpace: 'normal',
+                            minHeight: {xs: 48, sm: 44},
+                            overflowWrap: 'anywhere',
                             maxWidth: 'min(26rem, calc(100vw - 32px))',
                             '&.Mui-disabled': {opacity: 1, color: 'text.secondary'},
                         }}

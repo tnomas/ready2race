@@ -438,3 +438,9 @@ Bei mehrtägigen Listen bleiben die Tagesknöpfe durch Umbruch erreichbar. Ab de
 Die Generalprobe und der Programmcheck zeigen die jeweiligen Zeitfenster von Läufen und Programmpunkten mit Endzeit, bei Bedarf auch Sekunden und Folgedatum. Eine fehlende Dauer bleibt ein einzelner Zeitpunkt. In gemischten Vorschauen für Verschieben und Vorziehen lassen sich unveränderte Zeiten ausblenden. Der Filter beeinflusst weder Konfliktprüfung noch Übernahme.
 
 3483 Frontendtests in 297 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome wechselte die isolierte Vorschau bei 320, 390, 667, 768, 844 und 1440 Pixeln zwischen 34 und 17 simulierten Zeilen ohne horizontalen Überlauf. Keine Migration und keine physischen Geräte. Weiter mit Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8).
+
+### 31.12.2026 · Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8)
+
+Nach einem Netzfehler lädt die Rundenplanung den fehlenden Plan oder die fehlende Vorlagenliste bei erneuter Verbindung nach. Schreibzugriffe und HTTP-Fehler werden nicht wiederholt. Die Aktionen stehen auf kleinen Bildschirmen in gleich breiten Spalten, auf größeren Geräten in einer Zeile mit Umbruch. Im Auswahlmenü brechen auch lange Vorlagennamen um. Die Suche versteht zusätzlich „# 10“, „Teams# 10“ und „Runden # 10“ mit den jeweils verfügbaren Befehlen.
+
+3490 Frontendtests in 297 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb die isolierte Vorlagenauswahl mit einem sehr langen Namen bei 320, 390, 667, 768, 844 und 1440 Pixeln bedienbar, ohne Überlauf und mit mindestens 44 Pixel hohen Einträgen. Keine Migration und keine physischen Geräte. Weiter mit Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13).

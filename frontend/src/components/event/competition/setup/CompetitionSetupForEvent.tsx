@@ -40,6 +40,7 @@ const SetupEditor = ({eventId, competitionId}: {eventId: string; competitionId: 
         {
             timeoutMs: 30_000,
             clearOnLoad: true,
+            retryOnReconnect: true,
             onResponse: ({data}) => {
                 if (data) {
                     formContext.reset(mapCompetitionSetupDtoToForm(data))

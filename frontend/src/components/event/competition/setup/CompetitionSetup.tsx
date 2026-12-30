@@ -142,6 +142,7 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
         {
             timeoutMs: 30_000,
             clearOnLoad: true,
+            retryOnReconnect: true,
             deps: [props.eventId],
         },
     )
@@ -253,8 +254,9 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
                 )}
                 <Box
                     sx={{
-                        display: 'flex',
-                        alignItems: 'center',
+                        display: {xs: 'grid', sm: 'flex'},
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 10rem), 1fr))',
+                        alignItems: 'stretch',
                         flexWrap: 'wrap',
                         gap: 1,
                         '& .MuiButton-root': {
@@ -263,7 +265,7 @@ const CompetitionSetup = ({formContext, ...props}: Props) => {
                             whiteSpace: 'normal',
                             overflowWrap: 'anywhere',
                         },
-                        '& > .MuiButton-root': {flex: {xs: '1 1 auto', sm: '0 1 auto'}},
+                        '& > .MuiButton-root': {width: {xs: '100%', sm: 'auto'}},
                     }}>
                     {!hasLockedRounds && !!formWatch?.length && (
                         <Button

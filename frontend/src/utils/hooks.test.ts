@@ -145,6 +145,37 @@ describe('useFetch', () => {
         expect(result.current.error?.status).toBe(500)
     })
 
+    it.each([
+        [true, 0, 2],
+        [false, 0, 1],
+        [true, 403, 1],
+    ] as const)(
+        'Online-Ereignis mit Wiederholung %s und Status %i ergibt %i Abrufe',
+        async (retryOnReconnect, status, count) => {
+            const first = deferred()
+            const req = vi
+                .fn<() => RequestResult<Dto, Err, false>>()
+                .mockReturnValueOnce(first.promise)
+                .mockReturnValue(Promise.resolve(ok('neu')) as RequestResult<Dto, Err, false>)
+            const {result, unmount} = renderHook(() => useFetch(req, {retryOnReconnect}))
+            if (status) first.resolve(failed(status))
+            else first.reject(new TypeError('offline'))
+            await flush()
+            await flush()
+            expect(result.current.error?.status).toBe(status)
+            const reconnect = () =>
+                act(() => {
+                    window.dispatchEvent(new Event('online'))
+                })
+            reconnect()
+            await flush()
+            reconnect()
+            expect(req).toHaveBeenCalledTimes(count)
+            if (count === 2) expect(result.current.data).toEqual({name: 'neu'})
+            unmount()
+        },
+    )
+
     it('Netzfehler ohne onPanic: Fehlerzustand mit Status 0 statt ewigem pending', async () => {
         const req = vi.fn(
             () =>

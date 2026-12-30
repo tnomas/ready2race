@@ -236,6 +236,7 @@ export function rankQuickJumpCompetitions(
     if (normalizeQuickJumpText(query) === '') return []
     const words = query
         .trim()
+        .replace(/#\s+(?=\d)/, '#')
         .replace(/^(\S+?)#(?=\d)/, '$1 #')
         .split(/\s+/)
     const command = [teamsLabel, roundsLabel].find(
@@ -256,7 +257,11 @@ export function rankQuickJumpCompetitions(
             `${identifier} ${shortName ?? ''}`,
             `${identifier} ${name}`,
         ]
-        const direct = quickJumpMatchRank(query, fields)
+        const direct =
+            quickJumpMatchRank(query, fields) ??
+            (/^#\s*\d/.test(query.trim())
+                ? quickJumpMatchRank(query.trim().slice(1).trim(), fields)
+                : null)
         const actionRank = term ? quickJumpMatchRank(term.replace(/^#(?=\d)/, ''), fields) : null
         const rank = actionRank ?? direct
         const action = actionRank !== null ? command : undefined

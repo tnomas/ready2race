@@ -127,6 +127,14 @@ describe('rankQuickJumpCompetitions', () => {
         competition('c12', '12', 'Mixed Vierer'),
     ]
 
+    it.each(['#10', '# 10', 'Teams# 10', 'Runden # 10'])('findet die Nummer mit %s', query => {
+        const hits = rankQuickJumpCompetitions(query, 'e1', list, 'Teams', 'Runden')
+        expect(hits.map(hit => hit.competitionId)).toEqual(['c10'])
+        if (query.startsWith('Runden')) {
+            expect(quickJumpTarget(hits[0], null).search).toEqual({tab: 'setup'})
+            expect(rankQuickJumpCompetitions(query, 'e1', list, 'Teams')).toEqual([])
+        }
+    })
     it('verwirft alte Listen beim Veranstaltungswechsel auch für direkte Rundenbefehle', () => {
         expect(rankQuickJumpCompetitions('10', 'e2', list)).toEqual([])
         expect(rankQuickJumpCompetitions('Runden #10', 'e2', list, undefined, 'Runden')).toEqual([])

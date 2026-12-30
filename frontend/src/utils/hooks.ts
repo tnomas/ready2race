@@ -15,6 +15,8 @@ type UseFetchOptions<T, E, R> = {
     clearOnLoad?: boolean
     /** Nur für Lesezugriffe. Ohne Angabe bleibt die Laufzeit unbegrenzt. */
     timeoutMs?: number
+    /** Nur Lesezugriffe nach einem Netzfehler beim nächsten Online-Ereignis wiederholen. */
+    retryOnReconnect?: boolean
     autoReloadInterval?: number
     deps?: DependencyList
 }
@@ -93,6 +95,14 @@ export const useFetch = <T, E, R = T>(
     const [result, setResult] = useState<UseFetchReturn<R, E>>(() =>
         options?.preCondition?.() == false ? fetchInit : {...fetchInit, pending: true},
     )
+
+    const waitForNetwork =
+        options?.retryOnReconnect && !result.pending && isNetworkError(result.error)
+    useEffect(() => {
+        if (!waitForNetwork) return
+        window.addEventListener('online', reload, {once: true})
+        return () => window.removeEventListener('online', reload)
+    }, [waitForNetwork, reload])
 
     useEffect(() => {
         if (options?.preCondition?.() == false) {
