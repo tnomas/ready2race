@@ -5847,6 +5847,7 @@
     }
   },
   "myEvent": {
+    "backToDays": "Zur Tagesauswahl",
     "jumpDay": "Zum Wettkampftag springen",
     "follow": "Danach um {{time}} Uhr · {{name}} · {{gap}} Startabstand",
     "earlier": "Früherer Start",

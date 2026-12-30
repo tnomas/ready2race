@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {fireEvent, render} from '@testing-library/react'
+import {fireEvent, render, within} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 import {DayGroups} from './DayGroups'
 vi.mock('react-i18next', () => ({
@@ -14,7 +14,7 @@ it('springt bei wiederkehrenden Tagen zum ersten Block und lässt offene Zeiten 
         </DayGroups>,
     )
     try {
-        const buttons = view.getAllByRole('button')
+        const buttons = within(view.getByRole('group')).getAllByRole('button')
         expect(buttons).toHaveLength(2)
         const headings = view.getAllByRole('heading')
         expect(headings.map(h => h.textContent)).toEqual(['15.08.2027', '14.08.2027', '15.08.2027'])
@@ -52,6 +52,37 @@ it('unterscheidet auch in der Kurzform gleiche Kalendertage aus verschiedenen Ja
         for (const year of [2027, 2028]) {
             const button = view.getByRole('button', {name: new RegExp('14. August ' + year)})
             expect(button.textContent).toContain('14.08.' + year)
+        }
+    } finally {
+        view.unmount()
+    }
+})
+
+it('führt auch aus einem wiederkehrenden Tagesblock zur passenden Taste derselben Liste zurück', () => {
+    const list = (
+        <DayGroups items={[a, b, a]} showDays>
+            {items => <div>{items.length}</div>}
+        </DayGroups>
+    )
+    const view = render(
+        <>
+            {list}
+            {list}
+        </>,
+    )
+    try {
+        const groups = view.getAllByRole('group')
+        const keys = within(groups[1]).getAllByRole('button')
+        const sections = view.container.querySelectorAll('section')
+        for (const [section, key] of [
+            [4, 1],
+            [5, 0],
+        ]) {
+            const scroll = vi.fn()
+            keys[key].scrollIntoView = scroll
+            fireEvent.click(within(sections[section]).getByRole('button'))
+            expect(document.activeElement).toBe(keys[key])
+            expect(scroll).toHaveBeenCalledOnce()
         }
     } finally {
         view.unmount()

@@ -5848,6 +5848,7 @@
     }
   },
   "myEvent": {
+    "backToDays": "Tilbage til dagene",
     "jumpDay": "Gå til konkurrencedag",
     "follow": "Derefter kl. {{time}} · {{name}} · {{gap}} mellem starter",
     "earlier": "Tidligere start",

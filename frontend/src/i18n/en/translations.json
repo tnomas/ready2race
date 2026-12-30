@@ -5848,6 +5848,7 @@
     }
   },
   "myEvent": {
+    "backToDays": "Back to days",
     "jumpDay": "Jump to race day",
     "follow": "Then at {{time}} · {{name}} · {{gap}} between starts",
     "earlier": "Earlier start",

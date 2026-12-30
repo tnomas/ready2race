@@ -426,3 +426,9 @@ Beim Duplizieren mit Team führen 403 und 409 zu einem Hinweis auf mögliche Rec
 Der App-Filter der persönlichen Checkliste zeigt die Zahl der noch offenen Aufgaben je sichtbarer App. Bei ausreichend Platz stehen Aufgaben in zwei Spalten. Auf schmalen Geräten brechen die Filter und langen Bezeichnungen um. Der Fortschritt bleibt an Konto, Veranstaltung und Browser gebunden.
 
 3479 Frontendtests in 296 Dateien bestanden, zwei Dateien nach Zeitüberschreitungen separat wiederholt. ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome mit simulierten Rollen sank die Gesamtzahl nach dem Abhaken von acht auf sieben. Bei 320, 390, 667, 768, 844 und 1440 Pixeln kein horizontaler Seitenüberlauf. Keine Migration und keine physischen Geräte. Weiter mit Mein Event und Publikum (10, 11).
+
+### 30.12.2026 · Mein Event und Programm (10, 11)
+
+Bei mehrtägigen Listen bleiben die Tagesknöpfe durch Umbruch erreichbar. Ab dem zweiten Tagesblock führt „Zur Tagesauswahl“ direkt zum Knopf des jeweiligen Tages. Der Fokus bleibt in der richtigen Liste, auch wenn derselbe Tag mehrfach vorkommt.
+
+3480 Frontendtests in 296 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome mit 140 simulierten Läufen auf sieben Tage verteilt gelang der Hin- und Rücksprung zum letzten Tag bei 320, 390, 667, 768, 844 und 1440 Pixeln ohne horizontalen Seitenüberlauf. Keine Migration und keine physischen Geräte. Weiter mit Generalprobe und Konfliktplanung (4, 3).
