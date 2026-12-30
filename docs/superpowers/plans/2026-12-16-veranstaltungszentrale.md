@@ -414,3 +414,9 @@ Die Generalprobe gruppiert Fortschritt und Rollenwechsel und zeigt beim Tageswec
 Im Schnellsprung lassen sich fehlgeschlagene Abrufe für Veranstaltungen und Wettkämpfe einzeln oder zusammen wiederholen. Die Eingabe und lokale Treffer bleiben verfügbar. Die Rundenplanung gruppiert Rundenwahl und Filter nach verfügbarem Platz und hebt problematische Setzplätze hervor.
 
 3475 Frontendtests in 296 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb die Eingabe nach simulierten Einzelausfällen und Doppelausfällen bei 320, 667 und 1440 Pixeln erhalten. Pro betroffener Quelle ging genau eine weitere Anfrage ein. Die isolierte Gruppenrundenansicht mit Fehlerfilter blieb bei 320, 390, 667, 768 und 1440 Pixeln ohne seitlichen Überlauf. Keine Migration und keine physischen Geräte. Weiter mit Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13).
+
+### 30.12.2026 · Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13)
+
+Beim Duplizieren mit Team führen 403 und 409 zu einem Hinweis auf mögliche Rechte- und Rollenkonflikte. „Team abwählen“ ändert die Auswahl und setzt den Fokus auf die Zusammenfassung. Erst die nächste Bestätigung schickt die Anfrage ab. Andere Serverfehler werden nicht mehr pauschal dem Team zugeschrieben. Die Hilfe erklärt den Weg in allen drei Sprachen.
+
+3479 Frontendtests in 296 Dateien (vier Dateien nach Zeitüberschreitungen separat erfolgreich wiederholt), ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb der isolierte Dialog mit simuliertem Konflikt bei 320, 390, 667, 768 und 1440 Pixeln ohne horizontalen Überlauf. Keine echte Kopie, keine Migration und keine physischen Geräte. Weiter mit Cockpit und mobiler Bedienung (1, 2, 7).

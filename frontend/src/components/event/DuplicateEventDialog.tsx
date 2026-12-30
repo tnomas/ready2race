@@ -1,6 +1,6 @@
 import BaseDialog from '@components/BaseDialog'
 import {TextLink} from '@components/ui'
-import {useState} from 'react'
+import {useState, useCallback, useRef} from 'react'
 import {
     Alert,
     Box,
@@ -153,8 +153,10 @@ export const DuplicateEventDialog = ({
     const form = automatic ? {...draft, name: suggestion} : draft
     const [details, setDetails] = useState(false)
     const [busy, setBusy] = useState(false)
-    const [error, setError] = useState<string | null>(null)
+    const [error, setError] = useState<'network' | 'team' | 'copy' | null>(null)
 
+    const summary = useRef<HTMLDivElement>(null)
+    const focusError = useCallback((node: HTMLElement | null) => node?.focus(), [])
     const change = (patch: Partial<DuplicateEventForm>) => setDraft(old => ({...old, ...patch}))
 
     const choosePurpose = (next: DuplicatePurpose) => {
@@ -169,17 +171,16 @@ export const DuplicateEventDialog = ({
         const {data, error} = await runRequest(setBusy, () =>
             duplicateEvent({path: {eventId: source.id}, body: request}),
         )
-        if (isRequestNetworkError(error)) setError(t('common.error.network'))
-        else if (error || data === undefined)
-            // Mit dem Team prüft der Server zusätzlich, ob man jede seiner Rollen vergeben darf.
+        if (isRequestNetworkError(error)) setError('network')
+        else if (error || data === undefined) {
+            // Nur bei Berechtigungs- oder Rollenkonflikten eine Änderung am Team anbieten.
             setError(
-                t(
-                    request.parts?.includes('TEAM') && error?.status.value !== 422
-                        ? 'duplicateEvent.errorTeam'
-                        : 'duplicateEvent.error',
-                ),
+                request.parts?.includes('TEAM') &&
+                    (error?.status.value === 403 || error?.status.value === 409)
+                    ? 'team'
+                    : 'copy',
             )
-        else {
+        } else {
             onClose()
             feedback.success(t('duplicateEvent.success', {name: form.name.trim()}))
             // Auf die Startseite der Kopie: Dort steht, was sie mitgebracht hat und was noch fehlt.
@@ -510,6 +511,8 @@ export const DuplicateEventDialog = ({
                     </div>
 
                     <Box
+                        ref={summary}
+                        tabIndex={-1}
                         sx={{
                             display: 'grid',
                             gridTemplateColumns: {xs: '1fr', sm: '1fr 1fr'},
@@ -532,7 +535,41 @@ export const DuplicateEventDialog = ({
                             </Typography>
                         </div>
                     </Box>
-                    {error && <Alert severity="error">{error}</Alert>}
+                    {error && (
+                        <Alert
+                            severity="error"
+                            tabIndex={-1}
+                            ref={focusError}
+                            sx={{'& .MuiAlert-message': {minWidth: 0}}}>
+                            {error === 'network'
+                                ? t('common.error.network')
+                                : error === 'team' && chosen.includes('TEAM')
+                                  ? t('duplicateEvent.errorTeam')
+                                  : t('duplicateEvent.error')}
+                            {error === 'team' && chosen.includes('TEAM') && (
+                                <Box>
+                                    <Button
+                                        type="button"
+                                        color="inherit"
+                                        variant="outlined"
+                                        disabled={busy}
+                                        sx={{
+                                            mt: 1,
+                                            minHeight: 44,
+                                            maxWidth: '100%',
+                                            whiteSpace: 'normal',
+                                        }}
+                                        onClick={() => {
+                                            change({parts: togglePart(form.parts, 'TEAM', false)})
+                                            setError(null)
+                                            summary.current?.focus()
+                                        }}>
+                                        {t('duplicateEvent.removeTeam')}
+                                    </Button>
+                                </Box>
+                            )}
+                        </Alert>
+                    )}
                 </Stack>
             </DialogContent>
             <DialogActions

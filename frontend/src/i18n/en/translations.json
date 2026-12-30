@@ -133,7 +133,8 @@
     "never": "Races and results, invoices, device links, equipment requests",
     "submit": "Duplicate",
     "error": "The event could not be duplicated.",
-    "errorTeam": "The event could not be duplicated. The team contains a role you may not assign; without the team it works.",
+    "removeTeam": "Deselect team",
+    "errorTeam": "The event could not be copied. Check your permissions and the team roles. You can deselect the team and review your selection before trying again.",
     "copyName": "{{name}} (copy)",
     "testName": "{{name}} (test)"
   },

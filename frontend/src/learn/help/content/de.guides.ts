@@ -118,6 +118,7 @@ export const guides: HelpContent['guides'] = {
             'Prüfen Sie unter „[[duplicateEvent.previewTitle]]“, wohin Meldezeitraum, Meldeschluss und Zahlungsziel wandern. Passt der Tag nicht, tragen Sie unter „[[duplicateEvent.firstDay]]“ einen anderen ein. Stehen die Termine noch nicht fest, wählen Sie „[[duplicateEvent.dates.none]]“.',
             'Öffnen Sie bei Bedarf „[[duplicateEvent.detailsToggle]]“ und wählen Sie ab, was Sie neu aufbauen wollen, oder dazu, was sonst zurückbleibt: „[[duplicateEvent.part.DOCUMENTS.label]]“ und „[[duplicateEvent.part.TEAM.label]]“.',
             'Wählen Sie „[[duplicateEvent.submit]]“. Sie landen auf der Startseite der Kopie. Prüfen Sie dort die Jahreszahlen in der Beschreibung, die der Dialog genannt hat.',
+            'Falls das Team nicht übernommen werden kann, wählen Sie „[[duplicateEvent.removeTeam]]“. Prüfen Sie die Auswahl und legen Sie die Kopie anschließend mit „[[duplicateEvent.submit]]“ an.',
         ],
         notes: [
             'Ein selbst eingegebener Name bleibt bei Terminänderungen erhalten. Unter dem Namensfeld können Sie zum Vorschlag wechseln und Ihre Eingabe wiederherstellen.',

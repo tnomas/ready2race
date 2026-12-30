@@ -133,7 +133,8 @@
     "never": "Läufe und Ergebnisse, Rechnungen, Geräte-Links, Materialanfragen",
     "submit": "Duplizieren",
     "error": "Die Veranstaltung ließ sich nicht duplizieren.",
-    "errorTeam": "Die Veranstaltung ließ sich nicht duplizieren. Im Team gibt es eine Rolle, die Sie nicht vergeben dürfen; ohne das Team geht es.",
+    "removeTeam": "Team abwählen",
+    "errorTeam": "Die Kopie konnte nicht angelegt werden. Prüfen Sie Ihre Rechte und die Rollen im Team. Sie können das Team abwählen und die Auswahl vor dem nächsten Versuch prüfen.",
     "copyName": "{{name}} (Kopie)",
     "testName": "{{name}} (Test)"
   },

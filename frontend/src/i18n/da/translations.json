@@ -133,7 +133,8 @@
     "never": "Løb og resultater, fakturaer, enhedslinks, materielforespørgsler",
     "submit": "Dupliker",
     "error": "Arrangementet kunne ikke dupliceres.",
-    "errorTeam": "Arrangementet kunne ikke dupliceres. Teamet indeholder en rolle, som du ikke må tildele; uden teamet går det.",
+    "removeTeam": "Fravælg team",
+    "errorTeam": "Arrangementet kunne ikke kopieres. Tjek dine rettigheder og teamets roller. Du kan fravælge teamet og gennemgå dit valg, før du prøver igen.",
     "copyName": "{{name}} (kopi)",
     "testName": "{{name}} (test)"
   },

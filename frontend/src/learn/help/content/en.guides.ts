@@ -117,6 +117,7 @@ export const guides: HelpContent['guides'] = {
             'Check under “[[duplicateEvent.previewTitle]]” where the entry period, entry deadline and payment date move. If the day does not fit, enter another one under “[[duplicateEvent.firstDay]]”. If the dates are not fixed yet, choose “[[duplicateEvent.dates.none]]”.',
             'If needed, open “[[duplicateEvent.detailsToggle]]” and deselect what you want to build anew, or add what otherwise stays behind: “[[duplicateEvent.part.DOCUMENTS.label]]” and “[[duplicateEvent.part.TEAM.label]]”.',
             'Choose “[[duplicateEvent.submit]]”. You land on the start page of the copy. Check the years in the description that the dialog pointed out.',
+            'If the team cannot be copied, choose “[[duplicateEvent.removeTeam]]”. Review your selection, then choose “[[duplicateEvent.submit]]”.',
         ],
         notes: [
             'A name you enter stays unchanged when you change dates. Below the name field you can switch to the suggestion and restore your own entry.',

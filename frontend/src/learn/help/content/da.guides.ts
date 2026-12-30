@@ -120,6 +120,7 @@ export const guides: HelpContent['guides'] = {
             'Tjek under ”[[duplicateEvent.previewTitle]]”, hvorhen tilmeldingsperiode, tilmeldingsfrist og betalingsfrist flytter. Passer dagen ikke, så angiv en anden under ”[[duplicateEvent.firstDay]]”. Ligger datoerne endnu ikke fast, så vælg ”[[duplicateEvent.dates.none]]”.',
             'Åbn om nødvendigt ”[[duplicateEvent.detailsToggle]]”, og fravælg det, du vil bygge op på ny, eller tilvælg det, der ellers bliver tilbage: ”[[duplicateEvent.part.DOCUMENTS.label]]” og ”[[duplicateEvent.part.TEAM.label]]”.',
             'Vælg ”[[duplicateEvent.submit]]”. Du lander på kopiens startside. Tjek dér de årstal i beskrivelsen, som dialogen nævnte.',
+            'Hvis teamet ikke kan kopieres, vælg ”[[duplicateEvent.removeTeam]]”. Gennemgå dit valg, og vælg derefter ”[[duplicateEvent.submit]]”.',
         ],
         notes: [
             'Et navn, du selv indtaster, bevares, når du ændrer datoerne. Under navnefeltet kan du vælge forslaget og gendanne din egen tekst.',
