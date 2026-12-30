@@ -432,3 +432,9 @@ Der App-Filter der persönlichen Checkliste zeigt die Zahl der noch offenen Aufg
 Bei mehrtägigen Listen bleiben die Tagesknöpfe durch Umbruch erreichbar. Ab dem zweiten Tagesblock führt „Zur Tagesauswahl“ direkt zum Knopf des jeweiligen Tages. Der Fokus bleibt in der richtigen Liste, auch wenn derselbe Tag mehrfach vorkommt.
 
 3480 Frontendtests in 296 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome mit 140 simulierten Läufen auf sieben Tage verteilt gelang der Hin- und Rücksprung zum letzten Tag bei 320, 390, 667, 768, 844 und 1440 Pixeln ohne horizontalen Seitenüberlauf. Keine Migration und keine physischen Geräte. Weiter mit Generalprobe und Konfliktplanung (4, 3).
+
+### 30.12.2026 · Generalprobe und Konfliktplanung (4, 3)
+
+Die Generalprobe und der Programmcheck zeigen die jeweiligen Zeitfenster von Läufen und Programmpunkten mit Endzeit, bei Bedarf auch Sekunden und Folgedatum. Eine fehlende Dauer bleibt ein einzelner Zeitpunkt. In gemischten Vorschauen für Verschieben und Vorziehen lassen sich unveränderte Zeiten ausblenden. Der Filter beeinflusst weder Konfliktprüfung noch Übernahme.
+
+3483 Frontendtests in 297 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome wechselte die isolierte Vorschau bei 320, 390, 667, 768, 844 und 1440 Pixeln zwischen 34 und 17 simulierten Zeilen ohne horizontalen Überlauf. Keine Migration und keine physischen Geräte. Weiter mit Ausfallsicherheit, Rundenplanung und Suche (5, 6, 8).

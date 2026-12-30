@@ -7841,6 +7841,7 @@
     "stale": "Tidsplanen er ændret. Luk dialogen, og opret en ny forhåndsvisning.",
     "difference": "Startpar til gennemgang før {{previous}}, efter {{after}}. Nye par {{added}}.",
     "uncertain": "Ændringen blev ikke bekræftet. Luk dialogen, og kontrollér den genindlæste tidsplan, før du flytter igen.",
+    "onlyChanged": "Kun ændrede starttider",
     "affected": "Ændrede starttider i forhåndsvisningen: {{total}}",
     "notConfirmed": "Handlingen blev ikke bekræftet. Kontrollér den opdaterede tidsplan, før du prøver igen.",
     "backupMarks": "Gem viste tider som JSON",

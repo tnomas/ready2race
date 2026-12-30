@@ -1,3 +1,4 @@
+import {programTime} from './programTime'
 import BaseDialog from '@components/BaseDialog.tsx'
 import {useConfirmation} from '@contexts/confirmation/ConfirmationContext.ts'
 import {
@@ -145,6 +146,7 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
             destructive: true,
         })
     }
+    const interval = programTime(t('format.date'), t('format.time'), t('format.timeWithSeconds'))
     const conflicts = useMemo(() => practiceHeatConflicts(state), [state])
     const role = practiceRole(state)
     const {index, offline} = state
@@ -409,26 +411,23 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                                                 component="details"
                                                 sx={{
                                                     '& summary': {
+                                                        minHeight: 44,
+                                                        py: 1,
                                                         cursor: 'pointer',
                                                         fontWeight: 600,
                                                     },
                                                 }}>
                                                 <summary>{title}</summary>
                                                 <Typography variant="body2">{hint}</Typography>
-                                                {rows.map(({run, item, start}) => (
+                                                {rows.map(({run, item, start, end}) => (
                                                     <Box key={run.id + ':' + item.id} sx={{mt: 1}}>
                                                         <Typography
                                                             variant="body2"
                                                             fontWeight={600}>
-                                                            {format(start, t('format.datetime'))} ·{' '}
-                                                            {run.label}
+                                                            {interval({start, end})} · {run.label}
                                                         </Typography>
                                                         <Typography variant="body2">
-                                                            {format(
-                                                                item.start,
-                                                                t('format.datetime'),
-                                                            )}{' '}
-                                                            · {item.label}
+                                                            {interval(item)} · {item.label}
                                                         </Typography>
                                                     </Box>
                                                 ))}
@@ -457,8 +456,7 @@ function Exercise({runs, program, close}: Snapshot & {close: () => void}) {
                                     </Typography>
                                     {overlaps.map(item => (
                                         <Typography key={item.id} variant="body2">
-                                            {format(item.start, t('format.datetime'))} ·{' '}
-                                            {item.label}
+                                            {interval(item)} · {item.label}
                                         </Typography>
                                     ))}
                                     <Typography variant="body2">

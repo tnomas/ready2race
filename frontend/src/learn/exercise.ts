@@ -182,7 +182,7 @@ export function practiceForecast(state: Exercise, program: ReturnType<typeof pra
         const end = start + Math.max(0, run.durationMinutes ?? 0) * 60000
         return program
             .filter(item => intersects({start, end}, item))
-            .map(item => ({run, item, start}))
+            .map(item => ({run, item, start, end}))
     })
 }
 
@@ -266,14 +266,15 @@ export function practiceHeatConflicts(state: Exercise) {
         const original = Date.parse(run.time)
         const start = original + run.delay * 60000
         const duration = Math.max(0, run.durationMinutes ?? 0) * 60000
+        const end = start + duration
         return fixed
             .filter(
                 item =>
                     run.delay !== item.delay &&
-                    intersects({start, end: start + duration}, item) &&
+                    intersects({start, end}, item) &&
                     !intersects({start: original, end: original + duration}, item.original),
             )
-            .map(item => ({run, item, start}))
+            .map(item => ({run, item, start, end}))
     })
 }
 

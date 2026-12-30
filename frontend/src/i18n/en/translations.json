@@ -7841,6 +7841,7 @@
     "stale": "The schedule has changed. Close the dialog and create a new preview.",
     "difference": "Start pairs to review before {{previous}}, after {{after}}. New pairs {{added}}.",
     "uncertain": "The change was not confirmed. Close the dialog and check the reloaded schedule before shifting again.",
+    "onlyChanged": "Only changed start times",
     "affected": "Changed start times in preview: {{total}}",
     "notConfirmed": "The action was not confirmed. Check the refreshed schedule before trying again.",
     "backupMarks": "Save displayed times as JSON",

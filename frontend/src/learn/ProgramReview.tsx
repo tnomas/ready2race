@@ -1,6 +1,6 @@
 import {Box, Typography} from '@mui/material'
 import {useTranslation} from 'react-i18next'
-import {format, isSameDay} from 'date-fns'
+import {programTime} from './programTime'
 import {CheckPanel} from '@components/ui'
 import {RunLink} from './RunLink'
 import {runLabel} from './operations'
@@ -20,18 +20,11 @@ export function ProgramReview({
 }) {
     const {t} = useTranslation()
     if (!report.current.length && !report.previous) return null
+    const interval = programTime(t('format.date'), t('format.time'), t('format.timeWithSeconds'))
     const entry = ({slot, start, end}: Review['current'][number]['run']) => (
         <Box>
             <RunLink eventId={eventId} target={'slot:' + slot.id} close={close}>
-                {format(start, t('format.date') + ' ' + t('format.time'))}
-                {end > start
-                    ? ' – ' +
-                      format(
-                          end,
-                          (isSameDay(start, end) ? '' : t('format.date') + ' ') + t('format.time'),
-                      )
-                    : ''}{' '}
-                · {runLabel(slot)}
+                {interval({start, end})} · {runLabel(slot)}
             </RunLink>
         </Box>
     )

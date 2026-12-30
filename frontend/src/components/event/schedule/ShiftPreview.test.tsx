@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {render} from '@testing-library/react'
+import {fireEvent, render} from '@testing-library/react'
 import {expect, it, vi} from 'vitest'
 import {ShiftPreview} from './ShiftPreview'
 vi.mock('react-i18next', () => ({
@@ -50,6 +50,28 @@ it('hält ganze Minuten am selben Tag kurz und unterscheidet gleichzeitige Start
             />,
         )
         expect(view.getAllByRole('cell')[2].textContent).toContain('15.08.2027')
+    } finally {
+        view.unmount()
+    }
+})
+
+it('blendet nur unveränderte Zeiten aus und lässt die Vorschau unverändert', () => {
+    const rows = [
+        {...row, slotId: '2', label: 'Pause', changed: false, newStartTime: row.oldStartTime},
+        row,
+    ]
+    const view = render(<ShiftPreview rows={rows} />)
+    try {
+        const filter = view.getByRole('button')
+        expect(filter.getAttribute('type')).toBe('button')
+        fireEvent.click(filter)
+        expect(view.queryByText('Pause')).toBeNull()
+        expect(view.getByText('Finale')).toBeTruthy()
+        fireEvent.click(filter)
+        expect(view.getAllByRole('rowheader').map(el => el.textContent)).toEqual([
+            'Pause',
+            'Finale',
+        ])
     } finally {
         view.unmount()
     }

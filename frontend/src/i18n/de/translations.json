@@ -7840,6 +7840,7 @@
     "stale": "Der Zeitplan hat sich geändert. Schließe den Dialog und erstelle eine neue Vorschau.",
     "difference": "Auffällige Startpaare vorher {{previous}}, nachher {{after}}. Davon neu {{added}}.",
     "uncertain": "Die Änderung wurde nicht bestätigt. Schließe den Dialog und prüfe den neu geladenen Zeitplan, bevor du erneut verschiebst.",
+    "onlyChanged": "Nur geänderte Startzeiten",
     "affected": "Geänderte Startzeiten in der Vorschau: {{total}}",
     "notConfirmed": "Die Aktion wurde nicht bestätigt. Prüfe den aktualisierten Zeitplan, bevor du sie wiederholst.",
     "backupMarks": "Angezeigte Zeiten als JSON sichern",
