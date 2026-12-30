@@ -178,6 +178,7 @@
     "hint": "Tap a star to keep a competition under “Favourites only”."
   },
   "personalChecks": {
+    "scopeLabel": "{{label}} · {{remaining}} open",
     "undo": "Reopen – {{task}}",
     "scope": "Tasks by app",
     "allApps": "All apps",

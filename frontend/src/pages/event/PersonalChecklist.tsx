@@ -64,9 +64,14 @@ export function PersonalChecklist({
         window.addEventListener('storage', refresh)
         return () => window.removeEventListener('storage', refresh)
     }, [areas, checks])
-    const done = (id: EventAreaId) => changes[id] ?? checks.read(id)
+    // Pro Darstellung nur einmal je sichtbarer Aufgabe aus dem Browser lesen.
+    const completed = new Set(areas.filter(a => changes[a.id] ?? checks.read(a.id)).map(a => a.id))
+    const done = (id: EventAreaId) => completed.has(id)
+    const scopes = apps.filter(app => app.visibleAreas.length)
+    const scopeLabel = (label: string, entries: typeof areas) =>
+        t('personalChecks.scopeLabel', {label, remaining: entries.filter(a => !done(a.id)).length})
     const [selectedApp, selectApp] = useState('')
-    const active = apps.find(app => app.id === selectedApp && app.visibleAreas.length)
+    const active = scopes.find(app => app.id === selectedApp)
     const visible = active?.visibleAreas ?? areas
     const remaining = visible.filter(a => !done(a.id))
     const filter = onlyOpen && areas.length > 1
@@ -79,21 +84,18 @@ export function PersonalChecklist({
     return (
         <DisclosurePanel
             title={t('personalChecks.title', {
-                done: areas.filter(a => done(a.id)).length,
+                done: completed.size,
                 total: areas.length,
             })}
             open={open}
             onChange={setOpen}>
-            <Stack spacing={1} sx={{px: 2, pb: 2}}>
+            <Stack spacing={1} sx={{px: {xs: 1.5, sm: 2}, pb: 2, minWidth: 0}}>
                 <Typography variant="body2" color="text.secondary">
                     {t('personalChecks.hint')}
                 </Typography>
                 {failed && <Alert severity="warning">{t('personalChecks.failed')}</Alert>}
-                <Stack
-                    direction={{xs: 'column', sm: 'row'}}
-                    gap={1}
-                    alignItems={{xs: 'stretch', sm: 'center'}}>
-                    {apps.length > 1 && (
+                <Stack direction="row" flexWrap="wrap" useFlexGap gap={1} alignItems="center">
+                    {scopes.length > 1 && (
                         <TextField
                             select
                             size="small"
@@ -103,15 +105,26 @@ export function PersonalChecklist({
                                 selectApp(e.target.value)
                                 setLastDone(null)
                             }}
-                            sx={{minWidth: 0, flex: 1, '& .MuiSelect-select': {py: 1.25}}}>
-                            <MenuItem value="all">{t('personalChecks.allApps')}</MenuItem>
-                            {apps
-                                .filter(app => app.visibleAreas.length)
-                                .map(app => (
-                                    <MenuItem key={app.id} value={app.id}>
-                                        {t(app.nameKey)}
-                                    </MenuItem>
-                                ))}
+                            sx={{
+                                minWidth: 0,
+                                flex: '1 1 16rem',
+                                '& .MuiSelect-select': {
+                                    py: 1.25,
+                                    whiteSpace: 'normal',
+                                    overflowWrap: 'anywhere',
+                                },
+                            }}>
+                            <MenuItem value="all">
+                                {scopeLabel(t('personalChecks.allApps'), areas)}
+                            </MenuItem>
+                            {scopes.map(app => (
+                                <MenuItem
+                                    key={app.id}
+                                    value={app.id}
+                                    sx={{whiteSpace: 'normal', overflowWrap: 'anywhere'}}>
+                                    {scopeLabel(t(app.nameKey), app.visibleAreas)}
+                                </MenuItem>
+                            ))}
                         </TextField>
                     )}
                     {areas.length > 1 && (
@@ -120,7 +133,11 @@ export function PersonalChecklist({
                             ref={filterButton}
                             aria-pressed={filter}
                             variant={filter ? 'contained' : 'outlined'}
-                            sx={{minHeight: 44}}
+                            sx={{
+                                minHeight: 44,
+                                flex: {xs: '1 1 auto', sm: '0 1 auto'},
+                                overflowWrap: 'anywhere',
+                            }}
                             onClick={() => {
                                 setLastDone(null)
                                 setOnlyOpen(!filter)
@@ -152,56 +169,76 @@ export function PersonalChecklist({
                             : t('personalChecks.allDone')}
                     </Typography>
                 )}
-                {(filter ? remaining : visible).map(({id, target, labelKey}, index) => (
-                    <Box
-                        key={id}
-                        sx={{
-                            display: 'flex',
-                            flexWrap: 'wrap',
-                            alignItems: 'center',
-                            gap: 1,
-                            borderTop: 1,
-                            borderColor: 'divider',
-                            py: 0.5,
-                        }}>
-                        <FormControlLabel
-                            sx={{flex: '1 1 270px', minWidth: 0, m: 0, overflowWrap: 'anywhere'}}
-                            control={
-                                <Checkbox
-                                    sx={{p: 1.5}}
-                                    inputRef={(node: HTMLInputElement | null) => {
-                                        if (node) inputs.current.set(id, node)
-                                        else inputs.current.delete(id)
-                                    }}
-                                    checked={done(id)}
-                                    onChange={(event, checked) => {
-                                        if (
-                                            filter &&
-                                            checked &&
-                                            document.activeElement === event.target
-                                        ) {
-                                            const next =
-                                                remaining[index + 1] ?? remaining[index - 1]
-                                            const focus = next
-                                                ? inputs.current.get(next.id)
-                                                : filterButton.current
-                                            focus?.focus()
-                                        }
-                                        update(id, checked)
-                                    }}
-                                />
-                            }
-                            label={t(`personalChecks.${id}` as const)}
-                        />
-                        <AreaButton
-                            eventId={eventId}
-                            target={target}
-                            variant="outlined"
-                            sx={{minHeight: 44, width: {xs: '100%', sm: 'auto'}}}>
-                            {t(areaNameKey({target, labelKey}))}
-                        </AreaButton>
-                    </Box>
-                ))}
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 30rem),1fr))',
+                        columnGap: 3,
+                        '&:empty': {display: 'none'},
+                    }}>
+                    {(filter ? remaining : visible).map(({id, target, labelKey}, index) => (
+                        <Box
+                            key={id}
+                            sx={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                alignItems: 'center',
+                                minWidth: 0,
+                                columnGap: 1,
+                                rowGap: 0.5,
+                                borderTop: 1,
+                                borderColor: 'divider',
+                                py: 0.5,
+                            }}>
+                            <FormControlLabel
+                                sx={{
+                                    flex: '1 1 270px',
+                                    minWidth: 0,
+                                    m: 0,
+                                    overflowWrap: 'anywhere',
+                                }}
+                                control={
+                                    <Checkbox
+                                        sx={{p: 1.5}}
+                                        inputRef={(node: HTMLInputElement | null) => {
+                                            if (node) inputs.current.set(id, node)
+                                            else inputs.current.delete(id)
+                                        }}
+                                        checked={done(id)}
+                                        onChange={(event, checked) => {
+                                            if (
+                                                filter &&
+                                                checked &&
+                                                document.activeElement === event.target
+                                            ) {
+                                                const next =
+                                                    remaining[index + 1] ?? remaining[index - 1]
+                                                const focus = next
+                                                    ? inputs.current.get(next.id)
+                                                    : filterButton.current
+                                                focus?.focus()
+                                            }
+                                            update(id, checked)
+                                        }}
+                                    />
+                                }
+                                label={t(`personalChecks.${id}` as const)}
+                            />
+                            <AreaButton
+                                eventId={eventId}
+                                target={target}
+                                variant="outlined"
+                                sx={{
+                                    minHeight: 44,
+                                    maxWidth: '100%',
+                                    overflowWrap: 'anywhere',
+                                    flex: {xs: '1 1 100%', sm: '0 1 auto'},
+                                }}>
+                                {t(areaNameKey({target, labelKey}))}
+                            </AreaButton>
+                        </Box>
+                    ))}
+                </Box>
             </Stack>
         </DisclosurePanel>
     )

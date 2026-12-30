@@ -8,7 +8,14 @@ import {PersonalChecklist} from './PersonalChecklist'
 import {EVENT_APPS} from './eventApps'
 
 vi.mock('@utils/navigation/lastEvent', () => ({browserStore: vi.fn(() => null)}))
-vi.mock('react-i18next', () => ({useTranslation: () => ({t: (key: string) => key})}))
+vi.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        t: (key: string, values?: {label: string; remaining: number}) =>
+            key === 'personalChecks.scopeLabel' && values
+                ? values.label + '-' + values.remaining
+                : key,
+    }),
+}))
 vi.mock('@components/event/apps/AreaButton', () => ({default: () => null}))
 it('beschränkt die Checkliste bei einem Rollenwechsel auf sichtbare Bereiche', () => {
     const office = EVENT_APPS.find(a => a.id === 'raceOffice')!
@@ -118,7 +125,11 @@ it('filtert nach App und fällt beim Entzug der Rolle auf die sichtbaren Aufgabe
     try {
         fireEvent.click(view.getByRole('button'))
         const input = view.getByRole('combobox').parentElement!.querySelector('input')!
+        expect(view.getByRole('combobox').textContent).toContain('personalChecks.allApps-2')
         fireEvent.change(input, {target: {value: 'timing'}})
+        expect(view.getByRole('combobox').textContent).toContain(apps[1].nameKey + '-1')
+        fireEvent.click(view.getByRole('checkbox'))
+        expect(view.getByRole('combobox').textContent).toContain(apps[1].nameKey + '-0')
         expect(view.getAllByRole('checkbox')).toHaveLength(1)
         expect(view.getByText('personalChecks.' + apps[1].visibleAreas[0].id)).toBeTruthy()
         view.rerender(list(1))

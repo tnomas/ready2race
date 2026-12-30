@@ -178,6 +178,7 @@
     "hint": "Stern antippen: Der Wettkampf steht dann unter „Nur Favoriten“."
   },
   "personalChecks": {
+    "scopeLabel": "{{label}} · {{remaining}} offen",
     "undo": "Wieder öffnen – {{task}}",
     "scope": "Aufgaben nach App",
     "allApps": "Alle Apps",

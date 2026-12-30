@@ -178,6 +178,7 @@
     "hint": "Tryk på en stjerne for at gemme et løb under “Kun favoritter”."
   },
   "personalChecks": {
+    "scopeLabel": "{{label}} · {{remaining}} åbne",
     "undo": "Åbn igen – {{task}}",
     "scope": "Opgaver efter app",
     "allApps": "Alle apps",

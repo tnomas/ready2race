@@ -420,3 +420,9 @@ Im Schnellsprung lassen sich fehlgeschlagene Abrufe für Veranstaltungen und Wet
 Beim Duplizieren mit Team führen 403 und 409 zu einem Hinweis auf mögliche Rechte- und Rollenkonflikte. „Team abwählen“ ändert die Auswahl und setzt den Fokus auf die Zusammenfassung. Erst die nächste Bestätigung schickt die Anfrage ab. Andere Serverfehler werden nicht mehr pauschal dem Team zugeschrieben. Die Hilfe erklärt den Weg in allen drei Sprachen.
 
 3479 Frontendtests in 296 Dateien (vier Dateien nach Zeitüberschreitungen separat erfolgreich wiederholt), ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb der isolierte Dialog mit simuliertem Konflikt bei 320, 390, 667, 768 und 1440 Pixeln ohne horizontalen Überlauf. Keine echte Kopie, keine Migration und keine physischen Geräte. Weiter mit Cockpit und mobiler Bedienung (1, 2, 7).
+
+### 30.12.2026 · Cockpit, mobile Bedienung und persönliche Arbeitsplätze (1, 2, 7)
+
+Der App-Filter der persönlichen Checkliste zeigt die Zahl der noch offenen Aufgaben je sichtbarer App. Bei ausreichend Platz stehen Aufgaben in zwei Spalten. Auf schmalen Geräten brechen die Filter und langen Bezeichnungen um. Der Fortschritt bleibt an Konto, Veranstaltung und Browser gebunden.
+
+3479 Frontendtests in 296 Dateien bestanden, zwei Dateien nach Zeitüberschreitungen separat wiederholt. ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome mit simulierten Rollen sank die Gesamtzahl nach dem Abhaken von acht auf sieben. Bei 320, 390, 667, 768, 844 und 1440 Pixeln kein horizontaler Seitenüberlauf. Keine Migration und keine physischen Geräte. Weiter mit Mein Event und Publikum (10, 11).
