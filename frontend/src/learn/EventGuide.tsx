@@ -145,7 +145,15 @@ function Preparation({
     const done = steps.filter(s => s.done).length
     return (
         <DisclosurePanel title={label('operations.cockpit')} open={open} onChange={setOpen}>
-            <Box sx={{p: 2, pt: 0}}>
+            <Box
+                sx={{
+                    p: 2,
+                    pt: 0,
+                    minWidth: 0,
+                    overflowWrap: 'anywhere',
+                    '& > .MuiAlert-root': {mb: 1},
+                    '& .MuiAlert-action .MuiButton-root': {minHeight: 44},
+                }}>
                 {[
                     {source: list, name: label('operations.sourceRaces')},
                     {source: system, name: label('operations.sourceTiming')},
@@ -181,7 +189,8 @@ function Preparation({
                                         ? 'minmax(0,1.35fr) minmax(0,1fr)'
                                         : 'minmax(0,1fr)',
                                 },
-                                gap: {xs: 1.5, md: 4},
+                                columnGap: 3,
+                                rowGap: 2,
                                 mt: 1,
                             }}>
                             {loadPlan && (
@@ -191,9 +200,12 @@ function Preparation({
                                             <Stack
                                                 direction="row"
                                                 alignItems="center"
-                                                flexWrap="wrap"
+                                                justifyContent="space-between"
                                                 gap={1}>
-                                                <Typography color="text.secondary" variant="body2">
+                                                <Typography
+                                                    sx={{minWidth: 0}}
+                                                    color="text.secondary"
+                                                    variant="body2">
                                                     {label('operations.scheduleAsOf', {
                                                         date: format(
                                                             asOf,
@@ -201,7 +213,10 @@ function Preparation({
                                                         ),
                                                     })}
                                                 </Typography>
-                                                <Button size="small" onClick={refresh}>
+                                                <Button
+                                                    size="small"
+                                                    sx={{minHeight: 44, flexShrink: 0}}
+                                                    onClick={refresh}>
                                                     {label('operations.refresh')}
                                                 </Button>
                                             </Stack>
@@ -232,10 +247,20 @@ function Preparation({
                                                 </Alert>
                                             )}
                                             <Stack
-                                                direction="row"
-                                                useFlexGap
-                                                flexWrap="wrap"
-                                                gap={1}>
+                                                sx={{
+                                                    display: 'grid',
+                                                    gridTemplateColumns:
+                                                        'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))',
+                                                    gap: 1,
+                                                    '&:empty': {display: 'none'},
+                                                    '& > .MuiButton-root': {
+                                                        minHeight: 44,
+                                                        whiteSpace: 'normal',
+                                                        textAlign: 'center',
+                                                        bgcolor: 'action.hover',
+                                                        '&:hover': {bgcolor: 'action.selected'},
+                                                    },
+                                                }}>
                                                 {execution && phase === 'prepare' && (
                                                     <ButtonLink {...area('raceDay')}>
                                                         {label('operations.schedule')}
@@ -270,8 +295,10 @@ function Preparation({
                             <Box
                                 sx={{
                                     minWidth: 0,
+                                    borderTop: {xs: loadPlan ? 1 : 0, md: 0},
+                                    pt: {xs: loadPlan ? 2 : 0, md: 0},
                                     borderLeft: {md: loadPlan ? 1 : 0},
-                                    borderColor: {md: 'divider'},
+                                    borderColor: 'divider',
                                     pl: {md: loadPlan ? 3 : 0},
                                 }}>
                                 <Typography variant="h4">
@@ -298,7 +325,15 @@ function Preparation({
                                     </>
                                 )}
                                 {next && (
-                                    <ButtonLink {...next.link} variant="contained" sx={{my: 1.5}}>
+                                    <ButtonLink
+                                        {...next.link}
+                                        variant="contained"
+                                        sx={{
+                                            mt: 1.5,
+                                            width: {xs: '100%', sm: 'auto'},
+                                            minHeight: 44,
+                                            whiteSpace: 'normal',
+                                        }}>
                                         {next.name}
                                     </ButtonLink>
                                 )}
@@ -327,7 +362,15 @@ function Preparation({
                                 )}
                                 <Box
                                     component="details"
-                                    sx={{mt: 1, '& summary': {cursor: 'pointer', fontWeight: 600}}}>
+                                    sx={{
+                                        mt: 1,
+                                        '& summary': {
+                                            cursor: 'pointer',
+                                            fontWeight: 600,
+                                            minHeight: 44,
+                                            py: 1.25,
+                                        },
+                                    }}>
                                     <summary>
                                         {phase === 'prepare'
                                             ? t('all')
@@ -336,13 +379,23 @@ function Preparation({
                                     {steps.map(s => (
                                         <Stack
                                             key={s.name}
-                                            direction="row"
-                                            alignItems="center"
-                                            spacing={1}>
+                                            sx={{
+                                                display: 'grid',
+                                                gridTemplateColumns: '5em minmax(0, 1fr)',
+                                                alignItems: 'center',
+                                                gap: 1,
+                                            }}>
                                             <Typography variant="body2" color="text.secondary">
                                                 {s.done ? t('done') : t('open')}
                                             </Typography>
-                                            <ButtonLink {...s.link} sx={{textAlign: 'left'}}>
+                                            <ButtonLink
+                                                {...s.link}
+                                                sx={{
+                                                    textAlign: 'left',
+                                                    justifyContent: 'flex-start',
+                                                    minHeight: 44,
+                                                    whiteSpace: 'normal',
+                                                }}>
                                                 {s.name}
                                             </ButtonLink>
                                         </Stack>

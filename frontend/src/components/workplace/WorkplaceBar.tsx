@@ -78,11 +78,12 @@ const WorkplaceBar = ({
             <Box
                 sx={{
                     minWidth: 0,
-                    flex: {xs: '1 1 0', md: children ? '0 1 auto' : '1 1 0'},
-                    maxWidth: {md: children ? '28%' : 'none'},
+                    flex: {xs: '1 1 0', lg: children ? '0 1 auto' : '1 1 0'},
+                    maxWidth: {lg: children ? '28%' : 'none'},
                 }}>
                 <Typography
                     component={'h1'}
+                    title={title}
                     variant={'subtitle1'}
                     noWrap
                     sx={{fontWeight: 800, lineHeight: 1.2}}>
@@ -90,6 +91,7 @@ const WorkplaceBar = ({
                 </Typography>
                 <Typography
                     variant={'caption'}
+                    title={eventName ?? undefined}
                     noWrap
                     sx={{display: 'block', opacity: 0.75, lineHeight: 1.3}}>
                     {eventName ?? ''}
@@ -99,10 +101,10 @@ const WorkplaceBar = ({
                 <Box
                     sx={{
                         minWidth: 0,
-                        flex: {xs: '1 1 100%', md: '1 1 0'},
-                        order: {xs: 10, md: 0},
+                        flex: {xs: '1 1 100%', lg: '1 1 0'},
+                        order: {xs: 10, lg: 0},
                         display: 'flex',
-                        flexWrap: {xs: 'wrap', md: 'nowrap'},
+                        flexWrap: {xs: 'wrap', lg: 'nowrap'},
                         alignItems: 'center',
                         gap: 1,
                     }}>
@@ -117,10 +119,11 @@ const WorkplaceBar = ({
                     flexWrap="wrap"
                     sx={{
                         minWidth: 0,
-                        maxWidth: '100%',
-                        order: {xs: 5, md: 0},
-                        flex: {xs: '1 1 100%', md: '0 1 auto'},
-                        ml: {md: 'auto'},
+                        maxWidth: {xs: '100%', sm: '40%', lg: '30%'},
+                        order: {xs: 5, sm: 0},
+                        flex: {xs: '1 1 100%', sm: '0 1 auto'},
+                        ml: {sm: 'auto'},
+                        justifyContent: {xs: 'flex-start', sm: 'flex-end'},
                         '&:empty': {display: 'none'},
                         '& .MuiChip-root': {maxWidth: '100%'},
                     }}>

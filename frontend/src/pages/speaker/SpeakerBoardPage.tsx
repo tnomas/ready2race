@@ -474,7 +474,7 @@ const SpeakerBoard = ({
                     close={close}
                     sx={{
                         px: {xs: 1, sm: 2},
-                        py: 1,
+                        py: {xs: 0.5, lg: 1},
                         color: colors.text,
                         borderBottom: `1px solid ${colors.border}`,
                         borderColor: colors.border,
@@ -499,9 +499,9 @@ const SpeakerBoard = ({
                                 border: `1px solid ${colors.border}`,
                                 textAlign: 'left',
                                 display: 'block',
-                                maxWidth: {xs: '100%', md: 360},
-                                order: {xs: 3, md: 0},
-                                flex: {xs: '1 1 100%', md: '0 1 auto'},
+                                maxWidth: {xs: '100%', lg: 360},
+                                order: {xs: 3, sm: 0},
+                                flex: {xs: '1 1 100%', sm: '1 1 0', lg: '0 1 auto'},
                                 minWidth: 0,
                                 cursor: 'pointer',
                                 '&:hover': {borderColor: colors.upcoming},
@@ -529,14 +529,22 @@ const SpeakerBoard = ({
                             sx={{
                                 color: colors.textSecondary,
                                 fontWeight: 'bold',
-                                order: {xs: 3, md: 0},
-                                flex: {xs: '1 1 100%', md: '0 1 auto'},
+                                order: {xs: 3, sm: 0},
+                                flex: {xs: '1 1 100%', sm: '1 1 0', lg: '0 1 auto'},
                                 minWidth: 0,
                             }}>
                             {dayStateText}
                         </Typography>
                     )}
-                    <Box sx={{flex: {xs: '1 1 auto', md: '1 1 0'}}} />
+                    <Box
+                        sx={{
+                            flex: {
+                                xs: '1 1 auto',
+                                sm: nextMatch || (loaded && dayStateText) ? 'none' : '1 1 auto',
+                                lg: '1 1 0',
+                            },
+                        }}
+                    />
                     <Typography
                         variant={'h6'}
                         fontWeight={'bold'}
