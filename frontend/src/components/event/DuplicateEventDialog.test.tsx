@@ -76,3 +76,24 @@ it.each([403, 409, 500, 422])(
         }
     },
 )
+
+it('zeigt zur ausgewählten Vorlage genau eine Erklärung und sendet beim Wechsel nichts', () => {
+    duplicate.mockReset()
+    const source = {id: 'a', name: 'Regatta', firstEventDay: '2027-08-08'} as EventDto
+    const view = render(<DuplicateEventDialog source={source} onClose={vi.fn()} />)
+    try {
+        for (const purpose of ['rehearsal', 'custom', 'nextYear']) {
+            const radio = view.getByRole('radio', {
+                name: 'duplicateEvent.purpose.' + purpose + '.label',
+            })
+            fireEvent.click(radio)
+            expect((radio as HTMLInputElement).checked).toBe(true)
+            expect(
+                view.getAllByText(/^duplicateEvent\.purpose\..*\.hint$/).map(el => el.textContent),
+            ).toEqual(['duplicateEvent.purpose.' + purpose + '.hint'])
+        }
+        expect(duplicate).not.toHaveBeenCalled()
+    } finally {
+        view.unmount()
+    }
+})

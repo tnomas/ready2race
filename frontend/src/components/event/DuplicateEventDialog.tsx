@@ -248,10 +248,15 @@ export const DuplicateEventDialog = ({
                 if (!busy) onClose()
             }}
             aria-labelledby="duplicate-event-title">
-            <DialogTitle id="duplicate-event-title">{t('duplicateEvent.title')}</DialogTitle>
-            <DialogContent dividers>
+            <DialogTitle id="duplicate-event-title" sx={{px: {xs: 2, sm: 3}, py: {xs: 1.5, sm: 2}}}>
+                {t('duplicateEvent.title')}
+            </DialogTitle>
+            <DialogContent dividers sx={{px: {xs: 2, sm: 3}}}>
                 <Stack spacing={2} sx={{overflowWrap: 'anywhere'}}>
-                    <Typography sx={{overflowWrap: 'anywhere'}}>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{overflowWrap: 'anywhere'}}>
                         {t('duplicateEvent.intro', {name: source.name})}{' '}
                         <TextLink
                             to="/help/$topic"
@@ -269,25 +274,55 @@ export const DuplicateEventDialog = ({
                         </Typography>
                         <RadioGroup
                             aria-labelledby="duplicate-event-purpose"
+                            aria-describedby="duplicate-purpose-description"
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns:
+                                    'repeat(auto-fit, minmax(min(100%, 10rem), 1fr))',
+                                gap: 0.75,
+                                mt: 0.75,
+                            }}
                             value={purpose}
                             onChange={(_, value) => choosePurpose(value as DuplicatePurpose)}>
                             {PURPOSES.map(option => (
                                 <FormControlLabel
                                     key={option}
                                     value={option}
-                                    sx={{alignItems: 'flex-start', m: 0, py: 0.5}}
-                                    control={<Radio sx={{mt: -0.5}} />}
+                                    sx={{
+                                        m: 0,
+                                        pr: 1,
+                                        minHeight: 44,
+                                        minWidth: 0,
+                                        border: 1,
+                                        borderRadius: 1,
+                                        borderColor:
+                                            purpose === option ? 'primary.main' : 'divider',
+                                        bgcolor:
+                                            purpose === option
+                                                ? 'action.selected'
+                                                : 'background.paper',
+                                        '&:hover': {bgcolor: 'action.hover'},
+                                    }}
+                                    control={<Radio size="small" />}
                                     label={
-                                        <>
-                                            <Typography>{t(PURPOSE_TEXT[option].label)}</Typography>
-                                            <Typography variant="body2" color="text.secondary">
-                                                {t(PURPOSE_TEXT[option].hint)}
-                                            </Typography>
-                                        </>
+                                        <Typography
+                                            component="span"
+                                            variant="body2"
+                                            fontWeight={purpose === option ? 600 : 400}>
+                                            {t(PURPOSE_TEXT[option].label)}
+                                        </Typography>
                                     }
                                 />
                             ))}
                         </RadioGroup>
+                        <Typography
+                            id="duplicate-purpose-description"
+                            role="status"
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{mt: 1}}>
+                            {t(PURPOSE_TEXT[purpose].hint)}
+                        </Typography>
                     </div>
 
                     <Box>
@@ -328,6 +363,11 @@ export const DuplicateEventDialog = ({
                         </Typography>
                         <RadioGroup
                             aria-labelledby="duplicate-event-dates"
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns:
+                                    'repeat(auto-fit, minmax(min(100%, 15rem), 1fr))',
+                            }}
                             value={form.dates}
                             onChange={(_, value) => change({dates: value as DuplicateDates})}>
                             <FormControlLabel

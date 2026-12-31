@@ -249,7 +249,10 @@ export function SearchField({
                     </InputAdornment>
                 ),
             }}
-            sx={{'& .MuiInputBase-root': {bgcolor: 'background.paper'}}}
+            sx={{
+                '& .MuiInputBase-root': {bgcolor: 'background.paper'},
+                '& .MuiFormHelperText-root': {mx: 0, mt: 0.75},
+            }}
         />
     )
 }
@@ -354,18 +357,28 @@ function Home({content, index}: {content: HelpContent; index: SearchDoc[]}) {
                 mx: 'auto',
                 width: '100%',
             }}>
-            <Box>
+            <Box
+                sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                        xs: 'minmax(0, 1fr)',
+                        md: 'minmax(0, 1fr) minmax(0, 1fr)',
+                    },
+                    alignItems: 'center',
+                    gap: {xs: 1.5, md: 3},
+                    '& > header': {mb: 0},
+                }}>
                 <PageHeader title={t('help.center')} subtitle={t('help.lead')} />
-                <Box sx={{maxWidth: READING_WIDTH}}>
+                <Box sx={{minWidth: 0}}>
                     <SearchField value={query} onChange={setQuery} hint />
                 </Box>
             </Box>
             {searching ? (
-                <Box sx={{maxWidth: READING_WIDTH}}>
-                    <Sheet>
+                <Sheet>
+                    <Box sx={{maxWidth: READING_WIDTH}}>
                         <SearchResults docs={found} />
-                    </Sheet>
-                </Box>
+                    </Box>
+                </Sheet>
             ) : (
                 <>
                     <HomeSection

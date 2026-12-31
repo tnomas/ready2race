@@ -444,3 +444,9 @@ Die Generalprobe und der Programmcheck zeigen die jeweiligen Zeitfenster von Lä
 Nach einem Netzfehler lädt die Rundenplanung den fehlenden Plan oder die fehlende Vorlagenliste bei erneuter Verbindung nach. Schreibzugriffe und HTTP-Fehler werden nicht wiederholt. Die Aktionen stehen auf kleinen Bildschirmen in gleich breiten Spalten, auf größeren Geräten in einer Zeile mit Umbruch. Im Auswahlmenü brechen auch lange Vorlagennamen um. Die Suche versteht zusätzlich „# 10“, „Teams# 10“ und „Runden # 10“ mit den jeweils verfügbaren Befehlen.
 
 3490 Frontendtests in 297 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome blieb die isolierte Vorlagenauswahl mit einem sehr langen Namen bei 320, 390, 667, 768, 844 und 1440 Pixeln bedienbar, ohne Überlauf und mit mindestens 44 Pixel hohen Einträgen. Keine Migration und keine physischen Geräte. Weiter mit Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13).
+
+### 31.12.2026 · Schnellaktionen, Jahresübernahme und Hilfe (9, 12, 13)
+
+Die kompakte Schnellsuche hält Eingabe und Schließen in einer Zeile und hat größere Bedienflächen. Beim Duplizieren stehen die drei Zwecke je nach Platz nebeneinander oder untereinander. Die Erklärung folgt der aktiven Wahl. Die Terminoptionen nutzen denselben verfügbaren Platz. Im Hilfezentrum stehen Titel und Suche auf breiten Geräten nebeneinander, mobil bündig untereinander.
+
+3491 Frontendtests in 297 Dateien, ESLint der geänderten Dateien und Produktionsbuild erfolgreich. In Chrome bei 320, 390, 667, 768, 844 und 1440 Pixeln alle drei Zwecke im isolierten Dialog gewechselt und in der gebauten Hilfe mit simulierten Antworten gesucht und zurückgesetzt. Kein horizontaler Seitenüberlauf. Keine echte Kopie oder Migration. Offen bleiben physische Geräte und die Sichtprüfung der Schnellsuche mit Anmeldung. Weiter mit mobilen Kopfzeilen im Cockpit und in den Arbeitsplätzen (1, 2, 7).

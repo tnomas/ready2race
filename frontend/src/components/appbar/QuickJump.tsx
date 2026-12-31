@@ -429,7 +429,17 @@ const QuickJump = () => {
             clearOnBlur={false}
             handleHomeEndKeys
             size={'small'}
-            sx={{width: compact ? '100%' : {sm: 220, md: 280, lg: 340}}}
+            sx={{
+                width: compact ? '100%' : {sm: 220, md: 280, lg: 340},
+                minWidth: 0,
+                ...(compact && {
+                    '& .MuiAutocomplete-inputRoot': {flexWrap: 'nowrap', py: 0},
+                    '& .MuiAutocomplete-inputRoot .MuiAutocomplete-input': {
+                        minWidth: 0,
+                        fontSize: '1rem',
+                    },
+                }),
+            }}
             slotProps={{
                 popper: {
                     className: 'ready2race',
@@ -464,7 +474,7 @@ const QuickJump = () => {
                         {...rest}
                         sx={{
                             gap: {xs: 1, sm: 1.5},
-                            minHeight: 44,
+                            '&&': {minHeight: 44},
                             overflowWrap: 'anywhere',
                             cursor: 'pointer',
                         }}>
@@ -540,7 +550,7 @@ const QuickJump = () => {
                                             aria-label={t('quickJump.close')}
                                             onMouseDown={e => e.preventDefault()}
                                             onClick={close}
-                                            sx={{cursor: 'pointer'}}>
+                                            sx={{cursor: 'pointer', width: 44, height: 44}}>
                                             <Close fontSize={'small'} />
                                         </IconButton>
                                     ) : (
@@ -568,7 +578,7 @@ const QuickJump = () => {
                         setExpanded(true)
                         focusInput()
                     }}
-                    sx={{cursor: 'pointer'}}>
+                    sx={{cursor: 'pointer', width: 44, height: 44}}>
                     <Search />
                 </IconButton>
             </Tooltip>
